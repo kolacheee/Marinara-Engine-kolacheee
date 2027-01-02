@@ -2,7 +2,7 @@
 
 Animowane wyrazy twarzy to krótkie zapętlone animacje, których możesz używać jako portretowych sprite'ów postaci. Sprite to grafika przedstawiająca postać, którą Marinara pokazuje w trakcie czatu. Zwykły sprite wyrazu twarzy to nieruchomy obrazek, na przykład uśmiechnięta twarz. Animowany wyraz twarzy odtwarza się w jego miejsce i jest zapisywany jako GIF, czyli plik graficzny, który sam odtwarza krótką animację w pętli.
 
-Marinara tworzy animowany wyraz twarzy w dwóch krokach. Prosi połączenie **Video generation** (generowanie wideo) o krótki klip z danym wyrazem twarzy, a potem zamienia ten klip na zapętlony GIF na twoim komputerze. Po zapisaniu działa on jak każdy inny sprite. Agent do pobrania **Expression Engine** pokazuje go wtedy, gdy scena wymaga danej emocji. Zobacz [Sprite'y postaci](../characters/sprites.md) i [Agenci do pobrania: przegląd pakietów](../agents/built-in-agents.md).
+Marinara tworzy animowany wyraz twarzy w dwóch krokach. Prosi połączenie **Tworzenie wideo** (generowanie wideo) o krótki klip z danym wyrazem twarzy, a potem zamienia ten klip na zapętlony GIF na twoim komputerze. Po zapisaniu działa on jak każdy inny sprite. Agent do pobrania **Zmienia sprite'y postaci, aby pasowały do ich nastroju.** pokazuje go wtedy, gdy scena wymaga danej emocji. Zobacz [Sprite'y postaci](../characters/sprites.md) i [Agenci do pobrania: przegląd pakietów](../agents/built-in-agents.md).
 
 <a id="before-you-start"></a>
 
@@ -25,14 +25,14 @@ Zainstaluj ffmpeg tak, żeby system go znajdował, albo ustaw zmienną środowis
 
 Używasz tego samego generatora sprite'ów co przy nieruchomych sprite'ach.
 
-1. Otwórz **Character Editor** (edytor postaci) dla postaci albo **Persona Editor** (edytor persony) dla persony.
+1. Otwórz **Edytor postaci** dla postaci albo **Edytor persony** dla persony.
 2. Kliknij zakładkę **Obrazy**, a potem **Sprite'y** u jej góry. W sekcji **Sprite'y postaci** wybierz kategorię **Wyrazy twarzy**.
 3. Kliknij **Dodaj sprite'y**, a potem **Wygeneruj sprite**. Generator otwiera się w miejscu listy sprite'ów.
 4. Zaznacz **Generuj animowane portrety**. Generator przełącza się w tryb animowany. Selektor obrazów zmienia się w selektor wideo, a Marinara tworzy po jednym wyrazie twarzy naraz, każdy jako osobny klip.
 5. Wybierz połączenie wideo.
 6. Wypełnij pole **Opis wyglądu**, żeby usługa wiedziała, jak wygląda postać.
 7. Wybierz wyrazy twarzy do wygenerowania.
-8. Kliknij **Generate Animated Portrait** dla jednego wyrazu twarzy albo **Generate Animated Portraits** dla kilku.
+8. Kliknij **Wygeneruj animowany portret** dla jednego wyrazu twarzy albo **Generuj animowane portrety** dla kilku.
 
 W trakcie generowania widać komunikat "Generating animated portrait GIFs...". Po zakończeniu obejrzyj wyniki i kliknij przycisk zapisu, żeby dodać je do postaci albo persony. Jeśli któryś wyraz twarzy się nie uda, Marinara zachowuje gotowe i wypisuje nazwy nieudanych, żeby dało się spróbować ponownie.
 
@@ -53,7 +53,7 @@ Nieruchomym sprite'om można usunąć tło, dzięki czemu postać unosi się nad
 ## Rozwiązywanie problemów
 
 - **Generowanie kończy się komunikatem o programie ffmpeg**: zainstaluj ffmpeg albo ustaw `FFMPEG_PATH`. Zobacz [Zanim zaczniesz](#before-you-start).
-- **Selektor informuje, że nie znaleziono połączeń wideo**: najpierw dodaj połączenie. Zobacz [Generowanie wideo sceny](scene-video.md).
+- **Strona pokazuje Potrzebny model wideo**: najpierw dodaj połączenie wideo. Zobacz [Generowanie wideo sceny](scene-video.md).
 - **Przycisk Generate Sprite jest nieaktywny**: na części urządzeń, na przykład w niektórych instalacjach na system Android i w środowisku Termux, Marinara nie może wczytać swojej biblioteki graficznej. Wyłącza to całe generowanie sprite'ów, w tym animowane wyrazy twarzy.
 - **Zapisany GIF nadal pokazuje tło**: tak ma być. Zobacz [Tło nie jest usuwane](#backgrounds-are-not-removed).
 

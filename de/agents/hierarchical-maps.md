@@ -1,6 +1,6 @@
 # World Maps: Einrichten, Erstellen und Reisen
 
-World Maps gibt deiner Geschichte eine Karte aus Orten, die ineinander liegen können, etwa eine Küste, eine Stadt, ein Viertel und ein Gasthaus. Das funktioniert in Roleplay- und Game-Chats. Marinara weiß immer, wo die Party gerade ist, und die KI nutzt das, um stimmig zu bleiben. Zum Ausprobieren: Installiere **World Maps** im **Agent organizer** (Agentenverwaltung), starte neu und folge dann dem [Schnellstart](#quick-start).
+World Maps gibt deiner Geschichte eine Karte aus Orten, die ineinander liegen können, etwa eine Küste, eine Stadt, ein Viertel und ein Gasthaus. Das funktioniert in Roleplay- und Game-Chats. Marinara weiß immer, wo die Party gerade ist, und die KI nutzt das, um stimmig zu bleiben. Zum Ausprobieren: Installiere **World Maps** unter **Bibliothek → Agenten**, starte neu und folge dann dem [Schnellstart](#quick-start).
 
 Statt eines einzelnen Ortes als Freitext besteht die Welt aus verschachtelten Orten:
 
@@ -15,7 +15,7 @@ The Shattered Coast
 
 Marinara führt in dieser Hierarchie einen maßgeblichen aktuellen Ort. Der aktuelle Breadcrumb, genaue Ortsdetails, Ziele in der Nähe und infrage kommende verknüpfte Lore dienen der nächsten Antwort als Grundlage. Maps kann außerdem einer Bewegung oder Entdeckung folgen, die deine letzte Nachricht ausdrücklich festlegt. Die sichtbare KI-Erzählung darf das Ergebnis beschreiben, die Karte aber weder bewegen noch von sich aus Orte erfinden.
 
-Karten können pro Chat eigenständig sein oder mit einer gemeinsamen, kontoeigenen Welt verknüpft werden. Vorlagen erzeugen unabhängige Kopien, die du getrennt voneinander ändern kannst. Eine gemeinsame Welt hält dagegen genau eine kanonische Hierarchie samt Grafiken bereit. Jeder verknüpfte Chat behält trotzdem den eigenen aktuellen Ort, den eigenen Reiseverlauf, eigene Snapshots und eigene Game-Bindungen.
+Karten können pro Chat eigenständig sein oder mit einer gemeinsamen, verbindungseigenen Welt verknüpft werden. Vorlagen erzeugen unabhängige Kopien, die du getrennt voneinander ändern kannst. Eine gemeinsame Welt hält dagegen genau eine kanonische Hierarchie samt Grafiken bereit. Jeder verknüpfte Chat behält trotzdem den eigenen aktuellen Ort, den eigenen Reiseverlauf, eigene Snapshots und eigene Game-Bindungen.
 
 ## Funktionsübersicht
 
@@ -25,7 +25,7 @@ World Maps bietet dir:
 - Ansichten als Liste, als positionierte Karte und als geordnete Ebenen, Reisen zwischen über- und untergeordneten Orten und Direktverknüpfungen;
 - Reisen zu jedem verbundenen Ort, eine Station pro Zug oder die ganze Route in einem Zug;
 - geprüfte Bewegung und Entdeckung, die deine letzte Nachricht festlegt;
-- kontoweite Vorlagen und gemeinsame Welten, die du über Roleplay- und Game-Chats hinweg verknüpfen kannst, mit geprüften Entwürfen pro Chat;
+- verbindungsweite Vorlagen und gemeinsame Welten, die du über Roleplay- und Game-Chats hinweg verknüpfen kannst, mit geprüften Entwürfen pro Chat;
 - KI-gestützte Kartenentwürfe und Erweiterungen, öffentliche Beschreibungen, privates Modellgedächtnis und Lore für genau einen Ort;
 - portablen Import und Export mit optional verknüpfter Lore und Grafiken;
 - Referenzbilder und Hintergründe für Orte, mit geprüfter Stapelgenerierung fehlender Grafiken; und
@@ -35,7 +35,7 @@ Die verfügbaren Ziele stehen im Kontext des Modells. Sind CYOA-Auswahlen aktiv,
 
 ## Die richtige Kartenbeziehung wählen
 
-Die Bibliothek enthält zwei wiederverwendbare, kontoeigene Ressourcen. Jeder Chat führt daneben seinen eigenen Laufzeit-Ort und seinen eigenen Verlauf. World Maps unterscheidet Ressourcen anhand einer internen ID, nicht anhand ihres Namens. Wenn eine neu gespeicherte Ressource denselben Namen wie eine andere hätte, hängt World Maps **(copy)** oder eine Zahl an.
+Die Bibliothek enthält zwei wiederverwendbare, verbindungseigene Ressourcen. Jeder Chat führt daneben seinen eigenen Laufzeit-Ort und seinen eigenen Verlauf. World Maps unterscheidet Ressourcen anhand einer internen ID, nicht anhand ihres Namens. Wenn eine neu gespeicherte Ressource denselben Namen wie eine andere hätte, hängt World Maps **(copy)** oder eine Zahl an.
 
 | Ressource oder Zustand | Gehört zu | Wähle das, wenn | Worauf spätere Änderungen wirken |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ Kopieren ist kein Verknüpfen. **Use template**, **Add to chat** und **Independe
 
 ## Schnellstart
 
-1. Öffne **Agents** (Agenten), klick auf **Agent organizer** und installiere **World Maps**. Starte Marinara neu, wenn du dazu aufgefordert wirst, denn das Paket enthält Servercode.
+1. Öffne **Bibliothek → Agenten**, such **World Maps** auf dem Tab **Alle** und klick auf **Herunterladen**. Starte Marinara neu, wenn du dazu aufgefordert wirst, denn das Paket enthält Servercode.
 2. Öffne einen Roleplay- oder Game-Chat.
 3. Öffne **Agents → World Maps** und aktiviere World Maps für den Chat. Du kannst es auch unter **Chat settings → Agents** aktivieren.
 4. Leg die Karte mit **Use template**, **Create with AI** oder **Build manually** an. Bestehende Chats können außerdem eine Kartendatei importieren.
@@ -65,13 +65,13 @@ Hat es nicht geklappt, sieh unter [World Maps fehlt in Chat settings](#world-map
 
 ## Das Paket installieren und aktivieren
 
-Die Seite von World Maps zeigt die installierte Version und den Bereitschaftsstatus, die kontoweite Weltkarten-Bibliothek, den Chat, auf den sie sich gerade bezieht, und dessen Kartenstatus. Durch die Installation ist das Paket verfügbar. In jedem Chat eingeschaltet ist es damit noch nicht.
+Die Seite von World Maps zeigt die installierte Version und den Bereitschaftsstatus, die verbindungsweite Weltkarten-Bibliothek, den Chat, auf den sie sich gerade bezieht, und dessen Kartenstatus. Durch die Installation ist das Paket verfügbar. In jedem Chat eingeschaltet ist es damit noch nicht.
 
 ### Roleplay
 
 1. Öffne den Roleplay-Chat und klick auf **Chat settings** (Chat-Einstellungen).
 2. Schalte **Enable agents** (Agenten aktivieren) ein.
-3. Aktiviere unter **Tracker agents** den Eintrag **World Maps**.
+3. Aktiviere unter **Abenteuer-Tools** den Eintrag **World Maps**.
 4. Öffne **Edit world map** oder die **World map library**.
 
 Die Bibliothek verhält sich gleich, egal wo du sie öffnest. Nimm **Add to chat** für eine unabhängige Kopie einer Vorlage oder **Link to chat** für eine dauerhafte gemeinsame Welt.
@@ -86,8 +86,8 @@ Wähl während der Game-Einrichtung World Maps aus und danach eine seiner Einric
 
 Nach **Use template** zeigt das Auswahlfenster zuerst **Shared worlds** und danach **Independent templates**:
 
-- **Use shared world** verknüpft das neue Game mit dieser kanonischen, kontoeigenen Welt. Das Game behält trotzdem den eigenen aktuellen Ort, den eigenen Verlauf, eigene Snapshots, eigene Bindungen und unveröffentlichte Entdeckungen.
-- **Use template** legt eine Game-eigene Arbeitskopie zur Prüfung an. Die Vorlage im Konto bleibt dabei unberührt.
+- **Use shared world** verknüpft das neue Game mit dieser kanonischen, verbindungseigenen Welt. Das Game behält trotzdem den eigenen aktuellen Ort, den eigenen Verlauf, eigene Snapshots, eigene Bindungen und unveröffentlichte Entdeckungen.
+- **Use template** legt eine Game-eigene Arbeitskopie zur Prüfung an. Die Vorlage der Verbindung bleibt dabei unberührt.
 
 Die Orte der gewählten Ressource werden zur hierarchischen Startwelt. Eine gewöhnliche Game-Karte wird nicht als Ersatz verwendet.
 
@@ -101,7 +101,7 @@ Aus der Bibliothek heraus kannst du eine Vorlage von Hand oder mit **Create with
 
 Jede Verwendung erzeugt eine unabhängige Arbeitskopie. Spätere Änderungen an der Vorlage ändern nichts an Chats, die sie schon kopiert haben, und Änderungen im Chat ändern nichts an der Vorlage.
 
-Vorlagen behalten kontoweite Grafikverweise auf die Global gallery. Nutzt du in einem Chat **Save as template**, stuft Maps die referenzierten Chat-Grafiken in die Global gallery hoch und greift auf ein identisches gemeinsames Bild zurück, falls es eines gibt. Gemeinsam ist nur die Grafik. Jede angewendete Karte bleibt eine unabhängige Kopie.
+Vorlagen behalten verbindungsweite Grafikverweise auf die Global gallery. Nutzt du in einem Chat **Als Vorlage speichern**, stuft Maps die referenzierten Chat-Grafiken in die Global gallery hoch und greift auf ein identisches gemeinsames Bild zurück, falls es eines gibt. Gemeinsam ist nur die Grafik. Jede angewendete Karte bleibt eine unabhängige Kopie.
 
 ## Chats mit einer gemeinsamen Welt verknüpfen
 
@@ -360,7 +360,7 @@ An den Anbieter gehen genau die bearbeiteten positiven und negativen Prompts aus
 
 ## Den automatischen Grafik-Prompt anpassen
 
-Öffne **Einstellungen → Bilder und Videos → Prompt-Überschreibungen** und wähl **Maps location artwork**. Das ist die globale Vorlage für Vorschau und Generierung automatischer Ortsgrafiken. Variablen nutzen die Syntax `${variableName}` und lassen sich aus dem Editor heraus einfügen.
+Öffne **Bibliothek → Chat-Setups → Bildeinstellungen → Prompts** und wähl **Maps location artwork**. Das ist die globale Vorlage für Vorschau und Generierung automatischer Ortsgrafiken. Variablen nutzen die Syntax `${variableName}` und lassen sich aus dem Editor heraus einfügen.
 
 | Variable | Bedeutung |
 | --- | --- |
@@ -465,7 +465,7 @@ Endgültiges Löschen entfernt den Ort aus dem Arbeitsentwurf und räumt beim Kl
 
 ### World Maps fehlt in Chat settings
 
-Installiere das Paket und starte Marinara neu. Der Chat muss ein Roleplay- oder Game-Chat sein. Schalte **Enable agents** ein und aktiviere dann **World Maps** unter **Tracker agents**.
+Installiere das Paket und starte Marinara neu. Der Chat muss ein Roleplay- oder Game-Chat sein. Schalte **Agenten aktivieren** ein und aktiviere dann **World Maps** unter **Abenteuer-Tools**.
 
 ### Add to chat oder Link to chat fehlt in der Weltbibliothek
 
@@ -516,7 +516,7 @@ Kein Weg über aktive über- oder untergeordnete Orte und verfügbare Direktverk
 
 ### Automatische Grafik-Prompts enthalten unerwünschtes Material
 
-- Das Game-Genre taucht immer auf: Öffne **Einstellungen → Bilder und Videos → Prompt-Überschreibungen → Maps location artwork**, entferne `${genreLine}` und speichere.
+- Das Game-Genre taucht immer auf: Öffne **Einstellungen → Medien → Prompt-Überschreibungen → Maps location artwork**, entferne `${genreLine}` und speichere.
 - Der Kampagnenstil taucht auf, obwohl er aus sein sollte: Prüf **Chat settings → Illustrator → Use campaign art style**. Steht der Schalter aus, sind `${campaignArtStyle}` und `${campaignArtStyleLine}` leer.
 - Ein übergeordnetes Wahrzeichen taucht in jedem untergeordneten Bild auf: Vermeide `${parentLocationDescription}` und `${locationPath}` in der Vorlage, solange sie nicht nötig sind.
 - Der negative Prompt enthält unerwarteten Text: Bearbeite das negative Feld vor dem Bestätigen und prüf danach die globale negative Bild-Einstellung. Die Vorlage von Maps baut nur den positiven Prompt.

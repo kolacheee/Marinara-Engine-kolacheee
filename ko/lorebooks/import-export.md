@@ -30,7 +30,7 @@ Marinara는 파일에 들어 있던 날짜를 생성 날짜로 그대로 씁니�
 
 [Chub](https://chub.ai/lorebooks)에 공유된 로어북은 파일을 먼저 저장하지 않고도 가져올 수 있습니다. 휴대폰 앱이 휴대폰 자체에서 Marinara를 실행할 때는 **Download**가 회색으로 표시되므로, 대신 로어북 파일을 가져오세요.
 
-1. **Library → Lorebooks**(라이브러리 → 로어북)를 열고 위쪽의 **Browse online**(온라인 둘러보기)을 클릭하세요. (클래식 레이아웃에서는 **Lorebooks** 패널을 열고 **Download**(다운로드)를 클릭하세요.) **Browse lorebooks online**(온라인 로어북 둘러보기)이라는 제목으로 Card Browser가 열립니다.
+1. **Library → Lorebooks**(라이브러리 → 로어북)를 열고 위쪽의 **Browse online**(온라인에서 찾아보기)을 클릭하세요. (클래식 레이아웃에서는 **Lorebooks** 패널을 열고 **Download**(다운로드)를 클릭하세요.) **Browse lorebooks online**(온라인 로어북 둘러보기)이라는 제목으로 Card Browser가 열립니다.
 2. 검색하거나 정렬하거나 태그로 필터링한 다음 로어북을 클릭하세요. 해당 페이지에 설명과 처음 30개 항목이 표시됩니다. 항목을 클릭하면 읽을 수 있습니다.
 3. **Imported tags**(가져온 태그)에서 **All tags**(모든 태그), **No tags**(태그 없음), **Existing only**(기존 태그만)(내 로어북에서 이미 쓰는 태그만) 중 하나를 고르세요.
 4. **Import**를 클릭하세요. 로어북과 모든 항목, 그림, 고른 태그가 **Lorebooks** 페이지에 나타납니다.
@@ -49,7 +49,7 @@ Chub는 성인용 로어북을 필터링할 수 없으므로 이 로어북들은
 
 | 형식 | 만들어지는 것 | 쓰는 경우 |
 | --- | --- | --- |
-| **Marinara Native** | 모든 항목 필드와 폴더. 파일 이름은 `.marinara.json`으로 끝납니다. | 로어북을 다른 Marinara 설치본으로 옮길 때. |
+| **Marinara native** | 모든 항목 필드와 폴더. 파일 이름은 `.marinara.json`으로 끝납니다. | 로어북을 다른 Marinara 설치본으로 옮길 때. |
 | **Compatible JSON** | 폴더가 없는 World Info 파일로, 이름이 `.json`으로 끝납니다. Marinara에만 있는 일부 정보는 빠집니다. | 다른 롤플레이 도구. |
 | **Markdown**(마크다운) | 항목마다 `## Name` 제목 하나와 `Keys:` 줄이 들어갑니다. | 텍스트 편집기에서 읽고 편집할 때. |
 | **CSV** | name, keys, content, folder, enabled, constant, probability 열이 있는 스프레드시트. | 스프레드시트에서 여러 항목을 편집할 때. |
@@ -58,10 +58,10 @@ Chub는 성인용 로어북을 필터링할 수 없으므로 이 로어북들은
 
 1. **Lorebooks** 페이지에서 **Select**(선택)(제목 옆의 체크 아이콘)를 클릭하세요. 클래식 **Lorebooks** 패널에서는 체크 표시 아이콘을 클릭하세요.
 2. 원하는 로어북을 하나씩 체크하세요.
-3. 아래쪽 막대에서 **Export**(내보내기)를 클릭하세요. **Export lorebook** 창이 열립니다.
+3. 선택한 개수가 표시되는 **Export**를 클릭하세요. **Export lorebook** 창이 열립니다.
 4. 형식을 고르세요. 브라우저가 선택한 형식의 파일을 로어북마다 하나씩 담은 zip 하나를 다운로드합니다. 파일 이름은 `marinara-lorebooks.zip` 등입니다.
 
-로어북을 하나만 선택하면 zip 없이 해당 로어북의 파일을 받습니다. zip을 다시 가져오려면 **Import lorebook** 창에서 가져오세요. 모든 필드와 폴더를 되살리려면 **Marinara Native**를 쓰세요.
+로어북을 하나만 선택하면 zip 없이 해당 로어북의 파일을 받습니다. zip을 다시 가져오려면 **Import lorebook** 창에서 가져오세요. 모든 필드와 폴더를 되살리려면 **Marinara native**를 쓰세요.
 
 <a id="import-entries-from-markdown-or-csv"></a>
 

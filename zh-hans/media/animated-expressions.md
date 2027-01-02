@@ -2,7 +2,7 @@
 
 动态表情是一小段循环播放的动画，用作角色的立绘。立绘就是聊天时 Marinara 显示的那张站姿角色画。普通的表情立绘是一张静态图，比如一张笑脸。动态表情会在它的位置上播放，并存成 GIF，这是一种本身就能循环播放一小段动画的图像文件。
 
-Marinara 分两步做出一个动态表情：先让一个 **Video generation**(视频生成) 连接生成一小段表情视频，再在你的电脑上把这段视频转成循环播放的 GIF。存好之后，它和其他立绘用起来完全一样。可下载的 **Expression Engine** 智能体会在场景需要某种情绪时显示它。见[角色立绘](../characters/sprites.md)和[可下载智能体参考](../agents/built-in-agents.md)。
+Marinara 分两步做出一个动态表情：先让一个 **视频生成** 连接生成一小段表情视频，再在你的电脑上把这段视频转成循环播放的 GIF。存好之后，它和其他立绘用起来完全一样。可下载的 **根据角色的情绪更换角色立绘。** 智能体会在场景需要某种情绪时显示它。见[角色立绘](../characters/sprites.md)和[可下载智能体参考](../agents/built-in-agents.md)。
 
 <a id="before-you-start"></a>
 
@@ -25,14 +25,14 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 
 使用的立绘生成器和生成静态立绘时相同。
 
-1. 打开角色的 **Character Editor**(角色编辑器)，或者用户角色的 **Persona Editor**(用户角色编辑器)。
-2. 点击 **Images**(图片) 选项卡，再点击顶部的 **Sprites**(立绘)。在 **Character sprites**(角色立绘) 中选择 **Facial Expressions**(面部表情) 分类。
+1. 打开角色的 **角色编辑器**，或者用户角色的 **人设编辑器**。
+2. 点击 **图片** 选项卡，再点击顶部的 **立绘**。在 **角色立绘** 中选择 **面部表情** 分类。
 3. 点击 **Add sprites**(添加立绘)，再点击 **Generate sprite**(生成立绘)。生成器会替换立绘列表，在原处打开。
 4. 勾选 **Generate animated portraits**(生成动态立绘)。生成器会切换到动态模式：图像选择器变成视频选择器，Marinara 一次生成一个表情，每个表情都是独立的短片。
 5. 选择你的视频连接。
 6. 填写 **外貌描述**，让服务知道角色长什么样。
 7. 选择要生成的表情。
-8. 生成单个表情点击 **Generate Animated Portrait**，一次生成多个则点击 **Generate Animated Portraits**。
+8. 生成单个表情点击 **生成动态肖像**，一次生成多个则点击 **生成动态肖像**。
 
 生成过程中会显示“Generating animated portrait GIFs...”生成结束后，检查结果，点击保存按钮把它们加到角色或用户角色上。如果某个表情失败，Marinara 会保留已完成的部分，并列出失败的表情名，方便重试。
 
@@ -53,8 +53,8 @@ Marinara 一次只生成一个动态表情，所以比生成静态立绘慢。�
 ## 故障排查
 
 - **生成失败，提示里提到 ffmpeg**：装上 ffmpeg，或者设置 `FFMPEG_PATH`。见[开始之前](#before-you-start)。
-- **选择器显示找不到视频连接**：先添加一个。见[场景视频生成](scene-video.md)。
-- **Generate Sprite 按钮是灰的**：在某些设备上，比如部分 Android 和 Termux 安装环境，Marinara 加载不了自带的图像库。这会关闭所有立绘生成功能，动态表情也在其中。
+- **页面显示“需要视频模型”**：先添加一个视频连接。见[场景视频生成](scene-video.md)。
+- **生成立绘 按钮是灰的**：在某些设备上，比如部分 Android 和 Termux 安装环境，Marinara 加载不了自带的图像库。这会关闭所有立绘生成功能，动态表情也在其中。
 - **保存下来的 GIF 仍然带背景**：这是正常的。见[背景不会被去除](#backgrounds-are-not-removed)。
 
 ## 相关指南

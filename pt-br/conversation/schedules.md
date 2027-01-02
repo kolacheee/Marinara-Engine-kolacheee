@@ -4,7 +4,12 @@ Mensagens autônomas são mensagens que um personagem envia primeiro, depois que
 
 As agendas são opcionais. Com as agendas desativadas, os personagens ainda entram em contato conforme a sua loquacidade (a frequência com que um personagem começa uma conversa) e a sua presença.
 
-Se você só quer uma agenda, vá para [Ative as agendas](#turn-on-schedules).
+Quanto tempo é "um tempo":
+
+- **Com agenda:** a espera definida na agenda do personagem, 2 horas se a agenda não disser outra coisa (três vezes mais enquanto o personagem está ocupado).
+- **Sem agenda:** de cerca de 30 minutos para um personagem que fala muito até 6 horas para um mais quieto (loquacidade 50 espera cerca de 3 horas). Enquanto sua presença está **Ausente**, a espera é menor: de 10 minutos a 3 horas.
+
+Vá para: [Ative as agendas](#turn-on-schedules) se você só quer uma agenda.
 
 ## Ative as mensagens autônomas
 
@@ -41,7 +46,9 @@ Um personagem também pode ter o seu próprio **Daily safety limit** (definido n
 
 ## Ative as agendas
 
-1. Em **Chat settings → Autonomous messaging**, ative **Schedules**. (No assistente de novo chat, a mesma opção se chama **Generate schedules**.) As agendas que já existem aparecem na hora.
+Antes de começar: ative **Mensagens autônomas**.
+
+1. Em **Configurações do chat → Mensagens autônomas**, ative **Agendas**. As agendas que já existem aparecem na hora.
 2. Escolha o seu fuso horário no campo abaixo dela.
 3. Clique em **Generate** para criar agendas para os personagens que não têm nenhuma. O botão passa a mostrar **Regenerate** quando já existem agendas.
 4. Espere terminar. Uma lista **Edit schedules** aparece então, com uma linha por personagem. Uma linha diz quantos dias estão preenchidos (por exemplo **3 days scheduled**) ou **Create schedule**. A lista só aparece quando já existem agendas.
@@ -51,7 +58,7 @@ Uma agenda pertence ao personagem e é reutilizada em todo chat de Conversation.
 
 Toda requisição de agenda usa o modelo da tarefa **Schedules** em **Connections → Jobs**. Enquanto essa tarefa não tiver modelo, ela usa o modelo do chat, ou o Main quando nenhum chat está aberto. O modelo **If it fails** da tarefa responde uma vez quando o primeiro retorna um erro. O **Character schedule manager** (gerenciador de agendas de personagens) e o editor de agenda têm, cada um, uma lista **Generation model** que substitui a tarefa só para aquela janela; essa escolha não é salva. As renovações e os outros lugares que geram agendas usam a tarefa.
 
-A renovação semanal automática fica desativada, a menos que você ative **Renew weekly** (renovar toda semana) para esse personagem no **Character schedule manager**. Abra-o com o botão de calendário no rodapé de **Chats**, na aba **CONVO**, ao lado da caixa de status.
+A renovação semanal automática fica desativada, a menos que você ative **Renovar semanalmente** para esse personagem no **Gerenciador de agendas**. Abra-o com o botão de calendário no rodapé da lista de chats, ao lado da caixa de status.
 
 O Marinara tenta uma renovação uma vez por chat a cada vez que a página do aplicativo carrega. Se ela falhar, ele não tenta de novo até você recarregar a página. Clique em **Generate** para tentar de novo.
 
@@ -145,22 +152,24 @@ Abra **Schedule AI** para fazer o modelo reescrever a agenda. Escolha uma **Week
 
 Se não funcionou: o seu rascunho é mantido. Se a chamada continuar falhando depois do modelo **If it fails**, clique no botão de novo. Uma resposta que o modelo escreveu no formato errado não é enviada ao modelo **If it fails**. Clique em **Stop** ou feche o editor para cancelar uma requisição em andamento. Se o editor mostrar **Edit generated schedule JSON**, o modelo devolveu um texto que não pôde ser lido. Corrija o texto ali e clique em **Apply to draft**.
 
-### Blocos diários
+### Atividades diárias
 
-Cada dia, de segunda a domingo, tem a sua própria linha. Um dia vazio mostra **No blocks scheduled for this day**. Cada bloco tem um status, um intervalo de tempo como `09:00-11:30` e uma atividade curta como `at work`.
+Cada dia, de segunda a domingo, tem sua própria linha. Um dia vazio mostra **Nenhuma atividade planejada para este dia.**. Cada atividade tem um status, um intervalo de horário como `09:00-11:30` e uma atividade curta como `at work`.
 
-1. Clique em **Add block** embaixo de um dia.
+1. Escolha o dia (no celular, toque no botão dele acima da visualização do dia) e clique em **Adicionar atividade** no topo das atividades desse dia. A página de agendas abre no dia de hoje, então as atividades de hoje já ficam prontas para editar sem escolher um dia primeiro. A atividade nova é adicionada ao fim da lista do dia e fica destacada. Ela começa como `09:00-10:00`, **Online**, `free`. No celular, **Adicionar atividade** também fica ao lado do nome do dia, acima da visualização, e você pode tocar em uma hora vazia na visualização do dia: uma atividade `free` de uma hora, começando naquele horário, é adicionada da mesma forma. A linha com **Salvar a agenda** fica no topo da tela enquanto você rola.
 2. Escolha um status: **Online**, **Away**, **Busy** ou **Offline**.
 3. Digite o intervalo de tempo e a atividade.
 4. Clique em **Save schedule**. **Cancel** fecha o editor sem salvar.
 
-Use o ícone de lixeira para remover um bloco. Para refazer um dia, digite uma dica em **Guide Monday** (ou no dia que você quer) e clique em **Regenerate Monday**.
+Use o ícone de lixeira para remover uma atividade. Para refazer um dia, escreva uma dica em **Guide Monday** (ou no dia que você quiser) e clique em **Regenerate Monday**.
 
-Durante um bloco **Offline**, o personagem nunca envia mensagem primeiro e deixa as suas mensagens sem resposta. Durante um bloco **Busy**, ele espera três vezes mais que o normal.
+Durante uma atividade **Offline**, o personagem nunca envia mensagens primeiro e deixa suas mensagens sem resposta. Durante uma atividade **Ocupado**, ele espera três vezes mais que o normal.
+
+Quando nenhuma atividade cobre o horário atual, o personagem fica **Online** com a atividade `free`, e o **Gerenciador de agendas** mostra **Livre**.
 
 ### Mova uma agenda entre personagens
 
-Clique em **Export schedule** para baixar o rascunho como um arquivo JSON (blocos semanais, resumo, loquacidade, momentos de check-in e tempos). No editor de outro personagem, clique em **Import schedule** para carregá-lo. O Marinara confere o arquivo e move a agenda para a semana atual. Nada é salvo até você clicar em **Save schedule**.
+Clique em **Exportar a agenda** para baixar o rascunho como um arquivo JSON (atividades semanais, resumo, loquacidade, momentos de check-in e tempos). No editor de outro personagem, clique em **Importar a agenda** para carregá-lo. O Marinara confere o arquivo e move a agenda para a semana atual. Nada é salvo até você clicar em **Salvar a agenda**.
 
 ## Receber uma resposta quando um personagem está offline
 

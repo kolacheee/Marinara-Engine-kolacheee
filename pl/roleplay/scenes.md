@@ -14,7 +14,7 @@ Zanim zaczniesz: otwórz czat Conversation, w którym jest już trochę wiadomo�
 2. Naciśnij <kbd>Enter</kbd>. Otwiera się okno **Scene prompt setup** (konfiguracja promptu sceny).
 3. Jeśli widzisz **Scene persona** (persona sceny), wybierz, w kogo się wcielasz. **Use the conversation persona** (użycie persony z czatu Conversation) zachowuje personę z czatu Conversation.
 4. Jeśli widzisz **Scene characters** (postacie sceny), zostaw włączone **Let the scene planner choose characters** (wybór postaci przez planistę sceny), żeby Marinara wybrała je sama. Możesz też to wyłączyć i wybrać co najmniej jedną postać.
-5. Wybierz **Prompt preset** (preset promptu). Zostaw **None** (brak), żeby użyć presetu z twojego domyślnego [profilu ustawień](../chats/settings-profiles.md#choosing-the-default-profile) Roleplay. Marinara zapamiętuje ten wybór dla kolejnej sceny.
+5. Wybierz **Preset promptu**. Zostaw **Brak**, żeby użyć presetu z twojej domyślnej [konfiguracji czatu](../chats/settings-profiles.md#choosing-the-default-chat-setup) Roleplay. Marinara zapamiętuje ten wybór dla kolejnej sceny.
 6. W sekcji **POV** wybierz sposób narracji: **First person**, **Second person** albo **Third person**.
 7. W sekcji **Tense** wybierz **Past**, **Present** albo **Future**.
 8. Opcjonalnie: wpisz uwagi w polu **Extra instructions** (dodatkowe wskazówki), żeby pokierować sceną.
@@ -28,10 +28,10 @@ Postać też może zaproponować scenę. Obok jej odpowiedzi pojawia się zapros
 
 Jak zaczyna się scena:
 
-- Przejmuje ustawienia z twojego domyślnego profilu ustawień Roleplay, tak jak każdy nowy czat Roleplay. [Profil ustawień](../chats/settings-profiles.md) to zapisany zestaw ustawień czatu.
+- Przejmuje ustawienia z twojej domyślnej konfiguracji czatu Roleplay, tak jak każdy nowy czat Roleplay. [Konfiguracja czatu](../chats/settings-profiles.md) to zapisany zestaw ustawień czatu.
 - Marinara najpierw dodaje maksymalnie dwie wiadomości narratora: krótką notatkę o tym, jak rozegrać scenę, a potem jej opis. Jeśli plan sceny nie ma notatki albo opisu, odpowiadająca im wiadomość jest pomijana.
 - Przy jednej postaci wiadomość otwierająca jest napisana jej głosem, a wypowiadane słowa są ujęte w podwójne cudzysłowy, chyba że twoje instrukcje pisania określają inny styl.
-- W scenie grupowej początek jest zgodny z trybem grupy w profilu. Domyślny jest tryb **Merged (narrator)** (odpowiedź scalona z narracją): jedna odpowiedź mówi głosem każdej postaci. W trybie **Individual** (osobno) wiadomość otwierającą pisze postać rozpoczynająca scenę. Zobacz [Czaty grupowe](../chats/group-chats.md#choose-who-speaks).
+- W scenie grupowej początek jest zgodny z trybem grupy w konfiguracji czatu. Domyślny jest tryb **Scalony (narrator)** (odpowiedź scalona z narracją): jedna odpowiedź mówi głosem każdej postaci. W trybie **Indywidualnie** (osobno) wiadomość otwierającą pisze postać rozpoczynająca scenę. Zobacz [Czaty grupowe](../chats/group-chats.md#choose-who-speaks).
 
 ## Użyj paska sceny
 
@@ -40,21 +40,20 @@ Przyciski na pasku nad polem wiadomości pozwalają sterować sceną. To, które
 | Przycisk | Co robi |
 | --- | --- |
 | **Back to conversation** (powrót do czatu Conversation) | Przenosi z powrotem do czatu Conversation, z którego wyszła scena. Scena zostaje otwarta. Widoczny tylko wtedy, gdy scena rozpoczęła się z czatu Conversation. |
-| **End scene** (zakończenie sceny) | Zapisuje podsumowanie i kończy scenę. Najpierw otwiera okno **End scene**. |
+| **Zakończ scenę** | Zapisuje podsumowanie i kończy scenę. Kliknij **Tak** przy pytaniu **Zakończyć i zapisać podsumowanie?**. |
 | **Discard** (odrzucenie) | Usuwa scenę i niczego nie zapisuje. Kliknij **Discard scene** (odrzuć scenę), żeby potwierdzić. |
 | **Convert** (przekształcenie) | Zamienia scenę w osobny, samodzielny czat Roleplay. Opis niżej. |
 
-Żeby zakończyć scenę, kliknij **End scene** w oknie **End scene**. Przycisk pokazuje **Saving...**, gdy Marinara zapisuje krótkie podsumowanie w czacie Conversation jako wspomnienie, a potem przenosi cię tam z powrotem. **Cancel** zostawia scenę otwartą. **Discard** niczego nie zachowuje. Zakończenie i odrzucenie sceny usuwają ją z twojego czatu Conversation.
+Żeby zakończyć scenę, kliknij **Zakończ scenę**, a potem **Tak** przy pytaniu **Zakończyć i zapisać podsumowanie?**. Przycisk pokazuje **Zapisywanie...**, gdy Marinara zapisuje krótkie podsumowanie w czacie Conversation jako wspomnienie, a potem przenosi cię tam z powrotem. **Nie** zostawia scenę otwartą. **Odrzuć** niczego nie zachowuje. Zakończenie i odrzucenie sceny usuwają ją z twojego czatu Conversation.
 
 ## Zmień sposób pisania podsumowania sceny
 
-Podsumowanie powstaje według promptu **Scene summary prompt** (prompt podsumowania sceny), czyli instrukcji wysyłanych do modelu po wiadomościach sceny. Domyślnie prosi on o żywe, ale zwięzłe podsumowanie liczące najwyżej 200 słów. Te ustawienia dotyczą każdej sceny i są niezależne od promptów **Chat summary** (podsumowanie czatu) w trybie Roleplay. Zobacz [Memory recall i podsumowania czatu](../agents/memory.md#chat-summary-roleplay).
+Podsumowanie powstaje według promptu **Prompt podsumowania sceny**, czyli instrukcji wysyłanych do modelu po wiadomościach sceny. Domyślnie prosi on o żywe, ale zwięzłe podsumowanie liczące najwyżej 200 słów. Te ustawienia dotyczą każdej sceny i są niezależne od promptów **Podsumowanie czatu** w trybie Roleplay. Zobacz [Memory recall i podsumowania czatu](../agents/memory.md#summaries-in-roleplay).
 
-1. Na pasku sceny kliknij **End scene**.
+1. Otwórz **Ustawienia czatu** w scenie i przejdź do sekcji **Prompt podsumowania sceny**. Otwiera ją też koło zębate obok **Tak** i **Nie** przy pytaniu **Zakończyć i zapisać podsumowanie?**.
 2. Kliknij **Save as template** (zapisanie jako szablon), wpisz nazwę, a potem kliknij **Save as template** w oknie, które się otworzy. Wbudowanego promptu domyślnego nie da się zmienić, więc edytujesz własną kopię.
 3. Edytuj tekst pod nagłówkiem **Scene summary prompt**. Zmiany zapisują się, gdy klikniesz poza polem.
 4. Wpisz liczbę w polu **Maximum words** (maksymalna liczba słów). `{{maxWords}}` w instrukcjach zostaje zastąpione tą liczbą.
-5. Kliknij **End scene**, żeby od razu utworzyć podsumowanie, albo **Cancel**. W obu przypadkach twoje ustawienia pozostają zapisane.
 
 Żeby przełączyć prompt, wybierz zapisany szablon albo **Built-in default** (wbudowany domyślny) z listy rozwijanej obok nagłówka **Scene summary prompt**. **Delete template** (usunięcie szablonu) usuwa wybrany szablon. **Restore defaults** (przywrócenie wartości domyślnych) przywraca wbudowany prompt domyślny i limit 200 słów, a twoje szablony zachowuje.
 

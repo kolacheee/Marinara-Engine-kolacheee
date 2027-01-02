@@ -48,7 +48,7 @@ Marinara 내보내기 파일이 정보를 가장 많이 담습니다. 나머지 
 | **Import tags**(가져오기 태그) | **Tag imported**(가져옴 태그 지정)(기본값 켜짐): **Imported**(가져옴) 태그를 추가합니다. |
 | | **Tag source**(출처 태그 지정)(기본값 켜짐): 파일의 출처를 추가합니다. SillyTavern 카드는 **ST**, `.charx`는 **CharX**, Marinara에서 내보낸 파일은 **Marinara**입니다. |
 
-Marinara 자체에서 내보낸 카드(**Compatible** 또는 **Marinara Native** 파일)를 다시 가져오면 두 태그 모두 붙지 않습니다. 내 카드를 다시 가져오는 것이기 때문입니다. 체크박스 아래 안내에도 이 내용이 표시됩니다. [Bot Browser](bot-browser.md)에서 가져온 카드에는 계속 사이트 태그가 붙습니다.
+Marinara 자체에서 내보낸 카드(**Compatible** 또는 **Marinara native** 파일)를 다시 가져오면 두 태그 모두 붙지 않습니다. 내 카드를 다시 가져오는 것이기 때문입니다. 체크박스 아래 안내에도 이 내용이 표시됩니다. [Bot Browser](bot-browser.md)에서 가져온 카드에는 계속 사이트 태그가 붙습니다.
 
 가져온 항목은 원래 이름과 설명을 유지합니다. 가져온 항목을 모두 찾으려면 검색란 옆의 **Tags**(태그) 필터에서 **Imported**를 고르세요. Library의 모든 가져오기 막대(Characters, Personas, Lorebooks, Presets)과 채팅 가져오기에 같은 **Import tags** 체크박스 두 개가 있습니다. [Bot Browser](bot-browser.md)는 **Chub**처럼 사이트 이름을 출처로 사용합니다.
 
@@ -101,7 +101,7 @@ SillyTavern 설치본 전체를 옮기려면 **Settings**(설정)의 **Imports**
 
 ### 제작자 노트
 
-제작자 노트는 **Characters**에서 각 카드 아래에 나오는 짧은 글이며, 여기에 사용자 지정 CSS를 보관하는 사람도 있습니다. 하나를 고르세요.
+제작자 노트는 작성자가 카드에 관해 남긴 글이며, 여기에 사용자 지정 CSS를 보관하는 사람도 있습니다. 하나를 고르세요.
 
 | 선택지 | 처리 방식 |
 | --- | --- |
@@ -123,13 +123,13 @@ SillyTavern 설치본 전체를 옮기려면 **Settings**(설정)의 **Imports**
 
 | 형식 | 저장되는 내용 | 적합한 상황 |
 | --- | --- | --- |
-| **Marinara Native** | Marinara 메타데이터, 스프라이트, 갤러리 이미지, 연결된 로어북이 담긴 `.marinara.json` 파일입니다. | Marinara 설치 환경 사이에서 캐릭터를 정보 손실 없이 옮길 때 |
+| **Marinara native** | Marinara 메타데이터, 스프라이트, 갤러리 이미지, 연결된 로어북이 담긴 `.marinara.json` 파일입니다. | Marinara 설치 환경 사이에서 캐릭터를 정보 손실 없이 옮길 때 |
 | **Compatible JSON** | 다른 앱에서 읽을 수 있는 일반 카드 파일입니다. 스프라이트나 갤러리 이미지처럼 Marinara에만 있는 부가 정보는 빠집니다. | JSON 카드를 읽는 다른 앱 |
-| **Compatible PNG Card** | 이미지 안에 데이터가 들어 있는 카드 이미지입니다. **Include sprites**를 체크하지 않으면 스프라이트와 갤러리 이미지가 제외됩니다(아래 참고). | SillyTavern, Chub, Risu처럼 PNG 카드를 받는 앱과 사이트. |
+| **Compatible PNG card** | 이미지 안에 데이터가 들어 있는 카드 이미지입니다. **Include sprites**를 체크하지 않으면 스프라이트와 갤러리 이미지가 제외됩니다(아래 참고). | SillyTavern, Chub, Risu처럼 PNG 카드를 받는 앱과 사이트. |
 
-캐릭터에 스프라이트가 있으면 창의 형식 목록 아래에 **Include sprites** 체크박스와 파일에 추가되는 용량(예: "약 7.5 MB 추가")이 표시됩니다. 처음에는 체크되어 있지 않습니다. 다른 앱은 Marinara 스프라이트를 무시하며, 스프라이트 때문에 PNG 카드 크기가 몇 배로 커질 수 있습니다. 다른 Marinara 사용자에게 PNG를 보낼 때 체크하면 받는 사람이 가져올 때 스프라이트도 함께 받습니다. **Marinara Native**는 항상 스프라이트를 유지합니다.
+캐릭터에 스프라이트가 있으면 창의 형식 목록 아래에 **Include sprites** 체크박스와 파일에 추가되는 용량(예: "약 7.5 MB 추가")이 표시됩니다. 처음에는 체크되어 있지 않습니다. 다른 앱은 Marinara 스프라이트를 무시하며, 스프라이트 때문에 PNG 카드 크기가 몇 배로 커질 수 있습니다. 다른 Marinara 사용자에게 PNG를 보낼 때 체크하면 받는 사람이 가져올 때 스프라이트도 함께 받습니다. **Marinara native**는 항상 스프라이트를 유지합니다.
 
-**Compatible PNG Card**는 편집기에서 자른 아바타를 사용하므로 다른 앱에서도 같은 구도로 표시됩니다. 자르지 않았으면 전체 그림을 사용합니다.
+**Compatible PNG card**는 편집기에서 자른 아바타를 사용하므로 다른 앱에서도 같은 구도로 표시됩니다. 자르지 않았으면 전체 그림을 사용합니다.
 
 모든 형식은 저장된 카드로 만듭니다. 방금 조정한 자르기처럼 편집기에 저장하지 않은 변경 내용이 있으면 **Export character** 창에 안내와 **Save changes**(변경 사항 저장)가 표시됩니다. 그 내용을 포함하려면 형식을 고르기 전에 저장하세요.
 
@@ -144,7 +144,7 @@ SillyTavern 설치본 전체를 옮기려면 **Settings**(설정)의 **Imports**
 
 세 형식 모두 캐릭터 이름 아래에 표시되는 짧은 메모인 **Title / comment**를 유지합니다. 직접 또는 카드를 공유받은 사람이 파일을 Marinara에 새 캐릭터로 가져오면 새 캐릭터에도 같은 메모가 들어갑니다. 다른 앱은 이 메모를 무시합니다.
 
-**Marinara Native**와 **Compatible PNG Card**는 카드의 [플레이어 설정](interactive-onboarding.md)을 유지하므로, 누군가 그 카드를 Marinara로 가져와도 카드가 여전히 질문을 합니다. **Compatible JSON**은 온보딩을 빼고 내보냅니다.
+**Marinara native**와 **Compatible PNG card**는 카드의 [플레이어 설정](interactive-onboarding.md)을 유지하므로, 누군가 그 카드를 Marinara로 가져와도 카드가 여전히 질문을 합니다. **Compatible JSON**은 온보딩을 빼고 내보냅니다.
 
 ## 캐릭터 여러 개 한꺼번에 내보내기
 
@@ -152,7 +152,7 @@ SillyTavern 설치본 전체를 옮기려면 **Settings**(설정)의 **Imports**
 2. 페이지 제목 옆의 체크 아이콘인 **Select**(선택)를 클릭하고 원하는 캐릭터를 클릭하세요.
 3. 아래쪽 막대에서 **Export**(내보내기)를 클릭하세요. Marinara가 `marinara-characters.zip`을 다운로드합니다.
 
-zip 안에는 캐릭터마다 **Marinara Native** 파일이 하나씩 들어 있습니다. 일괄 내보내기에는 PNG나 JSON 선택지가 없습니다. 그 형식이 필요하면 캐릭터를 하나씩 내보내세요. 캐릭터를 선택하는 다른 방법은 [캐릭터 라이브러리 정리하기](library-organization.md#export-or-delete-many-characters)를 참고하세요.
+zip 안에는 캐릭터마다 **Marinara native** 파일이 하나씩 들어 있습니다. 일괄 내보내기에는 PNG나 JSON 선택지가 없습니다. 그 형식이 필요하면 캐릭터를 하나씩 내보내세요. 캐릭터를 선택하는 다른 방법은 [캐릭터 라이브러리 정리하기](library-organization.md#export-or-delete-many-characters)를 참고하세요.
 
 ## 관련 가이드
 

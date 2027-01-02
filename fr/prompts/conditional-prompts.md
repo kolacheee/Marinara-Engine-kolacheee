@@ -321,7 +321,9 @@ Seuls les énoncés qu'une étape peut utiliser entrent dans son plan : sections
 
 #### Requêtes et durée
 
-Sur un compte Decision hébergé, un tour peut produire plusieurs requêtes facturées. Les énoncés peuvent être regroupés, mais l'activation des lorebooks, le contenu des entrées nouvellement activées, les correspondances récursives et les phases des agents peuvent nécessiter d'autres lots. Un modèle de chat local ajoute du temps de calcul plutôt que des frais, et répond à un `decision_choice:` par une question oui/non par option. Chaque énoncé a une limite de temps qui dépend du modèle de décision. Voir [Limites de temps](../connections/decision-models.md#time-limits).
+Sur une connexion de décision hébergée, un tour peut produire plusieurs requêtes facturées. Les énoncés peuvent être regroupés, mais l'activation des lorebooks, le contenu des entrées nouvellement activées, les correspondances récursives et les phases des agents peuvent nécessiter d'autres lots. Un modèle de chat local ajoute du temps de calcul plutôt que des frais, et répond à un `decision_choice:` par une question oui/non par option.
+
+Chaque requête a une limite de durée : 1,5 seconde par défaut pour une connexion de décision hébergée, ou 4 secondes pour une connexion de modèle de chat compatible OpenAI ou un modèle local. Voir [Limites de temps](../connections/decision-models.md#time-limits). Un modèle de raisonnement local ne s'exécute pas avant la réponse, sauf si tu actives **Soumettre aussi les agents qui s'exécutent avant la réponse. Chaque réponse attendra que le modèle ait fini de réfléchir.**.
 
 <a id="answer-reuse"></a>
 
@@ -344,7 +346,7 @@ Le cache de prompt du fournisseur, qui réutilise un début de prompt inchangé,
 Causes probables, dans l'ordre :
 
 1. Aucun modèle de décision n'est défini. Toutes les conditions de décision sont fausses. L'éditeur affiche un avertissement sous chaque champ qui en utilise une.
-2. Le modèle de décision ne répond pas : clé incorrecte, plus de crédits ou limite de requêtes sur un compte hébergé, modèle local arrêté ou trop lent, ou modèle de décision installé qui n'a pas démarré. Voir le [dépannage des modèles de décision](../connections/decision-models.md#troubleshooting).
+2. Le modèle de décision ne répond pas : clé incorrecte, plus de crédits ou limite de requêtes sur une connexion hébergée, modèle local arrêté ou trop lent, ou modèle de décision installé qui n'a pas démarré. Voir le [dépannage des modèles de décision](../connections/decision-models.md#troubleshooting).
 3. C'est un modèle de raisonnement qui, par défaut, ne répond pas aux vérifications effectuées avant la réponse.
 4. Trop d'énoncés à l'étape de planification, au-delà du budget.
 5. Il répond, mais sous son seuil. C'est généralement une question de formulation.

@@ -8,7 +8,7 @@ Jeder Charakter und jede Persona hat eine eigene Galerie. Öffne den Charakter i
 
 Die Galerie hat zwei Unter-Tabs:
 
-- **Bilder** enthält Bilder, die du hochlädst.
+- **Bilder** enthält Bilder, die du hochlädst oder mit KI erstellst.
 - **Videos** enthält Videos, die du hochlädst, dazu Szenenvideos und Clips von Videoanrufen, die zu diesem Charakter gehören.
 
 Die Galerie eines Chats ist etwas anderes. Sie enthält Szenenillustrationen und generierte Anhänge für genau diesen einen Chat. Kurzlebige Szenenbilder gehören dorthin, dauerhafte Bilder hierher.
@@ -47,7 +47,7 @@ Bevor du anfängst: Füge eine Verbindung zur Bildgenerierung hinzu.
 3. Liste bei einem Sticker- oder Emoji-Bogen die Namen unter **Zu zeichnende Sticker** oder **Zu zeichnende Emojis** auf, durch Kommas getrennt. Auf einen Bogen passen bis zu 16.
 4. Sticker und Emojis lassen sich nach dem Avatar oder dem [Charakterbogen](sprites.md#character-sheet) zeichnen: Kreuz das Kästchen für das gewünschte Bild an.
 5. Klick auf **Generieren**.
-6. Klick auf **Save as Background**, **Save Stickers** oder **Save Emoji** oder auf **Als Charakterbogen speichern**.
+6. Klick auf **Als Hintergrund speichern**, **Sticker speichern** oder **Emojis speichern** oder auf **Als Charakterbogen speichern**.
 
 <a id="choose-reference-pictures"></a>
 
@@ -77,12 +77,12 @@ Der Prompt für das Bildmodell wird aus den Feldern im Dialogfenster zusammenges
 
 ## Ein Galerie-Bild als eigenes Emoji oder Sticker markieren
 
-Ein eigenes Emoji ist ein kleines Bild mitten im Text, geschrieben als `:name:`. Ein Sticker ist ein größeres Bild als eigener Block, geschrieben als `sticker:name:`. Beides funktioniert nur in Chats im Conversation Mode, dem Chat-Modus im Messenger-Stil.
+Ein eigenes Emoji ist ein kleines Bild mitten im Text, geschrieben als `:name:`. Ein Sticker ist ein größeres Bild als eigener Block, geschrieben als `sticker:name:`. Beides funktioniert nur in Conversation-Chats, dem Chat-Modus im Messenger-Stil.
 
 1. Öffne **Bilder → Galerie** und wähle **Bilder**.
 2. Klick auf die kleine Tag-Schaltfläche oben links im Bild (Tooltip **Tag as emoji or sticker**).
 3. Klick auf **Make emoji** oder **Make sticker**.
-4. Gib im Dialogfenster **Custom Emoji** bzw. **Custom Sticker** einen Namen ein und bestätige.
+4. Gib im Dialogfenster **Eigenes Emoji** bzw. **Eigener Sticker** einen Namen ein und bestätige.
 
 Ein Name besteht aus 1 bis 32 Kleinbuchstaben, Ziffern und Unterstrichen. Andere Zeichen wandelt Marinara für dich um, sodass aus „Big Grin“ `big_grin` wird.
 
@@ -96,7 +96,7 @@ Sobald ein Bild markiert ist, zeigt seine eingeblendete Schaltfläche den Namen.
 - **Switch to sticker** oder **Switch to emoji** wechselt die Art. Dabei wird das Größenlimit der neuen Art geprüft, sodass ein Sticker größer als 256 mal 256 kein Emoji werden kann. Es erscheint eine Fehlermeldung, und die Art bleibt.
 - **Remove emoji** oder **Remove sticker** hebt die Markierung auf. Das Bild bleibt in der Galerie.
 
-Ein in der Galerie markiertes Emoji oder Sticker gilt nur für genau diesen einen Charakter oder diese Persona, und zwar in Chats im Conversation Mode, an denen sie beteiligt sind. Davon getrennt sind die globalen Sammlungen für Emojis und Sticker im Nachrichtenfeld. Trägt ein Galerie-Bild denselben Namen wie ein globaler Eintrag, gewinnt in diesem Chat die Galerie-Version. Namen werden nicht auf Eindeutigkeit geprüft, vergib deshalb pro Bild einen eigenen Namen.
+Ein in der Galerie markiertes Emoji oder Sticker gilt nur für genau diesen einen Charakter oder diese Persona, und zwar in Conversation-Chats, an denen sie beteiligt sind. Davon getrennt sind die globalen Sammlungen für Emojis und Sticker im Nachrichtenfeld. Trägt ein Galerie-Bild denselben Namen wie ein globaler Eintrag, gewinnt in diesem Chat die Galerie-Version. Namen werden nicht auf Eindeutigkeit geprüft, vergib deshalb pro Bild einen eigenen Namen.
 
 ## Ein Galeriebild als Hintergrund verwenden
 
@@ -110,13 +110,13 @@ Die Schaltfläche zeigt dann **Background:** mit den Orten. Klick darauf, um **E
 
 Bilder, die in einem Chat gemalt wurden, kannst du über die Schaltfläche mit dem Personensymbol aus der Chat-Galerie hierher verschieben. Siehe [Die Chat-Galerie](../chats/chat-gallery.md#per-image-actions).
 
-Beim Export als **Marinara Native** bleiben alle Markierungen (Emoji, Sticker und Hintergrund) in der Galerie erhalten.
+Beim Export als **Marinara-Format** bleiben alle Markierungen (Emoji, Sticker und Hintergrund) in der Galerie erhalten.
 
 <a id="describe-pictures"></a>
 
 ## Bilder beschreiben
 
-Jedes Galerie-Bild kann eine kurze Beschreibung dessen haben, was es zeigt. Conversation-Chats nutzen die Beschreibungen markierter Emojis und Sticker, um auszuwählen, welche angeboten werden (siehe [Emojis und Sticker beschreiben](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). Eine Beschreibung wird mit dem Bild gespeichert und in einen Export als **Marinara Native** aufgenommen.
+Jedes Galerie-Bild kann eine kurze Beschreibung dessen haben, was es zeigt. Conversation-Chats nutzen die Beschreibungen markierter Emojis und Sticker, um auszuwählen, welche angeboten werden (siehe [Emojis und Sticker beschreiben](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). Eine Beschreibung wird mit dem Bild gespeichert und in einen Export als **Marinara-Format** aufgenommen.
 
 - Um selbst eine zu schreiben, klick auf die Tag-Schaltfläche oben links im Bild und wähle **Beschreibung hinzufügen** oder zum Ändern **Beschreibung bearbeiten**.
 - Soll die KI sie schreiben, klick auf **Bilder auswählen**, wähle die Bilder aus und klick dann auf **Mit KI beschreiben**. Das Modell für **Bilder lesen** sieht sich jedes Bild an und schreibt eine kurze Beschreibung. Haben einige schon eine, kannst du nur die Bilder ohne Beschreibung oder alle erneut beschreiben lassen.
@@ -139,23 +139,23 @@ Jedes Bild in der Galerie eines Charakters kann im Chattext erscheinen: in einer
 
 Es funktioniert:
 
-- In **First Message**, **Alternative Begrüßungen** und **Example Dialogue** auf der Charakterkarte. Die Markdown-Vorschau des Felds zeigt das Bild schon beim Bearbeiten.
+- In **Erste Nachricht**, **Alternative Begrüßungen** und **Beispieldialog** auf der Charakterkarte. Die Markdown-Vorschau des Felds zeigt das Bild schon beim Bearbeiten.
 - In jeder Nachricht, die ein Charakter sendet, in Roleplay und im Conversation Mode.
 - In Gruppenchats. Bei einer Antwort mit mehreren Sprechern wird `self` für jeden Sprecher aufgelöst. Fehlt die Datei in der Galerie des Sprechers, prüft Marinara die anderen Charaktere im Chat, in der Reihenfolge des Chats. Haben zwei Charaktere denselben Dateinamen, gewinnt das eigene Bild des Sprechers.
 
 Es funktioniert nicht:
 
-- **In deinen eigenen Nachrichten**. Sie haben keinen sprechenden Charakter, deshalb erscheint ein Verweis mit `self` als defektes Bild. Willst du selbst ein Bild eines Charakters posten, nutze die Einfügefunktion des Asset-Browsers im Chat. Sie schreibt die vollständige Form `card://characters/<id>/...`.
+- **In deinen eigenen Nachrichten**. Sie haben keinen sprechenden Charakter, deshalb erscheint ein Verweis mit `self` als defektes Bild. Willst du selbst ein Bild eines Charakters posten, gib etwas ins Suchfeld der **Galerie** des Chats ein und klick auf das Bild. Damit wird die vollständige Form `card://characters/<id>/...` eingefügt.
 - **In Systemnachrichten**. Sie zeigen keine Markdown-Bilder, deshalb erscheint der Verweis als Text.
 - **In Persona-Galerien**. Deine Nachrichten haben keinen Sprecher, verwende deshalb die Persona-Form `card://personas/<id>/gallery/<file>`.
 
-Ein vollständiger Link enthält die interne ID des Charakters, und IDs werden beim Import eines Charakters neu erzeugt. Vollständige Links brechen deshalb bei allen, mit denen du den Charakter teilst. Die Form mit `self` enthält keine ID. Sie überlebt einen Export und Import als **Marinara Native**, weil die Galerie-Bilder mit ihren Dateinamen im Export mitreisen. Exporte als **Compatible PNG Card** und **Compatible JSON** enthalten die Galerie nicht, sodass nach dem Teilen auf diesem Weg kein Galerie-Verweis funktionieren kann. Nimm **Marinara Native**, wenn ein Charakter Galerie-Bilder verwendet.
+Ein vollständiger Link enthält die interne ID des Charakters, und IDs werden beim Import eines Charakters neu erzeugt. Vollständige Links brechen deshalb bei allen, mit denen du den Charakter teilst. Die Form mit `self` enthält keine ID. Sie überlebt einen Export und Import als **Marinara-Format**, weil die Galerie-Bilder mit ihren Dateinamen im Export mitreisen. Exporte als **Kompatible PNG-Karte** und **Kompatibles JSON** enthalten die Galerie nicht, sodass nach dem Teilen auf diesem Weg kein Galerie-Verweis funktionieren kann. Nimm **Marinara-Format**, wenn ein Charakter Galerie-Bilder verwendet.
 
 <a id="save-web-images-from-greetings"></a>
 
 ### Webbilder aus Begrüßungen speichern
 
-Viele Karten zeigen in ihren Begrüßungen Bilder von anderen Websites, und solche Links können ins Leere laufen. Zeigen **First Message** oder **Alternative Begrüßungen** Webbilder, hat **Dialog & Begrüßungen** die Schaltfläche **Save images locally** (Bilder lokal speichern).
+Viele Karten zeigen in ihren Begrüßungen Bilder von anderen Websites, und solche Links können ins Leere laufen. Zeigen **Erste Nachricht** oder **Alternative Begrüßungen** Webbilder, hat **Dialog & Begrüßungen** die Schaltfläche **Bilder lokal speichern**.
 
 1. Öffne den Tab **Card** und such **Dialog & Begrüßungen**.
 2. Klick auf **Save images locally**. Marinara lädt die Bilder in die Galerie herunter und ersetzt jeden Link durch einen Verweis `card://self/gallery/...`.

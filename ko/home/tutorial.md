@@ -23,7 +23,7 @@
 - 마지막 카드에서 마치는 방법은 **Get started**(시작하기) 하나입니다. **X**도 같은 동작을 합니다. **Get started**, 마지막 카드의 **X**, **Teach me the AI basics**는 **Diligent Student**(성실한 학생) 업적을 엽니다. **Get started**(시작하기), 마지막 카드의 **X**, **Teach me the AI basics**(AI 기초 배우기), **Introduction to AI roleplay**(AI 롤플레이 입문)을 누르면 **Diligent Student**(성실한 학생) 업적이 해제되며, **Skip**(건너뛰기)로는 해제되지 않습니다.
 - 마지막 카드에서는 AI 채팅이 처음인 사람을 위한 **AI basics**(AI 기초) 투어도 제안합니다. **Teach me the AI basics**(AI 기초 배우기)를 클릭해 시작하거나 **Get started**를 클릭해 나중으로 미루세요. 튜토리얼을 건너뛰면 첫 Main 모델을 설정한 뒤 작은 창에서 한 번 묻습니다. 어느 쪽이든 홈의 **Things to try → See all → AI basics**(시도해 볼 것 → 모두 보기 → AI 기초)에서 투어를 계속 찾을 수 있습니다. [AI 기초](ai-basics.md)를 참고하세요.
 - 마지막 카드에는 첫 캐릭터와 첫 채팅을 함께 만들어 보는 **Introduction to AI roleplay**(AI 롤플레이 입문)도 있습니다. [AI 롤플레이 입문 진행하기](#play-the-introduction-to-ai-roleplay)를 참고하세요.
-- 마지막 카드에는 앱 안 가이드의 언어를 고르는 목록이 있습니다. **Get started**, **Teach me the AI basics**, 마지막 카드의 **X**는 선택한 언어를 저장하며, **Skip**은 언어를 그대로 둡니다. 나중에 **Settings → General → Language → Documentation Language**(설정 → 일반 → 언어 → 문서 언어)에서 바꿀 수 있습니다.
+- 마지막 카드에는 앱 안 가이드의 언어를 고르는 목록이 있습니다. **Get started**, **Teach me the AI basics**, 마지막 카드의 **X**는 선택한 언어를 저장하며, **Skip**은 언어를 그대로 둡니다. 나중에 **Settings → General → Language → Documentation language**(설정 → 일반 → 언어 → 문서 언어)에서 바꿀 수 있습니다.
 
 ## 투어 작동 방식
 
@@ -66,6 +66,8 @@ Mari의 카드는 실제 화면 옆에 표시되고, 다음에 클릭하거나 �
 카드에 **This step is on another screen.**(이 단계는 다른 화면에 있습니다)이라고 나오면 **Take me there**(그곳으로 이동)를 클릭해 그 화면을 여세요.
 
 ## 참고: 각 단계
+
+컴퓨터용 버전입니다. 휴대폰과 태블릿용 버전에서는 7단계를 빼므로 모두 18단계입니다.
 
 | # | 카드 제목 | 다루는 내용 |
 | --- | --- | --- |

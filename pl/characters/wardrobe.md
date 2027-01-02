@@ -108,10 +108,10 @@ Tagi, które nie są słowami kluczowymi, tylko oznaczają elementy dla ciebie i
 
 ## Importowanie lub eksportowanie garderoby
 
-Kliknij **Import / Export** (import i eksport) w sekcji **Garderoba**, żeby otworzyć **Import / Export wardrobe** (import i eksport garderoby).
+Otwórz menu **⋯** obok nagłówka **Garderoba**.
 
-- **Export JSON** (eksport JSON) pobiera stroje i przemiany karty jako jeden plik JSON. Zaznacz **Include N pictures** (dołączenie N obrazów) (N to liczba obrazów), żeby umieścić w pliku obrazy referencyjne i awatary, co zwiększa jego rozmiar.
-- **Import JSON** (import JSON) wczytuje elementy z eksportu garderoby aplikacji Marinara Engine, garderoby Slurp, pliku JSON karty postaci lub listy strojów. Upuść pliki na pole lub wklej JSON, a następnie kliknij **Preview items** (podgląd elementów). Zaznacz wybrane elementy i kliknij **Import N items** (import N elementów). Włącz **Replace current wardrobe** (zastąpienie bieżącej garderoby), żeby zastąpić elementy zamiast dodawać nowe za nimi.
+- **Eksportuj JSON** pobiera stroje i przemiany karty jako jeden plik JSON. **Eksportuj JSON z obrazami (N)** (N to liczba obrazów) umieszcza w nim także obrazy referencyjne i awatary, co zwiększa rozmiar pliku.
+- **Importuj plik JSON...** wczytuje elementy z eksportu garderoby aplikacji Marinara Engine, garderoby Slurp, pliku JSON karty postaci lub listy strojów. **Wklej JSON...** przyjmuje ten sam tekst ze schowka. W obu przypadkach lista otwiera się bezpośrednio w sekcji **Garderoba**: zaznacz wybrane elementy i dodaj je.
 
 Elementy przekraczające limit 100 są pomijane. Kliknij **Zapisz**, żeby zachować zaimportowane elementy.
 

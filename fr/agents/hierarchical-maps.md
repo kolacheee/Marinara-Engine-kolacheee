@@ -1,6 +1,6 @@
 # World Maps : installation, création et déplacements
 
-World Maps donne à ton histoire une carte de lieux qui peuvent s'emboîter les uns dans les autres, par exemple une côte, une ville, un quartier et une auberge. Cela fonctionne dans les chats Roleplay et Game. Marinara sait toujours où se trouve l'équipe, et l'IA s'en sert pour rester cohérente. Pour l'essayer : installe **World Maps** dans **Agent organizer** (organisateur d'agents), redémarre, puis suis le [Démarrage rapide](#quick-start).
+World Maps donne à ton histoire une carte de lieux qui peuvent s'emboîter les uns dans les autres, par exemple une côte, une ville, un quartier et une auberge. Cela fonctionne dans les chats Roleplay et Game. Marinara sait toujours où se trouve l'équipe, et l'IA s'en sert pour rester cohérente. Pour l'essayer : installe **World Maps** depuis **Bibliothèque → Agents**, redémarre, puis suis le [Démarrage rapide](#quick-start).
 
 Au lieu d'un seul lieu en texte libre, le monde est un ensemble de lieux imbriqués :
 
@@ -15,7 +15,7 @@ The Shattered Coast
 
 Marinara conserve dans cette hiérarchie un lieu actuel qui fait autorité. Le fil d'Ariane du moment, les détails exacts du lieu, les destinations proches et le lore éligible qui y est rattaché peuvent servir de contexte à la réponse suivante. Maps peut aussi suivre un déplacement explicite ou une découverte établis par le dernier message de l'utilisateur. La narration visible de l'IA peut en décrire le résultat, mais elle ne peut ni déplacer la carte ni inventer des lieux toute seule.
 
-Les cartes peuvent être indépendantes dans chaque chat, ou reliées à un même monde partagé appartenant au compte. Les modèles créent des copies indépendantes que tu peux modifier séparément. Un monde partagé conserve au contraire une seule hiérarchie canonique et un seul jeu d'illustrations, tandis que chaque chat relié garde son lieu actuel, son historique de déplacements, ses instantanés et ses liaisons avec Game.
+Les cartes peuvent être indépendantes dans chaque chat, ou reliées à un même monde partagé appartenant à la connexion. Les modèles créent des copies indépendantes que tu peux modifier séparément. Un monde partagé conserve au contraire une seule hiérarchie canonique et un seul jeu d'illustrations, tandis que chaque chat relié garde son lieu actuel, son historique de déplacements, ses instantanés et ses liaisons avec Game.
 
 ## Ce que propose la fonctionnalité
 
@@ -25,7 +25,7 @@ World Maps t'apporte :
 - des vues en liste, en carte positionnée et en couches ordonnées, les déplacements parent/enfant et les liens directs ;
 - les voyages vers n'importe quel lieu connecté, une étape par tour ou tout l'itinéraire en un seul tour ;
 - des déplacements et des découvertes validés, établis par ton dernier message ;
-- des modèles valables pour tout le compte et des mondes partagés que tu peux relier à plusieurs chats Roleplay et Game, ainsi que des brouillons par chat, avec revue ;
+- des modèles valables pour toute la connexion et des mondes partagés que tu peux relier à plusieurs chats Roleplay et Game, ainsi que des brouillons par chat, avec revue ;
 - des brouillons et extensions de carte assistés par l'IA, des descriptions publiques, une mémoire privée pour le modèle et du lore attaché au lieu exact ;
 - l'import et l'export portables, avec en option le lore lié et les illustrations ;
 - des images de référence et des arrière-plans pour les lieux, et une génération par lots, avec revue, des illustrations manquantes ;
@@ -35,7 +35,7 @@ Les destinations disponibles font partie du contexte du modèle. Quand les choix
 
 ## Choisir la bonne relation de carte
 
-La bibliothèque contient deux ressources réutilisables appartenant au compte, tandis que chaque chat garde son propre lieu et son propre historique à l'exécution. World Maps distingue les ressources par un identifiant interne, pas par leur nom. Quand une ressource tout juste enregistrée porterait le même nom qu'une autre, World Maps ajoute **(copy)** ou un numéro.
+La bibliothèque contient deux ressources réutilisables appartenant à la connexion, tandis que chaque chat garde son propre lieu et son propre historique à l'exécution. World Maps distingue les ressources par un identifiant interne, pas par leur nom. Quand une ressource tout juste enregistrée porterait le même nom qu'une autre, World Maps ajoute **(copy)** ou un numéro.
 
 | Ressource ou état                     | Appartient à                          | À choisir quand                                                                                     | Ce que les modifications ultérieures touchent                     |
 | ------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -51,7 +51,7 @@ Copier n'est pas relier. Les commandes **Use template** (utiliser un modèle), *
 
 ## Démarrage rapide
 
-1. Ouvre **Agents**, clique sur **Agent organizer** et installe **World Maps**. Redémarre Marinara quand l'application te le demande, car le package contient du code serveur.
+1. Ouvre **Bibliothèque → Agents**, trouve **World Maps** dans l'onglet **Tous** et clique sur **Obtenir**. Redémarre Marinara quand l'application te le demande, car le package contient du code serveur.
 2. Ouvre un chat Roleplay ou Game.
 3. Ouvre **Agents → World Maps** et active-le pour le chat. Tu peux aussi l'activer dans **Chat settings → Agents** (réglages du chat → agents).
 4. Crée la carte avec **Use template**, **Create with AI** (créer avec l'IA) ou **Build manually** (construire à la main). Les chats existants peuvent aussi importer un fichier de carte.
@@ -65,13 +65,13 @@ Si ça n'a pas marché, voir [World Maps n'apparaît pas dans Chat settings](#wo
 
 ## Installer et activer le package
 
-La page World Maps affiche la version installée et son état de disponibilité, la bibliothèque de cartes du monde du compte, le chat qu'elle cible et l'état de la carte de ce chat. Installer le package le rend disponible. Cela ne l'active pas dans tous les chats.
+La page World Maps affiche la version installée et son état de disponibilité, la bibliothèque de cartes du monde de la connexion, le chat qu'elle cible et l'état de la carte de ce chat. Installer le package le rend disponible. Cela ne l'active pas dans tous les chats.
 
 ### Roleplay
 
 1. Ouvre le chat Roleplay et clique sur **Chat settings**.
 2. Active **Enable agents** (activer les agents).
-3. Sous **Tracker agents** (agents de suivi), active **World Maps**.
+3. Sous **Outils d'aventure**, active **World Maps**.
 4. Ouvre **Edit world map** (modifier la carte du monde) ou la **World map library** (bibliothèque de cartes du monde).
 
 La bibliothèque se comporte de la même façon, où que tu l'ouvres. Utilise **Add to chat** pour obtenir une copie de modèle indépendante, ou **Link to chat** pour un monde partagé durable.
@@ -86,8 +86,8 @@ Pendant la configuration de Game, choisis World Maps, puis sélectionne l'une de
 
 Après avoir choisi **Use template**, le sélecteur affiche d'abord **Shared worlds** (mondes partagés), puis **Independent templates** (modèles indépendants) :
 
-- **Use shared world** relie la nouvelle partie Game à ce monde canonique appartenant au compte. La partie Game garde malgré tout son propre lieu actuel, son historique, ses instantanés, ses liaisons et ses découvertes non publiées.
-- **Use template** crée une copie de travail appartenant à la partie Game, pour que tu la vérifies. Elle ne modifie jamais le modèle du compte.
+- **Use shared world** relie la nouvelle partie Game à ce monde canonique appartenant à la connexion. La partie Game garde malgré tout son propre lieu actuel, son historique, ses instantanés, ses liaisons et ses découvertes non publiées.
+- **Use template** crée une copie de travail appartenant à la partie Game, pour que tu la vérifies. Elle ne modifie jamais le modèle de la connexion.
 
 Les lieux de la ressource sélectionnée deviennent le monde de départ hiérarchique. Aucune carte de Game classique de repli ne vient prendre sa place.
 
@@ -101,7 +101,7 @@ Depuis la bibliothèque, tu peux créer un modèle à la main ou avec **Create w
 
 Chaque utilisation crée une copie de travail indépendante. Les modifications apportées ensuite au modèle ne changent rien aux chats qui l'ont déjà copié, et les modifications faites dans un chat ne changent pas le modèle.
 
-Les modèles conservent des références vers les illustrations de la galerie globale, valables pour tout le compte. Quand tu utilises **Save as template** (enregistrer comme modèle) depuis un chat, Maps fait passer dans la galerie globale les illustrations du chat référencées, et réutilise une image partagée identique quand il en existe une. Seules les illustrations sont partagées. Chaque carte appliquée reste une copie indépendante.
+Les modèles conservent des références vers les illustrations de la galerie globale, valables pour toute la connexion. Quand tu utilises **Enregistrer comme modèle** depuis un chat, Maps fait passer dans la galerie globale les illustrations du chat référencées, et réutilise une image partagée identique quand il en existe une. Seules les illustrations sont partagées. Chaque carte appliquée reste une copie indépendante.
 
 ## Relier plusieurs chats à un même monde partagé
 
@@ -359,7 +359,7 @@ Ce sont les prompts positifs et négatifs exactement tels qu'affichés dans la r
 
 ## Personnaliser le prompt d'illustration automatique
 
-Ouvre **Paramètres → Images et vidéo → Remplacements de prompt** et sélectionne **Maps location artwork**. C'est le modèle global utilisé par Maps pour prévisualiser et générer les illustrations de lieu automatiques. Les variables s'écrivent avec la syntaxe `${variableName}` et s'insèrent depuis l'éditeur.
+Ouvre **Bibliothèque → Configurations de chat → Réglages des images → Prompts** et sélectionne **Maps location artwork**. C'est le modèle global utilisé par Maps pour prévisualiser et générer les illustrations de lieu automatiques. Les variables s'écrivent avec la syntaxe `${variableName}` et s'insèrent depuis l'éditeur.
 
 | Variable                                            | Signification                                              |
 | --------------------------------------------------- | ---------------------------------------------------------- |
@@ -464,7 +464,7 @@ La suppression définitive retire le lieu du brouillon de travail et nettoie ses
 
 ### World Maps n'apparaît pas dans Chat settings
 
-Installe le package et redémarre Marinara. Le chat doit être un chat Roleplay ou Game. Active **Enable agents**, puis active **World Maps** sous **Tracker agents**.
+Installe le package et redémarre Marinara. Le chat doit être un chat Roleplay ou Game. Active **Activer les agents**, puis active **World Maps** sous **Outils d'aventure**.
 
 ### Add to chat ou Link to chat n'apparaît pas dans la bibliothèque de mondes
 
@@ -515,7 +515,7 @@ Aucun chemin passant par des parents et des enfants actifs et par des liens dire
 
 ### Les prompts d'illustration automatiques contiennent des éléments indésirables
 
-- Le genre de Game apparaît toujours : ouvre **Paramètres → Images et vidéo → Remplacements de prompt → Maps location artwork**, retire `${genreLine}` et enregistre.
+- Le genre de Game apparaît toujours : ouvre **Paramètres → Médias → Remplacements de prompt → Maps location artwork**, retire `${genreLine}` et enregistre.
 - Le style de campagne apparaît alors qu'il devrait être désactivé : vérifie **Chat settings → Illustrator → Use campaign art style**. Quand cet interrupteur est désactivé, `${campaignArtStyle}` et `${campaignArtStyleLine}` sont vides.
 - Un point de repère parent apparaît sur toutes les images d'enfant : évite `${parentLocationDescription}` et `${locationPath}` dans le modèle, sauf s'ils sont nécessaires.
 - Le prompt négatif contient du texte inattendu : modifie le champ négatif avant de confirmer, puis vérifie le réglage d'image négatif global. Le modèle de Maps ne construit que le prompt positif.

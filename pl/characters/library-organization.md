@@ -80,15 +80,12 @@ Sortowanie **Najpierw ulubione** i usuwanie tagu ze wszystkich postaci są dost�
 
 Z górnej części panelu możesz:
 
-- Kliknąć **Download** (pobranie), żeby otworzyć [Card Browser](bot-browser.md) i znaleźć postacie w publicznych serwisach.
-- Kliknąć **Open Library** (otwarcie biblioteki), żeby otworzyć większą, pełnoekranową siatkę tych samych postaci.
-- Kliknąć **New** (nowa, ikona plusa), żeby otworzyć okno **Utwórz postać**.
-- Kliknąć **Import** (import, ikona pobierania), żeby zaimportować plik postaci. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md).
-- Kliknąć **Select** (zaznaczanie, ikona ptaszka), żeby włączyć tryb zaznaczania do działań zbiorczych.
+- Kliknij **Pobierz**, żeby otworzyć [Przeglądarkę kart](bot-browser.md) i znaleźć postacie na publicznych stronach.
+- Kliknij **Dodaj**, żeby otworzyć okno **Utwórz postać**.
+- Kliknij **Import / Eksport**, żeby zaimportować pliki postaci albo wyeksportować kilka postaci. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md).
+- Kliknij **Więcej działań** (przycisk **⋯** obok menu sortowania) i wybierz **Zaznacz postacie**, żeby włączyć tryb zaznaczania do działań zbiorczych.
 
-Pełna biblioteka zapamiętuje zaznaczoną kartę, kolejność sortowania i pozycję przewijania, gdy otwierasz postać do edycji i wracasz.
-
-Każdy wiersz pokazuje awatar, nazwę, opcjonalną linię z tytułem, autora i wersję, do 3 tagów oraz przybliżoną liczbę tokenów. Mała plakietka z gwiazdką oznacza ulubioną postać. Po najechaniu na wiersz pojawiają się **Duplicate** (duplikowanie) i **Delete** (usuwanie). Przy dużej liczbie postaci kliknij **Load more** (wczytanie kolejnych) na dole, żeby wczytać następną stronę.
+Każdy wiersz pokazuje awatar, imię, opcjonalny tytuł, twórcę i wersję, do 3 tagów oraz przybliżoną liczbę tokenów. Mała plakietka z gwiazdką oznacza ulubioną postać. Najedź na wiersz, żeby zobaczyć **Duplikuj** i **Usuń**.
 
 <a id="search"></a>
 
@@ -104,7 +101,7 @@ Wpisz tekst w pole wyszukiwania na górze. Tekst zastępczy to **Search characte
 | `-vampire` | To samo dla tagu jednowyrazowego. Cudzysłowy można pominąć. |
 | `mage -tag:"villain"` | Karty pasujące do "mage", bez tych z tagiem "villain". |
 
-Zwykłe wyszukiwanie fraz nadal działa. Ten sam sposób wyszukiwania działa w pełnoekranowej bibliotece Character Library i dla person.
+Zwykłe wyszukiwanie fraz nadal działa. Ten sam sposób wyszukiwania działa dla person.
 
 ## Sortowanie (klasyczny układ)
 
@@ -129,8 +126,8 @@ Sortowanie według rozmiaru pomaga znaleźć karty do skrócenia lub rozbudowani
 
 Foldery grupują pokrewne postacie, na przykład według historii albo serii, dzięki czemu długą listę łatwiej przejrzeć. Są opcjonalne, a nowy układ pokazuje te same foldery.
 
-1. Kliknij **New Folder** (nowy folder). Pojawia się folder o nazwie **unnamed**.
-2. Zmień jego nazwę: kliknij go dwukrotnie, dotknij go dwukrotnie albo zaznacz go i naciśnij <kbd>F2</kbd>. Wpisz nową nazwę i naciśnij <kbd>Enter</kbd>.
+1. Kliknij **Nowy folder**, wpisz nazwę i kliknij **Utwórz**.
+2. Żeby później zmienić jego nazwę, kliknij go dwukrotnie, dotknij go dwukrotnie albo zaznacz go i naciśnij <kbd>F2</kbd>. Wpisz nową nazwę i naciśnij <kbd>Enter</kbd>.
 3. Przeciągnij wiersz postaci na folder, żeby umieścić ją w środku. Gdy masz już folder, wyświetla się wskazówka **Drag and drop characters to folders, double-click or double-tap to rename**.
 
 Żeby wyjąć postać z folderu, najedź na jej wiersz wewnątrz folderu i kliknij przycisk usuwania z folderu albo przeciągnij ją na zewnątrz. Kliknięcie folderu rozwija go lub zwija. Liczba obok jego nazwy mówi, ile postaci jest w środku.
@@ -159,7 +156,7 @@ Folder nie może znaleźć się wewnątrz siebie ani jednego ze swoich podfolder
 
 ## Używanie folderu jako składu czatu grupowego
 
-Każdy folder jest też zapisanym składem postaci do czatów grupowych. Podczas przygotowywania czatu z więcej niż jedną postacią **Add from Folder** (dodanie z folderu) dodaje wszystkie postacie z folderu w jednym kroku. Zobacz [Czaty grupowe w trybach Conversation i Roleplay](../chats/group-chats.md).
+Każdy folder jest też zapisanym składem postaci do czatów grupowych. Podczas przygotowywania czatu z więcej niż jedną postacią **Dodaj z folderu** (dodanie z folderu) dodaje wszystkie postacie z folderu w jednym kroku. Zobacz [Czaty grupowe w trybach Conversation i Roleplay](../chats/group-chats.md).
 
 ## Ulubione i tagi
 
@@ -189,22 +186,25 @@ Gdy wyszukiwanie niczego nie znajduje przy wybranych tagach lub filtrze **Ulubio
 
 Strony **Persony** i **Księgi wiedzy** mają taki sam przycisk **Tagi**, podobnie jak **Presety**. Wpisywanie `tag:name` w polu wyszukiwania nadal działa na każdej z nich.
 
-W klasycznym panelu, gdy postacie mają tagi, pojawia się przycisk **Tagi** z liczbą, na przykład **Tagi (12)**. Kliknij go, żeby rozwinąć pełną listę:
+W klasycznym panelu, gdy postacie mają tagi, pojawia się przycisk **Tagi** z ich liczbą, na przykład **Tagi (12)**. Kliknij go, żeby otworzyć pełną listę:
 
-- Kliknij tag, żeby dodać go do filtrów. Przy kilku zaznaczonych tagach pasuje postać, która ma którykolwiek z nich.
-- Kliknij X przy tagu, żeby usunąć ten tag ze wszystkich postaci, które go mają. Pojawia się prośba o potwierdzenie: **Remove tag "name" from all characters?**
+- Kliknij tag, żeby włączyć go jako filtr. Kliknij ponownie, żeby go wykluczyć, i trzeci raz, żeby wyczyścić wybór.
+- Przy kilku włączonych tagach **Wszystkie (AND)** (domyślnie) pokazuje postacie, które mają każdy z nich. **Dowolny (OR)** pokazuje postacie, które mają co najmniej jeden.
+- Kliknij przycisk kosza przy tagu, żeby usunąć go ze wszystkich postaci, które go mają. Pojawi się prośba o potwierdzenie: **Usunąć tag "name" ze wszystkich postaci?**
 - **Clear** (wyczyszczenie) pojawia się, gdy filtr tagów jest aktywny. Kliknij go, żeby wyczyścić filtry tagów.
 
-Żeby zamiast tego wykluczyć tag, użyj `-tag:` w polu wyszukiwania, jak pokazano w sekcji [Wyszukiwanie](#search).
+Możesz też wykluczyć tag przez `-tag:` w polu wyszukiwania, jak pokazano w sekcji [Wyszukiwanie](#search).
 
 ## Eksportowanie lub usuwanie wielu postaci (klasyczny układ)
 
-1. Kliknij **Select** na górze panelu. W każdym wierszu pojawia się pole wyboru.
+1. Kliknij **Więcej działań** (przycisk **⋯** obok menu sortowania), a potem **Zaznacz postacie**. W każdym wierszu pojawia się pole wyboru.
 2. Kliknij postacie, które chcesz zaznaczyć. Nagłówek panelu pokazuje, ile jest zaznaczonych.
 3. Skorzystaj z paska akcji na dole.
 
-Pasek akcji ma dwa przyciski:
+Pasek działań ma następujące przyciski:
 
+- **Przenieś** umieszcza zaznaczone postacie w folderze.
+- **Tagi** dodaje, usuwa lub zmienia nazwy tagów we wszystkich zaznaczonych postaciach.
 - **Export** (eksport) pobiera zaznaczone postacie jako jeden plik zip o nazwie `marinara-characters.zip`, w natywnym formacie aplikacji Marinara Engine.
 - **Delete** usuwa zaznaczone postacie. Najpierw pojawia się pytanie: **Delete N characters?**
 

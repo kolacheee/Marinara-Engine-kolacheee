@@ -10,7 +10,7 @@ Termos usados neste guia:
 - **Card CSS** é o CSS colocado dentro de um card. Ele define o tema das mensagens daquele card.
 - **Card theming** (tema do card) é o controle, por chat, que liga o Card CSS. Ele fica em **Chat settings → Characters** (configurações do chat → personagens), ou em **Party** (equipe) no Game.
 - Um **seletor** é a parte de uma regra de CSS que escolhe quais elementos serão estilizados. Um espaço entre dois seletores significa "dentro de", então `.a .b` corresponde a um `.b` que está dentro de um `.a`.
-- Um **layout** é a forma como as mensagens ficam dispostas. O Conversation tem o layout de linhas **Linear** e o layout **Bubbles**.
+- Um **layout** é a forma como as mensagens ficam dispostas. O Conversation tem o layout de linhas **Linear** e o layout **Balões**.
 
 ## Início rápido
 
@@ -45,7 +45,7 @@ Você acrescenta o CSS ao card e depois liga o recurso no chat.
 
 As mensagens do personagem mudam na hora.
 
-Se não funcionou: os botões **Disabled**, **Exclusive** e **Chat** só aparecem quando um personagem ativo no chat tem CSS no campo **Creator notes**. O CSS de persona sozinho não faz os botões aparecerem, então o tema de uma persona também precisa de um personagem no chat com um bloco `<style>`. Verifique se o seu bloco `<style>` foi salvo.
+Se não funcionou: os botões **Desativado**, **Exclusivo** e **Chat** só aparecem quando um personagem ativo no chat tem CSS no campo **Notas do criador**. O CSS de persona sozinho não faz os botões aparecerem, então o tema de uma persona também precisa de um personagem no chat com um bloco `<style>`. Verifique se o seu bloco `<style>` foi salvo. Em chats de Roleplay, **Colorir os nomes dos personagens no texto** fica em **Personagens**, abaixo de **Adicionar personagem**.
 
 O nome ganha um brilho rosa e o texto fica rosa-claro em todos os layouts. A regra da bolha acrescenta um degradê roxo com borda rosa. `.mari-message-bubble` só existe no layout **Bubbles** e no roleplay, então no layout padrão de Conversation, o **Linear**, a regra da bolha não faz nada.
 
@@ -140,7 +140,7 @@ Roleplay e Conversation têm a mesma estrutura. Fique com as classes `mari-*` e 
 | `[data-card-css] p`, `[data-card-css] span` | Parágrafos e trechos em linha dentro do texto. |
 | `[data-grouped]` | Mensagens seguidas do mesmo personagem. Só no Conversation. Use `[data-card-css]:not([data-grouped])` para a primeira mensagem de um conjunto. |
 
-Para mudar o layout, abra **Settings → Appearance → Conversation presentation → Chat layout** (Configurações → Aparência → Apresentação do Conversation → Layout do chat). No **Linear**, estilize `.mari-message-content` (o texto) e `[data-card-css]` (a linha), já que não há bolha.
+Para mudar o layout, abra **Configurações → Conversation → Layout do Conversation → Layout do chat**. No **Linear**, estilize `.mari-message-content` (o texto) e `[data-card-css]` (a linha), já que não há bolha.
 
 Uma bolha estilizada:
 
@@ -209,7 +209,7 @@ O cartão da janelinha é o elemento de escopo. Mire nele com `[data-card-css].m
 | `[data-card-css] .mari-about-me-avatar` | O invólucro do avatar ampliado. Use `... > div` para o círculo. |
 | `[data-card-css] .mari-about-me-status` | O pontinho de status de presença (só personagens). |
 | `[data-card-css] .mari-about-me-name` | O título com o nome de exibição. |
-| `[data-card-css] .mari-about-me-handle` | A linha secundária com @nome, que aparece quando o nome de exibição no Convo é diferente. |
+| `[data-card-css] .mari-about-me-handle` | A linha secundária com @nome, que aparece quando o nome de exibição no Conversation é diferente. |
 | `[data-card-css] .mari-about-me-presence` | A linha de status ou de atividade (só personagens). |
 | `[data-card-css] .mari-about-me-box` | A caixa que contém o About me. |
 | `[data-card-css] .mari-about-me-label` | A legenda "ABOUT ME". |
@@ -426,5 +426,5 @@ Output a single <style> block I can paste into Creator Notes.
 ## Guias relacionados
 
 - [Configurações de aparência](appearance-settings.md)
-- [Temas de CSS personalizados (Theme library)](custom-css-themes.md)
+- [Temas de CSS personalizados](custom-css-themes.md)
 - [Criando e editando personagens](../characters/creating-and-editing-characters.md)

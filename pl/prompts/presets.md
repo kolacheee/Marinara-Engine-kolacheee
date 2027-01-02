@@ -2,7 +2,7 @@
 
 Preset to zapisany schemat promptu, czyli tekstu, który Marinara wysyła do modelu przy każdej odpowiedzi. Decyduje o tym, co trafia do promptu i w jakiej kolejności: twoje instrukcje, karta postaci, twoja persona, historia czatu, wpisy z lorebooków i inne elementy. Zbuduj go w **Preset editor** (edytor presetów), a potem przypisz do czatu.
 
-Presety budują prompt w czatach **Roleplay**. Czaty **Conversation** i **Game** korzystają zamiast tego z jednego pola promptu (zobacz [Czaty Conversation i Game](#conversation-and-game-chats)). Presety nie wymagają klucza API, ale do wysłania promptu nadal potrzebne jest działające konto. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Presety budują cały prompt z sekcji w czatach **Roleplay**. Czaty **Conversation** i **Game** też korzystają z presetu, ale tylko z jednego tekstu promptu: promptu Conversation lub Game (pola **Conversation** i **Game** w edytorze) oraz jego **Parametry**. To właśnie **preset**, który wybierasz podczas rozpoczynania rozmowy Conversation. Zobacz [Czaty Conversation i Game](#conversation-and-game-chats). Presety nie wymagają klucza API, ale do wysłania promptu nadal potrzebne jest działające połączenie. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 ## Przypisywanie presetu do czatu
 
@@ -24,67 +24,97 @@ Jeśli preset ma zmienne, otwiera się okno **Configure preset variables** (konf
 <a id="create-a-preset"></a>
 ## Tworzenie presetu
 
-1. Otwórz panel **Presets** z górnego paska.
-2. Kliknij **Add** (Dodaj, ikona plusa). Otworzy się okno **Create preset** (Utwórz preset).
+1. Otwórz **Biblioteka → Presety**. Biblioteka znajduje się po prawej.
+2. Kliknij **Nowy preset**. Nowy, niezapisany preset otwiera się jako strona.
 3. Wpisz nazwę w polu **Name** (nazwa). To pole jest wymagane. Jeśli chcesz, dodaj opis w polu **Description** (opis).
-4. Kliknij **Create** (utwórz). Preset otwiera się w **Preset editor**.
-5. Zbuduj prompt w zakładce **Sections** (sekcje).
+4. Kliknij **Zapisz** u góry. Wcześniej nic nie jest zapisywane. Preset otwiera się w **Edytor presetu** z domyślną kolejnością promptów.
+5. Zbuduj prompt w **Kolejność promptów** po lewej.
 6. Jeśli zmieniasz coś w innych zakładkach, kliknij **Save** (zapisanie) w prawym górnym rogu.
 
 Zakładka **Sections** (Sekcje) zapisuje się sama: sekcje, grupy i zmienne są zapisywane w trakcie edycji. W pozostałych zakładkach kliknij **Save** po każdej zmianie. **Revert** (Przywróć) wraca do ostatniego zapisu. Jeśli wychodzisz z edytora z niezapisanymi zmianami, Marinara je zapisuje.
 
-Aby wyeksportować preset, kliknij **More** (Więcej, trzy kropki) na górnym pasku, a potem **Export preset** (Eksportuj preset). Jeśli masz niezapisane zmiany, Marinara najpierw prosi o zapisanie. Aby usunąć preset, kliknij **More**, a potem **Delete preset** (Usuń preset).
+Aby wyeksportować preset, otwórz menu **⋯** u góry i wybierz **Eksportuj**. Jeśli masz niezapisane zmiany, Marinara najpierw prosi o zapisanie. Aby utworzyć plik do importu w aplikacji SillyTavern, wybierz **Eksportuj do aplikacji SillyTavern** w tym samym menu. Zobacz [Eksport do aplikacji SillyTavern](#export-for-sillytavern). Aby usunąć preset, otwórz menu **⋯** u góry i wybierz **Usuń preset**. W klasycznym układzie eksport to ikona strzałki w górę (podpowiedź **Eksportuj preset**), a usuwanie to ikona kosza.
 
-## Panel Presets
+<a id="export-for-sillytavern"></a>
 
-Panel ma cztery zakładki: **Prompts** (prompty), **Regexes** (skrypty regex), **Tools** (narzędzia) i **Profiles** (profile). Każda ma u góry ten sam rząd przycisków i pole wyszukiwania. W zakładce **Prompts** kliknij **Add**, żeby utworzyć preset, albo **Import / Export** (importuj / eksportuj), żeby wczytać plik `.json` lub `.zip` albo zapisać presety jako pliki. Żeby przenieść, wyeksportować lub usunąć kilka naraz, kliknij **More actions** (Więcej działań, trzy kropki obok pola wyszukiwania), a potem **Select presets** (Zaznacz presety). **Select all** (Zaznacz wszystko) zaznacza wszystkie presety widoczne w wynikach wyszukiwania. Zakładka **Regexes** zawiera skrypty regex. Zobacz [Skrypty regex](../extending/regex-scripts.md#manage-your-scripts). Zakładka **Tools** zawiera własne narzędzia. Zobacz [Własne narzędzia](../extending/custom-tools.md). Zakładka **Profiles** zawiera profile ustawień czatu. Zobacz [Profile ustawień](../chats/settings-profiles.md#the-profiles-tab).
+### Eksport do aplikacji SillyTavern
+
+**Eksportuj do aplikacji SillyTavern** zapisuje preset jako preset uzupełniania czatu dla SillyTavern. Zaimportuj go w panelu **AI Response Configuration** aplikacji SillyTavern. Plik zachowuje:
+
+- kolejność promptów, rolę każdego promptu, jego stan włączenia i wstawianie na określonej głębokości,
+- opakowanie XML lub Markdown, zapisane w tekście promptu. Grupa staje się promptem otwierającym i zamykającym wokół jej promptów,
+- znaczniki Character, Persona, World Info, Chat Examples i historii czatu jako własne znaczniki SillyTavern,
+- zmienne presetu, takie jak `{{POV}}`, wypełnione domyślnym wyborem presetu,
+- temperaturę, Top P, Top K, Min P, kary i prefill asystenta,
+- skrypty regex powiązane z presetem.
+
+Znaczniki, na które SillyTavern nie ma miejsca, takie jak podsumowanie czatu, przywoływanie pamięci i dane agentów, są pomijane. **Eksportuj** (własny plik aplikacji Marinara) zachowuje wszystko.
+
+## Strona Presety
+
+**Biblioteka → Presety** pokazuje twoje presety w tabeli z kolumnami **Opis**, **Sekcje**, **Autor**, **Domyślny** i **Zaktualizowano**. U góry są **Importuj** (wczytanie pliku `.json`) i **Nowy preset**. **Wszystkie** / **Domyślne** zawęża listę, **Tagi** obok wyszukiwania pokazują tylko presety z wybranymi tagami (importowane presety mają tag **Zaimportowane** i źródło, na przykład **ST**), **Lista** / **Galeria** przełącza widok, a menu sortowania oferuje **Ostatnio edytowane**, **Od A do Z**, **Od Z do A** i **Moja kolejność**. Kliknij preset, aby go otworzyć.
+
+Aby uporządkować presety:
+
+- **⋯** na końcu wiersza (lub kliknięcie wiersza prawym przyciskiem myszy) zawiera **Duplikuj**, **Przenieś do folderu**, **Eksportuj**, **Eksportuj do aplikacji SillyTavern**, **Zaznacz** i **Usuń**. **Duplikuj** tworzy edytowalną kopię i ją otwiera; tak dostosujesz wbudowany preset. Presetu domyślnego nie można usunąć.
+- Przeciągnij wiersz nad inny lub pod niego, aby ustawić własną kolejność. Menu sortowania przełącza się na **Moja kolejność**.
+- **Nowy folder** (ikona folderu obok tytułu) grupuje presety. Przeciągnij preset na folder lub użyj **Przenieś do folderu**.
+- **Usuń** przenosi utworzony przez ciebie preset do **Ostatnio usunięte**, a komunikat potwierdzający ma opcję **Cofnij**. Przywróć go tam w ciągu 30 dni. Usunięcie wbudowanego presetu zamiast tego przywraca jego wartości domyślne. Zobacz [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted).
+- **Zaznacz** (ikona zaznaczenia obok tytułu) pozwala wybrać kilka presetów, a potem użyć na pasku u dołu **Przenieś do folderu**, **Eksportuj** (jeden `marinara-presets.zip`) lub **Usuń**.
+
+Skrypty regex mają własną stronę, [Biblioteka → Skrypty regex](../extending/regex-scripts.md), podobnie jak własne narzędzia: [Biblioteka → Własne narzędzia](../extending/custom-tools.md).
+
+## W klasycznym układzie: panel Presety
+
+Panel ma cztery zakładki: **Prompty** (prompty), **Regexy** (skrypty regex), **Narzędzia** (narzędzia) i **Konfiguracje czatu**. Każda ma u góry ten sam rząd przycisków i pole wyszukiwania. W zakładce **Prompty** kliknij **Dodaj**, żeby utworzyć preset, albo **Import / Eksport** (importuj / eksportuj), żeby wczytać plik `.json` lub `.zip` albo zapisać presety jako pliki. Żeby przenieść, wyeksportować lub usunąć kilka naraz, kliknij **Więcej działań** (Więcej działań, trzy kropki obok pola wyszukiwania), a potem **Zaznacz presety** (Zaznacz presety). **Zaznacz wszystko** (Zaznacz wszystko) zaznacza wszystkie presety widoczne w wynikach wyszukiwania. Zakładka **Regexy** zawiera skrypty regex. Zobacz [Skrypty regex](../extending/regex-scripts.md#manage-your-scripts). Zakładka **Narzędzia** zawiera własne narzędzia. Zobacz [Własne narzędzia](../extending/custom-tools.md). Zakładka **Konfiguracje czatu** zawiera konfiguracje czatu. Zobacz [Konfiguracje czatu](../chats/settings-profiles.md#the-chat-setups-tab).
 
 - Pole **Search presets** (wyszukiwanie presetów) filtruje listę.
 - Menu sortowania oferuje opcje **Manual order** (kolejność ręczna), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens** (najwięcej tokenów) i **Fewest tokens** (najmniej tokenów). Rozmiar obejmuje tylko tekst włączonych sekcji, czyli instrukcje, które preset wysyła zawsze. Sekcje znaczników, takie jak postać, lorebook i historia czatu, są wypełniane osobno dla każdego czatu i nie wliczają się do rozmiaru. Szacunek widać w każdym wierszu. Przy **Manual order** przeciągnij wiersz albo naciśnij <kbd>Alt</kbd>+<kbd>Up</kbd> lub <kbd>Alt</kbd>+<kbd>Down</kbd> na zaznaczonym wierszu. Na ekranie dotykowym naciśnij i przytrzymaj wiersz, żeby go podnieść.
 - **New folder** (nowy folder) grupuje presety. Przeciągnij preset na folder, a nazwę folderu zmień podwójnym kliknięciem lub podwójnym stuknięciem. Foldery mogą zawierać inne foldery: zobacz [Foldery w folderach](../characters/library-organization.md#folders-inside-folders).
 
-Każdy wiersz pokazuje nazwę, format opakowania, liczbę sekcji i autora. Plakietka **DEFAULT** oznacza preset domyślny wyróżniony gwiazdką. Kliknij wiersz, żeby go otworzyć.
+Każdy wiersz pokazuje nazwę, format opakowania, liczbę sekcji i autora. Plakietka **DOMYŚLNY** oznacza preset domyślny. Kliknij wiersz, żeby go otworzyć.
 
-### Pływające okno panelu Presets (komputer)
+## Strony edytora presetów
 
-Kliknij **Float Presets** (pływające okno Presets) w nagłówku panelu (przycisk obrazu w obrazie) albo pociągnij mocno za nagłówek, żeby otworzyć panel we własnym oknie obok swojej pracy. W szerokim oknie lista w każdej zakładce pokazuje wiersze w dwóch kolumnach, a w bardzo szerokim w trzech. Okno przesuwasz, dokujesz i zamykasz tak samo jak okno Settings: zobacz [Pływające okno panelu obok twojej pracy](../chats/windows-and-layouts.md#float-a-panel-beside-your-work-computer).
+Lewa kolumna edytora pokazuje strony presetu pod nagłówkiem **preset**, a niżej **Kolejność promptów**, czyli listę jego sekcji. Kliknij stronę lub sekcję, aby otworzyć ją po prawej. Na telefonie edytor otwiera listę tych samych stron; **Przegląd** nazywa się tam **Szczegóły**. W klasycznym układzie strony są zakładkami u góry, a **Kolejność promptów** to zakładka **Sekcje**.
 
-## Zakładki panelu Preset editor
-
-| Zakładka | Co zawiera |
+| Strona | Co zawiera |
 | --- | --- |
 | **Overview** | Nazwa, autor, opis, obrazek i format opakowania. |
-| **Parameters** | Początkowe ustawienia generowania. Zobacz [Parametry generowania](generation-parameters.md). |
-| **Sections** | Struktura promptu, zbudowana z bloków i znaczników. |
+| **Prompty trybów** | Prompty trybów dla czatów Conversation i Game oraz **Ustawienia historii gry**. Zakładka **Prompty** w klasycznym układzie. |
+| **Zmienne** | Zmienne presetu. Zobacz [Zmienne presetu](preset-variables.md). |
 | **Prompts** | Prompty trybów dla czatów Conversation i Game. |
 | **Regex** | Skrypty regex powiązane z tym presetem oraz **Scoped regex default** (domyślny tryb skryptów regex przypisanych do postaci). Zobacz [Skrypty regex](../extending/regex-scripts.md). |
+| **Kolejność promptów** | Struktura promptu, zbudowana z bloków i znaczników. Zobacz [Sekcje i znaczniki](#sections-and-markers). |
 
-### Zakładka Overview
+### Przegląd
 
 - **Name** to tytuł widoczny w panelu **Presets**.
 - **Description** to krótkie podsumowanie.
 - **Wrap format** (format opakowania) decyduje o tym, jak sekcje są formatowane (zobacz [Formaty opakowania](#wrap-formats)).
 - **Author** (autor) to opcjonalna nazwa twórcy, przydatna przy udostępnianiu presetu.
+- **Tagi** porządkują presety dla filtra **Tagi** na stronie Presety. Wpisz tag i naciśnij Enter albo kliknij **×** przy tagu, aby go usunąć.
 
 Dwa kafelki tylko do odczytu pokazują liczniki **Sections** i **Groups**.
 
-### Zakładka Prompts
+### Prompty trybów
 
 - **Conversation mode** to pole tekstowe na prompt trybu Conversation w tym presecie. Zostaw je puste, żeby używać wbudowanego promptu.
 - **Roleplay mode** nie da się tu edytować. Tryb Roleplay korzysta z promptu złożonego z twoich sekcji w **Sections**.
 - **Game mode** to pole tekstowe na prompt trybu Game w tym presecie. Zostaw je puste, żeby używać wbudowanego promptu.
+- **Ustawienia historii gry** przenoszą styl historii, przemoc i granice treści do trybu Game Mode. Zobacz [Ustawienia historii gry](#game-story-settings).
 
 <a id="game-story-settings"></a>
 #### Ustawienia historii gry
 
 Preset może zawierać styl historii, poziom przemocy i granice treści dla trybu Game mode, aby nie trzeba było ustawiać ich dla każdej gry. Zobacz [Styl historii, przemoc i granice treści](../game/story-settings.md#story-style-violence-and-content-boundaries).
 
-1. W zakładce **Prompts**, w sekcji **Game story settings** (Ustawienia historii gry), włącz **Bring story settings to games that use this preset** (Przenoś ustawienia historii do gier korzystających z tego presetu).
+1. Na stronie **Prompty trybów**, w sekcji **Ustawienia historii gry** (Ustawienia historii gry), włącz **Przenieś ustawienia historii do gier korzystających z tego presetu** (Przenoś ustawienia historii do gier korzystających z tego presetu).
 2. Wybierz **Story style** (Styl historii) i poziom **Violence** (Przemoc). **Follow rating** (Zgodnie z kategorią treści) zachowuje w każdej grze domyślny poziom przemocy dla jej kategorii treści.
 3. Opcjonalnie: wpisz **Content boundaries** (Granice treści), po jednej w wierszu.
 4. Kliknij **Save**.
 
-Gdy wybierzesz preset dla gry, w kreatorze konfiguracji albo w **Chat settings → Prompt preset** (ustawienia czatu, preset promptu), gra przejmuje z presetu styl historii i przemoc. Granice z presetu są dodawane do granic już ustalonych w grze, więc żadne z własnych granic gry nie są usuwane. Późniejsze zmiany presetu nie zmieniają gier, w których już go wybrano. Ustawienie jest zachowywane przy powielaniu, eksporcie i imporcie presetu.
+Gdy wybierzesz preset dla gry, na stronie konfiguracji albo w **Ustawienia czatu → Preset promptu** (ustawienia czatu, preset promptu), gra przejmuje z presetu styl historii i przemoc. Granice z presetu są dodawane do granic już ustalonych w grze, więc żadne z własnych granic gry nie są usuwane. Późniejsze zmiany presetu nie zmieniają gier, w których już go wybrano. Ustawienie jest zachowywane przy powielaniu, eksporcie i imporcie presetu.
 
 ## Edycja presetu Marinara's Universal Preset
 
@@ -99,12 +129,12 @@ Usunięcie presetu w panelu **Presets** również przywraca jego wartości domy�
 
 Gdy aktualizacja przynosi nową wersję presetu, Marinara wprowadza ją tylko wtedy, gdy preset nie ma twoich zmian. Jeśli je ma, twoje zmiany zostają, a **Przywróć domyślne** zastępuje twój preset nową wersją.
 
-Ten preset dostarcza tekst promptu, ale żadnych parametrów generowania, więc jego zakładka **Parameters** nie ma żadnych ustawień. Jego starsze zapisane ustawienia próbkowania, rozumowania, formatowania i tokenów są ignorowane, a zamiast nich obowiązują ustawienia twojego modelu, nadpisania czatu i wartości domyślne aplikacji.
+Ten preset dostarcza tekst promptu, ale żadnych parametrów generowania, więc jego strona **Parametry** nie ma żadnych ustawień. Jego starsze zapisane ustawienia próbkowania, rozumowania, formatowania i tokenów są ignorowane, a zamiast nich obowiązują ustawienia twojego połączenia, nadpisania czatu i wartości domyślne aplikacji.
 
 <a id="sections-and-markers"></a>
 ## Sekcje i znaczniki
 
-W zakładce **Sections** budujesz prompt. Sekcje składają się w całość od góry do dołu.
+W **Kolejność promptów** budujesz prompt. Sekcje składają się w całość od góry do dołu.
 
 1. Kliknij **Add section** (dodanie sekcji).
 2. Wybierz **Prompt block** (blok promptu), znacznik albo sekcję agenta. Lista jest pogrupowana według tego, co sekcja wstawia, a pole wyszukiwania znajduje sekcję po nazwie lub opisie. **In preset** (w presecie) pokazuje, co preset już zawiera.
@@ -130,7 +160,7 @@ Wiersz znacznika ma plakietkę **MARKER**. W większości znaczników nie da si�
 Pięć rzadziej używanych znaczników:
 
 - **Current scene summary** (podsumowanie bieżącej sceny) i **Recalled scenes** (przywołane sceny) umieszczają podsumowania tworzone przez Advanced memory recall. Bez znacznika **Recalled scenes** pojawiają się one przed historią czatu. Zobacz [Advanced memory recall](../agents/advanced-memory.md#preset-placement).
-- **Others' public faces** (publiczny wizerunek innych postaci) umieszcza publiczne wizerunki pozostałych postaci w grupowym czacie Roleplay w trybie Individual z włączoną opcją **Others' public faces**. Umieść go obok **Character info** lub **Persona**, żeby opisy całej obsady były razem. Bez tego znacznika albo gdy jest ukryty trafiają one tuż po pierwszej wiadomości systemowej. Zobacz [Czaty grupowe](../chats/group-chats.md).
+- **Podsumowania publiczne innych** umieszcza publiczne podsumowania pozostałych postaci w grupowym czacie Roleplay w trybie Individual z włączoną opcją **Podsumowania publiczne innych**. Umieść go obok **Informacje o postaciach** lub **Persona**, żeby opisy całej obsady były razem. Bez tego znacznika albo gdy jest ukryty trafiają one tuż po pierwszej wiadomości systemowej. Zobacz [Czaty grupowe](../chats/group-chats.md).
 - **Current wardrobe** (bieżąca garderoba) umieszcza notatkę o tym, co każda postać ma na sobie w tym czacie. Bez tego znacznika trafia ona tuż po historii czatu. Ukryj znacznik, żeby pominąć notatkę. Zobacz [Tworzenie i edycja postaci](../characters/creating-and-editing-characters.md).
 - **ID macro cards** (karty wstawiane makrem identyfikatora) umieszcza karty postaci, które wciągasz do promptu, wpisując identyfikator karty postaci w podwójnych nawiasach klamrowych. Bez tego znacznika trafiają w domyślne miejsce. Zobacz [Makra promptów](macros.md).
 
@@ -159,7 +189,7 @@ Kontrolki wiersza:
 
 Grupa zamyka kilka sekcji w jednym pojemniku.
 
-1. W zakładce **Sections** kliknij **Groups** (grupy), a potem **New group** (nowa grupa).
+1. W **Kolejność promptów** kliknij **Grupy** (grupy), a potem **Nowa grupa** (nowa grupa).
 2. Kliknij nazwę grupy, żeby ją zmienić.
 3. Rozwiń sekcję i wybierz grupę z jej listy rozwijanej **Group**.
 
@@ -170,12 +200,12 @@ Przy formacie **XML** grupa staje się jednym tagiem nadrzędnym. Przy **Markdow
 Każda sekcja ma w swoim edytorze ustawienie **Position** (pozycja).
 
 - **Ordered (in sequence)** (po kolei) umieszcza sekcję tam, gdzie stoi na liście. To zwykły wybór.
-- **Depth (from end of chat)** (głębokość od końca czatu) umieszcza ją określoną liczbę wiadomości przed końcem czatu, według liczby **Depth**. Głębokość 0 oznacza miejsce za ostatnią wiadomością. Używaj tego do przypomnień, które model ma widzieć blisko najnowszych wiadomości.
+- **Głębokość (od końca czatu)** (głębokość od końca czatu) umieszcza ją określoną liczbę wiadomości przed końcem czatu, według liczby **Głębokość**. Głębokość 0 oznacza miejsce za ostatnią wiadomością. Używaj tego do przypomnień, które model ma widzieć blisko najnowszych wiadomości. Przy opcji **Przetwarzanie końcowe wiadomości** ustawionej na **Łącz wiadomości o tej samej roli** (domyślnie), sekcja System umieszczona w ten sposób lub za **Historia czatu** jest wysyłana wewnątrz wiadomości, za którą wypada, niezależnie od tego, czy jest to twoja wiadomość, czy wiadomość AI.
 
 <a id="wrap-formats"></a>
 ## Formaty opakowania
 
-Pole **Wrap format** w zakładce **Overview** ustala, jak opakowana jest każda sekcja.
+Pole **Format opakowania** na stronie **Przegląd** ustala, jak opakowana jest każda sekcja.
 
 | Format | Wynik |
 | --- | --- |
@@ -190,7 +220,7 @@ Aby wysłać jeden **Prompt block** bez jego tagu lub nagłówka, rozwiń go i w
 <a id="conversation-and-game-chats"></a>
 ## Czaty Conversation i Game
 
-Te czaty nie budują promptu z sekcji. Korzystają z jednego promptu trybu. W **Chat settings** sekcja **Prompt preset** ma listę rozwijaną **Prompt source** (źródło promptu) z twoimi presetami. Na początku stoi na **Default conversation prompt** albo **Default game prompt**, a gdy nie masz żadnych presetów, pokazuje **No presets available**. Gdy otwarty jest czat w trybie Conversation, panel **Presets** nie ma przycisku dodawania presetu do czatu.
+Te czaty nie budują promptu z sekcji. Korzystają z jednego promptu trybu, pobranego z pola **Conversation** lub **Game** presetu albo z wbudowanego promptu, gdy pole jest puste. Wybierasz go w polu **preset** na ekranie Nowa rozmowa, a później możesz zmienić w ustawieniach czatu. W **Ustawienia czatu** sekcja **Preset promptu** ma listę rozwijaną **Źródło promptu** (źródło promptu) z twoimi presetami. Na początku stoi na **Domyślny prompt rozmowy** albo **Domyślny prompt gry**, a gdy nie masz żadnych presetów, pokazuje **Brak dostępnych presetów**. Gdy otwarty jest czat w trybie Conversation, panel **Presety** nie ma przycisku dodawania presetu do czatu.
 
 Pod listą rozwijaną plakietka pokazuje, skąd pochodzi prompt.
 
@@ -218,7 +248,7 @@ Tekst, który często zmienia się między wiadomościami:
 - **Bloki decyzyjne i zmienne presetu.** Zmieniona gałąź decyzji lub wartość zmiennej zmieniona przez decyzję zatrzymuje ponowne wykorzystanie promptu od tego miejsca. Niezmieniony wcześniejszy fragment nadal można wykorzystać. Zobacz [Bloki decyzyjne i pamięć podręczna promptu](#decision-blocks-and-prompt-caching).
 - **Przycięta historia czatu.** Gdy **Limit context messages** usuwa najstarszą wiadomość co turę, początek historii zmienia się co turę. Zobacz [Usuwanie starych wiadomości partiami](generation-parameters.md#drop-old-messages-in-steps).
 
-Na bezpośrednim koncie Anthropic z włączonym **Enable prompt caching** (Włącz zapis promptu w pamięci podręcznej) Marinara oznacza koniec promptu systemowego i wiadomość czatu oddaloną od najnowszej o liczbę wiadomości z **Cache depth** (Głębokość pamięci podręcznej; domyślnie 5). Zmiana przed historią może unieważnić zapis do granicy promptu systemowego i późniejszą historię. Zmiana za oznaczoną granicą historii może zachować część w pamięci podręcznej. Zobacz aktualny [przewodnik Anthropic po pamięci podręcznej promptów](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) lub [przewodnik OpenAI po pamięci podręcznej promptów](https://developers.openai.com/api/docs/guides/prompt-caching) danego dostawcy.
+Na bezpośrednim koncie Anthropic z włączonym **Włącz zapis promptu w pamięci podręcznej** (Włącz zapis promptu w pamięci podręcznej) Marinara oznacza koniec promptu systemowego i wiadomość czatu oddaloną od najnowszej o liczbę wiadomości z **Głębokość pamięci podręcznej** (Głębokość pamięci podręcznej; domyślnie 5). Zmiana przed historią może unieważnić zapis do granicy promptu systemowego i późniejszą historię. Zmiana za oznaczoną granicą historii może zachować część w pamięci podręcznej. Gdy czat ma podsumowanie, trzeci znacznik trafia tuż przed **Past Events**: tura, w której zapisywane jest nowe podsumowanie, wysyła ponownie Past Events i historię, a poprzedzający je prompt systemowy nadal jest odczytywany z pamięci podręcznej. Modele Claude w OpenRouter otrzymują ten sam znacznik. Zobacz aktualny [przewodnik Anthropic po pamięci podręcznej promptów](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) lub [przewodnik OpenAI po pamięci podręcznej promptów](https://developers.openai.com/api/docs/guides/prompt-caching) danego dostawcy.
 
 <a id="decision-blocks-and-prompt-caching"></a>
 ### Bloki decyzyjne i pamięć podręczna promptu
@@ -238,7 +268,7 @@ Stwierdzenia w wyłączonych sekcjach i grupach nigdy nie są zadawane i nie lic
 
 **Recent history** wstawia najnowsze wiadomości czatu w swoim miejscu na liście, a **Chat history** wstawia starsze. Sekcje umieszczone między tymi dwoma znacznikami trafiają między starsze i nowsze wiadomości. Wykorzystaj to do szczegółów, które zmieniają się w trakcie historii, takich jak miejsce sceny lub obecne osoby. Szczegóły, które nigdy się nie zmieniają, pozostają nad **Chat history**.
 
-1. W zakładce **Sections** kliknij **Add section**, a potem **Recent history**. Znacznik trafia tuż za **Chat history**.
+1. W **Kolejność promptów** kliknij **Dodaj sekcję**, a potem **Najnowsza historia**. Znacznik trafia tuż za **Historia czatu**.
 2. Rozwiń go i ustaw **Recent messages** (ostatnie wiadomości). Domyślna wartość to 4.
 3. Przeciągnij sekcje, które się zmieniają, takie jak **Lorebook marker** (znacznik lorebooka) lub sekcja agenta, między **Chat history** a **Recent history**.
 
@@ -281,6 +311,6 @@ Aby go dodać, kliknij **Add section**, a potem **Older summaries**. Znacznik tr
 - [Zmienne presetu](preset-variables.md)
 - [Makra promptów](macros.md)
 - [Parametry generowania](generation-parameters.md)
-- [Profile ustawień](../chats/settings-profiles.md)
+- [Konfiguracje czatu](../chats/settings-profiles.md)
 - [Panel **Chat settings** – przegląd](../chats/chat-settings.md)
 - [Peek prompt: zobacz, co dostał model AI](../chats/peek-prompt.md)

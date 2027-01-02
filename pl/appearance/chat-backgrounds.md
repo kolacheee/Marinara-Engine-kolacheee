@@ -42,7 +42,7 @@ W selektorze czatu stuknięcie lub kliknięcie obrazu ustawia go dla tego czatu;
 
 ### Import tła
 
-1. W oknie **Background Library** znajdź **Import Backgrounds** (import teł) obok pola wyszukiwania.
+1. W oknie **Biblioteka teł** znajdź **Importuj tła** obok pola wyszukiwania.
 2. Dotknij go albo kliknij i wskaż pliki graficzne. Możesz wybrać kilka naraz. Na komputerze możesz też upuścić na nie pliki.
 3. Zaczekaj. W trakcie pracy widać napis **Importing…**.
 
@@ -55,7 +55,7 @@ Każdy plik musi być w formacie JPG, PNG, GIF, WebP lub AVIF i mieć do 20 MB. 
 - Pole **Search backgrounds** (wyszukiwanie teł) filtruje po nazwie, tagu lub źródle. Linia z licznikiem pokazuje, ile obrazów pasuje, na przykład "3 of 20 backgrounds". Kliknij X w polu, żeby je wyczyścić.
 - **Sort backgrounds** (sortowanie teł) oferuje **Manual order** (kolejność ręczna), **A-Z**, **Z-A**, **Newest** i **Oldest**. Przy opcji **Manual order** przeciągnij obrazy, żeby zmienić kolejność, albo naciśnij <kbd>Alt</kbd>+<kbd>Up</kbd> lub <kbd>Alt</kbd>+<kbd>Down</kbd> na zaznaczonym obrazie.
 - Kafelki folderów **All folders** (wszystkie foldery), **Favorites** (ulubione) i **Unfiled** (poza folderami) oraz po jednym kafelku na każdy folder filtrują według folderów.
-- W tagach **All** czyści filtry tagów. Rozwiń **Tags** i wybierz jeden tag lub kilka. Obraz pasuje, jeśli ma dowolny z wybranych tagów.
+- W tagach **Wszystkie** czyści filtry tagów. Rozwiń **Tagi** i wybierz jeden tag lub kilka. Przy domyślnym ustawieniu **Wszystkie (AND)** obraz musi mieć każdy wybrany tag. Przy **Dowolny (OR)** wystarczy jeden.
 
 - **Wersje** (przycisk z warstwami) pojawia się, gdy w bibliotece są wersje obrazu dla pogody lub pory dnia. Gdy jest wyłączony, te wersje leżą pod swoim zwykłym obrazem. Gdy jest włączony, każda jest osobnym obrazem w siatce, z własnym menu **⋯**. Zobacz [Tła tworzone przez agenta Illustrator](../media/scene-backgrounds.md).
 
@@ -84,7 +84,7 @@ Podczas odczytywania obrazów górny pasek pokazuje **Working** (praca w toku). 
 
 Foldery porządkują bibliotekę, ale nie przenoszą ani nie ukrywają plików graficznych.
 
-1. Kliknij **New Folder** (nowy folder), wpisz nazwę i kliknij **Add** (dodaj).
+1. Kliknij **Nowy folder**, wpisz nazwę i kliknij **Dodaj**.
 2. Dotknij przycisku **Move to folder** (przeniesienie do folderu) na obrazie i wybierz folder. Możesz też przeciągnąć obraz na kafelek folderu. Na telefonie lub tablecie naciśnij i przytrzymaj obraz, a potem go przeciągnij.
 3. Żeby wyjąć obraz z folderu, przeciągnij go na **Unfiled**.
 4. Wybierz kafelek folderu, żeby zobaczyć przyciski z ołówkiem (**Rename folder**, zmiana nazwy folderu) i koszem (**Delete folder**, usunięcie folderu).
@@ -132,7 +132,7 @@ Jeśli był to obraz bieżącego tła czatu albo domyślne tło trybu Roleplay, 
 
 Domyślne tło trybu Roleplay to obraz, od którego zaczyna każdy nowy czat w trybie Roleplay.
 
-1. Znajdź obraz w oknie **Background Library**.
+1. Znajdź obraz w oknie **Biblioteka teł**.
 2. Kliknij jego ikonę pinezki (**Set as default for new Roleplay chats**, ustawienie jako domyślne dla nowych czatów w trybie Roleplay).
 
 Na miniaturze pojawia się etykieta **Default** (domyślne). Żeby to cofnąć, kliknij pinezkę na tym obrazie ponownie albo kliknij **Reset Roleplay default** (przywrócenie domyślnego tła trybu Roleplay) nad siatką. Ten przycisk pojawia się tylko wtedy, gdy tło domyślne różni się od wbudowanego.

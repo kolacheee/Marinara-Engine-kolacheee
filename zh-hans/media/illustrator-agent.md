@@ -16,7 +16,7 @@ Illustrator 负责写提示词，但画图的是另一个图像模型。你需�
 
 可以用下面的方式给它指定图像模型。
 
-1. 在 **Connections**(连接) 面板的 **Jobs**(分工) 选项卡上设置 **Images**(图像) 这项工作。
+1. 在 **任务** 选项卡里设置 **图像** 任务（打开 **资料库 → 连接**，再点击 **主模型** 下的 **任务 ›**）。
 2. 或者在 Illustrator 的 **Open setup**(打开设置) 界面里给它单独指定一个图像模型。
 3. 或者，在 **Chat settings** 的 Illustrator 卡片上，用 **Image model**(图像模型) 只为这个聊天选一个模型。
 
@@ -24,12 +24,12 @@ Illustrator 负责写提示词，但画图的是另一个图像模型。你需�
 
 ## 开启 Illustrator
 
-开始之前：从 **Agent organizer**(智能体管理器) 安装 **Illustrator**。见[智能体概览](../agents/agents-overview.md)。
+开始之前：从 **资料库 → 智能体** 安装 **插画师**。见[智能体概览](../agents/agents-overview.md)。
 
 1. 打开想配图的 Roleplay 聊天。
 2. 打开 **Chat settings**(聊天设置)，找到 **Agents**(智能体)。
 3. 开启 **Enable agents**(启用智能体)。
-4. 在 **Misc agents**(其他智能体) 分组里找到 **Illustrator**，点加号按钮添加。
+4. 在 **画面与声音** 分组里找到 **插画师**，点加号按钮添加。
 
 这时会出现一张 **Illustrator** 卡片，上面是它自己的选项。智能体会额外消耗 Token，也可能让每轮多出几次模型调用。Token 估算只包含智能体指令。
 
@@ -37,7 +37,20 @@ Illustrator 负责写提示词，但画图的是另一个图像模型。你需�
 
 ### Game mode：Game Illustrator 开关
 
-Game mode 没有 **Prompt mode**(提示词模式) 列表。打开游戏的 **Chat settings**，在 **Agents**(智能体) 下找到 **Illustrator**，开启 **Game Illustrator**(游戏插图生成)。游戏过程中，它会生成场景插图、角色肖像和地点背景。开启后，下方会出现其余选项，例如 **Automatic visuals**(自动视觉内容) 和 **Prompt model**(提示词模型)。
+Game mode 没有 **提示词模式** 或 **提示词模型** 选项。打开游戏的 **聊天设置**，打开 **智能体**，在 **插画师** 卡片上开启 **游戏插画师**（“在游戏过程中自动生成场景插图、NPC 肖像和地点背景”）。
+
+即使没有下载任何智能体，这个开关也会显示。然后在同一张卡片上选择 **图像模型**。两者都设置好之前，游戏 **游戏素材** 窗口中的 **生成背景** 会保持灰色，并说明缺少什么；**打开插画师设置** 链接会带你前往这张卡片。
+
+## 查看下一张图片使用的设置
+
+Roleplay 聊天的 **插画师** 卡片顶部有一份摘要，叫 **此聊天的下一张图片**。在花费额度之前，就能看清“哪个模型会画这张图”：
+
+- **图片模型** 负责画图。**失败时** 是接替它的模型。
+- **提示词撰写模型** 负责写提示词。
+- **风格** 是所用的风格方案。
+- **参考图** 说明角色图片会发给图像模型、提示词编写模型、两者，还是都不发送。使用 ComfyUI 工作流时，还会显示工作流有多少个图片槽位。
+
+每个值旁边都会注明来源，例如 **此聊天**、**插画师设置** 或 **图片默认值**。点击即可打开对应设置。开启自拍的 Conversation 聊天也有同样的摘要，叫 **此聊天的下一张自拍**。
 
 ## 选择画风
 
@@ -64,7 +77,7 @@ Game mode 没有 **Prompt mode**(提示词模式) 列表。打开游戏的 **Cha
 
 ## 保持角色形象一致
 
-卡片上有两项设置，能让角色在不同图片里看起来一样。两项一开始都是关闭的。
+卡片上有两项设置，能让角色在不同图片里看起来一样。**附加卡片外观** 对图片默认开启，因为它只添加文本，不产生额外费用。**发送头像参考图** 默认关闭。对于在此默认值生效前设置的 Illustrator，Marinara 曾将它开启一次，因为无法区分原本没动过的关闭状态和你主动选择的关闭状态。想关闭的话，在智能体或聊天中再次关闭，它就会保持关闭。
 
 **Attach card appearance**(附带角色卡外貌) 会把每个可见角色保存好的外貌描述加进图像提示词。在 Roleplay 聊天里，它是一个有四个选项的列表。
 
@@ -121,7 +134,7 @@ Illustrator 卡片上有一个 **Open setup** 按钮，点开就是完整的设�
 - 选 **Clips only** 时，每次运行都是短片，**Video run interval** 决定 Illustrator 多久运行一次，**Image run interval** 则隐藏。
 - 没有设置值的聊天会使用 **Open setup** 界面里的 **Video run interval**，或者 5。
 - **0**：Illustrator 不会自动生成短片。`[illustrate]` 请求也一样，只会得到图片。
-- 一条回复最多生成 **Max videos per reply**(每次回复的视频数) 段短片（**Settings → Images & video → Video generation**(设置 → 图像与视频 → 视频生成)）。
+- 一条回复最多生成 **每次回复的视频数** 段短片（**设置 → 媒体 → 视频生成**）。
 - 你仍然可以从 Gallery 把图片做成动画。选 **Clips only** 时，消息上的 **Illustrate** 按钮会生成短片。
 - 为一条已有短片的回复生成的备选回复算作一条新回复，可以有自己的短片。原来那条备选回复保留它的短片。
 
@@ -146,7 +159,7 @@ Illustrator 也会绘制背景。在 **Chat settings → Agents**(聊天设置 �
 - **背景时段版本** 会在故事时段变化时，把当前背景重绘为黎明、白天、日落或夜晚。
 - **决策模型检查** 让 Decision 模型在每条回复后检查新地点、新天气或新时段，使背景不必等到运行间隔到了才更新。
 
-这些设置默认全部关闭。见[背景的天气版本](../roleplay/backgrounds.md#weather-versions-of-backgrounds)。
+这三项默认全部关闭。见 [Illustrator 生成的背景](scene-backgrounds.md)。
 
 <a id="check-pictures-with-a-decision-model"></a>
 
@@ -157,7 +170,7 @@ Illustrator 也会绘制背景。在 **Chat settings → Agents**(聊天设置 �
 - **图片检查** 会查看每张新图片、天气版本和自拍，检查是否画出了要求的内容。自拍还会与角色头像比较。**不符合要求时再生成一张** 会在图片没通过检查时再画一次。**始终生成两张，保留较好的一张** 会画两张并保留更好的一张。每多画一张，就多一次图像生成。
 - **Also check**(额外检查)（在 **Picture check** 下）可以添加自己的检查项，每行一条，最多 6 条，例如 `Kaelen has short red hair`。图片中不应出现的内容，以 `not:` 开头，例如 `not: The picture has writing or a watermark`。
 - **Skip a picture the newest one already shows**(最新图片已展示的内容不再绘制) 会把聊天里最新的图片和准备绘制的内容比较，如果会与最新图片重复，就不画新图。主动要求的图片始终会生成。
-- **Reuse a library background that looks like the place**(复用图库中看起来符合该地点的背景) 辅助 **Generate scene backgrounds**(生成场景背景)：如果图库里没有以新地点命名的背景，判定模型会查看最多 4 张名称中含有相同词语的图库背景，显示其中符合地点的一张，不再画新背景。如果**嵌入**模型能读取图片，比如内置的 Nemotron-3.5-Embed-1B，判定模型会先查看画面最符合地点的 2 张背景，即使它们的名称与地点没有相同词语（见[内置嵌入模型](../connections/providers-reference.md#built-in-embedding-model)）。
+- **复用图库中看起来符合该地点的背景** 会显示符合新地点的图库背景，不再绘制新图。如果 **嵌入** 模型能读取图片，比如内置的 Nemotron-3.5-Embed-1B，画面最符合地点的 2 张背景会优先，即使它们的名称与地点没有相同词语。见[复用已有图片](scene-backgrounds.md#reusing-pictures-you-already-have)。
 
 在 Conversation 聊天里，Illustrator 卡片上的 **Picture check** 用于自拍。
 
@@ -173,15 +186,15 @@ V5 最多接受 22 个角色，V4 和 V4.5 最多接受 6 个。可见角色更�
 
 开启 **Attach card appearance** 后，写提示词的模型还会收到聊天里每张角色卡和每个用户角色的完整 Appearance 文本，所以较长的角色卡和多人角色卡（描述多个角色的卡）的文本不会被截断。以 `[NAME] tags | [NAME] tags` 格式描述多个角色的多人卡会按角色分别列出。模型会把固定特征复制到对应的描述里，把卡片里的服装标签当作可被追踪器或场景覆盖的默认值，并忽略不在场景里的角色。描述返回后，Marinara 只会为写提示词的模型没有写描述的可见角色，在主提示词里追加一行外观描述。如果写提示词的模型完全没有写描述，Marinara 只会为它列为可见的角色追加这一行，并跳过标签已经在主提示词里的角色。
 
-不需要任何设置。只有直接连 NovelAI 自有服务器时才会生成角色描述，代理或其他服务不受影响。开启 **Review image and video prompts**(发送前显示媒体提示词) 后，检查窗口会在主提示词下方列出这些描述，只读。主提示词照常编辑。
+不需要任何设置。只有直接连 NovelAI 自有服务器时才会生成角色描述，代理或其他服务不受影响。开启 **发送前检查提示词** 后，检查窗口会在主提示词下方列出这些描述，只读。主提示词照常编辑。
 
 ## 图库保存与提示词查看
 
-在 **Settings → Images & video → Overall generations**(设置 → 图像与视频 → 通用生成设置) 中，**Save generated images to character galleries**(将生成的图片保存到角色图库) 默认开启。关闭后，聊天插图和自拍就不会再加入图中角色和用户角色的图库。图片仍会显示在聊天记录和聊天 Gallery 里，手动保存到图库也照常可用。已有条目不变。各图库共享图片文件，所以这个设置控制的是哪些图库列出某张图片，不会删除任何文件。
+在 **资料库 → 聊天方案 → 图片设置 → 默认值** 中，**自动将生成的图片保存到角色图库** 默认开启。关闭后，聊天插图和自拍就不会再加入图中角色和用户角色的图库。图片仍会显示在聊天记录和聊天 Gallery 里，手动保存到图库也照常可用。已有条目不变。各图库共享图片文件，所以这个设置控制的是哪些图库列出某张图片，不会删除任何文件。
 
 对于新的 NovelAI 插图，图片检查器会先显示场景和风格提示词，再显示各角色的正向描述，用 ` | ` 分隔。保存到图库的提示词也一样。
 
-要用修改过的提示词重画一张插图，而不重新生成回复，打开它并使用 **Regenerate image**(重新生成图片)。见[重新生成图片](scene-backgrounds.md#regenerating-an-image)。
+要用修改过的提示词重画一张插图，而不重新生成回复，打开它并使用 **重新生成图片**。见[重新生成图片](../chats/chat-gallery.md#regenerating-an-image)。
 
 要为较早的 Roleplay 消息或消息范围生成插图，使用 `/illustrate range=12` 或 `/illustrate range=12-18`。见[斜杠命令](../chats/slash-commands.md)。
 
@@ -189,6 +202,7 @@ V5 最多接受 22 个角色，V4 和 V4.5 最多接受 6 个。可见角色更�
 
 - [图像生成服务商与设置](image-providers.md)
 - [图像风格方案](style-profiles.md)
-- [场景背景与 Gallery 面板](scene-backgrounds.md)
+- [Illustrator 生成的背景](scene-backgrounds.md)
+- [聊天图库](../chats/chat-gallery.md)
 - [智能体：聊天里的 AI 帮手](../agents/agents-overview.md)
 - [连接 AI 服务商](../connections/connecting-to-a-provider.md)

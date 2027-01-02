@@ -4,18 +4,20 @@ In dieser Anleitung geht es um die Leute in deiner Game-Mode-Kampagne: deine Par
 
 ## Party und Inventar ansehen
 
-1. Klick auf **Character Profiles** (Charakterprofile) und wähl ein Porträt, um den Charakterbogen dieses Charakters zu sehen.
+1. Klick auf **Charakterprofile** und wähl ein Porträt, um den Charakterbogen dieses Charakters zu sehen.
 2. Klick über dem Erzähltext auf **Inventory** (Inventar), um zu sehen, was alle bei sich tragen.
 
 Einzelheiten zu beidem folgen unten.
 
-## Character Profiles
+<a id="character-profiles"></a>
+
+## Charakterprofile
 
 Im neuen Layout zeigt der Tab **Gruppe** im Game-Bereich, wer mit dir reist: Wähle ein Mitglied, um seine Karte zu sehen; **Bogen öffnen ›** öffnet seinen vollständigen Bogen. Der Rest dieses Abschnitts beschreibt das klassische Layout.
 
-**Character Profiles** ist eine Porträt-Schaltfläche, die zeigt, wer mit dir reist. Sie bleibt außerhalb des Menüs **Chat tools** (Chat-Tools), siehe [Die Bedienelemente des Spiels](getting-started.md#the-games-controls). Bei mehreren Partymitgliedern wechselt sie durch ihre Porträts und zeigt ein Abzeichen mit der Anzahl. Bevor die Geschichte jemanden hinzufügt, besteht die Party nur aus deiner Persona.
+**Charakterprofile** ist eine Porträt-Schaltfläche, die zeigt, wer mit dir reist. Sie bleibt außerhalb des Menüs **Chat-Tools**, siehe [Die Bedienelemente des Spiels](getting-started.md#the-games-controls). Bei mehreren Partymitgliedern wechselt sie durch ihre Porträts und zeigt ein Abzeichen mit der Anzahl. Bevor die Geschichte jemanden hinzufügt, besteht die Party nur aus deiner Persona.
 
-1. Klick oder tipp auf die Schaltfläche **Character Profiles**.
+1. Klick oder tipp auf die Schaltfläche **Charakterprofile**.
 2. Klick oder tipp auf ein Porträt, um den Charakterbogen dieses Charakters zu öffnen.
 
 Um einen Gefährten zu entfernen, zeig am Computer mit der Maus auf sein Porträt und klick auf das **X**. Das geht bei jedem Gefährten, den der GM angeworben hat, ob bei der Einrichtung oder später. Deine eigene Persona (der Charakter, den du spielst) hat kein **X**.
@@ -44,17 +46,17 @@ Bei einem neuen Charakter steht womöglich „Character data will populate as th
 
 ### Einen Bogen von Hand bearbeiten
 
-**Retry** (wiederholen), **Save Sheet** (Bogen speichern) und **Cancel** (Abbrechen) erscheinen erst, wenn du auf **Edit card** (Karte bearbeiten) klickst.
+**Erneut versuchen** (wiederholen), **Bogen speichern** und **Abbrechen** erscheinen erst, wenn du auf **Karte bearbeiten** klickst.
 
 1. Öffne den Charakterbogen und klick auf **Edit card**.
 2. Ändere, was du brauchst:
-   - **Class** (Klasse) und eine kurze Beschreibung unter **Sheet Details** (Details zum Bogen).
-   - **Roleplay Stats** (Roleplay-Werte, Legacy-Spiele): Schalte **Enable** (Aktivieren) ein, um Pools und Attribute mitzuführen. **Add Pool** (Pool hinzufügen) fügt einen Balken hinzu (Name, aktueller Wert, Maximalwert, Farbe). **Add Attribute** (Attribut hinzufügen) fügt einen Wert wie STR hinzu. Ein Spiel mit MRPG-Klassen nutzt sie weder für Proben noch für Kämpfe.
+   - **Klasse** und eine kurze Beschreibung unter **Details des Bogens** (Details zum Bogen).
+   - **Roleplay-Werte** (Roleplay-Werte, Legacy-Spiele): Schalte **Aktivieren** ein, um Pools und Attribute mitzuführen. **Vorrat hinzufügen** (Pool hinzufügen) fügt einen Balken hinzu (Name, aktueller Wert, Maximalwert, Farbe). **Attribut hinzufügen** fügt einen Wert wie STR hinzu. Ein Spiel mit MRPG-Klassen nutzt sie weder für Proben noch für Kämpfe.
    - **Abilities**, **Strengths** und **Weaknesses**: **Add** (Hinzufügen) hängt eine Zeile an.
-   - **Details**: **Add Detail** (Detail hinzufügen) fügt eine beschriftete Angabe hinzu.
-3. Klick auf **Save Sheet**. Mit **Cancel** verwirfst du deine Änderungen.
+   - **Details**: **Detail hinzufügen** fügt eine beschriftete Angabe hinzu.
+3. Klick auf **Bogen speichern**. Mit **Abbrechen** verwirfst du deine Änderungen.
 
-Soll die KI den Bogen neu erstellen, klick beim Bearbeiten auf **Retry**. Dafür nutzt sie den Charakter und den bisherigen Spielverlauf und schickt eine Anfrage an dein Modell. Dabei entsteht ein Entwurf: „new sheet draft is ready. Review it, then save to apply.“ Prüf den Entwurf und klick dann auf **Save Sheet**. Das lohnt sich, wenn die Geschichte einen Charakter stark verändert hat. Auf einem schmalen Bildschirm zeigt die Schaltfläche nur ein Symbol.
+Soll die KI den Bogen neu erstellen, klick beim Bearbeiten auf **Erneut versuchen**. Dafür nutzt sie den Charakter und den bisherigen Spielverlauf und schickt eine Anfrage an dein Modell. Dabei entsteht ein Entwurf: „new sheet draft is ready. Review it, then save to apply.“ Prüf den Entwurf und klick dann auf **Bogen speichern**. Das lohnt sich, wenn die Geschichte einen Charakter stark verändert hat. Auf einem schmalen Bildschirm zeigt die Schaltfläche nur ein Symbol.
 
 ### Der Regelsatzbogen
 
@@ -99,9 +101,9 @@ Der GM fügt im Lauf der Geschichte Gegenstände hinzu, entfernt sie und übergi
 - Im Kampf benutzt du Gegenstände über die Aktion **Gegenstände**; dabei werden alle Stapel desselben Gegenstands zusammengezählt.
 - Jede Tasche, jede Teilung und jeder Spitzname wird in die nächste Sitzung übernommen.
 
-## Das Adventure Journal
+## Das Abenteuer-Journal
 
-Das Adventure Journal protokolliert deine Kampagne fortlaufend. Es entsteht aus gespeicherten Spielereignissen und stammt nicht von der KI, deshalb bleibt es sachlich.
+Das Abenteuer-Journal protokolliert deine Kampagne fortlaufend. Es entsteht aus gespeicherten Spielereignissen und stammt nicht von der KI, deshalb bleibt es sachlich.
 
 1. Öffne **Session** (Sitzung). Wie das geht, steht unter [Session öffnen](sessions-and-saves.md#opening-session).
 2. Wähl den Tab **Journal**.
@@ -151,7 +153,7 @@ Hat ein NPC denselben Namen wie eine deiner Charakterkarten, nutzen Szenenbilder
 
 ### NPC-Stimmen
 
-Wenn Text to Speech an ist, zeigt jede NPC-Zeile **Stimme:** und die Stimme des NPCs. **Automatisch** ist die Stimme, die Game Mode ihm zuweist: die Stimme eines gleichnamigen Charakters, eine Auswahl aus **Zufällige NPC-Stimmen** oder deine Standardstimme. Siehe [Text to Speech (TTS) einrichten](../media/tts-setup.md#random-npc-voices-game-mode-only).
+Wenn Text to Speech an ist, zeigt jede NPC-Zeile **Stimme:** und die Stimme des NPCs. **Automatisch** ist die Stimme, die Game Mode ihm zuweist: die Stimme eines gleichnamigen Charakters, eine Auswahl aus **Zufällige NPC-Stimmen** oder deine Standardstimme. Siehe [Text to Speech (TTS) einrichten](../media/tts-setup.md#random-npc-voices).
 
 1. Wähle **Stimme:** unter dem NPC.
 2. Wähle eine Stimme aus der Liste. Sie wird sofort gespeichert und liest die Zeilen des NPCs in Erzählung und Kampf, nur in diesem Spiel.

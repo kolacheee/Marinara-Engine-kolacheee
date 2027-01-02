@@ -17,7 +17,7 @@ Marinara는 처음 시작할 때 빈 `.env`를 만듭니다. 각 줄은 `KEY=val
 | 공식 Docker 또는 Podman 이미지 | 데이터와 같은 볼륨 안의 `/app/data/.env` |
 | Android 앱, iPhone 및 iPad 앱 | 없습니다. 휴대폰에는 편집할 수 있는 이런 파일이 없습니다. |
 
-1. 프로젝트 최상위 폴더의 `.env.example`을 여세요. 모든 설정과 기본값이 적혀 있습니다. 데스크톱 앱이나 컨테이너를 쓴다면 [GitHub의 `.env.example`](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example)을 읽으세요.
+1. 프로젝트 최상위 폴더의 `.env.example`을 여세요. 대부분의 설정과 기본값이 적혀 있습니다. 데스크톱 앱이나 컨테이너를 쓴다면 [GitHub의 `.env.example`](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example)을 읽으세요.
 2. 원하는 줄을 `.env`로 복사하세요.
 3. `=` 뒤의 값을 바꾸고 파일을 저장하세요.
 
@@ -37,7 +37,7 @@ BASIC_AUTH_PASS=correct-horse-battery-staple
 
 ## 재시작과 즉시 반영
 
-Marinara는 실행 중에 `.env`를 지켜봅니다. 대부분의 설정은 재시작 없이 거의 바로 적용됩니다. 변경할 때마다 로그에 `[env-watcher]` 줄이 남습니다. 감시를 시작할 수 없으면 서버는 30초마다 파일을 확인하고 로그에 그 사실을 남깁니다.
+Marinara는 실행 중에 `.env`를 지켜봅니다. 대부분의 설정은 재시작 없이 거의 바로 적용됩니다. `LOG_LEVEL=info` 또는 `debug`일 때 변경할 때마다 로그에 `[env-watcher]` 줄이 남습니다. 감시를 시작할 수 없으면 서버는 30초마다 파일을 확인하고 로그에 그 사실을 남깁니다.
 
 다른 컴퓨터에서 편집하거나 컨테이너 바인드 마운트 안의 파일을 편집할 때처럼 편집 내용이 반영되지 않으면 `MARINARA_ENV_WATCH=poll`을 설정하세요. 감시를 끄려면 `MARINARA_ENV_WATCH=0`을 설정하세요. 둘 다 고급 옵션입니다.
 
@@ -49,7 +49,7 @@ Marinara는 실행 중에 `.env`를 지켜봅니다. 대부분의 설정은 재�
 - `AUTO_OPEN_BROWSER`, `AUTO_CREATE_DEFAULT_CONNECTION`
 - `LOG_DISABLE_REQUEST_LOGGING`, `LOG_FORMAT`
 - `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`와 `SHUTDOWN_FORCE_EXIT_ON_REPEAT`
-- 이미지, 동영상, 스프라이트, ComfyUI의 타임아웃과 폴링 설정: `IMAGE_GEN_TIMEOUT_MS`, `IMAGE_GEN_MAX_RESPONSE_BYTES`, `VIDEO_GEN_TIMEOUT_MS`, `VIDEO_GEN_MAX_RESPONSE_BYTES`, `SPRITE_GENERATION_TIMEOUT_MS`, `SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`, `COMFYUI_GEN_TIMEOUT`, 그리고 네 가지 `*_VIDEO_POLL_INTERVAL_MS` 설정
+- 이미지, 동영상, 스프라이트, ComfyUI의 타임아웃과 폴링 설정: `IMAGE_GEN_TIMEOUT_MS`, `IMAGE_GEN_MAX_RESPONSE_BYTES`, `VIDEO_GEN_TIMEOUT_MS`, `VIDEO_GEN_MAX_RESPONSE_BYTES`, `SPRITE_GENERATION_TIMEOUT_MS`, `SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`, `COMFYUI_GEN_TIMEOUT`, 그리고 다섯 가지 `*_VIDEO_POLL_INTERVAL_MS` 설정
 
 `AUTO_UPDATE_ENABLED`는 서버가 시작되기 전에 런처가 읽으므로, 바꾸면 다음 실행부터 적용되고 로그에 경고가 남지 않습니다.
 
@@ -201,7 +201,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | 변수 | 기본값 | 설명 |
 | --- | --- | --- |
 | `PROVIDER_LOCAL_URLS_ENABLED` | `false` | AI 서비스 URL이 사설 주소나 LAN 주소에 접근하도록 허용합니다. Android에서는 기본적으로 켜져 있습니다. |
-| `IMAGE_LOCAL_URLS_ENABLED` | `false` | 이미지 서비스 URL이 사설 주소나 LAN 주소에 접근하도록 허용합니다. 사설 주소의 결과 URL은 여전히 서비스의 출처와 정확히 일치해야 합니다. |
+| `IMAGE_LOCAL_URLS_ENABLED` | `false` | 이미지 서비스 URL이 사설 주소나 LAN 주소에 접근하도록 허용합니다. ComfyUI, SwarmUI, SD Web UI, Draw Things는 이 설정 없이도 작동합니다. 사설 주소의 결과 URL은 여전히 서비스의 출처와 정확히 일치해야 합니다. |
 | `TTS_LOCAL_URLS_ENABLED` | `false` | 음성 합성 URL이 사설 주소나 LAN 주소에 접근하도록 허용합니다. PocketTTS와 OpenAI 호환 음성 주소는 이 설정 없이도 작동합니다. |
 | `STT_LOCAL_URLS_ENABLED` | `false` | Speech to text(음성 인식) 서버 URL이 사설 주소나 LAN 주소에 접근하도록 허용합니다. 같은 컴퓨터에 있는 서버는 이 설정 없이도 동작합니다. |
 | `DEEPLX_LOCAL_URLS_ENABLED` | `false` | DeepLX 번역 URL이 사설 주소나 LAN 주소에 접근하도록 허용합니다. |
@@ -323,10 +323,11 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 | 변수 | 기본값 | 설명 |
 | --- | --- | --- |
-| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | 서버가 Google Veo 작업을 확인하는 주기입니다. |
+| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | 서버가 Google 동영상 작업을 확인하는 주기입니다. |
 | `XAI_VIDEO_POLL_INTERVAL_MS` | `5000` | xAI Imagine 작업을 확인하는 주기입니다. |
 | `OPENROUTER_VIDEO_POLL_INTERVAL_MS` | `10000` | OpenRouter 동영상 작업을 확인하는 주기입니다. |
 | `SEEDANCE_VIDEO_POLL_INTERVAL_MS` | `10000` | Seedance 작업을 확인하는 주기입니다. |
+| `KLING_VIDEO_POLL_INTERVAL_MS` | `10000` | Kling 작업을 확인하는 주기입니다. |
 | `VIDEO_REFERENCE_PUBLIC_BASE_URL` | 비어 있음 | 이 서버의 공개 HTTPS 주소입니다. 참조 이미지를 URL로 가져와야 하는 서비스에 씁니다. |
 
 ### 로어북

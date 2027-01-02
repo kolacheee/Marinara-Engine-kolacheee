@@ -1,6 +1,6 @@
 # Couleurs des personnages et Caractéristiques de Roleplay
 
-Les onglets **Colors** (couleurs) et **Stats** (caractéristiques) se trouvent à la fois dans le Character Editor (éditeur de personnage) et dans le Persona Editor (éditeur de persona). Les couleurs changent l'apparence d'un personnage ou d'un persona dans le chat. Les caractéristiques permettent de suivre des valeurs comme la santé ou la faim.
+Les onglets **Couleurs** et **Statistiques** se trouvent à la fois dans l'éditeur de personnage et dans l'éditeur de persona. Les couleurs changent l'apparence d'un personnage ou d'un persona dans le chat. Les caractéristiques permettent de suivre des valeurs comme la santé ou la faim.
 
 ## L'onglet Colors
 
@@ -10,9 +10,9 @@ L'onglet **Colors** règle trois couleurs : celle du nom, celle des dialogues et
 2. Clique sur l'onglet **Colors**.
 3. Une carte **Preview** (aperçu) en direct montre un exemple de nom et de bulle de message, avec les champs de couleur en dessous. L'aperçu se met à jour à chaque changement de couleur, avant que tu enregistres.
 
-### Extract Colors from Avatar
+### Extraire les couleurs de l'avatar
 
-**Extract Colors from Avatar** (extraire les couleurs de l'avatar) choisit les trois couleurs à partir de l'image de l'avatar. Tant qu'aucun avatar n'existe, le bouton est désactivé et affiche **Upload an avatar first**. Tu peux ensuite encore modifier chaque couleur à la main.
+**Extraire les couleurs de l'avatar** choisit les trois couleurs à partir de l'image de l'avatar. Tant qu'aucun avatar n'existe, le bouton est désactivé et affiche **Téléverse d'abord un avatar**. Tu peux ensuite encore modifier chaque couleur à la main.
 
 <a id="the-three-colors"></a>
 
@@ -68,7 +68,7 @@ Clique sur **Add** (ajouter) pour créer une réserve ou un attribut, et sur le 
 
 Les chats Roleplay et les parties Legacy utilisent ces caractéristiques. Un nouveau chat Roleplay initialise les barres de tracker du personnage à partir des réserves, et une rencontre Roleplay tire ses HP maximum d'une réserve de HP. Un jet de dés en Roleplay ajoute un bonus provenant de l'attribut qu'il nomme : un attribut personnalisé comme Sanity compte donc lui aussi. Les parties MRPG ne créent jamais de fiche à partir de ces caractéristiques.
 
-Dans la nouvelle disposition, les champs de réserves, d'attributs et de tracker ont leur propre section **Roleplay Stats** (Caractéristiques de Roleplay), séparée de **Game Mode**. Sur une fiche qui n'en contient encore aucun, ajoute-la avec **+ Roleplay Stats** dans la barre de gauche de l'éditeur. Les barres d'état d'un persona se trouvent elles aussi dans sa section **Roleplay Stats**.
+Dans la nouvelle disposition, les champs de réserves, d'attributs et de tracker ont leur propre section **Caractéristiques de Roleplay**, séparée de **Game Mode**. Sur une fiche qui n'en contient encore aucun, ajoute-la avec **+ Caractéristiques de Roleplay** dans la barre de gauche de l'éditeur. Les barres d'état d'un persona se trouvent elles aussi dans sa section **Caractéristiques de Roleplay**.
 
 ### Caractéristiques d'un persona
 
@@ -141,7 +141,7 @@ Un chat qui a déjà des champs de persona garde sa propre liste quand tu modifi
 
 ### Choix MRPG sur une fiche
 
-Les deux onglets **Statistiques** ont une section **Game Mode** avec un bloc **MRPG**, pour les parties utilisant les classes MRPG (toutes les nouvelles parties). Chaque partie tire à nouveau les caractéristiques MRPG de chaque personnage : la fiche ne contient donc aucun nombre, seulement trois choix. Un assistant les demande un par un :
+Les deux onglets **Statistiques** ont un bloc **MRPG**, pour les parties utilisant les classes MRPG (toutes les nouvelles parties sans ensemble de règles). Chaque partie tire à nouveau les caractéristiques MRPG de chaque personnage : la fiche ne contient donc aucun nombre, seulement trois choix. Un assistant les demande un par un :
 
 1. **Tree** (arbre) : l'arbre dans lequel le personnage commence. **Auto** le déduit de la description et de la personnalité de la fiche, et affiche l'arbre obtenu.
 2. **Fort en** : jusqu'à deux caractéristiques qui progressent plus vite pour ce personnage. L'assistant indique l'effet de chacune.
@@ -152,13 +152,13 @@ Chaque choix est conservé dès que tu le fais, et **Retour**, **Suivant** et le
 
 Les choix **Fort en** et **Faible en** rendent la progression de certaines caractéristiques plus ou moins probable dans chaque partie. L'arbre frère du personnage dépend de son tempérament dans la partie, pas de la fiche. Voir [Game Mode : classes MRPG](../game/mrpg-classes.md#choose-a-characters-trees).
 
-Les **Caractéristiques de Roleplay** sous le bloc sont les réserves et les attributs décrits plus haut. Les chats Roleplay et les parties Legacy les utilisent. Une partie MRPG utilise le bloc MRPG à la place et ne crée jamais de fiche à partir de ces caractéristiques.
+Les **Caractéristiques de Roleplay** sont les réserves et les attributs décrits plus haut. Les chats Roleplay et les parties Legacy les utilisent. Une partie MRPG utilise le bloc MRPG à la place et ne crée jamais de fiche à partir de ces caractéristiques.
 
 <a id="game-mode-icon"></a>
 
 ### Icône de Game Mode
 
-Les deux onglets **Stats** ont un bloc **Icône de Game Mode**. Il définit l'image du pion rond de ce personnage ou de ce persona sur le plateau lors d'un combat en Game Mode. Un petit pion à côté des choix montre ce que le plateau affichera.
+Les deux onglets **Statistiques** ont un bloc **Icône de Game Mode**. Il définit l'image du pion rond de ce personnage ou de ce persona sur le plateau lors d'un combat en Game Mode. Un petit pion à côté des choix montre ce que le plateau affichera.
 
 - **Avatar** : c'est l'option par défaut. Elle utilise l'avatar, ou les initiales quand il n'y a pas d'avatar.
 - **Custom image** : utilise une image de la galerie de la fiche elle-même. Choisis l'une de celles qui y sont affichées, ou téléverses-en une nouvelle, qui est ajoutée à la galerie. Enregistre la fiche une fois avant d'utiliser cette option.
@@ -170,7 +170,7 @@ La même image s'affiche pour ce personnage dans les autres styles de combat. Si
 
 ### Fiches d'ensembles de règles
 
-Quand un ensemble de règles de Game Mode est installé, comme 5e (SRD 5.1), les deux onglets **Stats** gagnent un bloc **Ruleset sheets** (fiches d'ensembles de règles) sous les sections ci-dessus. Il contient une entrée dépliable par ensemble de règles installé. Il apparaît aussi quand une fiche de personnage contient encore une fiche pour un ensemble de règles que tu n'as plus.
+Quand un ensemble de règles de Game Mode est installé, comme 5e (SRD 5.1), les deux onglets **Statistiques** gagnent un bloc **Fiches d'ensemble de règles** sous les sections ci-dessus. Il contient une entrée dépliable par ensemble de règles installé. Il apparaît aussi quand une fiche de personnage contient encore une fiche pour un ensemble de règles que tu n'as plus.
 
 Une fiche d'ensemble de règles est la configuration de départ de ce personnage pour cet ensemble. Une nouvelle partie sur cet ensemble de règles en prend une copie. Les changements faits pendant une partie restent dans cette partie et ne reviennent jamais sur la fiche de personnage.
 

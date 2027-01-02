@@ -2,7 +2,7 @@
 
 Certains comportements du serveur sont facultatifs. Tous les interrupteurs sont initialement désactivés sauf **Récupérer les messages de chat supprimés**, activé par défaut pour pouvoir récupérer un message supprimé avec **Annuler**. Ils se trouvent à différents endroits dans **Paramètres** :
 
-- **Sélections stables du lorebook**, **Statistiques d'activation du lorebook** et **Activer Vecteurs pour les nouveaux lorebooks** : **Paramètres → Avancé → Lorebooks**.
+- **Sélections stables du lorebook**, **Statistiques des lorebooks et des outils** et **Activer Vecteurs pour les nouveaux lorebooks** : **Paramètres → Avancé → Lorebooks**.
 - **Réessayer les appels fournisseur échoués** et **Shuffle pondéré** : **Paramètres → Avancé → Délais et nouvelles tentatives**.
 - **Récupérer les messages de chat supprimés** : **Paramètres → Données → Suppressions récentes**.
 
@@ -22,7 +22,7 @@ Voici la liste unique des interrupteurs. Les autres guides renvoient ici.
 | --- | --- | --- | --- | --- |
 | **Sélections stables du lorebook** | Désactivé | **Paramètres → Avancé → Lorebooks** | `LOREBOOK_STABLE_GROUP_WINNERS` | Non |
 | **Réessayer les appels fournisseur échoués** | Désactivé | **Paramètres → Avancé → Délais et nouvelles tentatives** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | Non |
-| **Statistiques d'activation du lorebook** | Désactivé | **Paramètres → Avancé → Lorebooks** | aucune | Non |
+| **Statistiques des lorebooks et des outils** | Désactivé | **Paramètres → Avancé → Lorebooks** | aucune | Non |
 | **Récupérer les messages de chat supprimés** | Activé | **Paramètres → Données → Suppressions récentes** | aucune | Non |
 | **Activer Vecteurs pour les nouveaux lorebooks** | Désactivé | **Paramètres → Avancé → Lorebooks** | `LOREBOOK_NEW_BOOK_VECTORS` | Non |
 | **Shuffle pondéré** | Désactivé | **Paramètres → Avancé → Délais et nouvelles tentatives** | aucune | Non |
@@ -39,7 +39,7 @@ Ce ne sont pas des interrupteurs de fonctionnalités, mais ils activent du code 
 | --- | --- | --- |
 | `CUSTOM_TOOL_SCRIPT_ENABLED` | Le type **Script** dans l'éditeur d'outils personnalisés. Voir [Outils personnalisés](../extending/custom-tools.md#script). | Non |
 | `ENABLE_EXTERNAL_EXTENSIONS` | L'interrupteur **Autoriser les imports d'extensions tierces** dans **Paramètres → Avancé → Sécurité**. Voir [Extensions personnelles](../extending/personal-extensions.md#allow-third-party-imports). | Non |
-| `ENABLE_CUSTOM_AGENT_REPOS` | Les dépôts d'agents GitHub sous **Bibliothèque → Agents → Sources personnalisées**, avec **Autoriser les imports d'agents personnalisés** activé. | Non |
+| `ENABLE_CUSTOM_AGENT_REPOS` | Les dépôts d'agents GitHub sous **Bibliothèque → Agents → Sources personnalisées**, avec **Autoriser l'import d'agents personnalisés** activé. | Non |
 | `MULTIPLAYER_ENABLED` | Les salons multijoueurs. Voir [Multijoueur facultatif](../CONFIGURATION.md#optional-multiplayer). | Oui |
 
 "Non" signifie que Marinara prend en compte tout seul la modification de `.env`. Recharge ensuite la page pour que l'application la voie. Si la surveillance de `.env` est désactivée (`MARINARA_ENV_WATCH=0`), redémarre plutôt.
@@ -68,13 +68,15 @@ Activé : connexion refusée ou inaccessible, ou erreur de passerelle 502/503, r
 
 Désactivé : seules les limites de fréquence sont réessayées.
 
-### Statistiques d'activation du lorebook
+### Statistiques des lorebooks et des outils
 
 Clé : `usageAndActivationStats`. Aucune variable d'environnement.
 
 Activé : une fois qu'une réponse est bien enregistrée, Marinara note les entrées de lorebook qui ont été activées. Tu peux ainsi trier et filtrer les entrées selon leur utilisation dans l'éditeur de lorebook. Le texte ajouté avec **Continuer** ne crée pas d'enregistrement d'activation.
 
-Désactivé : rien n'est enregistré, et l'éditeur de lorebook masque ses statistiques d'activation.
+Marinara compte aussi combien de fois chaque outil personnalisé est appelé et combien d'appels échouent. L'éditeur d'outils affiche ces nombres et les cinq dernières erreurs. Voir [Voir comment un outil se comporte dans tes chats](../extending/custom-tools.md#see-how-a-tool-does-in-your-chats).
+
+Désactivé : rien n'est enregistré, et les éditeurs de lorebook et d'outils masquent leurs statistiques.
 
 <a id="keep-deleted-conversation-messages"></a>
 
@@ -124,7 +126,7 @@ Les variables sont lues à chaque vérification ; les changements de `.env` ne n
 
 Tous les interrupteurs sont enregistrés ensemble dans le réglage d'application `features`, un objet JSON de booléens. Seuls les écarts au défaut sont enregistrés. Une clé absente, un objet vide ou une valeur illisible signifient tous le défaut : tout désactivé sauf **Récupérer les messages de chat supprimés**. Le serveur garde une copie en mémoire, et toute écriture de la ligne `features` l'actualise immédiatement. L'API est `GET` et `PUT /api/app-settings/features`. `PUT` remplace l'objet entier et refuse les clés inconnues ou valeurs non booléennes.
 
-Le registre est `packages/shared/src/schemas/feature-settings.schema.ts` : noms et valeurs par défaut. Ajoute un interrupteur dans `FEATURE_SWITCH_NAMES`, `FEATURE_SWITCH_DEFAULTS` et `featureSettingsSchema`, fournis libellé et aide sous `settings.features.<key>` dans le catalogue anglais, puis ajoute-le à `SERVER_SWITCHES` dans `packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx` pour l'afficher dans Settings. Côté serveur, vérifie-le avec `isFeatureEnabled("<key>")` de `packages/server/src/services/features/feature-settings.ts`. Côté client, utilise `useFeatureEnabled("<key>")` de `packages/client/src/hooks/use-feature-settings.ts`.
+Le registre est `packages/shared/src/schemas/feature-settings.schema.ts` : noms et valeurs par défaut. Ajoute un interrupteur dans `FEATURE_SWITCH_NAMES`, `FEATURE_SWITCH_DEFAULTS` et `featureSettingsSchema`, fournis libellé et aide sous `settings.features.<key>` dans le catalogue anglais (ou sous un autre nom listé dans `TEXT_KEYS` dans `FeatureSwitchesSettings.tsx`), puis ajoute-le à `SERVER_SWITCHES` dans `packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx` pour l'afficher dans Settings. Côté serveur, vérifie-le avec `isFeatureEnabled("<key>")` de `packages/server/src/services/features/feature-settings.ts`. Côté client, utilise `useFeatureEnabled("<key>")` de `packages/client/src/hooks/use-feature-settings.ts`.
 
 ## Guides associés
 

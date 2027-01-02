@@ -31,7 +31,7 @@ Estas opções ficam em **Mais opções → Mensagens e comandos**.
 
 Ative **Agendas** e escolha o seu fuso horário no campo que aparece. **Configurações do chat** tem o mesmo botão liga/desliga. As agendas e os limites de check-in estão em [Agendas de personagens e mensagens autônomas](schedules.md).
 
-Mude essas opções depois em **Configurações do chat → Mensagens autônomas**. Se os personagens escrevem com frequência demais, desative **Mensagens autônomas** ali, ou defina a sua presença como **Do Not Disturb**.
+Mude essas opções depois em **Configurações do chat → Mensagens autônomas**. Se os personagens escrevem com frequência demais, desative **Mensagens autônomas** ali, ou defina a sua presença como **Não perturbe**.
 
 <a id="choose-which-commands-a-character-can-use"></a>
 
@@ -39,34 +39,34 @@ Mude essas opções depois em **Configurações do chat → Mensagens autônomas
 
 Commands são ações que o personagem decide fazer sozinho. Você não os digita. Depois da configuração, abra **Configurações do chat → Agentes → Comandos**. A chave geral **Commands** controla todas as famílias de comandos: quando ela está desativada, nenhuma família funciona.
 
-Cada família tem a sua própria chave. Todas começam ativadas, exceto **Videos** e **Gallery Pictures** (imagens da galeria), que você mesmo precisa ativar. As famílias que pertencem a um agente opcional só aparecem quando você instala esse agente em **Biblioteca → Agentes**.
+Cada família tem a sua própria chave. Todas começam ativadas, exceto **Vídeos** e **Imagens da galeria**, que você mesmo precisa ativar. As famílias que pertencem a um agente opcional só aparecem quando você instala esse agente em **Biblioteca → Agentes**.
 
 | Família | O que um personagem pode fazer | Precisa de um agente |
 | --- | --- | --- |
 | **Schedule Updates** | Mudar o seu status atual. | Não |
-| **Cross-Post** | Enviar uma mensagem para outro chat. | Não |
+| **Publicação cruzada** | Enviar uma mensagem para outro chat. | Não |
 | **Memories** | Criar memórias para outros personagens. | Não |
 | **Scenes** | Iniciar uma cena imersiva. | Não |
 | **Influence** | Influenciar um chat conectado. | Não |
 | **Notes** | Salvar notas duradouras para um chat conectado. | Não |
 | **Reactions** | Reagir a mensagens com selos de emoji. | Não |
-| **Gallery Pictures** (imagens da galeria) | Enviar uma imagem da própria Galeria. | Não |
+| **Imagens da galeria** | Enviar uma imagem da própria Galeria. | Não |
 | **Selfies** | Pedir uma selfie gerada. | Illustrator |
 | **Videos** | Enviar mensagens curtas em vídeo. | Illustrator |
-| **Music** | Tocar músicas pelo Music Player ativo. | Music DJ |
+| **Música** | Tocar músicas pelo Music Player ativo. | Music DJ |
 | **Haptics** | Controlar dispositivos hápticos conectados. | Haptic Feedback |
 | **Calls** | Ligar para você em uma chamada. | Calls |
 | **Last Card** | Iniciar ou aceitar uma partida de Last Card. | Last Card |
 | **Chess** | Aceitar um desafio de xadrez. | Chess |
 | **Poker** | Sentar para jogar Texas Hold'em. | Poker |
 | **8-Ball Pool** | Montar uma partida de sinuca. | 8-Ball Pool |
-| **Tic-Tac-Toe** | Aceitar um desafio de jogo da velha. | Tic-Tac-Toe |
-| **Rock-Paper-Scissors** | Aceitar uma partida. | Rock-Paper-Scissors |
+| **Jogo da velha** | Aceitar um desafio de jogo da velha. | Tic-Tac-Toe |
+| **Pedra, papel e tesoura** | Aceitar uma partida. | Rock-Paper-Scissors |
 | Outros jogos, com o nome do jogo | Iniciar ou aceitar esse jogo. | O próprio jogo, como Blackjack ou Five Letters |
 
-Para **Influence** e **Notes**, veja [Chats conectados](../chats/connected-chats.md). A última coluna indica o agente a instalar em **Biblioteca → Agentes**.
+Para **Influência** e **Notas**, veja [Chats conectados](../chats/connected-chats.md). A última coluna indica o agente a instalar em **Biblioteca → Agentes**.
 
-**Gallery Pictures** mostra a cada personagem até 20 das imagens mais recentes da própria Galeria, pelas descrições, e o personagem escolhe uma quando combina com o momento. Imagens sem descrição e imagens marcadas como emojis ou figurinhas não são oferecidas. Para adicionar descrições, veja [Descrever imagens](../characters/galleries.md#describe-pictures).
+**Imagens da galeria** mostra a cada personagem até 20 das imagens mais recentes da própria Galeria, pelas descrições, e o personagem escolhe uma quando combina com o momento. Imagens sem descrição e imagens marcadas como emojis ou figurinhas não são oferecidas. Para adicionar descrições, veja [Descrever imagens](../characters/galleries.md#describe-pictures).
 
 <a id="your-presence-status"></a>
 
@@ -78,7 +78,7 @@ A sua presença é uma pílula colorida na parte de baixo da lista de chats. Ela
 | --- | --- |
 | **Active** | Você está online. |
 | **Idle** | Você está ausente. |
-| **Do Not Disturb** | Interrompe as mensagens autônomas. |
+| **Não perturbe** | Interrompe as mensagens autônomas. |
 | **Invisible** | Esconde o seu status dos modelos. |
 
 Se você fica em **Active** e não faz nada por 10 minutos, o Marinara define **Idle** e volta a definir **Active** quando você retorna. Se você mesmo escolhe um status, essa mudança automática para até você escolher **Active** de novo. **Idle** não interrompe os check-ins.
@@ -95,13 +95,13 @@ Quando um personagem escreve em um chat que você não está vendo, uma bolha de
 
 ## Bom saber
 
-Um chat de Conversation não usa a **First Message** do cartão de personagem, nem a **Dialogue highlight color** e a **Message box color** dele. A **Name display color** ainda colore o nome acima de cada mensagem. Veja [Onde as suas cores aparecem](../characters/colors-and-stats.md#where-your-colors-show).
+Um chat de Conversation não usa a **Primeira mensagem** do cartão de personagem, nem a **Cor de destaque do diálogo** e a **Cor da caixa de mensagem** dele. A **Cor de exibição do nome** ainda colore o nome acima de cada mensagem. Veja [Onde as suas cores aparecem](../characters/colors-and-stats.md#where-your-colors-show).
 
 ## Solução de problemas
 
 | Sintoma | Solução |
 | --- | --- |
-| Os personagens escrevem com frequência demais | Desative **Mensagens autônomas**, defina **Do Not Disturb**, ou marque mais horas como ausente nas [agendas](schedules.md). |
+| Os personagens escrevem com frequência demais | Desative **Mensagens autônomas**, defina **Não perturbe**, ou marque mais horas como ausente nas [agendas](schedules.md). |
 | Um personagem responde a tudo em um grupo | Defina quem fala em [Chats em grupo](../chats/group-chats.md). |
 | Um personagem esquece o que veio antes no chat | Use um modelo com uma janela de contexto maior (quanto texto ele lê de uma vez), ou adicione fatos importantes a uma entrada de lorebook. |
 | Uma selfie não se parece com o personagem | Veja [Selfies](selfies.md). |

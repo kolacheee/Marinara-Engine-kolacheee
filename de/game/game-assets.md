@@ -31,7 +31,7 @@ Mitgelieferte Dateien und Ordner sind geschützt. Im **Asset browser** kannst du
 Der **Asset browser** ist ein Dateimanager für Game-Assets. Öffne ihn über **Settings** (Einstellungen):
 
 1. Öffne **Settings**.
-2. Wechsle zum Tab **Data**.
+2. Wechsle zum Tab **Game**.
 3. Such **Game assets** und klick auf **Asset browser**.
 
 Oder öffne ihn aus einem Spiel:
@@ -57,7 +57,7 @@ Du musst dich in einem Kategorie-Ordner befinden. Legst du Dateien auf der obers
 
 ### Upload über Settings
 
-1. Öffne **Settings** und wechsle zum Tab **Data**.
+1. Öffne **Einstellungen** und wechsle zum Tab **Game**.
 2. Wähle in **Game assets** unter **Type** (Typ) eine Kategorie: **Music**, **Ambient**, **Sound effects**, **Sprites** oder **Backgrounds**.
 3. Leg unter **Folder** (Ordner) das Ziel fest, oder behalte den Standard.
 4. Klick auf **Choose files** (Dateien auswählen) und wähle deine Dateien aus.
@@ -98,6 +98,10 @@ Jeder Musiktitel muss in einem dreistufigen Pfad `state/genre/intensity` liegen,
 - Intensity: `calm`, `tense`, `intense`.
 
 Für Ambient-, Soundeffekt-, Sprite- und Hintergrund-Ordner gilt keine solche Regel. Ihre Unterordner darfst du frei benennen.
+
+### Die Familie eines Settings
+
+Das Setting eines Spiels gehört zu einer Familie: `fantasy`, `scifi`, `modern`, `wuxia`, `jazz_age` oder `wasteland`. Die Familie stammt aus dem Setting-Kit, mit dem das Spiel erstellt wurde. Ein Spiel ohne Kit übernimmt die Familie, die sein **Genre** oder **Schauplatz** nennt, etwa „High fantasy“ oder „Cyberpunk city“. Ein nach einer Familie benannter Ordner und die zu einer Familie gehörenden mitgelieferten Hintergründe (die Stadtsilhouette gehört zu `modern`) werden nur von Spielen dieser Familie verwendet. So zeigt ein Fantasy-Spiel nie eine moderne Stadtsilhouette. Alles andere wird gemeinsam genutzt. Nennt ein Genre zwei Familien, etwa „Urban fantasy“, oder keine, verwendet es alle Ordner.
 
 ## Assets organisieren
 
@@ -152,30 +156,30 @@ Die Einstellung ist anfangs aus. Schaltest du sie ein, vektorisiert Marinara jed
 
 Marinara vergleicht eine Anfrage mit der Kategorie, den Ordnernamen, dem Dateinamen und den Ordnernotizen jedes Assets, bei einem generierten Sound auch mit seiner Beschreibung. Mit einem Embedding-Modell, das Bilder liest, etwa dem integrierten Nemotron-3.5-Embed-1B, wird ein Hintergrund auch anhand seines Bildinhalts verglichen. Ein wenig aussagekräftiger Dateiname fällt dadurch weniger ins Gewicht. Damit eine Datei gewählt wird, muss sie der Bedeutung nach nah genug liegen. Trifft das auf keine zu, entscheidet die Zuordnung nach Wörtern, wie bei ausgeschalteter Einstellung.
 
-Wenn es nicht funktioniert hat: Teste dein Embedding-Modell mit **Test embedding** (Embedding testen) in seinem Konto. **Marinara's own search** läuft weder in Lite-Builds noch unter Android. Wähl dort ein Embedding-Modell, sonst wird nur nach Wörtern zugeordnet.
+Wenn es nicht funktioniert hat: Teste dein Embedding-Modell mit **Embedding testen** in seiner Verbindung. **Marinara's own search** läuft weder in Lite-Builds noch unter Android. Wähl dort ein Embedding-Modell, sonst wird nur nach Wörtern zugeordnet.
 
 <a id="generated-sound-effects-and-music"></a>
 
 ## Generierte Soundeffekte und Musik
 
-Der Game mode kann Soundeffekte und Musik über ein Konto vom Typ **Music & sound effects** (Musik und Soundeffekte) generieren. Wähle ElevenLabs, SunoAPI oder einen eigenen kompatiblen Server. Jeder neue Sound oder Titel nutzt dieses Dienstkonto. Mitgeliefertes Audio bleibt ohne Generierung verfügbar.
+Der Game Mode kann Soundeffekte und Musik über eine Verbindung vom Typ **Musik & Soundeffekte** generieren. Wähle ElevenLabs, SunoAPI oder einen eigenen kompatiblen Server. Jeder neue Sound oder Titel nutzt dieses Dienstkonto. Mitgeliefertes Audio bleibt ohne Generierung verfügbar.
 
-**Bevor du anfängst:** Du brauchst ein Konto vom Typ **Music & sound effects**. Klick in **Connections → Add account** (Verbindungen → Konto hinzufügen) auf **Music** (Musik) und dann auf deinen Dienst. Siehe [Ein Konto für Musik und Soundeffekte hinzufügen](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Hast du kein solches Konto, hat die Karte **Game audio** im Einrichtungsassistenten eine Schaltfläche **Add account**, die dasselbe Fenster öffnet.
+**Bevor du anfängst:** Du brauchst eine Verbindung vom Typ **Musik & Soundeffekte**. Klick unter **Bibliothek → Verbindungen → Neue Verbindung** auf **Musik** und dann auf deinen Dienst. Siehe [Eine Verbindung für Musik und Soundeffekte hinzufügen](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection). Hast du keine solche Verbindung, hat die Karte **Spiel-Audio** im Einrichtungsassistenten eine Schaltfläche **Neue Verbindung**, die dasselbe Fenster öffnet.
 
-So änderst du das Konto später:
+So änderst du die Verbindung später:
 
-1. Öffne in **Connections** das Modell des Kontos mit **Edit model** (Modell bearbeiten).
+1. Öffne in **Verbindungen** das Modell der Verbindung mit **Modell bearbeiten**.
 2. Wähle den Dienst, trag seinen Key ein und wähle die Modelle für Musik und Soundeffekte. SunoAPI-Musik braucht außerdem eine öffentliche HTTPS-Callback-URL. Ein eigener Server braucht seine Endpunktpfade.
 3. Schalte **Sound-effect generation** (Soundeffektgenerierung), **Music generation** (Musikgenerierung) oder beides ein.
-4. Speichere das Konto. Siehe [Anbietereinrichtung und Grenzen](../connections/providers-reference.md#music--sound-effects).
+4. Speichere die Verbindung. Siehe [Anbietereinrichtung und Grenzen](../connections/providers-reference.md#music--sound-effects).
 
 Schalte die Funktion dann beim Anlegen eines Spiels ein:
 
-1. Such im Schritt **Features** des Einrichtungsassistenten die Karte **Game audio**.
-2. Wähle in der Kontoauswahl dein Konto aus, oder behalte **Use the default music & sound effects account** (Standardkonto für Musik und Soundeffekte verwenden).
+1. Klick auf der Einrichtungsseite **Neues Spiel** auf **Weitere Optionen** und such unter **Funktionen** nach **Spiel-Audio**.
+2. Wähle in der Verbindungsauswahl deine Verbindung oder behalte **Standardverbindung für Musik & Soundeffekte verwenden**.
 3. Lass **Sound effects** (Soundeffekte) und **Music** eingeschaltet, oder schalte aus, was du nicht möchtest.
 
-Jeder Schalter setzt voraus, dass die passende Funktion im gewählten Konto eingeschaltet ist. Ein Audio-Konto nur für Sprachausgabe wird nicht zur Generierung verwendet.
+Jeder Schalter setzt voraus, dass die passende Funktion in der gewählten Verbindung eingeschaltet ist. Eine Audioverbindung nur für Sprachausgabe wird nicht zur Generierung verwendet.
 
 Während des Spiels:
 

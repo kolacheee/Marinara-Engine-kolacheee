@@ -47,7 +47,7 @@ Un tema pequeño:
 }
 ```
 
-`:root { … }` contiene ajustes para todos los esquemas de colores. `[data-theme="dark"] { … }` contiene ajustes solo para Oscuro, y `[data-theme="light"] { … }` solo para Claro. Para ver la lista completa de tokens mientras trabajas, abre **CSS Variable Reference** (Referencia de variables CSS) debajo del editor, o lee [Tokens de color](#colour-tokens) más abajo.
+`:root { … }` contiene ajustes para todos los esquemas de colores. `[data-theme="dark"] { … }` contiene ajustes solo para Oscuro, y `[data-theme="light"] { … }` solo para Claro. Para ver la lista completa de tokens mientras trabajas, abre **Referencia de variables CSS** debajo del editor, o lee [Tokens de color](#colour-tokens) más abajo.
 
 ### Agregar imágenes y fuentes
 

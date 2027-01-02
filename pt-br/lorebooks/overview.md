@@ -38,7 +38,7 @@ A IA recebe as entradas de um lorebook só quando o lorebook está ativo no chat
 | --- | --- | --- |
 | Global | O botão liga/desliga **Ativo em todos os chats (global)** em **Configurações do lorebook**, ativado | Todos os chats |
 | Vinculado | **Personagens vinculados** e **Personas vinculadas** em **Configurações do lorebook**, ou o editor de personagem ou persona | Chats com esse personagem ou persona |
-| Adicionado a um chat | **Configurações do chat → Lorebooks** | Só esse chat |
+| Adicionado a um chat | **Configurações do chat → Lorebooks**, ou o botão de chat em uma linha do painel **Lorebooks** | Só esse chat |
 
 Um lorebook não pode ser global e vinculado ao mesmo tempo. Com o botão liga/desliga desativado (**Desativado: só onde estiver vinculado abaixo**), o texto ao lado dele informa onde fica ativo, por exemplo, **Ainda não está ativo em nenhum lugar**. Ativá-lo remove os vínculos com personagens e personas quando você salva.
 
@@ -103,22 +103,22 @@ Em uma janela muito larga (cerca de 2560 pixels ou mais), um painel lateral ao l
 
 ## No layout clássico: o painel Lorebooks
 
-O painel clássico mostra as mesmas pastas e a mesma ordem em uma lista. No topo do painel, **Download** (baixar) abre o Card Browser nos lorebooks disponíveis para download, e **Open Library** (abrir biblioteca) abre a biblioteca de lorebooks, uma página inteira com os seus lorebooks, suas imagens, descrições e contagens de entradas. Clique em um lorebook ali para vê-lo maior; **Editar lorebook** abre o editor, e **Active** (ativo) liga ou desliga o lorebook para todos os chats.
+O painel clássico mostra as mesmas pastas e a mesma ordem em uma lista. No topo do painel, **Baixar** abre o Card Browser nos lorebooks disponíveis para download, e **Abrir Biblioteca** abre a biblioteca de lorebooks, uma página inteira com os seus lorebooks, suas imagens, descrições e contagens de entradas. Clique em um lorebook ali para vê-lo maior; **Editar lorebook** abre o editor, e **Ativo** liga ou desliga o lorebook para todos os chats.
 
-Abaixo deles, três botões de ícone mostram o nome quando você passa o mouse sobre eles.
+Abaixo deles ficam dois botões.
 
-- **New** abre a janela **Criar lorebook**.
+- **Adicionar** abre a janela **Criar lorebook**.
 - **Importar** abre a faixa **Importar lorebook** no topo da página, com as opções de importação e um botão **Procurar…**. Veja [Importar e exportar lorebooks](import-export.md).
-- **Select** (selecionar) liga a seleção múltipla, para você ativar (**Enable**), desativar (**Disable**), exportar ou excluir vários lorebooks de uma vez.
 
 Abaixo dos botões:
 
 - **Search lorebooks** (buscar lorebooks) filtra por nome, descrição, nomes de personagem ou persona vinculados e tags. `tag:name` também funciona aqui.
 - **Tags**, ao lado da caixa de busca, mostra só os lorebooks com todas as tags que você escolher, ou **Untagged** (sem tags). Veja [Tags](../characters/library-organization.md#tags).
 - **Sort order** (ordem de exibição) oferece **Manual order**, **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens** (mais tokens) e **Fewest tokens** (menos tokens). As ordenações por tamanho usam o tamanho estimado de todas as entradas de um lorebook, inclusive as desativadas, que também aparece em cada linha. Com **Manual order** (ordem manual), arraste os lorebooks para o lugar, ou use <kbd>Alt</kbd>+<kbd>Up</kbd> e <kbd>Alt</kbd>+<kbd>Down</kbd>.
+- **Mais ações** (os três pontos) tem **Selecionar lorebooks**, que ativa a seleção múltipla para **Ativar**, **Desativar**, **Mover**, **Exportar** ou **Excluir** vários lorebooks de uma vez.
 - **New folder** (nova pasta) cria uma pasta de biblioteca. Arraste um lorebook para cima dela. No celular, segure o lorebook e depois arraste. Essas pastas são diferentes das pastas de entradas dentro de um lorebook. Pastas podem conter outras pastas: veja [Pastas dentro de pastas](../characters/library-organization.md#folders-inside-folders).
 
-Cada linha tem os botões **Copy** (duplica o lorebook) e **Delete** (excluir). Eles aparecem quando você passa o mouse sobre a linha e ficam sempre visíveis no celular. Um lorebook desativado mostra o selo **OFF**. Clique na imagem para enviar uma ou substituí-la.
+Cada linha tem um botão que adiciona o lorebook ao chat aberto, **Copiar** (duplica o lorebook) e **Excluir**. Eles aparecem quando você passa o mouse sobre a linha e ficam sempre visíveis no celular. Um lorebook desativado mostra o selo **DESATIVADO**. Clique na imagem para enviar uma ou substituí-la.
 
 ### Categorias
 

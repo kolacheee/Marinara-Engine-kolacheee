@@ -8,13 +8,13 @@ Marinara Engine 可以把图像和视频请求发给本地的 ComfyUI 服务器�
 
 装好 ComfyUI，把工作流需要的 checkpoint 和自定义节点都加上，然后启动它的服务器。本地地址通常是 `http://127.0.0.1:8188`。
 
-如果 ComfyUI 跑在家庭网络里的另一台电脑上，它的服务器必须监听 Marinara 能访问到的地址。连接失败的话，检查另一台电脑的防火墙。
+如果 ComfyUI 跑在家庭网络里的另一台电脑上，它的服务器必须监听 Marinara 能访问到的地址。图像连接还要求在 Marinara 的 `.env` 中设置 `IMAGE_LOCAL_URLS_ENABLED=true`；见[服务器配置参考](../CONFIGURATION.md)。连接仍然失败的话，检查另一台电脑的防火墙。
 
 本地语言模型和图像模型可能没办法同时装进显存，8 GB 显卡尤其如此。Marinara 的图像队列会阻止多个图像任务同时运行，但没法让两个已加载的模型挤进同一块显存。显存不够时，可以改用云端语言模型，把 ComfyUI 挪到另一台设备上跑，或者在使用其中一个模型之前先卸载另一个。
 
 ## 创建 Marinara 连接
 
-1. 点击 **Connections**(连接)，再点击 **Add**(添加)。在 **Add account**(添加账号) 窗口中，本地服务器选 **ComfyUI**，RunPod 端点选 **RunPod Serverless (ComfyUI)**。
+1. 打开 **资料库 → 连接**，点击 **新建连接**。在 **图片** 选项卡上，本地服务器选 **ComfyUI**，RunPod 端点选 **RunPod Serverless (ComfyUI)**。
 2. 本地 ComfyUI 填它的地址（`http://127.0.0.1:8188`），不需要 API 密钥，除非 ComfyUI 前面的代理要求提供密钥（见[使用需要认证的代理](#use-an-authenticated-proxy)）。**ComfyUI workflow (optional)**(ComfyUI 工作流，可选) 输入框留空时，Marinara 会使用内置的基础文生图工作流。
 3. RunPod 则填 API 密钥和 **RunPod endpoint ID**(RunPod 端点 ID)，必须提供自定义工作流。
 4. 在图像模型上设置 **Local image defaults**(本地图像默认值)。这些值会替换掉工作流里对应的占位符。
@@ -26,14 +26,14 @@ Marinara Engine 可以把图像和视频请求发给本地的 ComfyUI 服务器�
 
 ## 使用需要认证的代理
 
-ComfyUI 本身没有登录功能。如果它前面的代理要求 Token 或额外的请求头，Marinara 会在每个 ComfyUI 请求里带上它们：加入队列、读取历史记录、下载图像、上传参考图和获取模型列表。Token 保存在账号上，请求头保存在图像模型或视频模型上。
+ComfyUI 本身没有登录功能。如果它前面的代理要求 Token 或额外的请求头，Marinara 会在每个 ComfyUI 请求里带上它们：加入队列、读取历史记录、下载图像、上传参考图和获取模型列表。Token 保存在连接上，请求头保存在图像模型或视频模型上。
 
-1. 如果代理会校验 Token，打开 **Connections**，编辑 ComfyUI 账号，在 **API key**(API 密钥) 里填入 Token。Marinara 会把它作为 `Authorization: Bearer` 请求头发送。如果值已经带有认证类型，例如 `Basic ...`，就会原样发送。
-2. 保存账号。
+1. 如果代理会校验 Token，打开 **连接**，编辑 ComfyUI 连接，在 **API 密钥** 里填入 Token。Marinara 会把它作为 `Authorization: Bearer` 请求头发送。如果值已经带有认证类型，例如 `Basic ...`，就会原样发送。
+2. 保存连接。
 3. 如果代理还需要非机密的额外请求头，打开图像模型或视频模型，展开 **Local image defaults** 或 **Video defaults**(视频默认值)。在 **Custom request headers**(自定义请求头) 里填入一个 JSON 对象。
 4. 保存模型，然后点击 **Test image** 或 **Test video**(测试视频)。如果返回 401 或 403，说明代理拒绝了凭据。
 
-> **警告：** 绝不要把机密粘贴到 **Custom request headers** 里。机密要填在 **API key** 里。导出的账号文件不包含密钥。
+> **警告：** 绝不要把机密粘贴到 **自定义请求头** 里。机密要填在 **API 密钥** 里。导出的连接文件不包含密钥。
 
 ## 构建并导出工作流
 
@@ -51,7 +51,7 @@ API 格式的工作流和可视化编辑器里的普通工作流不是一回事�
 
 ## ComfyUI 视频工作流
 
-添加一个 **ComfyUI** 账号，打开它的视频模型。把 API 格式的工作流粘进 **ComfyUI workflow (required)**(ComfyUI 工作流（必填）) 输入框。只要同一个工作流能在 ComfyUI 里跑通，并且通过核心的 **SaveVideo** 这类输出节点保存出 MP4，WAN 2.2 和其他本地视频图都可以用。
+添加一个 **ComfyUI** 连接，打开它的视频模型。把 API 格式的工作流粘进 **ComfyUI 工作流（必填）** 输入框。只要同一个工作流能在 ComfyUI 里跑通，并且通过核心的 **SaveVideo** 这类输出节点保存出 MP4，WAN 2.2 和其他本地视频图都可以用。
 
 视频工作流可以用下面这些占位符，要放在引号里：
 
@@ -69,7 +69,7 @@ API 格式的工作流和可视化编辑器里的普通工作流不是一回事�
 
 LTX 2.3 分镜工作流还可以使用 `%global_prompt%`、`%local_prompts%` 和 `%segment_lengths%`。见 [LTX 2.3 分镜](ltx-2-3-storyboards.md#placeholders)。
 
-Marinara 把工作流排进队列，等它完成后，再下载 `gifs` 或 `images` 输出里指定的 MP4。图生视频的操作会提供 `%reference_image_name%`，纯文本的连接测试不会，所以同一个工作流要同时应付两种情况时，把这个输入设成可选。
+Marinara 通过 `/prompt` 把工作流排进队列，轮询 `/history`，再下载 `gifs` 或 `images` 输出里指定的 MP4。图生视频的操作会提供 `%reference_image_name%`，纯文本的连接测试不会，所以同一个工作流要同时应付两种情况时，把这个输入设成可选。
 
 本地 WAN 渲染在中端显卡上可能超过 30 分钟。ComfyUI 视频任务用的是 `VIDEO_GEN_TIMEOUT_MS`，不是只管图像的 `COMFYUI_GEN_TIMEOUT`。如果有效的工作流被提前中断，在 **Settings → Advanced → Request timeouts**(设置 → 高级 → 请求超时) 里调高 **Video generation**(视频生成)，然后重启 Marinara。
 

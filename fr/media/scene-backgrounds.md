@@ -25,7 +25,7 @@ Tu n'as pas besoin d'ajouter Illustrator au chat pour cela. Il s'exécute une se
 
 Marinara construit le prompt à partir de la scène : dans une partie, cela inclut le genre, le cadre, le lieu, la météo et le moment de la journée. L'image utilise la taille de canevas **Arrière-plans**, soit 1 280 par 720 pixels, sauf si tu la modifies dans **Bibliothèque → Configurations de chat → Réglages des images → Formats**.
 
-Si ça n'a pas marché : "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection." signifie qu'aucun modèle d'image n'a été trouvé. Définis-en un comme indiqué sous **Avant de commencer**. Si le bouton **Arrière-plan** est grisé, Illustrator n'est pas installé : clique sur **Obtenir Illustrator** sous les boutons.
+Si ça n'a pas marché : "No image model is set for Illustrator or as the Images default in the Connections sidebar." signifie qu'aucun modèle d'image n'a été trouvé. Définis-en un comme indiqué sous **Avant de commencer**. Si le bouton **Arrière-plan** est grisé, Illustrator n'est pas installé : clique sur **Obtenir Illustrator** sous les boutons.
 
 ## Un nouvel arrière-plan pour chaque nouveau lieu
 
@@ -48,7 +48,7 @@ Avant de peindre un nouveau lieu, Illustrator cherche une image que tu as déjà
 
 La casse, les accents et "'s" ne comptent pas, et le nom le plus précis l'emporte sur un simple `bedroom.png`. Si une image convient, elle est affichée (avec la météo de l'histoire, si cette version existe) et rien n'est peint. Seul un lieu sans correspondance reçoit une nouvelle image.
 
-Si aucun nom ne correspond et que tu as activé **Réutiliser un arrière-plan de la bibliothèque qui ressemble au lieu** sur la carte Illustrator, un [modèle de décision capable de lire les images](../connections/decision-models.md#features-that-look-at-pictures) examine jusqu'à 4 images de la bibliothèque qui partagent un mot avec le lieu et affiche celle qui correspond. Quand ton modèle **Embeddings** lit les images, comme le modèle intégré Nemotron-3.5-Embed-1B, les 2 images qui ressemblent le plus au lieu sont examinées en premier, même si elles ne partagent aucun mot avec lui (voir [Modèle d'embedding intégré](../connections/providers-reference.md#built-in-embedding-model)). Une nouvelle image n'est créée que si aucune ne convient. Ce réglage est désactivé par défaut et grisé sans un tel modèle.
+Si aucun nom ne correspond et que tu as activé **Réutiliser un arrière-plan de la bibliothèque qui ressemble au lieu** dans un champ de recherche d'images de chats, de personnages, de personas et de sprites, clique sur un résultat pour l'ajouter à ton message. L'onglet **Images** contient la carte Illustrator ; un [modèle de décision capable de lire les images](../connections/decision-models.md#features-that-look-at-pictures) examine jusqu'à 4 images de la bibliothèque qui partagent un mot avec le lieu et affiche celle qui correspond. Quand ton modèle **Embeddings** lit les images, comme le modèle intégré Nemotron-3.5-Embed-1B, les 2 images qui ressemblent le plus au lieu sont examinées en premier, même si elles ne partagent aucun mot avec lui (voir [Modèle d'embedding intégré](../connections/providers-reference.md#built-in-embedding-model)). Une nouvelle image n'est créée que si aucune ne convient. Ce réglage est désactivé par défaut et grisé sans un tel modèle.
 
 Pour qu'un lieu conserve son image, donne au fichier le nom du lieu (`kitchen.png` pour "Kitchen"), ou ajoute-lui un tag d'au moins deux mots, comme `smith house kitchen` (voir [Ajouter un tag à un arrière-plan](../appearance/chat-backgrounds.md#tag-a-background)). Les tags d'un seul mot comme `kitchen` ou `night` sont ignorés ici, car ils décrivent généralement l'apparence d'une image.
 
@@ -110,7 +110,7 @@ Voici ce qui se passe :
 
 Lorsqu’une version horaire est affichée, la même ligne que pour les images météo apparaît, par exemple **Cette image par temps Nuit**, avec **Recréer l'image**.
 
-Dans la bibliothèque, les versions sont sous leur image simple : sa carte indique leur nombre et, à l’ouverture, les liste sous **Versions météo et horaires**.
+Dans la bibliothèque, les versions sont sous leur image simple : sa carte indique leur nombre et, à l'ouverture, les liste sous **Versions météo et horaires**.
 
 <a id="check-every-reply-with-a-decision-model"></a>
 
@@ -138,7 +138,7 @@ Si ça n'a pas marché : sans modèle de décision choisi, la liste est grisée 
 1. Ouvre **Paramètres → Médias → Valeurs de génération par défaut**.
 2. Active **Vérifier les prompts avant l'envoi**.
 
-Une fenêtre **Examiner le prompt image** s'ouvre alors avant chaque requête d'image, y compris pour les arrière-plans peints. Modifie le prompt et le prompt négatif, puis clique sur **Générer** pour envoyer ou sur **Annuler** pour arrêter. Le texte que tu saisis est envoyé exactement tel quel.
+Une fenêtre **Vérifier le prompt d'image** s'ouvre alors avant chaque requête d'image, y compris pour les arrière-plans peints. Modifie le prompt et le prompt négatif, puis clique sur **Générer** pour envoyer ou sur **Annuler** pour arrêter. Le texte que tu saisis est envoyé exactement tel quel.
 
 ## Guides associés
 

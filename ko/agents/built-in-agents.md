@@ -1,10 +1,10 @@
 # 다운로드 가능한 에이전트 레퍼런스
 
-이 가이드에서는 **Agents → Agent organizer**(에이전트 → Agent organizer)에 있는 Marinara의 공식 자체 제작 에이전트를 **Chat settings → Agents**(채팅 설정 → 에이전트)에 표시되는 그룹별로 소개합니다. **Agent organizer**는 같은 에이전트들을 **Chat games**, **Adventure tools** 같은 자체 섹션으로 나눕니다. 새로 설치한 상태에는 에이전트가 들어 있지 않습니다. 에이전트의 소스와 카탈로그는 [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents)에 공개되어 있습니다. 항목마다 에이전트가 하는 일, 실행 시점, 사용 가능한 곳, 주요 설정을 적어 두었습니다. 에이전트를 설치하고 켜는 방법은 [에이전트: 채팅을 도와주는 AI](agents-overview.md)를 먼저 읽어 보세요.
+이 가이드에서는 **Library → Agents**(라이브러리 → 에이전트)에 있는 Marinara의 공식 자체 제작 에이전트를 **Chat settings → Agents**(채팅 설정 → 에이전트)에 표시되는 그룹별로 소개합니다. Library 페이지는 같은 에이전트들을 **Chat games**, **Adventure tools** 같은 자체 섹션으로 나눕니다. 새로 설치한 상태에는 에이전트가 들어 있지 않습니다. 에이전트의 소스와 카탈로그는 [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents)에 공개되어 있습니다. 항목마다 에이전트가 하는 일, 실행 시점, 사용 가능한 곳, 주요 설정을 적어 두었습니다. 에이전트를 설치하고 켜는 방법은 [에이전트: 채팅을 도와주는 AI](agents-overview.md)를 먼저 읽어 보세요.
 
 ## 이 문서를 읽는 법
 
-**Agent organizer**에서 에이전트를 설치한 다음, 원하는 채팅마다 추가하세요. 에이전트는 캐릭터 카드 단위가 아니라 채팅 단위로 설정합니다. 설치, 업데이트, 채팅별 설정, 비용은 [에이전트: 채팅을 도와주는 AI](agents-overview.md)에서 다룹니다.
+**Library → Agents**에서 에이전트를 설치한 다음, 원하는 채팅마다 추가하세요. 에이전트는 캐릭터 카드 단위가 아니라 채팅 단위로 설정합니다. 설치, 업데이트, 채팅별 설정, 비용은 [에이전트: 채팅을 도와주는 AI](agents-overview.md)에서 다룹니다.
 
 항목마다 같은 요약 정보를 보여 줍니다.
 
@@ -12,7 +12,9 @@
 - **사용 가능한 곳**: 그 에이전트를 추가할 수 있는 채팅 모드입니다. 대부분의 에이전트는 Roleplay에서 동작합니다.
 - **주요 설정**: 가장 자주 바꾸게 되는 설정으로, **Chat settings**(채팅 설정)의 에이전트 카드에 있습니다.
 
-실행 간격을 두면 에이전트가 메시지마다 실행되지 않고 사용자와 어시스턴트 메시지 몇 개마다 한 번씩 실행됩니다. 최대 100까지 설정할 수 있습니다. Illustrator는 채팅별로 간격을 설정합니다. [그리는 빈도 조절하기](../media/illustrator-agent.md#control-how-often-it-draws)를 참고하세요.
+실행 간격을 두면 에이전트가 메시지마다 실행되지 않고 사용자와 어시스턴트 메시지 몇 개마다 한 번씩 실행됩니다. 최대 100까지 설정할 수 있습니다.
+
+Roleplay에서는 **Chat settings**의 Illustrator 카드에서 채팅별 실행 간격을 설정합니다. 에이전트 설정의 값은 별도 간격을 정하지 않은 채팅의 기본값입니다. Illustrator는 **0**도 허용합니다. 이 경우 자동으로 실행되지 않으며 Gallery 작업에는 계속 사용할 수 있습니다.
 
 <a id="activation-keywords-and-questions"></a>
 
@@ -32,7 +34,7 @@ Apps는 **Home**에 전용 탭이 있습니다. 채팅에 추가하지 않고 �
 
 - **연동 방식**: 로컬 경로, 생성 및 미디어 흐름, 백그라운드 스케줄러를 갖춘 기능 패키지입니다.
 - **사용 가능한 곳**: Home. 필요하면 Conversation, Roleplay, Game 채팅의 컨텍스트를 가져올 수 있습니다.
-- **주요 설정**: **Agents → Agent organizer**에서 설치하고 안내가 나오면 다시 시작하세요. Noodle 안에서 초대 계정, 텍스트와 이미지 연결, 타임라인 새로고침, 무작위 사용자, 채팅 내용 이어받기를 설정합니다.
+- **주요 설정**: **Library → Agents**에서 설치하고 안내가 나오면 다시 시작하세요. Noodle 안에서 초대 계정, 텍스트와 이미지 연결, 타임라인 새로고침, 무작위 사용자, 채팅 내용 이어받기를 설정합니다.
 - **데이터**: 제거하면 재시작 후 탭이 사라지고 스케줄러가 멈춥니다. Noodle 데이터는 나중에 다시 설치할 때를 위해 남아 있습니다.
 - **전체 가이드**: [Noodle: 앱 안의 소셜 타임라인](noodle.md).
 
@@ -123,6 +125,7 @@ Writer 에이전트는 이야기나 문장을 다듬습니다. 답변 전에 방
 - **단계**: Post-processing.
 - **사용 가능한 곳**: Roleplay.
 - **주요 설정**: 기본적으로 사용자와 어시스턴트 메시지 8개마다 한 번 실행됩니다. [에이전트 승인과 Agent suite](approvals-and-agent-suite.md)를 참고하세요.
+- **Run with summaries**(요약과 함께 실행)(Roleplay의 채팅 Card Evolution Auditor 카드): 자동 요약이 켜져 있으면 자체 횟수 대신 요약과 같은 답변에서 실행됩니다. 다음 메시지를 보내기 전에 수정을 승인하면 요약 턴에 카드가 바뀝니다. 나중에 승인하면 다음 요약 턴까지 채팅에서 대기하며, 카드에 대기 중인 개수가 표시됩니다. 이렇게 하면 프롬프트가 바뀌는 턴에 카드도 바뀌므로 프롬프트 캐시가 두 번이 아니라 한 번만 끊깁니다. 자동 요약이 꺼져 있으면 자체 횟수에 따라 실행되며 승인한 수정은 바로 적용됩니다.
 
 ### Narrative Director
 
@@ -202,7 +205,7 @@ Tracker 에이전트는 장면, 캐릭터, 내 스탯을 계속 기록합니다.
 
 - **단계**: Post-processing.
 - **사용 가능한 곳**: Roleplay 전용.
-- **주요 설정**: **Chat settings → Agents → Tracker agents**(채팅 설정 → 에이전트 → 추적 에이전트)에서 추가한 다음, **Configure Beholder**(Beholder 설정)를 열어 연결, 모델, 프롬프트, 컨텍스트, 출력 제한을 고르세요. **Add as prompt section**은 기본으로 켜져 있습니다.
+- **주요 설정**: **Chat settings → Agents → Trackers**(채팅 설정 → 에이전트 → 트래커)에서 추가한 다음, **Configure Beholder**(Beholder 설정)를 열어 연결, 모델, 프롬프트, 컨텍스트, 출력 제한을 고르세요. **Add as prompt section**은 기본으로 켜져 있습니다.
 - **프롬프트 템플릿**: Beholder 연결 뒤에 있는 모델에 맞는 템플릿을 고르세요. Marinara는 모델을 감지할 수 없으므로 직접 골라야 합니다. 잘못 골라도 치명적이지는 않지만 결과가 나빠집니다.
   - **SOTA model — one prompt**(고성능 모델용 단일 프롬프트, 기본값): 추적하는 모든 필드를 한 번의 호출로 처리합니다. 강력한 범용 모델을 쓰세요.
   - **Beholder local model — five passes**(Beholder 로컬 모델용 5회 처리): 내 컴퓨터에서 실행하는, 목적에 맞게 훈련된 [Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF) 추출기(예: koboldcpp나 llama.cpp 뒤의 `Beholder-Q8_0.gguf`)용으로, 추적 영역마다 하나씩, 범위를 한정한 호출 5개를 사용합니다. 이 모델은 한 번에 한 영역씩 답하므로 단일 프롬프트 템플릿으로는 일부 상태만 반환합니다. 오프라인에서 무료로 실행됩니다.
@@ -239,7 +242,7 @@ Tracker 에이전트는 장면, 캐릭터, 내 스탯을 계속 기록합니다.
 - **단계**: Post-processing이며, 이후 답변에 인벤토리 컨텍스트를 제공합니다.
 - **사용 가능한 곳**: Roleplay. 파티원이나 NPC가 아닌 활성 페르소나를 추적합니다.
 - **제공 범위**: Engine **2.5.3+**가 필요합니다.
-- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Tracker agents**에 Quartermaster를 추가한 다음 모델 연결을 고르세요. Tracker panel 위의 실행 버튼으로 플로팅 패널을 여세요.
+- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Trackers**에 Quartermaster를 추가한 다음 모델 연결을 고르세요. Tracker panel 위의 실행 버튼으로 플로팅 패널을 여세요.
 - **주요 기능**: 아이템 장착과 보관, 의상 저장, 인벤토리 복원이나 최근 트래커 변경 되돌리기, 채팅 설정 내보내기와 가져오기. 이미지 생성은 전용 이미지 연결을 사용합니다. 외모 매크로나 아바타 교체를 켜기 전에 [Quartermaster 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md)를 확인하세요.
 
 ### Relationship Tracker
@@ -249,8 +252,8 @@ Roleplay 그룹 채팅에 있는 캐릭터 카드 사이의 관계와, 각 캐�
 - **단계**: Post-processing이며, 이후 답변에 관계 컨텍스트를 제공합니다.
 - **사용 가능한 곳**: Roleplay 그룹 채팅.
 - **제공 범위**: Engine **2.4.4+**(4.0.0 미만)가 필요합니다.
-- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Tracker agents**에 추가한 다음 모델 연결을 고르세요. 관계망은 Tracker panel에 표시됩니다. 그곳에서 **All relationships**(모든 관계) 또는 **Scene-only relationships**(현재 장면의 관계만)를 한 번 선택해 채팅을 시작하세요.
-- **주요 기능**: 프롬프트 컨텍스트용 **All relationships** 또는 **Scene-only relationships**, 최근 메시지를 분석하는 **Update from history**(기록에서 업데이트), 수동 편집과 잠금, **Resume automatic updates**(자동 업데이트 재개). **Context size**(컨텍스트 크기, 기본 5개 메시지), **Presence lookback**(등장 여부 확인 범위, 기본 15), 기록 분석의 메시지 수는 각각 별도 설정입니다. [Relationship Tracker 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)를 참고하세요.
+- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Trackers**에 추가한 다음 모델 연결을 고르세요. 관계망은 Tracker panel에 표시됩니다. 그곳에서 **All relationships**(모든 관계) 또는 **Scene-only relationships**(현재 장면의 관계만)를 한 번 선택해 채팅을 시작하세요.
+- **주요 기능**: 프롬프트 컨텍스트용 **All relationships** 또는 **Scene-only relationships**, 최근 메시지를 분석하는 **Update from history**(기록에서 업데이트), 수동 편집과 잠금, **Resume automatic updates**(자동 업데이트 재개). **Chat history**(채팅 히스토리, 기본 5개 메시지), **Presence lookback**(등장 여부 확인 범위, 기본 15), 기록 분석의 메시지 수는 각각 별도 설정입니다. [Relationship Tracker 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)를 참고하세요.
 
 ### Memory Nag
 
@@ -260,7 +263,7 @@ Roleplay 채팅마다 짧고 편집 가능한 기억 보관함을 유지합니�
 
 - **단계**: Post-processing.
 - **사용 가능한 곳**: Roleplay 전용.
-- **주요 설정**: **Vault scan connection**(기본값: Agent 연결), **Messages per batch**(20), **Maximum memories created per character**(10), **Maximum memories considered per character**(5), **Maximum memories injected**(3). 첫 백필에는 **Create memories**(기억 만들기)를 쓰고, 기억을 검색, 추가, 편집, 해결, 복원, 삭제하려면 **Open vault**를 쓰세요.
+- **주요 설정**: **Vault sca connection**(기본값: Agent 연결), **Messages per batch**(20), **Maximum memories created per character**(10), **Maximum memories considered per character**(5), **Maximum memories injected**(3). 첫 백필에는 **Create memories**(기억 만들기)를 쓰고, 기억을 검색, 추가, 편집, 해결, 복원, 삭제하려면 **Open vault**를 쓰세요.
 - **프롬프트 배치**: 프리셋 마커가 없으면 선택된 상기 내용은 다음 답변의 프롬프트에서 `<context><memory_nags>…</memory_nags></context>` 안에 들어갑니다. 직접 배치하려면 Memory Nag Agent 섹션을 추가하세요.
 - **데이터**: 보관함은 채팅 하나에 속하며, 패키지를 끄거나 제거해도 남아 있습니다. 기억 삭제는 영구적이며 항상 먼저 확인을 요청합니다.
 
@@ -275,7 +278,7 @@ Roleplay 채팅마다 짧고 편집 가능한 기억 보관함을 유지합니�
 
 ## Misc 에이전트
 
-기타 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 등의 기능을 더합니다. 이 그룹에는 Calls, Storyboard, 2D 및 3D Avatars 같은 기능 패키지와 Conversation 채팅 게임(Last Card부터 Five Letters까지)도 들어 있습니다. **Agent organizer**에서는 이 게임들을 **Chat games** 아래에 표시합니다.
+기타 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 등의 기능을 더합니다. 이 그룹에는 Calls, Storyboard, 2D 및 3D Avatars 같은 기능 패키지와 Conversation 채팅 게임(Last Card부터 Five Letters까지)도 들어 있습니다. **Library → Agents**에서는 이 게임들을 **Chat games** 아래에 표시합니다.
 
 ### Echo Chamber
 
@@ -294,6 +297,7 @@ Roleplay 채팅마다 짧고 편집 가능한 기억 보관함을 유지합니�
 - **주요 설정**: 회상 토큰 예산(128-16,384), 점수 임계값, 최근 메시지 컨텍스트(1-20), 회상 방식, 검색 가중치, 해결된 기억 포함 여부, 회상 서문, 추출 설정, 소스 한도, 프롬프트 템플릿, AI 키워드 추출, Game 모드 추출.
 - **데이터**: 보관함, 초안, 설정을 내보내거나 교체하려면 Memory vault의 **⋯** 메뉴에 있는 **Back up**(백업)과 **Restore a backup**(백업 복원)을 쓰세요. **Delete all data**는 기억, 초안, 활동 기록, 색인을 영구히 지우지만 설정은 남깁니다. 제거해도 보관함은 남아 있어 나중에 다시 설치할 때 쓸 수 있습니다. 설치, 업데이트, 제거 후에는 재시작해야 합니다.
 - **호환성**: Engine `2.5.3` 이상 `4.0.0` 미만. 권한: `agent-runtime`, `chat-read`, `chat-write`, `routes`, `storage`, `ui`.
+- **Leave stored messages out of Chat History**(저장된 메시지를 채팅 기록에서 제외)(Roleplay의 채팅 Long-Term Memory 카드): 패키지가 저장한 메시지는 채팅 기록에서 빠지고 최신 메시지 몇 개만 남습니다(기본 10개). 메시지는 채팅과 보관소에 그대로 남습니다. 어디까지 저장했는지 보고하는 패키지 버전이 필요하며, 이전 버전에서는 이 스위치가 효과가 없습니다.
 
 ### Illustrator
 
@@ -310,6 +314,8 @@ Roleplay 채팅마다 짧고 편집 가능한 기억 보관함을 유지합니�
 - **단계**: Post-processing.
 - **사용 가능한 곳**: Roleplay. Game mode에서는 세션 종료 시점에 실행되는 변형인 **Game session keeper**가 같은 일을 합니다.
 - **주요 설정**: 기본적으로 사용자와 어시스턴트 메시지 8개마다 한 번 실행됩니다. 항목을 넣을 곳은 **Target lorebook**(적용할 로어북)으로 정하며, 자동 선택 옵션도 있습니다. 고급 프롬프트는 쓰기 가능한 로어북 이름이나 `world`, `npc`, `scene`, `player` 같은 별칭을 반환할 수 있습니다. 별칭 대상이 없으면 새로 만들어 채팅에 연결합니다. 대상을 정하지 않으면 Lorebook Keeper는 이전처럼 로어북 하나에 기록합니다.
+- **Leave stored messages out of Chat History**(채팅 Lorebook Keeper 카드): Keeper가 마지막으로 성공한 실행 시점까지의 메시지를 채팅 기록에서 빼고 최신 메시지 몇 개만 남깁니다(기본 10개). 메시지는 채팅에 남으며, 그 안의 사실은 로어북을 통해 프롬프트에 전달됩니다. **Drop old messages in steps**(오래된 메시지 단계별 제거)가 켜져 있으면 한 단계 분량씩 빠집니다.
+- **Run with summaries**(채팅 Lorebook Keeper 카드): 자동 요약이 켜져 있으면 Keeper가 자체 횟수 대신 요약과 같은 답변에서 실행됩니다. 새 항목과 채팅 기록에서 빠지는 메시지가 요약 턴에 프롬프트를 바꾸므로 프롬프트 캐시가 두 번이 아니라 한 번만 끊깁니다. 자동 요약이 꺼져 있으면 자체 횟수에 따라 실행됩니다.
 
 ### Combat
 
@@ -349,7 +355,7 @@ Roleplay 채팅마다 짧고 편집 가능한 기억 보관함을 유지합니�
 
 - **단계**: Post-processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: 선택지를 고쳐 쓰는 **Edit**(편집)와 새로 만드는 **Re-roll**(리롤). **Guided**(가이드)는 새 선택지가 무엇을 해야 하는지 입력하는 창을 열고, 그 내용에 맞춰 선택지를 새로 만듭니다. 클릭한 선택지를 메시지 입력란에 넣으려면 **Settings → General → Input & editing**(설정 → 일반 → 입력 및 편집)에서 **Add CYOA choices to draft**(CYOA 선택지를 전송하지 않고 메시지 입력란에 추가)을 켜세요.
+- **주요 설정**: 선택지를 고쳐 쓰는 **Edit**(편집)와 새로 만드는 **Re-roll**(리롤). **Guided**(가이드)는 새 선택지가 무엇을 해야 하는지 입력하는 창을 열고, 그 내용에 맞춰 선택지를 새로 만듭니다. 클릭한 선택지를 메시지 입력란에 넣으려면 **Settings → Chatting → Message box**(설정 → 채팅 중 → 메시지 입력창)에서 **Add CYOA choices to draft**(CYOA 선택지를 전송하지 않고 메시지 입력란에 추가)을 켜세요.
 
 ### Storyboard
 
@@ -367,7 +373,7 @@ Roleplay 채팅마다 짧고 편집 가능한 기억 보관함을 유지합니�
 
 - **연동 방식**: 에이전트 패키지입니다. Engine이 아바타를 그립니다. 채팅하는 동안 AI 연결에 추가 요청을 보내지 않습니다.
 - **사용 가능한 곳**: Roleplay, Game. 캐릭터와 페르소나에 쓸 수 있습니다.
-- **제공 범위**: 모든 설치에서 **Agent organizer**에 있습니다. Marinara Engine 2.5.1 이상이 필요합니다.
+- **제공 범위**: 모든 설치에서 **Library → Agents**에 있습니다. Marinara Engine 2.5.1 이상이 필요합니다.
 - **주요 설정**: **Agents**의 에이전트 페이지에서 아바타를 하나씩 설정합니다. 이 에이전트에는 스프라이트로 눈 깜박임 그림과 말하는 그림, 메시 아바타를 만드는 프롬프트도 들어 있습니다.
 - **호환성**: Engine `2.5.1` 이상 `4.0.0` 미만, Capability API 1.73. 권한: `agent-runtime`, `chat-read`, `storage`, `ui`. 재시작은 필요하지 않습니다.
 - **전체 가이드**: [2D와 3D 아바타](avatars.md).
@@ -378,7 +384,7 @@ Roleplay 채팅마다 짧고 편집 가능한 기억 보관함을 유지합니�
 
 - **연동 방식**: 에이전트 패키지입니다. Engine이 아바타를 그립니다. 채팅하는 동안 AI 연결에 추가 요청을 보내지 않습니다.
 - **사용 가능한 곳**: Roleplay, Game. 캐릭터와 페르소나에 쓸 수 있습니다.
-- **제공 범위**: 모든 설치에서 **Agent organizer**에 있습니다. Marinara Engine 2.5.1 이상이 필요합니다.
+- **제공 범위**: 모든 설치에서 **Library → Agents**에 있습니다. Marinara Engine 2.5.1 이상이 필요합니다.
 - **주요 설정**: **Agents**의 에이전트 페이지에서 아바타를 하나씩 설정합니다.
 - **호환성**: 2D Avatars와 같습니다.
 - **전체 가이드**: [2D와 3D 아바타](avatars.md).

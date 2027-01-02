@@ -23,7 +23,7 @@ Todas las tarjetas salvo la última tienen un botón **Saltar**, y todas tienen 
 - La última tarjeta tiene una forma de terminar: **Empezar**. Su **X** hace lo mismo. **Empezar**, la **X** de la última tarjeta, **Enséñame lo básico de la IA** e **Introducción al roleplay con IA** desbloquean el logro **Estudiante ejemplar**; **Saltar** no.
 - La última tarjeta también ofrece el recorrido **Conceptos básicos de IA** para quienes empiezan a chatear con IA: haz clic en **Enséñame lo básico de la IA** para iniciarlo, o en **Empezar** para dejarlo para después. Si saltas el tutorial, una ventana pequeña te lo pregunta una vez más adelante, después de configurar tu primer modelo principal. En cualquier caso, el recorrido sigue en **Cosas para probar → Ver todo → Conceptos básicos de IA** en Inicio. Consulta [Conceptos básicos de IA](ai-basics.md).
 - La última tarjeta también tiene **Introducción al roleplay con IA**, que te guía por tu primer personaje y tu primer chat. Consulta [Hacer la introducción al roleplay con IA](#play-the-introduction-to-ai-roleplay).
-- La última tarjeta tiene una lista para el idioma de las guías de la app. **Empezar**, **Enséñame lo básico de la IA** y la **X** de la última tarjeta lo guardan; **Saltar** lo deja como estaba. Puedes cambiarlo más tarde en **Settings → General → Language → Documentation Language** (Configuración → General → Idioma → Idioma de la documentación).
+- La última tarjeta tiene una lista para el idioma de las guías de la app. **Empezar**, **Enséñame lo básico de la IA** y la **X** de la última tarjeta lo guardan; **Saltar** lo deja como estaba. Puedes cambiarlo más tarde en **Configuración → General → Idioma → Idioma de la documentación**.
 
 ## Cómo funciona el recorrido
 
@@ -66,6 +66,8 @@ Las tarjetas también tienen estos botones:
 Si la tarjeta dice **This step is on another screen.** (Este paso está en otra pantalla.), haz clic en **Take me there** (Llévame allí) para abrir esa pantalla.
 
 ## Referencia: los pasos
+
+Esta es la versión para computadoras. La versión para teléfonos y tabletas omite el paso 7, así que tiene 18 pasos.
 
 | # | Título de la tarjeta | Qué cubre |
 | --- | --- | --- |

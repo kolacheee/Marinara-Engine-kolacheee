@@ -25,7 +25,7 @@ Escolha **Gentle** se quiser aproveitar a história e seus personagens sem que o
 - O GM só pede um teste de perícia quando a própria perícia ou escolha do personagem importa. Ele nunca rola contra algo que o personagem não pode controlar, como uma deficiência, uma condição, o corpo ou a origem dele. Veja [Testes de perícia em um jogo Suave](dice-and-skill-checks.md#skill-checks-in-a-gentle-game).
 - O mundo é planejado com acolhimento: os arcos da história nascem tanto de esperanças e relações quanto de dores do passado, e as reviravoltas surpreendem você em vez de trair sua confiança.
 
-**Suave** substitui apenas as instruções integradas do GM. Se você escreveu o seu próprio **GM Prompt**, o GM mantém o seu texto. Combate, dano e a configuração de dificuldade funcionam da mesma forma nos dois estilos.
+**Suave** substitui apenas as instruções integradas do GM. Se você escreveu o seu próprio **Prompt do GM**, o GM mantém o seu texto. Combate, dano e a configuração de dificuldade funcionam da mesma forma nos dois estilos.
 
 <a id="content-boundaries"></a>
 

@@ -15,7 +15,7 @@ Tryb pozostaje zablokowany, dopóki serwer nie ustawi tej flagi. Nie opisuj jej 
 Nowa gra toczy się w jednym z dwóch trybów gry. Wybierasz tryb w pierwszym kroku, a gra zachowuje go we wszystkich sesjach:
 
 - **Overworld** to świat stworzony dla twojego realiów, przemierzany na mapie świata, z miastami, miejscami do zbadania i lochami. Wymaga zestawu realiów i świata. Dopóki nie wybierzesz zestawu, używany jest zestaw dla pierwszego wybranego gatunku (High fantasy, jeśli gatunek nie ma własnego), a świat jest dla niego losowany.
-- **VN** to Game mode w dotychczasowej postaci, opowiadany jak powieść wizualna: scena po scenie, z mapą sceny i walkami, bez zestawu realiów, świata, mapy świata, miast i map lochów.
+- **Visual Novel** (VN) to Game mode w dotychczasowej postaci, opowiadany jak powieść wizualna: scena po scenie, z mapą sceny i walkami, bez zestawu realiów, świata, mapy świata, miast i map lochów.
 
 Overworld jest zablokowany, dopóki właściciel serwera nie ustawi `MARINARA_OVERWORLD_GAMES`. Gdy jest zablokowany, jego karta jest wyszarzona z informacją "Gry Overworld, z zestawem realiów i wygenerowanym światem, nie są jeszcze gotowe. Nowe gry zaczynają się jako gry VN." Każda nowa gra jest wtedy grą VN, a wybory zestawu realiów i świata się nie pojawiają. Gra utworzona, zanim pojawił się ten wybór, działa tak jak dotąd: ze światem jest grą Overworld, bez świata – grą VN.
 
@@ -83,7 +83,7 @@ Do przełączania widoków służą **Pokaż scenę** i **Pokaż mapę świata**
 
 ### Pakiety kafelków
 
-Pakiety kafelków przechowują paletę i każdy kafelek (każdy rodzaj terenu, osady według wielkości, drużynę oraz ulice, dachy i mieszkańców miasta) jako wiersze pikseli albo, w pakiecie obrazów, jako arkusze PNG. Każda rodzina realiów ma wbudowany pakiet. Otwórz panel **Agenci** i znajdź **Pakiety kafelków**, aby:
+Pakiety kafelków przechowują paletę i każdy kafelek (każdy rodzaj terenu, osady według wielkości, drużynę oraz ulice, dachy i mieszkańców miasta) jako wiersze pikseli albo, w pakiecie obrazów, jako arkusze PNG. Każda rodzina realiów ma wbudowany pakiet. Otwórz **Biblioteka → Agenci** i znajdź **Pakiety kafelków**, aby:
 
 - wybrać, którym pakietem rysowany jest każdy zestaw realiów (**Wbudowane** to jego własny pakiet),
 - zaimportować pakiet przyciskiem **Importuj pakiet kafelków** z pliku `.tilepack.json`,
@@ -144,6 +144,21 @@ W grze ze światem czas płynie też sam:
 - Gdy na pierwszym planie jest mapa świata, a gra czeka na ciebie, co pięć sekund rzeczywistych mija minuta gry. Zegar staje, gdy GM pisze, zanim przeczytasz jego odpowiedź, gdy na pierwszym planie jest widok sceny i gdy aplikacja działa w tle.
 - Podczas marszu po mapie świata mija tyle dni, ile zajmuje jego trasa.
 - Gdy Game Master (GM, mistrz gry) mówi, że mijają dni (podróż, długi odpoczynek, oczekiwanie), zegar przesuwa się o te dni. Ponownie wygenerowana odpowiedź nie przesuwa go drugi raz. Jeśli nowa odpowiedź opisuje inny upływ czasu, ustaw dzień ręcznie.
+
+## Pogoda
+
+W grze z wygenerowanym światem pogoda wynika z klimatu miejsca, w którym drużyna stoi na mapie:
+
+- **Teren wokół drużyny.** Pustynie są suche i rzadko pada na nich deszcz, dżungle są wilgotne i ciepłe, śnieżne pustkowia są zimne, a góry są chłodniejsze i bardziej mgliste niż doliny poniżej.
+- **Szerokość geograficzna i morze.** Na mapie całego świata góra i dół leżą blisko biegunów, a środek blisko równika. Znaczenie ma też odległość od morza: wybrzeża mają łagodne zimy, a miejsca w głębi lądu gorące lata i ostre zimy.
+- **Miejscowa pora roku.** Na południe od równika lato przypada na kalendarzową zimę. W pobliżu równika zamiast zimy rok ma porę deszczową i suchą.
+- **Przemieszczająca się pogoda.** Układy pogodowe przesuwają się po mapie przez godziny i dni, więc niebo nie przechodzi od upału do mgły w jednym kroku, a pobliskie miejsca mają wspólną pogodę. W ciepłym klimacie przelotne deszcze i burze rozwijają się po południu.
+
+Gdy historia lub GM wymaga pogody, która nie może teraz wystąpić w danym miejscu, na przykład śniegu na gorącej pustyni latem, gra wybiera najbliższą pasującą pogodę (w tym przypadku zimny, silny wiatr). GM dostaje informacje o klimacie i o tym, co nie może tam wystąpić.
+
+Gra bez wygenerowanego świata zgaduje klimat na podstawie nazwy miejsca, takiej jak "pustynia", "port" lub "góra".
+
+Świat może od początku mieć blokady. Gdy tworzysz świat z lorebooków, każde miejsce, które według lore pozostaje poza prawami natury, na przykład "w Sallow Vale zawsze jest jesień" lub "Gotham nigdy nie widzi słońca", jest zablokowane od pierwszego dnia. To samo dotyczy blokady opisanej w realiach. GM dostaje informacje o tych miejscach i nadal może znieść blokadę w historii.
 
 ## Walka
 

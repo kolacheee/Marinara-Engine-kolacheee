@@ -15,7 +15,7 @@ Le mode reste verrouillé sauf si le serveur définit ce drapeau. Ne le document
 Une nouvelle partie se joue dans l'un de deux modes de jeu, choisi à la première étape et conservé pour toutes ses sessions :
 
 - **Overworld** : un monde créé pour ton univers, parcouru sur une carte du monde, avec des villes, des lieux à explorer et des donjons. Il lui faut un kit d'univers et un monde. Tant que tu n'as pas choisi de kit, celui de ton premier genre est pris (High fantasy si le genre n'en a pas), et un monde est tiré au sort pour lui.
-- **VN** : Game mode tel qu'il a toujours été, raconté comme un roman visuel, scène par scène, avec la carte de scène et les combats, et sans kit d'univers, monde, carte du monde, villes ni cartes de donjon.
+- **Roman visuel** (VN) : Game mode tel qu'il a toujours été, raconté comme un roman visuel, scène par scène, avec la carte de scène et les combats, et sans kit d'univers, monde, carte du monde, villes ni cartes de donjon.
 
 Overworld est verrouillé tant que la personne qui exploite le serveur ne définit pas `MARINARA_OVERWORLD_GAMES`. Tant qu'il est verrouillé, son encart est grisé avec la note "Les parties Overworld, avec un kit d'univers et un monde généré, ne sont pas encore prêtes. Les nouvelles parties commencent comme des parties VN." Toute nouvelle partie est alors une partie VN, et les choix de kit d'univers et de monde n'apparaissent pas. Une partie créée avant l'existence de ce choix continue de se jouer comme avant : avec un monde, c'est une partie Overworld ; sans monde, une partie VN.
 
@@ -83,7 +83,7 @@ Pour changer de vue, utilise **Afficher la scène** et **Afficher la carte du mo
 
 ### Les packs de tuiles
 
-Les packs de tuiles contiennent la palette et chaque tuile (chaque type de terrain, les localités selon leur taille, l'équipe, ainsi que les rues, les toits et les habitants d'une ville) sous forme de lignes de pixels ou, dans un pack d'images, de planches PNG. Chaque famille d'univers possède un pack intégré. Ouvre le panneau **Agents** et trouve **Packs de tuiles** pour :
+Les packs de tuiles contiennent la palette et chaque tuile (chaque type de terrain, les localités selon leur taille, l'équipe, ainsi que les rues, les toits et les habitants d'une ville) sous forme de lignes de pixels ou, dans un pack d'images, de planches PNG. Chaque famille d'univers possède un pack intégré. Ouvre **Bibliothèque → Agents** et trouve **Packs de tuiles** pour :
 
 - choisir le pack avec lequel chaque univers est dessiné : **Intégré** désigne son propre pack,
 - utiliser **Importer un pack de tuiles** avec un fichier `.tilepack.json`,
@@ -144,6 +144,21 @@ Dans une partie avec un monde, le temps passe aussi tout seul :
 - Tant que la carte du monde est au premier plan et que la partie attend ton action, une minute de jeu passe toutes les cinq secondes réelles. L'horloge s'arrête pendant que le GM écrit, tant que tu n'as pas lu sa réponse, quand la vue de scène est au premier plan et quand l'application est en arrière-plan.
 - Une marche sur la carte du monde fait passer les jours que prend son itinéraire.
 - Quand le Game Master (GM) dit que des jours passent (un voyage, un repos long, une attente), l'horloge avance de ces jours. Une réponse régénérée ne la fait pas avancer de nouveau. Règle le jour à la main si la nouvelle réponse décrit une durée différente.
+
+## Météo
+
+Dans une partie avec un monde généré, la météo dépend du climat à l'endroit où l'équipe se trouve sur la carte :
+
+- **Le terrain autour de l'équipe.** Les déserts sont secs et reçoivent rarement de la pluie, les jungles sont chaudes et humides, les étendues enneigées sont froides, et les montagnes sont plus froides et plus brumeuses que les vallées en contrebas.
+- **La latitude et la mer.** Sur la carte d'un monde entier, le haut et le bas sont proches des pôles et le milieu est proche de l'équateur. La distance à la mer compte aussi : les côtes ont des hivers doux, et les régions loin à l'intérieur des terres ont des étés chauds et des hivers rigoureux.
+- **La saison locale.** Au sud de l'équateur, l'été arrive pendant l'hiver du calendrier. Près de l'équateur, l'année a une saison humide et une saison sèche au lieu d'un hiver.
+- **Une météo qui se déplace.** Les systèmes météorologiques traversent la carte au fil des heures et des jours : le ciel ne passe donc pas d'une canicule au brouillard en une étape, et les lieux proches partagent leur météo. Les averses et les orages des climats chauds se forment l'après-midi.
+
+Quand l'histoire ou le GM demande une météo impossible à cet endroit à ce moment-là, comme de la neige dans un désert chaud en été, le jeu utilise la météo la plus proche qui convient (un vent froid et violent, dans ce cas). Le GM reçoit le climat et ce qui ne peut pas s'y produire.
+
+Une partie sans monde généré déduit le climat du nom du lieu, comme "désert", "port" ou "montagne".
+
+Un monde peut commencer avec des verrous déjà en place. Quand tu construis un monde à partir de tes lorebooks, tout lieu que le lore décrit comme échappant à la nature, par exemple "l'automne règne toujours dans Sallow Vale" ou "Gotham ne voit jamais le soleil", est verrouillé dès le premier jour. Il en va de même pour un verrou décrit par l'univers. Le GM est informé de ces lieux et peut toujours lever un verrou dans l'histoire.
 
 ## Combat
 

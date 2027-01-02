@@ -64,25 +64,25 @@ Cada ejecución necesita espacio libre para una copia completa más, porque la c
 3. Elige un formato.
 4. Tu navegador descarga el archivo.
 
-- **Marinara Native** conserva tus personajes, personas, chats, lorebooks, presets, agentes, temas, el código de Personal Extension y los medios. No restaura las API keys, los enlaces de webhook ni algunos ajustes de chat (consulta [Vuelve a escribir tus claves](#enter-your-keys-again)). Puedes restaurarlo en Marinara.
+- **Nativo de Marinara** conserva tus personajes, personas, chats, lorebooks, presets, agentes, temas, el código de extensiones personales y los medios. No restaura las API keys, los enlaces de webhook algunos ajustes de chat ni los ajustes propios de una instalación (consulta [Vuelve a escribir tus claves](#enter-your-keys-again)). Puedes restaurarlo en Marinara.
 - **Compatible JSON** crea un `.zip` de archivos simples de personaje, persona y lorebook para otras herramientas. No puedes restaurarlo en Marinara.
 
 Un perfil nativo se descarga como `marinara-profile.json`. Si es demasiado grande, Marinara ofrece un archivo ZIP en su lugar. Haz clic en **Export ZIP** para descargar `marinara-profile.zip`.
 
 Un perfil nativo conserva los scripts de regex, sus carpetas y el ajuste de pausa de cada carpeta. Para compartir scripts individuales como JSON, consulta [Scripts de regex](../extending/regex-scripts.md#import-and-replace-scripts).
 
-Un perfil nativo conserva el código de Personal Extension, pero no si está activada ni aprobada. Cada extensión restaurada llega desactivada. Revísala de nuevo en **Library → Extensions** (Biblioteca → Extensiones).
+Un perfil nativo conserva el código de extensiones personales, pero no si está activada ni aprobada. Cada extensión restaurada llega desactivada. Revísala de nuevo en **Biblioteca → Extensiones**.
 
-## Restaurar con Import Profile
+## Restaurar con Importar perfil
 
 **Importar perfil** carga un archivo de perfil o un `.zip` de **Descargar copia de seguridad**.
 
 1. Abre **Configuración → Datos → Copias de seguridad y restauración**.
 2. Debajo del botón, deja marcadas **Tag imported** (Etiquetar lo importado) y **Tag source** (Etiquetar el origen) para etiquetar los personajes, las personas, los lorebooks, los presets y los chats que incorpora con **Imported** (Importado) y **Backup** (Copia de seguridad). Desmárcalas para restaurarlo todo exactamente como estaba.
 3. Haz clic en **Importar perfil (JSON/ZIP)**.
-4. Elige `marinara-profile.json`, `marinara-profile.zip` o un `.zip` de copia de seguridad. El botón muestra **Scanning Profile...**.
+4. Elige `marinara-profile.json`, `marinara-profile.zip` o un `.zip` de copia de seguridad. El botón muestra **Analizando el perfil...**.
 5. Lee el cuadro de diálogo **Importar perfil**. Enumera lo que Marinara encontró. Los elementos que ya están en Marinara se reemplazan por las versiones del archivo, a menos que [solo agregues lo que falta](#only-add-whats-missing).
-6. Haz clic en **Import** para continuar, o en **Cancel** para detenerla. El botón muestra **Importing Profile...**. Marinara guarda primero una copia de seguridad de tus datos y luego aparece una barra de progreso. Cuando termina, un mensaje indica que se importó el perfil.
+6. Haz clic en **Importar** para continuar, o en **Cancelar** para detenerla. El botón muestra **Importando el perfil...**. Marinara guarda primero una copia de seguridad de tus datos y luego aparece una barra de progreso. Cuando termina, un mensaje indica que se importó el perfil.
 
 Si no funcionó:
 
@@ -116,7 +116,7 @@ Deshacer restaura tus versiones de los elementos y archivos que reemplazó la ú
 La importación desactiva algunos elementos por seguridad, y Deshacer no los vuelve a activar. Vuelve a activar esto a mano:
 
 - tu tema activo;
-- Personal Extensions (revísalas de nuevo en **Biblioteca → Extensiones**);
+- Extensiones personales (revísalas de nuevo en **Biblioteca → Extensiones**);
 - las herramientas personalizadas que ejecutan un script o un webhook;
 - los recuerdos de Professor Mari.
 
@@ -146,7 +146,7 @@ Algunos ajustes pertenecen a la instalación donde los configuraste. Un perfil l
 
 - notificaciones push: **Enviar notificaciones push**, el **Servidor ntfy** y el **Tema** (consulta [Notificaciones](../settings/settings-overview.md#notifications));
 - **Modo de permisos**, **Cómo trabaja** y **Read the handbook before the first write** (Leer el manual antes de la primera escritura) de Professor Mari;
-- **Allow custom Agent imports** (Permitir importaciones de agentes personalizados) y **Allow third-party extension imports** (Permitir importaciones de extensiones de terceros);
+- **Permitir importaciones de agentes personalizados** y **Permitir importaciones de extensiones de terceros**;
 - la dirección y la API key de tu servicio de texto a voz y de tu servidor de voz a texto. Las voces y los demás ajustes de voz sí se incluyen en el perfil.
 
 Importar nunca borra las claves que ya tienes en la misma instalación.
@@ -175,7 +175,7 @@ Usa esto solo si no puedes usar **Importar perfil**. El `.zip` tiene una carpeta
 
 Mantén el archivo `.encryption-key` en la carpeta `storage`, o no se podrán leer las API keys guardadas. Una copia de seguridad de la app para iPhone o iPad no tiene ese archivo, así que vuelve a escribir tus API keys.
 
-La lista **Existing backups** de **Copias de seguridad y restauración** normalmente está vacía. No la necesitas.
+La lista **Copias de seguridad existentes** de **Copias de seguridad y restauración** muestra las carpetas de copia de seguridad que creó **Guardar primero una copia de seguridad** cuando [borraste datos](clearing-data.md). Marinara las conserva hasta que las elimines allí.
 
 ## Guías relacionadas
 

@@ -20,12 +20,13 @@ She smiles Hello there.
 
 ## Crear un script de regex
 
-Tus scripts globales están en la pestaña **Regexes** del panel **Presets** (Ajustes guardados).
+Tus scripts globales están en la página **Scripts regex**: abre **Biblioteca → Scripts regex**. La página enumera los scripts a la izquierda, **en orden de ejecución**, y permite editar el seleccionado a la derecha. (En el diseño clásico, están en la sección **Expresiones regulares** del panel **Presets**.)
+
 
 <a id="creating-a-regex-script"></a>
 
-1. Abre **Presets → Regexes** desde la barra superior.
-2. Haz clic en **Add** (Agregar). Se abre el editor completo.
+1. Abre **Biblioteca → Scripts regex**.
+2. Haz clic en **Nuevo script**. El editor se abre en el script nuevo.
 3. Escribe un nombre en la parte superior. Un script nuevo se llama "New regex script".
 4. En **Find pattern (regex)** (Patrón de búsqueda: regex), escribe `\*([^*]+)\*` (consulta [Campos del editor](#editor-fields)).
 5. En **Replace with** (Reemplazar por), escribe `$1`.
@@ -34,16 +35,19 @@ Tus scripts globales están en la pestaña **Regexes** del panel **Presets** (Aj
 8. Haz clic en **Save** (Guardar). Aparece por un momento una nota verde **Saved** (Guardado).
 9. Compruébalo en un chat: cuando una respuesta de la IA tenga texto entre asteriscos, los asteriscos ya no se muestran.
 
-Si no funcionó:
-
-- Un error rojo bajo **Find pattern (regex)** bloquea el guardado. Indica qué está mal en el patrón, por ejemplo, que falta un corchete de cierre.
-- Un script con la etiqueta **Took too long** (Tardó demasiado) se detuvo. Consulta [Seguridad y rendimiento](#safety-and-performance).
+Si no funcionó: un error rojo bajo **Patrón de búsqueda (regex)** bloquea el guardado. El patrón no es válido o no es seguro; consulta [Seguridad y rendimiento](#safety-and-performance).
 
 <a id="manage-your-scripts"></a>
 
 ### Gestionar tus scripts
 
-Cada fila muestra el nombre del script, una etiqueta **AI** o **User** y el patrón como `/pattern/flags`. Haz clic en el nombre o en **Edit regex** (Editar regex) para abrir el editor. Usa el interruptor del script para decidir si se ejecuta o elige **Delete regex** (Eliminar regex) para borrarlo. Si no hay scripts ni carpetas, la pestaña dice "No regexes yet". Los scripts de un personaje se guardan con ese personaje. Consulta [Limitar un script a un personaje](#limit-a-script-to-one-character).
+En la página **Scripts regex**, cada script de la lista muestra su número de ejecución, su nombre, su patrón y un interruptor de activación. **Importar**, en la parte superior, carga scripts desde un archivo, y **Exportar**, en el menú **⋯** del editor, guarda el script seleccionado.
+
+- Arrastra un script hacia arriba o abajo en la lista para cambiar su orden de ejecución.
+- **⋯** en un script (o hacer clic derecho sobre él) ofrece **Duplicar**, **Exportar**, **Exportar para SillyTavern**, **Seleccionar** y **Eliminar**. En una pantalla táctil, mantén presionado el script. **Exportar para SillyTavern** guarda el script en el formato que importa la extensión Regex de SillyTavern. El menú **⋯** del editor de scripts también tiene esta opción. Los límites de personajes y presets de un script se quedan en Marinara.
+- **Seleccionar**, encima de la lista, añade una casilla a cada script. Elige varios y usa la barra debajo de la lista para **Activado o desactivado**, **Exportar** a un solo archivo o **Eliminar**.
+
+En el diseño clásico, cada fila de la lista **Expresiones regulares** muestra el nombre del script, una etiqueta **IA** o **Usuario**, el patrón como `/pattern/flags`, un interruptor de activación (se aplica de inmediato), **Editar regex** (lápiz) y **Eliminar regex** (papelera). Si no hay scripts, la lista dice "Aún no hay regexes". Arrastra una fila desde su asa para cambiar el orden de ejecución.
 
 Para encontrar un script, escribe en **Search regexes** (Buscar regexes). Busca por nombre y patrón y abre las carpetas con coincidencias. Mientras buscas, no puedes reordenar los scripts arrastrándolos.
 
@@ -134,7 +138,11 @@ Pega un texto de ejemplo, y el resultado aparece bajo **Result:**. **Live test**
 - **Only prompt** (Solo prompt): cambia lo que recibe el modelo, y también se muestra en la vista previa del prompt. La pantalla y el mensaje guardado no cambian. Úsalo para quitar algo que el modelo sigue copiando.
 - **Both** (Ambos): cambia la pantalla y el texto del prompt.
 
-Los scripts de **User input** funcionan igual que en las respuestas de la IA, como en SillyTavern. Un script de **Only display** cambia cómo se ve tu mensaje en el chat, y el mensaje se guarda tal como lo escribiste. **Both** también cambia lo que recibe el modelo, y **Only prompt** cambia solo eso. Los mensajes importados de SillyTavern se guardan tal como se escribieron, así que los scripts se les aplican.
+**Cambiar el mensaje guardado** (el interruptor **Mensaje guardado**) hace que el script reescriba el propio mensaje y guarde el texto nuevo: una respuesta de la IA mientras llega, tu mensaje al enviarlo y cualquier mensaje al editarlo. Tanto el chat como el modelo ven el texto guardado, así que el modo de aplicación deja de importar. Úsalo para una corrección que quieras conservar, como un error de escritura que el modelo siempre comete.
+
+Los scripts de **Entrada del usuario** funcionan igual que en las respuestas de la IA, como en SillyTavern. Un script de **Solo visualización** cambia cómo se ve tu mensaje en el chat, y el mensaje se guarda tal como lo escribiste. **Ambos** también cambia lo que recibe el modelo. Solo **Cambiar el mensaje guardado** reescribe el texto que se guarda.
+
+Los mensajes que enviaste antes de que esto funcionara así ya tienen los scripts de **Solo visualización** y **Ambos** aplicados al texto guardado. Esos mensajes antiguos se muestran tal como se guardaron, para no aplicar un script dos veces. Los mensajes importados de SillyTavern se guardan tal como se escribieron, así que los scripts se les aplican.
 
 ### Execution order y Depth range
 
@@ -162,7 +170,7 @@ Este texto de **Replace with** (Reemplazar por) pone el texto capturado en un re
 <style>
 .scene:has(option[value="night"]:checked) { background: #1b2340; color: #dfe6ff; }
 </style>
-<div class="scene"><select><option value="day">Día</option><option value="night">Noche</option></select> $1</div>
+<div class="scene"><select><option value="day">Day</option><option value="night">Night</option></select> $1</div>
 ```
 
 | Parte del mensaje | HTML que hay que escribir |
@@ -197,6 +205,8 @@ Un script puede pertenecer a personajes concretos en lugar de ejecutarse en toda
 
 Abrir el editor completo desde esta tarjeta te saca del Character editor (Editor de personajes). Si el personaje tiene cambios sin guardar, la app te avisa primero.
 
+Al eliminar un personaje también se eliminan los scripts limitados solo a él. Un script limitado a varios personajes se conserva, limitado a los demás.
+
 <a id="the-per-chat-scoped-regex-scripts-setting"></a>
 
 ### El ajuste por chat Scoped regex scripts
@@ -209,10 +219,10 @@ Los scripts limitados a un personaje no se ejecutan por sí solos en todos los c
 | **Exclusive** (Exclusivo) | Cada script limitado cambia solo los mensajes de su propio personaje. |
 | **Chat** | Cada script limitado cambia todos los mensajes del chat. |
 
-**Use preset default** (Usar el valor predeterminado del preset) sigue el **Scoped regex default** (Valor predeterminado de los regex limitados) del preset de prompt. Elegir un modo lo anula para este chat. Para que los chats nuevos empiecen con un modo, usa una de estas opciones:
+**Usar el valor predeterminado del preset** sigue el **Valor predeterminado de los regex limitados** del preset de prompt. Elegir un modo lo anula para este chat. Un chat con un personaje importado de SillyTavern cuyos scripts se limitaron a él (consulta abajo) empieza en **Exclusivo** cuando el valor predeterminado del preset es **Desactivado**. Para que los chats nuevos empiecen con un modo, usa una de estas opciones:
 
 - Establécelo como valor predeterminado del preset.
-- Guárdalo en tu [perfil de ajustes predeterminado](../chats/settings-profiles.md#choosing-the-default-profile).
+- Guárdalo en tu [configuración de chat predeterminada](../chats/settings-profiles.md#choosing-the-default-chat-setup).
 - Elígelo y luego haz clic en la estrella del diseño favorito junto a **Reset view** (Restablecer vista). Consulta [Elegir un diseño para chats nuevos](../chats/windows-and-layouts.md#choose-a-layout-for-new-chats).
 
 Debajo de los modos, el panel lista los scripts limitados de cada personaje con un interruptor para cada uno. Ese interruptor es propio del script, así que cambia el script en todos los chats. El modo controla los scripts del lado de la pantalla. Los scripts de prompt siempre siguen al personaje que está generando la respuesta.
@@ -224,7 +234,7 @@ Debajo de los modos, el panel lista los scripts limitados de cada personaje con 
 Un script también puede ejecutarse solo mientras se usan determinados presets de prompt. Hay dos maneras.
 
 - En el editor, activa **Specific prompt presets** (Presets de prompt específicos) en la tarjeta **Apply to** y elige uno o más presets con **Add prompt preset…** (Añadir preset de prompt…). El script se ejecuta entonces solo mientras uno de esos presets esté activo. Con el interruptor desactivado, el script "Applies to all prompt presets" (Se aplica a todos los presets de prompt). Elige al menos un preset cuando esté activado.
-- En el preset: abre el preset y ve a su sección **Regex**. Su tarjeta **Regex scripts** lista los scripts vinculados a ese preset. Haz clic en **Create regex** para crear un script que empiece vinculado a ese preset o en **Import** (Importar) para vincular todos los scripts de un archivo de regex, o usa **Add existing script** (Añadir un script existente) para vincular uno que ya tengas. Los scripts importados van a una carpeta con el nombre del preset en **Presets → Regexes**.
+- En el preset: abre el preset y ve a su sección **Regex**. Su tarjeta **Scripts regex** lista los scripts vinculados a ese preset. Haz clic en **Crear regex** para crear un script que empiece vinculado a ese preset, o usa **Añadir un script existente** para vincular uno que ya tengas.
 
 Vincular un script global a un preset hace que deje de ejecutarse con otros presets. La misma sección contiene el **Scoped regex default** del preset; consulta [Presets](../prompts/presets.md).
 
@@ -236,20 +246,22 @@ Vincular un script global a un preset hace que deje de ejecutarse con otros pres
 
 ### Importar desde SillyTavern
 
-Marinara lee los scripts de regex incluidos en una tarjeta de personaje de SillyTavern. Cuando importas una tarjeta, una sección **Imported regex scripts** (Scripts de regex importados) ofrece dos opciones:
+Marinara lee los scripts regex incluidos en una tarjeta de personaje de SillyTavern. Cuando importas una tarjeta, la opción **Scripts regex** ofrece dos opciones:
 
-- **Character only** (Solo personaje, el predeterminado): los scripts quedan limitados a ese personaje.
-- **Global**: Los scripts se añaden a **Presets → Regexes** y pueden ejecutarse en distintos chats.
+- **Este personaje** (**Cada personaje** en la importación de carpetas, el valor predeterminado): los scripts quedan limitados a ese personaje. Los chats con ese personaje empiezan con **Scripts regex limitados** en **Exclusivo**, así que los scripts cambian los mensajes de ese personaje, como hacen los scripts de personaje de SillyTavern.
+- **Global**: los scripts van a **Biblioteca → Scripts regex** (**Presets → Expresiones regulares** en el diseño clásico) y se ejecutan en todos los chats.
 
-La opción aparece en la ventana de importación de un solo personaje y en la importación masiva **Import from SillyTavern folder** (Importar desde carpeta de SillyTavern). Marinara omite los scripts cuyo patrón está vacío o no es válido y los que solo se ejecutan en comandos slash, World Info o razonamiento. Para importar un archivo JSON simple de scripts, haz clic en **Import / Export** (Importar / Exportar) en **Regexes** y luego en **Import** (Importar). Consulta [Importar desde SillyTavern](../data/importing-from-sillytavern.md).
+La opción aparece en la ventana de importación de un solo personaje y en el proceso **Importar desde carpeta de SillyTavern**. Se omiten los scripts con un patrón vacío o que no pasa la comprobación de seguridad, y los que solo se ejecutan en comandos slash, World Info o razonamiento. El informe de importación los cuenta. Una importación de carpeta también trae los scripts globales de SillyTavern de `settings.json`.
 
-Un preset de SillyTavern también puede traer sus propios scripts de regex. Cuando [importas el preset](../data/importing-from-sillytavern.md), sus scripts quedan vinculados a él, así que solo se ejecutan mientras usas ese preset. Cada script sigue activado o desactivado, como en el archivo. Los scripts van a una carpeta con el nombre del preset en **Presets → Regexes**. Usa el interruptor de la carpeta para pausarlos o reanudarlos todos a la vez.
+Para importar un archivo regex `.json` exportado desde SillyTavern, abre **Biblioteca → Scripts regex** y haz clic en **Importar**, arriba. En la pestaña **Avanzado** de un personaje, **Importar regexes desde JSON**, en la tarjeta **Scripts regex**, importa scripts para ese personaje. Consulta [Importar desde SillyTavern](../data/importing-from-sillytavern.md).
 
-**Export regexes to JSON**, en **More actions** (**…**), guarda todos los scripts globales en un archivo. Para guardar solo algunos, haz clic en **Import / Export** y luego en **Export** (Exportar), o usa **Export** mientras seleccionas scripts. Una exportación de regex a JSON conserva los ajustes de cada script. Usa **Export profile** con **Marinara native** para conservar también las carpetas de los scripts y sus ajustes de pausa. Consulta [Exportar un perfil](../data/backup-and-restore.md#export-a-profile). Los scripts que importas en **Regexes** aparecen en el nivel superior. Muévelos a una carpeta después de importarlos.
+Cada instalación también tiene un script global, **Clean HTML (Outgoing Prompt)**. Quita el HTML de lo que se envía a la IA y deja intactos los mensajes mostrados. Desactívalo si el HTML de una tarjeta debe llegar a la IA.
+
+**Exportar regexes a JSON**, en **Más acciones** (**…**), guarda todos los scripts globales en un archivo. Para guardar solo algunos, haz clic en **Importar / Exportar** y luego en **Exportar**, o usa **Exportar** mientras seleccionas scripts. Una exportación de regex a JSON conserva los ajustes de cada script. Usa **Exportar perfil** con **Nativo de Marinara** para conservar también las carpetas de los scripts y sus ajustes de pausa. Consulta [Exportar un perfil](../data/backup-and-restore.md#export-a-profile). Los scripts importados desde un JSON de regex aparecen en el nivel superior. Muévelos a una carpeta después de importarlos.
 
 ### Reemplazar un paquete de regex
 
-1. En **Presets → Regexes** (Presets → Regex), abre **More actions** (**…**) y elige **Select regex scripts** (Seleccionar scripts regex).
+1. En **Biblioteca → Scripts regex** (**Presets → Expresiones regulares** en el diseño clásico), abre **Más acciones** (**…**) y elige **Seleccionar scripts regex**.
 2. Marca las entradas del paquete anterior. **Select all** (Seleccionar todo) selecciona toda la biblioteca, incluidos los scripts de carpetas contraídas.
 3. Haz clic en **Delete** (Borrar) en la barra de acciones. Marinara te pide confirmación. Si quieres guardar una copia, haz clic en **Export** (Exportar) antes de borrar.
 4. Importa el paquete actualizado.
@@ -261,37 +273,27 @@ Los scripts que no se pudieron eliminar siguen seleccionados para que puedas rei
 
 ## Seguridad y rendimiento
 
-Algunos patrones son rápidos con la mayoría de los textos, pero con otros pueden pasar minutos buscando. Marinara reconoce los más comunes por su forma y los ejecuta con un límite de tiempo, para que no congelen la app. Un patrón lento que no reconoce no tiene límite en el chat. Mientras editas un patrón con límite de tiempo, aparece esta línea bajo **Find pattern (regex)**:
+Cada patrón se comprueba antes de que pueda guardarse o ejecutarse. Un patrón que pueda tardar demasiado y congelar la app se bloquea con este mensaje, y no se puede guardar hasta que lo corrijas:
 
 ```text
-This regex can take long on some texts. Marinara then stops it and shows the text without it.
+Regex pattern is unsafe: avoid nested quantifiers, ambiguous quantified alternatives, and oversized patterns.
 ```
 
-Es una indicación, no un error. Puedes guardar el script, y se ejecuta.
+Si ves este mensaje, haz el patrón más corto y sencillo. Evita estas formas:
 
-### Cuando un regex tarda demasiado
+- Patrones de más de 1000 caracteres.
+- Un grupo que se repite dentro de otro que también se repite, como `(a+)+`.
+- Dos comodines amplios seguidos, como `.*.*` o `\s*\w*`. Un comodín amplio es un token como `.*`, `\s*` o `\w+` que puede coincidir con una cantidad ilimitada de texto.
+- Tres o más comodines amplios en cualquier parte de un patrón, incluso con otro texto entre ellos.
 
-- **En el chat**: Marinara detiene el regex después de un segundo, más o menos, y muestra el mensaje sin aplicarlo. Tus otros scripts siguen cambiando ese mensaje. La primera vez, un aviso breve indica el nombre del script. Si sigue ocurriendo, el script no vuelve a ejecutarse hasta que recargues la página o cambies su patrón o sus banderas.
-- **En el texto que recibe el modelo**: el script se omite solo para ese mensaje. Además, si un patrón con la indicación sigue tardando demasiado en un mismo prompt, deja de aplicarse a los mensajes más antiguos.
+Una sola repetición como `a+` o `(a+)`, o un solo comodín amplio como un único `.*`, está bien.
 
-Un script detenido en el chat lleva una etiqueta gris **Took too long**. La ves en **Presets → Regexes**, en la lista de scripts del personaje o del preset, y debajo del patrón en el editor. La etiqueta desaparece cuando recargas la página o cambias el patrón o las banderas.
-
-### Hacer más rápido un regex
-
-Abre el script y pega el mensaje lento en **Live test**. Cambia el patrón hasta que **Result:** muestre el texto correcto y **Took too long** no vuelva a aparecer. Estas formas causan la mayoría de los problemas. Aquí, un comodín es una parte como `.*`, `\s*` o `\w+`.
-
-| Forma | Ejemplo | Qué ayuda |
-| --- | --- | --- |
-| Un grupo que se repite dentro de otro que también se repite | `(a+)+` | Repite una sola vez: `(a+)`. Conserva los paréntesis si el reemplazo usa `$1` |
-| Dos comodines seguidos | `\s*\w*` | Quita uno de ellos |
-| Tres o más comodines, incluso con texto entre ellos | `<b>.*<i>.*<u>.*` | Escribe `[^<]*` en lugar de `.*`, para que cada parte se detenga en el siguiente `<` |
-| Más de 1000 caracteres | | Divide el patrón en varios scripts |
+Cuando un script cambia el texto que recibe el modelo, incluso un patrón seguro tiene un límite de tiempo en un mensaje largo. Si un script tarda demasiado en un mensaje, la app lo omite solo para ese mensaje. El script sigue activado y vuelve a intentarlo con el siguiente mensaje. Prueba primero un patrón nuevo en **Prueba en vivo** con un texto de muestra corto.
 
 <a id="older-scripts-and-messages"></a>
 
 ## Scripts y mensajes antiguos
 
-- Scripts que Marinara consideraba no seguros: las versiones anteriores conservaban algunos scripts importados, pero nunca los ejecutaban. Ahora se ejecutan, con el límite de tiempo descrito arriba. Desactiva los que no quieras.
 - **Trim from** en importaciones antiguas: los scripts importados antes de que existiera **Trim from** usan **Whole result**. Si alguno elimina demasiado, impórtalo de nuevo o cámbialo a **Matched text**.
 - Mensajes antiguos que enviaste: algunos de tus mensajes antiguos ya tienen sus scripts de **Only display** y **Both** aplicados al texto guardado. Esos mensajes se muestran tal como se guardaron, para que un script no se aplique dos veces.
 

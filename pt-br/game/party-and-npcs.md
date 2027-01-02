@@ -4,18 +4,20 @@ Este guia trata das pessoas da sua campanha no Game Mode: os integrantes da sua 
 
 ## Confira a equipe e o inventário
 
-1. Clique em **Character Profiles** (perfis dos personagens) e escolha um retrato para ver a ficha daquele personagem.
+1. Clique em **Perfis dos personagens** e escolha um retrato para ver a ficha daquele personagem.
 2. Clique em **Inventory** (inventário) acima do texto da história para ver o que cada um carrega.
 
 Os detalhes dos dois vêm a seguir.
 
-## Character Profiles
+<a id="character-profiles"></a>
+
+## Perfis dos personagens
 
 No novo layout, a aba **Grupo** do painel do jogo mostra quem viaja com você: escolha um membro para ver o card dele, e **Abrir ficha ›** abre a ficha completa. O restante desta seção descreve o layout clássico.
 
-**Character Profiles** é um botão de retrato que mostra quem viaja com você. Ele fica fora do menu **Chat tools** (ferramentas do chat; veja [Os controles do jogo](getting-started.md#the-games-controls)). Com vários integrantes na equipe, ele alterna entre os retratos deles e mostra um contador. Antes de a história acrescentar alguém, a equipe é só a sua persona.
+**Perfis dos personagens** é um botão de retrato que mostra quem viaja com você. Ele fica fora do menu **Ferramentas do chat** (ferramentas do chat; veja [Os controles do jogo](getting-started.md#the-games-controls)). Com vários integrantes na equipe, ele alterna entre os retratos deles e mostra um contador. Antes de a história acrescentar alguém, a equipe é só a sua persona.
 
-1. Clique ou toque no botão **Character Profiles**.
+1. Clique ou toque no botão **Perfis dos personagens**.
 2. Clique ou toque em um retrato para abrir a ficha daquele personagem.
 
 Para remover um companheiro, passe o mouse sobre o retrato dele no computador e clique no **X**. Isso funciona com qualquer companheiro que o GM recrutou, na configuração inicial ou mais tarde. A sua própria persona (o personagem que você interpreta) não tem **X**.
@@ -44,17 +46,17 @@ Um personagem novo pode mostrar "Character data will populate as the story progr
 
 ### Editar a ficha à mão
 
-**Retry**, **Save Sheet** e **Cancel** só aparecem depois que você clica em **Edit card** (editar card).
+**Tentar novamente**, **Salvar a ficha** e **Cancelar** só aparecem depois que você clica em **Editar card** (editar card).
 
 1. Abra a ficha do personagem e clique em **Edit card**.
 2. Mude o que precisar:
-   - **Class** (classe) e uma descrição curta, em **Sheet Details**.
-   - **Roleplay Stats** (Status de Roleplay, em partidas Legacy): ative **Enable** para acompanhar reservas e atributos. **Add Pool** cria uma barra (nome, valor atual, valor máximo, cor). **Add Attribute** cria um valor como STR. Uma partida com classes MRPG não os usa para testes nem lutas.
+   - **Classe** e uma descrição curta, em **Detalhes da ficha**.
+   - **Status de Roleplay** (partidas Legacy): ative **Ativar** para acompanhar reservas e atributos. **Adicionar reserva** cria uma barra (nome, valor atual, valor máximo, cor). **Adicionar atributo** cria um valor como STR. Uma partida com classes MRPG não os usa para testes nem lutas.
    - **Abilities**, **Strengths** e **Weaknesses**: **Add** (adicionar) acrescenta uma linha.
-   - **Details**: **Add Detail** acrescenta um fato com rótulo.
-3. Clique em **Save Sheet** (salvar a ficha). Clique em **Cancel** (cancelar) para descartar as alterações.
+   - **Detalhes**: **Adicionar detalhe** acrescenta um fato com rótulo.
+3. Clique em **Salvar a ficha**. Clique em **Cancelar** para descartar as alterações.
 
-Para a IA recriar a ficha, clique em **Retry** (tentar novamente) durante a edição. Ele usa o personagem e o histórico atual do jogo e faz uma requisição ao seu modelo. Ele cria um rascunho: "new sheet draft is ready. Review it, then save to apply." Revise o rascunho e depois clique em **Save Sheet**. Use isso depois que a história tiver mudado muito um personagem. Em uma tela estreita, o botão mostra só um ícone.
+Para a IA recriar a ficha, clique em **Tentar novamente** durante a edição. Ele usa o personagem e o histórico atual do jogo e faz uma requisição ao seu modelo. Ele cria um rascunho: "new sheet draft is ready. Review it, then save to apply." Revise o rascunho e depois clique em **Salvar a ficha**. Use isso depois que a história tiver mudado muito um personagem. Em uma tela estreita, o botão mostra só um ícone.
 
 ### A ficha do conjunto
 
@@ -151,7 +153,7 @@ Quando um NPC tem o mesmo nome de um dos seus cards de personagem, as ilustraç�
 
 ### Vozes dos NPCs
 
-Com a conversão de texto em fala ativada, cada linha de NPC mostra **Voz:** e a voz com que ele fala. **Automática** é a voz que o Game Mode atribui a ele: a de um personagem com o mesmo nome, uma escolha de **Vozes aleatórias para NPCs** ou a sua voz padrão. Veja [Configuração de Text to Speech (TTS)](../media/tts-setup.md#random-npc-voices-game-mode-only).
+Com a conversão de texto em fala ativada, cada linha de NPC mostra **Voz:** e a voz com que ele fala. **Automática** é a voz que o Game Mode atribui a ele: a de um personagem com o mesmo nome, uma escolha de **Vozes aleatórias para NPCs** ou a sua voz padrão. Veja [Configuração de Text to Speech (TTS)](../media/tts-setup.md#random-npc-voices).
 
 1. Selecione **Voz:** abaixo do NPC.
 2. Escolha uma voz na lista. Ela é salva imediatamente e lê as falas do NPC na narração e no combate, só nesta partida.

@@ -31,7 +31,7 @@ Diese Optionen findest du unter **Weitere Optionen → Nachrichten und Befehle**
 
 Schalte **Zeitpläne** ein und wähle deine Zeitzone im Feld, das erscheint. Die **Chat-Einstellungen** haben denselben Schalter. Zeitpläne und Grenzen für Kontaktaufnahmen erklärt [Charakter-Zeitpläne und autonome Nachrichten](schedules.md).
 
-Du kannst das später unter **Chat-Einstellungen → Autonome Nachrichten** ändern. Schreiben die Charaktere zu oft, schalte dort **Autonome Nachrichten** aus oder setz deinen Anwesenheitsstatus auf **Do Not Disturb**.
+Du kannst das später unter **Chat-Einstellungen → Autonome Nachrichten** ändern. Schreiben die Charaktere zu oft, schalte dort **Autonome Nachrichten** aus oder setz deinen Anwesenheitsstatus auf **Bitte nicht stören**.
 
 <a id="choose-which-commands-a-character-can-use"></a>
 
@@ -39,21 +39,21 @@ Du kannst das später unter **Chat-Einstellungen → Autonome Nachrichten** änd
 
 Commands sind Aktionen, die der Charakter von sich aus ausführt. Du tippst sie nicht ein. Öffne nach der Einrichtung **Chat-Einstellungen → Agenten → Befehle**. Der Hauptschalter **Befehle** steuert alle Befehlsgruppen: Ist er aus, funktioniert keine davon.
 
-Jede Familie hat einen eigenen Schalter. Alle sind zunächst an, außer **Videos** und **Gallery Pictures**, die du selbst einschalten musst. Familien, die zu einem optionalen Agenten gehören, erscheinen nur, wenn du diesen Agenten unter **Library → Agents** (Bibliothek → Agenten) installierst.
+Jede Familie hat einen eigenen Schalter. Alle sind zunächst an, außer **Videos** und **Galeriebilder**, die du selbst einschalten musst. Familien, die zu einem optionalen Agenten gehören, erscheinen nur, wenn du diesen Agenten unter **Bibliothek → Agenten** installierst.
 
 | Familie | Was ein Charakter tun kann | Braucht einen Agenten |
 | --- | --- | --- |
-| **Schedule Updates** | Seinen aktuellen Status ändern. | Nein |
-| **Cross-Post** | Eine Nachricht in einen anderen Chat senden. | Nein |
+| **Zeitplan-Änderungen** | Seinen aktuellen Status ändern. | Nein |
+| **Weiterleiten** | Eine Nachricht in einen anderen Chat senden. | Nein |
 | **Memories** | Erinnerungen für andere Charaktere erstellen. | Nein |
 | **Scenes** | Eine immersive Szene starten. | Nein |
 | **Influence** | Einen verbundenen Chat beeinflussen. | Nein |
 | **Notes** | Dauerhafte Notizen für einen verbundenen Chat speichern. | Nein |
 | **Reactions** | Auf Nachrichten mit Emoji-Badges reagieren. | Nein |
-| **Gallery Pictures** | Ein Bild aus seiner eigenen Galerie senden. | Nein |
+| **Galeriebilder** | Ein Bild aus seiner eigenen Galerie senden. | Nein |
 | **Selfies** | Ein generiertes Selfie anfordern. | Illustrator |
 | **Videos** | Kurze Videonachrichten senden. | Illustrator |
-| **Music** | Songs über den aktiven Music Player abspielen. | Music DJ |
+| **Musik** | Songs über den aktiven Musikplayer abspielen. | Music DJ |
 | **Haptics** | Verbundene Haptik-Geräte steuern. | Haptic Feedback |
 | **Calls** | Dich für einen Anruf anklingeln. | Calls |
 | **Last Card** | Eine Partie Last Card starten oder annehmen. | Last Card |
@@ -61,12 +61,12 @@ Jede Familie hat einen eigenen Schalter. Alle sind zunächst an, außer **Videos
 | **Poker** | Sich zu Texas Hold'em setzen. | Poker |
 | **8-Ball Pool** | Eine Partie Pool aufbauen. | 8-Ball Pool |
 | **Tic-Tac-Toe** | Eine Tic-Tac-Toe-Partie annehmen. | Tic-Tac-Toe |
-| **Rock-Paper-Scissors** | Eine Partie annehmen. | Rock-Paper-Scissors |
+| **Schere, Stein, Papier** | Eine Partie annehmen. | Rock-Paper-Scissors |
 | Weitere Spiele, nach dem jeweiligen Spiel benannt | Starte das Spiel oder nimm eine Einladung dazu an. | Das jeweilige Spiel, etwa Blackjack oder Five Letters |
 
-Zu **Influence** und **Notes** siehe [Eine Conversation mit einem Roleplay oder Game verknüpfen](../chats/connected-chats.md). Die letzte Spalte nennt den Agenten, den du unter **Library → Agents** installierst.
+Zu **Einfluss** und **Notizen** siehe [Eine Conversation mit einem Roleplay oder Game verknüpfen](../chats/connected-chats.md). Die letzte Spalte nennt den Agenten, den du unter **Bibliothek → Agenten** installierst.
 
-**Gallery Pictures** zeigt jedem Charakter bis zu 20 der neuesten Bilder seiner eigenen Galerie anhand ihrer Beschreibungen, und er wählt bei passender Gelegenheit eines aus. Bilder ohne Beschreibung und als Emojis oder Sticker markierte Bilder werden nicht angeboten. Wie du Beschreibungen ergänzt, steht unter [Bilder beschreiben](../characters/galleries.md#describe-pictures).
+**Galeriebilder** zeigt jedem Charakter bis zu 20 der neuesten Bilder seiner eigenen Galerie anhand ihrer Beschreibungen, und er wählt bei passender Gelegenheit eines aus. Bilder ohne Beschreibung und als Emojis oder Sticker markierte Bilder werden nicht angeboten. Wie du Beschreibungen ergänzt, steht unter [Bilder beschreiben](../characters/galleries.md#describe-pictures).
 
 <a id="your-presence-status"></a>
 
@@ -78,7 +78,7 @@ Dein Anwesenheitsstatus ist eine farbige Statusanzeige unten in der Chatliste. E
 | --- | --- |
 | **Active** | Du bist online. |
 | **Idle** | Du bist abwesend. |
-| **Do Not Disturb** | Unterdrückt autonome Nachrichten. |
+| **Bitte nicht stören** | Unterdrückt autonome Nachrichten. |
 | **Invisible** | Verbirgt deinen Status vor den Modellen. |
 
 Bleibst du auf **Active** und tust 10 Minuten lang nichts, setzt Marinara dich auf **Idle** und wieder auf **Active**, wenn du zurückkehrst. Wählst du selbst einen Status, endet diese automatische Änderung, bis du wieder **Active** wählst. **Idle** stoppt keine Check-ins.
@@ -95,13 +95,13 @@ Schreibt ein Charakter in einem Chat, den du gerade nicht ansiehst, erscheint am
 
 ## Gut zu wissen
 
-Ein Conversation-Chat nutzt weder die **First Message** der Charakterkarte noch ihre **Dialogue highlight color** und **Message box color**. Die **Name display color** färbt weiterhin den Namen über jeder Nachricht. Siehe [Wo deine Farben auftauchen](../characters/colors-and-stats.md#where-your-colors-show).
+Ein Conversation-Chat nutzt weder die **Erste Nachricht** der Charakterkarte noch ihre **Hervorhebungsfarbe für Dialoge** und **Farbe der Nachrichtenbox**. Die **Anzeigefarbe des Namens** färbt weiterhin den Namen über jeder Nachricht. Siehe [Wo deine Farben auftauchen](../characters/colors-and-stats.md#where-your-colors-show).
 
 ## Fehlerbehebung
 
 | Symptom | Lösung |
 | --- | --- |
-| Charaktere schreiben zu oft | Schalte **Autonome Nachrichten** aus, setze **Do Not Disturb** oder markiere mehr Stunden als abwesend in [Zeitpläne](schedules.md). |
+| Charaktere schreiben zu oft | Schalte **Autonome Nachrichten** aus, setze **Bitte nicht stören** oder markiere mehr Stunden als abwesend in [Zeitpläne](schedules.md). |
 | Ein Charakter antwortet in einer Gruppe auf alles | Lege unter [Gruppenchats](../chats/group-chats.md) fest, wer spricht. |
 | Ein Charakter vergisst frühere Chats | Nutze ein Modell mit einem größeren Kontextfenster (wie viel Text es auf einmal lesen kann) oder lege wichtige Fakten in einem Lorebook-Eintrag ab. |
 | Ein Selfie sieht dem Charakter nicht ähnlich | Siehe [Selfies](selfies.md). |

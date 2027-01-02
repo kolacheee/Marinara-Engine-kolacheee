@@ -4,19 +4,21 @@ Synteza mowy (TTS) czyta na głos wiadomości czatu i narrację gry. Z tego prze
 
 ## Szybki start
 
-1. Kliknij **Connections** na górnym pasku, a potem **Add**.
-2. Kliknij filtr **Voice** (głos), wybierz usługę i wklej klucz w polu **API key** (klucz API). Kliknij **Connect**.
+1. Otwórz **Biblioteka → Połączenia** i kliknij **Nowe połączenie**.
+2. Kliknij zakładkę **Głos**, wybierz usługę i wklej klucz w polu **Klucz API**. Kliknij **Połącz**.
 3. Pod **Found in … — use it for:** zaznacz **Voice**, a potem kliknij **Done**. Wybór modelu dla Voice włącza syntezę mowy.
-4. Kliknij ikonę suwaków obok **Voice** w zakładce **Jobs** (zadania), a potem **Preview** (Odsłuchaj), aby usłyszeć próbkę. W czacie kliknij **More actions** (więcej działań) pod wiadomością, a potem **Speak** (Mów).
+4. Kliknij **Zadania ›** pod **Model Main**. Kliknij ikonę suwaków na końcu wiersza **Głos (synteza mowy)**, aby otworzyć **Ustawienia: Głos (synteza mowy)**, a potem **Odsłuchaj**, aby usłyszeć próbkę. W czacie kliknij **Czytaj na głos** pod wiadomością. Na telefonie lub tablecie przytrzymaj wiadomość i dotknij **Czytaj na głos**.
 
 ## Włączanie syntezy mowy
 
 Wybór modelu dla zadania **Voice** włącza syntezę mowy. Samo włączenie nie sprawia, że Marinara zaczyna cokolwiek czytać na głos. W menu **More actions** każdej wiadomości pojawia się **Speak**, a do tego opcje **Auto-play** (automatyczne odtwarzanie). Nadal to ty wybierasz, co i kiedy ma być czytane.
 
-1. Kliknij **Connections** na górnym pasku, a potem otwórz zakładkę **Jobs** (zadania). Znajdź **Voice**.
-2. Kliknij wiersz i wybierz model lub usługę głosową. Wiersz pokazuje twój wybór.
-3. Kliknij ikonę suwaków w wierszu, by otworzyć ustawienia głosu. Jeśli nie masz jeszcze konta głosowego, kliknij **Add** w wierszu lub dodaj konto zgodnie z instrukcją szybkiego startu.
-4. Aby wyłączyć syntezę mowy, kliknij wiersz i wybierz **Turn voice off** (wyłącz głos). Wiersz pokaże **Off**, a nic nie będzie czytane na głos.
+1. Otwórz **Biblioteka → Połączenia** i kliknij **Zadania ›** pod **Model Main**. Na stronie **Zadania** kliknij **Głos (synteza mowy)**. Otwiera się okno **Model dla: Głos (synteza mowy)**.
+2. Wybierz model głosu z jednego ze swoich połączeń albo silnik głosowy na tym urządzeniu, na przykład **Lokalny PocketTTS**. Zadanie **Głos (synteza mowy)** pokazuje twój wybór.
+3. Nie masz jeszcze połączenia głosowego? Kliknij **Nowe połączenie** u dołu okna albo **Nowe połączenie** na stronie Połączenia i otwórz zakładkę **Głos**.
+4. Aby wyłączyć syntezę mowy, kliknij ponownie **Głos (synteza mowy)** i wybierz **Wyłącz głos**. Gdy jest wyłączona, nic nie jest czytane na głos.
+
+Aby otworzyć **Ustawienia: Głos (synteza mowy)**, kliknij ikonę suwaków na końcu wiersza **Głos (synteza mowy)** na stronie **Zadania**. W przypadku silnika głosowego na tym urządzeniu, takiego jak **Lokalny PocketTTS**, możesz też otworzyć **Biblioteka → Połączenia**, kliknąć go w sekcji **Na tym urządzeniu**, a potem **Otwórz jego ustawienia**.
 
 Usługa głosowa wytwarza dźwięk. Marinara obsługuje następujące usługi:
 
@@ -32,24 +34,26 @@ Marinara zapisuje głosy, prędkość i inne ustawienia mowy osobno dla każdego
 Żądania przechodzą przez własny serwer aplikacji Marinara Engine. Klucz API jest przechowywany na serwerze w postaci zaszyfrowanej. Po zapisaniu klucza pole pokazuje tylko jego cztery ostatnie znaki, a pełny klucz nigdy nie wraca do przeglądarki.
 
 <a id="use-an-audio-connection"></a><a id="use-a-voice-model-from-an-account"></a>
-### Korzystanie z modelu głosu z konta
+<a id="use-a-voice-model-from-a-connection"></a>
 
-Jeśli masz już konto z modelami głosu (zobacz [Obsługiwani dostawcy AI](../connections/providers-reference.md#audio)), nie musisz ponownie wpisywać jego danych. Jego modele głosu pojawiają się w selektorze **Voice**.
+### Korzystanie z modelu głosu z połączenia
+
+Jeśli masz już połączenie **Dźwięk** (zobacz [Obsługiwani dostawcy AI](../connections/providers-reference.md#audio)), nie musisz ponownie wpisywać jego danych. Jego modele głosu pojawiają się w selektorze **Głos (synteza mowy)**.
 
 1. Kliknij **Voice** w zakładce **Jobs** i wybierz model.
-2. Kliknij ikonę suwaków w wierszu. Wybierz głosy i pozostałe ustawienia.
+2. Kliknij ikonę suwaków na końcu wiersza **Głos (synteza mowy)**, aby otworzyć **Ustawienia: Głos (synteza mowy)**. Wybierz głosy i pozostałe ustawienia.
 
-Marinara używa adresu, klucza, modelu oraz wartości **Request timeout (seconds)** (limit czasu żądania w sekundach) z konta, więc ustawienia głosu nie pokazują tych pól. Klucz pozostaje na koncie i nigdy nie jest kopiowany do ustawień głosu ani wysyłany do przeglądarki. Zmiany konta, np. nowy klucz, obowiązują od razu.
+Marinara używa adresu, klucza, modelu oraz wartości **Limit czasu żądania (sekundy)** z połączenia, więc ustawienia głosu nie pokazują tych pól. Klucz pozostaje w połączeniu i nigdy nie jest kopiowany do ustawień głosu ani wysyłany do przeglądarki. Zmiany połączenia, np. nowy klucz, obowiązują od razu.
 
-Głosy, prędkość i inne ustawienia mowy zapisują się osobno dla każdego konta. Dwa konta tego samego typu ich nie współdzielą.
+Głosy, prędkość i inne ustawienia mowy zapisują się osobno dla każdego połączenia. Dwa połączenia tego samego typu ich nie współdzielą.
 
-Jeśli wybrane konto zostanie usunięte lub nie będzie działać, wiersz pokaże **The voice account is missing** (brakuje konta głosowego). Nic nie będzie odczytywane, aż wybierzesz inny model głosowy. Marinara nie przełącza modelu samodzielnie.
+Jeśli wybrane połączenie zostanie usunięte lub nie będzie działać, wiersz pokaże **Brakuje połączenia głosu**. Nic nie będzie odczytywane, aż wybierzesz inny model głosowy. Marinara nie przełącza modelu samodzielnie.
 
 <a id="set-the-address-key-and-model"></a>
 
 ## Ustawianie adresu, klucza i modelu
 
-Okno **Add account** pyta tylko o klucz lub adres. Aby zmienić je później, kliknij **⋯** przy koncie w **Connections**, a potem **Edit account**.
+Okno **Nowe połączenie** pyta tylko o klucz lub adres. Aby zmienić je później, kliknij **⋯** przy połączeniu w **Połączenia**, a potem **Edytuj**. Pomiń ten krok, jeśli wybierzesz połączenie audio. To połączenie dostarcza te dane.
 
 1. Sprawdź **Address** (adres). Przy usługach ze stałym adresem jest on w sekcji **More options** (więcej opcji). Każda usługa uzupełnia domyślny adres z tabeli poniżej. Zmieniaj go tylko przy użyciu proxy albo własnego serwera. Przy **OpenAI-compatible** adresem może być adres `/v1` serwera albo jego pełny adres URL mowy zakończony na `/audio/speech`.
 2. Sprawdź **API key**. Zapisany klucz pokazuje cztery ostatnie znaki. Aby go zmienić, kliknij **Replace** (zastąp) i wklej nowy klucz.
@@ -75,7 +79,7 @@ PocketTTS nie jest wbudowany w aplikację Marinara Engine. Zainstaluj osobno [of
 
 Użyj opcji **Own speech server** (własny serwer mowy) dla serwera mowy, który uruchamiasz samodzielnie i który przyjmuje format mowy OpenAI, na przykład Kokoro albo AllTalk. Marinara go nie instaluje ani nie uruchamia.
 
-1. Kliknij **Connections** na górnym pasku, a potem **Add**.
+1. Otwórz **Biblioteka → Połączenia** i kliknij **Nowe połączenie**.
 2. Kliknij filtr typu **Voice**, a potem **Own speech server**. Ma etykietę **Self-hosted** (samodzielnie hostowane).
 3. Wpisz adres w polu **Server address** (adres serwera). Może to być adres `/v1` serwera, na przykład `http://localhost:8880/v1`, albo jego pełny adres URL mowy zakończony na `/audio/speech`.
 4. Jeśli serwer wymaga klucza, wklej go w pole **API key (optional)** (klucz API, opcjonalnie). Kliknij **Connect**.
@@ -88,9 +92,9 @@ Jeśli to nie zadziałało: błąd z komunikatem "TTS provider unreachable" ozna
 <a id="request-timeout"></a>
 ### Limit czasu żądania
 
-Zwiększ **Request timeout (seconds)** w sekcji **More** (więcej) w oknie **Voice settings** (ustawienia głosu). Otworzysz je ikoną suwaków obok **Voice** w zakładce **Jobs**. Domyślnie Marinara czeka 60 sekund na kwestię. Lokalny serwer, zwłaszcza na laptopie, może potrzebować więcej czasu. Dopuszczalny zakres to od 10 do 3 600 sekund.
+Marinara czeka do 60 sekund na każdą odczytywaną kwestię. Serwer głosowy na twoim komputerze, zwłaszcza laptopie, może potrzebować więcej czasu na długą kwestię. Zwiększ **Limit czasu żądania (sekundy)** w sekcji **Więcej** w oknie **Ustawienia: Głos (synteza mowy)** (na stronie **Zadania** kliknij ikonę suwaków na końcu wiersza **Głos (synteza mowy)**). Dopuszczalny zakres to od 10 do 3 600 sekund.
 
-Konto Audio ma własny **Request timeout (seconds)** poniżej **Default voice** w oknie **Edit model** oraz w **Voice settings**. Czaty odczytywane przez to konto, również gdy jest wybrane dla zadania **Voice**, używają jego limitu. Limit w **Voice settings** obejmuje mowę odtwarzaną w tym oknie, także **Preview**. Komunikat po przekroczeniu limitu podaje czas oczekiwania i ustawienie, które należy zwiększyć.
+Połączenie audio ma własny **Limit czasu żądania (sekundy)** poniżej **Domyślny głos** w oknie **Edytuj model** oraz w **Ustawienia: Głos (synteza mowy)**. Czaty odczytywane przez to połączenie, również gdy jest wybrane dla zadania **Głos (synteza mowy)**, używają jego limitu. Limit w **Ustawienia: Głos (synteza mowy)** obejmuje mowę odtwarzaną w tym oknie, także **Odsłuchaj**. Komunikat po przekroczeniu limitu podaje czas oczekiwania i ustawienie, które należy zwiększyć.
 
 ## Wybór głosów
 
@@ -106,7 +110,7 @@ Niektóre modele OpenRouter, na przykład Fish S3 Pro, nie podają listy głosó
 
 Oficjalny serwer PocketTTS nie ma punktu końcowego listy głosów, więc Marinara pokazuje wbudowane głosy i zachowuje obok listy pole tekstowe na inną wbudowaną nazwę lub obsługiwany URL głosu. Zgodne serwery adapterów mogą zwracać własną listę i przyjmować własne identyfikatory lub ścieżki.
 
-W przypadku źródła **ElevenLabs** wybór głosu jest obowiązkowy. Marinara wczytuje całą bibliotekę konta: głosy osobiste, głosy przestrzeni roboczej, zapisane i domyślne. Okno wyboru ma pole wyszukiwania i licznik wczytanych głosów. Na starcie widnieje w nim "Select an ElevenLabs voice", a odtwarzanie jest zablokowane do czasu wybrania prawdziwego głosu.
+W przypadku źródła **ElevenLabs** wybór głosu jest obowiązkowy. Marinara wczytuje całą bibliotekę połączenia: głosy osobiste, głosy przestrzeni roboczej, zapisane i domyślne. Okno wyboru ma pole wyszukiwania i licznik wczytanych głosów. Na starcie widnieje w nim "Select an ElevenLabs voice", a odtwarzanie jest zablokowane do czasu wybrania prawdziwego głosu.
 
 Jeśli nie wczyta się żaden głos ElevenLabs, w każdym miejscu wyboru głosu zamiast listy pojawia się pole na identyfikator głosu. Dzieje się tak, gdy brakuje klucza API, żądanie się nie powiedzie albo na koncie nie ma głosów. Identyfikator głosu to kod, który ElevenLabs nadaje każdemu głosowi. Aby go znaleźć, otwórz **My Voices** (moje głosy) na stronie ElevenLabs, kliknij trzy kropki przy głosie, a potem **Copy voice ID** (kopiuj ID głosu).
 
@@ -134,9 +138,9 @@ Narracja to tekst, którego nie wypowiada żadna konkretna postać, na przykład
 
 Marinara używa głosu narratora, gdy mówiącym w danej kwestii jest Narrator, GM, Game Master albo System, w wiadomościach trybu Roleplay i trybu Conversation, w narracji, którą **Roleplay speaker extractor** (rozpoznawanie mówców w trybie Roleplay) oddziela od dialogu, a także w narracji trybu Game mode bez wskazanego mówcy. Przy źródle ElevenLabs wybierz tu głos narratora. Jeśli zostawisz to pole puste, narracja korzysta z głosu zastępczego tylko wtedy, gdy ustawiony jest głos globalny.
 
-**Narrator source** zawiera modele głosu z twoich kont Audio oraz usługi głosowe, które selektor **Voice** oznacza jako **This device** (to urządzenie), na przykład **Local PocketTTS** (lokalny PocketTTS) oraz, po pobraniu wbudowanego modelu głosu, **Built-in model (TTS)** (model wbudowany). Narrację czyta wtedy to źródło głosem wybranym poniżej, a postacie i persony zachowują główny model głosu. Na przykład model wbudowany może za darmo czytać narrację, a ElevenLabs dialogi. Jeśli zostawisz pole głosu puste, narracja używa domyślnego głosu tego źródła. ElevenLabs nie ma własnego, więc przy ElevenLabs wybierz tu głos albo ustaw **Default voice** w jego modelu. Jeśli głosu nie ma, narracja wraca do modelu głosów postaci.
+**Źródło głosu narratora** zawiera modele głosu z twoich połączeń audio oraz usługi głosowe, które selektor **Głos (synteza mowy)** oznacza jako **To urządzenie**, na przykład **Lokalny PocketTTS** oraz, po pobraniu wbudowanego modelu głosu, **Built-in model (TTS)** (model wbudowany). Narrację czyta wtedy to źródło głosem wybranym poniżej, a postacie i persony zachowują główny model głosu. Na przykład model wbudowany może za darmo czytać narrację, a ElevenLabs dialogi. Jeśli zostawisz pole głosu puste, narracja używa domyślnego głosu tego źródła. ElevenLabs nie ma własnego, więc przy ElevenLabs wybierz tu głos albo ustaw **Domyślny głos** w jego modelu. Jeśli głosu nie ma, narracja wraca do modelu głosów postaci.
 
-Jeśli to konto zostanie usunięte albo to źródło przestanie być dostępne, na przykład po usunięciu modelu wbudowanego, narracja wraca do modelu głosów postaci i do głosu narratora. **Voice settings** informuje o tym pod **Narrator source**, dopóki nie wybierzesz innego źródła.
+Jeśli to połączenie zostanie usunięte albo to źródło przestanie być dostępne, na przykład po usunięciu modelu wbudowanego, narracja wraca do modelu głosów postaci i do głosu narratora. **Ustawienia: Głos (synteza mowy)** informuje o tym pod **Źródło głosu narratora**, dopóki nie wybierzesz innego źródła.
 
 <a id="random-npc-voices"></a>
 ### Losowe głosy postaci NPC
@@ -217,7 +221,7 @@ Włącz **Roleplay speaker extractor**, aby zobaczyć opcję **Enable emotion in
 
 ## Odczytanie pojedynczej wiadomości
 
-Gdy zadanie **Voice** ma wybrany model, w menu **More actions** każdej wiadomości postaci lub narratora pojawia się przycisk **Speak** (ikona głośnika).
+Gdy zadanie **Głos (synteza mowy)** ma wybrany model, w menu **Więcej działań** każdej wiadomości postaci lub narratora pojawia się przycisk **Czytaj na głos**. Na telefonie lub tablecie przytrzymaj wiadomość i dotknij **Czytaj na głos** w otwartych działaniach.
 
 - Kliknij **Speak**, żeby odczytać wiadomość. W czasie pobierania dźwięku przycisk pokazuje stan wczytywania.
 - Gdy opcja **Roleplay speaker extractor** jest włączona, **Speak** przy odpowiedzi w trybie Roleplay najpierw ustala przez rozpoznawanie mówców, kto wypowiada każdą kwestię, chyba że zrobiło to już automatyczne odtwarzanie. To jedno dodatkowe żądanie, a w czasie oczekiwania przycisk pokazuje stan wczytywania.
@@ -245,8 +249,8 @@ Jeśli głos przekręca nazwę postaci albo persony, uzupełnij pole **Phonetic 
 <a id="troubleshooting"></a>
 ## Rozwiązywanie problemów
 
-- **Nic nie jest odczytywane**: sprawdź, czy **Voice** w zakładce **Jobs** nie jest pod **Off**. Potem sprawdź odpowiedni przełącznik **Auto-play** lub użyj **Speak** pod wiadomością.
-- Jeśli wiersz pokazuje **The voice account is missing**, wybierz inny model głosu. Zobacz [Korzystanie z modelu głosowego z konta](#use-a-voice-model-from-an-account).
+- **Nic nie jest odczytywane**: sprawdź, czy zadanie **Głos (synteza mowy)** w zakładce **Zadania** nie jest pod **Wyłączony**. Potem sprawdź odpowiedni przełącznik **Automatyczne odtwarzanie** lub użyj **Czytaj na głos** pod wiadomością.
+- **Wiersz Głos pokazuje Brakuje połączenia głosu**: połączenie używane przez model głosu zostało usunięte lub nie można go użyć. Wybierz inny model głosu. Zobacz [Korzystanie z modelu głosu z połączenia](#use-a-voice-model-from-a-connection).
 - Sprawdź, czy w wierszu **Voice** jest wybrany model i czy klucz jest poprawny, a potem kliknij **Refresh voices from provider**. Oficjalny serwer PocketTTS korzysta z wbudowanej listy aplikacji Marinara Engine. W przypadku zgodnego adaptera PocketTTS sprawdź, czy `<Address>/v1/voices` odpowiada. W przypadku źródła ElevenLabs możesz zamiast tego wpisać identyfikator głosu. Zobacz [Jeden głos dla wszystkich](#one-voice-for-all).
 - **ElevenLabs nie mówi**: wybierz prawdziwy głos, a nie tekst zastępczy "Select an ElevenLabs voice". Sprawdź, czy w polu **Model** jest model mowy, a nie model projektowania głosu z `ttv` w identyfikatorze.
 - **Błąd mówi, że głos ElevenLabs nie jest już dostępny albo jego identyfikator jest nieprawidłowy**: ElevenLabs nie ma takiego głosu. Wybierz inny głos albo sprawdź wpisany identyfikator.
@@ -264,11 +268,11 @@ Generowanie muzyki i efektów dźwiękowych korzysta z osobnego konta **Music & 
 <a id="gacha-forge-dialogue-and-audio"></a>
 ### Dialogi i dźwięk w pakiecie Gacha Forge
 
-Gacha Forge używa konta wybranego dla zadania **Voice** i jego przypisań głosów do postaci.
+Gacha Forge używa połączenia wybranego dla zadania **Głos (synteza mowy)** i jego przypisań głosów do postaci.
 
 - Włącz **Read character dialogue** (czytanie dialogów postaci), żeby odczytywać dialogi zaimportowanych postaci z przypisanym głosem. Ta opcja jest w kroku **Lore** (wiedza o świecie) podczas tworzenia nowego świata albo we własnych ustawieniach świata pakietu Gacha Forge dla istniejącego świata. Wygenerowane jednostki bez identyfikatora postaci w aplikacji Marinara Engine, postacie NPC oraz postacie bez głosu pozostają nieme, chyba że włączysz też **Voice other characters** (głos dla innych postaci, domyślnie wyłączone) obok tej opcji w ustawieniach świata. Korzysta ona z głosów opisanych w sekcji [Losowe głosy postaci NPC](#random-npc-voices). Narracja i myśli zawsze pozostają nieme. Gacha Forge nigdy nie przypisuje jednostce głosu innej postaci tylko dlatego, że ich nazwy są takie same.
-- Wybranego konta Audio można używać, gdy zadanie **Voice** nie ma ustawienia **Off**.
-- Wbudowana muzyka i efekty dźwiękowe Game nie wymagają konta do generowania. Żeby tworzyć nowe utwory, włącz **Generate music and sound effects** (generowanie muzyki i efektów dźwiękowych) w pakiecie Gacha Forge i wybierz konto Music & sound effects w polu **Audio connection** (połączenie audio). To pole pojawia się po włączeniu generowania. Utwory ekranu głównego, walki, bossów, scen fabularnych i historii postaci są generowane przy pierwszej potrzebie, a potem używane ponownie. Te żądania korzystają z twojego konta w usłudze. Zobacz [Generowanie muzyki i efektów dźwiękowych](music.md#generate-music-and-sound-effects).
+- Wybranego połączenia audio można używać, gdy zadanie **Głos (synteza mowy)** nie ma ustawienia **Wyłączony**.
+- Wbudowana muzyka i efekty dźwiękowe Game nie wymagają połączenia do generowania. Żeby tworzyć nowe utwory, włącz **Generate music and sound effects** (generowanie muzyki i efektów dźwiękowych) w pakiecie Gacha Forge i wybierz połączenie muzyki i efektów dźwiękowych w polu **Połączenie audio**. To pole pojawia się po włączeniu generowania. Utwory ekranu głównego, walki, bossów, scen fabularnych i historii postaci są generowane przy pierwszej potrzebie, a potem używane ponownie. Te żądania korzystają z twojego konta w usłudze. Zobacz [Generowanie muzyki i efektów dźwiękowych](music.md#generate-music-and-sound-effects).
 - Przycisk wyciszenia w prawym górnym rogu wycisza jednocześnie muzykę, dialogi i efekty dźwiękowe. Ustawienia wizualne pakietu Gacha Forge mają osobne regulatory głośności tych trzech kanałów, w tym głośność zerową, oraz pauzę automatycznego odtwarzania (domyślnie **3 sekundy**, po zakończeniu odsłaniania tekstu i ewentualnej wypowiadanej kwestii). Wybory nadal czekają na gracza. Opuszczenie sceny anuluje wypowiadany dialog. Opuszczenie świata zatrzymuje jego dźwięk.
 
 ## Powiązane przewodniki

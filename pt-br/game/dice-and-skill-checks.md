@@ -1,6 +1,6 @@
 # Game Mode: dados e testes de perícia
 
-Use o botão de dados para rolar dados para o Game Master (GM, o mestre do jogo) no Game Mode. Este guia também mostra como o GM conduz um teste de perícia contra uma Difficulty Class (DC, classe de dificuldade), o número que uma rolagem precisa alcançar ou superar.
+Use o botão de dados para rolar dados para o Game Master (GM) no Game Mode. Este guia também mostra como o GM conduz um teste de perícia contra uma Difficulty Class (DC), o número que uma rolagem precisa alcançar ou superar.
 
 ## Rolar os dados
 

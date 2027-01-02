@@ -2,7 +2,7 @@
 
 Les widgets HUD sont de petits panneaux posés le long des bords gauche et droit de l'écran de jeu. Ils suivent des choses comme une barre de vie, un compteur d'or ou le niveau de confiance d'un allié. HUD signifie "heads-up display". Chaque partie a ses propres widgets, indépendants des trackers du HUD de Roleplay (voir [Le HUD et les trackers en Roleplay](../roleplay/hud-and-trackers.md)).
 
-Une partie peut avoir jusqu'à 4 widgets au total, répartis entre le côté gauche et le côté droit comme tu veux. Les widgets ne servent que si l'option **Custom HUD widgets** (widgets HUD personnalisés) est activée pour la partie. Elle l'est par défaut dans l'assistant de configuration. Le Game Master (GM, le maître du jeu) conçoit alors un ensemble de widgets de départ pendant qu'il construit ton monde.
+Une partie peut avoir jusqu'à 4 widgets au total, répartis entre le côté gauche et le côté droit comme tu veux. Les widgets ne servent que si l'option **Widgets HUD personnalisés** est activée pour la partie. Elle l'est par défaut sur la page de configuration (sous **Plus d'options → Fonctionnalités**). Le Game Master (GM, le maître du jeu) conçoit alors un ensemble de widgets de départ pendant qu'il construit ton monde.
 
 ## Types de widgets
 
@@ -58,7 +58,7 @@ Sur un téléphone, les widgets s'affichent sous forme de petites pastilles plut
 
 Tu peux concevoir les widgets toi-même au lieu de laisser le GM les créer. Ouvre l'éditeur manuel à l'un de ces deux endroits :
 
-- Dans l'assistant de configuration : active **Custom HUD widgets**, puis active **Build widget setup** (construire la configuration des widgets). L'éditeur apparaît en dessous.
+- Sur la page de configuration, sous **Plus d'options → Fonctionnalités** : active **Widgets HUD personnalisés**, puis active **Créer la configuration des widgets**. L'éditeur apparaît en dessous.
 - Dans une partie existante : ouvre **Chat settings** (réglages du chat), puis la section **Widgets**.
 
 1. Choisis un type de widget dans le menu déroulant et appuie sur **Add** (ajouter).
@@ -70,7 +70,7 @@ L'éditeur indique combien de widgets tu as utilisés sur les 4 autorisés.
 
 ## Partager des widgets par import et export
 
-Tu peux enregistrer une disposition de widgets dans un fichier et la charger dans une autre partie. L'assistant de configuration et la section **Widgets** de **Chat settings** proposent tous deux ces boutons.
+Tu peux enregistrer une disposition de widgets dans un fichier et la charger dans une autre partie. La page de configuration et la section **Widgets** de **Réglages du chat** proposent tous deux ces boutons.
 
 1. Appuie sur **Export widgets** (exporter les widgets) pour télécharger tes widgets dans un fichier JSON (un format de données en texte brut).
 2. Dans une autre partie, appuie sur **Import widgets** (importer des widgets) et choisis ce fichier.

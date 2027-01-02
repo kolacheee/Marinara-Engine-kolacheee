@@ -78,7 +78,7 @@ Gdy Marinara działa na samym iPhonie, niektóre rzeczy są niedostępne.
 | --- | --- |
 | Built-in model (model wbudowany), lokalna zamiana mowy na tekst i wbudowane głosy | Użyj konta w usłudze. |
 | Subskrypcje Claude, ChatGPT i Grok | Użyj klucza API. Subskrypcje potrzebują programu na komputerze. |
-| Agenci bez wersji na telefon, na przykład Calls, Noodle i Slurp | Zajrzyj do sekcji **Agent organizer** (organizowanie agentów). Tacy agenci mają tam oznaczenie **No phone version yet** (jeszcze bez wersji na telefon). |
+| Agenci bez wersji na telefon, na przykład Calls, Noodle i Slurp | Zajrzyj do **Biblioteka → Agenci**. Tacy agenci mają tam oznaczenie **Nie ma jeszcze wersji na telefon** (jeszcze bez wersji na telefon). |
 | Pobieranie kart postaci i lorebooków w aplikacji Marinara | Pobierz plik w przeglądarce Safari, a potem [go zaimportuj](../characters/import-export.md#importing-a-character). |
 | Tworzenie sprite'ów, usuwanie tła i edycja obrazów | Zrób to na komputerze. |
 | Import całego folderu SillyTavern | Importuj postacie, czaty, presety i lorebooki pojedynczo. |
@@ -102,7 +102,7 @@ Pliki cookie YouTube nie są zapisywane na iPhonie. Znikają, gdy zatrzymasz muz
 
 ### Zmiana ikony aplikacji
 
-To ustawienie wymaga systemu iOS 16.4 lub iPadOS 16.4 albo nowszego. Otwórz **Settings → Appearance → App style** i wybierz ikonę w części **App icon** (ikona aplikacji). Ekran początkowy pokaże ją od razu, a iOS poinformuje o zmianie w komunikacie. Zobacz [App icon](../appearance/appearance-settings.md#app-icon).
+To ustawienie wymaga systemu iOS 16.4 lub iPadOS 16.4 albo nowszego. Otwórz **Ustawienia → Wygląd → Motyw** i wybierz ikonę w części **Ikona aplikacji**. Ekran początkowy pokaże ją od razu, a iOS poinformuje o zmianie w komunikacie. Zobacz [App icon](../appearance/appearance-settings.md#app-icon).
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -139,7 +139,7 @@ Jeśli aplikacja jest połączona z innym urządzeniem, zaktualizuj aplikację M
 
 ## Wypróbowanie wersji przedpremierowej
 
-Kanał wydań to wersja Marinara, którą uruchamia aplikacja. Aplikacja z App Store, gdy Apple ją zatwierdzi, podąża za **Latest Stable**. Na iPhonie pozostałe kanały są dostępne jako buildy TestFlight, ponieważ aplikacja z App Store nie może pobrać nowej wersji samej siebie. TestFlight to aplikacja Apple do testowania aplikacji, zanim trafią do App Store.
+Kanał wydań to wersja Marinara, którą uruchamia aplikacja. Aplikacja z App Store, gdy Apple ją zatwierdzi, podąża za **Najnowsza stabilna**. Na iPhonie pozostałe kanały są dostępne jako buildy TestFlight, ponieważ aplikacja z App Store nie może pobrać nowej wersji samej siebie. TestFlight to aplikacja Apple do testowania aplikacji, zanim trafią do App Store.
 
 | Kanał | Co to jest | Dołącz |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ Kanał wydań to wersja Marinara, którą uruchamia aplikacja. Aplikacja z App S
 2. Otwórz na iPhonie link wybranego kanału i stuknij **Accept** (Akceptuj).
 3. Stuknij **Install** (Zainstaluj) w TestFlight. Build TestFlight zastępuje aplikację, którą masz, a twoje dane zostają.
 
-Dołącz tylko do jednego kanału. Przy dwóch TestFlight instaluje najnowszy build. Aby sprawdzić, którego kanału używasz, otwórz **Settings → Advanced → App Version** (Ustawienia → Zaawansowane → Serwer i aktualizacje) i znajdź **Release Channel** (kanał wydań). Aby wrócić do **Latest Stable**, zainstaluj Marinara Engine z App Store, gdy już tam będzie.
+Dołącz tylko do jednego kanału. Przy dwóch TestFlight instaluje najnowszy build. Aby sprawdzić, którego kanału używasz, otwórz **Ustawienia → Zaawansowane → Wersja aplikacji** i znajdź **Kanał wydań**. Aby wrócić do **Najnowsza stabilna**, zainstaluj Marinara Engine z App Store, gdy już tam będzie.
 
 > **Ostrzeżenie:** Kanał może zapisać twoje dane w nowszym formacie przechowywania, którego wersja z App Store nie potrafi otworzyć. [Zachowaj kopię swoich danych](#keep-a-copy-of-your-data), zanim dołączysz.
 
@@ -175,7 +175,7 @@ Kopia zapasowa zawiera też klucze API, ale zaszyfrowane i bez klucza, który je
 Twoje dane przenosi też przesyłanie z iPhone'a na iPhone'a oraz kopia zapasowa całego iPhone'a. Najpierw zrób kopię zapasową przez **Download backup**, a starego iPhone'a zachowaj, dopóki nie zobaczysz swoich czatów na nowym. Na nowym iPhonie dwie rzeczy mogą wymagać twojego działania:
 
 - **Klucze API.** Przechodzą przy przesyłaniu z iPhone'a na iPhone'a oraz z zaszyfrowaną kopią zapasową na komputerze. Kopia zapasowa w iCloud przywraca je tylko na iPhonie, na którym powstała. Na innym Marinara pokazuje **Some API keys are needed again** (Niektóre klucze API są znowu potrzebne) z nazwami kont.
-- **Agenci.** **Agent organizer** (organizowanie agentów) pokazuje "Not downloaded on this device. Get it again to use it." (nie pobrano na to urządzenie). Pobierz ich ponownie. Ich dane nadal tam są.
+- **Agenci.** **Biblioteka → Agenci** pokazuje "Not downloaded on this device. Get it again to use it." (nie pobrano na to urządzenie). Pobierz ich ponownie. Ich dane nadal tam są.
 
 <a id="move-your-data-over-from-another-marinara"></a>
 

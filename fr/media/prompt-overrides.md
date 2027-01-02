@@ -6,25 +6,25 @@ Ces gabarits ne concernent que les images et les vidéos, sauf les deux gabarits
 
 Un sprite est un élément d'illustration d'un personnage, par exemple une expression ou une pose. Un storyboard est une série d'images illustrées tirées d'un tour de Game mode ou d'un épisode de Roleplay terminé.
 
-Avant de commencer : les Prompt overrides ne comptent que pour les fonctionnalités qui génèrent des images ou des vidéos, et celles-ci demandent d'abord un compte de génération d'images ou de vidéos. Sans ce compte, le gabarit ne sert jamais. Voir [Fournisseurs de génération d'images et configuration](image-providers.md) et [Génération de vidéos de scène](scene-video.md).
+Avant de commencer : les Prompt overrides ne comptent que pour les fonctionnalités qui génèrent des images ou des vidéos, et celles-ci demandent d'abord une connexion de génération d'images ou de vidéos. Sans cette connexion, le gabarit ne sert jamais. Voir [Fournisseurs de génération d'images et configuration](image-providers.md) et [Génération de vidéos de scène](scene-video.md).
 
 ## Trouver les éditeurs
 
-Ouvre **Settings → Images & video → Prompt overrides** (Paramètres → Images et vidéo → Remplacements de prompt). Clique sur le titre d'un éditeur pour le déplier.
+Les gabarits d'image et de vidéo se trouvent à deux endroits :
 
-| Éditeur | Gabarits concernés |
+| Emplacement | Gabarits concernés |
 | --- | --- |
-| **Video prompt templates** (gabarits de prompt vidéo) | Vidéos de scène de Game mode et de la galerie, messages vidéo en mode Conversation, clips de personnage des appels en mode Conversation, portraits d'expression animés. |
-| **Image prompt templates** (gabarits de prompt d'image) | Selfies en mode Conversation, portraits de PNJ (personnages non-joueurs) de Game mode, illustrations de scène, prompts de storyboard, le gabarit **Noodle post image**, les images des boutons **Generate with AI** (générer avec l'IA) des éditeurs, et d'autres générateurs d'images. |
+| **Bibliothèque → Configurations de chat → Réglages des images → Prompts** | Selfies en mode Conversation, portraits de PNJ de Game Mode, illustrations de scène, prompts de storyboard, illustrations de lieux de Maps, le gabarit **Noodle post image**, les images des boutons **Générer avec l'IA** des éditeurs, et d'autres générateurs d'images. |
+| **Paramètres → Médias → Remplacements de prompt** (**Remplacements de prompt pour la génération de vidéos**) | Vidéos de scène de Game Mode et de la galerie, messages vidéo en mode Conversation, clips de personnage des appels en mode Conversation, portraits d'expression animés. Tant que l'agent Illustrator n'est pas installé, l'onglet **Médias** propose seulement de le télécharger. |
 
 ## Modifier un gabarit
 
 1. Ouvre un éditeur.
-2. Choisis un gabarit dans le menu déroulant **Prompt to customize** (prompt à personnaliser). La liste dépend de l'éditeur.
+2. Choisis un gabarit dans le menu déroulant **Prompt enregistré**. La liste dépend de l'éditeur.
 3. Regarde la pastille d'état à côté, et lis la courte description sous le menu déroulant.
 4. Sous **Available variables** (variables disponibles), clique sur une pastille de variable pour l'insérer. Les variables ressemblent à `${charName}`.
 5. Modifie le texte dans le champ **Template** (gabarit).
-6. Vérifie **Preview with example values** (aperçu avec des valeurs d'exemple) pour voir comment Marinara remplit le gabarit.
+6. Vérifie **Aperçu du rendu**. Il remplit ton gabarit avec des valeurs d'exemple.
 7. Corrige tout avertissement **Unknown variables**. Un nom absent de la liste **Available variables** n'est pas remplacé.
 8. Clique sur **Save** (enregistrer).
 
@@ -38,7 +38,7 @@ Le message "Prompt override saved" s'affiche, et la pastille passe à **Custom a
 
 ## Conserver un gabarit sans l'utiliser
 
-Désactive **Use custom template** (utiliser un modèle personnalisé), sous l'aperçu, puis clique sur **Save**. Marinara utilise le gabarit intégré, conserve tes modifications et affiche **Custom paused**.
+Désactive **Appliquer ce remplacement**, sous l'aperçu. Son aide indique "Désactive ceci pour garder le modèle enregistré sans l'utiliser." Marinara continue d'utiliser le gabarit intégré, et la pastille affiche **Personnalisé en pause**.
 
 ## Revenir au gabarit intégré
 

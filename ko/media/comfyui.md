@@ -8,13 +8,13 @@ Marinara에 붙여넣는 JSON은 그 순간의 사본입니다. 저장된 JSON�
 
 ComfyUI를 설치하고, 워크플로에 필요한 체크포인트와 사용자 지정 노드를 추가한 다음 서버를 실행하세요. 로컬 주소는 보통 `http://127.0.0.1:8188`입니다.
 
-집 네트워크의 다른 컴퓨터에서 ComfyUI를 실행한다면, 그 서버가 Marinara에서 접근할 수 있는 주소로 대기해야 합니다. 연결되지 않으면 상대 컴퓨터의 방화벽을 살펴보세요.
+집 네트워크의 다른 컴퓨터에서 ComfyUI를 실행한다면, 그 서버가 Marinara에서 접근할 수 있는 주소로 대기해야 합니다. 이미지 연결에는 Marinara의 `.env`에 `IMAGE_LOCAL_URLS_ENABLED=true`도 필요합니다. [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요. 그래도 연결되지 않으면 상대 컴퓨터의 방화벽을 살펴보세요.
 
 로컬 언어 모델과 이미지 모델이 GPU 메모리에 동시에 올라가지 않을 수 있습니다. 8 GB 그래픽 카드에서 특히 그렇습니다. Marinara의 이미지 대기열은 이미지 작업이 동시에 실행되지 않게 막지만, 이미 올라간 두 모델을 같은 VRAM에 욱여넣을 수는 없습니다. 메모리가 모자란다면 클라우드 언어 모델을 쓰거나, ComfyUI를 다른 기기에서 실행하거나, 한쪽 모델을 내린 뒤에 다른 쪽을 쓰세요.
 
 ## Marinara 연결 만들기
 
-1. **Connections**(연결)를 클릭한 다음 **Add**(추가)를 클릭하세요. **Add account**(계정 추가) 창에서 로컬 서버라면 **ComfyUI**를, RunPod 엔드포인트라면 **RunPod Serverless (ComfyUI)**를 고르세요.
+1. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)을 클릭하세요. **Image**(이미지) 탭에서 로컬 서버라면 **ComfyUI**를, RunPod 엔드포인트라면 **RunPod Serverless (ComfyUI)**를 고르세요.
 2. 로컬 ComfyUI라면 주소(`http://127.0.0.1:8188`)를 입력하세요. ComfyUI 앞에 있는 프록시가 요구하지 않는 한 API 키는 필요 없습니다([인증 프록시 사용하기](#use-an-authenticated-proxy) 참고). **ComfyUI workflow (optional)**(ComfyUI 워크플로, 선택 사항) 입력란을 비워 두면 Marinara가 내장된 기본 텍스트-이미지 워크플로를 씁니다.
 3. RunPod이라면 API 키와 **RunPod endpoint ID**(RunPod 엔드포인트 ID)를 입력하세요. 이때는 사용자 지정 워크플로가 반드시 필요합니다.
 4. 이미지 모델에서 **Local image defaults**(로컬 이미지 기본값)를 설정하세요. 여기서 정한 값이 워크플로 안의 대응되는 플레이스홀더를 대신합니다.
@@ -26,14 +26,14 @@ ComfyUI를 설치하고, 워크플로에 필요한 체크포인트와 사용자 
 
 ## 인증 프록시 사용하기
 
-ComfyUI 자체에는 로그인 기능이 없습니다. ComfyUI 앞에 있는 프록시가 토큰이나 추가 헤더를 요구하면 Marinara는 모든 ComfyUI 요청에 그 토큰과 헤더를 함께 보냅니다. 대기열 등록, 기록 조회, 이미지 다운로드, 참조 이미지 업로드, 모델 목록 조회가 모두 여기에 해당합니다. 토큰은 계정에 저장되고, 헤더는 이미지 모델이나 동영상 모델에 저장됩니다.
+ComfyUI 자체에는 로그인 기능이 없습니다. ComfyUI 앞에 있는 프록시가 토큰이나 추가 헤더를 요구하면 Marinara는 모든 ComfyUI 요청에 그 토큰과 헤더를 함께 보냅니다. 대기열 등록, 기록 조회, 이미지 다운로드, 참조 이미지 업로드, 모델 목록 조회가 모두 여기에 해당합니다. 토큰은 연결에 저장되고, 헤더는 이미지 모델이나 동영상 모델에 저장됩니다.
 
-1. 프록시가 토큰을 확인한다면 **Connections**를 열고 ComfyUI 계정을 편집한 다음 **API key**(API 키)에 토큰을 입력하세요. Marinara는 이 토큰을 `Authorization: Bearer` 헤더로 보냅니다. `Basic ...`처럼 이미 인증 방식이 붙어 있는 값은 그대로 보냅니다.
-2. 계정을 저장하세요.
+1. 프록시가 토큰을 확인한다면 **Connections**를 열고 ComfyUI 연결을 편집한 다음 **API key**(API 키)에 토큰을 입력하세요. Marinara는 이 토큰을 `Authorization: Bearer` 헤더로 보냅니다. `Basic ...`처럼 이미 인증 방식이 붙어 있는 값은 그대로 보냅니다.
+2. 연결을 저장하세요.
 3. 프록시에 비밀 값이 아닌 추가 헤더가 필요하다면 이미지 모델이나 동영상 모델을 열고 **Local image defaults**나 **Video defaults**(동영상 기본값)를 펼치세요. **Custom request headers**(사용자 지정 요청 헤더)에 JSON 객체를 입력하세요.
 4. 모델을 저장하고 **Test image**나 **Test video**(영상 테스트)를 클릭하세요. 401이나 403 응답은 프록시가 인증 정보를 거부했다는 뜻입니다.
 
-> **경고:** **Custom request headers**에는 비밀 값을 절대 붙여넣지 마세요. 비밀 값은 **API key**에 넣으세요. 계정을 내보낼 때는 키가 빠집니다.
+> **경고:** **Custom request headers**에는 비밀 값을 절대 붙여넣지 마세요. 비밀 값은 **API key**에 넣으세요. 연결을 내보낼 때는 키가 빠집니다.
 
 ## 워크플로 만들고 내보내기
 
@@ -51,7 +51,7 @@ API 형식 워크플로는 평소 편집기에서 보는 워크플로와 다릅�
 
 ## ComfyUI 동영상 워크플로
 
-**ComfyUI** 계정을 추가하고 그 계정의 동영상 모델을 여세요. **ComfyUI workflow (required)**(ComfyUI 워크플로, 필수) 입력란에 API 형식 워크플로를 붙여넣으세요. 같은 워크플로가 ComfyUI에서 그대로 돌아가고 코어의 **SaveVideo** 같은 출력 노드로 MP4를 저장하기만 하면, WAN 2.2를 비롯한 로컬 동영상 그래프를 쓸 수 있습니다.
+**ComfyUI** 연결을 추가하고 그 연결의 동영상 모델을 여세요. **ComfyUI workflow (required)**(ComfyUI 워크플로, 필수) 입력란에 API 형식 워크플로를 붙여넣으세요. 같은 워크플로가 ComfyUI에서 그대로 돌아가고 코어의 **SaveVideo** 같은 출력 노드로 MP4를 저장하기만 하면, WAN 2.2를 비롯한 로컬 동영상 그래프를 쓸 수 있습니다.
 
 동영상 워크플로에서는 다음 플레이스홀더를 따옴표 안에 넣어 쓸 수 있습니다.
 
@@ -69,7 +69,7 @@ API 형식 워크플로는 평소 편집기에서 보는 워크플로와 다릅�
 
 LTX 2.3 스토리보드 워크플로는 `%global_prompt%`, `%local_prompts%`, `%segment_lengths%`도 쓸 수 있습니다. [LTX 2.3 스토리보드](ltx-2-3-storyboards.md#placeholders)를 참고하세요.
 
-Marinara는 워크플로를 대기열에 넣고 끝날 때까지 기다린 다음, `gifs`나 `images` 출력에 적힌 MP4를 다운로드합니다. 이미지로 동영상을 만드는 동작은 `%reference_image_name%`을 제공하지만, 텍스트만 쓰는 연결 테스트는 제공하지 않습니다. 하나의 워크플로로 두 경우를 모두 지원하려면 그 입력을 선택 사항으로 두세요.
+Marinara는 `/prompt`로 워크플로를 대기열에 넣고 `/history`를 주기적으로 조회한 다음, `gifs`나 `images` 출력에 적힌 MP4를 다운로드합니다. 이미지로 동영상을 만드는 동작은 `%reference_image_name%`을 제공하지만, 텍스트만 쓰는 연결 테스트는 제공하지 않습니다. 하나의 워크플로로 두 경우를 모두 지원하려면 그 입력을 선택 사항으로 두세요.
 
 로컬 WAN 렌더링은 중급 GPU에서 30분을 넘기기도 합니다. ComfyUI 동영상 작업은 이미지 전용인 `COMFYUI_GEN_TIMEOUT`이 아니라 `VIDEO_GEN_TIMEOUT_MS`를 따릅니다. 멀쩡한 워크플로가 도중에 끊긴다면 **Settings → Advanced → Request timeouts**(설정 → 고급 → 요청 제한 시간)에서 **Video generation**(동영상 생성) 값을 올리고 Marinara를 다시 시작하세요.
 

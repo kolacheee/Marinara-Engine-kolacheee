@@ -71,19 +71,19 @@ Avant de commencer, consulte [Lequel choisir](#which-one-to-pick).
 
 1. Ouvre **Bibliothèque → Connexions** et clique sur **Tâches ›** sous **Modèle principal**.
 2. Clique sur **Décision**. **Modèle pour Décision** s'ouvre.
-3. Choisis un modèle. La liste comprend trois groupes :
-   - L'option **None (decisions off)** est le choix par défaut. Rien n'est demandé, et les champs des questions d'activation restent désactivés dans l'éditeur d'agents.
-   - Le groupe **Built-in model** (modèle intégré) liste les modèles que Marinara exécute sur ton ordinateur : **Built-in model**, **Built-in model (utility)** et **Built-in model (decisions)**. Rien ne quitte ton ordinateur.
-   - Le groupe **Connections** liste tes connexions capables de répondre aux décisions : hébergées, ou un modèle de chat sur un serveur que tu fais déjà tourner.
+3. Choisis un modèle :
+   - **Aucun (décisions désactivées)**, le bouton en bas, est le choix par défaut. Rien n'est demandé, et les champs des questions d'activation restent désactivés dans l'éditeur d'agents.
+   - Les modèles que Marinara exécute sur ton ordinateur figurent en haut de la liste : **Modèle intégré**, **Modèle intégré (utilitaire)** et **Modèle intégré (décisions)**. Rien ne quitte ton ordinateur.
+   - Tes connexions figurent en dessous : hébergées, ou un modèle de chat sur un serveur que tu fais déjà tourner. Marinara teste le modèle d'un compte quand tu le choisis dans la liste de ce compte et ne l'utilise que si le test réussit.
 
    Clique sur une connexion à gauche pour parcourir ses modèles. Une connexion NanoGPT, OpenRouter ou Google Gemini liste d'abord ses propres modèles de décision sous **Modèles de décision**, puis ses modèles de chat sous **Modèles de chat**. Un compte Google Gemini ne liste que ses modèles de décision, car ses modèles de chat ne peuvent pas répondre aux décisions. Un modèle de décision que tu as choisi auparavant apparaît au-dessus de **Favoris**, avec le nom de sa connexion en dessous.
-4. Pour le tester, clique sur l'engrenage **Réglages de Décision** de la ligne, puis sur **Tester**. Ce bouton s'affiche pour les entrées du modèle intégré. Pour un modèle de décision TypeSafe, OpenRouter, NanoGPT ou Google Gemini, ouvre **Modifier le modèle** et clique sur **Tester le fournisseur**. Pour une connexion **Serveur de décision personnel**, utilise **Tester** dans le menu **⋯** de la connexion.
+4. Pour le tester, clique sur l'icône de curseurs (**Réglages de Décision**) de la ligne, puis sur **Tester**. Ce bouton s'affiche pour les entrées du modèle intégré. Pour un modèle de décision TypeSafe, OpenRouter, NanoGPT ou Google Gemini, ouvre **Modifier le modèle** et clique sur **Tester le fournisseur**. Pour une connexion **Serveur de décision personnel**, utilise **Tester** dans le menu **⋯** de la connexion.
 
 Un test réussi affiche la probabilité du oui et la durée de la réponse. Pour un modèle sur ton ordinateur, il indique aussi si les log-probabilités étaient disponibles et si le modèle répond directement. Les log-probabilités sont les nombres de confiance du modèle pour chaque mot qu'il pourrait écrire. Le test envoie un exemple fixe, pas ton chat.
 
 Si le test échoue, le message explique pourquoi. Causes fréquentes : la clé a été refusée, le service limite les requêtes, le modèle intégré ne tourne pas, ou la réponse a dépassé le délai. Consulte [Résolution des problèmes](#troubleshooting).
 
-Les entrées qui ne peuvent pas répondre pour l'instant restent dans la liste, grisées, avec la raison. Choisir **None** désactive les décisions sans supprimer aucune question d'activation ni aucun énoncé de décision.
+Les modèles qui ne peuvent pas répondre pour l'instant ne figurent pas dans la liste. Choisir **Aucun** désactive les décisions sans supprimer aucune question d'activation ni aucun énoncé de décision.
 
 <a id="which-one-to-pick"></a>
 
@@ -108,7 +108,7 @@ Si tu as téléchargé Sidecar, tu peux l'utiliser pour les décisions sans comp
 
 1. Clique sur **Décision** sur la page **Tâches** (**Tâches ›** sur la page Connexions).
 2. Choisis **Built-in model** (ou **Built-in model (utility)** si tu en as un).
-3. Clique sur l'engrenage **Decision settings**, puis sur **Test**.
+3. Clique sur l'icône de curseurs (**Réglages de Décision**), puis sur **Tester**.
 
 Marinara pose au modèle une seule question oui/non, le laisse écrire un token et lit la réponse dans les probabilités de ce token. Aucune réponse de chat n'est écrite : la requête est donc courte. Un choix entre plusieurs réponses devient une question oui/non par réponse.
 
@@ -164,7 +164,7 @@ Un modèle de décision propose ces champs. Clique sur le modèle dans le pannea
 | **Délai (secondes)** | Durée d'attente de chaque énoncé pendant les chats. De 0,5 à 30. 1,5 par défaut, ou 4 pour NanoGPT et pour un modèle de chat compatible OpenAI. Consulte [Délais](#time-limits). |
 | **En-têtes de requête personnalisés** | Des en-têtes supplémentaires envoyés avec chaque requête de décision, sous forme d'objet JSON, par exemple `{"x-billing-mode": "paygo"}`. Pas pour les clés : les en-têtes d'authentification sont refusés. |
 
-TypeSafe envoie ses requêtes à `https://api.typesafe.ai`. Tu peux remplacer son champ **Base URL** (URL de base) par un autre serveur qui exécute l'API de TypeSafe, sans `/v1/systemone`. Le compte a toujours besoin de ta clé TypeSafe, qui est envoyée à ce serveur. La source **Custom System One endpoint** accepte un serveur System One que tu fais tourner, comme Open-Jev ou [Strands decider](#run-strands-decider-yourself). Saisis son adresse sans `/v1/systemone`. Un serveur de modèles de chat comme Ollama ne parle pas System One. Pour celui-ci, utilise **OpenAI-compatible chat model** (modèle de chat compatible OpenAI).
+TypeSafe envoie ses requêtes à `https://api.typesafe.ai`. Tu peux remplacer son champ **URL de base** par un autre serveur qui exécute l'API de TypeSafe, sans `/v1/systemone`. Le compte a toujours besoin de ta clé TypeSafe, qui est envoyée à ce serveur. La source **Point d'accès System One personnalisé** accepte un serveur System One que tu fais tourner, comme Open-Jev ou [Strands decider](#run-strands-decider-yourself). Saisis son adresse sans `/v1/systemone`. Un serveur de modèles de chat comme Ollama ne parle pas System One. Pour celui-ci, voir [Sur un serveur que tu fais déjà tourner](#on-a-server-you-already-run).
 
 <a id="through-nanogpt"></a>
 
@@ -204,13 +204,13 @@ Supprimer une connexion dont la clé sert aux décisions affiche un avertissemen
 
 ## Où Marinara l'utilise
 
-- Les [questions d'activation](../agents/custom-agents.md#activation-questions) décident si un agent personnalisé s'exécute. Sans réponse : la question n'empêche pas l'agent de s'exécuter. Les mots-clés et **Trigger Cadence** (cadence d'activation) s'appliquent toujours.
+- Les [questions d'activation](../agents/custom-agents.md#activation-questions) décident si un agent personnalisé s'exécute. Sans réponse : la question n'empêche pas l'agent de s'exécuter. Les mots-clés et **Fréquence de déclenchement** s'appliquent toujours.
 - Les [énoncés dans les prompts](../prompts/conditional-prompts.md#asking-the-decision-model) choisissent du texte lors de la construction du prompt d'un chat ou d'un agent. Sans réponse : la décision vaut non, et un bloc de décision utilise donc sa branche `{{else}}`, s'il en a une.
 - Les [champs Decision des lorebooks](../lorebooks/entries.md#decision-activation) vérifient Require ou Trigger pendant l'analyse des lorebooks. Sans réponse : une entrée Require ne peut pas s'activer si elle ne l'est pas déjà, et l'énoncé Trigger n'active pas d'entrée. Une entrée que **Persistant** maintient déjà active le reste, et une entrée Trigger peut toujours s'activer par ses mots-clés.
 - L'[ordre de réponse Smart](../chats/group-chats.md#response-order-individual-only) évalue qui parle ensuite dans un chat de groupe, s'il est activé. Sans réponse : l'ordre Smart effectue son appel IA habituel.
 - [Automate active characters](../chats/group-chats.md#automate-active-characters-merged-only) demande qui est dans la scène avant chaque réponse dans un groupe Roleplay Merged, s'il est réglé sur **Decision model** (modèle de décision). Sans réponse : si aucun personnage n'obtient de réponse, Marinara utilise la dernière scène de Character Tracker, ou conserve la liste actuelle.
 - Les [vérifications d'Illustrator par modèle de décision](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model) examinent chaque réponse de Roleplay pour détecter un nouveau lieu ou un changement de météo, si elles sont activées dans les réglages d'Illustrator du chat. Sans réponse : les arrière-plans ne changent que lorsque Illustrator ou le World State le demande, comme avant.
-- [Advanced Memory Recall](../agents/memory.md#optional-decision-model) peut utiliser son propre modèle de décision pour les limites de scène et la sélection des souvenirs en Roleplay. Active **Use Decision model** (utiliser le modèle de décision) dans les réglages Advanced Memory de ce chat. Sans réponse : les décisions échouées reviennent au rappel ou aux vérifications de scène habituels. Les résumés utilisent toujours le modèle auxiliaire.
+- [Advanced Memory Recall](../agents/memory.md#optional-decision-model) peut utiliser son propre modèle de décision pour les limites de scène et la sélection des souvenirs en Roleplay. Active **Utiliser un modèle de décision** dans les réglages Advanced Memory de ce chat. Sans réponse : les décisions échouées reviennent au rappel ou aux vérifications de scène habituels. Les résumés utilisent toujours le modèle auxiliaire.
 
 - Les [fonctionnalités qui examinent les images](#features-that-look-at-pictures) vérifient les nouvelles images, évitent les répétitions, réutilisent les arrière-plans et signalent les visages des sprites, si elles sont activées. Elles nécessitent un modèle de décision capable de lire les images.
 
@@ -239,19 +239,19 @@ Une vérification qui ne peut pas s'exécuter, parce que le modèle est désacti
 Pour les questions d'activation et les énoncés des prompts et des lorebooks, le modèle reçoit l'énoncé et les messages récents tels qu'ils sont enregistrés dans le chat. Il ne reçoit ni ton preset, ni la fiche de personnage, ni le persona, ni les entrées de lorebook (Constant comprises), ni les résumés, ni les sorties des agents. Le texte placé entre les messages, comme une entrée réglée sur **@ Depth** (à une profondeur donnée), est aussi omis. Un énoncé qui dépend de l'un de ces éléments doit énoncer le fait lui-même.
 
 - Les énoncés des prompts et des lorebooks, l'ordre de réponse Smart et Automate active characters lisent les 5 derniers messages. Ce nombre est fixe.
-- Les questions d'activation lisent la **Scan Depth** (profondeur d'analyse) de l'agent, 5 par défaut.
+- Les questions d'activation lisent la **Profondeur d'analyse** de l'agent, 5 par défaut.
 - Chaque message porte le nom de son auteur. Les messages cachés à l'IA sont exclus.
 - Une vérification exécutée après la réponse, comme la question d'un agent de post-traitement, voit aussi la réponse qui a été écrite.
 - Les macros de l'énoncé sont d'abord remplacées : `{{char}}` arrive donc sous forme du nom du personnage.
 - Quand les messages ne tiennent pas dans le budget du modèle, les plus anciens sont retirés en premier.
 
-Le réglage **Smart response order** (ordre de réponse Smart) envoie aussi une liste de personnages : le nom, le statut, l'activité et le niveau de bavardage de chaque candidat lorsqu'ils sont connus, plus jusqu'à 300 caractères de personnalité ou, si ce champ est vide, de description.
+Le réglage **Ordre de réponse intelligent** envoie aussi une liste de personnages : le nom, le statut, l'activité et le niveau de bavardage de chaque candidat lorsqu'ils sont connus, plus sa personnalité ou, si ce champ est vide, sa description. Quand ces textes ne tiennent pas dans le budget du modèle, chaque candidat reçoit une part égale de la place disponible.
 
-Le réglage **Automate active characters** (automatiser les personnages actifs) envoie aussi une liste de personnages : le nom de chaque personnage et jusqu'à 300 caractères de description ou, si ce champ est vide, de personnalité, ramenés à 100 caractères ou aux seuls noms quand un grand casting ne tient pas, plus les noms que Character Tracker a vus en dernier. Si les seuls noms laissent trop peu de place aux messages, le modèle n'est pas interrogé et Character Tracker prend le relais. Dans un groupe Merged, les réponses sont étiquetées "the narrator", puisqu'une seule réponse fait parler tout le monde.
+Le réglage **Automatiser les personnages actifs** envoie aussi une liste de personnages : le nom de chaque personnage et sa description ou, si ce champ est vide, sa personnalité, plus les noms que Character Tracker a vus en dernier. Quand l'entrée du modèle est trop petite pour la liste et les messages, les descriptions s'en partagent équitablement la moitié, ou seuls les noms sont envoyés. Si les seuls noms laissent trop peu de place aux messages, le modèle n'est pas interrogé et Character Tracker prend le relais. Dans un groupe Merged, les réponses sont étiquetées "the narrator", puisqu'une seule réponse fait parler tout le monde.
 
 Un service de décision hébergé reçoit ces listes en plus des messages.
 
-**Advanced Memory** utilise son propre modèle de décision par chat, et non la règle des 5 derniers messages. Les vérifications de scène lisent la fenêtre concernée de l'historique. Le rappel envoie le texte de la conversation récente et jusqu'à 24 résumés archivés présélectionnés, ou davantage si **Maximum recalled scenes** (maximum de scènes rappelées) est plus élevé, puis les messages originaux des scènes choisies par le modèle, après vérification de l'accès des personnages. Les services hébergés reçoivent ces textes, parfois en plusieurs lots. Chaque passe de rappel dispose normalement de 10 à 25 secondes, selon la vitesse du modèle. Les deux passes partagent 40 secondes par réponse : une passe peut donc disposer de moins de 10 secondes. Les souvenirs sans réponse à temps reviennent au rappel habituel. Consulte [Modèle de décision facultatif](../agents/memory.md#optional-decision-model).
+**Advanced Memory** utilise son propre modèle de décision par chat, et non la règle des 5 derniers messages. Les vérifications de scène lisent la fenêtre concernée de l'historique. Le rappel envoie le texte de la conversation récente et jusqu'à 24 résumés archivés présélectionnés, ou davantage si **Maximum de scènes rappelées** (maximum de scènes rappelées) est plus élevé, puis les messages originaux des scènes choisies par le modèle, après vérification de l'accès des personnages. Les services hébergés reçoivent ces textes, parfois en plusieurs lots. Chaque passe de rappel dispose normalement de 10 à 25 secondes, selon la vitesse du modèle. Les deux passes partagent 40 secondes par réponse : une passe peut donc disposer de moins de 10 secondes. Les souvenirs sans réponse à temps reviennent au rappel habituel. Consulte [Modèle de décision facultatif](../agents/memory.md#optional-decision-model).
 
 <a id="thresholds"></a>
 
@@ -285,7 +285,7 @@ Les requêtes de décision s'arrêtent quand tu annules une génération.
 
 Ils se trouvent dans l'engrenage **Decision settings** :
 
-- Le réglage **Also use it to pick who speaks in Smart response order** (l'utiliser aussi pour choisir qui parle dans l'ordre Smart) est désactivé par défaut. Consulte [Chats de groupe](../chats/group-chats.md#response-order-individual-only).
+- Le réglage **L'utiliser aussi pour choisir qui parle quand Ordre des réponses est réglé sur Intelligent** (l'utiliser aussi pour choisir qui parle dans l'ordre Smart) est désactivé par défaut. Consulte [Chats de groupe](../chats/group-chats.md#response-order-individual-only).
 - Le réglage **Decision statements per turn** (énoncés de décision par tour) limite la planification des énoncés des prompts et des lorebooks. 32 par défaut, jusqu'à 255. Ce budget s'applique à plusieurs étapes et n'est pas un plafond unique pour toutes les requêtes ou dépenses d'un tour. Les questions d'activation des agents et l'ordre de réponse Smart sont à part. Consulte [Limites et coût](../prompts/conditional-prompts.md#limits-and-cost).
 - **Also gate agents that run before the reply** et **Thinking** s'affichent pour les entrées du modèle intégré capables de raisonner. Le **Built-in decision model** ne raisonne jamais : il n'a donc ni l'un ni l'autre.
 
@@ -305,7 +305,7 @@ Tout modèle peut se tromper, et des "oui" corrects peuvent se situer tout près
 
 - **Le test échoue.** Le message explique pourquoi : la clé a été refusée, le service limite les requêtes, le modèle intégré ne tourne pas, le modèle de décision n'est pas installé, le modèle n'a pas répondu par oui ou non, ou le délai a été dépassé.
 - **Une connexion n'affiche aucun modèle de décision dans le sélecteur.** Sa liste de modèles enregistrée est antérieure à ses modèles de décision. Clique sur le bouton d'actualisation à côté du nom de la connexion dans le sélecteur.
-- **Le serveur n'a pas ce point d'accès.** La source Decision ne correspond pas au serveur. Ollama, LM Studio et les autres serveurs de modèles de chat nécessitent **OpenAI-compatible chat model**. La source **Custom System One endpoint** est réservée aux serveurs System One comme Open-Jev.
+- **Le serveur n'a pas ce point d'accès.** La source Decision ne correspond pas au serveur. **Point d'accès System One personnalisé** est réservé aux serveurs System One comme Open-Jev. Connecte Ollama, LM Studio et les autres serveurs de modèles de chat comme d'habitude, puis voir [Sur un serveur que tu fais déjà tourner](#on-a-server-you-already-run).
 - **La réponse a dépassé le délai, ou les décisions ne fonctionnent que parfois.** Le service est parfois plus lent que le **Time limit**. Teste plusieurs fois et augmente le délai au-dessus de la réponse la plus lente.
 - **Un agent avec une question d'activation s'exécute à chaque tour.** Aucun modèle de décision n'est défini, ou il ne répond pas : l'agent s'exécute donc comme s'il n'avait aucune question. Lance un test.
 - **Une branche de décision n'apparaît jamais dans un prompt.** Consulte [Quand une branche de décision n'apparaît jamais](../prompts/conditional-prompts.md#when-a-decision-branch-never-appears).
@@ -315,7 +315,7 @@ Tout modèle peut se tromper, et des "oui" corrects peuvent se situer tout près
 - **Un modèle indique qu'il ne peut pas fonctionner ici.** La raison sous la liste précise ce qui manque, par exemple une fonctionnalité du processeur, une génération de carte graphique ou une bibliothèque logicielle. Choisis un autre modèle ; Liquid d1 et JevK5 fonctionnent sur presque tous les ordinateurs.
 - **Automate active characters suit Character Tracker.** Le modèle n'a pas répondu pour chaque personnage, il raisonne d'abord et **Also gate agents that run before the reply** est désactivé, ou le casting est trop grand pour l'entrée du modèle, même avec les seuls noms.
 
-Pour voir les scores et les sorties des décisions pendant la génération, active Debug Mode ou règle le niveau de log sur debug. Consulte [Niveaux de log](../CONFIGURATION.md#logging-levels). Pour tester tes propres énoncés sans générer de réponse, ouvre **Peek Prompt → Decision diagnostics → Test decisions** (Peek Prompt → diagnostic des décisions → tester les décisions). Les tests explicites appellent le modèle sélectionné et peuvent coûter de l'argent avec un service hébergé. Consulte [Tester les énoncés de décision](../chats/peek-prompt.md#testing-decision-statements).
+Pour voir les scores et les sorties des décisions pendant la génération, active Debug Mode ou règle le niveau de log sur debug. Consulte [Niveaux de log](../CONFIGURATION.md#logging-levels). Pour tester tes propres énoncés sans générer de réponse, ouvre **Voir le prompt → Diagnostic des décisions → Tester les décisions**. Les tests explicites appellent le modèle sélectionné et peuvent coûter de l'argent avec un service hébergé. Consulte [Tester les énoncés de décision](../chats/peek-prompt.md#testing-decision-statements).
 
 <a id="let-marinara-install-a-decision-model"></a>
 
@@ -367,7 +367,7 @@ La première réponse d'un modèle après son démarrage est plus lente : Marina
 
 <a id="run-strands-decider-yourself"></a>
 
-### Exécuter Strands decider toi-même
+### Exécuter Strands Decider toi-même
 
 [Strands decider 2B](https://huggingface.co/StrandsAgents/strands-decider-2B-hobson-v19) est un autre modèle de décision ouvert (Apache-2.0) qui parle System One. Marinara ne peut pas l'installer, mais il fonctionne comme **Custom System One endpoint** tant que tu le laisses tourner.
 

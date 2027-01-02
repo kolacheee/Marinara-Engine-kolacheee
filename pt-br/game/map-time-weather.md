@@ -35,7 +35,7 @@ Se não funcionou, confira se o quadrado está ao lado da equipe e já foi desco
 ### Zoom, troca e geração de mapas
 
 - **Zoom.** Use **Zoom in** (o sinal de mais) e **Zoom out** (o sinal de menos) no canto superior direito. O zoom vai de 50% a 180%, em intervalos de 25%.
-- **Trocar de mapa.** Quando um jogo tem mais de um mapa ou região, um menu suspenso no topo do painel permite ver outro. O mapa em que você está fica marcado com **(Current)**.
+- **Trocar de mapa.** Quando um jogo tem mais de um mapa ou região, um menu suspenso no topo do painel permite ver outro. O mapa em que você está fica marcado com **(atual)**.
 - **Gerar um mapa.** Clique no botão de varinha **Generate another map** (gerar outro mapa), no canto superior esquerdo, para substituir o mapa atual por um novo. Um jogo sem mapa mostra **No map yet** e um botão **Generate** (gerar), que faz a mesma coisa.
 
 ## Como definir o dia e a hora manualmente
@@ -49,24 +49,17 @@ O controle de dia e hora fica no topo do painel de mapa. Ele mostra **Day** (dia
 
 Esse é um ajuste manual, à parte do relógio automático. O relógio também pode mostrar **Noon** sozinho, mas Noon não é uma opção manual.
 
+<a id="how-time-passes"></a>
+
 ## Como o tempo passa
 
-O relógio do jogo usa contas fixas, e não a IA. Todo jogo novo começa no Day 1, às 08:00. Cada ação adianta o relógio:
+Todo jogo novo começa no Dia 1, às 08:00. Depois de cada turno, a análise de cena verifica a narração e avança o relógio quando a história chega a outra hora do dia, como o anoitecer ou a manhã depois de uma noite de sono. Só conversar ou explorar não o avança. Quando ele passa para uma hora anterior do dia, como da noite para a manhã, o número do dia aumenta em um.
 
-| Ação | Tempo adicionado |
-| --- | --- |
-| Conversar | 15 minutos |
-| Explorar | 30 minutos |
-| Uma rodada de combate | 5 minutos |
-| Um descanso curto | 1 hora |
-| Um descanso longo | 8 horas |
-| Viajar | 2 horas |
-
-Quando o relógio passa da meia-noite, o número do dia aumenta em um.
+A análise de cena exige **Ativar agentes** no jogo e um **Conexão dos efeitos de cena** (veja [Padrões que vale conhecer](getting-started.md#defaults-worth-knowing)). Um jogo criado a partir de uma experiência não precisa de **Ativar agentes**. Sem análise de cena, defina o dia e a hora manualmente.
 
 ## Clima
 
-O jogo acompanha o clima com contas fixas, e não com a IA. Alguns exemplos são céu limpo, nublado, chuva, tempestade, neve, nevasca, neblina, onda de calor e tempestade de areia. O clima dá cor à maneira como o GM descreve cada cena.
+Marinara sorteia o clima com contas fixas, e não com a IA. Com a análise de cena ativada (veja [Como o tempo passa](#how-time-passes)), o clima descrito na narração o substitui. Alguns exemplos são céu limpo, nublado, chuva, tempestade, neve, nevasca, neblina, onda de calor e tempestade de areia. O clima dá cor à maneira como o GM descreve cada cena.
 
 Quando a história ou o GM pede um clima que o lugar não pode ter naquele momento, como neve em um deserto quente no verão, o jogo usa o clima mais próximo que se encaixa (nesse caso, um vento frio e forte). O GM é informado das condições climáticas e do que não pode acontecer ali.
 
@@ -88,7 +81,7 @@ Para ver o clima na tela, ative **Settings → Appearance → Weather effects** 
 
 O jogo mantém uma pontuação oculta de moral da equipe, de 0 a 100. Ela tem cinco níveis, do mais baixo ao mais alto: Broken, Low, Steady, High e Inspired.
 
-O moral sobe quando você vence uma luta, conclui uma missão ou encontra um tesouro. Ele cai quando você perde uma luta, falha em uma missão ou perde um aliado. Com o tempo, ele volta aos poucos para o meio. O moral não aparece como número. O moral afeta a maneira como o GM descreve o humor da equipe. Ele não muda as suas rolagens de dados.
+Ele começa em 50, Estável. Quando você encerra uma sessão, a IA que escreve o resumo o define de novo com base no que aconteceu. O número aparece nos dados do jogo, em **Hora, clima e moral** (veja [Editar os dados do jogo manualmente](sessions-and-saves.md#editing-game-data-by-hand)). O moral afeta a maneira como o GM descreve o humor da equipe. Ele não muda as suas rolagens de dados.
 
 ## Guias relacionados
 

@@ -6,25 +6,25 @@ Te szablony wpływają tylko na obrazy i wideo, z wyjątkiem dwóch szablonów *
 
 Sprite to element grafiki postaci, na przykład wyraz twarzy albo poza. Storyboard to zestaw ilustrowanych klatek z jednej tury w trybie Game mode albo z ukończonego odcinka w trybie Roleplay.
 
-Zanim zaczniesz: Prompt overrides mają znaczenie tylko dla funkcji, które generują obrazy lub wideo, a te wymagają najpierw konta do generowania obrazów lub wideo. Bez niego szablon nigdy nie zostanie użyty. Zobacz [Dostawcy generowania obrazów i konfiguracja](image-providers.md) i [Generowanie wideo sceny](scene-video.md).
+Zanim zaczniesz: Prompt overrides mają znaczenie tylko dla funkcji, które generują obrazy lub wideo, a te wymagają najpierw połączenia do generowania obrazów lub wideo. Bez niego szablon nigdy nie zostanie użyty. Zobacz [Dostawcy generowania obrazów i konfiguracja](image-providers.md) i [Generowanie wideo sceny](scene-video.md).
 
 ## Gdzie znaleźć edytory
 
-Otwórz **Settings → Images & video → Prompt overrides** (ustawienia, obrazy i wideo, nadpisania promptów). Kliknij tytuł edytora, żeby go rozwinąć.
+Szablony obrazów i wideo są w dwóch miejscach:
 
-| Edytor | Obsługiwane szablony |
+| Miejsce | Obsługiwane szablony |
 | --- | --- |
-| **Video prompt templates** (szablony promptów wideo) | Wideo ze scen w trybie Game mode i w galerii, wiadomości wideo w trybie Conversation, klipy postaci z rozmów w trybie Conversation, animowane portrety z wyrazem twarzy. |
-| **Image prompt templates** (szablony promptów obrazów) | Selfie z trybu Conversation, portrety postaci NPC w trybie Game mode, grafiki scen, prompty do storyboardów, szablon **Noodle post image**, obrazy z przycisków **Generate with AI** (wygeneruj z AI) w edytorach i inne generatory obrazów. |
+| **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Prompty** | Selfie z trybu Conversation, portrety postaci NPC w trybie Game Mode, grafiki scen, prompty do storyboardów, grafiki miejsc agenta Maps, szablon **Noodle post image**, obrazy z przycisków **Wygeneruj z AI** w edytorach i inne generatory obrazów. |
+| **Ustawienia → Multimedia → Nadpisania promptów** | Wideo scen w trybie Game Mode i w galerii, wiadomości wideo w trybie Conversation, klipy postaci z rozmów głosowych w trybie Conversation, animowane portrety z wyrazem twarzy. Dopóki agent Illustrator nie jest zainstalowany, zakładka **Multimedia** pozwala tylko go pobrać. |
 
 ## Edytowanie szablonu
 
 1. Otwórz edytor.
-2. Wybierz szablon z listy rozwijanej **Prompt to customize** (prompt do dostosowania). Zawartość listy zależy od edytora.
+2. Wybierz szablon z listy **Zarejestrowany prompt**. Zawartość listy zależy od edytora.
 3. Sprawdź kafelek stanu obok niej i przeczytaj krótki opis pod listą rozwijaną.
 4. W sekcji **Available variables** (dostępne zmienne) kliknij kafelek zmiennej, żeby ją wstawić. Zmienne mają postać `${charName}`.
 5. Zmień tekst w polu **Template** (szablon).
-6. Sprawdź w polu **Preview with example values** (podgląd z przykładowymi wartościami), jak Marinara wypełnia szablon.
+6. Sprawdź **Wyrenderowany podgląd**. Wypełnia szablon przykładowymi wartościami.
 7. Popraw każde ostrzeżenie **Unknown variables** (nieznane zmienne). Nazwa spoza listy **Available variables** nie zostanie uzupełniona.
 8. Kliknij przycisk **Save** (zapis).
 
@@ -38,7 +38,7 @@ Pojawi się komunikat "Prompt override saved", a kafelek stanu zmieni się na **
 
 ## Jak zachować szablon i z niego nie korzystać
 
-Wyłącz przełącznik **Use custom template** (używanie własnego szablonu) pod podglądem, a potem kliknij **Save**. Marinara używa wtedy wbudowanego szablonu, zachowuje twoje zmiany i pokazuje **Custom paused**.
+Wyłącz **Zastosuj to nadpisanie** pod podglądem. Podpowiedź mówi: "Wyłącz, aby zachować zapisany szablon bez jego używania." Marinara nadal używa wbudowanego szablonu, a plakietka pokazuje **Własny wstrzymany**.
 
 ## Powrót do wbudowanego szablonu
 

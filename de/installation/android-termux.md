@@ -76,9 +76,9 @@ Um den Server zu stoppen, drück in Termux <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 
 ## Marinara aktualisieren
 
-Bei jedem Aufruf von `./start-termux.sh` prüft der Launcher auf GitHub, ob es eine neuere Version gibt, und aktualisiert vor dem Start. Um ohne Update zu starten, häng `--skip-update` an. Auf einem Test-Branch, etwa dem Playtest für die überarbeitete Oberfläche, folgt der Launcher diesem Branch auf GitHub. Wurde dessen Verlauf dort neu geschrieben, wechselt deine Kopie von selbst zur neuen Version, solange du keine eigenen Commits erstellt hast. Weitere Optionen und die Schritte für ein APK-Update findest du unter [Marinara Engine aktualisieren](../UPGRADING.md#android-termux).
+Bei jedem Aufruf von `./start-termux.sh` prüft der Launcher auf GitHub, ob es eine neuere Version gibt, und aktualisiert vor dem Start. Um ohne Update zu starten, häng `--skip-update` an. Auf einem Test-Branch, etwa **ui/kolacheee**, folgt der Launcher diesem Branch auf GitHub. Wurde dessen Verlauf dort neu geschrieben, wechselt deine Kopie von selbst zur neuen Version, solange du keine eigenen Commits erstellt hast. Weitere Optionen und die Schritte für ein APK-Update findest du unter [Marinara Engine aktualisieren](../UPGRADING.md#android-termux).
 
-Um den Playtest des neuen Layouts auszuprobieren, öffne in Marinara **Einstellungen → Erweitert → Updates → Release-Kanal → ui/kolacheee** und dann **Zu ui/kolacheee wechseln**. Oder führe in Termux Folgendes aus:
+Um **ui/kolacheee**, die Version mit einem anderen Layout und Design, auszuprobieren, öffne in Marinara **Einstellungen → Erweitert → Updates → Release-Kanal → ui/kolacheee** und dann **Zu ui/kolacheee wechseln**. Oder führe in Termux Folgendes aus:
 
 ```bash
 cd ~/Marinara-Engine
@@ -87,7 +87,7 @@ git checkout -B ui/kolacheee origin/ui/kolacheee
 ./start-termux.sh
 ```
 
-Die Android-App (APK) kehrt immer zu ihrem Release zurück. Nutze deshalb für den Playtest die Termux-Installation.
+Wie du zurückwechselst oder stattdessen die Android-App umstellst, steht unter [Release-Kanäle](release-channels.md).
 
 Bei Updates entfernt der Launcher außerdem nicht mehr benötigte Pakete aus seinem lokalen pnpm-Cache. So belegen alte Releases nicht mehrere Gigabyte Speicherplatz. Deine Chats und Einstellungen bleiben dabei unangetastet.
 

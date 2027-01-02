@@ -10,7 +10,7 @@ Un thème est un bloc de CSS, le code que les pages web utilisent pour les coule
 
 ## Où trouver les thèmes
 
-Ouvre **Library → Settings → Appearance** (Bibliothèque → Réglages → Apparence) et clique sur **Thèmes CSS** dans la rangée de sections. Dans la disposition classique, le chemin est **Settings → Addons → Theme Library** (Réglages → Extensions → Bibliothèque de thèmes).
+Ouvre **Bibliothèque → Paramètres → Apparence** et clique sur **Thèmes CSS** dans la rangée de sections. Dans la disposition classique, le chemin est **Paramètres → Modules complémentaires → Bibliothèque de thèmes**.
 
 La section contient :
 
@@ -162,7 +162,7 @@ Tu peux changer ces éléments séparément :
 - **Font** et **Shape** suivent le style (**Preset font**, **Preset shape**) jusqu'à ce que tu en choisisses d'autres.
 - **Couleur des bordures et des boutons** change les contours et les icônes des boutons. Les icônes utilisent la première couleur d'un dégradé.
 - **Couleur d'arrière-plan** remplit les boutons, les fenêtres, les sections repliables et les champs modifiables.
-- **Text Color** (couleur du texte) change le texte des widgets. Les dégradés apparaissent sur les titres et les étiquettes, et les champs modifiables utilisent la première couleur.
+- **Couleur du texte** change le texte des widgets. Les dégradés apparaissent sur les titres et les étiquettes, et les champs modifiables utilisent la première couleur.
 
 Chaque couleur propose un sélecteur de couleur pour une couleur unie et une option de dégradé. **Reset color** (réinitialiser la couleur), à côté d'un contrôle, revient aux couleurs claires ou sombres du style. Les écussons décoratifs gardent leurs couleurs d'origine.
 
@@ -174,9 +174,9 @@ Trois interrupteurs sous les sélecteurs de couleur étendent le style. Chacun e
 | --- | --- |
 | **Appliquer la police du preset** | La police des widgets, pour les messages, les champs de saisie et les contrôles du chat. |
 | **Appliquer la forme du preset** | La forme du cadre, pour les messages Roleplay (classique et visual novel), la boîte de dialogue Game, les champs de saisie et les contrôles. Les messages Conversation gardent leur propre forme. |
-| **Appliquer les couleurs du preset** | Les couleurs de bordure, de fond et de texte de ces zones, y compris les messages Conversation. Tes couleurs et dégradés personnalisés s'appliquent aussi. Les dialogues entre guillemets gardent la Dialogue Highlight Color (couleur de surbrillance des dialogues) propre à chaque personnage ou persona. Un message composé de HTML, comme la carte mise en forme d'un agent, garde les couleurs de texte qu'il définit lui-même. |
+| **Utiliser les couleurs du widget dans le chat** | Les couleurs de bordure, de fond et de texte de ces zones, y compris les messages Conversation. Tes couleurs et dégradés personnalisés s'appliquent aussi. Les dialogues entre guillemets gardent la couleur de surbrillance des dialogues propre à chaque personnage ou persona. Un message composé de HTML, comme la carte mise en forme d'un agent, garde les couleurs de texte qu'il définit lui-même. |
 
-Les boutons d'historique, **Load More** (en charger plus) et **Show older** (afficher les plus anciens), suivent les interrupteurs comme les autres contrôles du chat. En Game Mode, les interrupteurs s'appliquent aussi aux apartés, aux widgets du HUD, au panneau de carte, aux fiches de personnage, aux journaux, à l'inventaire, aux panneaux de combat et aux boîtes de dialogue. Professor Mari peut aussi créer des thèmes personnalisés pour ces zones.
+Les boutons d'historique, **Charger plus**, **Afficher les plus anciens** et **Afficher les plus récents**, suivent les interrupteurs comme les autres contrôles du chat. En Game Mode, les interrupteurs s'appliquent aussi aux apartés, aux widgets du HUD, au panneau de carte, aux fiches de personnage, aux journaux, à l'inventaire, aux panneaux de combat et aux boîtes de dialogue. Professor Mari peut aussi créer des thèmes personnalisés pour ces zones.
 
 Un thème personnalisé peut toujours remplacer les styles. Les variables de fenêtres et de tiroirs de la section [Habiller les fenêtres et tiroirs du chat](#styling-chat-windows-and-drawers) ont la priorité sur les couleurs du style. Utilise `--mari-window-font-family` pour la police des fenêtres, `--mari-drawer-radius` pour les coins des sections et `--mari-window-ornament: none` pour masquer l'ornement du titre. Pour retirer toute la décoration du style, choisis d'abord **Default**.
 
@@ -197,7 +197,7 @@ Un nom de thème peut atteindre 200 caractères. Le CSS peut peser jusqu'à 256 
 
 ## La référence des variables CSS
 
-L'éditeur de thème contient une section dépliable **CSS Variable Reference** (référence des variables CSS). Clique dessus pour voir les variables les plus utiles à redéfinir. Un thème modifie l'application en donnant une valeur à ces variables dans un bloc `:root`. La référence liste ces variables :
+L'éditeur de thème contient une section dépliable **Référence des variables CSS**. Clique dessus pour voir les variables les plus utiles à redéfinir. Un thème modifie l'application en donnant une valeur à ces variables dans un bloc `:root`. La référence liste ces variables :
 
 | Variable | Ce qu'elle règle |
 | --- | --- |
@@ -250,7 +250,7 @@ Certaines variables colorent plus de parties de l'application que ne le laisse p
 
 Sur ordinateur, **Réglages du chat** s'ouvre dans une fenêtre déplaçable. Ses sections repliables sont appelées **drawers** (tiroirs). Un tiroir peut se détacher dans sa propre fenêtre, puis se réduire à un petit bouton déplaçable, appelé **bubble** (bulle).
 
-D'autres outils du chat utilisent aussi ces fenêtres et boutons, notamment Game controls, Session, Volume, Game Assets, les chats connectés et les contrôles de packages. Sur téléphone, la plupart des fenêtres s'ouvrent en panneaux sur toute la largeur ; Echo Chamber reste une fenêtre compacte que tu peux déplacer et redimensionner. Les outils sortis de Réglages du chat figurent dans le menu déplaçable à trois points **Chat tools** (outils du chat) ; les boutons des trackers restent séparés.
+D'autres outils du chat utilisent aussi ces fenêtres et boutons, notamment Game controls, Session, Volume, Ressources de jeu, les chats connectés et les contrôles de packages. Sur téléphone, la plupart des fenêtres s'ouvrent en panneaux sur toute la largeur ; Echo Chamber reste une fenêtre compacte que tu peux déplacer et redimensionner. Les outils sortis de Réglages du chat figurent dans le menu déplaçable à trois points **Outils du chat** ; les boutons des trackers restent séparés.
 
 Les classes, attributs de données et variables ci-dessous permettent à un thème d'habiller ces éléments ensemble. Les règles de ton thème remplacent les valeurs par défaut sans `!important`.
 
@@ -284,7 +284,7 @@ Les classes, attributs de données et variables ci-dessous permettent à un thè
 - `data-drawer` identifie un tiroir, par exemple `chat-name`. Certains noms commencent par le mode du chat, comme `roleplay-agents` ou `conversation-agents`. Les trackers utilisent `tracker-world`, `tracker-persona`, `tracker-characters`, `tracker-quests`, `tracker-inventory`, `tracker-custom` et `agent-activity`.
 - `data-presentation` vaut `"window"` sur une fenêtre d'ordinateur ou `"sheet"` sur un panneau de téléphone.
 - `data-pinned` et `data-locked` valent `"true"` quand la fenêtre est épinglée ou verrouillée.
-- `data-window-control` identifie chaque bouton de la barre de titre : `"pin"`, `"lock"`, `"close"` ou `"put-back"`. Un bouton d'épinglage ou de verrouillage enfoncé possède aussi `aria-pressed="true"`.
+- `data-window-control` identifie chaque bouton de la barre de titre : `"pop-out"`, `"pin"`, `"lock"`, `"close"` ou `"put-back"`. Un bouton d'épinglage ou de verrouillage enfoncé possède aussi `aria-pressed="true"`.
 - `data-chat-settings-control` identifie les boutons supplémentaires de la barre de titre de Réglages du chat : `"reset-view"`, `"favorite-layout"` et `"tracker-panel"`. L'épingle favorite possède `aria-pressed="true"` et une icône remplie quand la disposition actuelle correspond à la favorite enregistrée.
 - `data-edge` vaut `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"` ou `"sw"` sur chaque poignée de redimensionnement.
 - Le bouton de bascule d'un tiroir ouvert, dans `.mari-drawer__header`, possède `aria-expanded="true"`.
@@ -296,7 +296,7 @@ Les classes, attributs de données et variables ci-dessous permettent à un thè
 - Une bulle possède le `data-window` de sa fenêtre et `data-minimized="true"`, par exemple `.mari-window-bubble[data-window="control:volume"]`. Les fenêtres de contrôles sont nommées `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>` et `control:beholder:<package>`. `data-dragging` vaut `"true"` sur une bulle pendant son déplacement. Une bulle qui affiche un résumé en direct à la place de son icône, comme un tracker World State réduit, possède `data-banner="true"` et s'élargit à la taille du résumé.
 - Une bulle verrouillée possède `data-locked="true"`, y compris le bouton Réglages du chat. Elle ouvre toujours sa fenêtre, mais ne peut pas être déplacée tant que la fenêtre n'est pas déverrouillée. Utilise `.mari-window-bubble[data-locked="true"]` pour donner un aspect distinct à ces boutons.
 - Sur téléphone, les fenêtres possèdent `data-presentation="sheet"`, comme leurs bulles, qui sont un peu plus grandes. La bulle de Panneau des trackers est `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
-- Le bouton Réglages du chat est aussi une bulle : `.mari-window-bubble[data-chat-settings-button]`, avec `data-open="true"` quand Réglages du chat est ouvert.
+- Le bouton Réglages du chat est aussi une bulle : `.mari-window-bubble[data-chat-settings-button]`, avec `data-open="true"` quand Réglages du chat est ouvert. Avec **Réglages du chat dans la barre supérieure** activé, un téléphone l'affiche plutôt comme un bouton de la barre supérieure, qui possède les deux mêmes attributs mais pas la classe.
 - Une section détachée se réduit à une bulle avec `data-drawer-host` (sa fenêtre d'origine), et le bouton **Put back** (remettre en place) de sa fenêtre est `[data-window-control="put-back"]`.
 
 ### Variables
@@ -371,7 +371,7 @@ Quand **Tint menus with the accent color** (teinter les menus avec la couleur d'
 - Quand **Appliquer les couleurs du preset** est activé, les menus du chat prennent les couleurs du style des widgets du chat si le thème ne définit aucune des deux variables. Les variables `--mari-chat-*` colorent les messages et les champs de saisie, pas les menus.
 - Là où les effets sont réduits, il n'y a pas de flou : un arrière-plan de menu translucide repose alors sur la couleur de page opaque.
 - La ligne sous le pointeur reçoit une légère nuance de la couleur du texte du menu, pour s'adapter à tous les fonds. `--accent` ne la change pas.
-- Un arrière-plan défini pour **Menus and pop-ups** dans l'éditeur d'interface remplace tout le fond du menu, y compris les fonds opaques ci-dessus et la teinte d'accent. Une couleur transparente à cet endroit rend aussi **Modèle pour ce chat** transparent.
+- Un arrière-plan défini pour **Menus et fenêtres contextuelles** dans l'éditeur d'interface remplace tout le fond du menu, y compris les fonds opaques ci-dessus et la teinte d'accent. Une couleur transparente à cet endroit rend aussi **Modèle pour ce chat** transparent.
 - Sur téléphone, beaucoup de menus s'ouvrent en panneau depuis le bas de l'écran. Ils utilisent les mêmes variables, sauf que ce panneau a son propre arrondi en haut. Sur iPhone et iPad, la plupart de ces panneaux n'ont pas de flou : un arrière-plan de menu translucide y repose donc aussi sur la couleur de page opaque.
 
 ## Styliser les panneaux flottants
@@ -413,7 +413,7 @@ Les trois interrupteurs **Use widget … in chat** permettent aussi à un thème
 | Messages Conversation (police et couleurs uniquement) | `.mari-chat-style-conversation` |
 | Texte des messages Conversation sans cadre | `.mari-chat-style-text` |
 | Contrôles du chat, y compris Calls et les contrôles de groupe de Conversation | `.mari-chat-style-control` |
-| Boutons d'historique : **Load More**, **Show older**, **Show newer** (afficher les plus récents), **Latest** (les plus récents) et, dans les journaux de Game, **Older** (plus anciens), **All** (tous) et **Show more older logs** (afficher plus d'anciens journaux). Ils ont aussi `.mari-chat-style-control` | `.mari-chat-history-pager` |
+| Boutons d'historique : **Charger plus**, **Afficher les plus anciens** (chat de Professor Mari), **Afficher les plus récents**, **Les plus récents** et, dans les journaux de Game, **Plus anciens**, **Tous** et **Afficher plus de journaux anciens**. Ils ont aussi `.mari-chat-style-control` | `.mari-chat-history-pager` |
 | Un message composé de HTML, comme la carte mise en forme d'un agent. Les couleurs de texte définies à l'intérieur sont conservées quand **Appliquer les couleurs du preset** est activé | `.mari-html-content` |
 
 | Variable | Ce qu'elle contrôle |

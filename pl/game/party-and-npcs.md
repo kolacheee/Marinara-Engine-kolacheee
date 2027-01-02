@@ -4,18 +4,20 @@ Ten przewodnik opisuje osoby z twojej kampanii w trybie Game Mode: członków dr
 
 ## Sprawdzanie drużyny i ekwipunku
 
-1. Kliknij **Character Profiles** (profile postaci) i wybierz portret, żeby zobaczyć arkusz tej postaci.
+1. Kliknij **Profile postaci** i wybierz portret, żeby zobaczyć arkusz tej postaci.
 2. Kliknij **Inventory** (ekwipunek) nad tekstem opowieści, żeby zobaczyć, co kto niesie.
 
 Szczegóły obu opisano niżej.
 
-## Character Profiles
+<a id="character-profiles"></a>
+
+## Profile postaci
 
 W nowym układzie zakładka **Drużyna** w panelu gry pokazuje, kto z tobą podróżuje: wybierz uczestnika, żeby zobaczyć jego kartę, a **Otwórz arkusz ›** otworzy pełny arkusz postaci. Reszta tej sekcji opisuje klasyczny układ.
 
-**Character Profiles** to przycisk z portretem, który pokazuje, kto podróżuje razem z tobą. Zostaje poza menu **Chat tools** (narzędzia czatu; zobacz [Kontrolki gry](getting-started.md#the-games-controls)). Przy kilku członkach drużyny pokazuje po kolei ich portrety i plakietkę z liczbą. Zanim opowieść kogokolwiek doda, drużyna składa się tylko z twojej persony.
+**Profile postaci** to przycisk z portretem, który pokazuje, kto podróżuje razem z tobą. Zostaje poza menu **Narzędzia czatu** (narzędzia czatu; zobacz [Kontrolki gry](getting-started.md#the-games-controls)). Przy kilku członkach drużyny pokazuje po kolei ich portrety i plakietkę z liczbą. Zanim opowieść kogokolwiek doda, drużyna składa się tylko z twojej persony.
 
-1. Kliknij albo dotknij przycisku **Character Profiles**.
+1. Kliknij albo dotknij przycisku **Profile postaci**.
 2. Kliknij albo dotknij portretu, żeby otworzyć arkusz tej postaci.
 
 Żeby usunąć towarzysza, na komputerze najedź na jego portret i kliknij **X**. Działa to przy każdym towarzyszu zwerbowanym przez GM, zarówno podczas konfiguracji, jak i później. Twoja persona (postać, w którą się wcielasz) nie ma przycisku **X**.
@@ -44,17 +46,17 @@ Przy nowej postaci może pojawić się napis "Character data will populate as th
 
 ### Ręczna edycja arkusza
 
-Przyciski **Retry** (ponów), **Save Sheet** (zapisanie arkusza) i **Cancel** (anuluj) pojawiają się dopiero po kliknięciu **Edit card** (edycja karty).
+Przyciski **Ponów**, **Zapisz arkusz** (zapisanie arkusza) i **Anuluj** pojawiają się dopiero po kliknięciu **Edytuj kartę** (edycja karty).
 
 1. Otwórz arkusz postaci i kliknij **Edit card**.
 2. Zmień to, czego potrzebujesz:
-   - **Class** (klasa) i krótki opis w sekcji **Sheet Details** (szczegóły arkusza).
-   - **Roleplay Stats** (Statystyki Roleplay; gry Legacy): włącz **Enable** (włącz), żeby śledzić pule i atrybuty. **Add Pool** (dodanie puli) dodaje pasek (nazwa, wartość bieżąca, wartość maksymalna, kolor). **Add Attribute** (dodanie atrybutu) dodaje wartość taką jak STR. Gra korzystająca z klas MRPG nie używa ich w testach ani walkach.
+   - **Klasa** i krótki opis w sekcji **Szczegóły karty** (szczegóły arkusza).
+   - **Statystyki Roleplay** (Statystyki Roleplay; gry Legacy): włącz **Włącz**, żeby śledzić pule i atrybuty. **Dodaj pulę** (dodanie puli) dodaje pasek (nazwa, wartość bieżąca, wartość maksymalna, kolor). **Dodaj atrybut** (dodanie atrybutu) dodaje wartość taką jak STR. Gra korzystająca z klas MRPG nie używa ich w testach ani walkach.
    - **Abilities**, **Strengths** i **Weaknesses**: **Add** (dodaj) dopisuje kolejną linię.
-   - **Details**: **Add Detail** (dodanie szczegółu) dodaje opisany fakt.
-3. Kliknij **Save Sheet**. Kliknij **Cancel**, żeby odrzucić zmiany.
+   - **Szczegóły**: **Dodaj szczegół** (dodanie szczegółu) dodaje opisany fakt.
+3. Kliknij **Zapisz arkusz**. Kliknij **Anuluj**, żeby odrzucić zmiany.
 
-Żeby AI utworzyła arkusz od nowa, kliknij **Retry** w trakcie edycji. Korzysta przy tym z postaci i bieżącej historii gry, a także wysyła żądanie do twojego modelu. Tworzy szkic: "new sheet draft is ready. Review it, then save to apply." Przejrzyj szkic, a potem kliknij **Save Sheet**. Przydaje się to wtedy, gdy historia mocno odmieniła postać. Na wąskim ekranie przycisk pokazuje tylko ikonę.
+Żeby AI utworzyła arkusz od nowa, kliknij **Ponów** w trakcie edycji. Korzysta przy tym z postaci i bieżącej historii gry, a także wysyła żądanie do twojego modelu. Tworzy szkic: "new sheet draft is ready. Review it, then save to apply." Przejrzyj szkic, a potem kliknij **Zapisz arkusz**. Przydaje się to wtedy, gdy historia mocno odmieniła postać. Na wąskim ekranie przycisk pokazuje tylko ikonę.
 
 ### Arkusz zestawu zasad
 
@@ -99,9 +101,9 @@ GM w miarę rozwoju opowieści dodaje, usuwa i przekazuje przedmioty, podając, 
 - W walce używasz przedmiotów przez akcję **Items** (przedmioty), a wszystkie stosy tego samego przedmiotu są liczone razem.
 - Każda torba, każdy podział i każdy przydomek przechodzą do następnej sesji.
 
-## Panel Adventure Journal
+## Dziennik przygody
 
-Panel Adventure Journal to bieżąca kronika kampanii. Powstaje z zapisanych zdarzeń gry, a nie z tekstu pisanego przez AI, więc trzyma się faktów.
+Dziennik przygody to bieżąca kronika kampanii. Powstaje z zapisanych zdarzeń gry, a nie z tekstu pisanego przez AI, więc trzyma się faktów.
 
 1. Otwórz **Session** (sesja; zobacz [Otwieranie Session](sessions-and-saves.md#opening-session)).
 2. Wybierz zakładkę **Journal** (dziennik).
@@ -151,7 +153,7 @@ Gdy postać NPC ma takie samo imię jak jedna z twoich kart postaci, ilustracje 
 
 ### Głosy postaci NPC
 
-Gdy synteza mowy jest włączona, każdy wiersz postaci NPC pokazuje **Głos:** i głos tej postaci. **Automatyczny** to głos nadawany przez tryb Game Mode: głos postaci o tym samym imieniu, wybór z **Losowe głosy postaci NPC** albo twój głos domyślny. Zobacz [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md#random-npc-voices-game-mode-only).
+Gdy synteza mowy jest włączona, każdy wiersz postaci NPC pokazuje **Głos:** i głos tej postaci. **Automatyczny** to głos nadawany przez tryb Game Mode: głos postaci o tym samym imieniu, wybór z **Losowe głosy postaci NPC** albo twój głos domyślny. Zobacz [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md#random-npc-voices).
 
 1. Wybierz **Głos:** pod postacią NPC.
 2. Wybierz głos z listy. Zapisuje się od razu i czyta kwestie tej postaci w narracji i walce, tylko w tej grze.

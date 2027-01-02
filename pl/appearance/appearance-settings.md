@@ -85,6 +85,7 @@ Aplikacja zapamiętuje ten wybór na urządzeniu, na którym go dokonasz. Nie ma
 Na telefonie przy większych rozmiarach ekrany robią miejsce na większy tekst. Przyciski górnego paska przestają rosnąć, a tytuł czatu pokazuje symbol trybu bez jego skrótu (**CO**, **RP** lub **GM**). Przyciski **Conversation**, **Roleplay** i **Game** na stronie głównej przechodzą do kolejnych wierszy zamiast ucinać nazwy. Sekcja **Ostatnie czaty** pokazuje tryb każdego czatu jako symbol, zostawiając na nazwę czatu do dwóch wierszy.
 
 - **Rozmiar czcionki czatu** to suwak rozmiaru tekstu wiadomości w czacie, od 12 px do 72 px. Domyślnie jest to 16 px. Pokazany rozmiar odpowiada domyślnemu rozmiarowi wyświetlania; większy lub mniejszy **Rozmiar wyświetlania** skaluje tekst czatu wraz z resztą aplikacji.
+- **Rozmiar obrazów w czacie** określa wielkość obrazów w wiadomościach Conversation i Roleplay: **Mały**, **Średni**, **Duży** (domyślny) lub **Pełny**, bez limitu wysokości. Przy ustawieniu **Pełny** obrazy w tekście wiadomości wypełniają też jej szerokość. Żeby ustawić rozmiar tylko w jednym czacie, najedź na obraz (na telefonie dotknij wiadomości), wybierz przycisk **Rozmiar obrazów** w jego rogu i wskaż rozmiar. Ten czat zachowa wtedy własny rozmiar. Obraz, którego styl określa sama karta, pozostaje taki, jak zapisano w karcie.
 
 ## Ułatwienia dostępu
 
@@ -160,7 +161,7 @@ Gotowe motywy oraz motywy, które tworzysz lub importujesz. Zobacz [Własne moty
 
 ## Zakładka Conversation
 
-- **Układ czatu** (w sekcji **Układ Conversation**) zmienia wygląd wiadomości w trybie Conversation i pokazuje podgląd na żywo. **Linear** (domyślnie) wyświetla wiersze w stylu czatu. **Bubbles** wyświetla dymki w stylu komunikatora.
+- **Układ czatu** (w sekcji **Układ Conversation**) zmienia wygląd wiadomości w trybie Conversation i pokazuje podgląd na żywo. **Liniowy** wyświetla wiersze w stylu czatu. **Dymki** wyświetla dymki w stylu komunikatora.
 - **Własna szerokość dymków** (domyślnie wyłączone) ustala, jak szerokie mogą być dymki w układzie **Dymki** na szerokich ekranach. Gdy opcja jest wyłączona, dymek kończy się na szerokości wygodnej do czytania, około 65-75 znaków w wierszu. Włącz ją, żeby wyświetlić suwak **Szerokość dymków** od 40% do 100% obszaru czatu, początkowo 75%; przy 100% dymki wypełniają wiersz obok awatara. Wiersze układu **Liniowy** już używają pełnej szerokości i nie zmieniają się.
 - **Własna szerokość pola wiadomości** (domyślnie wyłączone) zwęża pole wiadomości na dole czatu i je wyśrodkowuje. Włącz ją, żeby wyświetlić suwak **Szerokość pola wiadomości** od 40% do 100% obszaru czatu, początkowo 75%.
 - Telefony i okna o szerokości poniżej 768 pikseli zachowują domyślne szerokości dla obu ustawień.
@@ -182,7 +183,7 @@ Przełączniki menu swipe'ów znajdują się w sekcji **Ustawienia → Czatowani
 | **Własna szerokość czatu** | Ustawia własną szerokość kolumny wiadomości. | Wyłączone |
 | **Nieprzezroczystość tła wiadomości w trybie Roleplay** | Zmniejsz wartość, żeby tło prześwitywało przez dymki wiadomości. Nadpisuje półprzezroczyste kolory z kart i presetów. | 90% |
 | **Rozciągaj wiadomości** | Każda wiadomość wypełnia cały wiersz, dzięki czemu krótkie wiadomości wyrównują się z długimi. | Wyłączone |
-| **Ukryj linię pod imionami** | Usuwa cienką linię pod imionami. | Wyłączone |
+| **Linia pod imionami** | Pokazuje cienką linię pod imionami. Domyślnie włączone. | Wyłączone |
 
 **Awatary**
 
@@ -198,7 +199,7 @@ Przełączniki menu swipe'ów znajdują się w sekcji **Ustawienia → Czatowani
 
 **Widok Visual Novel** pokazuje po jednym gotowym akapicie naraz, z portretem dialogowym i twoimi sprite'ami. Ustawia widok nowych czatów w trybie Roleplay oraz tych bez własnego wyboru. **Automatyczne odtwarzanie akapitów VN** z ustawieniem **Opóźnienie akapitów**, **Skala portretu dialogowego** i **Skala sprite'ów całej postaci** określają sposób odtwarzania.
 
-**Pokazuj myślenie w wiadomościach** i **Nie zwijaj myślenia** znajdują się w sekcji **Ustawienia → Czatowanie → Myślenie**.
+**Pokazuj myślenie w wiadomościach** i **Zachowuj rozwinięte myślenie** znajdują się w sekcji **Ustawienia → Czatowanie → Myślenie**.
 
 ## Zakładka Game
 
@@ -207,7 +208,7 @@ Przełączniki menu swipe'ów znajdują się w sekcji **Ustawienia → Czatowani
 - **Natychmiast pokazuj tekst gry** pomija efekt pisania.
 - **Nawigacja kółkiem myszy i kliknięciem** pozwala przechodzić przez historię za pomocą myszy.
 - **Szybkość narracji w Game** i **Przerwa między segmentami autoodtwarzania Game** określają szybkość wyświetlania tekstu i przechodzenia dalej.
-- **Wyświetlanie dialogów w grze**: **Classic Dialogue Box** (domyślnie) pokazuje jeden fragment, a wcześniejsze linijki są dostępne pod przyciskiem **Logi**. **History Above Dialogue Box** pokazuje wcześniejsze fragmenty nad polem.
+- **Wyświetlanie dialogów w grze**: **Klasyczne okno dialogowe** pokazuje jeden fragment, a wcześniejsze linijki są dostępne pod przyciskiem **Logi**. **Historia nad oknem dialogowym** pokazuje wcześniejsze fragmenty nad polem.
 - **Efekty tekstu gry** (domyślnie włączone) animują dramatyczne słowa, wyróżnienia pisane WIELKIMI LITERAMI, wtrącenia i tagi efektów tekstowych. Wyłącz je, żeby wyświetlać zwykły tekst.
 
 **Grafika gry** ma dwa suwaki: **Skala portretu dialogowego** (od 75% do 175%, domyślnie 100%) i **Skala sprite'ów całej postaci** (od 75% do 275%, domyślnie 135%).

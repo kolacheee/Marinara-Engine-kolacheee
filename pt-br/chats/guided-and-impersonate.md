@@ -44,7 +44,7 @@ Marinara salva a direção que moldou uma resposta.
 1. Clique no ícone **Stored guidance** (orientação salva), um pergaminho, na mensagem da IA.
 2. Uma janela com o título **Stored guidance** mostra a direção.
 
-A janela indica de onde a direção veio: **/guided**, **Guided regenerate** (nova geração guiada) ou **Game start** (início do jogo: a configuração do Game Mode). Para direções de `/guided` e de regeneração guiada, **Copy /guided** (copiar /guided) copia um comando `/guided` pronto para usar, que você pode colar em outro chat.
+A janela indica de onde a direção veio: **/guided**, **Nova geração guiada** ou **Início do jogo** (início do jogo: a configuração do Game Mode). Para direções de `/guided` e de regeneração guiada, **Copiar /guided** copia um comando `/guided` pronto para usar, que você pode colar em outro chat. Em um chat em grupo, ela indica o personagem que respondeu.
 
 <a id="remove-stored-guidance"></a>
 
@@ -53,7 +53,7 @@ A janela indica de onde a direção veio: **/guided**, **Guided regenerate** (no
 1. Clique no ícone **Stored guidance** (orientação salva), um pergaminho, na mensagem da IA.
 2. Clique em **Remover orientação**.
 
-A janela fecha. Em uma regeneração guiada ou resposta de `/guided`, o ícone de pergaminho também desaparece. A resposta que você está vendo mantém o texto. O próximo **Regenerar** escreve um novo swipe sem a direção. Os outros swipes da mensagem mantêm suas próprias orientações. Uma direção de **Início do jogo** não pode ser removida, porque vem da configuração do Game Mode.
+A janela fecha. Em uma regeneração guiada ou resposta de `/guided`, o ícone de pergaminho também desaparece. A resposta que você está vendo mantém o texto. O próximo **Gerar novamente** escreve um novo swipe sem a direção. Os outros swipes da mensagem mantêm suas próprias orientações. Uma direção de **Início do jogo** não pode ser removida, porque vem da configuração do Game Mode.
 
 <a id="write-your-reply-with-impersonate"></a>
 
@@ -119,7 +119,7 @@ Estas configurações se aplicam a todo `/impersonate` em todos os seus chats, j
 | **Preset** | Um preset de prompt só para as respostas do Impersonate. Padrão: **Use chat default** (usar o padrão do chat). Veja [Presets](../prompts/presets.md). |
 | **Connection** (conexão) | O modelo das respostas do Impersonate, por exemplo um mais barato ou mais rápido. Padrão: **Use chat default**. Você também pode escolher **Random** (aleatório). Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md). |
 | **Pular os agentes nesta resposta** | Pula os agentes (trackers, roteadores de lorebook e ajudantes semelhantes) durante impersonate. Isso torna o Impersonate mais rápido e impede que ele mude o estado do mundo. Desativado por padrão. Um rascunho sempre os pula. Veja [Agentes](../agents/agents-overview.md). |
-| **Enviar Resumos públicos** | Nos chats de Roleplay, um personagem com **Resumo público** aparece no prompt do Impersonate só com o nome e o Resumo público, para que a sua resposta saiba apenas o que você poderia saber. Isso substitui tudo o mais que o card envia: Descrição, Personalidade, História do personagem, Aparência, Cenário, Prompt de sistema, diálogo de exemplo, atributos de RPG, Instruções pós-histórico e Prompt de profundidade. Um personagem com Resumo público vazio mantém o card completo. As macros que você coloca em um preset ou modelo de prompt do Impersonate, como `{{description}}`, continuam enviando os campos que nomeiam. **Regenerar** mantém a configuração usada para escrever a mensagem. Desativado por padrão. Veja [A aba Card](../characters/creating-and-editing-characters.md#card). |
+| **Enviar Resumos públicos** | Nos chats de Roleplay, um personagem com **Resumo público** aparece no prompt do Impersonate só com o nome e o Resumo público, para que a sua resposta saiba apenas o que você poderia saber. Isso substitui tudo o mais que o card envia: Descrição, Personalidade, História do personagem, Aparência, Cenário, Prompt de sistema, diálogo de exemplo, atributos de RPG, Instruções pós-histórico e Prompt de profundidade. Um personagem com Resumo público vazio mantém o card completo. As macros que você coloca em um preset ou modelo de prompt do Impersonate, como `{{description}}`, continuam enviando os campos que nomeiam. **Gerar novamente** mantém a configuração usada para escrever a mensagem. Desativado por padrão. Veja [A aba Card](../characters/creating-and-editing-characters.md#card). |
 | **Usar as escolhas da história como direção** | Clicar em uma opção CYOA (escolha sua própria aventura) a usa como direção para o Impersonate em vez de publicá-la. Desativado por padrão. Se **Adicionar as escolhas CYOA à caixa de mensagem em vez de enviá-las** estiver ativado em **Configurações → Conversando → Caixa de mensagem**, um clique só adiciona o texto à caixa de mensagem e esta configuração não tem efeito. |
 
 ### Definir um prompt para um chat

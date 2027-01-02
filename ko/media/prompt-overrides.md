@@ -6,25 +6,25 @@ Marinara가 그림이나 동영상 클립을 만들 때는 템플릿을 바탕�
 
 스프라이트는 표정이나 포즈 같은 캐릭터 그림 조각입니다. 스토리보드는 Game mode(게임 모드)의 한 턴이나 완결된 Roleplay(롤플레이) 에피소드에서 만든 삽화 프레임 묶음입니다.
 
-시작하기 전에: Prompt overrides는 이미지나 동영상을 생성하는 기능에서만 의미가 있으며, 그런 기능을 쓰려면 먼저 이미지 생성 또는 동영상 생성 계정이 있어야 합니다. 계정이 없으면 템플릿은 쓰이지 않습니다. [이미지 생성 제공자와 설정](image-providers.md)과 [장면 동영상 생성](scene-video.md)을 참고하세요.
+시작하기 전에: Prompt overrides는 이미지나 동영상을 생성하는 기능에서만 의미가 있으며, 그런 기능을 쓰려면 먼저 이미지 생성 또는 동영상 생성 연결이 있어야 합니다. 연결이 없으면 템플릿은 쓰이지 않습니다. [이미지 생성 제공자와 설정](image-providers.md)과 [장면 동영상 생성](scene-video.md)을 참고하세요.
 
 ## 편집기 찾기
 
-**Settings → Images & video → Prompt overrides**(설정 → 이미지와 동영상 → 프롬프트 재정의)를 여세요. 편집기 제목을 클릭하면 펼쳐집니다.
+이미지와 동영상 템플릿은 두 곳에 있습니다.
 
-| 편집기 | 다루는 템플릿 |
+| 위치 | 다루는 템플릿 |
 | --- | --- |
-| **Video prompt templates**(동영상 프롬프트 템플릿) | Game과 Gallery(갤러리)의 장면 동영상, Conversation(대화) 동영상 메시지, Conversation의 Call(통화) 캐릭터 클립, 움직이는 Expression(표정) 초상화. |
-| **Image prompt templates**(이미지 프롬프트 템플릿) | Conversation의 셀카, Game의 NPC 초상화, 장면 그림, 스토리보드 프롬프트, **Noodle post image** 템플릿, 편집기의 **Generate with AI**(AI로 생성)로 만드는 그림, 그 밖의 이미지 빌더. |
+| **Library → Chat setups → Image settings → Prompts**(라이브러리 → 채팅 구성 → 이미지 설정 → 프롬프트) | Conversation의 셀카, Game의 NPC 초상화, 장면 그림, 스토리보드 프롬프트, Maps 장소 그림, **Noodle post image** 템플릿, 편집기의 **Generate with AI**(AI로 생성)로 만드는 그림, 그 밖의 이미지 빌더. |
+| **Settings → Media → Prompt overrides**(설정 → 미디어 → 프롬프트 재정의)(**Video generation prompt overrides**(동영상 생성 프롬프트 재정의)) | Game과 Gallery(갤러리)의 장면 동영상, Conversation(대화) 동영상 메시지, Conversation의 Call(통화) 캐릭터 클립, 움직이는 Expression(표정) 초상화. Illustrator 에이전트를 설치하기 전까지 **Media**(미디어) 탭에는 다운로드 안내만 표시됩니다. |
 
 ## 템플릿 고치기
 
 1. 편집기 하나를 펼치세요.
-2. **Prompt to customize**(사용자 지정할 프롬프트)에서 템플릿을 고르세요. 목록은 편집기에 따라 다릅니다.
+2. **Registered prompt**(등록된 프롬프트)에서 템플릿을 고르세요. 목록은 편집기에 따라 다릅니다.
 3. 옆의 상태 표시를 확인하고, 드롭다운 아래의 짧은 설명을 읽으세요.
 4. **Available variables**(사용 가능한 변수) 아래의 변수 칩을 클릭하면 템플릿에 삽입됩니다. 변수는 `${charName}`처럼 생겼습니다.
 5. **Template**(템플릿) 상자의 글을 고치세요.
-6. **Preview with example values**(예시 값으로 미리보기)에서 Marinara가 템플릿을 어떻게 채우는지 확인하세요.
+6. **Rendered preview**(미리보기)를 확인하세요. 예시 값으로 채운 템플릿을 보여 줍니다.
 7. **Unknown variables**(알 수 없는 변수) 경고가 있으면 고치세요. **Available variables** 목록에 없는 이름은 값이 채워지지 않습니다.
 8. **Save**(저장)를 클릭하세요.
 
@@ -38,7 +38,7 @@ Marinara가 그림이나 동영상 클립을 만들 때는 템플릿을 바탕�
 
 ## 저장만 해 두고 쓰지 않기
 
-미리보기 아래의 **Use custom template**(사용자 지정 템플릿 사용)을 끈 다음 **Save**를 클릭하세요. Marinara는 내장 템플릿을 쓰고, 수정한 내용은 그대로 두며, **Custom paused**를 표시합니다.
+미리보기 아래의 **Apply this override**(이 설정 적용)를 끄세요. 도움말에는 "템플릿을 사용하지 않고 저장된 상태로 유지하려면 끄세요."라고 적혀 있습니다. Marinara는 계속 내장 템플릿을 쓰며, 상태 표시에는 **Custom paused**가 표시됩니다.
 
 ## 내장 템플릿으로 되돌리기
 

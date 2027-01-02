@@ -72,7 +72,7 @@ Marinara 直接在手机上运行时，有些功能不可用。
 | --- | --- |
 | 内置模型、本地语音转文字和内置语音 | 使用在线服务的账号。 |
 | Claude、ChatGPT 和 Grok 订阅 | 使用 API 密钥。这些订阅需要电脑上的程序。 |
-| 没有手机版的智能体，例如 Calls、Noodle 和 Slurp | 在 **Agent organizer**(智能体管理器) 里查看。它们会标有 **No phone version yet**(暂无手机版)。 |
+| 没有手机版的智能体，例如 Calls、Noodle 和 Slurp | 在 **资料库 → 智能体** 里查看。它们会标有 **暂无手机版**。 |
 | 在 Marinara 里下载角色卡和世界书 | 在浏览器里下载文件，然后[导入它](../characters/import-export.md#importing-a-character)。 |
 | 制作立绘、去除背景和编辑图片 | 在电脑上做。 |
 | 导入整个 SillyTavern 文件夹 | 逐个导入角色、聊天、预设和世界书。 |
@@ -90,7 +90,7 @@ Marinara 直接在手机上运行时，在你的聊天发往某个 AI 服务之�
 
 ### 更换应用图标
 
-打开 **Settings → Appearance → App style**，在 **App icon**(应用图标) 下选一个。离开应用几秒之后，主屏幕就会显示它。更换图标会关闭应用，所以下次打开时应用会重新启动。见 [App icon](../appearance/appearance-settings.md#app-icon)。
+打开 **设置 → 外观 → 主题**，在 **应用图标** 下选一个。离开应用几秒之后，主屏幕就会显示它。更换图标会关闭应用，所以下次打开时应用会重新启动。见 [App icon](../appearance/appearance-settings.md#app-icon)。
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -131,18 +131,18 @@ Marinara 写回复时，你可以使用其他应用，也可以锁定手机。�
 
 ## 切换到预发布通道
 
-发布通道就是应用运行的 Marinara 版本。**Latest Stable** 随应用附带。其他通道，比如 **Staging/UAT**，是仍在测试中的版本：它们最先获得新功能，也可能有 bug。
+发布通道就是应用运行的 Marinara 版本。**最新稳定版** 随应用附带。其他通道，比如 **测试版（Staging/UAT）**，是仍在测试中的版本：它们最先获得新功能，也可能有 bug。
 
-发布通道只在 GitHub 版应用中提供。从 Google Play 安装的应用通过 Google Play 获取版本，没有 **Release Channel**。
+发布通道只在 GitHub 版应用中提供。从 Google Play 安装的应用通过 Google Play 获取版本，没有 **发行通道**。
 
-1. 打开 **Settings → Advanced → App Version**(设置 → 高级 → 服务器与更新)，找到 **Release Channel**(发布通道)。
+1. 打开 **设置 → 高级 → 应用版本**，找到 **发行通道**。
 2. 选择一个通道。下面那一行会说明这是什么通道。
 3. 点按 **Switch channel**(切换通道)。应用会下载该通道并显示进度。
 4. 点按 **Restart now**(立即重启)。Marinara 会在新通道上重新启动。
 
-下载需要网络连接和一些可用存储空间。应用在使用每次下载的内容之前都会先检查。如果某个通道在启动时停止了两次，应用会回到 **Latest Stable**，并在 **Release Channel** 下说明原因。如果你的数据已经是 **Latest Stable** 无法打开的格式，应用会留在该通道上。
+下载需要网络连接和一些可用存储空间。应用在使用每次下载的内容之前都会先检查。如果某个通道在启动时停止了两次，应用会回到 **最新稳定版**，并在 **发行通道** 下说明原因。如果你的数据已经是 **最新稳定版** 无法打开的格式，应用会留在该通道上。
 
-当某个通道以比你现有数据更新的存储格式保存数据时，应用会先把你的数据备份到它的私有存储中。应用里的 **Latest Stable** 可能无法打开更新格式的数据。如果想要一份在任何地方都能恢复的副本，请在切换前[下载备份](#keep-a-copy-of-your-data)。
+当某个通道以比你现有数据更新的存储格式保存数据时，应用会先把你的数据备份到它的私有存储中。应用里的 **最新稳定版** 可能无法打开更新格式的数据。如果想要一份在任何地方都能恢复的副本，请在切换前[下载备份](#keep-a-copy-of-your-data)。
 
 <a id="update-a-pre-release-channel"></a>
 
@@ -150,13 +150,13 @@ Marinara 写回复时，你可以使用其他应用，也可以锁定手机。�
 
 当通道有更新的版本时，Marinara 会在启动时询问。点按 **Download update**(下载更新)，准备好后再点按 **Restart now**。选择 **Later**(稍后)，Marinara 下次会再问。
 
-某些通道版本需要更新版本的应用本身。这时 **Release Channel** 会提示你先更新应用：请参阅[更新应用](#update-the-app)。
+某些通道版本需要更新版本的应用本身。这时 **发行通道** 会提示你先更新应用：请参阅[更新应用](#update-the-app)。
 
 <a id="go-back-to-latest-stable"></a>
 
 ### 回到 Latest Stable
 
-在 **Release Channel** 下选择 **Latest Stable**，点按 **Switch channel**，再点按 **Restart now**。如果你的数据所用的存储格式比应用自带的 **Latest Stable** 能打开的更新，应用会拒绝切换回去。请留在该通道上，直到应用更新带来能打开它的 **Latest Stable**，或者恢复切换前的备份。
+在 **发行通道** 下选择 **最新稳定版**，点按 **切换通道**，再点按 **立即重启**。如果你的数据所用的存储格式比应用自带的 **最新稳定版** 能打开的更新，应用会拒绝切换回去。请留在该通道上，直到应用更新带来能打开它的 **最新稳定版**，或者恢复切换前的备份。
 
 <a id="keep-a-copy-of-your-data"></a>
 

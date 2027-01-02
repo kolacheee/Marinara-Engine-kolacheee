@@ -42,7 +42,7 @@ En el selector del chat, tocar una imagen o hacer clic en ella la aplica a este 
 
 ### Importar un fondo
 
-1. En la ventana **Background Library**, busca **Import Backgrounds** (Importar fondos) junto al cuadro de búsqueda.
+1. En la ventana **Biblioteca de fondos**, busca **Importar fondos** junto al cuadro de búsqueda.
 2. Tócalo o haz clic en él y elige archivos de imagen. Puedes elegir varios a la vez. En una computadora también puedes soltar archivos sobre él.
 3. Espera. Muestra **Importing…** mientras trabaja.
 
@@ -55,7 +55,7 @@ Cada archivo debe ser JPG, PNG, GIF, WebP o AVIF, de hasta 20 MB. Marinara compr
 - **Search backgrounds** (Buscar fondos) filtra por nombre, etiqueta u origen. Una línea de recuento muestra cuántos coinciden, por ejemplo "3 of 20 backgrounds". Haz clic en la X del cuadro para borrarlo.
 - **Sort backgrounds** (Ordenar fondos) ofrece **Manual order** (Orden manual), **A-Z**, **Z-A**, **Newest** (Más recientes) y **Oldest** (Más antiguos). Con **Manual order**, arrastra para reordenar, o pulsa <kbd>Alt</kbd>+<kbd>Up</kbd> o <kbd>Alt</kbd>+<kbd>Down</kbd> en una imagen que tenga el foco.
 - Las fichas de carpeta **All folders** (Todas las carpetas), **Favorites** (Favoritos) y **Unfiled** (Sin archivar), más una ficha por cada carpeta, filtran por carpeta.
-- En las etiquetas, **All** (Todas) borra los filtros de etiquetas. Expande **Tags** (Etiquetas) y elige una o más etiquetas. Una imagen coincide si tiene cualquiera de las etiquetas elegidas.
+- En las etiquetas, **Todas** borra los filtros de etiquetas. Expande **Etiquetas** y elige una o más etiquetas. Con **Todas (AND)**, la opción predeterminada, una imagen debe tener todas las etiquetas elegidas. Con **Cualquiera (OR)**, basta con una.
 
 - **Versiones** (el botón de capas) aparece cuando la biblioteca tiene versiones de una imagen según el clima o la hora del día. Desactivado, esas versiones quedan debajo de su imagen original. Activado, cada una es una imagen propia en la cuadrícula, con su propio menú **⋯**. Consulta [Fondos creados por Illustrator](../media/scene-backgrounds.md).
 
@@ -84,7 +84,7 @@ Mientras se leen imágenes, la barra superior muestra **Working** (Trabajando). 
 
 Las carpetas organizan la biblioteca sin mover ni ocultar los archivos de imagen.
 
-1. Haz clic en **New Folder** (Carpeta nueva), escribe un nombre y haz clic en **Add** (Añadir).
+1. Haz clic en **Nueva carpeta**, escribe un nombre y haz clic en **Añadir**.
 2. Toca el botón **Move to folder** (Mover a una carpeta) de una imagen y elige la carpeta. O arrastra la imagen sobre una ficha de carpeta. En un teléfono o una tableta, mantén pulsada la imagen y luego arrástrala.
 3. Para devolver una imagen, arrástrala sobre **Unfiled**.
 4. Selecciona una ficha de carpeta para mostrar los botones del lápiz (**Rename folder**, Renombrar la carpeta) y de la papelera (**Delete folder**, Eliminar la carpeta).
@@ -132,12 +132,12 @@ Si era el fondo del chat actual o el fondo de Roleplay predeterminado, Marinara 
 
 El fondo de Roleplay predeterminado es la imagen con la que empieza cada chat de Roleplay nuevo.
 
-1. En la ventana **Background Library**, busca la imagen.
+1. En la ventana **Biblioteca de fondos**, busca la imagen.
 2. Haz clic en su icono del pin (**Set as default for new Roleplay chats**, Establecer como predeterminado para los chats de Roleplay nuevos).
 
 La miniatura muestra una etiqueta **Default** (Predeterminado). Para deshacerlo, haz clic de nuevo en el pin de esa imagen, o haz clic en **Reset Roleplay default** (Restablecer el predeterminado de Roleplay) encima de la cuadrícula. Ese botón solo aparece cuando tu predeterminado difiere del integrado.
 
-## Background Blur
+## Desenfoque del fondo
 
 **Desenfoque del fondo** suaviza el fondo detrás del chat para que el texto sea más fácil de leer. Se aplica a los fondos de todos los modos de chat.
 

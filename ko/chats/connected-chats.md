@@ -102,7 +102,7 @@ Conversation에서는 트래커가 실행되지 않으며 추가 요청도 보�
 
 ### Cross-chat awareness
 
-연결이 없어도 Conversation은 캐릭터의 다른 채팅에서 일어난 일을 알 수 있습니다. **Cross-chat awareness**는 Conversation의 **Connected chats** 섹션에 있는 토글입니다. 설명 문구는 "Characters know what happens in their other chats"입니다. 한 캐릭터가 Conversation 채팅 여러 개에 등장하면, 그 캐릭터는 다른 채팅에서 있었던 일을 기억하고 언급할 수 있습니다. Marinara는 이런 채팅을 공통 사용자가 아니라 공통 캐릭터를 기준으로 찾습니다. 기본값은 켜짐입니다.
+**Cross-chat awareness**는 Conversation의 **Connected chats** 섹션에 있는 토글입니다. 설명 문구는 "Characters know what happens in their other chats"입니다. 한 캐릭터가 Conversation 채팅 여러 개에 등장하면, 그 캐릭터는 다른 채팅에서 있었던 일을 기억하고 언급할 수 있습니다. Marinara는 이런 채팅을 공통 사용자가 아니라 공통 캐릭터를 기준으로 찾습니다. 기본값은 켜짐입니다.
 
 프롬프트에서 다른 채팅에서 온 각 줄에는 누가 말했는지가 적힙니다. **Grouped** 그룹 채팅의 답변은 캐릭터별로 한 줄씩 나뉘고, Roleplay에서 온 **From** 카드는 이야기의 서술로 제시되며, 답변이 `[influence]`로 전달한 정보에는 전달된 내용이라는 표시가 붙습니다. 캐릭터에게 숨겨진 메시지는 그 캐릭터의 다른 채팅에서도 계속 숨겨집니다.
 
@@ -182,7 +182,7 @@ Roleplay를 떠나지 않고 캐릭터에게 문자를 보내려면 메시지 �
 
 ## 연결된 채팅 사이 전환하기
 
-연결이 있으면 두 채팅 모두에 양방향 화살표 아이콘의 **Connected chat**(연결된 채팅) 버튼이 나타납니다. 컴퓨터에서는 처음에 오른쪽 위에 있으며, 끌어서 옮길 수 있습니다. 휴대폰에서는 **Chat tools**(채팅 도구) 점 세 개 메뉴를 열고 **Connected chat**을 연 다음, **Switch to**와 상대 채팅 이름으로 된 항목을 고르세요.
+연결이 있으면 두 채팅 모두에 양방향 화살표 아이콘의 **Connected chat**(연결된 채팅) 버튼이 나타납니다. 컴퓨터에서는 처음에 오른쪽 위에 있으며, 끌어서 옮길 수 있습니다. 휴대폰의 클래식 레이아웃에서는 **Chat tools**(채팅 도구) 점 세 개 메뉴를 열고 **Connected chat**을 연 다음, **Switch to**와 상대 채팅 이름으로 된 항목을 고르세요.
 
 이 컨트롤을 Chat settings 안에 두려면 **Put back in Chat settings**(채팅 설정에 되돌려 놓기)를 선택하세요. 그러면 별도의 **Connected chat** 섹션으로 표시됩니다. 다시 별도 창으로 꺼내려면 그 섹션의 별도 창 버튼을 사용하세요.
 

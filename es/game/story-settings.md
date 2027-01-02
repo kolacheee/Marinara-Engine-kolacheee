@@ -25,7 +25,7 @@ Elige **Gentle** si quieres disfrutar de la historia y sus personajes sin que el
 - El GM solo pide una prueba de habilidad cuando importa la habilidad o la elección del propio personaje. Nunca tira contra algo que tu personaje no puede controlar, como una discapacidad, una condición, su cuerpo o su trasfondo. Consulta [Pruebas de habilidad en una partida Gentle](dice-and-skill-checks.md#skill-checks-in-a-gentle-game).
 - El mundo se planifica con calidez: los arcos surgen tanto de las esperanzas y las relaciones como del dolor del pasado, y los giros te sorprenden en lugar de traicionarte.
 
-**Gentle** solo reemplaza las instrucciones integradas del GM. Si escribiste tu propio **GM Prompt**, el GM conserva tu texto. El combate, el daño y el ajuste de dificultad funcionan igual en ambos estilos.
+**Amable** solo reemplaza las instrucciones integradas del GM. Si escribiste tu propio **Prompt del GM**, el GM conserva tu texto. El combate, el daño y el ajuste de dificultad funcionan igual en ambos estilos.
 
 <a id="content-boundaries"></a>
 

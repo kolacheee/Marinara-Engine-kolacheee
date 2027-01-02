@@ -72,7 +72,7 @@ Einiges funktioniert nicht, wenn Marinara auf dem Handy selbst läuft.
 | --- | --- |
 | Das eingebaute Modell, lokales Speech-to-Text und die eingebauten Stimmen | Nutz ein Konto bei einem Dienst. |
 | Abos für Claude, ChatGPT und Grok | Nutz einen API-Key. Die Abos brauchen ein Programm auf einem Computer. |
-| Agenten ohne Handy-Version, etwa Calls, Noodle und Slurp | Sieh im **Agent organizer** (Agentenverwaltung) nach. Bei diesen Agenten steht **No phone version yet**. |
+| Agenten ohne Handy-Version, etwa Calls, Noodle und Slurp | Sieh unter **Bibliothek → Agenten** nach. Bei diesen Agenten steht **Noch keine Handy-Version**. |
 | Charakterkarten und Lorebooks in Marinara herunterladen | Lade die Datei in deinem Browser herunter und [importier sie dann](../characters/import-export.md#importing-a-character). |
 | Sprites erstellen, Hintergründe entfernen und Bilder bearbeiten | Mach das auf einem Computer. |
 | Einen ganzen SillyTavern-Ordner importieren | Importier Charaktere, Chats, Presets und Lorebooks einzeln. |
@@ -90,7 +90,7 @@ Wenn Marinara auf dem Handy selbst läuft, fragt es für jeden KI-Dienst einmal 
 
 ### Das App-Symbol ändern
 
-Öffne **Settings → Appearance → App style** und wähl unter **App icon** (App-Symbol) eines aus. Der Startbildschirm zeigt es ein paar Sekunden, nachdem du die App verlassen hast. Der Wechsel schließt die App, sie startet also beim nächsten Öffnen neu. Siehe [App icon](../appearance/appearance-settings.md#app-icon).
+Öffne **Einstellungen → Darstellung → Theme** und wähl unter **App-Symbol** eines aus. Der Startbildschirm zeigt es ein paar Sekunden, nachdem du die App verlassen hast. Der Wechsel schließt die App, sie startet also beim nächsten Öffnen neu. Siehe [App-Symbol](../appearance/appearance-settings.md#app-icon).
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -131,18 +131,18 @@ Zeigt die App ein Marinara auf einem anderen Gerät, aktualisiere Marinara auch 
 
 ## Zu einem Vorabkanal wechseln
 
-Ein Release-Kanal ist die Version von Marinara, die die App ausführt. **Latest Stable** kommt mit der App. Die anderen Kanäle, zum Beispiel **Staging/UAT**, sind Versionen, die noch getestet werden: Sie bekommen neue Funktionen zuerst und können Fehler haben.
+Ein Release-Kanal ist die Version von Marinara, die die App ausführt. **Neueste stabile Version** kommt mit der App. Die anderen Kanäle, zum Beispiel **Staging/UAT**, sind Versionen, die noch getestet werden: Sie bekommen neue Funktionen zuerst und können Fehler haben.
 
-Release-Kanäle gibt es nur in der App von GitHub. Eine Kopie aus Google Play bekommt ihre Versionen von Google Play und hat keinen **Release Channel**.
+Release-Kanäle gibt es nur in der App von GitHub. Eine Kopie aus Google Play bekommt ihre Versionen von Google Play und hat keinen **Release-Kanal**.
 
-1. Öffne **Settings → Advanced → App Version** (Einstellungen → Erweitert → Server und Updates) und such **Release Channel** (Release-Kanal).
+1. Öffne **Einstellungen → Erweitert → App-Version** und such **Release-Kanal**.
 2. Wähle einen Kanal. Die Zeile darunter sagt, was das für ein Kanal ist.
 3. Tipp auf **Switch channel** (Kanal wechseln). Die App lädt den Kanal herunter und zeigt, wie weit sie ist.
 4. Tipp auf **Restart now** (Jetzt neu starten). Marinara startet auf dem neuen Kanal neu.
 
-Der Download braucht eine Internetverbindung und etwas freien Speicher. Die App prüft jeden Download, bevor sie ihn verwendet. Hält ein Kanal beim Start zweimal an, kehrt die App zu **Latest Stable** zurück und sagt unter **Release Channel**, warum. Sind deine Daten schon in einem Format, das **Latest Stable** nicht öffnen kann, bleibt die App stattdessen auf dem Kanal.
+Der Download braucht eine Internetverbindung und etwas freien Speicher. Die App prüft jeden Download, bevor sie ihn verwendet. Hält ein Kanal beim Start zweimal an, kehrt die App zu **Neueste stabile Version** zurück und sagt unter **Release-Kanal**, warum. Sind deine Daten schon in einem Format, das **Neueste stabile Version** nicht öffnen kann, bleibt die App stattdessen auf dem Kanal.
 
-Speichert ein Kanal deine Daten in einem neueren Speicherformat, als deine Daten haben, kopiert die App deine Daten zuerst in eine Sicherung in ihrem privaten Speicher. **Latest Stable** in deiner App kann Daten im neueren Format möglicherweise nicht öffnen. Für eine Kopie, die du überall wiederherstellen kannst, [lade vor dem Wechsel eine Sicherung herunter](#keep-a-copy-of-your-data).
+Speichert ein Kanal deine Daten in einem neueren Speicherformat, als deine Daten haben, kopiert die App deine Daten zuerst in eine Sicherung in ihrem privaten Speicher. **Neueste stabile Version** in deiner App kann Daten im neueren Format möglicherweise nicht öffnen. Für eine Kopie, die du überall wiederherstellen kannst, [lade vor dem Wechsel eine Sicherung herunter](#keep-a-copy-of-your-data).
 
 <a id="update-a-pre-release-channel"></a>
 
@@ -150,13 +150,13 @@ Speichert ein Kanal deine Daten in einem neueren Speicherformat, als deine Daten
 
 Hat der Kanal eine neuere Version, fragt Marinara beim Start. Tipp auf **Download update** (Update herunterladen) und dann auf **Restart now**, sobald es bereit ist. Mit **Later** (Später) fragt Marinara beim nächsten Mal wieder.
 
-Manche Versionen eines Kanals brauchen eine neuere Version der App selbst. **Release Channel** sagt dann, dass du zuerst die App aktualisieren sollst: siehe [Die App aktualisieren](#update-the-app).
+Manche Versionen eines Kanals brauchen eine neuere Version der App selbst. **Release-Kanal** sagt dann, dass du zuerst die App aktualisieren sollst: siehe [Die App aktualisieren](#update-the-app).
 
 <a id="go-back-to-latest-stable"></a>
 
 ### Zurück zu Latest Stable
 
-Wähle unter **Release Channel** den Kanal **Latest Stable**, tipp auf **Switch channel** und dann auf **Restart now**. Sind deine Daten in einem Speicherformat, das neuer ist, als das **Latest Stable** der App öffnen kann, verweigert die App den Wechsel zurück. Bleib auf dem Kanal, bis ein Update der App ein **Latest Stable** bringt, das sie öffnet, oder stelle eine Sicherung von vor dem Wechsel wieder her.
+Wähle unter **Release-Kanal** den Kanal **Neueste stabile Version**, tipp auf **Kanal wechseln** und dann auf **Jetzt neu starten**. Sind deine Daten in einem Speicherformat, das neuer ist, als der Kanal **Neueste stabile Version** der App öffnen kann, verweigert die App den Wechsel zurück. Bleib auf dem Kanal, bis ein Update der App den Kanal **Neueste stabile Version** auf einen Stand bringt, der sie öffnet, oder stelle eine Sicherung von vor dem Wechsel wieder her.
 
 <a id="keep-a-copy-of-your-data"></a>
 

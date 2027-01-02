@@ -6,9 +6,9 @@ Code, den du selbst schreibst und importierst, wird als **External extension** (
 
 ## Bevor du beginnst
 
-External extensions bleiben verborgen, bis du beide Sicherheitsschritte aus [Importe von Fremdanbietern erlauben](personal-extensions.md#allow-third-party-imports) erledigt hast: `ENABLE_EXTERNAL_EXTENSIONS=true` in `.env` und **Allow third-party extension imports** (Importe von Fremdanbietern erlauben) unter **Settings → Advanced → Danger zone** (Einstellungen → Erweitert → Gefahrenbereich).
+External extensions bleiben verborgen, bis du beide Sicherheitsschritte aus [Importe von Fremdanbietern erlauben](personal-extensions.md#allow-third-party-imports) erledigt hast: `ENABLE_EXTERNAL_EXTENSIONS=true` in `.env` und **Import von Erweiterungen Dritter erlauben** unter **Einstellungen → Erweitert → Sicherheit**.
 
-Zum Importieren und Verwalten von Erweiterungen brauchst du außerdem Zugriff über localhost oder das Admin-Secret. Von einem Smartphone, einer LAN-Adresse oder einem entfernten Browser aus setzt du `ADMIN_SECRET` auf dem Server und trägst denselben Wert unter **Settings → Advanced → Server & updates → Admin access** (Einstellungen → Erweitert → Server und Updates → Admin-Zugriff) ein.
+Zum Importieren und Verwalten von Erweiterungen brauchst du außerdem Zugriff über localhost oder das Admin-Secret. Von einem Smartphone, einer LAN-Adresse oder einem entfernten Browser aus setzt du `ADMIN_SECRET` auf dem Server und trägst denselben Wert unter **Einstellungen → Erweitert → Sicherheit** ein.
 
 Wähle die Laufzeitumgebung mit den geringsten Rechten, die für die Aufgabe ausreicht:
 
@@ -94,10 +94,10 @@ Verwende diese `extension.css`, um das eingeschränkte iframe-Fenster zu gestalt
 
 Importiere die Erweiterung anschließend und führe sie aus:
 
-1. Öffne **Settings → Addons → External extensions**.
+1. Öffne **Bibliothek → Erweiterungen → External Extensions**.
 2. Wähle **Import extension folder** (Erweiterungsordner importieren) und den Ordner `Hello Panel` aus, oder packe den Ordner als ZIP-Datei und importiere sie mit **Import extension file** (Erweiterungsdatei importieren).
 3. Öffne den deaktivierten Entwurf und prüfe sein Manifest und sein JavaScript.
-4. Wähle **Enable** (aktivieren), prüf den angezeigten Hash und wähle **Run exact code** (exakten Code ausführen).
+4. Wähle **Prüfen und ausführen** und genehmige genau den angezeigten Hash.
 5. Öffne das Extensions-Menü und wähle **Hello Panel**.
 
 Dasselbe ausführbare Beispiel liegt im Repository unter `docs/examples/personal-extensions/browser-minimal/`.
@@ -325,7 +325,7 @@ Hängt eine External extension vom Zugriff auf das Host-DOM ab, darf sie Folgend
 
 **Vollzugriff auf die Seite ist keine Sandbox-Fähigkeit.** Das freigegebene JavaScript und CSS laufen innerhalb von Marinaras Seite. Der Code kann alles lesen oder ändern, was für die aktuelle Browser-Sitzung sichtbar ist, Chats und Karten einsehen, den Browser-Speicher nutzen, Netzwerkanfragen stellen und Marinara-APIs derselben Origin aufrufen. In der Praxis hat er in der Seite dieselben Rechte wie Code, den du in die Browser-Konsole einfügst. Entwürfe von Professor Mari können ihn nicht anfordern.
 
-Erweiterungen mit Vollzugriff auf die Seite sollten für Netzwerkanfragen `marinara.fetch(...)` verwenden. Signatur und Ergebnis entsprechen `window.fetch`; zusätzlich kann **Einstellungen → Add-ons → External extensions** dann für diese Erweiterung die Anzahl der Anfragen in der Sitzung, die von Antworten gemeldeten übertragenen Bytes, die aktuelle Anfragerate und eine Warnung bei anhaltend hohem Datenverkehr anzeigen. Ein direktes `window.fetch` bleibt verfügbar, weil Code mit Vollzugriff auf die Seite vertrauenswürdiger Seitencode ist; diese Anfragen lassen sich der Erweiterung aber nicht zuordnen.
+Erweiterungen mit Vollzugriff auf die Seite sollten für Netzwerkanfragen `marinara.fetch(...)` verwenden. Signatur und Ergebnis entsprechen `window.fetch`; zusätzlich kann **Bibliothek → Erweiterungen → External Extensions** dann für diese Erweiterung die Anzahl der Anfragen in der Sitzung, die von Antworten gemeldeten übertragenen Bytes, die aktuelle Anfragerate und eine Warnung bei anhaltend hohem Datenverkehr anzeigen. Ein direktes `window.fetch` bleibt verfügbar, weil Code mit Vollzugriff auf die Seite vertrauenswürdiger Seitencode ist; diese Anfragen lassen sich der Erweiterung aber nicht zuordnen.
 
 Marinara erkennt die ältere v1-Hülle mit `kind: "marinara.extension"` ohne ausdrückliches Feld `capabilities` als Paket aus der Zeit vor der Sandbox und vergibt beim Import **Full page access**. So landen ältere Pakete wie WeatherTweaker im richtigen Prüfablauf, statt still in einem Worker zu scheitern. Ein modernes Paket, das diese Hülle nutzt, aber die sichere Laufzeitumgebung will, muss `"capabilities": []` enthalten.
 
@@ -436,13 +436,13 @@ Versionsverlauf, Wiederherstellen, Löschen und das Retten einer defekten Erweit
 | Symptom | Prüfen |
 | --- | --- |
 | Bedienelemente für externe Importe fehlen | Führe beide oben beschriebenen Sicherheitsschritte für External extensions aus |
-| Die Verwaltung meldet, dass localhost oder Admin access erforderlich ist | Richte `ADMIN_SECRET` ein und speichere es unter **Admin access** |
+| Die Verwaltung meldet, dass localhost oder Admin access erforderlich ist | Richte `ADMIN_SECRET` ein und speichere es unter **Einstellungen → Erweitert → Sicherheit** |
 | Beim Import wird keine Erweiterung gefunden | Prüfe `manifest.json` und die relativen Pfade darin; Server braucht JS, Browser dagegen CSS oder JS |
 | Die Erweiterung wird nach einer Änderung deaktiviert | Erwartetes Verhalten: Prüfe den neuen exakten Hash und gib ihn frei |
 | Browser-Code kann `document`, `window`, `fetch` oder lokalen Speicher nicht verwenden | In der sicheren Sandbox erwartet; verwende die dokumentierten Broker-APIs |
 | Server-Erweiterung ist nicht verfügbar | Verwende macOS Seatbelt oder Linux mit Bubblewrap, oder wechsle zu einer Browser-Erweiterung |
 | Browser-Erweiterung löst eine Ausnahme aus | Öffne die Entwicklerwerkzeuge des Browsers; `marinara.log` und Startfehler sind mit dem Namen der Erweiterung gekennzeichnet |
-| Server-Erweiterung löst eine Ausnahme aus | Prüfe ihren Status unter **Settings → Addons** und das Serverprotokoll von Marinara |
+| Server-Erweiterung löst eine Ausnahme aus | Prüfe ihren Status unter **Bibliothek → Erweiterungen** und das Serverprotokoll von Marinara |
 
 CSS, privater Speicher, Importarchive und Laufzeitnachrichten haben weiterhin jeweils eigene Sicherheitsgrenzen. Marinara sollte die Grenze melden, die ein Paket abgelehnt hat, statt den Vorgang als Ausführungsfehler darzustellen.
 

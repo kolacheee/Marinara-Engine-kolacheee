@@ -15,7 +15,7 @@ Der Modus bleibt gesperrt, solange der Server dieses Flag nicht setzt. Dokumenti
 Ein neues Spiel läuft in einem von zwei Game-Modi. Du wählst ihn im ersten Schritt; er gilt für alle Sitzungen des Spiels:
 
 - **Overworld** ist eine für dein Setting gemachte Welt, die du auf einer Oberweltkarte durchwanderst, mit Städten, Orten zum Erkunden und Dungeons. Dafür braucht es ein Setting-Kit und eine Welt. Solange du kein Kit wählst, wird das für dein erstes Genre genommen (High Fantasy, wenn das Genre keines hat), und dafür wird eine Welt ausgewürfelt.
-- **VN** ist Game mode, wie er immer war, erzählt wie eine Visual novel: Szene für Szene, mit der Szenenkarte und Kämpfen und ohne Setting-Kit, Welt, Oberwelt, Städte oder Dungeon-Karten.
+- **Visual Novel** (VN) ist Game Mode, wie er immer war, erzählt wie eine Visual novel: Szene für Szene, mit der Szenenkarte und Kämpfen und ohne Setting-Kit, Welt, Oberwelt, Städte oder Dungeon-Karten.
 
 Overworld ist gesperrt, solange der Server-Betreiber nicht `MARINARA_OVERWORLD_GAMES` setzt. Solange es gesperrt ist, ist seine Karte ausgegraut, mit dem Hinweis „Overworld-Spiele mit Setting-Kit und generierter Welt sind noch nicht bereit. Neue Spiele beginnen als VN-Spiele.“ Jedes neue Spiel ist dann ein VN-Spiel, und die Auswahl für Setting-Kit und Welt erscheint nicht. Ein Spiel, das angelegt wurde, bevor es diese Wahl gab, läuft weiter wie bisher: mit einer Welt als Overworld-Spiel, ohne als VN-Spiel.
 
@@ -83,7 +83,7 @@ Zum Wechseln zwischen den Ansichten nutzt du **Szene anzeigen** und **Oberwelt a
 
 ### Tile-Packs
 
-Tile-Packs enthalten die Farbpalette und jedes Tile als Reihen von Pixeln oder, in einem Bildpaket, als PNG-Bögen: jede Bodenart, die Siedlungen nach Größe, die Party sowie die Straßen, Dächer und Bewohner einer Stadt. Jede Stilfamilie hat ein eingebautes Pack. Öffne das Panel **Agenten** und such **Kachelpakete**. Dort kannst du:
+Tile-Packs enthalten die Farbpalette und jedes Tile als Reihen von Pixeln oder, in einem Bildpaket, als PNG-Bögen: jede Bodenart, die Siedlungen nach Größe, die Party sowie die Straßen, Dächer und Bewohner einer Stadt. Jede Stilfamilie hat ein eingebautes Pack. Öffne **Bibliothek → Agenten** und such **Kachelpakete**. Dort kannst du:
 
 - festlegen, mit welchem Pack jedes Setting gezeichnet wird; **Eingebaut** ist sein eigenes,
 - mit **Kachelpaket importieren** ein Pack aus einer `.tilepack.json`-Datei importieren,
@@ -144,6 +144,21 @@ In einem Spiel mit Welt vergeht die Zeit außerdem von selbst:
 - Solange die Oberwelt vorne ist und das Spiel auf dich wartet, vergeht alle fünf echten Sekunden eine Spielminute. Die Uhr steht still, während der GM schreibt, bevor du seine Antwort gelesen hast, während die Szenenansicht vorne ist und während die App im Hintergrund läuft.
 - Ein Weg auf der Oberwelt lässt die Tage vergehen, die seine Route dauert.
 - Sagt der Game Master (GM), dass Tage vergehen (eine Reise, eine lange Rast, eine Wartezeit), rückt die Uhr um diese Tage vor. Eine neu generierte Antwort stellt sie nicht noch einmal vor. Setz den Tag von Hand, wenn die neue Erzählung eine andere Dauer hat.
+
+## Wetter
+
+In einem Spiel mit generierter Welt richtet sich das Wetter nach dem Klima dort, wo die Party auf der Karte steht:
+
+- **Das Land um die Party.** Wüsten sind trocken und haben selten Regen, Dschungel sind feucht und warm, Schneefelder sind kalt, und Berge sind kälter und nebliger als die Täler darunter.
+- **Breitengrad und Meer.** Auf einer Karte der ganzen Welt liegen der obere und untere Rand nahe den Polen und die Mitte nahe dem Äquator. Auch die Entfernung zum Meer zählt: An Küsten sind die Winter mild, weit im Landesinneren sind die Sommer heiß und die Winter bitterkalt.
+- **Die örtliche Jahreszeit.** Südlich des Äquators ist Sommer, wenn der Kalender Winter anzeigt. Nahe dem Äquator gibt es statt Winter eine Regen- und eine Trockenzeit.
+- **Wetter, das weiterzieht.** Wettersysteme ziehen über Stunden und Tage über die Karte. So wechselt der Himmel nicht in einem Schritt von einer Hitzewelle zu Nebel, und nahe beieinanderliegende Orte teilen sich ihr Wetter. In warmen Klimazonen bilden sich Schauer und Gewitter am Nachmittag.
+
+Verlangt die Geschichte oder der GM nach einem Wetter, das an diesem Ort gerade nicht möglich ist, etwa Schnee in einer heißen Wüste im Sommer, verwendet das Spiel stattdessen das nächstliegende passende Wetter (in diesem Fall einen kalten, scharfen Wind). Der GM erfährt, welches Klima herrscht und was dort nicht möglich ist.
+
+Ein Spiel ohne generierte Welt leitet das Klima aus dem Ortsnamen ab, etwa „Wüste“, „Hafen“ oder „Berg“.
+
+Eine Welt kann bereits mit Sperren beginnen. Wenn du eine Welt aus deinen Lorebooks erstellst, werden Orte, die laut Lore außerhalb der Natur stehen, ab dem ersten Tag gesperrt, etwa „im Sallow Vale ist immer Herbst“ oder „Gotham sieht nie die Sonne“. Dasselbe gilt für eine Sperre, die das Setting beschreibt. Der GM erfährt von diesen Orten und kann eine Sperre im Verlauf der Geschichte trotzdem aufheben.
 
 ## Kampf
 

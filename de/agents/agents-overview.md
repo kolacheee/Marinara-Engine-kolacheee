@@ -19,7 +19,7 @@ Bevor du loslegst: Installier zuerst den Agenten. Öffne **Library → Agents**,
 
 Die hinzugefügten Agenten erscheinen als aktiv, jeweils mit einer kleinen Schaltfläche zum Entfernen. Du kannst Agenten jederzeit hinzufügen oder entfernen.
 
-> **Hinweis:** Jeder Chat-Modus zeigt nur die Agenten, die in diesem Modus funktionieren. In Conversation erscheinen installierte Spiele in der Spieleauswahl, und **Calls** ergänzt Bedienelemente in der Werkzeugleiste. Im Game Mode wählst du Agenten beim Anlegen des Spiels aus oder fügst sie später hinzu.
+> **Hinweis:** Jeder Chat-Modus zeigt nur die Agenten, die in diesem Modus funktionieren. In Conversation erscheinen installierte Spiele in der Spieleauswahl, und **Anrufe** ergänzt Bedienelemente in der Werkzeugleiste. Im Game Mode wählst du Agenten beim Anlegen des Spiels aus oder fügst sie später hinzu.
 
 Ist ein Agent nicht gelaufen, prüf, ob **Agenten aktivieren** an ist, ob der Agent in diesem Chat aktiv ist und ob sein Modus zu deinem Chat passt.
 
@@ -50,13 +50,13 @@ Die Auswahl gehört zu diesem Agenten in diesem Chat. Passende Einträge folgen 
 
 ## Wann Agenten laufen
 
-Jeder Agent läuft an einem bestimmten Punkt rund um die Antwort, seiner **Pipeline Phase** (Pipeline-Phase). Jeder mitgelieferte Agent hat dafür einen Standard. Ändern kannst du ihn im Agent-Editor.
+Jeder Agent läuft an einem bestimmten Punkt rund um die Antwort, seiner **Pipeline-Phase**. Jeder mitgelieferte Agent hat dafür einen Standard. Ändern kannst du ihn im Agent-Editor.
 
 | Phase | Wann sie läuft | Beispiele |
 | --- | --- | --- |
 | **Pre-generation** | Vor der Antwort. Kann dem Prompt Kontext hinzufügen. | Wissen nachschlagen |
 | **Parallel** | Gleichzeitig mit der Antwort. Kann die Antwort nicht verändern. | Live-Publikumsreaktionen |
-| **Post-Processing** | Nach der Antwort. Kann die Antwort lesen; umschreibende Agenten können sie bearbeiten. | Die meisten Tracker, Textbereinigung, Bilder |
+| **Nachbearbeitung** | Nach der Antwort. Kann die Antwort lesen; umschreibende Agenten können sie bearbeiten. | Die meisten Tracker, Textbereinigung, Bilder |
 
 Wenn du einen Agenten bei einer früheren Antwort erneut ausführst, arbeitet sich die Engine von den gespeicherten [Chat-Variablen](../prompts/macros.md#chat-variables) aus rückwärts durch die Änderungen, die mit jeder Antwort aufgezeichnet wurden. Manuelle Änderungen in den Chat-Einstellungen sind keiner Antwort zugeordnet und können deshalb auch beim erneuten Ausführen sichtbar sein.
 
@@ -78,7 +78,7 @@ Manche Modelle denken nach, bevor sie antworten. Ihre Gedanken zeigen, warum sic
 3. Öffne den Tab **Injections** von **Agent activity**.
 4. Klicke unter **Agent thoughts** (Gedanken der Agenten) auf einen Agenten. Hat er mehrere Aufrufe gemacht, trägt jeder Aufruf eine eigene Beschriftung.
 
-Steht in der Liste, dass ein Agent keine Gedanken gesendet hat, dann hat sein Modell nicht nachgedacht oder seine Gedanken nicht mitgeschickt. Die meisten Agenten denken nur nach, wenn für das Konto, das sie nutzen, ein **Reasoning Effort** (Denkaufwand) eingestellt ist. Siehe [Parameter für Agenten](../prompts/generation-parameters.md#parameters-for-agents).
+Steht in der Liste, dass ein Agent keine Gedanken gesendet hat, dann hat sein Modell nicht nachgedacht oder seine Gedanken nicht mitgeschickt. Die meisten Agenten denken nur nach, wenn für das Konto, das sie nutzen, ein **Reasoning-Aufwand** eingestellt ist. Siehe [Parameter für Agenten](../prompts/generation-parameters.md#parameters-for-agents).
 
 Marinara zeigt die letzten 20.000 Zeichen der Gedanken jedes Aufrufs und speichert sie nicht mit dem Chat. Die Gedanken werden gelöscht, wenn die nächste Antwort beginnt, wenn du **Alle leeren** nutzt, wenn du einen anderen Chat öffnest und wenn du die Seite neu lädst. Auch die Server-Konsole zeigt sie.
 
@@ -114,12 +114,12 @@ Erscheint die Warnung, entferne Agenten, die du nicht brauchst, oder verschiebe 
 - **All sections** (Alle Abschnitte) grenzt die Liste auf einen Bereich wie **Apps**, **Chat games** (Chat-Spiele), **Writing help** (Schreibhilfe) oder **Trackers** (Tracker) ein, **All modes** (Alle Modi) auf einen Chat-Modus. **Search agents** (Agenten durchsuchen), das Sortiermenü und **List** (Liste) / **Gallery** (Galerie) funktionieren in jeder Liste.
 - **Starter kits** (Einsteigerpakete) installiert einen fertigen Satz Agenten auf einmal. **New agent** (Neuer Agent) beginnt einen [eigenen Agenten](custom-agents.md).
 - Wähl einen Agenten aus, um Beschreibung, Download-Größe, Berechtigungen, Kompatibilität und **Version history** (Versionsverlauf) zu sehen. Klick auf **Get**, um ihn zu installieren. Das Menü **⋯** bietet **Uninstall** (Deinstallieren).
-- Ein Agent für eine neuere Marinara-Version zeigt **Needs app update** statt **Herunterladen**. Aktualisiere die App und lade ihn dann herunter. **Alle installieren** überspringt ihn.
-- Das Menü **⋯** neben dem Titel enthält **Alle aktualisieren** (wenn Updates vorhanden sind), **Alle installieren**, **Eigene Quellen** (wenn dein Server sie erlaubt, siehe [Agenten-Repositories und externe Erweiterungen](agent-repositories.md)), **Katalog neu laden** und **Alle deinstallieren**.
+- Ein Agent für eine neuere Marinara-Version zeigt **App-Update erforderlich** statt **Herunterladen**. Aktualisiere die App und lade ihn dann herunter. **Alle installieren** überspringt ihn.
+- Das Menü **⋯** neben dem Titel enthält **Alle aktualisieren** (wenn Updates vorhanden sind), **Alle installieren**, **Eigene Quellen** (wenn dein Server sie erlaubt, siehe [Agenten-Repositories und externe Erweiterungen](agent-repositories.md)), **Katalog aktualisieren** und **Alle deinstallieren**.
 
 Das Formular für einen neuen Chat und **Chat-Einstellungen → Agenten** gruppieren installierte Agenten in denselben Bereichen, dazu kommt **Eigene Agenten** für selbst gebaute. **Apps** sind Pakete mit einem eigenen Home-Tab, etwa Noodle und Slurp. Du nutzt sie eigenständig, statt sie einem Chat hinzuzufügen.
 
-Ein mit **Rules** gekennzeichnetes Paket ist kein Agent. Es liefert einen Game-Mode-Regelsatz wie 5e (SRD 5.1), den du beim Anlegen eines Spiels unter **Rules** wählst. Siehe [Mit einem Regelsatz spielen](../game/rulesets.md). Das 5e-Paket ist eine Vorschau, deshalb listet es nur eine Engine aus dem Branch `staging`.
+Ein mit **Regeln** gekennzeichnetes Paket ist kein Agent. Es liefert einen Game-Mode-Regelsatz wie 5e (SRD 5.1), den du beim Anlegen eines Spiels unter **Regeln** wählst. Siehe [Mit einem Regelsatz spielen](../game/rulesets.md). Das 5e-Paket ist eine Vorschau, deshalb listet es nur eine Engine aus dem Branch `staging`.
 
 Deinstallierst du ein Paket, verschwinden sein Code und seine Einstellungen, deine Chatnachrichten und dein Verlauf bleiben aber erhalten. Löschst du einen eigenen Agenten, ist er endgültig weg.
 

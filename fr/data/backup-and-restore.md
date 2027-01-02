@@ -64,25 +64,25 @@ Chaque exécution a besoin d'assez d'espace libre pour une archive complète de 
 3. Choisis un format.
 4. Ton navigateur télécharge le fichier.
 
-- **Marinara Native** garde tes personnages, personas, chats, lorebooks, presets, agents, thèmes, le code des Personal Extensions et les médias. Il ne restaure pas les clés API, les liens de webhook ni certains réglages de chat ou propres à une installation (voir [Saisis à nouveau tes clés](#enter-your-keys-again)). Tu peux le restaurer dans Marinara.
+- **Natif Marinara** garde tes personnages, personas, chats, lorebooks, presets, agents, thèmes, le code des extensions personnelles et les médias. Il ne restaure pas les clés API, les liens de webhook ni certains réglages de chat ou propres à une installation (voir [Saisis à nouveau tes clés](#enter-your-keys-again)). Tu peux le restaurer dans Marinara.
 - **Compatible JSON** crée un `.zip` de fichiers simples de personnages, de personas et de lorebooks pour d'autres outils. Tu ne peux pas le restaurer dans Marinara.
 
 Un profil natif se télécharge sous le nom `marinara-profile.json`. S'il est trop gros, Marinara propose une archive ZIP à la place. Clique sur **Export ZIP** pour télécharger `marinara-profile.zip`.
 
 Un profil natif conserve les scripts regex, leurs dossiers et le réglage de pause de chaque dossier. Pour partager des scripts individuels au format JSON, voir [Scripts regex](../extending/regex-scripts.md#import-and-replace-scripts).
 
-Un profil natif garde le code des Personal Extensions, mais pas le fait qu'elles soient activées ou approuvées. Chaque extension restaurée arrive désactivée. Vérifie-la à nouveau dans **Library → Extensions** (Bibliothèque → Extensions).
+Un profil natif garde le code des extensions personnelles, mais pas le fait qu'elles soient activées ou approuvées. Chaque extension restaurée arrive désactivée. Vérifie-la à nouveau dans **Bibliothèque → Extensions**.
 
-## Restaurer avec Import Profile
+## Restaurer avec Importer un profil
 
 **Importer un profil** charge un profil enregistré ou un `.zip` de **Télécharger la sauvegarde**.
 
 1. Ouvre **Paramètres → Données → Sauvegarde et restauration**.
 2. Sous le bouton, laisse **Tag imported** (tag importé) et **Tag source** (tag de source) cochés pour appliquer les tags **Imported** et **Backup** aux personnages, personas, lorebooks, presets et chats importés. Décoche-les pour tout restaurer exactement comme avant.
 3. Clique sur **Importer un profil (JSON/ZIP)**.
-4. Choisis `marinara-profile.json`, `marinara-profile.zip` ou un `.zip` de sauvegarde. Le bouton affiche **Scanning Profile...**.
+4. Choisis `marinara-profile.json`, `marinara-profile.zip` ou un `.zip` de sauvegarde. Le bouton affiche **Analyse du profil...**.
 5. Lis la fenêtre **Importer un profil**. Elle liste ce que Marinara a trouvé. Les éléments déjà présents dans Marinara sont remplacés par les versions du fichier, sauf si tu [ajoutes seulement ce qui manque](#only-add-whats-missing).
-6. Clique sur **Import**, ou sur **Cancel** pour arrêter. Le bouton affiche **Importing Profile...**. Marinara enregistre d'abord une copie de sécurité de tes données, puis une barre de progression suit. Quand c'est fini, un message indique que le profil a été importé.
+6. Clique sur **Importer**, ou sur **Annuler** pour arrêter. Le bouton affiche **Import du profil...**. Marinara enregistre d'abord une copie de sécurité de tes données, puis une barre de progression suit. Quand c'est fini, un message indique que le profil a été importé.
 
 Si ça n'a pas marché :
 
@@ -175,7 +175,7 @@ Utilise ceci seulement si **Importer un profil** ne peut pas être utilisé. Le 
 
 Garde le fichier `.encryption-key` avec le dossier `storage`, sinon les clés API enregistrées ne peuvent pas être lues. Une sauvegarde de l'application pour iPhone ou iPad ne contient pas ce fichier. Saisis alors à nouveau tes clés API.
 
-La liste **Existing backups** (sauvegardes existantes) dans **Sauvegarde et restauration** est normalement vide. Tu n'en as pas besoin.
+La liste **Sauvegardes existantes** dans **Sauvegarde et restauration** affiche les dossiers de sauvegarde créés par **Faire d'abord une sauvegarde** quand tu as [effacé des données](clearing-data.md). Marinara les conserve jusqu'à ce que tu les supprimes à cet endroit.
 
 ## Guides associés
 

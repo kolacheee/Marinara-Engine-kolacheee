@@ -88,10 +88,10 @@ Mac에서는 별도 안내가 없으면 <kbd>Ctrl</kbd>는 <kbd>⌘</kbd>, <kbd>
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | 버전 저장: 캐릭터나 페르소나를 저장하고 버전을 올립니다. |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>         | 프롬프트·파일 편집기 들여쓰기·내어쓰기 |
 | <kbd>Esc</kbd>, then <kbd>Tab</kbd>                      | 프롬프트 입력창 벗어나기 |
-| <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Esc</kbd>            | Game Assets 전체 선택·해제 |
+| <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Esc</kbd>            | Game assets 전체 선택·해제 |
 | <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd> | 핸들 포커스에서 사이드바·분할선 크기 조정 |
 
-### Game Mode
+### Game mode
 
 | 단축키 | 동작 |
 | --- | --- |

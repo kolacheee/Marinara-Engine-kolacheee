@@ -23,12 +23,12 @@ La actividad de Noodle está desactivada de forma predeterminada. No se genera n
 
 Noodle es un paquete de agente descargable. Instálalo una vez.
 
-1. Abre el panel **Agents** (Agentes) con el icono de destellos de la barra superior y haz clic en **Agent organizer** (Organizador de agentes).
+1. Abre **Biblioteca → Agentes** y ve a la pestaña **Todos**.
 2. Busca **Noodle** y haz clic en **Get** (Obtener).
 3. Reinicia Marinara Engine cuando se te pida, para que se pueda cargar su código de servidor. Para reiniciarlo, ciérralo y vuelve a iniciarlo como lo haces normalmente. Consulta [Instalación](../INSTALLATION.md).
-4. Abre **Home** (Inicio) y haz clic en la pestaña **Noodle**, junto a **Professor**.
+4. Abre **Inicio** y haz clic en **Noodle** junto a **Profesora**. Se abre en su propia pestaña.
 
-La línea de tiempo de Noodle se abre dentro del navegador de Home de Marinara. Para salir, haz clic en **Home** en la barra superior, elige otra pestaña o abre un chat. En un teléfono o una ventana estrecha, Noodle usa un diseño para móviles (consulta [Noodle en un teléfono](#noodle-on-a-phone)).
+La línea de tiempo de Noodle se abre dentro del navegador de Home de Marinara. Para salir, elige otra pestaña de Home o abre un chat. En un teléfono o una ventana estrecha, Noodle usa un diseño para móviles (consulta [Noodle en un teléfono](#noodle-on-a-phone)).
 
 ## La línea de tiempo
 
@@ -80,7 +80,7 @@ Las notificaciones necesitan una persona activa. Sin ella, el panel está vacío
 
 Abre **Profile** (Perfil) en la barra lateral izquierda, o haz clic en el nombre o el avatar de cualquier cuenta.
 
-Tu propio perfil tiene **Edit profile** (Editar perfil). Cambia tu **Display name** (Nombre visible), **@name**, **Bio** (Biografía) y **Location** (Ubicación), y luego haz clic en **Save** (Guardar). También puedes hacer clic en el banner o el avatar para subir una imagen. La IA escribe el perfil de un personaje, y puedes editarlo de la misma forma una vez que el personaje esté invitado.
+Tu propio perfil tiene **Editar perfil**. Cambia tu **Nombre visible**, **@name**, **Biografía** y **Ubicación**, y luego haz clic en **Guardar**. También puedes hacer clic en el banner o el avatar para subir una imagen. La IA escribe el perfil de un personaje, y puedes editarlo de la misma forma una vez que el personaje esté invitado.
 
 Cuando editas el perfil de un personaje, aparecen dos ajustes más debajo de los campos, que se guardan al instante.
 

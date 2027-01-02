@@ -6,11 +6,11 @@ Modele Live2D nie są obsługiwane. Licencja Live2D wymaga osobnej umowy nawet w
 
 ## Instalowanie agentów awatarów
 
-Obaj agenci są dostępni na ekranie **Agent organizer** (organizowanie agentów) w każdej instalacji, w filtrach **Roleplay** i **Game**. Wymagają aplikacji Marinara Engine w wersji 2.5.1 lub nowszej. Starsza wersja aplikacji odmawia ich instalacji. Każdego z nich pobiera się osobno, więc zainstaluj tylko tego agenta, którego chcesz. Obaj działają dla postaci i person w czatach w trybie Roleplay i Game, a podczas czatu nie wysyłają żadnych dodatkowych zapytań do twoich modeli AI.
+Obaj agenci są dostępni w **Biblioteka → Agenci**, na zakładce **Wszystkie**, w każdej instalacji, w filtrach **Roleplay** i **Game**. Wymagają aplikacji Marinara Engine w wersji 2.5.1 lub nowszej. Starsza wersja aplikacji odmawia ich instalacji. Każdego z nich pobiera się osobno, więc zainstaluj tylko tego agenta, którego chcesz. Obaj działają dla postaci i person w czatach w trybie Roleplay i Game, a podczas czatu nie wysyłają żadnych dodatkowych zapytań do twoich modeli AI.
 
-1. Otwórz **Agents → Agent organizer** (agenci, organizowanie agentów) i zainstaluj **2D Avatars**, **3D Avatars** albo obu agentów. Żaden z nich nie wymaga restartu.
+1. Otwórz **Biblioteka → Agenci** i zainstaluj **2D Avatars**, **3D Avatars** albo obu agentów. Żaden z nich nie wymaga restartu.
 2. Skonfiguruj każdy awatar na stronie agenta (zobacz [Konfigurowanie awatara](#set-up-an-avatar)).
-3. W czacie w trybie Roleplay albo Game otwórz **Chat settings → Agents → Misc agents** (ustawienia czatu, agenci, agenci różni) i dodaj agenta.
+3. W czacie w trybie Roleplay albo Game otwórz **Ustawienia czatu → Agenci → Postacie ożywają** i dodaj agenta.
 
 Awatar pojawia się w czacie w trybie Roleplay, Visual novel albo Game, gdy agenci są włączeni, a odpowiedni agent jest dodany. Działa z agentem Expression Engine i bez niego. Awatar nie ukrywa sprite'a całej sylwetki, więc jeśli awatar ma go zastąpić, wyłącz ten sprite samodzielnie. Awatary pojawiają się tam, gdzie byłby sprite całej sylwetki, i mają ten sam rozmiar.
 
@@ -43,7 +43,7 @@ Układ jest zapisywany dla tego czatu na tym urządzeniu. Nie synchronizuje się
 
 ### Gdzie leżą pliki awatarów
 
-Importowane pliki są sprawdzane przed zapisaniem. Jedynym limitem rozmiaru jest zwykły limit wgrywania na serwerze. Pliki leżą w folderze danych w `avatar-models/<character or persona>/<id>/`, obok pliku `avatar.json` z ustawieniami. Kopie zapasowe i eksporty profilu obejmują ten folder. Usunięcie postaci lub persony usuwa jej awatar, podobnie jak wyczyszczenie wszystkich **Characters** (postacie), **Personas** (persony) albo **Media & assets** (multimedia i zasoby) w sekcji Danger zone ustawień. Eksport karty postaci nigdy nie zawiera awatarów.
+Importowane pliki są sprawdzane przed zapisaniem. Jedynym limitem rozmiaru jest zwykły limit wgrywania na serwerze. Pliki leżą w folderze danych w `avatar-models/<character or persona>/<id>/`, obok pliku `avatar.json` z ustawieniami. Kopie zapasowe i eksporty profilu obejmują ten folder. Usunięcie postaci lub persony usuwa jej awatar, podobnie jak wyczyszczenie wszystkich **Postacie**, **Persony** albo **Media i zasoby** w **Ustawienia → Dane → Usuń dane**. Eksport karty postaci nigdy nie zawiera awatarów.
 
 ### Czaty grupowe
 
@@ -229,11 +229,11 @@ Na stronie **2D Avatars** wybierz postać lub personę, a potem użyj sekcji **M
 
 ### Miny z awatara
 
-**Make faces from the avatar** (tworzenie min z awatara) tworzy miny bez tła, także dla postaci lub persony, która nie ma jeszcze sprite'ów. Wymaga awatara i konta do generowania obrazów. Otwiera to samo generowanie sprite'ów co edytory postaci i persony, z awatarem jako referencją.
+**Make faces from the avatar** (tworzenie min z awatara) tworzy miny bez tła, także dla postaci lub persony, która nie ma jeszcze sprite'ów. Wymaga awatara i połączenia do generowania obrazów. Otwiera to samo generowanie sprite'ów co edytory postaci i persony, z awatarem jako referencją.
 
 1. Wybierz **All faces** (wszystkie miny), czyli wszystkie 29 emocji, **Main faces** (główne miny), czyli sześć głównych, **Missing faces** (brakujące miny), czyli te jeszcze niezapisane, albo wybierz miny samodzielnie. Każda dodatkowa emocja jest w wierszu swojej głównej miny, dopóki nie ma własnej miny.
 2. Miny są rysowane partiami, najpierw główne. Starsze modele GPT Image rysują jedną minę na obrazek. Obrazek, którego nie udało się utworzyć, jest ponawiany raz. Jeśli znów się nie uda, tworzenie zatrzymuje się z przyciskiem **Retry picture** (ponowienie obrazka). **Review prompt** (przegląd promptu) pokazuje prompt tego obrazka i powód niepowodzenia. Edytuj go i kliknij **Retry picture**, żeby spróbować ponownie z twoją zmianą, która dotyczy tylko tego obrazka. **Cancel** (anuluj) zachowuje już utworzone miny.
-3. Przy włączonej opcji **Przeglądaj prompty obrazów i wideo** przeglądasz wszystkie prompty naraz, zanim zostanie wysłany pierwszy. Każda mina jest rysowana z otwartymi oczami i zamkniętymi ustami, żeby obrazki mrugania i mówienia miały co zamykać i otwierać.
+3. Przy włączonej opcji **Przeglądaj prompty przed wysłaniem** przeglądasz wszystkie prompty naraz, zanim zostanie wysłany pierwszy. Każda mina jest rysowana z otwartymi oczami i zamkniętymi ustami, żeby obrazki mrugania i mówienia miały co zamykać i otwierać.
 4. Jeśli twój model obrazów nie potrafi rysować przezroczystych obrazów, Marinara prosi o jednolity kolor i go usuwa. Miny są zapisywane jako sprite'y postaci lub persony. Nowy sprite zastępuje sprite o tej samej nazwie, więc jeśli chcesz zachować stary, zmień nazwę w ostatnim kroku.
 
 Pod sekcją **Make faces from the avatar** wiersz taki jak `Faces saved: 24 of 29. Missing: Love, Relief, Confusion, Fear, Realization.` liczy miny na podstawie zapisanych sprite'ów, więc jest aktualny także wtedy, gdy wrócisz później. Mina się liczy, gdy jakiś sprite ma jej nazwę, w dowolnym folderze, na przykład `happy`, `Happy` albo `happy_2`. Mina pod inną nazwą się nie liczy. Na przykład gdy masz tylko `joy`, happy nadal brakuje. Jeśli tworzenie zatrzymało się wcześniej, wybierz **Make missing faces** (utworzenie brakujących min), żeby otworzyć tworzenie min z wybranymi tylko brakującymi minami. **Missing faces** nigdy nie wybiera już zapisanej miny.
@@ -248,27 +248,27 @@ Każda mina, którą awatar pokazuje dla jakiejś emocji, to jeden wiersz z jej 
 
 Wiersz pod tytułem liczy wszystkie obrazki, na przykład `Pictures saved: 40 of 58. Still to make: 8. Waiting for a missing face: 10.` Mina, która nie została jeszcze utworzona, nie ma wiersza, bo jej obrazki rysuje się na jej podstawie. Mina, której sprite usunięto, również nie może dostać obrazków, bo nie ma z czego ich narysować. Emocja pokazywana własną miną pod inną nazwą, na przykład `scared` dla fear, używa obrazków tej miny i nie jest liczona jako czekająca. Ostatnia karta wymienia miny do utworzenia i ma przycisk **Make missing faces**. Ich zapisanie dodaje ich wiersze i zachowuje już zapisane obrazki.
 
-1. Sprawdź **Image model** (model obrazów; twoje domyślne konto do generowania obrazów jest wybrane automatycznie).
-2. Kliknij **Make** (utworzenie) przy jednym brakującym obrazku albo przycisk **Make N pictures** (tworzenie N obrazków), żeby utworzyć wszystkie. Każdy obrazek to jedno zapytanie o obraz. Przy włączonej opcji **Przeglądaj prompty obrazów i wideo** najpierw widzisz każdy prompt i możesz go edytować.
+1. Sprawdź **Model obrazów** (model obrazów; twoje domyślne połączenie do generowania obrazów jest wybrane automatycznie).
+2. Kliknij **Make** (utworzenie) przy jednym brakującym obrazku albo przycisk **Make N pictures** (tworzenie N obrazków), żeby utworzyć wszystkie. Każdy obrazek to jedno zapytanie o obraz. Przy włączonej opcji **Przeglądaj prompty przed wysłaniem** (w Ustawieniach) najpierw widzisz każdy prompt i możesz go edytować.
 3. Nowe obrazki pojawiają się po kolei. Przy udanych wybierz **Keep** (zachowanie), a przy pozostałych **Try again** (ponowna próba). **Try again** rysuje też od nowa obrazek, który już masz. Rysowany ponownie obrazek pozostaje przyciemniony, z kołowrotkiem. **Cancel** zatrzymuje rysowanie, także na serwerze. Jeśli **Try again** się nie uda, zostaje stary obrazek. Aby utworzyć zachowany obrazek od nowa, najpierw wybierz **Kept** (zachowany), żeby przestać go zachowywać.
 4. Wybierz **Save kept pictures** (zapisanie zachowanych obrazków). Stają się one obrazkami mrugania i mówienia awatara i leżą obok kopii sprite'a, z którego powstały, więc zawsze się pokrywają. Jeśli przed zapisaniem podmienisz sprite, utwórz jego obrazki ponownie.
 
-Przy koncie do generowania obrazów, które przyjmuje obraz referencyjny, twój sprite jest jedynym obrazem referencyjnym, w rozmiarze i proporcjach akceptowanych przez model, z promptem, który prosi o zmianę tylko oczu albo ust. Modele przesuwają, skalują albo uzupełniają marginesami obrazek, który zwracają, więc najpierw jest on dopasowywany do twojego sprite'a. Wycinane są z niego tylko oczy (przy mrugnięciu) albo usta (przy mówieniu). Wszystko inne to niezmienione piksele twojego sprite'a, więc awatar nie przeskakuje. Jeśli oczy się nie zamknęły, usta się nie otworzyły albo obrazek był zbyt przesunięty, żeby dało się go dopasować, tworzenie obrazka kończy się błędem z komunikatem. Spróbuj ponownie.
+Przy połączeniu do generowania obrazów, które przyjmuje obraz referencyjny, twój sprite jest jedynym obrazem referencyjnym, w rozmiarze i proporcjach akceptowanych przez model, z promptem, który prosi o zmianę tylko oczu albo ust. Modele przesuwają, skalują albo uzupełniają marginesami obrazek, który zwracają, więc najpierw jest on dopasowywany do twojego sprite'a. Wycinane są z niego tylko oczy (przy mrugnięciu) albo usta (przy mówieniu). Wszystko inne to niezmienione piksele twojego sprite'a, więc awatar nie przeskakuje. Jeśli oczy się nie zamknęły, usta się nie otworzyły albo obrazek był zbyt przesunięty, żeby dało się go dopasować, tworzenie obrazka kończy się błędem z komunikatem. Spróbuj ponownie.
 
-Niektóre konta nie potrafią edytować obrazów, na przykład Pollinations, Horde albo workflow ComfyUI bez miejsca na obraz referencyjny. Przy takim koncie **Make** rysuje nową minę razem z jej obrazkami mrugania i mówienia na jednym obrazku, żeby wszystkie trzy do siebie pasowały, tak jak w sekcji [Miny z awatara](#faces-from-the-avatar). Wiersz pokazuje **New face** (nowa mina). **Keep** zachowuje minę razem z oboma obrazkami, a zapisanie sprawia, że nowa mina staje się miną tej emocji. Twój sprite się nie zmienia. Wymaga to wyglądu albo opisu postaci lub persony.
+Niektóre połączenia nie potrafią edytować obrazów, na przykład Pollinations, Horde albo workflow ComfyUI bez miejsca na obraz referencyjny. Przy takim połączeniu **Make** rysuje nową minę razem z jej obrazkami mrugania i mówienia na jednym obrazku, żeby wszystkie trzy do siebie pasowały, tak jak w sekcji [Miny z awatara](#faces-from-the-avatar). Wiersz pokazuje **Nowa mina** (nowa mina). **Zachowaj** zachowuje minę razem z oboma obrazkami, a zapisanie sprawia, że nowa mina staje się miną tej emocji. Twój sprite się nie zmienia. Wymaga to wyglądu albo opisu postaci lub persony.
 
 <a id="mesh-avatar"></a>
 
 ### Awatar mesh
 
 1. Wybierz **Sprite to use** (sprite do użycia). Neutralny sprite całej sylwetki jest wybrany automatycznie, jeśli istnieje. Najlepiej sprawdza się sprite całej sylwetki albo popiersie zwrócone przodem.
-2. Wybierz **Chat provider that can see pictures** (dostawca czatu, który widzi obrazy). **The agent's provider** (dostawca agenta) używa dostawcy ustawionego na stronie 2D Avatars, a w drugiej kolejności twojego domyślnego konta agentów. Jego model musi przyjmować obrazy.
+2. Wybierz **Chat provider that can see pictures** (dostawca czatu, który widzi obrazy). **The agent's provider** (dostawca agenta) używa dostawcy ustawionego na stronie 2D Avatars, a w drugiej kolejności twojego domyślnego połączenia agentów. Jego model musi przyjmować obrazy.
 3. Wybierz **Make mesh avatar** (utworzenie awatara mesh). Model czatu znajduje twarz, a Marinara buduje awatar z twojego sprite'a w niezmienionej postaci. **Cancel** przerywa tworzenie.
 4. Sprawdź podgląd: obrysy powinny leżeć na oczach, brwiach i ustach. Wybierz **Save as mesh avatar** (zapisanie jako awatar mesh) albo **Discard** (odrzucenie) i spróbuj innego sprite'a lub modelu.
 
 Wygenerowany awatar mesh porusza głową, oczami, brwiami i ustami, a mruga i mówi własnymi powiekami i ustami. Włosy poruszają się razem z głową. Dłonie, pojedyncze kosmyki i zwisające akcesoria nie poruszają się osobno. Dla małego sprite'a Marinara buduje awatar z powiększonej kopii, żeby usta pasowały do twarzy. Gdy twarz wypełnia większość dużego sprite'a, używana jest mniejsza kopia, żeby tworzenie trwało krótko.
 
-Twój sprite trafia do konta do generowania obrazów przy obrazkach mrugania i mówienia (oraz do jego zapasowego konta do generowania obrazów, jeśli jest ustawione i przyjmuje obraz referencyjny), a do modelu czatu przy awatarze mesh. Konto, które nie potrafi edytować obrazów, dostaje tylko prompt, który zawiera wygląd. Prompty są częścią agenta 2D Avatars. Przy włączonej opcji **Przeglądaj prompty obrazów i wideo** możesz przeczytać i zmienić każdy prompt. Przy włączonym trybie diagnostycznym każdy prompt trafia do logu serwera.
+Twój sprite trafia do połączenia do generowania obrazów przy obrazkach mrugania i mówienia (oraz do jego zapasowego połączenia do generowania obrazów, jeśli jest ustawione i przyjmuje obraz referencyjny), a do modelu czatu przy awatarze mesh. Połączenie, które nie potrafi edytować obrazów, dostaje tylko prompt, który zawiera wygląd. Prompty są częścią agenta 2D Avatars. Przy włączonej opcji **Przeglądaj prompty przed wysłaniem** możesz przeczytać i zmienić każdy prompt. Przy włączonym trybie diagnostycznym każdy prompt trafia do logu serwera.
 
 ## Tworzenie własnego modelu
 

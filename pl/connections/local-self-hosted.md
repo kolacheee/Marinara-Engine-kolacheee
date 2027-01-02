@@ -58,7 +58,7 @@ Każdy z wymienionych serwerów ma własny kafelek w sekcji **Samodzielnie hosto
 
 Nazwy zakończone `.local` (na przykład `http://gpu-box.local:11434/v1`) działają bez żadnego ustawienia, tak jak `localhost`.
 
-W oknie **Edit model** (edycja modelu) pole adresu ostrzega: "Only use URLs from providers you trust. A malicious endpoint could intercept your messages and API keys." Wpisuj wyłącznie adres skonfigurowany samodzielnie albo taki, któremu w pełni ufasz.
+Wpisuj wyłącznie adres skonfigurowany samodzielnie albo taki, któremu w pełni ufasz. Złośliwy serwer może przechwycić twoje wiadomości i klucze API.
 
 W systemie Windows działający serwer nadal może być blokowany. Jeśli Marinara go nie wykrywa, może go blokować Zapora Windows Defender. Otwórz **Windows Security → Firewall & network protection → Allow an app through firewall** (Zabezpieczenia Windows, Zapora i ochrona sieci, Zezwalaj aplikacji na dostęp przez zaporę) i dodaj Node.js albo program swojego serwera.
 
@@ -68,7 +68,7 @@ W systemie Windows działający serwer nadal może być blokowany. Jeśli Marina
 
 Przycisk **Połącz** już sprawdził adres. Żeby sprawdzić, czy model odpowiada:
 
-1. Kliknij swój model w panelu **Connections**. Otwiera się edytor modelu.
+1. W panelu **Połączenia** kliknij **⋯** przy koncie i wybierz **Testuj**. Sprawdza to dostępność adresu i pokazuje, ile czasu zajęło sprawdzenie.
 2. W sekcji **Testy połączenia** kliknij **Wyślij wiadomość testową**. Test wysyła krótką wiadomość i pokazuje odpowiedź wraz z liczbą zużytych tokenów i przyczyną zakończenia. **Ucięto po osiągnięciu limitu odpowiedzi** oznacza, że zatrzymał ją limit **Maksymalna liczba tokenów wyjściowych**.
 
 Gdy test się powiedzie, otwórz czat i wybierz model w oknie **Model dla tego czatu**. Zobacz [Wybór modelu dla jednego czatu](connecting-to-a-provider.md#choosing-a-model-for-one-chat).
@@ -103,7 +103,7 @@ Ten sam model może odpowiadać na pytania decyzyjne, na przykład sprawdzać ak
 
 Przy połączeniu zgodnym z OpenAI z serwerem na twoim komputerze lub w sieci domowej Marinara wysyła dwa żądania naraz, według kolejności zadań: najpierw agenci działający przed odpowiedzią, potem odpowiedź, następnie agenci działający równolegle z nią lub po niej, a na końcu wszystko inne. Jedno z dwóch miejsc pozostaje wolne na odpowiedź, więc tracker ani pomocnik pamięci nigdy nie opóźniają jej swoim żądaniem.
 
-Jeśli twój serwer obsługuje jednocześnie inną liczbę żądań (na przykład przez `OLLAMA_NUM_PARALLEL` w Ollama albo ustawienie równoległości w LM Studio lub KoboldCpp), kliknij **Klucz, adres, saldo** na karcie połączenia, żeby otworzyć **Edytuj połączenie**, otwórz **Więcej opcji** i ustaw **Równoległe żądania** na tę samą liczbę (puste pole pokazuje 2). Przy limicie co najmniej dwóch żądań trackery i zadania w tle zostawiają jedno wolne miejsce na odpowiedź. Przy limicie 1 Marinara wysyła jedno żądanie naraz, więc odpowiedź może czekać, aż działający tracker skończy pracę.
+Jeśli twój serwer obsługuje jednocześnie inną liczbę żądań (na przykład przez `OLLAMA_NUM_PARALLEL` w Ollama albo ustawienie równoległości w LM Studio lub KoboldCpp), kliknij **Klucz, adres, saldo** na karcie połączenia, żeby otworzyć **Edytuj połączenie**, otwórz **Więcej opcji** i ustaw **Równoległe żądania** na tę samą liczbę (puste pole pokazuje 2). Przy limicie co najmniej dwóch żądań trackery i zadania w tle zostawiają jedno wolne miejsce na odpowiedź. Przy limicie 1 Marinara wysyła jedno żądanie naraz, więc odpowiedź może czekać, aż działający tracker skończy pracę. Konto nazwanej usługi, takiej jak OpenAI, korzystające z serwera proxy na twoim komputerze nie ma limitu, dopóki go tutaj nie ustawisz.
 
 ## Przełącznik Treat as local/custom endpoint
 

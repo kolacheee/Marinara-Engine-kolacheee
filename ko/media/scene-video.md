@@ -6,11 +6,11 @@
 
 Game mode와 **Animate illustration**(삽화 애니메이션 만들기)은 항상 그림에서 시작하므로 먼저 그림을 생성하거나 업로드하세요. Roleplay에서 `/video`와 Gallery의 **Video**(비디오) 버튼은 Illustrator의 **First frame**(첫 프레임) 설정을 따릅니다. First frame을 고르지 않으면 그림이 필요 없습니다.
 
-장면 동영상에는 이미지 모델이 아니라 동영상 모델이 필요합니다. 완성된 클립은 채팅과 함께 저장되고 Gallery에 표시되며, 거기서 고정하거나 다운로드하거나 볼 수 있습니다.
+장면 동영상에는 일반 이미지 생성과 별개의 연결 유형인 **Video generation**(동영상 생성)을 씁니다. 완성된 클립은 채팅과 함께 저장되고 Gallery에 표시되며, 거기서 고정하거나 다운로드하거나 볼 수 있습니다.
 
 ## 동영상 서비스 설정하기
 
-1. 상단 바에서 **Connections**(연결)를 클릭한 다음 **Add**(추가)를 클릭하세요. **Add account**(계정 추가) 창이 열립니다.
+1. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)을 클릭하세요. 서비스 목록이 열립니다.
 2. 종류 버튼에서 **Video**(동영상)를 클릭하고 서비스를 고르세요. 서비스 목록은 아래에 있습니다.
 3. 클라우드 서비스라면 API 키를 붙여넣으세요. 로컬 ComfyUI에는 필요 없습니다. SwarmUI는 서버에 계정이 필요한 경우에만 Swarm Auth token이 필요합니다.
 4. **Connect**(연결)를 클릭하세요. **Found in … — use it for:**(찾은 모델의 용도)에서 **Video**에 체크하세요. 그 행에 빈 입력란이 있으면 모델 ID를 입력하세요. **Done**(완료)을 클릭하세요. NanoGPT에는 기본값이 없으므로 목록에서 하나를 고르세요. ComfyUI와 SwarmUI에서는 입력란을 비워 두어도 됩니다. 워크플로가 `%model%`을 쓸 때만 모델을 입력하세요.
@@ -40,7 +40,7 @@ Google은 2026년 10월 22일에 Veo 모델과 `gemini-omni-flash-preview`의 �
 
 ### 기본 동영상 모델로 지정하기
 
-채팅에 자체 동영상 모델이 없을 때 쓸 모델을 정하려면 **Connections** 패널의 **Jobs**(작업) 탭에서 **Video** 작업을 설정하세요. Chat settings(채팅 설정)와 게임 설정 마법사에는 이 값이 **Default video provider**(기본 동영상 연결)로 표시됩니다. 채팅 모델도 기본값도 없으면 동영상 동작을 할 때 모델을 고르라는 경고가 표시됩니다.
+채팅에 자체 동영상 모델이 없을 때 쓸 모델을 정하려면 **Jobs**(작업) 탭(**Connections**(연결) 페이지의 **Main model**(메인 모델) 아래에 있는 **Jobs ›**(작업 ›))에서 **Video** 작업을 설정하세요. Chat settings(채팅 설정)와 게임 설정 마법사에는 이 값이 **Default video provider**(기본 동영상 연결)로 표시됩니다. 채팅 모델도 기본값도 없으면 동영상 동작을 할 때 모델을 고르라는 경고가 표시됩니다.
 
 ### 동영상 프롬프트 지시문
 
@@ -82,9 +82,9 @@ Gallery 위쪽 동작 줄의 **Video**는 `/video`와 마찬가지로 가장 최
 
 - **First frame**: Illustrator의 **First frame** 설정을 따릅니다. 가장 최근 답변을 그린 새 Illustrator 그림(먼저 그린 다음 움직이게 만듭니다), 캐릭터의 아바타나 스프라이트, 또는 그림 없음 중 하나입니다. 아무것도 고르지 않으면 이야기만으로 클립을 만듭니다.
 - **아바타**: 클립은 페르소나를 포함해 설명에서 처음 이름이 나온 사람에서 시작합니다. 다른 사람과 겹치지 않는 이름 일부를 대문자로 시작해 적으면 충분합니다("Dr. Lena Kowalski"의 "Lena"처럼). 아무도 이름을 대지 않으면 채팅의 캐릭터에서 시작합니다.
-- **검토**: **Review image and video prompts**(전송 전에 미디어 프롬프트 표시)가 켜져 있으면 클립의 프롬프트를 먼저 검토하고 수정할 수 있습니다.
-- **맥락**: AI는 Illustrator가 그림을 만들 때와 같은 수의 최근 메시지를 읽습니다(Illustrator 설정 화면의 **Agent budget**(에이전트 예산) 아래에 있는 Illustrator의 **Context size**(컨텍스트 크기)).
-- **그림 없음**: 그림 없이 또는 아바타에서 시작하는 클립은 AI가 장면을 직접 묘사합니다. 그 지시문은 **Settings → Images & video → Prompt overrides → Video prompt templates** 아래의 **Roleplay clip director**입니다.
+- **검토**: **Review prompts before sending**(전송 전 프롬프트 검토)가 켜져 있으면 클립의 프롬프트를 먼저 검토하고 수정할 수 있습니다.
+- **맥락**: AI는 Illustrator가 그림을 만들 때와 같은 수의 최근 메시지를 읽습니다(Illustrator 설정 화면의 **Agent budget**(에이전트 예산) 아래에 있는 Illustrator의 **Chat history**(채팅 히스토리)).
+- **그림 없음**: 그림 없이 또는 아바타에서 시작하는 클립은 AI가 장면을 직접 묘사합니다. 그 지시문은 **Settings → Media → Prompt overrides**(설정 → 미디어 → 프롬프트 재정의) 아래의 **Roleplay clip director**입니다.
 
 완성된 클립은 그림이 더 이전 답변에서 나왔더라도 가장 최근 답변 아래에서 바로 재생됩니다. 클립이 저절로 떠 있는 창으로 열리지는 않습니다. 떠 있는 창으로 띄우려면 **Videos**에서 **Pin video to chat**(비디오를 채팅에 고정)을 쓰세요. 메시지에서 클립을 없애려면 클립의 **X** 버튼을 누르세요. 클립은 Gallery에 남습니다.
 
@@ -94,7 +94,7 @@ Gallery 위쪽 동작 줄의 **Video**는 `/video`와 마찬가지로 가장 최
 
 1. 게임에 장면 일러스트가 있는지 확인하세요. **Illustrate**(이미지 생성)로 만들 수 있습니다. 클립은 가장 최근 일러스트에서 시작합니다.
 2. Gallery 위쪽 동작 줄에서 **Video**를 클릭하세요.
-3. **Review image and video prompts**가 켜져 있다면(**Settings → Images & video → Overall generations**(설정 → 이미지 및 동영상 → 전체 생성)) 프롬프트를 확인하거나 수정한 뒤 **Generate**(생성)를 클릭하세요. 취소하면 요청이 시작되지 않습니다.
+3. **Review prompts before sending**가 켜져 있다면(**Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)) 프롬프트를 확인하거나 수정한 뒤 **Generate**(생성)를 클릭하세요. 취소하면 요청이 시작되지 않습니다.
 4. 버튼에 **Generating...**(생성 중...)이 표시되고, 동영상 생성이 진행 중이라는 배너가 나타납니다.
 5. 완료되면 클립이 **Videos**에 나타납니다.
 
@@ -108,7 +108,7 @@ Gallery 위쪽 동작 줄의 **Video**는 `/video`와 마찬가지로 가장 최
 2. 그림 위에 마우스를 올리세요.
 3. **Animate illustration** 버튼(필름 아이콘)을 클릭하세요.
 
-프롬프트 검토를 켜 두면 그 그림에 쓰일 완성된 프롬프트, 길이, 화면 비율, 해상도가 창에 그대로 표시됩니다. 여기서 수정한 내용은 그 클립에만 적용됩니다. Roleplay에서 동작을 계획하는 AI는 Illustrator와 같은 수의 최근 메시지를 읽되, 그 그림이 속한 답변까지만 읽습니다. 이 AI의 재사용 지시문은 **Settings → Images & video → Prompt overrides → Video prompt templates** 아래의 **Roleplay gallery animation director**(롤플레이 갤러리 애니메이션 디렉터)입니다.
+프롬프트 검토를 켜 두면 그 그림에 쓰일 완성된 프롬프트, 길이, 화면 비율, 해상도가 창에 그대로 표시됩니다. 여기서 수정한 내용은 그 클립에만 적용됩니다. Roleplay에서 동작을 계획하는 AI는 Illustrator와 같은 수의 최근 메시지를 읽되, 그 그림이 속한 답변까지만 읽습니다. 이 AI의 재사용 지시문은 **Settings → Media → Prompt overrides**(설정 → 미디어 → 프롬프트 재정의) 아래의 **Roleplay gallery animation director**(롤플레이 갤러리 애니메이션 디렉터)입니다.
 
 **Videos**의 각 클립은 그 자리에서 재생되며 길이와 모델 이름이 함께 표시됩니다. **Pin video to chat**이나 **Download scene video**(장면 비디오 다운로드)를 쓰세요. 클립이 없으면 탭에 **No videos yet**(아직 비디오가 없습니다)이라고 표시됩니다.
 
@@ -194,16 +194,16 @@ Game mode 채팅을 만들 때는 설정 마법사의 **Features** 단계에서 
 
 ## 동영상 생성 설정
 
-일부 동영상 기본값은 앱 전체에 적용됩니다. **Settings → Images & video**(설정 → 이미지 및 동영상)를 열고 **Video generation** 항목("Set default clip lengths for Game, Gallery, and Calls")을 찾으세요.
+일부 동영상 기본값은 앱 전체에 적용됩니다. **Settings → Media**(설정 → 미디어)를 열고 **Video generation** 항목("Set default clip lengths for Game, Gallery, and Calls")을 찾으세요.
 
 - **Default scene video length**(기본 장면 동영상 길이): 선택한 동영상 모델에 자체 길이가 없을 때만 쓰입니다. 기본값은 10초입니다. 범위는 1에서 60입니다.
-- 같은 탭의 **Prompt overrides**(프롬프트 재정의) 섹션에 있는 **Video prompt templates**: 재사용하는 동영상 프롬프트 틀을 편집합니다. **Roleplay gallery animation director**는 Roleplay gallery 클립을 만들기 전에 Prompt model로 보내는 지시문을 정합니다. 이 지시문의 `${durationSeconds}` 변수는 클립 길이로 바뀝니다.
+- **Video generation prompt overrides**(동영상 생성 프롬프트 재정의): 재사용하는 동영상 프롬프트 틀을 편집합니다. **Roleplay gallery animation director**는 Roleplay gallery 클립을 만들기 전에 Prompt model로 보내는 지시문을 정합니다. 이 지시문의 `${durationSeconds}` 변수는 클립 길이로 바뀝니다.
 - **Max videos per reply**(응답당 동영상 수): Conversation 캐릭터들이 답변 하나에서 보낼 수 있는 동영상 메시지 수이자, Illustrator가 Roleplay 답변 하나에 추가하는 클립 수입니다. 기본값은 3입니다. 범위는 1에서 10입니다. Conversation 캐릭터 하나는 최대 하나만 보냅니다. 이 한도는 그룹 채팅이나 여러 동영상을 한 번에 요청할 때 중요합니다. 더 많은 캐릭터가 클립을 보내게 하려면 값을 높이세요. 요청을 아끼려면 낮추세요. 한도를 넘는 클립은 건너뜁니다. `/video`와 Gallery의 **Video** 버튼은 이 한도에 포함되지 않습니다.
 - **Animated expression length**(애니메이션 표정 길이)는 움직이는 초상화 스프라이트에 속한 설정입니다. [애니메이션 표정](animated-expressions.md)을 참고하세요.
 
 ## 스토리보드
 
-다운로드 가능한 Storyboard agent는 장면을 순서가 있는 키프레임 그림으로 만들고, 동영상 모델로 움직이게 할 수 있습니다. [Storyboard agent 가이드](../game/storyboard.md)를 참고하세요. ComfyUI의 LTX 2.3 워크플로는 [Game mode의 LTX 2.3 Storyboard](ltx-2-3-storyboards.md)를 참고하세요.
+다운로드 가능한 Storyboard 에이전트는 Roleplay와 Game mode에서 순서가 있는 키프레임 이미지와 클립을 만듭니다. 애니메이션이 켜져 있으면 Marinara가 선택한 동영상 모델과 에이전트의 **Storyboard video prompt**로 생성에 성공한 각 키프레임을 움직이게 만듭니다. [Storyboard 에이전트 가이드](../game/storyboard.md)를 참고하세요.
 
 ## 문제 해결
 
@@ -229,7 +229,7 @@ Seedance에는 그림에 접근할 공개 링크가 필요합니다. 로컬 서�
 
 ### 동영상 요청이 계속 실패합니다
 
-계정에 유효한 API 키와 동영상 사용 권한이 있는지 확인하세요. **Connections**에서 계정을 열고 키와 모델을 확인하세요. 서버 타임아웃은 [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요.
+연결에 유효한 API 키와 동영상 사용 권한이 있는지 확인하세요. **Connections**에서 연결을 열고 키와 모델을 확인하세요. 서버 타임아웃은 [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요.
 
 ## 관련 가이드
 

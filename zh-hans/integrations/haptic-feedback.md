@@ -1,6 +1,6 @@
 # Haptic Feedback 触感反馈设置
 
-触感反馈让 AI 角色在聊天过程中，把触碰指令发给一台已连接的触感设备（也就是情趣玩具）。本指南介绍如何安装配套应用、把 **Haptic Feedback** 智能体加进聊天、连接设备，以及调整触感设置。
+触感反馈让 AI 角色在聊天过程中，把触碰指令发给一台已连接的触感设备（也就是情趣玩具）。本指南介绍如何安装配套应用、把 **触觉反馈** 智能体加进聊天、连接设备，以及调整触感设置。
 
 Marinara Engine 不直接和设备通信，而是把命令发给一个免费的配套应用 **Intiface Central**，再由它去驱动设备。Intiface Central 使用 **Buttplug.io**，这是一套开放标准，很多玩具和应用都支持。Marinara 通过一个网络地址连上它。触感反馈是一个聊天智能体（可以加进聊天的 AI 帮手），在 Conversation(对话模式)、Roleplay(角色扮演) 和 Game(游戏模式) 下都能用。
 
@@ -10,20 +10,20 @@ Marinara Engine 不直接和设备通信，而是把命令发给一个免费的�
 2. 打开它，用服务器启动按钮启动它的服务器。
 3. 在 Intiface Central 里配对设备，让应用能识别到它。
 
-如果 Intiface Central 没运行，或者服务器没启动，Marinara 就发不出触碰指令。另外还需要先安装 **Haptic Feedback** 智能体。见[智能体概览](../agents/agents-overview.md)。
+如果 Intiface Central 没运行，或者服务器没启动，Marinara 就发不出触碰指令。另外还需要先安装 **触觉反馈** 智能体。见[智能体概览](../agents/agents-overview.md)。
 
 ## 添加 Haptic Feedback 智能体
 
 1. 打开一个 Conversation、Roleplay 或 Game 聊天。
 2. 打开 **Chat settings**(聊天设置)，进入 **Agents**(智能体)。
-3. 添加 **Haptic Feedback** 智能体。**Agents** 列表里会出现一张 **Haptic Feedback** 卡片。
+3. 添加 **触觉反馈** 智能体。**智能体** 列表里会出现一张 **触觉反馈** 卡片。
 4. 开启卡片顶部的 **触觉反馈** 开关。
 
-这个开关默认是关的。关闭时，说明文字显示“Allow this agent to send touch cues during the chat.”开启时则变成“Touch cues are enabled for this chat.”开关开启后，AI 会在写回复的同时发出隐藏的触碰指令。这些指令不会以文字形式出现在聊天里，Marinara 会将它们发给每一台已连接的设备。
+这个开关默认是关的。关闭时，说明文字显示“Allow this agent to send touch cues during the chat.”开启时则变成“Touch cues are enabled for this chat.”开关开启后，AI 会发出隐藏的触碰指令。这些指令不会以文字形式出现在聊天里。智能体会为每条指令选择设备。角色写进 Conversation 消息的触碰指令则会发送给每一台已连接的设备。
 
 ## 连接并扫描
 
-打开卡片时，Marinara 会用保存好的地址尝试连接 Intiface Central。状态行在已连接时显示绿点，未连接时显示红点。旁边的按钮在未连接时显示 **Connect**(连接)，已连接时显示 **Disconnect**(断开连接)。
+打开卡片时，Marinara 会用保存好的地址尝试连接 Intiface Central。状态行显示 **已连接** 和服务器地址，或 **未连接**。旁边的按钮在未连接时显示 **连接**，已连接时显示 **断开连接**。
 
 1. 点击 **Connect**。连接成功后，这一行会显示“Connected”和服务器地址。
 2. 点击 **Scan for devices**(扫描设备) 重新搜索。扫描过程中，按钮上显示的是“Scanning...”
@@ -84,7 +84,7 @@ ws://192.168.1.50:12345
 
 1. Intiface Central 已打开，服务器已启动。
 2. 点击 **Scan for devices** 之后，设备已配对并出现在列表里。
-3. 状态圆点是绿色的，并且 **触觉反馈** 开关处于开启状态。
+3. 状态行显示 **已连接**，并且 **触觉反馈** 开关处于开启状态。
 4. 如果用的是手机或远程设备，见[在另一台设备上使用](#use-it-from-another-device)。
 
 Intiface Central 未连接、或者没有设备接入时，Marinara 会跳过这条指令，聊天里不会出现任何报错。

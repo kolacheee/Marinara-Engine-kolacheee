@@ -1,21 +1,23 @@
 # Game Mode : l'équipe et les PNJ
 
-Ce guide présente les personnes de ta campagne Game Mode : les membres de ton équipe et les personnages non-joueurs (PNJ) que le Game Master (GM, le maître du jeu) fait entrer en scène. Sers-t'en pour ouvrir et modifier les feuilles de personnage, gérer l'inventaire, lire l'Adventure Journal (le journal d'aventure) et choisir un mode de GM. Pour la configuration et les bases, voir [Game Mode : premiers pas](getting-started.md).
+Ce guide présente les personnes de ta campagne Game Mode : les membres de ton équipe et les personnages non-joueurs (PNJ) que le Game Master (GM, le maître du jeu) fait entrer en scène. Sers-t'en pour ouvrir et modifier les feuilles de personnage, gérer l'inventaire, lire le journal d'aventure et choisir un mode de GM. Pour la configuration et les bases, voir [Game Mode : premiers pas](getting-started.md).
 
 ## Vérifier ton équipe et ton inventaire
 
-1. Clique sur **Character Profiles** (profils des personnages) et choisis un portrait pour voir la feuille de ce personnage.
+1. Clique sur **Profils des personnages** et choisis un portrait pour voir la feuille de ce personnage.
 2. Clique sur **Inventory** (inventaire) au-dessus du texte de l'histoire pour voir ce que chacun transporte.
 
 Les détails des deux suivent.
 
-## Character Profiles
+<a id="character-profiles"></a>
+
+## Profils des personnages
 
 Dans la nouvelle disposition, l'onglet **Équipe** du panneau de jeu montre qui voyage avec toi : choisis un membre pour voir sa carte, et **Ouvrir la fiche ›** ouvre sa fiche complète. Le reste de cette section décrit la disposition classique.
 
-**Character Profiles** est un bouton portrait qui montre qui voyage avec toi. Il reste en dehors du menu **Chat tools** (outils du chat). Voir [Les contrôles du jeu](getting-started.md#the-games-controls). Quand l'équipe compte plusieurs membres, il fait défiler leurs portraits et affiche un badge avec leur nombre. Tant que l'histoire n'a ajouté personne, l'équipe se limite à ton persona.
+**Profils des personnages** est un bouton portrait qui montre qui voyage avec toi. Il reste en dehors du menu **Outils du chat**. Voir [Les contrôles du jeu](getting-started.md#the-games-controls). Quand l'équipe compte plusieurs membres, il fait défiler leurs portraits et affiche un badge avec leur nombre. Tant que l'histoire n'a ajouté personne, l'équipe se limite à ton persona.
 
-1. Clique ou touche le bouton **Character Profiles**.
+1. Clique ou touche le bouton **Profils des personnages**.
 2. Clique ou touche un portrait pour ouvrir la feuille de ce personnage.
 
 Pour retirer un compagnon, passe le pointeur sur son portrait sur ordinateur et clique sur le **X**. Cela fonctionne pour tout compagnon recruté par le GM, pendant la configuration ou plus tard. Ton propre persona (le personnage que tu incarnes) n'a pas de **X**.
@@ -44,17 +46,17 @@ Un nouveau personnage peut afficher "Character data will populate as the story p
 
 ### Modifier une feuille à la main
 
-**Retry** (réessayer), **Save Sheet** (enregistrer la feuille) et **Cancel** (annuler) n'apparaissent qu'après un clic sur **Edit card** (modifier la fiche).
+**Réessayer**, **Enregistrer la fiche** et **Annuler** n'apparaissent qu'après un clic sur **Modifier la fiche**.
 
 1. Ouvre la feuille du personnage et clique sur **Edit card**.
 2. Change ce dont tu as besoin :
-   - **Class** (classe) et une courte description, sous **Sheet Details** (détails de la feuille).
-   - **Roleplay Stats** (Caractéristiques de Roleplay, parties Legacy) : active **Enable** (activer) pour suivre des jauges et des attributs. **Add Pool** (ajouter une jauge) ajoute une barre (nom, valeur actuelle, valeur maximale, couleur). **Add Attribute** (ajouter un attribut) ajoute un score comme STR. Une partie utilisant les classes MRPG ne s'en sert ni pour les jets ni pour les combats.
+   - **Classe** et une courte description, sous **Détails de la fiche**.
+   - **Caractéristiques de Roleplay** (parties Legacy) : active **Activer** pour suivre des jauges et des attributs. **Ajouter une réserve** ajoute une barre (nom, valeur actuelle, valeur maximale, couleur). **Ajouter un attribut** ajoute un score comme STR. Une partie utilisant les classes MRPG ne s'en sert ni pour les jets ni pour les combats.
    - **Abilities**, **Strengths** et **Weaknesses** : **Add** (ajouter) ajoute une ligne à la fin.
-   - **Details** : **Add Detail** (ajouter un détail) ajoute une information avec son intitulé.
-3. Clique sur **Save Sheet**. Clique sur **Cancel** pour abandonner tes modifications.
+   - **Détails** : **Ajouter un détail** ajoute une information avec son intitulé.
+3. Clique sur **Enregistrer la fiche**. Clique sur **Annuler** pour abandonner tes modifications.
 
-Pour que l'IA recrée la feuille, clique sur **Retry** pendant la modification. La régénération s'appuie sur le personnage et sur l'historique de jeu en cours, et envoie une requête à ton modèle. Elle crée un brouillon : "new sheet draft is ready. Review it, then save to apply." Relis le brouillon, puis clique sur **Save Sheet**. Sers-t'en quand l'histoire a beaucoup fait évoluer un personnage. Sur un écran étroit, le bouton n'affiche qu'une icône.
+Pour que l'IA recrée la feuille, clique sur **Réessayer** pendant la modification. La régénération s'appuie sur le personnage et sur l'historique de jeu en cours, et envoie une requête à ton modèle. Elle crée un brouillon : "new sheet draft is ready. Review it, then save to apply." Relis le brouillon, puis clique sur **Enregistrer la fiche**. Sers-t'en quand l'histoire a beaucoup fait évoluer un personnage. Sur un écran étroit, le bouton n'affiche qu'une icône.
 
 ### La fiche de l'ensemble de règles
 
@@ -68,7 +70,7 @@ Le GM décide qui fait partie de ton équipe à travers la narration. Il n'exist
 
 Quand le GM ajoute un PNJ dont le nom correspond exactement à l'une de tes fiches de personnage, ou à plusieurs, une fenêtre te demande laquelle rejoint l'équipe. Elle affiche le nom, le titre et l'avatar de chaque fiche. Choisis une fiche, ou choisis **Keep the game's own** (garder celui du jeu) suivi du nom du PNJ (par exemple **Keep the game's own Emma**) pour faire entrer le personnage créé par le jeu. Fermer la fenêtre revient au même. Une fiche dont le nom est seulement proche, comme **Samantha** pour un PNJ nommé Sam, n'est jamais ajoutée.
 
-Une Experience peut apporter ses propres compagnons : des habitants de son monde qui peuvent te rejoindre, chacun avec une feuille toute prête. L'histoire peut en faire venir un ou le faire partir, et le GM ne peut recruter que ces compagnons (les personnages de ta propre bibliothèque peuvent toujours te rejoindre). Un compagnon arrive au niveau le plus élevé de ton équipe et monte de niveau avec elle.
+Une expérience peut apporter ses propres compagnons : des habitants de son monde qui peuvent te rejoindre, chacun avec une feuille toute prête. L'histoire peut en faire venir un ou le faire partir, et le GM ne peut recruter que ces compagnons (les personnages de ta propre bibliothèque peuvent toujours te rejoindre). Un compagnon arrive au niveau le plus élevé de ton équipe et monte de niveau avec elle.
 
 ## L'inventaire
 
@@ -99,9 +101,9 @@ Le GM ajoute, retire et remet des objets au fil de l'histoire, et indique qui le
 - En combat, tu utilises les objets via l'action **Objets** et compte ensemble toutes les piles d'un même objet.
 - Chaque sac, chaque division et chaque surnom sont conservés à la session suivante.
 
-## L'Adventure Journal
+## Le journal d'aventure
 
-L'Adventure Journal tient le registre de ta campagne. Il se construit à partir des événements de jeu enregistrés, et non de textes écrits par l'IA : il reste donc factuel.
+Le journal d'aventure tient le registre de ta campagne. Il se construit à partir des événements de jeu enregistrés, et non de textes écrits par l'IA : il reste donc factuel.
 
 1. Ouvre **Session** (voir [Ouvrir Session](sessions-and-saves.md#opening-session)).
 2. Choisis l'onglet **Journal**.
@@ -151,7 +153,7 @@ Quand un PNJ porte le même nom qu'une de tes fiches de personnage, les illustra
 
 ### Voix des PNJ
 
-Quand la synthèse vocale est activée, chaque ligne de PNJ affiche **Voix :** et la voix utilisée par ce PNJ. **Automatique** est la voix attribuée par Game Mode : celle d'un personnage du même nom, un choix parmi **Voix aléatoires des PNJ** ou ta voix par défaut. Voir [Configuration de la synthèse vocale (TTS)](../media/tts-setup.md#random-npc-voices-game-mode-only).
+Quand la synthèse vocale est activée, chaque ligne de PNJ affiche **Voix :** et la voix utilisée par ce PNJ. **Automatique** est la voix attribuée par Game Mode : celle d'un personnage du même nom, un choix parmi **Voix aléatoires des PNJ** ou ta voix par défaut. Voir [Configuration de la synthèse vocale (TTS)](../media/tts-setup.md#random-npc-voices).
 
 1. Sélectionne **Voix :** sous le PNJ.
 2. Choisis une voix dans la liste. Elle est enregistrée immédiatement et lit les répliques du PNJ dans la narration et les combats, uniquement dans cette partie.

@@ -23,41 +23,41 @@ Makro `{{user}}` to symbol zastępczy. Marinara zamienia je na nazwę persony pr
 
 ## Strona Persony
 
-Otwórz **Biblioteka → Persony**. Działa jak [strona postaci](library-organization.md#the-characters-page): karty z portretami, **Importuj**, **Nowa persona** (pusta lub z szablonu), pole wyszukiwania, menu sortowania (**Od A do Z**, **Od Z do A**, **Ostatnie**, **Najnowsze**, **Najstarsze**, **Najwięcej tokenów**, **Najmniej tokenów**, **Moja kolejność**) i rozmiary kart. W odróżnieniu od strony Postacie nie ma przycisku **Tagi**. Kliknij kartę, żeby otworzyć personę w edytorze person.
+Otwórz **Biblioteka → Persony**. Działa jak [strona postaci](library-organization.md#the-characters-page): karty z portretami, **Importuj**, **Nowa persona** (pusta lub z szablonu), pole wyszukiwania, menu sortowania (**Od A do Z**, **Od Z do A**, **Ostatnie**, **Najnowsze**, **Najstarsze**, **Najwięcej tokenów**, **Najmniej tokenów**, **Moja kolejność**) i rozmiary kart. W odróżnieniu od strony Postacie nie ma przycisku **Tagi**. W **Widok listy** kliknij kartę, żeby otworzyć personę w edytorze person. W **Widok siatki** kliknij obraz, żeby zobaczyć personę w powiększeniu, a potem kliknij **Edytuj personę**, żeby otworzyć edytor.
 
 Działają tu te same narzędzia co na stronie postaci: **⋯** na karcie (**Duplikuj**, **Przenieś do folderu**, **Eksportuj**, **Zaznacz**, **Usuń**), przeciąganie kart do **Moja kolejność**, **Nowy folder** (foldery mogą zawierać foldery: zobacz [Foldery wewnątrz folderów](library-organization.md#folders-inside-folders)) i **Zaznacz**, które pozwala eksportować wiele person naraz jako `marinara-personas.zip` lub je usuwać. Zobacz [Działania na karcie](library-organization.md#a-cards-actions).
 
 ## W klasycznym układzie: panel Persony
 
-Klasyczny panel **Persony** pokazuje te same foldery i kolejność w formie listy. Kliknij wiersz, żeby otworzyć tę personę w edytorze **Persona Editor**.
+Klasyczny panel **Persony** pokazuje te same foldery i kolejność w formie listy. Kliknij wiersz, żeby otworzyć tę personę w edytorze persony.
 
 | Kontrolka | Do czego służy |
 | --- | --- |
-| **Download** (pobranie) | Otwiera [Card Browser](bot-browser.md), w którym znajdziesz też persony z serwisu PlotLight. |
-| **Open Library** (otwarcie biblioteki) | Otwiera pełnoekranową bibliotekę Persona Library, z tą samą siatką i podglądem co biblioteka Character Library. |
+| **Pobierz** (pobranie) | Otwiera [Card Browser](bot-browser.md), w którym znajdziesz też persony z serwisu PlotLight. |
+| **Otwórz bibliotekę** (otwarcie biblioteki) | Otwiera pełnoekranową bibliotekę Persona Library, z tą samą siatką i podglądem co biblioteka Character Library. |
 | **New** | Tworzy personę. |
 | **Import** (import) | Otwiera okno **Importuj personę**. |
 | **Select** (zaznaczanie) | Włącza tryb zaznaczania do zbiorczego usuwania i eksportu. |
 | Pole wyszukiwania | Tekst zastępczy **Search personas/tags** (szukaj person/tagów). Przeszukuje nazwę, opis, komentarz i tagi. Wyszukiwanie po tagach opisuje sekcja [Wyszukiwanie](library-organization.md#search). |
 | Lista rozwijana sortowania | **Manual order** (kolejność ręczna), **A-Z**, **Z-A**, **Newest** (najnowsze), **Oldest** (najstarsze), **Najwięcej tokenów** albo **Najmniej tokenów** (szacowany rozmiar, widoczny też w każdym wierszu). |
-| **New Folder** (nowy folder) | Tworzy folder. |
+| **Nowy folder** | Tworzy folder. |
 | **Tags** (tagi) | Rozwija listę tagów do filtrowania. |
 
-W kolejności **Manual order** przeciągnij wiersz albo naciśnij <kbd>Alt</kbd>+<kbd>Up</kbd> lub <kbd>Alt</kbd>+<kbd>Down</kbd> na wierszu, który ma fokus. Na ekranie dotykowym naciśnij i przytrzymaj wiersz, żeby go podnieść. Po najechaniu na wiersz pojawiają się **Duplicate** (duplikowanie) i **Delete** (usunięcie). Gdy person jest więcej, niż mieści jedna strona, pojawia się przycisk **Load more** (wczytanie kolejnych). Gdy nie ma żadnej persony, panel wyświetla **No personas yet**.
+W kolejności **Kolejność ręczna** przeciągnij wiersz albo naciśnij <kbd>Alt</kbd>+<kbd>Up</kbd> lub <kbd>Alt</kbd>+<kbd>Down</kbd> na wierszu, który ma fokus. Na ekranie dotykowym naciśnij i przytrzymaj wiersz, żeby go podnieść. Po najechaniu na wiersz pojawiają się **Duplikuj** (duplikowanie) i **Usuń** (usunięcie). Przy wielu personach panel wczytuje kolejne w trakcie przewijania. Gdy nie ma żadnej persony, panel wyświetla **Nie ma jeszcze person.**.
 
-## Edytor Persona Editor
+## Edytor persony
 
 Edytor persony otwiera się jako strona we własnej zakładce. Ścieżka u góry pokazuje **Biblioteka › Persony ›** i nazwę persony; kliknij **Persony**, żeby wrócić do listy. U góry strony znajdziesz:
 
 - **Zapisz**. Gdy nie ma nic do zapisania, widnieje **Zapisano**, a po zmianie pojawia się **Niezapisane zmiany** z przyciskiem **Zapisz**. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> na komputerze Mac) też zapisuje. **Zapisz** zachowuje numer wersji persony.
 - **Zapisz wersję**. Strzałka obok **Zapisz** otwiera opcje **Zapisz** i **Zapisz wersję**; ta druga podnosi numer wersji o jeden krok (1.0 → 1.1), tak jak w [edytorze postaci](creating-and-editing-characters.md). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> na komputerze Mac) robi to samo.
-- Menu **⋯** (**Więcej działań**) z opcjami **Zapytaj Professor Mari**, **Eksportuj personę**, **Przenieś do postaci**, **Dodaj personę jako postać**, **Duplikuj personę** i **Usuń personę**.
+- Menu **⋯** (**Więcej działań**) z opcjami **Zapytaj Professor Mari**, **Eksportuj**, **Przenieś do postaci**, **Dodaj personę jako postać**, **Duplikuj** i **Usuń personę**.
 
 Po lewej są awatar (**Dodaj obraz** i **Prześlij**; przy skonfigurowanym połączeniu do generowania obrazów przycisk z różdżką może też go wygenerować), pole tytułu lub komentarza na krótką etykietę w rodzaju `Modern AU version`, tagi, **Zapytaj Professor Mari** i **Pomóż mi to wypełnić**.
 
 Nic nie zapisuje się samo. Jeśli opuszczasz edytor z niezapisanymi zmianami, Marinara najpierw pyta: **Zapisz**, **Nie zapisuj** albo **Edytuj dalej**.
 
-**W tej personie** pokazuje części persony: **Karta** (z polem **Opis**), **Lorebook persony** i **Szczegóły**. Kliknij część, żeby do niej przejść. Pozostałe części mają **+**: **Obrazy**, **Kolory**, **Profil Conversation**, **Statystyki Roleplay** i **Game Mode**. Kliknij część, żeby dodać ją do strony.
+**W tej personie** pokazuje części persony: **Karta** (z polem **Opis**), **Lorebook persony** i **Szczegóły**. Kliknij część, żeby do niej przejść. Pozostałe części mają **+**: **Obrazy**, **Kolory**, **Profil Conversation**, **Statystyki Roleplay** i **Game**. Kliknij część, żeby dodać ją do strony.
 
 W bardzo szerokim oknie edytor persony ma obok pól taki sam panel **Inspektor** jak edytor postaci (zobacz [Inspektor w bardzo szerokim oknie](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window)). Jego **Podgląd** pokazuje pola **Opis**, **Osobowość**, **Wygląd** i **Historia postaci** persony, z `{{user}}` jako jej nazwą, oraz **Czaty z tą personą**.
 
@@ -69,9 +69,9 @@ Edytor persony działa jak edytor postaci opisany w przewodniku [Tworzenie i edy
 | **Karta** | Zobacz niżej [Karta](#card). |
 | **Profil Conversation** | Pola używane wyłącznie w trybie Conversation. Zobacz [Profile w trybie Conversation Mode](../conversation/profiles.md). |
 | **Lorebook** | Przypisz wpisy lorebooka, które włączają się, gdy ta persona jest w czacie. Zobacz [Lorebooki – przegląd](../lorebooks/overview.md). |
-| **Obrazy** | **Arkusz postaci**, **Sprite'y** (grafiki postaci do trybów Game i Roleplay, z opcjami **Wyrazy twarzy**, **Cała postać**, **Klipy** i **Prześlij folder**) oraz **Galeria** (obrazy i filmy referencyjne, z opcjami **Prześlij obrazy persony** i **Prześlij wideo persony**). Zobacz [Sprite'y postaci](sprites.md) i [Galerie postaci i person](galleries.md). |
+| **Obrazy** | **Arkusz postaci**, **Sprite'y** (grafiki postaci do trybów Game i Roleplay, z opcjami **Ekspresje**, **Cała postać**, **Klipy** i **Prześlij folder**) oraz **Galeria** (obrazy i filmy referencyjne, z opcjami **Prześlij obrazy persony** i **Prześlij wideo persony**). Zobacz [Sprite'y postaci](sprites.md) i [Galerie postaci i person](galleries.md). |
 | **Colors** | Kolory nazwy, dialogu i pola wiadomości. Zobacz [Kolory postaci i Statystyki Roleplay](colors-and-stats.md). |
-| **Statystyki Roleplay** i **Game Mode** | Paski stanu, atrybuty RPG i bloki Game Mode. Zobacz niżej [Statystyki Roleplay i Game Mode](#roleplay-stats-and-game-mode). |
+| **Statystyki Roleplay** i **Game** | Paski stanu, atrybuty RPG i bloki Game Mode. Zobacz niżej [Statystyki Roleplay i Game Mode](#roleplay-stats-and-game-mode). |
 
 **Szczegóły** pokazuje:
 
@@ -122,32 +122,32 @@ Sekcja **Statystyki Roleplay** ma dwa osobne bloki. Oba zasilają pasek HUD, czy
 
 **Własne pola trackera** to pola tekstowe, które trackery na bieżąco aktualizują, na przykład obrażenia. Zobacz [Własne pola trackera](colors-and-stats.md#tracker-custom-fields).
 
-W sekcji **Game Mode** blok **Ikona trybu Game Mode** ustawia obraz twojego tokenu podczas walki w trybie Game Mode. Zobacz [Ikona trybu Game Mode](colors-and-stats.md#game-mode-icon). Gdy jest zainstalowany zestaw zasad Game Mode (zbiór reguł do gier w stylu stołowych RPG), blok **Ruleset sheets** (arkusze zestawów zasad) przechowuje twoją konfigurację początkową dla tego zestawu. Zobacz [Arkusze zestawów zasad](colors-and-stats.md#ruleset-sheets). Ustawione tu wartości są domyślnymi wartościami startowymi dla nowych czatów.
+W sekcji **Game** blok **Ikona trybu Game** ustawia obraz twojego tokenu podczas walki w trybie Game Mode. Zobacz [Ikona trybu Game Mode](colors-and-stats.md#game-mode-icon). Gdy jest zainstalowany zestaw zasad Game Mode (zbiór reguł do gier w stylu stołowych RPG), blok **Karty zestawów zasad** (arkusze zestawów zasad) przechowuje twoją konfigurację początkową dla tego zestawu. Zobacz [Arkusze zestawów zasad](colors-and-stats.md#ruleset-sheets). Ustawione tu wartości są domyślnymi wartościami startowymi dla nowych czatów.
 
 ## Import i eksport person
 
 Aby zaimportować personę, kliknij **Importuj** na stronie **Persony**. Okno **Importuj personę** przyjmuje pliki `.marinara` i `.json`, także kilka naraz. Plik z aplikacji Marinara Engine odtwarza pełne szczegóły, sprite'y i strukturę galerii. Zwykły plik JSON z innego narzędzia jest mapowany pole po polu na nową personę. Nazwa jest wymagana. Przy każdym pliku widać oznaczenie powodzenia albo niepowodzenia.
 
-Aby wyeksportować personę, kliknij **⋯**, a potem **Eksportuj personę** w edytorze albo użyj **Eksportuj** w trybie zaznaczania. Okno **Export Persona** oferuje dwa formaty:
+Aby wyeksportować personę, kliknij **⋯**, a potem **Eksportuj** w edytorze albo użyj **Eksportuj** w trybie zaznaczania. Okno **Eksportuj** oferuje dwa formaty:
 
 | Format | Co dostajesz |
 | --- | --- |
-| **Marinara Native** | Wszystkie szczegóły persony z aplikacji Marinara Engine, sprite'y i przypisane lorebooki. Użyj go do przenoszenia persony między instalacjami aplikacji Marinara Engine. |
+| **Natywny Marinara** | Wszystkie szczegóły persony z aplikacji Marinara Engine, sprite'y i przypisane lorebooki. Użyj go do przenoszenia persony między instalacjami aplikacji Marinara Engine. |
 | **Compatible JSON** | Tylko podstawowe pola persony, dla innych narzędzi. |
 
 Eksport zbiorczy pobiera jeden plik zip z osobnym plikiem dla każdej persony.
 
 ## Duplikowanie i usuwanie persony
 
-Aby utworzyć kopię, kliknij **Duplikuj** w wierszu albo **Duplikuj personę** w menu **⋯** edytora. Kopia nosi nazwę "{oryginalna nazwa} (Copy)" i zachowuje wszystkie pola karty, kolory, statystyki i pola zakładki Convo. Żaden czat nie zmienia swojej persony.
+Aby utworzyć kopię, kliknij **Duplikuj** w wierszu albo **Duplikuj** w menu **⋯** edytora. Kopia nosi nazwę "{oryginalna nazwa} (Copy)" i zachowuje wszystkie pola karty, kolory, statystyki i pola zakładki Convo. Żaden czat nie zmienia swojej persony.
 
-Aby usunąć personę, kliknij **Usuń** w wierszu albo w menu **⋯** edytora, a potem potwierdź. Persona trafia do **Ostatnio usunięte**, a komunikat potwierdzenia ma przycisk **Cofnij**. Przez 30 dni możesz przywrócić ją z sekcji [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted). Aby ją otworzyć, kliknij **Ostatnio usunięte** (kosz ze strzałką przywracania) u góry listy czatów albo przejdź do **Ustawienia → Dane → Ostatnio usunięte**, a potem wybierz **Persony** w menu **Pokaż**. Aby usunąć wiele person, kliknij **Zaznacz**, zaznacz persony i użyj **Usuń** na pasku zaznaczenia. Jeśli usunięcie się nie powiedzie, te persony pozostają zaznaczone, więc da się spróbować ponownie.
+Aby usunąć personę, kliknij **Usuń** w wierszu albo w menu **⋯** edytora, a potem potwierdź. Persona trafia do **Ostatnio usunięte**, a komunikat potwierdzenia ma przycisk **Cofnij**. Przez 30 dni możesz przywrócić ją z sekcji [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted). Aby ją otworzyć, kliknij **Ostatnio usunięte** (kosz ze strzałką przywracania) u góry listy czatów albo przejdź do **Ustawienia → Dane → Ostatnio usunięte**, a potem wybierz **Persony** w menu **Pokaż**. Aby usunąć wiele person, kliknij **Więcej działań** (**⋯**), potem **Zaznacz persony**, zaznacz persony i użyj **Usuń** na pasku zaznaczenia. Jeśli usunięcie się nie powiedzie, te persony pozostają zaznaczone, więc da się spróbować ponownie.
 
 <a id="move-a-card-between-characters-and-personas"></a>
 
 ## Przenoszenie karty między Postaciami a Personami
 
-**Move to Characters** w menu **…** edytora Persona Editor i **Move to Personas** (przeniesienie do person) w menu edytora Character Editor przenoszą tę samą kartę do drugiej biblioteki. Nic nie jest kopiowane. Karta zachowuje czaty, galerię, wersje, lorebooki i głos, a edytor pozostaje na niej otwarty.
+**Przenieś do postaci** w menu **…** edytora Persona Editor i **Przenieś do person** (przeniesienie do person) w menu edytora Character Editor przenoszą tę samą kartę do drugiej biblioteki. Nic nie jest kopiowane. Karta zachowuje czaty, galerię, wersje, lorebooki i głos, a edytor pozostaje na niej otwarty.
 
 - Niezapisane zmiany są najpierw zapisywane. Jeśli zapis się nie powiedzie, karta zostaje na swoim miejscu.
 - Każda biblioteka ma własne foldery, więc karta jest usuwana ze swoich folderów.
@@ -160,7 +160,7 @@ Aby zachować kartę i zamiast tego utworzyć niezależną kopię w drugiej bibl
 
 ## Dodanie persony jako postaci
 
-**Dodaj personę jako postać** w menu **⋯** edytora tworzy nową kartę wśród twoich postaci. Kopiuje nazwę, opis, osobowość, scenariusz, historię, wygląd, tagi, autora, wersję i awatar. Persona pozostaje bez zmian. Edycję nowej karty opisuje przewodnik [Tworzenie i edycja postaci](creating-and-editing-characters.md).
+**Dodaj personę jako postać** w menu **⋯** edytora tworzy nową kartę wśród twoich postaci. Kopiuje pola karty i awatar, ale nie galerię ani arkusz postaci. Na nowej karcie ustaw ponownie trzy rzeczy: kadrowanie awatara, ikonę **Ikona trybu Game** pochodzącą z galerii i czaty używające alternatywnego pola. Persona pozostaje bez zmian. Edycję nowej karty opisuje przewodnik [Tworzenie i edycja postaci](creating-and-editing-characters.md).
 
 ## Powiązane przewodniki
 

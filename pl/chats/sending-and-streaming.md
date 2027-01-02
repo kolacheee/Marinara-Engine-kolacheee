@@ -49,7 +49,7 @@ Model zobaczy obraz tylko wtedy, gdy obsługuje analizę obrazu. Dla modelu, kt�
 
 1. W **What it shows** (co przedstawia) opisz obraz. Marinara wysyła twój opis bez zmian do modelu obrazów, razem z profilem stylu i stylem artystycznym czatu.
 2. Opcjonalnie: w **Kto jest na zdjęciu** zaznacz postacie, które mają się pojawić, a dla swojej persony wybierz **Me** (ja). Ich wygląd zostanie dodany do opisu.
-3. Opcjonalnie: włącz **Write the prompt for me** (napisz za mnie prompt). Model Prompt Model czatu utworzy prompt obrazu z opisu i wyglądu wybranych osób zamiast przekazywać twoje słowa wprost. Czyta tylko te informacje, bez rozmowy. Marinara zapamiętuje to ustawienie dla wszystkich czatów. Jeśli czat nie ma modelu Prompt Model lub model zawiedzie, formularz pokaże powód i obraz nie zostanie wygenerowany.
+3. Opcjonalnie: włącz **Napisz prompt za mnie** (napisz za mnie prompt). Model Prompt Model czatu utworzy prompt obrazu z opisu i wyglądu wybranych osób zamiast przekazywać twoje słowa wprost. Czyta tylko te informacje, bez rozmowy. Marinara zapamiętuje to ustawienie dla wszystkich czatów. Jeśli czat nie ma modelu Prompt Model lub model zawiedzie, formularz pokaże powód i obraz nie zostanie wygenerowany.
 4. Wybierz **Kształt**: **Square** (kwadratowy), **Wide** (szeroki) lub **Tall** (wysoki). Trzy kształty biorą rozmiary z **Portrety**, **Tła** i **Ilustracje** w **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Płótna**, dopasowane tak, żeby zachować kształt.
 5. Wybierz **Generuj**. Utworzenie obrazu może potrwać minutę. Jeśli w ustawieniach włączono **Przeglądaj prompty przed wysłaniem**, najpierw zobaczysz prompt i możesz go edytować.
 6. W **How it's sent** (jak zostanie wysłany) wybierz, jak model odczyta obraz. Przy **Sent in the chat** (wysłany na czacie) model odczyta, że to ty go wysyłasz. Przy **Reference for the narrator** (referencja dla narratora) potraktuje go jako referencję od ciebie, poza fabułą. Po każdym otwarciu formularza Conversation wybiera **Sent in the chat**, a Roleplay **Reference for the narrator**. Model odczytuje twój opis, żeby dowiedzieć się, co przedstawia obraz.
@@ -59,7 +59,7 @@ Przed dołączeniem **Edit** otwiera obraz w pełnym podglądzie. Możesz wygene
 
 Po zamknięciu formularza wszystkie niedołączone obrazy są usuwane, także po zmianie czatu lub odświeżeniu strony. Dzięki temu odrzucone próby nie zapełniają galerii czatu. Dołączony obraz pozostaje w galerii.
 
-W modelu obrazów NovelAI prompt zawiera osobny opis każdej wybranej osoby, która ma tagi obrazów. Jeśli włączysz **Write the prompt for me**, Prompt Model napisze także te opisy. Widać je na podglądzie promptu, a Marinara wysyła je razem z zatwierdzonym promptem.
+W modelu obrazów NovelAI prompt zawiera osobny opis każdej wybranej osoby, która ma tagi obrazów. Jeśli włączysz **Napisz prompt za mnie**, Prompt Model napisze także te opisy. Widać je na podglądzie promptu, a Marinara wysyła je razem z zatwierdzonym promptem.
 
 O wysyłaniu awatarów osób do modelu obrazów jako obrazów referencyjnych decyduje ustawienie samego czatu: w Conversation ustawienie selfie, w Roleplay ustawienie Illustratora, a w Game ustawienie tego trybu. [Arkusz postaci](../characters/sprites.md#character-sheet) z włączoną opcją **Użyj jako referencji do ilustracji** jest wysyłany nawet wtedy, gdy to ustawienie jest wyłączone. Jeśli awatary lub arkusze zostały wysłane jako obrazy referencyjne, pod obrazem pojawia się o tym informacja.
 
@@ -122,7 +122,7 @@ Załączniki są dla modelu. Łącze do galerii pokazuje obraz tobie, w treści 
 ![a caption](card://characters/<character-id>/gallery/<filename>.png)
 ```
 
-W trybie Roleplay przeglądarka zasobów czatu może wstawić łącze za ciebie. Możesz też wkleić je w wiadomościach, powitaniach i przykładowych dialogach.
+W trybach Conversation i Roleplay **Galeria** czatu może wstawić łącze za ciebie: wpisz tekst w jej polu wyszukiwania i kliknij obraz w wynikach. Możesz też wkleić je w wiadomościach, powitaniach i przykładowych dialogach.
 
 Dla własnej galerii postaci użyj przenośnej formy `card://self/gallery/<filename>`. Działa ona także po eksporcie i imporcie postaci. Tworzy ją przycisk **Copy image reference** (kopiowanie odwołania do obrazu) w galerii. Zobacz [Galerie postaci](../characters/galleries.md#reuse-a-gallery-image-in-messages-and-greetings).
 
@@ -140,13 +140,13 @@ Streaming pokazuje odpowiedź słowo po słowie, a nie całą naraz. Te ustawien
 
 Zanim pojawi się pierwsze słowo, widać imię postaci i trzy animowane kropki. W czacie grupowym widać imiona wszystkich odpowiadających postaci. Gdy serwer przygotowuje prompt, linia postępu wyświetla kolejno te etykiety. Niektóre kroki uruchamiają się tylko wtedy, gdy czat korzysta z danej funkcji, więc nie wszystkie muszą się pojawić.
 
-- **Preparing context...**
-- **Building prompt...**
-- **Scanning lorebooks...**
-- **Recalling memories...**
-- **Running agents...**
-- **Retrieving knowledge...**
-- **Generating...**
+- **Przygotowywanie kontekstu…**
+- **Tworzenie promptu…**
+- **Skanowanie lorebooków…**
+- **Przywoływanie wspomnień…**
+- **Uruchamianie agentów…**
+- **Pobieranie wiedzy…**
+- **Generowanie…**
 
 Jeśli postać ma status zajęty albo nieobecny, zamiast kropek pojawia się wskaźnik oczekiwania. Odpowiedź rusza, gdy postać jest dostępna.
 
@@ -172,7 +172,7 @@ W trybie Roleplay **Send** przy pustym polu uruchamia zupełnie nową odpowiedź
 
 ## Kiedy pojawia się błąd generowania
 
-Nieudana odpowiedź wyświetla na kilka sekund toast (krótki wyskakujący komunikat) u dołu ekranu, a przy twojej wiadomości pojawia się wiersz **Niepowodzenie · Ponów**. Kliknij **Niepowodzenie**, żeby ponownie zobaczyć przyczynę, albo **Ponów**, żeby jeszcze raz poprosić o odpowiedź. Tekst toastu można skopiować.
+Nieudana odpowiedź wyświetla na kilka sekund toast (krótki wyskakujący komunikat) u góry ekranu, a przy twojej wiadomości pojawia się wiersz **Niepowodzenie · Ponów**. Kliknij **Niepowodzenie**, żeby ponownie zobaczyć przyczynę, albo **Ponów**, żeby jeszcze raz poprosić o odpowiedź. Tekst toastu można skopiować.
 
 Gdy problem dotyczy połączenia czatu (serwer jest nieosiągalny, odrzucił klucz lub na połączeniu zabrakło środków), toast opisuje go jednym zdaniem i zawiera przycisk **Otwórz połączenie**, który otwiera stronę tego połączenia.
 
@@ -190,7 +190,7 @@ Jeśli błąd się powtarza, zobacz [Rozwiązywanie problemów](../TROUBLESHOOTI
 
 ## Wolne łącza i karty na telefonie
 
-Długa odpowiedź może chwilę potrwać. Możesz ją zatrzymać w każdej chwili. Na telefonie przeglądarka może wstrzymać kartę z czatem, gdy przełączysz się gdzie indziej. Jeśli odpowiedź była w trakcie streamingu, Marinara pokazuje **Finishing in background...** (kończenie w tle), a potem sprawdza, czy odpowiedź zakończyła się na serwerze. Jeśli się nie pojawiła, odśwież czat za chwilę. Jeśli odpowiedź nie powiodła się pod twoją nieobecność, komunikat o błędzie podaje przyczynę.
+Długa odpowiedź może chwilę potrwać. Możesz ją zatrzymać w każdej chwili. Na telefonie przeglądarka może wstrzymać kartę z czatem, gdy przełączysz się gdzie indziej. Jeśli odpowiedź była w trakcie streamingu, Marinara pokazuje **Kończenie w tle…**, a potem sprawdza, czy odpowiedź zakończyła się na serwerze. Jeśli się nie pojawiła, odśwież czat za chwilę. Jeśli odpowiedź nie powiodła się pod twoją nieobecność, komunikat o błędzie podaje przyczynę.
 
 ## Powiązane przewodniki
 

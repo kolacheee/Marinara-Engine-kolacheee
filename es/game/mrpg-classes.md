@@ -15,7 +15,7 @@ Para saber cómo se desarrolla una pelea con clases MRPG, consulta [Batallas en 
 
 - Cada personaje se entrena en dos de los ocho **árboles**: un **árbol principal** que eliges y un **árbol hermano** que abre su temperamento.
 - Empieza la partida en la clase base de su árbol principal, en el nivel 1.
-- Ganar peleas da experiencia. Las estadísticas de un personaje proceden de su **clase activa** y aumentan a medida que esa clase gana niveles.
+- Ganar peleas da experiencia. Las estadísticas de un personaje proceden de su **Clase activa** y aumentan a medida que esa clase gana niveles.
 - En el nivel de clase 10, una clase puede ascender a una clase avanzada, y en el nivel de clase 20, a una clase maestra. Los niveles terminan en el 30.
 - Fuera de las batallas, un personaje puede cambiar a cualquier clase que haya desbloqueado y llevar hasta cuatro habilidades de otras clases en las que se haya entrenado.
 
@@ -59,7 +59,7 @@ La pestaña **Classes** (Clases) de la ficha de personaje describe cada clase y 
 
 ## Elegir los árboles de un personaje
 
-**Árbol principal.** Elígelo antes de la partida, en el bloque **MRPG** de la sección **Game stats** (Estadísticas de juego) de un personaje o una persona de la biblioteca (consulta [Elecciones MRPG en una tarjeta](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Si lo dejas en **Auto**, Marinara elige el árbol a partir de la descripción del personaje y, dentro de una partida, también de su clase y sus habilidades. Un personaje cuya tarjeta no nombre ningún árbol empieza como Blade. Hasta que un personaje gane su primera experiencia, también puedes cambiarlo dentro de la partida, en la pestaña **Classes** de su ficha, bajo **Main tree** (Árbol principal).
+**Árbol principal.** Elígelo antes de la partida, en el bloque **MRPG** de la pestaña **Estadísticas** de un personaje o una persona de la biblioteca (consulta [Elecciones MRPG en una tarjeta](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Si lo dejas en **Automático**, Marinara elige el árbol a partir de la descripción del personaje y, dentro de una partida, también de su clase y sus habilidades. Un personaje cuya tarjeta no nombre ningún árbol empieza como Blade. Hasta que un personaje gane su primera experiencia, también puedes cambiarlo dentro de la partida, en la pestaña **Clases** de su ficha, bajo **Árbol principal**.
 
 **Estadísticas fuertes y débiles.** La misma sección de la tarjeta permite elegir hasta dos estadísticas en las que el personaje es **Strong in** (Fuerte en) y una en la que es **Weak in** (Débil en). Cada partida vuelve a generar al azar las tasas de crecimiento ocultas de cada personaje, y estas elecciones hacen que el resultado favorezca o desfavorezca esas estadísticas. No fijan los valores de ninguna estadística.
 
@@ -128,7 +128,7 @@ El arma decide qué estadísticas usa un ataque: un bastón, una varita o un foc
 
 **Compañeros domesticados.** Un Tracker puede domesticar a una bestia salvaje debilitada durante una pelea. Se une a sus compañeros, que se muestran en la pestaña **Status**, hasta un máximo de ocho. Mientras esté activa una clase Tracker o Huntsmaster, el compañero activo aumenta la estadística del personaje que corresponde a la estadística más fuerte del compañero. Las bestias de nivel superior y de élite la aumentan más. Si ya tienes ocho compañeros, libera a uno para quedarte con uno nuevo. Puedes cambiar al compañero activo fuera de las batallas.
 
-**Muerte permanente.** Con **Permadeath** (Muerte permanente) activado —una opción de configuración del paso **World** (Mundo) del asistente, desactivada de forma predeterminada—, un miembro del grupo que cae en una pelea y no se salva antes de que termine la pelea muere de forma permanente. Si está desactivado, quienes cayeron vuelven a levantarse después de la pelea.
+**Muerte permanente.** Con **Muerte permanente** activado —una opción de configuración bajo **Mundo** en la página de configuración, desactivada de forma predeterminada—, un miembro del grupo que cae en una pelea y no se salva antes de que termine la pelea muere de forma permanente. Si está desactivado, quienes cayeron vuelven a levantarse después de la pelea.
 
 <a id="skill-checks"></a>
 

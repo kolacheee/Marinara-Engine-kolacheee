@@ -45,7 +45,7 @@ Como preencher os espaços:
 - No computador, você pode abrir uma barra lateral de biblioteca com o editor ainda aberto e arrastar um item até o campo correspondente.
 - **Parâmetros**, **Memória e resumo** e **Tradução** só mostram se a configuração de chat inclui essas configurações. Altere-as em Configurações do chat e depois salve na configuração de chat.
 
-Na página de configuração de **Novo roleplay**, **Usar uma configuração de chat** na parte inferior abre uma página para escolher uma configuração de chat, com **Novo** ao lado do campo de configuração de chat e **Editar** ao lado de uma configuração de chat salva. Depois que você salva, a página seleciona essa configuração de chat. **Aplicar e iniciar** a aplica e inicia o roleplay, e **Voltar** retorna à página de configuração.
+Na página de configuração de **Começar um novo roleplay**, **Usar uma configuração de chat** na parte inferior abre uma página para escolher uma configuração de chat, com **Novo** ao lado do campo de configuração de chat e **Editar** ao lado de uma configuração de chat salva. Depois que você salva, a página seleciona essa configuração de chat. **Aplicar e iniciar** a aplica e inicia o roleplay, e **Voltar** retorna à página de configuração.
 
 <a id="the-chat-setups-tab"></a>
 
@@ -94,7 +94,7 @@ O alfinete ao lado do menu suspenso marca a configuração de chat usada automat
 
 As configurações de chat guardam configurações, não os segredos do provedor. Uma configuração de chat exportada ou importada também deixa de fora o webhook do espelhamento no Discord, o endereço do DeepLX, a chave do DeepL, o endereço do Intiface e a pasta do Music DJ. As configurações de chat que você salva nesta instalação mantêm esses dados. Os arquivos exportados deixam de fora a persona, os lorebooks e as escolhas de variáveis do preset, porque pertencem a esta instalação.
 
-## A configuração de chat Padrão
+## A configuração de chat padrão
 
 Conversation e Roleplay têm, cada um, uma configuração de chat **Padrão** embutida. Aplicá-la devolve as configurações controladas por ela aos padrões do Marinara para aquele modo. Ela não pode ser renomeada, sobrescrita nem excluída. Os controles desativados dizem **Não é possível salvar na configuração de chat Padrão**, **Não é possível renomear a configuração de chat Padrão** e **Não é possível excluir a configuração de chat Padrão**.
 
@@ -124,7 +124,7 @@ Uma configuração de chat também pode guardar **escolhas iniciais**: uma perso
 - **Salvar as configurações atuais do chat nesta configuração de chat** substitui os lorebooks da configuração de chat pelos adicionados ao chat com **Adicionar um lorebook** ou ao aplicar uma configuração de chat. Um lorebook que o Lorebook Keeper criou para o chat não é salvo. Se nenhum lorebook foi adicionado, a configuração de chat fica sem lorebooks depois de salvar. A configuração de chat mantém a própria persona e o plano de fundo. Uma configuração de chat sem plano de fundo recebe o plano de fundo do chat quando você salva nela.
 - Atualizar outros chats nunca muda a persona, os lorebooks nem o plano de fundo deles.
 
-Uma configuração de chat não substitui o conteúdo que pertence ao chat: personagens, sprites, resumo, tags, prompt da cena e **Author's Notes**. Ele também não guarda o histórico da conversa nem estado de execução, como as variáveis de macro, os personagens que você desativou ou uma sala multijogador. Uma configuração de chat salva em uma versão anterior ainda pode conter **Notas do autor**, mas aplicá-la mantém as notas do próprio chat.
+Uma configuração de chat não substitui o conteúdo que pertence ao chat: personagens, sprites, resumo, tags, prompt da cena e **Notas do autor**. Ele também não guarda o histórico da conversa nem estado de execução, como as variáveis de macro, os personagens que você desativou ou uma sala multijogador. Uma configuração de chat salva em uma versão anterior ainda pode conter **Notas do autor**, mas aplicá-la mantém as notas do próprio chat.
 
 ### O que Save and update copia
 
@@ -144,7 +144,7 @@ Cada chat mantém:
 - A conexão, o preset de prompt e o prompt personalizado.
 - A história e os personagens.
 - Os lorebooks e o plano de fundo.
-- As **Author's Notes** e o progresso.
+- As **Notas do autor** e o progresso.
 - A escolha de quais comandos de Roleplay só o narrador do chat pode usar.
 - A escolha de permitir ou não que o Noodle use as mensagens do chat.
 

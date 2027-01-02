@@ -17,7 +17,7 @@ Marinara crée un fichier `.env` vide au premier démarrage. Chaque ligne a la f
 | Image Docker ou Podman officielle | `/app/data/.env`, dans le même volume que tes données |
 | Application Android et application pour iPhone et iPad | Nulle part. Un téléphone n'a pas de fichier de ce genre à modifier. |
 
-1. Ouvre `.env.example` dans le dossier racine du projet. Il liste chaque réglage avec sa valeur par défaut. Avec l'application de bureau ou un conteneur, lis [`.env.example` sur GitHub](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example).
+1. Ouvre `.env.example` dans le dossier racine du projet. Il liste la plupart des réglages avec leurs valeurs par défaut. Avec l'application de bureau ou un conteneur, lis [`.env.example` sur GitHub](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example).
 2. Copie la ligne voulue dans `.env`.
 3. Change la valeur après `=` et enregistre le fichier.
 
@@ -37,7 +37,7 @@ L'application de bureau définit elle-même son dossier de données et son fichi
 
 ## Redémarrage ou rechargement à chaud
 
-Marinara surveille `.env` pendant son exécution. La plupart des réglages s'appliquent presque aussitôt, sans redémarrage. Le log affiche une ligne `[env-watcher]` à chaque changement. Si la surveillance ne peut pas démarrer, le serveur vérifie le fichier toutes les 30 secondes et l'indique dans le log.
+Marinara surveille `.env` pendant son exécution. La plupart des réglages s'appliquent presque aussitôt, sans redémarrage. Avec `LOG_LEVEL=info` ou `debug`, le log affiche une ligne `[env-watcher]` à chaque changement. Si la surveillance ne peut pas démarrer, le serveur vérifie le fichier toutes les 30 secondes et l'indique dans le log.
 
 Si tes modifications ne sont pas prises en compte, par exemple quand tu modifies le fichier depuis une autre machine ou dans un montage lié (bind mount) de conteneur, définis `MARINARA_ENV_WATCH=poll`. Pour désactiver la surveillance, définis `MARINARA_ENV_WATCH=0`. Ce sont deux options avancées.
 
@@ -49,7 +49,7 @@ Ces réglages ne sont lus qu'au démarrage. En changer un demande un redémarrag
 - `AUTO_OPEN_BROWSER` et `AUTO_CREATE_DEFAULT_CONNECTION`
 - `LOG_DISABLE_REQUEST_LOGGING` et `LOG_FORMAT`
 - `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` et `SHUTDOWN_FORCE_EXIT_ON_REPEAT`
-- Les délais d'expiration et les réglages d'interrogation pour l'image, la vidéo, les sprites et ComfyUI : `IMAGE_GEN_TIMEOUT_MS`, `IMAGE_GEN_MAX_RESPONSE_BYTES`, `VIDEO_GEN_TIMEOUT_MS`, `VIDEO_GEN_MAX_RESPONSE_BYTES`, `SPRITE_GENERATION_TIMEOUT_MS`, `SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`, `COMFYUI_GEN_TIMEOUT` et les quatre réglages `*_VIDEO_POLL_INTERVAL_MS`
+- Les délais d'expiration et les réglages d'interrogation pour l'image, la vidéo, les sprites et ComfyUI : `IMAGE_GEN_TIMEOUT_MS`, `IMAGE_GEN_MAX_RESPONSE_BYTES`, `VIDEO_GEN_TIMEOUT_MS`, `VIDEO_GEN_MAX_RESPONSE_BYTES`, `SPRITE_GENERATION_TIMEOUT_MS`, `SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`, `COMFYUI_GEN_TIMEOUT` et les cinq réglages `*_VIDEO_POLL_INTERVAL_MS`
 
 Les lanceurs lisent `AUTO_UPDATE_ENABLED` avant le démarrage du serveur. Une modification s'applique donc à partir du lancement suivant, et le log ne te prévient pas.
 
@@ -201,7 +201,7 @@ Par défaut, les requêtes sortantes vers les services d'IA, les services d'imag
 | Variable | Par défaut | Ce que ça fait |
 | --- | --- | --- |
 | `PROVIDER_LOCAL_URLS_ENABLED` | `false` | Les URL de services d'IA peuvent atteindre des adresses privées ou du réseau local. Activé par défaut sur Android. |
-| `IMAGE_LOCAL_URLS_ENABLED` | `false` | Les URL de services d'images peuvent atteindre des adresses privées ou du réseau local. Les URL de résultat privées doivent quand même correspondre exactement à l'origine du service. |
+| `IMAGE_LOCAL_URLS_ENABLED` | `false` | Les URL de services d'images peuvent atteindre des adresses privées ou du réseau local. ComfyUI, SwarmUI, SD Web UI et Draw Things fonctionnent sans ce réglage. Les URL de résultat privées doivent quand même correspondre exactement à l'origine du service. |
 | `TTS_LOCAL_URLS_ENABLED` | `false` | Les URL de synthèse vocale peuvent atteindre des adresses privées ou du réseau local. Les adresses vocales PocketTTS et compatibles OpenAI fonctionnent sans ce réglage. |
 | `STT_LOCAL_URLS_ENABLED` | `false` | L'URL du serveur Speech to text (reconnaissance vocale) peut atteindre des adresses privées ou du réseau local. Un serveur sur la même machine fonctionne sans. |
 | `DEEPLX_LOCAL_URLS_ENABLED` | `false` | Les URL de traduction DeepLX peuvent atteindre des adresses privées ou du réseau local. |
@@ -323,10 +323,11 @@ Les connexions vidéo se configurent dans l'application. Ces réglages ne font q
 
 | Variable | Par défaut | Ce que ça fait |
 | --- | --- | --- |
-| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | Fréquence à laquelle le serveur vérifie une tâche Google Veo. |
+| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | Fréquence à laquelle le serveur vérifie une tâche vidéo Google. |
 | `XAI_VIDEO_POLL_INTERVAL_MS` | `5000` | Fréquence à laquelle il vérifie une tâche xAI Imagine. |
 | `OPENROUTER_VIDEO_POLL_INTERVAL_MS` | `10000` | Fréquence à laquelle il vérifie une tâche vidéo OpenRouter. |
 | `SEEDANCE_VIDEO_POLL_INTERVAL_MS` | `10000` | Fréquence à laquelle il vérifie une tâche Seedance. |
+| `KLING_VIDEO_POLL_INTERVAL_MS` | `10000` | Fréquence à laquelle il vérifie une tâche Kling. |
 | `VIDEO_REFERENCE_PUBLIC_BASE_URL` | vide | Adresse HTTPS publique de ce serveur, pour les services qui doivent récupérer une image de référence par URL. |
 
 ### Lorebooks
@@ -353,8 +354,8 @@ Par défaut, seul `STORAGE_YIELDING_SERIALIZE` est activé. Les autres réglages
 | `STORAGE_CACHE_WINDOWS_BOOT_ID` | `false` | Windows uniquement. Mémorise jusqu'au prochain redémarrage, dans `.writer-boot-id.json` sous `DATA_DIR`, la vérification de l'heure de démarrage que le verrou de stockage effectue à chaque lancement (environ 1,5 à 2 s de PowerShell). |
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | Windows uniquement. <kbd>Ctrl</kbd>+<kbd>Break</kbd> et la fermeture de la console arrêtent aussi proprement le serveur et écrivent les enregistrements en attente. Une fermeture de console reçoit des délais plus courts pour tenir dans les quelque 5 s que Windows accorde. |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | Un nouvel appui sur <kbd>Ctrl</kbd>+<kbd>C</kbd> ou <kbd>Ctrl</kbd>+<kbd>Break</kbd> plus de 1,5 s après le premier arrête immédiatement le serveur. Des enregistrements non écrits peuvent être perdus. Sans ce réglage, les répétitions sont ignorées et la limite d'arrêt de 8 s s'applique. |
-| `SHUTDOWN_EARLY_FLUSH` | `false` | Commence à écrire les enregistrements en attente dès qu'un signal d'arrêt arrive, pendant que les connexions se ferment encore. Le redémarrage depuis Advanced Settings ne l'utilise pas. |
-| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | Durée pendant laquelle un signal d'arrêt attend les runtimes d'arrière-plan (packages, extensions, Sidecar) avant de fermer le stockage. `0` les attend tous. `2500` au maximum, pour que le stockage se ferme dans la limite de 8 s. Le redémarrage depuis Advanced Settings attend toujours tous les runtimes. |
+| `SHUTDOWN_EARLY_FLUSH` | `false` | Commence à écrire les enregistrements en attente dès qu'un signal d'arrêt arrive, pendant que les connexions se ferment encore. Le redémarrage depuis les réglages avancés ne l'utilise pas. |
+| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | Durée pendant laquelle un signal d'arrêt attend les runtimes d'arrière-plan (packages, extensions, Sidecar) avant de fermer le stockage. `0` les attend tous. `2500` au maximum, pour que le stockage se ferme dans la limite de 8 s. Le redémarrage depuis les réglages avancés attend toujours tous les runtimes. |
 
 <a id="integrations-and-extras"></a>
 

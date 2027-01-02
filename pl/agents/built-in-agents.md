@@ -1,10 +1,10 @@
 # Agenci do pobrania: przegląd pakietów
 
-Ten przewodnik wymienia oficjalnych agentów od twórców aplikacji Marinara Engine, dostępnych w sekcji **Agents → Agent organizer** (agenci, organizowanie agentów), z podziałem na grupy, w których pojawiają się w **Ustawienia czatu → Agenci**. **Agent organizer** dzieli tych samych agentów na własne sekcje, takie jak **Chat games** (gry czatowe) i **Adventure tools** (narzędzia przygody). Świeża instalacja nie zawiera żadnych agentów. Ich źródła i katalog są publicznie dostępne w repozytorium [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Przy każdym agencie znajdziesz opis tego, co robi, kiedy się uruchamia, gdzie działa i jakie ma najważniejsze ustawienia. O instalacji i włączaniu agentów przeczytaj najpierw w przewodniku [Agenci: pomocnicy AI](agents-overview.md).
+Ten przewodnik wymienia oficjalnych agentów od twórców aplikacji Marinara Engine, dostępnych w sekcji **Biblioteka → Agenci**, z podziałem na grupy, w których pojawiają się w **Ustawienia czatu → Agenci**. Strona Biblioteka dzieli tych samych agentów na własne sekcje, takie jak **Gry na czacie** (gry czatowe) i **Narzędzia przygodowe** (narzędzia przygody). Świeża instalacja nie zawiera żadnych agentów. Ich źródła i katalog są publicznie dostępne w repozytorium [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Przy każdym agencie znajdziesz opis tego, co robi, kiedy się uruchamia, gdzie działa i jakie ma najważniejsze ustawienia. O instalacji i włączaniu agentów przeczytaj najpierw w przewodniku [Agenci: pomocnicy AI](agents-overview.md).
 
 ## Jak czytać ten przegląd
 
-Zainstaluj agenta z **Agent organizer**, a potem dodaj go do każdego czatu, w którym ma działać. Agentów konfiguruje się osobno dla każdego czatu, a nie dla karty postaci. Instalację, aktualizowanie, konfigurację dla pojedynczego czatu i koszty opisuje przewodnik [Agenci: pomocnicy AI](agents-overview.md).
+Zainstaluj agenta z **Biblioteka → Agenci**, a potem dodaj go do każdego czatu, w którym ma działać. Agentów konfiguruje się osobno dla każdego czatu, a nie dla karty postaci. Instalację, aktualizowanie, konfigurację dla pojedynczego czatu i koszty opisuje przewodnik [Agenci: pomocnicy AI](agents-overview.md).
 
 Każda pozycja pokazuje te same szybkie informacje.
 
@@ -12,7 +12,9 @@ Każda pozycja pokazuje te same szybkie informacje.
 - **Gdzie działa**: tryby czatu, które przyjmują danego agenta. Większość agentów działa w trybie Roleplay.
 - **Najważniejsze ustawienia**: ustawienia, które najprawdopodobniej zmienisz, na karcie agenta w panelu **Chat settings** (ustawienia czatu).
 
-Odstęp uruchamiania sprawia, że agent działa raz na kilka wiadomości użytkownika i asystenta, a nie po każdej wiadomości. Można go ustawić maksymalnie na 100. Odstęp dla agenta Illustrator ustawia się osobno dla każdego czatu; zobacz [Ustawianie częstotliwości rysowania](../media/illustrator-agent.md#control-how-often-it-draws).
+Odstęp uruchamiania sprawia, że agent uruchamia się raz na kilka wiadomości użytkownika i asystenta zamiast po każdej wiadomości. Możesz ustawić go na maksymalnie 100.
+
+W trybie Roleplay odstęp uruchamiania agenta Illustrator ustawia się osobno dla każdego czatu, na jego karcie w **Ustawienia czatu**. Wartość w konfiguracji agenta jest domyślna dla czatów bez własnej wartości. Illustrator przyjmuje też **0**: wtedy nigdy nie uruchamia się automatycznie, ale pozostaje dostępny dla działań w galerii.
 
 <a id="activation-keywords-and-questions"></a>
 
@@ -34,7 +36,7 @@ Dodaje opcjonalną lokalną publiczną oś czasu Noodle we własnej zakładce **
 
 - **Integracja**: pakiet funkcji z lokalnymi trasami, procesami generowania i multimediów oraz harmonogramami w tle.
 - **Gdzie działa**: Home, z opcjonalnym kontekstem przenoszonym z czatów Conversation, Roleplay i Game.
-- **Najważniejsze ustawienia**: zainstaluj go z **Agents → Agent organizer** i uruchom aplikację ponownie, gdy pojawi się taka prośba. W Noodle ustawiasz zaproszone konta, połączenia tekstowe i obrazowe, odświeżanie osi czasu, losowych użytkowników oraz przenoszenie treści do czatów.
+- **Najważniejsze ustawienia**: zainstaluj go z **Biblioteka → Agenci** i uruchom aplikację ponownie, gdy pojawi się taka prośba. W Noodle ustawiasz zaproszone konta, połączenia tekstowe i obrazowe, odświeżanie osi czasu, losowych użytkowników oraz przenoszenie treści do czatów.
 - **Dane**: odinstalowanie usuwa zakładkę i po ponownym uruchomieniu zatrzymuje harmonogramy. Twoje dane Noodle zostają na wypadek późniejszej ponownej instalacji.
 - **Pełny przewodnik**: [Noodle: wbudowana oś czasu społecznościowa](noodle.md).
 
@@ -125,6 +127,7 @@ Obserwuje, jak postać zmienia się w trakcie gry, i proponuje zmiany w jej karc
 - **Faza**: Post-processing.
 - **Gdzie działa**: Roleplay.
 - **Najważniejsze ustawienia**: domyślnie działa raz na 8 wiadomości użytkownika i asystenta. Zobacz [Zatwierdzanie zapisów agentów i Agent suite](approvals-and-agent-suite.md).
+- **Uruchamiaj z podsumowaniami** (Roleplay, na karcie Card Evolution Auditor w czacie): przy włączonych automatycznych podsumowaniach agent działa przy tej samej odpowiedzi co każde podsumowanie, zamiast według własnego licznika. Jeśli zatwierdzisz jego zmiany przed swoją następną wiadomością, karta zmieni się w turze podsumowania. Zatwierdzone później zmiany czekają w czacie na następną turę podsumowania, a karta pokazuje ich liczbę. Dzięki temu karta zmienia się w turze, w której i tak zmienia się prompt, więc pamięć podręczna promptu jest unieważniana raz zamiast dwa razy. Przy wyłączonych automatycznych podsumowaniach agent działa według własnego licznika, a zatwierdzone zmiany są stosowane od razu.
 
 ### Narrative Director
 
@@ -204,7 +207,7 @@ Kiedy postać wraca po opuszczeniu sceny, tracker używa jej ostatnich zapisanyc
 
 - **Faza**: Post-processing.
 - **Gdzie działa**: tylko Roleplay.
-- **Najważniejsze ustawienia**: dodaj go w **Chat settings → Agents → Tracker agents** (ustawienia czatu, agenci, agenci śledzący), a potem otwórz **Configure Beholder** (konfiguracja agenta Beholder), aby wybrać połączenie, model, prompt, kontekst i limity wyniku. Opcja **Add as prompt section** jest domyślnie włączona.
+- **Najważniejsze ustawienia**: dodaj go w **Ustawienia czatu → Agenci → Trackery** (ustawienia czatu, agenci, agenci śledzący), a potem otwórz **Configure Beholder** (konfiguracja agenta Beholder), aby wybrać połączenie, model, prompt, kontekst i limity wyniku. Opcja **Dodaj jako sekcję promptu** jest domyślnie włączona.
 - **Szablon promptu**: wybierz szablon pasujący do modelu za połączeniem agenta Beholder. Marinara nie potrafi wykryć modelu, więc wybór jest ręczny. Zły wybór nie powoduje awarii, ale daje gorsze wyniki.
   - **SOTA model — one prompt** (model SOTA – jeden prompt, domyślnie): jedno wywołanie obejmuje wszystkie śledzone pola. Użyj silnego modelu ogólnego.
   - **Beholder local model — five passes** (lokalny model Beholder – pięć przebiegów): pięć wąskich wywołań, po jednym na obszar śledzenia, dla specjalnie wytrenowanego ekstraktora [Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF) uruchomionego na twoim komputerze (na przykład `Beholder-Q8_0.gguf` przez koboldcpp lub llama.cpp). Ten model odpowiada na jeden obszar naraz, więc szablon jednego promptu zwraca częściowy stan. Działa offline i bez opłat.
@@ -241,7 +244,7 @@ Zarządza ekwipunkiem aktywnej persony, miejscami na wyposażenie, liczbą przed
 - **Faza**: Post-processing, z kontekstem ekwipunku przekazywanym do kolejnych odpowiedzi.
 - **Gdzie działa**: Roleplay. Śledzi aktywną personę, a nie członków drużyny ani postaci NPC.
 - **Dostępność**: wymaga aplikacji Marinara Engine w wersji **2.5.3+**.
-- **Konfiguracja**: zainstaluj go i uruchom aplikację ponownie, gdy pojawi się prośba. W każdym czacie Roleplay włącz agentów w **Chat settings → Agents**, dodaj Quartermaster w grupie **Tracker agents** i wybierz połączenie z modelem. Otwórz pływający panel przyciskiem nad panelem Tracker panel.
+- **Konfiguracja**: zainstaluj go i uruchom aplikację ponownie, gdy pojawi się prośba. W każdym czacie Roleplay włącz agentów w **Ustawienia czatu → Agenci**, dodaj Quartermaster w grupie **Trackery** i wybierz połączenie z modelem. Otwórz pływający panel przyciskiem nad panelem Tracker panel.
 - **Najważniejsze opcje**: zakładanie i przechowywanie przedmiotów, zapisywanie strojów, przywracanie ekwipunku lub cofanie ostatnich zmian trackera oraz eksport i import konfiguracji czatu. Generowanie obrazów korzysta z własnego połączenia obrazowego. Zanim włączysz makro wyglądu albo zastępowanie awatara, przeczytaj [przewodnik pakietu Quartermaster](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md).
 
 ### Relationship Tracker
@@ -251,8 +254,8 @@ Utrzymuje edytowalną sieć relacji między kartami postaci w grupowym czacie Ro
 - **Faza**: Post-processing, z kontekstem relacji przekazywanym do kolejnych odpowiedzi.
 - **Gdzie działa**: grupowe czaty Roleplay.
 - **Dostępność**: wymaga aplikacji Marinara Engine w wersji **2.4.4+** (poniżej 4.0.0).
-- **Konfiguracja**: zainstaluj go i uruchom aplikację ponownie, gdy pojawi się prośba. W każdym czacie Roleplay włącz agentów w **Chat settings → Agents**, dodaj go w grupie **Tracker agents** i wybierz połączenie z modelem. Sieć pojawi się w panelu Tracker panel. Wybierz tam raz **All relationships** (wszystkie relacje) albo **Scene-only relationships** (tylko relacje w scenie), aby zainicjować czat.
-- **Najważniejsze opcje**: **All relationships** lub **Scene-only relationships** dla kontekstu promptu, **Update from history** (aktualizuj z historii) do skanowania ostatnich wiadomości, ręczna edycja i blokowanie oraz **Resume automatic updates** (wznów automatyczne aktualizacje). **Context size** (rozmiar kontekstu; domyślnie 5 wiadomości), **Presence lookback** (zakres sprawdzania obecności; domyślnie 15) i liczba wiadomości skanowanych z historii to osobne ustawienia. Zobacz [przewodnik pakietu Relationship Tracker](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md).
+- **Konfiguracja**: zainstaluj go i uruchom aplikację ponownie, gdy pojawi się prośba. W każdym czacie Roleplay włącz agentów w **Ustawienia czatu → Agenci**, dodaj go w grupie **Trackery** i wybierz połączenie z modelem. Sieć pojawi się w panelu Tracker panel. Wybierz tam raz **All relationships** (wszystkie relacje) albo **Scene-only relationships** (tylko relacje w scenie), aby zainicjować czat.
+- **Najważniejsze opcje**: **All relationships** lub **Scene-only relationships** dla kontekstu promptu, **Update from history** (aktualizuj z historii) do skanowania ostatnich wiadomości, ręczna edycja i blokowanie oraz **Resume automatic updates** (wznów automatyczne aktualizacje). **Historia czatu** (rozmiar kontekstu; domyślnie 5 wiadomości), **Presence lookback** (zakres sprawdzania obecności; domyślnie 15) i liczba wiadomości skanowanych z historii to osobne ustawienia. Zobacz [przewodnik pakietu Relationship Tracker](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md).
 
 ### Memory Nag
 
@@ -262,7 +265,7 @@ Po każdej odpowiedzi Marinara dopasowuje słowa, żeby przekazać trackerowi ty
 
 - **Faza**: Post-processing.
 - **Gdzie działa**: tylko Roleplay.
-- **Najważniejsze ustawienia**: **Vault scan connection** (domyślnie: połączenie dla agentów), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) oraz **Maximum memories injected** (3). Użyj **Create memories** (utworzenie wspomnień) do pierwszego przeskanowania historii, a **Open vault**, aby wyszukiwać, dodawać, edytować, rozstrzygać, przywracać lub usuwać wspomnienia.
+- **Najważniejsze ustawienia**: **Vault sca connection** (domyślnie: połączenie dla agentów), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) oraz **Maximum memories injected** (3). Użyj **Create memories** (utworzenie wspomnień) do pierwszego przeskanowania historii, a **Open vault**, aby wyszukiwać, dodawać, edytować, rozstrzygać, przywracać lub usuwać wspomnienia.
 - **Umiejscowienie w prompcie**: bez znacznika w presecie wybrane przypomnienia są dodawane do promptu następnej odpowiedzi wewnątrz `<context><memory_nags>…</memory_nags></context>`. Dodaj sekcję Memory Nag Agent, aby umieścić je samodzielnie.
 - **Dane**: skarbiec należy do jednego czatu i zostaje po wyłączeniu lub odinstalowaniu pakietu. Usunięcie wspomnienia jest trwałe i zawsze wymaga wcześniejszego potwierdzenia.
 
@@ -277,7 +280,7 @@ Dodaje do fabuły zagnieżdżone miejsca i powiązania przestrzenne. Tworzysz re
 
 ## Agenci różni
 
-Agenci różni wnoszą dodatki: obrazy, muzykę, reakcje publiczności i aktualizacje kart postaci. Ta grupa zawiera też pakiety funkcji, takie jak Calls, Storyboard i 2D and 3D Avatars, oraz gry czatowe w trybie Conversation (od Last Card po Five Letters), które **Agent organizer** wymienia w sekcji **Chat games**.
+Agenci różni wnoszą dodatki: obrazy, muzykę, reakcje publiczności i aktualizacje kart postaci. Ta grupa zawiera też pakiety funkcji, takie jak Calls, Storyboard i 2D and 3D Avatars, oraz gry czatowe w trybie Conversation (od Last Card po Five Letters), które **Biblioteka → Agenci** wymienia w sekcji **Gry na czacie**.
 
 ### Echo Chamber
 
@@ -296,6 +299,7 @@ Wyciąga trwałe wspomnienia z wiadomości czatu, podsumowań czatu, zapisów o 
 - **Najważniejsze ustawienia**: limit tokenów przywołania (128-16 384), próg oceny, kontekst ostatnich wiadomości (1-20), styl przywołania, wagi wyszukiwania, dołączanie rozstrzygniętych wspomnień, wstęp do przywołania, ustawienia wyciągania danych, limity źródeł, szablony promptów, wyciąganie słów kluczowych przez AI oraz wyciąganie danych w trybie Game.
 - **Dane**: do eksportu lub zastąpienia skarbca, wersji roboczych i ustawień służą **Back up** (utworzenie kopii zapasowej) i **Restore a backup** (przywrócenie kopii) w menu **⋯** skarbca Memory vault. **Delete all data** (usunięcie wszystkich danych) trwale usuwa wspomnienia, wersje robocze, aktywność i indeksy, ale zachowuje ustawienia. Odinstalowanie zachowuje skarbiec na wypadek ponownej instalacji. Instalacja, aktualizacja i usunięcie wymagają ponownego uruchomienia.
 - **Zgodność**: silnik od wersji `2.5.3` do wersji sprzed `4.0.0`. Uprawnienia: `agent-runtime`, `chat-read`, `chat-write`, `routes`, `storage`, `ui`.
+- **Pomijaj zapisane wiadomości w historii czatu** (Roleplay, na karcie Long-Term Memory w czacie): gdy pakiet zapisze wiadomości, są one pomijane w historii czatu poza kilkoma najnowszymi (domyślnie 10). Pozostają w czacie i w skarbcu. Wymaga to wersji pakietu, która informuje, do którego miejsca zapisała wiadomości; przy starszych wersjach przełącznik nie ma efektu.
 
 ### Illustrator
 
@@ -312,6 +316,8 @@ Tworzy i aktualizuje wpisy w lorebookach na podstawie ważnych faktów z czatu, 
 - **Faza**: Post-processing.
 - **Gdzie działa**: Roleplay. W trybie Game mode tę samą pracę wykonuje wariant uruchamiany na koniec sesji, **Game session keeper**.
 - **Najważniejsze ustawienia**: domyślnie działa raz na 8 wiadomości użytkownika i asystenta. **Target lorebook** decyduje, gdzie trafiają wpisy, i ma opcję automatycznego wyboru. Zaawansowane prompty mogą zwrócić nazwę lorebooka z prawem zapisu albo alias, taki jak `world`, `npc`, `scene` czy `player`. Brakujące cele aliasów są tworzone i wiązane z czatem. Jeśli nie wskazano miejsca docelowego, Lorebook Keeper zapisuje do jednego lorebooka, tak jak wcześniej.
+- **Pomijaj zapisane wiadomości w historii czatu** (na karcie Lorebook Keeper w czacie): wiadomości do ostatniego udanego uruchomienia agenta Keeper są pomijane w historii czatu poza kilkoma najnowszymi (domyślnie 10). Zostają w czacie, a zawarte w nich fakty trafiają do promptu przez lorebook. Przy włączonej opcji **Usuwaj stare wiadomości partiami** są pomijane całymi partiami.
+- **Uruchamiaj z podsumowaniami** (na karcie Lorebook Keeper w czacie): przy włączonych automatycznych podsumowaniach Keeper działa przy tej samej odpowiedzi co każde podsumowanie, zamiast według własnego licznika. Jego nowe wpisy i wiadomości pomijane w historii czatu zmieniają wtedy prompt w turze podsumowania, więc pamięć podręczna promptu jest unieważniana raz zamiast dwa razy. Przy wyłączonych automatycznych podsumowaniach działa według własnego licznika.
 
 ### Combat
 
@@ -351,7 +357,7 @@ Dodaje po każdej odpowiedzi klikalne przyciski wyboru w stylu "What will you do
 
 - **Faza**: Post-processing.
 - **Gdzie działa**: Roleplay.
-- **Najważniejsze ustawienia**: przycisk **Edit** przepisuje wybory, a **Re-roll** generuje nowe. **Guided** (sterowane losowanie) otwiera okno, w którym wpisujesz, co mają robić nowe wybory, a potem generuje je od nowa zgodnie z tym opisem. Włącz **Add CYOA choices to draft** (dodawanie wyborów CYOA do pola wiadomości zamiast ich wysyłania) w **Settings → General → Input & editing** (ustawienia, ogólne, wprowadzanie i edycja), żeby kliknięte wybory trafiały do pola wiadomości.
+- **Najważniejsze ustawienia**: przycisk **Edytuj** przepisuje wybory, a **Losuj ponownie** generuje nowe. **Z kierowaniem** (sterowane losowanie) otwiera okno, w którym wpisujesz, co mają robić nowe wybory, a potem generuje je od nowa zgodnie z tym opisem. Włącz **Dodawaj wybory CYOA do pola wiadomości zamiast je wysyłać** (dodawanie wyborów CYOA do pola wiadomości zamiast ich wysyłania) w **Ustawienia → Czatowanie → Pole wiadomości** (ustawienia, ogólne, wprowadzanie i edycja), żeby kliknięte wybory trafiały do pola wiadomości.
 
 ### Storyboard
 
@@ -369,7 +375,7 @@ Pokazuje postacie i persony jako animowane awatary 2D, które mrugają, mówią 
 
 - **Integracja**: pakiet agenta. Awatary rysuje silnik. Podczas czatu pakiet nie wysyła żadnych dodatkowych zapytań do twoich połączeń AI.
 - **Gdzie działa**: Roleplay i Game, dla postaci i person.
-- **Dostępność**: w **Agent organizer** w każdej instalacji. Wymaga aplikacji Marinara Engine w wersji 2.5.1 lub nowszej.
+- **Dostępność**: w **Biblioteka → Agenci** w każdej instalacji. Wymaga aplikacji Marinara Engine w wersji 2.5.1 lub nowszej.
 - **Najważniejsze ustawienia**: każdy awatar konfigurujesz na stronie agenta w panelu **Agents**. Agent zawiera też prompty, które ze sprite'a tworzą obrazki mrugania i mówienia oraz awatar mesh.
 - **Zgodność**: silnik od wersji `2.5.1` do wersji sprzed `4.0.0`, Capability API 1.73. Uprawnienia: `agent-runtime`, `chat-read`, `storage`, `ui`. Nie wymaga ponownego uruchomienia.
 - **Pełny przewodnik**: [Awatary 2D i 3D](avatars.md).
@@ -380,7 +386,7 @@ Pokazuje postacie i persony jako animowane modele 3D, które mrugają, mówią i
 
 - **Integracja**: pakiet agenta. Awatary rysuje silnik. Podczas czatu pakiet nie wysyła żadnych dodatkowych zapytań do twoich połączeń AI.
 - **Gdzie działa**: Roleplay i Game, dla postaci i person.
-- **Dostępność**: w **Agent organizer** w każdej instalacji. Wymaga aplikacji Marinara Engine w wersji 2.5.1 lub nowszej.
+- **Dostępność**: w **Biblioteka → Agenci** w każdej instalacji. Wymaga aplikacji Marinara Engine w wersji 2.5.1 lub nowszej.
 - **Najważniejsze ustawienia**: każdy awatar konfigurujesz na stronie agenta w panelu **Agents**.
 - **Zgodność**: taka sama jak w przypadku 2D Avatars.
 - **Pełny przewodnik**: [Awatary 2D i 3D](avatars.md).

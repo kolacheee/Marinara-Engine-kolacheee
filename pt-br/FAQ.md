@@ -55,9 +55,9 @@ Para receber respostas instantâneas em um chat, desligue **Agendas** em **Confi
 
 ## Preciso de uma chave de API para usar Marinara?
 
-Sim, para os serviços de IA online. Uma **chave de API** é um código secreto de um serviço de IA que deixa Marinara usar a sua conta nesse serviço. Você precisa de pelo menos uma conexão antes de iniciar um chat. Abra **Biblioteca → Conexões**, clique em **Nova conexão**, escolha um serviço, cole a sua chave e clique em **Conectar**. Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
+Sim, para a maioria dos serviços de IA online. Uma **chave de API** é um código secreto de um serviço de IA que deixa Marinara usar a sua conta nesse serviço. Você precisa de pelo menos uma conexão antes de iniciar um chat. Abra **Biblioteca → Conexões**, clique em **Nova conexão**, escolha um serviço, cole a sua chave e clique em **Conectar**. Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
 
-Algumas opções não precisam de chave. **AI Horde** funciona sem conta: Marinara preenche a chave anônima. As opções por assinatura (Claude, ChatGPT e Grok) fazem login por uma ferramenta de linha de comando. **Sidecar**, o modelo embutido, roda no computador em que Marinara está em execução, mas foi feito para tarefas auxiliares, não para os seus chats. Veja [Como configurar o Sidecar](connections/local-model.md).
+Algumas opções não precisam de uma chave sua. **AI Horde** é gratuito e funciona sem uma conta lá. **AI Horde** funciona sem conta: Marinara preenche a chave anônima. As opções por assinatura (Claude, ChatGPT e Grok) fazem login por uma ferramenta de linha de comando. **Sidecar**, o modelo embutido, roda no computador em que Marinara está em execução, mas foi feito para tarefas auxiliares, não para os seus chats. Veja [Como configurar o Sidecar](connections/local-model.md).
 
 ## Quais provedores de IA são compatíveis?
 
@@ -79,13 +79,13 @@ Sim. Toda chave de API é criptografada com AES-256 antes de ser salva. As expor
 
 ## O que é um card de personagem?
 
-Um card de personagem é o perfil salvo de um personagem de IA: nome, avatar, personalidade, história de fundo e saudação inicial. Você cria cards no **Character Editor** ou os importa de outros aplicativos. Veja [Criando e editando personagens](characters/creating-and-editing-characters.md).
+Um card de personagem é o perfil salvo de um personagem de IA: nome, avatar, personalidade, história de fundo e saudação inicial. Você cria cards no **Editor de personagem** ou os importa de outros aplicativos. Veja [Criando e editando personagens](characters/creating-and-editing-characters.md).
 
 ## O que é um lorebook e como uso um deles com vários personagens?
 
 Um lorebook é um conjunto de fatos do mundo. Cada entrada é adicionada ao prompt só quando as palavras de acionamento dela aparecem no chat. Você pode:
 
-1. Preencher **Linked Characters** (personagens vinculados) ou **Linked Personas** (personas vinculadas) no editor de lorebooks. Assim, o lorebook funciona em qualquer chat com eles.
+1. Preencher **Personagens vinculados** ou **Personas vinculadas** no editor de lorebooks. Assim, o lorebook funciona em qualquer chat com eles.
 2. Abrir **Configurações do chat → Lorebooks → Adicionar um lorebook** para anexá-lo a um chat.
 3. Limitar entradas individuais a certos personagens.
 
@@ -105,7 +105,7 @@ Normalmente, o chat não tem conexão nem modelo, a chave de API está errada ou
 
 ## Por que meu personagem não lembra das mensagens antigas?
 
-Os modelos só leem uma quantidade limitada de texto de uma vez, então as mensagens antigas saem de vista nos chats longos. Duas ferramentas ajudam. O **Memory Recall** traz de volta as mensagens antigas relevantes, e os resumos comprimem as mensagens antigas em recapitulações. Os dois ficam em **Configurações do chat**. Para chats longos de Roleplay, defina **Memória** como **Avançada** em **Configurações do chat → Memory Recall**. Veja [Memória e resumos](agents/memory.md).
+Os modelos só leem uma quantidade limitada de texto de uma vez, então as mensagens antigas saem de vista nos chats longos. Duas ferramentas ajudam. A **Recuperação de memórias** traz de volta as mensagens antigas relevantes, e os resumos comprimem as mensagens antigas em recapitulações. Os dois ficam em **Configurações do chat**. Para chats longos de Roleplay, defina **Memória** como **Avançada** em **Configurações do chat → Recuperação de memórias**. Veja [Memória e resumos](agents/memory.md).
 
 ## Como faço backup dos meus dados?
 
@@ -133,7 +133,7 @@ Ele transforma o texto já concluído da história em imagens. Instale o **Story
 
 ## Os personagens podem falar em voz alta em uma chamada?
 
-Sim, no modo Conversation. Você precisa do **Text to Speech** (conversão de texto em voz) configurado em **Connections**. Veja [Chamadas](conversation/calls.md) para o passo a passo, inclusive o reconhecimento de fala do seu microfone.
+Sim, no modo Conversation. Instale **Chamadas** em **Agentes → Agent Organizer**. Você também precisa de um modelo na tarefa **Voz** em **Conexões**. Veja [Chamadas](conversation/calls.md) para o passo a passo, inclusive o reconhecimento de fala do seu microfone.
 
 ## Marinara consegue gerar imagens?
 
@@ -163,7 +163,7 @@ Segurar uma mensagem abre o menu dela, então nenhum texto é selecionado. Use *
 
 ## Onde consigo ajuda ou relato um problema?
 
-Comece por [Solução de problemas](TROUBLESHOOTING.md). Na tela inicial, **Discord** abre o chat da comunidade e **Support** abre a página de suporte do projeto. Relate bugs e peça recursos novos na página do projeto no GitHub. No [aplicativo Android](installation/android-app.md#report-a-problem) e no [aplicativo para iPhone e iPad](installation/iphone-app.md#report-a-problem), você também pode relatar um problema sem uma conta no GitHub.
+Comece por [Solução de problemas](TROUBLESHOOTING.md). Na tela inicial, **Discord** abre o chat da comunidade e **Suporte** abre a página de suporte do projeto. Relate bugs e peça recursos novos na página do projeto no GitHub. Você também pode [relatar um problema no aplicativo](TROUBLESHOOTING.md#report-a-problem-in-the-app) sem uma conta no GitHub, mas ninguém pode responder a esse relato.
 
 ## Guias relacionados
 

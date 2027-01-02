@@ -4,7 +4,7 @@ Chaque chat a son propre persona, la fiche de personnage qui te représente. Tu 
 
 Avant de commencer : crée un persona. Voir [Personas](personas.md).
 
-Le choix ne s'applique qu'à ce chat : des chats différents peuvent donc utiliser des personas différents. Choisis **None** (aucun) pour n'utiliser aucun persona. L'IA t'appelle alors "User" et ne reçoit aucun détail de persona. Cela vaut en Conversation, en Roleplay et en Game Mode.
+Le choix ne s'applique qu'à ce chat : des chats différents peuvent donc utiliser des personas différents. Choisis **Aucun** pour n'utiliser aucun persona. L'IA t'appelle alors "User" et ne reçoit aucun détail de persona. Cela vaut en Conversation, en Roleplay et en Game Mode.
 
 ## Changer rapidement dans un chat ouvert
 
@@ -30,13 +30,13 @@ Pour retirer le persona, clique sur le X à côté, ou choisis **None** dans le 
 
 Si ça n'a pas marché : tu ne peux choisir que des personas que tu as déjà créés. Crées-en un d'abord, ou utilise **Créer ton persona** depuis le sélecteur (voir [Préparation du joueur](interactive-onboarding.md)).
 
-En Game Mode, cette section décrit ton équipe en jeu, mais elle garde l'étiquette **Persona**.
+En Game Mode, tu choisis ton persona dans la section **Équipe**, avec les personnages de ton équipe.
 
 <a id="color-your-name-in-messages"></a>
 
 ### Colorer ton nom dans les messages
 
-Dans un chat Roleplay, la section **Persona** contient **Colorer le nom du persona dans le texte**. Cette option affiche le nom de ton persona, son nom d'affichage Conversation et ses **Other names** (autres noms) dans la couleur de son nom à l'intérieur des messages. Tant que tu ne le modifies pas, il suit **Colorer les noms des personnages dans le texte** dans la section **Personnages**. Un personnage du chat qui porte le même nom garde sa propre couleur. Pour que la couleur s'affiche, définis celle du nom du persona dans la section **Couleurs** de l'éditeur de persona.
+Dans un chat Roleplay, la section **Persona** contient **Colorer le nom du persona dans le texte**. Cette option affiche le nom de ton persona, son nom d'affichage Conversation et ses **Autres noms** dans la couleur de son nom à l'intérieur des messages. Tant que tu ne le modifies pas, il suit **Colorer les noms des personnages dans le texte** dans la section **Personnages**. Un personnage du chat qui porte le même nom garde sa propre couleur. Pour que la couleur s'affiche, définis celle du nom du persona dans la section **Couleurs** de l'éditeur de persona.
 
 <a id="send-only-your-public-summary"></a>
 
@@ -59,7 +59,7 @@ Dans un chat Roleplay ou Conversation, le sélecteur peut aussi proposer **Crée
 
 ## Incarner un personnage
 
-Pour utiliser une fiche de personnage comme identité, active **Show characters in Persona pickers** (afficher les personnages dans les sélecteurs de persona) dans **Paramètres → En discussion → Zone de saisie**. Les sélecteurs affichent alors un groupe **Play as a character** (incarner un personnage) qui liste tes personnages.
+Pour utiliser une fiche de personnage comme identité, active **Afficher les personnages dans les sélecteurs de persona** dans **Paramètres → En discussion → Zone de saisie**. Les sélecteurs affichent alors un groupe **Incarner un personnage** qui liste tes personnages.
 
 ## Guides associés
 

@@ -10,7 +10,7 @@
 
 시작하기 전에 도구가 있는 **Custom tools**(사용자 지정 도구) 페이지를 여세요. **Library → Custom tools**(라이브러리 → 사용자 지정 도구)를 열면 왼쪽에 도구 목록이 표시되고 오른쪽에서 선택한 도구를 편집할 수 있습니다. 채팅의 **Chat settings → Function calling → Add functions → New custom function**(채팅 설정 → 기능 호출 → 함수 추가 → 새 사용자 지정 함수)에서도 도구 만들기를 시작할 수 있습니다. 클래식 레이아웃에서는 **Presets**(프리셋) 패널의 **Functions**(기능) 섹션(렌치 아이콘)에 도구가 있습니다. 다른 기기에서 Marinara를 연다면 먼저 **Settings → Advanced → Security**(설정 → 고급 → 보안)에 관리자 시크릿을 저장하세요. 이 값은 서버의 `ADMIN_SECRET`과 일치해야 합니다. [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요.
 
-처음이라면 **Static Result**(고정 응답)를 고르세요. 다른 준비가 필요 없습니다.
+처음이라면 **Static result**(고정 응답)를 고르세요. 다른 준비가 필요 없습니다.
 
 <a id="creating-a-tool"></a>
 
@@ -18,7 +18,7 @@
 2. `check_weather`처럼 소문자 snake_case로 이름을 입력하세요. AI가 호출할 때 쓰는 이름과 정확히 같습니다. 이름은 소문자로 시작하고, 그다음부터는 소문자, 숫자, 밑줄을 사용합니다.
 3. **Description**(설명)을 채우세요. AI가 이 글을 읽고 언제 도구를 호출할지 판단하므로, AI에게 주는 지시처럼 쓰세요. 예: `Get the current weather for a city the user names.`
 4. 도구에 필요한 파라미터를 추가하세요([파라미터 추가하기](#add-parameters) 참고).
-5. **Execution Type**(실행 유형) 드롭다운에서 **Static Result**, **Webhook**(웹훅), **Script**(스크립트) 중 하나를 고르세요. 드롭다운 아래에 해당 유형의 설명이 표시됩니다.
+5. **Execution type**(실행 유형) 드롭다운에서 **Static result**, **Webhook**(웹훅), **Script**(스크립트) 중 하나를 고르세요. 드롭다운 아래에 해당 유형의 설명이 표시됩니다.
 6. 고른 유형의 입력란을 채우세요([실행 유형 고르기](#choose-an-execution-type) 참고).
 7. **Save**(저장)를 클릭하세요. 버튼 근처에 초록색 **Saved**(저장됨) 표시가 잠깐 나타납니다.
 
@@ -45,13 +45,18 @@
 
 파라미터는 AI가 도구를 호출할 때 보내는 입력값입니다. 각 파라미터에는 이름, 유형, 필수 여부, 설명이 있습니다.
 
-1. **Parameters**(파라미터) 그룹에서 **Add Parameter**(매개변수 추가)를 클릭하세요.
+1. **Parameters**(매개변수) 그룹에서 **Add parameter**(매개변수 추가)를 클릭하세요.
 2. `city`처럼 이름을 입력하세요.
 3. 유형을 고르세요. `string`, `number`, `boolean`, `array`, `object` 중 하나입니다.
 4. AI가 이 값을 항상 보내야 한다면 **Required**(필수)를 켜세요.
 5. `The city name to look up, such as Tokyo.`처럼 그 값이 무엇을 뜻하는지 AI에게 알려 주는 설명을 쓰세요.
+6. 선택 사항: `string` 또는 `number` 매개변수에는 **Allowed values**(허용 값)에 AI가 보낼 수 있는 값을 나열할 수 있습니다. `celsius, fahrenheit`처럼 쉼표로 구분해 입력하고 Enter를 누르세요. 어떤 값이든 허용하려면 비워 두세요.
 
-**Add Parameter**로 줄을 더 추가하거나, 각 줄의 빼기 버튼으로 줄을 지울 수 있습니다. 이름이 비어 있는 줄은 저장할 때 사라집니다.
+AI는 도구를 호출할 때 이 목록을 봅니다. 다른 값을 보내면 Marinara가 호출을 거부하고 허용되는 값을 AI에게 알려 주므로 다시 시도할 수 있습니다. 대소문자를 구분하므로 `Celsius`는 `celsius`와 다릅니다. 값을 지우려면 옆의 **×**를 클릭하세요. 유형을 바꾸면 목록이 지워집니다.
+
+> **참고:** Gemini 모델은 숫자 목록을 읽지 못합니다. 첫 호출 전에 AI가 알 수 있도록 설명에도 숫자를 적으세요.
+
+**Add parameter**로 줄을 더 추가하거나, 각 줄의 빼기 버튼으로 줄을 지울 수 있습니다. 이름이 비어 있는 줄은 저장할 때 사라집니다.
 
 가져온 도구를 AI가 전혀 호출하지 않는 것 같다면 파라미터가 올바르지 않을 수 있습니다. 이때 앱은 알리지 않고 그 도구를 건너뜁니다. 파라미터를 지우고 직접 다시 추가하세요.
 
@@ -59,13 +64,13 @@
 
 ## 실행 유형 고르기
 
-### Static Result
+### 고정 응답
 
-**Static Result** 도구는 매번 같은 문구를 돌려줍니다. 바깥 서비스가 필요 없습니다. 설명에는 **Returns a fixed string when called.** 라고 적혀 있습니다.
+**Static result** 도구는 매번 같은 문구를 돌려줍니다. 바깥 서비스가 필요 없습니다. 설명에는 **Returns a fixed string when called.** 라고 적혀 있습니다.
 
-입력란은 여러 줄을 넣을 수 있는 상자인 **Static Result** 하나뿐입니다. 비워 두면 도구는 `OK`를 돌려줍니다.
+입력란은 여러 줄을 넣을 수 있는 상자인 **Static result** 하나뿐입니다. 비워 두면 도구는 `OK`를 돌려줍니다.
 
-예: 파라미터가 없는 `store_hours`라는 도구에 다음 **Static Result**를 넣습니다.
+예: 파라미터가 없는 `store_hours`라는 도구에 다음 **Static result**를 넣습니다.
 
 ```text
 We are open Monday to Friday, 9am to 5pm. We are closed on weekends.
@@ -108,7 +113,7 @@ AI가 `city`를 Tokyo로 지정해 호출하면 서비스가 날씨를 찾아보
 
 **Script** 도구는 서버에서 짧은 JavaScript 코드를 실행하고 결과를 돌려줍니다. JavaScript는 널리 쓰이는 프로그래밍 언어입니다. 설명에는 **Runs a JavaScript expression server-side.** 라고 적혀 있습니다.
 
-스크립트 도구는 기본적으로 꺼져 있습니다. 서버에서 켜지 않았다면 **Execution Type** 드롭다운의 **Script**가 회색으로 비활성화되고 주황색 배너에 **Script tools are disabled on this server.**(이 서버에서는 스크립트 도구가 비활성화되어 있습니다.)가 표시됩니다. 켜려면 서버 관리자가 서버의 `.env` 파일에 다음 줄을 넣어야 합니다. Marinara가 변경을 자동으로 인식하므로 재시작은 필요 없습니다([기능 스위치](../settings/features.md#server-switches-in-env) 참고). 그다음 페이지를 새로 고치세요.
+스크립트 도구는 기본적으로 꺼져 있습니다. 서버에서 켜지 않았다면 **Execution type** 드롭다운의 **Script**가 회색으로 비활성화되고 주황색 배너에 **Script tools are disabled on this server.**(이 서버에서는 스크립트 도구가 비활성화되어 있습니다.)가 표시됩니다. 켜려면 서버 관리자가 서버의 `.env` 파일에 다음 줄을 넣어야 합니다. Marinara가 변경을 자동으로 인식하므로 재시작은 필요 없습니다([기능 스위치](../settings/features.md#server-switches-in-env) 참고). 그다음 페이지를 새로 고치세요.
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
@@ -116,9 +121,9 @@ CUSTOM_TOOL_SCRIPT_ENABLED=true
 
 휴대폰 앱이 휴대폰 자체에서 Marinara를 실행할 때는 대신 **Settings → Advanced → Custom script tools**(설정 → 고급 → 사용자 지정 스크립트 도구)에서 **Run custom script tools**(사용자 지정 스크립트 도구 실행)을 켜세요. 변경 사항은 즉시 적용됩니다.
 
-입력란은 **Script Body**(스크립트 본문) 하나뿐입니다. 스크립트는 `args`(AI가 보낸 값)를 읽고, 결과를 반드시 `return`해야 합니다. `JSON`, `Math`, `Date`를 사용할 수 있습니다.
+입력란은 **Script body**(스크립트 본문) 하나뿐입니다. 스크립트는 `args`(AI가 보낸 값)를 읽고, 결과를 반드시 `return`해야 합니다. `JSON`, `Math`, `Date`를 사용할 수 있습니다.
 
-예: 필수 number 파라미터 `x`와 `y`를 가진 `add_numbers`라는 도구에 다음 **Script Body**를 넣습니다.
+예: 필수 number 파라미터 `x`와 `y`를 가진 `add_numbers`라는 도구에 다음 **Script body**를 넣습니다.
 
 ```js
 const result = args.x + args.y;
@@ -126,6 +131,19 @@ return { sum: result };
 ```
 
 AI가 `x`를 2로, `y`를 3으로 지정해 호출하면 도구는 합계 5를 돌려줍니다. 스크립트에서 오류가 나면 AI가 오류 결과를 받습니다.
+
+스크립트의 동작을 추적하려면 `console.log`, `console.info`, `console.debug`, `console.warn`, `console.error`로 콘솔에 기록하세요.
+
+```js
+console.log("Adding", args);
+```
+
+AI에게는 이 출력이 보이지 않습니다. 다음 두 곳에서 확인할 수 있습니다.
+
+- 서버 로그에 도구 이름과 함께 표시됩니다. `console.warn`과 `console.error`는 기본 로그에 표시되는 경고를 남깁니다. 나머지 세 가지는 `debug` 수준에서만 표시됩니다. [로깅 수준](../CONFIGURATION.md#logging-levels)을 참고하세요.
+- 호출이 실패했다면 도구의 **Recent failures**(최근 실패)에 오류와 함께 표시됩니다. [채팅에서 도구 사용 현황 확인하기](#see-how-a-tool-does-in-your-chats)를 참고하세요.
+
+Marinara는 호출마다 처음 20개 기록을, 기록마다 최대 512자까지 보관합니다. 스크립트에서 오류가 나거나 시간 제한에 도달해도 보관합니다. `args`와 `context`에는 채팅 텍스트가 들어 있을 수 있으므로 공유하기 전에 로그를 확인하세요.
 
 스크립트는 서버에서 실제 코드를 샌드박스(코드가 할 수 있는 일을 제한하는 격리 공간) 안에서 실행합니다.
 
@@ -178,10 +196,28 @@ Game 채팅은 도구 계획에 별도의 연결을 쓸 수 있습니다. 비용
 채팅 대신 에이전트에 도구를 줄 수도 있습니다.
 
 1. **Library → Agents**(라이브러리 → 에이전트)를 열고 에이전트를 하나 여세요.
-2. 에이전트의 **Tools / Function Calling**(도구 / 기능 호출) 그룹을 여세요.
+2. 에이전트의 **Tools / Function calling**(도구 / 기능 호출) 그룹을 여세요.
 3. 그 에이전트가 쓸 수 있는 도구를 켜세요.
 
 그래도 채팅의 **Function calling** 섹션에서 **Let the model use tools**를 켜야 합니다. 에이전트 편집기 아래쪽에도 이 안내가 있습니다. 에이전트 전반은 [사용자 지정 에이전트 만들기](../agents/custom-agents.md)를 참고하세요.
+
+<a id="see-how-a-tool-does-in-your-chats"></a>
+
+## 채팅에서 도구 사용 현황 확인하기
+
+Marinara는 AI가 각 사용자 지정 도구를 호출한 횟수와 호출이 실패한 횟수를 기록할 수 있습니다. AI가 잘못된 값을 보내는지, 도구 자체에 문제가 있는지 확인할 때 쓰세요.
+
+1. **Settings → Advanced → Lorebooks**(설정 → 고급 → 로어북)에서 **Lorebook and tool stats**(로어북 및 도구 통계)를 켜세요. 기본적으로 꺼져 있으며, 켜져 있는 동안의 호출만 집계합니다.
+2. 채팅이나 에이전트에서 도구를 사용하세요.
+3. **Library → Custom tools**를 열고 도구를 클릭하세요. 편집기 맨 아래의 **Usage**(사용 현황) 그룹에 **Calls**(호출 횟수), **Failed calls**(실패 횟수), **Last call**(마지막 호출)이 표시됩니다.
+
+**Recent failures**에는 최근 오류 5개가 최신순으로 나옵니다. 각 오류에는 시각과 AI가 보낸 값인 인자가 표시됩니다. 긴 인자는 잘립니다. 스크립트가 실패하기 전에 콘솔에 기록했다면 **Console output**(콘솔 출력)을 클릭해 읽으세요. 도구 목록에서는 호출에 실패한 도구마다 **2 of 9 calls failed**(호출 9회 중 2회 실패)처럼 빨간색으로 표시됩니다.
+
+`Invalid arguments`로 시작하는 오류는 AI가 잘못된 값을 보내 도구가 실행되지 않았다는 뜻입니다. 매개변수를 더 명확하게 설명하거나, 없어도 되는 값의 **Required**를 끄세요. 그런 다음 **Clear stats**(통계 지우기)를 클릭해 집계를 다시 시작하세요.
+
+도구를 삭제하면 통계도 삭제됩니다. 내보낸 도구에는 통계가 포함되지 않습니다.
+
+이 스위치가 꺼져 있어도 호출에 실패할 때마다 서버 로그에 경고가 남습니다. 경고에는 도구 이름, 유형, 오류가 표시되지만 웹훅 주소는 표시되지 않습니다. 인자는 `debug` 수준에서만 로그에 나타납니다. [로깅 수준](../CONFIGURATION.md#logging-levels)을 참고하세요.
 
 ## 도구 내보내기와 가져오기
 

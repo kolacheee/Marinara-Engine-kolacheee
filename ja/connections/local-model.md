@@ -68,12 +68,12 @@ Apple Siliconでは、**Find files**が**Validate repo**(リポジトリーを�
 | 項目 | 動作 |
 | --- | --- |
 | **Use for tracker agents (roleplay)**(ロールプレイのトラッカーエージェントに使う) | トラッカーエージェントのためにモデルを動かし続けます。デフォルトはオフです。 |
-| **Use for game scene analysis**(ゲームのシーン解析に使う) | 背景、音楽、天候などのGame Modeのシーン効果のためにモデルを動かし続けます。デフォルトはオンです。 |
+| **ゲームのシーン分析に使用** | 背景、音楽、天候などのGame Modeのシーン効果のためにモデルを動かし続けます。デフォルトはオンです。 |
 | **Use the built-in model for all tracker agents**(すべてのトラッカーエージェントに内蔵モデルを使う) | 標準搭載のトラッカーエージェントすべてを、このモデルに向けます。エージェント自体はオンになりません。 |
 
 両方のスイッチがオフの場合、モデルは自動では起動しません。どちらかをオンにしたとき、またはチャットや役割がモデルを使うときに起動します。ほかの役割を割り当てるには、Connectionsページの**Jobs ›**(用途 ›)を開きます([役割ごとのモデルを選ぶ](connecting-to-a-provider.md#choosing-the-model-for-each-job)を参照)。エージェントを有効にする方法は、[Memory Recallとチャットの要約](../agents/memory.md)を参照してください。
 
-Game Modeのセットアップでは、**Scene effects model**(シーン効果のモデル)にSidecarを使えます。[Game Mode: はじめに](../game/getting-started.md)を参照してください。
+Game Modeのセットアップでは、**シーンの演出の接続**にSidecarを使えます。[Game Mode: はじめに](../game/getting-started.md)を参照してください。
 
 ### ロアブックの埋め込み
 
@@ -89,7 +89,7 @@ Sidecarとチャットするには、次のようにします。
 
 1. チャットを開き、チャット入力欄のモデルボタン(チップのアイコン)をクリックします。
 2. **Model for this chat**(このチャットのモデル)で、**Sidecar (on device)**(Sidecar (デバイス上))を選びます。一覧のいちばん下にあり、モデルをダウンロードすると表示されます。
-3. メッセージを送ります。モデルが小さいため、返信が遅い、短い、品質が低いといったことがある、という警告が表示されます。
+3. メッセージを送ります。モデルが小さいため、返信が遅い、短い、品質が低いといったことがあります。
 
 ## ランタイムの設定
 
@@ -124,14 +124,14 @@ Sidecarとチャットするには、次のようにします。
 | --- | --- | --- |
 | **Native tool calls**(ネイティブのツール呼び出し) | On | モデルにツールを使わせます。Professor Mariとカスタムエージェントには、これをオンにする必要があります。 |
 | **Max parallel agent jobs**(エージェントの最大並列ジョブ数) | 2 | 同時に実行するジョブの数。1から16。 |
-| **Pooling type**(プーリングの種類) | None | ロアブック検索のために、モデルがテキストを数値に変える方法。ロアブックの埋め込みには**Mean**を選びます。 |
+| **埋め込みのエンドポイント** | None | ロアブック検索のために、モデルがテキストを数値に変える方法。ロアブックの埋め込みには**平均**を選びます。 |
 | **Physical batch size** | 512 | ロアブックの埋め込みの1バッチあたりのテキスト量。128から32768。長いエントリーが失敗するときは値を上げてください。Gemmaでは、多くの場合1024で動きます。 |
 
 システムによって異なる設定もあります。
 
 - WindowsとLinux (x64)の**Runtime target**では、Auto detect、NVIDIA GPU、AMD GPU、Intel GPU、Vulkan GPU、CPU only、System llama-serverを選べます。ほかのシステムでは選択肢が少なくなります。
-- Apple Siliconでは、MLXがアクセラレーターを自動で選びます。**Runtime target**、**GPU offload**、**KV cache type**、**Native tool calls**、**Pooling type**、**Physical batch size**は表示されません。
-- **Max response tokens**は、Game Modeのシーン解析には上限を設けません。シーン解析には独自の上限があります。
+- Apple Siliconでは、MLXがアクセラレーターを自動で選びます。**ランタイムの対象**と**GPUオフロード**には説明だけが表示され、**KVキャッシュの種類**、**ネイティブのツール呼び出し**、**埋め込みのエンドポイント**、**物理バッチサイズ**は表示されません。
+- **返答の最大トークン数**は、Game Modeのシーン解析には上限を設けません。シーン解析には独自の上限があります。
 - **Expert**の**Diagnostics**(診断)には、ランタイムのビルド、検出されたグラフィックスカード、最後の起動コマンドが表示されます。
 
 <a id="allow-runtime-installs"></a>
@@ -163,7 +163,7 @@ Marinaraがダウンロードするのは、使っているリリースで承認
 
 スマートフォンや古いコンピューターでは、まずTinyがおすすめです。Baseは聞き取りにくい音声でも精度が上がりますが、起動は遅くなります。ダウンロードしたモデルを削除するには、ゴミ箱のボタン(**Delete Local Whisper**)をクリックします。Callsをアンインストールしても削除されます。
 
-音声はコンピューターの外に出ません。チャットモデルに送られるのはテキストだけです。通話で使うには、通話の音声入力をLocal Whisperに設定します。[Conversationの音声通話とビデオ通話](../conversation/calls.md)を参照してください。代わりに**Speech to text**サーバーをオンにすると、通話では音声がそのサーバーに送られます。[自分の音声認識サーバーを使う](../conversation/calls.md#use-your-own-speech-to-text-server)を参照してください。
+音声はコンピューターの外に出ません。チャットモデルに送られるのはテキストだけです。通話で使うには、通話の音声入力をLocal Whisperに設定します。[Conversationの音声通話とビデオ通話](../conversation/calls.md)を参照してください。代わりに**音声入力**の役割の設定で自分の音声認識サーバーを入力すると、通話では音声がそのサーバーに送られます。[自分の音声認識サーバーを使う](../conversation/calls.md#use-your-own-speech-to-text-server)を参照してください。
 
 <a id="troubleshooting"></a>
 
@@ -175,7 +175,7 @@ Marinaraがダウンロードするのは、使っているリリースで承認
 | **Local runtime failed to start**と表示される。ウィンドウにエラーとログファイルのパスが表示されます。カードには**Local runtime unavailable**と表示されます。 | **Retry startup**(起動を再試行)をクリックします。それでも失敗する場合は、**Reinstall runtime**(ランタイムを再インストール)をクリックするか、別の**Runtime target**(ランタイムの対象)を選びます。**Continue without local AI**(ローカルAIなしで続ける)をクリックすると、補助用のスイッチがオフになり、モデルなしでMarinaraを使い続けられます。 |
 | ランタイムのダウンロードで、サイズかSHA-256の不一致が報告される。 | Marinaraはそのファイルを破棄しています。Marinaraをアップデートしてから、もう一度試してください。それでも失敗する場合は、そのファイルを自分で開かないでください。ランタイムの対象とエラーを報告してください。 |
 | ロアブックの検索で、ローカルモデルが有効になっていないと表示される。 | **Use for tracker agents (roleplay)**(ロールプレイのトラッカーエージェントに使う)か**Use for game scene analysis**(ゲームのシーン解析に使う)をオンにしてから、もう一度ベクトル化してください。 |
-| Game Modeのバナーに**Local scene helper failed to start**と表示される。 | バナーの**Open Local AI Model**(ローカルAIモデルを開く)をクリックすると、再試行、モデルの切り替え、ローカルのシーン解析のオフができます。 |
+| Game Modeのバナーに**ローカルのシーン補助を起動できませんでした**と表示される。 | バナーの**内蔵モデルを開く**をクリックすると、再試行、モデルの切り替え、ローカルのシーン解析のオフができます。 |
 
 さらに詳しい情報は、[Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)を参照してください。
 

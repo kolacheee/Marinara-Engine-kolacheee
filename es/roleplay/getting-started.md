@@ -64,13 +64,13 @@ Abre **Ajustes del chat** (arriba a la derecha), ve a **Agentes** y busca la tar
 | **Lado predeterminado** | **Left** o **Right**: el lado en el que empiezan los sprites nuevos. |
 | **Avatares de expresión** | Cuando está activado, los avatares de los mensajes usan el sprite de expresión actual del personaje. |
 
-Los cuatro controles deslizantes de tamaño y opacidad se guardan solo en este navegador. No se sincronizan con otros dispositivos.
+El tamaño, la opacidad, el lado y la posición de los sprites se guardan solo en este navegador. No se sincronizan con otros dispositivos.
 
 Para mover los sprites a mano:
 
-1. Haz clic en **Arrange** (Organizar), el botón de la escena. Se convierte en **Done** (Listo).
-2. Arrastra un sprite y luego haz clic en la pequeña marca de verificación sobre él para confirmar.
-3. Haz clic en **Done** para terminar. **Reset** (Restablecer) borra todas las colocaciones personalizadas.
+1. Haz clic en **Organizar** en la tarjeta de **Cambia los sprites de los personajes según cómo se sienten.**. Se convierte en **Listo**.
+2. Arrastra los sprites adonde quieras. Cada uno se guarda cuando lo sueltas.
+3. Haz clic en **Listo**, o en la pequeña marca de verificación sobre un sprite, para terminar. **Restablecer** borra todas las colocaciones personalizadas.
 
 Para fijar una expresión escribiendo, envía `/emote happy` para la escena, o `/emote "Aria" angry` para un personaje. Envía `/emote` solo para ver la lista de expresiones de cada personaje.
 
@@ -80,9 +80,11 @@ Si no funcionó: los sprites necesitan una biblioteca de sprites subida en el pe
 
 Las herramientas del chat (búsqueda, ramas, resumen, contexto activo, actividad de los agentes, notas del autor, galería) son secciones de **Ajustes del chat**. Ábrelo con el botón **Ajustes del chat** de arriba a la derecha (en un teléfono, el icono de controles deslizantes). Consulta [Chat Settings](../chats/chat-settings.md) para saber qué hace cada una, y [Sacar una sección a su propia ventana](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window).
 
-### Author's Notes
+<a id="authors-notes"></a>
 
-**Author's Notes** (Notas del autor) es una nota que la IA lee en cada respuesta o cada pocas respuestas. Úsala para un recordatorio permanente, como una regla de tono o un dato oculto.
+### Notas del autor
+
+**Notas del autor** es una nota que la IA lee en cada respuesta o cada pocas respuestas. Úsala para un recordatorio permanente, como una regla de tono o un dato oculto.
 
 1. Abre **Ajustes del chat** y abre **Notas del autor**. En un teléfono o una tableta en posición vertical, está en **Escritura**, dentro de **Todos los ajustes**. En una computadora, está después de **Galería**.
 2. Escribe tu nota, por ejemplo: "Mantén el tono oscuro y lleno de suspenso."
@@ -99,16 +101,16 @@ Hay otros dos ajustes junto a **Profundidad de inyección**:
 
 También puedes establecer la nota desde el cuadro de mensaje: escribe `/note` y el texto. Consulta [Comandos slash](../chats/slash-commands.md).
 
-Para una nota más larga, arrastra la esquina inferior del cuadro en una computadora. Author's Notes funciona igual en Game Mode y en el modo Conversation.
+Para una nota más larga, arrastra la esquina inferior del cuadro en una computadora. Notas del autor funciona igual en Game Mode y en el modo Conversation.
 
 ## Agent activity
 
-**Agent activity** muestra qué hicieron los agentes del chat. Aparece cuando el chat usa agentes o Advanced Memory. La encuentras como sección propia justo debajo de **Agents** en **Ajustes del chat**, al final del Tracker Panel y, en una computadora, al final de la ventana Trackers.
+**Actividad de los agentes** muestra qué hicieron los agentes del chat. Aparece cuando el chat usa agentes o Advanced Memory. La encuentras como sección propia justo debajo de **Agentes** en **Ajustes del chat**, al final del Tracker Panel y, en una computadora, al final de la ventana Trackers.
 
 - Pestaña **Activity**: las salidas que guardaron los agentes, llamadas globos de pensamiento. Descarta una o usa **Clear all** (Borrar todo). Las salidas de agentes personalizados también aparecen aquí.
 - Mientras los agentes trabajan, su icono se convierte en un indicador de carga. Si un agente falla, aparece un punto en el icono hasta que lo abras.
-- Los agentes fallidos aparecen en una lista con un botón para reintentar. También puedes detener agentes en ejecución, volver a ejecutar los trackers y usar **Clear Trackers**.
-- Pestaña **Injections**: solo aparece cuando **Debug mode** (Modo de depuración) está activado (**Settings → Advanced → Troubleshooting**, Configuración → Avanzado → Solución de problemas). Lista los fragmentos de prompt que los agentes tipo escritor guardaron antes de la última respuesta. Estos agentes incluyen **Prose Guardian**, que reescribe las respuestas para que coincidan con tus reglas de estilo, y el **Narrative Director**, que dirige la trama. Puedes ver, editar y volver a ejecutar un fragmento. Una edición cambia solo lo que se usa cuando regeneras esa misma respuesta, así la regeneración sigue siendo repetible. No cambia la respuesta que está en pantalla.
+- Los agentes fallidos aparecen en una lista con un botón para reintentar. También puedes detener agentes en ejecución, volver a ejecutar los trackers y usar **Borrar trackers**.
+- Pestaña **Inyecciones**: solo aparece cuando **Modo de depuración** está activado (**Configuración → Avanzado → Solución de problemas**). Lista el texto que agentes como **Knowledge Retrieval**, **Knowledge Router** o un agente personalizado añadieron al prompt de la última respuesta. Puedes ver y editar un fragmento, y volver a ejecutarlo salvo que proceda de uno de esos dos agentes Knowledge. Una edición cambia solo lo que se usa cuando regeneras esa misma respuesta, así la regeneración sigue siendo repetible. No cambia la respuesta que está en pantalla.
 
 Para todos los agentes, consulta [Agentes: ayudantes de IA para tus chats](../agents/agents-overview.md). Para el agente que dirige la historia, consulta [Narrative Director y Secret Plot](narrative-director.md).
 

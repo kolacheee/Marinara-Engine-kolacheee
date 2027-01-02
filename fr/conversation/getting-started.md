@@ -31,7 +31,7 @@ Ces options se trouvent sous **Plus d'options → Messages et commandes**.
 
 Active **Emplois du temps**, puis choisis ton fuseau horaire dans le champ qui apparaît. **Réglages du chat** propose le même interrupteur. Les emplois du temps et les limites de check-in sont dans [Emplois du temps des personnages et messages autonomes](schedules.md).
 
-Change-les plus tard dans **Réglages du chat → Messagerie autonome**. Si les personnages écrivent trop souvent, désactive **Messages autonomes** là, ou règle ta présence sur **Do Not Disturb**.
+Change-les plus tard dans **Réglages du chat → Messagerie autonome**. Si les personnages écrivent trop souvent, désactive **Messages autonomes** là, ou règle ta présence sur **Ne pas déranger**.
 
 <a id="choose-which-commands-a-character-can-use"></a>
 
@@ -39,34 +39,34 @@ Change-les plus tard dans **Réglages du chat → Messagerie autonome**. Si les 
 
 Les Commands sont des actions que le personnage décide de faire seul. Tu ne les tapes pas. Après la configuration, ouvre **Réglages du chat → Agents → Commandes**. L'interrupteur principal **Commandes** contrôle toutes les familles de commandes : quand il est désactivé, aucune ne fonctionne.
 
-Chaque famille a son propre interrupteur. Tous sont activés, sauf **Videos** et **Gallery Pictures** que tu dois activer toi-même. Les familles qui dépendent d'un agent facultatif apparaissent seulement quand tu installes cet agent depuis **Library → Agents** (Bibliothèque → Agents).
+Chaque famille a son propre interrupteur. Tous sont activés, sauf **Vidéos** et **Images de la galerie** que tu dois activer toi-même. Les familles qui dépendent d'un agent facultatif apparaissent seulement quand tu installes cet agent depuis **Bibliothèque → Agents**.
 
 | Famille | Ce qu'un personnage peut faire | Besoin d'un agent |
 | --- | --- | --- |
-| **Schedule Updates** | Changer son statut actuel. | Non |
-| **Cross-Post** | Envoyer un message dans un autre chat. | Non |
+| **Changements d'emploi du temps** | Changer son statut actuel. | Non |
+| **Publication croisée** | Envoyer un message dans un autre chat. | Non |
 | **Memories** | Créer des souvenirs pour d'autres personnages. | Non |
 | **Scenes** | Lancer une scène immersive. | Non |
 | **Influence** | Influencer un chat connecté. | Non |
 | **Notes** | Enregistrer des notes durables pour un chat connecté. | Non |
 | **Reactions** | Réagir aux messages avec des badges emoji. | Non |
-| **Gallery Pictures** | Envoyer une image de sa propre galerie. | Non |
+| **Images de la galerie** | Envoyer une image de sa propre galerie. | Non |
 | **Selfies** | Demander un selfie généré. | Illustrator |
 | **Videos** | Envoyer de courts messages vidéo. | Illustrator |
-| **Music** | Jouer des chansons avec le lecteur de musique actif. | Music DJ |
+| **Musique** | Jouer des chansons avec le lecteur de musique actif. | Music DJ |
 | **Haptics** | Contrôler des appareils haptiques connectés. | Haptic Feedback |
 | **Calls** | T'appeler. | Calls |
 | **Last Card** | Lancer ou accepter une partie de Last Card. | Last Card |
 | **Chess** | Accepter un défi d'échecs. | Chess |
 | **Poker** | S'asseoir pour du Texas Hold'em. | Poker |
 | **8-Ball Pool** | Lancer une partie de billard. | 8-Ball Pool |
-| **Tic-Tac-Toe** | Accepter un défi de morpion. | Tic-Tac-Toe |
-| **Rock-Paper-Scissors** | Accepter une partie. | Rock-Paper-Scissors |
+| **Morpion** | Accepter un défi de morpion. | Tic-Tac-Toe |
+| **Pierre-feuille-ciseaux** | Accepter une partie. | Rock-Paper-Scissors |
 | Autres jeux, nommés selon le jeu | Lance ou accepte ce jeu. | Le jeu correspondant, comme Blackjack ou Five Letters |
 
-Pour **Influence** et **Notes**, voir [Chats connectés](../chats/connected-chats.md). La dernière colonne nomme l'agent à installer depuis **Library → Agents**.
+Pour **Influence** et **Notes**, voir [Chats connectés](../chats/connected-chats.md). La dernière colonne nomme l'agent à installer depuis **Bibliothèque → Agents**.
 
-**Gallery Pictures** présente à chaque personnage jusqu'à 20 des images les plus récentes de sa propre galerie, à partir de leurs descriptions, et le personnage en choisit une quand elle convient. Les images sans description et celles marquées comme emojis ou stickers ne sont pas proposées. Pour ajouter des descriptions, voir [Décrire les images](../characters/galleries.md#describe-pictures).
+**Images de la galerie** présente à chaque personnage jusqu'à 20 des images les plus récentes de sa propre galerie, à partir de leurs descriptions, et le personnage en choisit une quand elle convient. Les images sans description et celles marquées comme emojis ou stickers ne sont pas proposées. Pour ajouter des descriptions, voir [Décrire les images](../characters/galleries.md#describe-pictures).
 
 <a id="your-presence-status"></a>
 
@@ -78,7 +78,7 @@ Ta présence est une pastille colorée en bas de la liste des chats. Elle est la
 | --- | --- |
 | **Active** | Tu es en ligne. |
 | **Idle** | Tu es absent. |
-| **Do Not Disturb** | Arrête les messages autonomes. |
+| **Ne pas déranger** | Arrête les messages autonomes. |
 | **Invisible** | Te cache aux modèles. |
 
 Si tu restes **Active** et ne fais rien pendant 10 minutes, Marinara passe à **Idle** et repasse à **Active** quand tu reviens. Si tu choisis toi-même un statut, ce changement automatique s'arrête jusqu'à ce que tu choisisses à nouveau **Active**. **Idle** n'arrête pas les check-ins.
@@ -95,13 +95,13 @@ Quand un personnage écrit dans un chat que tu ne regardes pas, une bulle d'avat
 
 ## Bon à savoir
 
-Un chat Conversation n'utilise pas le **First Message** (message d'accueil) ni le **Dialogue highlight color** et le **Message box color** de la fiche du personnage. Le **Name display color** colore toujours le nom au-dessus de chaque message. Voir [Où tes couleurs s'affichent](../characters/colors-and-stats.md#where-your-colors-show).
+Un chat Conversation n'utilise pas le **Premier message** ni le **Couleur de surbrillance des dialogues** et le **Couleur de la bulle de message** de la fiche du personnage. Le **Couleur d'affichage du nom** colore toujours le nom au-dessus de chaque message. Voir [Où tes couleurs s'affichent](../characters/colors-and-stats.md#where-your-colors-show).
 
 ## Dépannage
 
 | Symptôme | Solution |
 | --- | --- |
-| Les personnages écrivent trop souvent | Désactive **Messages autonomes**, règle **Do Not Disturb**, ou marque plus d'heures comme absent dans [Emplois du temps](schedules.md). |
+| Les personnages écrivent trop souvent | Désactive **Messages autonomes**, règle **Ne pas déranger**, ou marque plus d'heures comme absent dans [Emplois du temps](schedules.md). |
 | Un personnage répond à tout dans un groupe | Définis qui parle dans [Chats de groupe](../chats/group-chats.md). |
 | Un personnage oublie le chat précédent | Utilise un modèle avec une fenêtre de contexte plus grande (la quantité de texte qu'il lit d'un coup), ou ajoute des faits clés dans une entrée de lorebook. |
 | Un selfie ne ressemble pas au personnage | Voir [Selfies](selfies.md). |

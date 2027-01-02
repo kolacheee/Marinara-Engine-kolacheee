@@ -22,7 +22,7 @@ Starte dann ein neues Spiel und wähl ihn aus (siehe unten). Regelsätze kommen 
 
 Jeder dieser Regelsätze funktioniert auch in einem Roleplay-Chat. Siehe [Roleplay: Mit einem Regelsatz spielen](../roleplay/rulesets.md).
 
-Der Import nutzt denselben Schalter **Import eigener Agenten erlauben** wie importierte Agenten (**Einstellungen → Erweitert → Sicherheit**). Solange der Schalter aus ist, werden importierte Regelsätze für neue Spiele ausgeblendet, und Spiele, die bereits einen verwenden, funktionieren weiter. Ein Spiel mit einem importierten Regelsatz läuft immer mit genau der Version, mit der es angelegt wurde.
+Der Import nutzt denselben Schalter **Import eigener Agenten erlauben** wie importierte Agenten (**Einstellungen → Erweitert → Sicherheit**). Solange der Schalter aus ist, werden importierte Regelsätze für neue Spiele ausgeblendet, und Spiele, die bereits einen verwenden, funktionieren weiter. Ein Spiel mit einem importierten Regelsatz bleibt bei der Version, mit der es angelegt wurde. Wird eine neuere Version importiert, zeigt das **Journal** die Option **Dieses Spiel aktualisieren**, mit der das Spiel zu ihr wechselt. Ein Spiel kann nicht zu einer älteren Version zurückkehren.
 
 ### Eine Regelsatzdatei importieren
 
@@ -74,7 +74,7 @@ Was ein Regelsatz im Kampf tut, hängt davon ab, wie er geschrieben wurde. Die Z
 | Nutzt seinen Charakterbogen in Marinaras Kämpfen | Marinaras eigenes Kampfsystem mit Gesundheit, Zauberplätzen und Fähigkeiten aus dem Bogen (siehe unten). |
 | Hat keine Kampfregeln | Marinaras eigenes Kampfsystem, genau wie ohne Regelsatz. Siehe [Kampf](combat.md). |
 
-Steht **Combat Preference** (bevorzugte Kampfart) auf **Narrated** (erzählt), gilt nichts davon: Der GM erzählt Kämpfe in der Geschichte. Siehe [Narrated-Kämpfe](combat.md#narrated-battles).
+Steht **Kampfpräferenz** auf **Erzählt**, gilt nichts davon: Der GM erzählt Kämpfe in der Geschichte. Hat der Regelsatz Kampfregeln, würfelt Marinara die Angriffe trotzdem anhand der Charakterbögen aus. Siehe [Narrated-Kämpfe](combat.md#narrated-battles).
 
 Nutzt ein Regelsatz seinen Charakterbogen in Marinaras Kampfsystem, wird der Bogen dabei so verwendet:
 
@@ -147,14 +147,14 @@ Marinara wirft weiterhin die Würfel, und die Würfelkarte folgt dem Regelsatz:
 
 ## Der Regelsatzbogen
 
-In einem Spiel mit Regelsatz beginnt jeder Charakterbogen mit einem Block **Ruleset sheet** (Regelsatzbogen). Sein Aufbau kommt aus dem Regelsatz, deshalb sieht ein 5e-Bogen anders aus als der Bogen eines anderen Systems. Ein Spiel ohne Regelsatz hat keinen solchen Block. Siehe auch [Character Profiles](party-and-npcs.md#character-profiles).
+In einem Spiel mit Regelsatz beginnt jeder Charakterbogen mit einem Block **Regelsatz-Bogen**. Sein Aufbau kommt aus dem Regelsatz, deshalb sieht ein 5e-Bogen anders aus als der Bogen eines anderen Systems. Ein Spiel ohne Regelsatz hat keinen solchen Block. Siehe auch [Charakterprofile](party-and-npcs.md#character-profiles).
 
 | Teil | So funktioniert es |
 | --- | --- |
 | **Resources** (Ressourcen) | Trefferpunkte, Zauberplätze oder eine Klassenressource zeigen, was vom Maximum übrig ist. Nutze die Schaltflächen Minus und Plus oder gib eine Zahl ein. Eine Ressource mit temporärem Puffer zeigt außerdem **Temp**. |
 | **Tracks** (Leisten) | Etwa für Erschöpfung. Du kannst jede Leiste innerhalb ihres Bereichs erhöhen und senken. |
 | **Notes** (Notizen) | Kurze Textfelder, etwa dafür, worauf sich ein Charakter gerade konzentriert. |
-| **Conditions** (Zustände) | Schaltflächen, die du ein- und ausschaltest. |
+| **Zustände** | Die aktuellen Zustände des Charakters. Such im Suchfeld nach einem weiteren, um ihn hinzuzufügen, und wähle das X an einem Zustand, um ihn zu entfernen. |
 | **States** (Live-Zustände) | Eine Gestalt oder Haltung: jeweils ein Wert aus einer Liste. Ein Live-Zustand kann Zahlen ändern, die auf ihn folgen, etwa Würfel, die Würfen hinzugefügt werden, und eine Rast kann ihn zurücksetzen. |
 | **Rastschaltflächen** | Wenden eine der Rasten des Regelsatzes an. Was eine Rast wiederherstellt, legt der Regelsatz fest. Sie kann auch Ladungen von Gegenständen zurückbringen, etwa die eines Zauberstabs, und die Zeile unter den Schaltflächen nennt, was zurückgekommen ist. Unter 5e (SRD 5.1) stellt eine lange Rast Trefferpunkte und Zauberplätze wieder her und bringt die Hälfte der Trefferwürfel zurück, mindestens einen. |
 | Zusammenfassung des Aufbaus | Attributsmodifikatoren, ausgebildete Fertigkeiten und Rettungswürfe sowie Werte, die der Regelsatz auswählt, etwa die Rüstungsklasse. |
@@ -236,7 +236,7 @@ Wenn ein installierter Regelsatz schon so würfelt, wie du es gewählt hast, nen
 2. Klick unter **Chat-Einstellungen → Regelsatz** auf **Regelsatz bearbeiten**.
 3. Nimm deine Änderungen vor und klick auf **Neue Version speichern**.
 
-Der Chat wechselt zur neuen Version und behält jeden Bogen. Benennst du ein Attribut, eine Fertigkeit, eine Ressource oder eine Listenspalte um, bleibt erhalten, was jeder Charakter darin stehen hat. Ein anderer Chat mit demselben Regelsatz wechselt zur neuen Version, wenn du in diesem Chat auf **Add missing sheets** klickst. Ein Game-Mode-Spiel behält genau die Version, mit der es erstellt wurde.
+Der Chat wechselt zur neuen Version und behält jeden Bogen. Benennst du ein Attribut, eine Fertigkeit, eine Ressource oder eine Listenspalte um, bleibt erhalten, was jeder Charakter darin stehen hat. Ein anderer Chat mit demselben Regelsatz wechselt zur neuen Version, wenn du in diesem Chat auf **Fehlende Bögen hinzufügen** klickst. Ein Game-Mode-Spiel behält seine Version, bis du in seinem **Journal** auf **Dieses Spiel aktualisieren** klickst.
 
 **Edit ruleset** erscheint bei einem Regelsatz, den du erstellt oder aus einer Datei importiert hast, wenn das Formular ihn vollständig abbilden kann: einer, den der Baukasten erstellt hat, oder eine von Hand geschriebene Datei, die nur nutzt, was das Formular zeigt. Bei einem Regelsatz aus einem Paket oder einem Repository fehlt die Schaltfläche. Der Baukasten öffnet nie einen Regelsatz, der etwas enthält, das das Formular nicht anzeigen kann, etwa Kampfregeln oder Kommentare. Beim Speichern können diese Teile deshalb nicht gelöscht werden. **Edit ruleset** erscheint außerdem nur in einem Chat, der nach der neuesten Version spielt. Klick in einem Chat mit einer älteren Version zuerst auf **Add missing sheets**.
 

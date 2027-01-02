@@ -94,7 +94,7 @@ La chincheta junto al menú desplegable marca la configuración de chat que se u
 
 Las configuraciones de chat guardan ajustes, no secretos del proveedor. Una configuración de chat exportada o importada también deja fuera el webhook de Discord Mirror, la dirección de DeepLX, la clave de DeepL, la dirección de Intiface y la carpeta de Music DJ. Las configuraciones de chat que guardas en esta instalación los conservan. Los archivos exportados omiten la persona, los lorebooks y las opciones de variables del preset, porque pertenecen a esta instalación.
 
-## La configuración de chat Default
+## La configuración de chat predeterminada
 
 Conversation y Roleplay tienen cada uno una configuración de chat integrada **Default** (Predeterminado). Aplicarla restaura los ajustes que controla a los valores predeterminados de Marinara para ese modo. No se puede renombrar, sobrescribir ni eliminar. Los controles desactivados dicen **No se puede guardar en la configuración de chat Default**, **No se puede renombrar la configuración de chat Default** y **No se puede eliminar la configuración de chat Default**.
 
@@ -124,7 +124,7 @@ Una configuración de chat también puede guardar **selecciones iniciales**: una
 - **Guardar los ajustes actuales del chat en esta configuración de chat** reemplaza los lorebooks de la configuración de chat por los que se agregaron al chat, con **Agregar lorebook** o al aplicar una configuración de chat. No se guarda un lorebook que Lorebook Keeper haya creado para el chat. Si no se agregó ningún lorebook, la configuración de chat no tendrá ninguno después de guardar. La configuración de chat conserva su propia persona y su fondo. Una configuración de chat sin fondo toma el fondo del chat cuando guardas en ella.
 - Actualizar otros chats nunca cambia su persona, sus lorebooks ni su fondo.
 
-Una configuración de chat no reemplaza el contenido que pertenece al chat: los personajes, los sprites, el resumen, las etiquetas, el prompt de escena y **Author's Notes** (Notas del autor). Tampoco guarda el historial de conversación ni ningún estado de ejecución, como las variables de macro, los personajes que desactivaste o una sala multijugador. Una configuración de chat guardada en una versión anterior puede incluir todavía **Notas del autor**, pero al aplicarla se conservan las notas existentes del chat.
+Una configuración de chat no reemplaza el contenido que pertenece al chat: los personajes, los sprites, el resumen, las etiquetas, el prompt de escena y **Notas del autor**. Tampoco guarda el historial de conversación ni ningún estado de ejecución, como las variables de macro, los personajes que desactivaste o una sala multijugador. Una configuración de chat guardada en una versión anterior puede incluir todavía **Notas del autor**, pero al aplicarla se conservan las notas existentes del chat.
 
 ### Qué copia Save and update
 
@@ -144,7 +144,7 @@ Cada chat conserva:
 - Su conexión, su preset de prompt y su prompt personalizado.
 - Su historia y sus personajes.
 - Sus lorebooks y su fondo.
-- Sus **Author's Notes** y su progreso.
+- Sus **Notas del autor** y su progreso.
 - Su elección de qué comandos de Roleplay solo puede usar su narrador.
 - Su elección de si Noodle puede usar sus mensajes.
 

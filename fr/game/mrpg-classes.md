@@ -59,7 +59,7 @@ L'onglet **Classes** de la fiche du personnage décrit chaque classe et liste se
 
 ## Choisir les arbres d'un personnage
 
-**Arbre principal.** Choisis-le avant la partie, dans le bloc **MRPG** de la section **Game stats** (caractéristiques de jeu) d'une fiche de personnage ou de persona de la bibliothèque (voir [Choix MRPG sur une fiche](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Si tu le laisses sur **Auto**, Marinara choisit l'arbre à partir de la description du personnage et, dans une partie, de sa classe et de ses capacités aussi. Un personnage dont la fiche ne nomme aucun arbre commence comme Blade. Tant qu'un personnage n'a pas gagné sa première expérience, tu peux aussi le modifier dans la partie, dans l'onglet **Classes** de sa fiche, sous **Arbre principal**.
+**Arbre principal.** Choisis-le avant la partie, dans le bloc **MRPG** de l'onglet **Statistiques** d'une fiche de personnage ou de persona de la bibliothèque (voir [Choix MRPG sur une fiche](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Si tu le laisses sur **Auto**, Marinara choisit l'arbre à partir de la description du personnage et, dans une partie, de sa classe et de ses capacités aussi. Un personnage dont la fiche ne nomme aucun arbre commence comme Blade. Tant qu'un personnage n'a pas gagné sa première expérience, tu peux aussi le modifier dans la partie, dans l'onglet **Classes** de sa fiche, sous **Arbre principal**.
 
 **Caractéristiques fortes et faibles.** La même section de la fiche te permet de choisir jusqu'à deux caractéristiques fortes sous **Fort en** et une caractéristique faible sous **Faible en**. Chaque partie tire à nouveau les taux de progression cachés de chaque personnage, et ces choix rendent le tirage plus ou moins favorable aux caractéristiques choisies. Ils ne définissent aucune valeur de caractéristique.
 
@@ -128,7 +128,7 @@ L'arme détermine les caractéristiques utilisées par une attaque : un bâton, 
 
 **Compagnons apprivoisés.** Un Tracker peut apprivoiser une bête sauvage affaiblie pendant un combat. Elle rejoint ses compagnons, affichés dans l'onglet **Statut**, jusqu'à un maximum de huit. Tant qu'une classe Tracker ou Huntsmaster est active, le compagnon actif renforce la caractéristique du personnage qui correspond à la caractéristique la plus élevée du compagnon. Les bêtes de haut niveau et d'élite la renforcent davantage. Si tu as déjà huit compagnons, libère-en un pour garder un nouveau venu. Tu peux changer de compagnon actif hors combat.
 
-**Mort permanente.** Quand tu actives **Mort permanente**, une option désactivée par défaut à l'étape **Monde** de l'assistant, un membre de l'équipe qui tombe au combat et n'est pas sauvé avant la fin du combat meurt définitivement. Quand cette option est désactivée, les membres de l'équipe à terre se relèvent après le combat.
+**Mort permanente.** Quand tu actives **Mort permanente**, une option désactivée par défaut sous **Monde** sur la page de configuration, un membre de l'équipe qui tombe au combat et n'est pas sauvé avant la fin du combat meurt définitivement. Quand cette option est désactivée, les membres de l'équipe à terre se relèvent après le combat.
 
 <a id="skill-checks"></a>
 

@@ -18,7 +18,7 @@ Znajdź swój objaw i wykonaj opisaną naprawę. Większość problemów znika p
 
 Sprawdź po kolei poniższe punkty.
 
-1. Poszukaj powiadomienia (krótkiego komunikatu na dole ekranu). Zwykle nazywa ono problem. Zobacz [Błędy połączeń i generowania](#connection-and-generation-errors).
+1. Poszukaj powiadomienia (krótkiego komunikatu u góry ekranu). Zwykle nazywa ono problem. Zobacz [Błędy połączeń i generowania](#connection-and-generation-errors).
 2. Sprawdź, czy czat ma połączenie i model: otwórz **Ustawienia czatu** i spójrz na połączenie. Jeśli połączenia nie ma, dodaj połączenie w panelu **Połączenia**. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
 3. Sprawdź, czy klucz API jest poprawny i czy na połączeniu są środki. Błędny klucz albo puste saldo to częsta przyczyna.
 4. Sprawdź nazwę modelu, a przy serwerze lokalnym, takim jak Ollama albo LM Studio, to, czy serwer działa.
@@ -46,7 +46,7 @@ Więcej przyczyn:
 - **Untrusted request host** (niezaufany host żądania). W przypadku domeny publicznej albo domeny odwrotnego proxy dopisz jej dokładną nazwę hosta do `TRUSTED_HOSTS` w pliku `.env`. Bezpośrednie adresy IP są nadal akceptowane.
 - **Żądanie logowania przy dostępie przez nazwę lokalną.** Urządzenie z listy `IP_ALLOWLIST` lub w sieci Tailscale pomija hasło tylko wtedy, gdy otwiera aplikację Marinara przez adres IP, własną nazwę tego komputera albo nazwę z `TRUSTED_HOSTS`. Inne nazwy `.local`, `.home.arpa` i nazwy jednoczłonowe wymagają logowania. Otwórz aplikację Marinara przez jej adres IP albo dodaj nazwę do `TRUSTED_HOSTS` w pliku `.env`. W kontenerze Docker dodaj używaną nazwę z sieci LAN. Log serwera wskazuje urządzenie i nazwę.
 - **Zbyt wiele błędnych sekretów administratora.** Po podaniu 10 różnych błędnych sekretów administratora w ciągu 15 minut ryzykowne działania z tego urządzenia kończą się błędem **429 Too Many Requests**. Odczekaj 15 minut albo uruchom serwer ponownie, a potem wpisz właściwy sekret w sekcji **Dostęp administratora**.
-- **Zablokowane ryzykowne działania** (kopie zapasowe, czyszczenie danych, aktualizacje) z tego urządzenia. Na komputerze, na którym działa serwer, otwórz **Ustawienia → Zaawansowane → Bezpieczeństwo** i kliknij **Make admin secret** (utworzenie sekretu administratora) albo ustaw `ADMIN_SECRET` w pliku `.env` serwera. Wpisz sekret w **Admin Access** na drugim urządzeniu i kliknij **Save** (zapis).
+- **Zablokowane ryzykowne działania** (kopie zapasowe, czyszczenie danych, aktualizacje) z tego urządzenia. Na komputerze, na którym działa serwer, otwórz **Ustawienia → Zaawansowane → Bezpieczeństwo** i kliknij **Utwórz sekret administratora** (utworzenie sekretu administratora) albo ustaw `ADMIN_SECRET` w pliku `.env` serwera. Wpisz sekret w **Dostęp administratora** na drugim urządzeniu i kliknij **Zapisz** (zapis).
 
 Zobacz [Dostęp zdalny](REMOTE_ACCESS.md) i [Najczęściej zadawane pytania](FAQ.md). Jeśli po aktualizacji dostęp został zablokowany, zobacz [Zablokowany dostęp po aktualizacji](REMOTE_ACCESS.md#locked-out-after-updating).
 
@@ -89,7 +89,7 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 
 ## Błędy połączeń i generowania
 
-Błędy generowania pojawiają się jako powiadomienie na dole ekranu. Podaje ono przyczynę i zostaje na ekranie wystarczająco długo, żeby dało się je skopiować.
+Błędy generowania pojawiają się jako powiadomienie u góry ekranu. Podaje ono przyczynę i zostaje na ekranie wystarczająco długo, żeby dało się je skopiować.
 
 | Komunikat lub objaw | Rozwiązanie |
 | --- | --- |
@@ -182,9 +182,9 @@ docker compose run --rm marinara node scripts/protect-launcher-data.mjs unshard
 
 Budowanie zatrzymuje się z komunikatem `The client type-check needs about 2.5 GiB of Node.js heap`. Limit w `NODE_OPTIONS` jest za mały, a budowanie zachowuje ustawiony przez ciebie limit. Zwiększ `--max-old-space-size` do 2560 lub więcej. Jeśli `NODE_OPTIONS` zawiera `--max-old-space-size-percentage`, zwiększ tę wartość, bo ma ona pierwszeństwo przed drugą opcją. Możesz też usunąć obie opcje. Potem ponownie uruchom program uruchamiający. Dane pozostają nienaruszone.
 
-### Restart Server nie uruchamia serwera ponownie
+### Ponowne uruchomienie serwera nie przywraca działania
 
-Uruchamiaj aplikację Marinara za pomocą `start.bat`, `start-local.bat`, `start.sh`, `start-termux.sh` lub `pnpm start`. Utrzymują one serwer pod kontrolą programu uruchamiającego i uruchamiają nowy proces, gdy stary się zakończy. Restart z aplikacji zamyka utrzymujące się połączenia po czterech sekundach i wymusza zakończenie po ośmiu. Wymuszone zakończenie może przerwać oczekujące zapisy. Procesy uruchomione bezpośrednio przez `node` i procesy obserwujące pliki w trybie deweloperskim nie są zastępowane: zatrzymaj je i uruchom ponownie samodzielnie. W kontenerze Docker obowiązuje jego polityka restartu. W systemie Windows naciśnij <kbd>Ctrl</kbd>+<kbd>C</kbd> w konsoli programu uruchamiającego i zaczekaj na **Shutdown complete** (zamykanie zakończone), zanim ją zamkniesz.
+Uruchamiaj aplikację Marinara za pomocą `start.bat`, `start-local.bat`, `start.sh`, `start-termux.sh` lub `pnpm start`. Utrzymują one serwer pod kontrolą programu uruchamiającego i uruchamiają nowy proces, gdy stary się zakończy. Restart z aplikacji zamyka utrzymujące się połączenia po czterech sekundach i wymusza zakończenie po ośmiu. Wymuszone zakończenie może przerwać oczekujące zapisy. Procesy uruchomione bezpośrednio przez `node` i procesy obserwujące pliki w trybie deweloperskim nie są zastępowane: zatrzymaj je i uruchom ponownie samodzielnie. W kontenerze Docker oficjalny obraz uruchamia nowy serwer w tym samym kontenerze. W systemie Windows naciśnij <kbd>Ctrl</kbd>+<kbd>C</kbd> w konsoli programu uruchamiającego i zaczekaj na **Shutdown complete** (zamykanie zakończone), zanim ją zamkniesz.
 
 Nie uruchamiaj drugiego serwera z tym samym folderem z danymi, gdy pierwszy nadal działa. Najpierw zatrzymaj pozostały proces.
 
@@ -218,18 +218,6 @@ rm -rf node_modules .pnpm .pnpm-store
 
 Potem ponownie uruchom `./start.sh`. Przy instalacji ręcznej wykonaj `pnpm install`.
 
-### Instalacja pokazuje "Ignored build scripts: @google/genai"
-
-Ten komunikat jest nieszkodliwy. Nie uruchamiaj `pnpm approve-builds`, bo zmienia to plik śledzony przez aplikację Marinara. Jeśli komunikat nadal pojawia się po aktualizacji, usuń `node_modules/.modules.yaml` w folderze aplikacji Marinara i ponownie uruchom program uruchamiający.
-
-### ERR_PNPM_TRUST_DOWNGRADE podczas instalacji
-
-To prawie zawsze skutek niedokończonej instalacji. Ponownie uruchom program uruchamiający. Przy instalacji ręcznej wykonaj to polecenie w folderze aplikacji Marinara:
-
-```bash
-pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --frozen-lockfile
-```
-
 ## Problemy z Sidecar
 
 **Sidecar** to wbudowany model. Działa na komputerze, na którym działa aplikacja Marinara, bez klucza API. Konfigurację opisuje przewodnik [Konfiguracja Sidecar](connections/local-model.md).
@@ -240,26 +228,26 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 ## Pamięć i podsumowania
 
-### Funkcja Memory Recall niczego nie przywołuje
+### Przywoływanie pamięci niczego nie przywołuje
 
 **Przywoływanie pamięci** przeszukuje wcześniejsze wiadomości, które nie mieszczą się już w prompcie, i dodaje z powrotem te najbardziej pasujące. Dopóki cały czat mieści się w oknie kontekstu, nic nie dodaje. Zobacz [Co dodaje Memory Recall](agents/memory.md#what-memory-recall-adds).
 
-1. Otwórz **Ustawienia czatu → Memory Recall** i sprawdź, czy opcja **Pamięć** jest ustawiona na **Prosta**.
-2. Otwórz **Access memories for this chat** (dostęp do wspomnień tego czatu). W oknie **Memories for This Chat** (wspomnienia tego czatu) sprawdź status każdego fragmentu.
+1. Otwórz **Ustawienia czatu → Przywoływanie pamięci** i sprawdź, czy opcja **Pamięć** jest ustawiona na **Prosta**.
+2. Otwórz **Dostęp do wspomnień tego czatu**. W oknie **Wspomnienia tego czatu** sprawdź status każdego fragmentu.
 3. **Waiting for vector** oznacza, że wspomnienie jest jeszcze przetwarzane. Poczekaj, a potem napisz kolejną wiadomość.
 4. **Embedding niedostępny** oznacza, że żadne źródło embeddingów nie działa. Skonfiguruj połączenie do embeddingów albo pozwól wczytać wbudowany model embeddingów. Żeby używać jednego źródła we wszystkich czatach, wybierz je dla zadania **Embeddingi** w zakładce **Zadania** w **Połączenia** (**Zadania ›** pod **Model Main**).
 
 Wspomnienie powstaje dopiero po co najmniej 5 nowych wiadomościach. Funkcja pokazuje tylko wspomnienia, które mocno pasują do nowej wiadomości, więc może nie zwrócić nic nawet wtedy, gdy wspomnienia istnieją.
 
-### Advanced Memory zgłasza sceny wymagające uwagi
+### Zaawansowane przywoływanie pamięci zgłasza sceny wymagające uwagi
 
 Stale świecąca kropka na przycisku **Ustawienia czatu** albo powiadomienie o problemach wykrytych przez Advanced Memory oznacza, że niektóre wspomnienia scen są niejasne, nieaktualne lub ich brakuje.
 
-1. Otwórz **Ustawienia czatu → Memory Recall** albo kliknij **Fix** (napraw) w powiadomieniu.
-2. Kliknij **Fix**. Naprawia każdą scenę, którą da się naprawić modelem pomocniczym (Helper model), i nigdy nie zmienia podsumowań edytowanych przez ciebie.
+1. Otwórz **Ustawienia czatu → Przywoływanie pamięci** albo kliknij **Napraw** w powiadomieniu.
+2. Kliknij **Napraw**. Naprawia każdą scenę, którą da się naprawić modelem pomocniczym (Helper model), i nigdy nie zmienia podsumowań edytowanych przez ciebie.
 3. Wybierz numer każdej sceny pod **need your review** (do twojego sprawdzenia), sprawdź jej tekst i postacie w **Access memories for this chat** i kliknij **Save correction** (zapisz poprawkę).
 
-Jeśli **Fix** zatrzyma się z błędem, sprawdź połączenie modelu pomocniczego, a potem kliknij **Resume processing** (wznów przetwarzanie) albo ponownie **Fix**. Zobacz [Naprawianie problemów z pamięcią](agents/advanced-memory.md#fixing-memory-problems).
+Jeśli **Napraw** zatrzyma się z błędem, sprawdź połączenie modelu pomocniczego, a potem kliknij **Wznów przetwarzanie** albo ponownie **Napraw**. Zobacz [Naprawianie problemów z pamięcią](agents/advanced-memory.md#fixing-memory-problems).
 
 ### Podsumowania nie powstają
 
@@ -279,7 +267,7 @@ Podsumowania wymagają działającego połączenia tekstowego.
 - **Pobierany pakiet zostaje odrzucony.** Suma kontrolna, lista plików, zakres wersji aplikacji Marinara albo ścieżki w archiwum nie zgadzają się z oficjalnym katalogiem. Zaktualizuj aplikację Marinara, odśwież katalog i spróbuj ponownie. Nie wypakowuj artefaktu ręcznie do folderu z danymi.
 - **Aktualizacje.** Aktualizacje agentów nigdy nie instalują się przy starcie. Marinara najpierw pyta. **Not now** (nie teraz) zachowuje zainstalowaną wersję, a przycisk **Update** (aktualizacja) pozostaje dostępny w **Biblioteka → Agenci**. Nieudana aktualizacja zostawia zainstalowaną wersję na miejscu. Środowisko serwera, które nie przejdzie testu przy starcie, wraca do poprzedniej wersji.
 
-## Problemy z panelem Card Browser
+## Problemy z przeglądarką kart
 
 Panel **Card browser** (przeglądarka kart) przeszukuje publiczne serwisy z postaciami. Otwórz go przez **Przeglądaj online** u góry **Biblioteka → Postacie** albo **Biblioteka → Persony**. (W klasycznym układzie to przycisk **Download** (pobranie) u góry panelu **Characters** (postacie) albo **Personas** (persony).)
 
@@ -297,7 +285,7 @@ Wygenerowane sprite'y zwykle korzystają z natywnej przezroczystości albo z jed
 pnpm backgroundremover:install
 ```
 
-Potem uruchom aplikację Marinara ponownie i kliknij **Reapply Cleanup** (ponowne czyszczenie) w oknie generowania sprite'ów. Marinara najpierw próbuje wbudowanego czyszczenia, a model AI włącza tylko wtedy, gdy krawędź nie wygląda jednolicie. Jeśli instalacja się nie powiedzie:
+Potem uruchom aplikację Marinara ponownie i kliknij **Zastosuj czyszczenie ponownie** (ponowne czyszczenie) w oknie generowania sprite'ów. Marinara najpierw próbuje wbudowanego czyszczenia, a model AI włącza tylko wtedy, gdy krawędź nie wygląda jednolicie. Jeśli instalacja się nie powiedzie:
 
 - Sprawdź, czy jest zainstalowany Python w wersji od 3.9 do 3.11. Nowsze wersje mogą wymusić powolne kompilowanie natywne.
 - Uruchom `pnpm backgroundremover:reinstall`.
@@ -310,7 +298,7 @@ Storyboardy zamieniają zakończoną narrację w obrazy klatek kluczowych i opcj
 - Zainstaluj agenta **Storyboard** z **Biblioteka → Agenci**, a potem włącz dla czatu **Włącz agentów** i **Włącz scenorysy** (włączenie storyboardów).
 - Klatki kluczowe wymagają połączenia do generowania obrazów. Klipy wymagają dodatkowo połączenia wideo.
 - Tryb Game Mode, storyboardy automatyczne: otwórz **Ustawienia czatu → Agents → Storyboards** i sprawdź, czy **Automatyczne ilustracje scenorysu** jest włączone. Jeśli mają powstawać klipy, włącz **Automatyczne animacje scenorysu**.
-- Ręczne wideo sceny: otwórz **Ustawienia czatu → Gallery** (ustawienia czatu, galeria), wygeneruj lub wgraj obraz, a potem użyj **Video** (wideo) albo **Animate** (animuj). Sprawdź zakładkę **Videos** (filmy).
+- Ręczne wideo sceny: otwórz **Ustawienia czatu → Galeria** (ustawienia czatu, galeria), wygeneruj lub wgraj obraz, a potem użyj **Wideo** albo **Animuj ilustrację**. Sprawdź zakładkę **Filmy**.
 - Tryb Roleplay: dodaj do czatu agenta **Storyboard**. Wybierz **Still images** (obrazy statyczne) albo **Animations** (animacje), ustaw **Messages per episode** (wiadomości na odcinek) i wybierz połączenie do generowania obrazów. Opcja **Manual only** (tylko ręcznie) uruchamia storyboard przyciskiem **Create storyboard** (utworzenie storyboardu) w sekcji **Gallery** w **Ustawienia czatu**.
 - Jeśli własny prompt działa lepiej ze wszystkimi postaciami naraz, wyłącz **Używaj promptów postaci NovelAI**.
 - Wolne usługi mogą przekroczyć limit czasu. Zwiększ `IMAGE_GEN_TIMEOUT_MS` lub `VIDEO_GEN_TIMEOUT_MS` w pliku `.env`, a potem uruchom aplikację Marinara ponownie.
@@ -318,18 +306,18 @@ Storyboardy zamieniają zakończoną narrację w obrazy klatek kluczowych i opcj
 
 ### Generowanie świata w trybie Game Mode pokazuje błąd JSON
 
-Jeśli model zwróci uszkodzony JSON (ustrukturyzowany tekst), Marinara otwiera okno **Repair JSON** (naprawa formatu JSON), zamiast odrzucać turę.
+Jeśli model zwróci uszkodzony JSON (ustrukturyzowany tekst), Marinara otwiera okno takie jak **Napraw JSON konfiguracji gry**, zamiast odrzucać turę.
 
 Przy konfiguracji świata i kończeniu sesji okno najpierw proponuje **Spróbuj ponownie**, co ponownie wysyła zapytanie do modelu. Niektóre modele odpowiadają zwykłym tekstem zamiast danych gry; jeśli to się powtarza, wybierz inny model dla mistrza gry. Aby samodzielnie poprawić odpowiedź, kliknij **Popraw odpowiedź ręcznie**:
 
 1. Popraw w edytorze nawiasy, przecinki lub pola. Gdy tekst da się poprawnie odczytać, baner pokazuje **JSON is valid.**
 2. Kliknij **Format** (formatuj), żeby uporządkować układ.
-3. Kliknij **Apply Repaired JSON** (zastosowanie naprawionego JSON), żeby użyć poprawionej treści bez ponownego generowania odpowiedzi.
+3. Kliknij **Zastosuj naprawiony JSON** (zastosowanie naprawionego JSON), żeby użyć poprawionej treści bez ponownego generowania odpowiedzi.
 
 ## Głos, rozmowy i TTS
 
 - **Postacie nie mówią podczas rozmowy.** Funkcja Text to Speech (synteza mowy) nie jest skonfigurowana. Otwórz **Połączenia → Zamiana tekstu na mowę**, włącz ją, wybierz źródło, wpisz klucz, wybierz głos i zapisz. Postać bez głosu pojawia się wyłącznie jako tekst.
-- **Mowa urywa się z komunikatem "No audio after N s".** Twój serwer głosu działa wolniej, niż Marinara na niego czeka. Lokalny serwer na laptopie często tak działa. `N` to twój obecny limit czasu. Zwiększ **Request timeout (seconds)** (limit czasu żądania w sekundach) w **Połączenia → Zamiana tekstu na mowę** albo w połączeniu audio wskazanym w komunikacie. Zobacz [Limit czasu żądania](media/tts-setup.md#request-timeout).
+- **Mowa urywa się z komunikatem "No audio after N s".** Twój serwer głosu działa wolniej, niż Marinara na niego czeka. Lokalny serwer na laptopie często tak działa. `N` to twój obecny limit czasu. Zwiększ **Limit czasu żądania (sekundy)** (limit czasu żądania w sekundach) w **Połączenia → Zamiana tekstu na mowę** albo w połączeniu audio wskazanym w komunikacie. Zobacz [Limit czasu żądania](media/tts-setup.md#request-timeout).
 - **Mikrofon nie działa.** Zainstaluj agenta **Calls** z **Biblioteka → Agenci**. Potem otwórz **Połączenia → Zamiana mowy na tekst**, znajdź **Local speech model** (lokalny model mowy) w grupie **On this device** (na tym urządzeniu), wybierz model Whisper i kliknij **Download Whisper** (pobranie modelu Whisper). Firefox tego wymaga, bo nie ma wbudowanego w przeglądarkę rozpoznawania mowy. Odinstalowanie agenta Calls usuwa jego modele Whisper. Możesz też użyć własnego serwera: zobacz [Użyj własnego serwera zamiany mowy na tekst](conversation/calls.md#use-your-own-speech-to-text-server).
 - **"This device can't run the local model for this."** (To urządzenie nie może uruchomić lokalnego modelu do tego zadania.) Android i komputery Mac z procesorem Intel nie mogą uruchomić małych modeli aplikacji Marinara Engine: jej własnego wyszukiwania, wbudowanych głosów, lokalnego modelu mowy i czytnika nastroju awatarów. Komunikat mówi, czego użyć zamiast nich, na przykład [własnego serwera zamiany mowy na tekst](conversation/calls.md#use-your-own-speech-to-text-server). Wersja Lite nie zawiera tych modeli, więc tam komunikat mówi, że wymagają pełnej instalacji.
 
@@ -379,7 +367,7 @@ Marinara przechowuje dane tylko w swoim folderze danych, a import folderu SillyT
 
 ### Kopia zapasowa lub eksport zwraca błąd 403
 
-Sesje na tym samym komputerze mogą tworzyć kopie zapasowe bez sekretu administratora. Żądania z innego urządzenia, spod adresu sieciowego, z kontenera Docker albo przez proxy lub tunel na tym samym komputerze go wymagają. Utwórz go w **Ustawienia → Zaawansowane → Bezpieczeństwo** na komputerze, na którym działa serwer, albo ustaw `ADMIN_SECRET` na serwerze, a potem zapisz tę samą wartość w **Admin Access** na drugim urządzeniu. Jeśli sekret ma być wymagany także na pętli zwrotnej, ustaw `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`. Przy `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false` przekazywani goście korzystają z lokalnego pominięcia. Przy publicznym proxy lub tunelu zostaw to zabezpieczenie włączone.
+Sesje na tym samym komputerze mogą tworzyć kopie zapasowe bez sekretu administratora. Żądania z innego urządzenia, spod adresu sieciowego, z kontenera Docker albo przez proxy lub tunel na tym samym komputerze go wymagają. Utwórz go w **Ustawienia → Zaawansowane → Bezpieczeństwo** na komputerze, na którym działa serwer, albo ustaw `ADMIN_SECRET` na serwerze, a potem zapisz tę samą wartość w **Dostęp administratora** na drugim urządzeniu. Jeśli sekret ma być wymagany także na pętli zwrotnej, ustaw `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`. Przy `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false` przekazywani goście korzystają z lokalnego pominięcia. Przy publicznym proxy lub tunelu zostaw to zabezpieczenie włączone.
 
 ### Import zgłasza, że plik nie jest czytelnym archiwum ZIP
 
@@ -601,7 +589,7 @@ Gdy którekolwiek z tych ustawień jest wyłączone, wpisy rozszerzeń zewnętrz
 
 ### Zaimportowane rozszerzenie przeglądarki jest widoczne, ale nie działa
 
-Otwórz je w **Biblioteka → Rozszerzenia → Rozszerzenia zewnętrzne** i przeczytaj pole **Requested access** (żądany zakres dostępu). Starsze pakiety `marinara.extension` v1 bez deklaracji uprawnień pokazują **Full page access** (pełny dostęp do strony). Zatwierdź wyłącznie ten dokładny skrót, który sprawdzono i któremu ufasz.
+Otwórz je w **Biblioteka → Rozszerzenia → Rozszerzenia zewnętrzne** i przeczytaj pole **Żądany dostęp** (żądany zakres dostępu). Starsze pakiety `marinara.extension` v1 bez deklaracji uprawnień pokazują **Dostęp do całej strony** (pełny dostęp do strony). Zatwierdź wyłącznie ten dokładny skrót, który sprawdzono i któremu ufasz.
 
 Pakiet ponownie wyeksportowany z pustą listą uprawnień jest traktowany jak bezpieczne rozszerzenie w piaskownicy, a kod, który potrzebuje struktury strony (DOM), nie zadziała. Dodaj `full_page_access` do jego manifestu tylko wtedy, gdy akceptujesz, że kod uzyska dostęp do całej strony, pamięci przeglądarki, sieciowych API i twojej sesji.
 
@@ -638,7 +626,7 @@ Systemy Windows, Android i inne nieobsługiwane hosty odmawiają uruchamiania ro
 
 | Objaw | Rozwiązanie |
 | --- | --- |
-| Niedostępne elementy sterowania | Ustaw `MULTIPLAYER_ENABLED=true` w pliku `.env` każdego gracza, uruchom aplikację Marinara ponownie i wybierz **Włącz tryb wieloosobowy**. Natywna aplikacja na Androida nie może dołączyć jako gość. |
+| Niedostępne elementy sterowania | Ustaw `MULTIPLAYER_ENABLED=true` w pliku `.env` każdego gracza, uruchom aplikację Marinara ponownie i wybierz **Włącz tryb wieloosobowy**. Plik APK dla środowiska Termux nie pozwala dołączyć jako gość, a aplikacja Marinara działająca na samym telefonie nie obsługuje trybu wieloosobowego. |
 | Nie można utworzyć pokoju | Sprawdź obie ścieżki do plików certyfikatu i klucza w pliku `.env` gospodarza. Wybierz wolny port pokoju, np. `7861`. Zobacz, [jak przygotować adres HTTPS gospodarza](settings/multiplayer.md#prepare-the-hosts-https-address). |
 | Zaproszenie nie działa | Sprawdź, czy aplikacja Engine gościa ma dostęp do portu pokoju i ufa certyfikatowi dla dokładnie tej nazwy hosta. W Tailscale połącz obie aplikacje Engine z tą samą siecią i użyj pełnej nazwy `.ts.net`. Nie wyłączaj sprawdzania certyfikatów i zachowaj prywatność zwykłego portu aplikacji Marinara. |
 | Certyfikat się zmienił | Poproś o nowy kod. Przed wpisaniem hasła porównaj **Odcisk hosta** z hostem. |
@@ -657,11 +645,30 @@ Zgłaszając błąd połączenia, podaj tryb, platformę, widoczny błąd i info
 
 ## Uzyskiwanie dalszej pomocy
 
+<a id="report-a-problem-in-the-app"></a>
+
+### Zgłaszanie problemu w aplikacji
+
+Ten formularz nie wymaga konta w serwisie GitHub ani Discord, ale nikt nie może odpowiedzieć na zgłoszenie.
+
+1. Otwórz **Ustawienia** i kliknij **Zgłoś problem** na dole. Na stronie głównej ta opcja jest też w zakładkach, obok **FAQ**.
+2. Wybierz rodzaj problemu i opisz, co się stało. Nie podawaj haseł, kluczy ani danych osobowych.
+3. Kliknij **Sprawdź przed wysłaniem**. Zobaczysz całą zawartość zgłoszenia. Żeby coś zmienić, kliknij **Wróć**.
+4. Kliknij **Wyślij**.
+
+Jeśli to nie zadziałało, formularz podaje przyczynę i zachowuje wpisany tekst. Kliknij **Spróbuj ponownie**.
+
+Zgłoszenie trafia do zespołu Marinara w serwisie Discord i jest usuwane po 90 dniach. Jak w przypadku każdej otwieranej strony internetowej, żądanie ujawnia też twój adres internetowy oraz adres, pod którym otwierasz aplikację Marinara.
+
+### Pytanie do społeczności
+
+W serwisach GitHub i Discord inni mogą ci odpowiedzieć. Najpierw przygotuj pytanie:
+
 1. Otwórz **Ustawienia → Zaawansowane → Rozwiązywanie problemów** i włącz **Debug mode**. Zapisuje on prompt i odpowiedź w konsoli serwera.
 2. Zanotuj system operacyjny, wersję Node.js i pełną treść błędu z konsoli.
 3. Zanim cokolwiek udostępnisz, usuń klucze API, tokeny dostępu, sekrety administratora i prywatną treść czatów.
 
-Potem odezwij się do społeczności:
+Potem wybierz, gdzie zapytać:
 
 - Przejrzyj [otwarte zgłoszenia](https://github.com/Pasta-Devs/Marinara-Engine/issues).
 - Dołącz do serwera [Discord](https://discord.com/invite/KdAkTg94ME).

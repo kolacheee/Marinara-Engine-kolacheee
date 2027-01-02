@@ -30,7 +30,7 @@
 
 작동하지 않는 경우: 이미 만든 페르소나만 고를 수 있습니다. 먼저 페르소나를 만들거나, 선택 창의 **Create your persona**(내 페르소나 만들기)를 사용하세요([플레이어 설정](interactive-onboarding.md) 참고).
 
-Game Mode에서는 이 섹션이 게임 속 파티를 설명하지만, 라벨은 그대로 **Persona**입니다.
+Game 모드에서는 **Party**(파티) 섹션에서 파티의 캐릭터와 함께 페르소나를 고릅니다.
 
 <a id="color-your-name-in-messages"></a>
 
@@ -42,7 +42,7 @@ Roleplay 채팅의 **Persona** 섹션에는 **Color persona name in text**(본�
 
 ### 공개 요약만 전송하기
 
-Roleplay 채팅의 **Persona** 섹션에는 **Send Public summary**(공개 요약 전송)도 있습니다. 페르소나의 비밀을 캐릭터에게 숨기려면 켜세요. 그러면 답변을 생성할 때마다 페르소나의 **Description**(설명), **Personality**(성격), **Backstory**(배경 이야기), **Appearance**(모양), **Scenario**(시나리오), **Example Dialogue**(예시 대화) 대신 이름과 **Public summary**(공개 요약)가 전송됩니다. RPG 속성은 계속 전송됩니다. 기본값은 꺼짐이며 채팅마다 설정합니다.
+Roleplay 채팅의 **Persona** 섹션에는 **Send public summary**(공개 요약 전송)도 있습니다. 페르소나의 비밀을 캐릭터에게 숨기려면 켜세요. 그러면 답변을 생성할 때마다 페르소나의 **Description**(설명), **Personality**(성격), **Backstory**(배경 이야기), **Appearance**(모양), **Scenario**(시나리오), **Example dialogue**(예시 대화) 대신 이름과 **Public summary**(공개 요약)가 전송됩니다. RPG 속성은 계속 전송됩니다. 기본값은 꺼짐이며 채팅마다 설정합니다.
 
 - **Public summary**가 비어 있는 페르소나는 전체가 전송됩니다.
 - Impersonate에서는 모델이 내 역할로 글을 쓰므로 여전히 페르소나 전체를 읽습니다.
@@ -53,13 +53,13 @@ Roleplay 채팅의 **Persona** 섹션에는 **Send Public summary**(공개 요�
 
 ## 채팅을 만들 때
 
-새 채팅의 설정 페이지에는 **Your persona**(내 페르소나) 입력란이 있습니다. 여기서도 같은 검색형 선택 창과 **None** 항목을 씁니다. **New game**(새 게임) 페이지에서는 **Party**(파티) 아래에 있으며, 채팅은 그 선택을 유지합니다.
+새 채팅의 설정 페이지에는 **Your persona**(내 페르소나) 입력란이 있습니다. 여기서도 같은 검색형 선택 창과 **None** 항목을 씁니다. **new game**(새 게임) 페이지에서는 **Party**(파티) 아래에 있으며, 채팅은 그 선택을 유지합니다.
 
 Roleplay나 Conversation 채팅에서는 선택 창에 **Create your persona**도 나타날 수 있습니다. 이 항목은 캐릭터 카드의 질문을 묻고 페르소나를 만들어 줍니다. [플레이어 설정](interactive-onboarding.md)을 참고하세요.
 
 ## 캐릭터로 플레이하기
 
-캐릭터 카드를 내 정체성으로 쓰려면 **Settings → Chatting → Message box**(설정 → 채팅 중 → 메시지 입력창)에서 **Show characters in Persona pickers**(페르소나 선택기에서 캐릭터 표시)를 켜세요. 그러면 선택 창에 내 캐릭터 목록이 담긴 **Play as a character**(캐릭터로 플레이) 그룹이 나타납니다.
+캐릭터 카드를 내 정체성으로 쓰려면 **Settings → Chatting → Message box**(설정 → 채팅 중 → 메시지 입력창)에서 **Show characters in persona pickers**(페르소나 선택기에서 캐릭터 표시)를 켜세요. 그러면 선택 창에 내 캐릭터 목록이 담긴 **Play as a character**(캐릭터로 플레이) 그룹이 나타납니다.
 
 ## 관련 가이드
 

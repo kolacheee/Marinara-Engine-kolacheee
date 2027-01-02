@@ -67,6 +67,8 @@ Si la carte affiche **This step is on another screen.** (cette étape est sur un
 
 ## Référence : les étapes
 
+Cette version est destinée aux ordinateurs. La version pour téléphones et tablettes omet l'étape 7 et compte donc 18 étapes.
+
 | # | Titre de la carte | Ce qu'elle présente |
 | --- | --- | --- |
 | 1 | **Welcome to Marinara Engine!** | Professor Mari te propose de te faire visiter. |

@@ -10,9 +10,9 @@ A chamada de funções significa que a IA pede ao aplicativo que execute uma aç
 
 Antes de começar: suas ferramentas ficam na página **Ferramentas personalizadas**. Abra **Biblioteca → Ferramentas personalizadas**. Ela lista as ferramentas à esquerda e permite editar a selecionada à direita. Você também pode começar uma ferramenta a partir de um chat em **Configurações do chat → Chamada de funções → Adicionar funções → Nova função personalizada**. No layout clássico, as ferramentas ficam na seção **Funções** do painel **Presets** (ícone de chave inglesa). Se você abrir Marinara de outro dispositivo, primeiro salve o segredo de administrador em **Configurações → Avançado → Segurança**. Ele precisa coincidir com o `ADMIN_SECRET` do servidor; veja a [Referência de configuração do servidor](../CONFIGURATION.md).
 
-Para uma primeira tentativa, escolha **Static Result** (resultado estático): ele não precisa de mais nada.
-
 <a id="creating-a-tool"></a>
+
+Para uma primeira tentativa, escolha **Resultado estático**: ele não precisa de mais nada.
 
 1. Abra **Biblioteca → Ferramentas personalizadas** e clique em **Nova ferramenta**. Um editor de ferramenta em branco se abre.
 2. Digite um nome em snake_case minúsculo, como `check_weather`. Esse é exatamente o nome que a IA chama. Ele começa com uma letra minúscula e depois usa letras minúsculas, números e sublinhados.
@@ -45,13 +45,18 @@ No layout clássico, o cabeçalho **Funções** tem **Criar função**, **Import
 
 Os parâmetros são os valores de entrada que a IA envia quando chama a sua ferramenta. Cada um tem um nome, um tipo, uma marcação de obrigatório e uma descrição.
 
-1. No grupo **Parameters** (parâmetros), clique em **Add Parameter** (adicionar parâmetro).
+1. No grupo **Parâmetros**, clique em **Adicionar parâmetro**.
 2. Digite um nome, como `city`.
 3. Escolha um tipo: `string`, `number`, `boolean`, `array` ou `object`.
 4. Ative **Required** (obrigatório) se a IA sempre precisar enviar esse valor.
 5. Escreva uma descrição que diga à IA o que o valor significa, como `The city name to look up, such as Tokyo.`
+6. Opcional: para um parâmetro `string` ou `number`, liste os valores que a IA pode enviar em **Valores permitidos**. Digite-os separados por vírgulas, como `celsius, fahrenheit`, e pressione Enter. Deixe vazio para aceitar qualquer valor.
 
-Adicione mais linhas com **Add Parameter** ou remova uma linha com o botão de menos dela. Uma linha com o nome vazio é descartada quando você salva.
+A IA vê a lista quando chama a ferramenta. Se enviar outro valor, Marinara recusa a chamada e informa à IA quais valores são permitidos, para que ela possa tentar novamente. Letras maiúsculas fazem diferença: `Celsius` não é `celsius`. Para remover um valor, clique no **×** ao lado dele. Mudar o tipo limpa a lista.
+
+> **Observação:** modelos Gemini não conseguem ler uma lista de números. Escreva os números na descrição também, para que a IA os conheça antes da primeira chamada.
+
+Adicione mais linhas com **Adicionar parâmetro** ou remova uma linha com o botão de menos dela. Uma linha com o nome vazio é descartada ao salvar.
 
 Se a IA parece nunca chamar uma ferramenta importada, os parâmetros dela podem ser inválidos, e então o aplicativo ignora a ferramenta sem avisar você. Exclua os parâmetros e adicione-os de novo à mão.
 
@@ -59,13 +64,13 @@ Se a IA parece nunca chamar uma ferramenta importada, os parâmetros dela podem 
 
 ## Escolher um tipo de execução
 
-### Static Result
+### Resultado estático
 
-Uma ferramenta **Static Result** devolve o mesmo texto toda vez. Ela não precisa de nenhum serviço externo. A descrição dela diz **Returns a fixed string when called.**
+Uma ferramenta **Resultado estático** devolve o mesmo texto toda vez. Ela não precisa de nenhum serviço externo. A descrição dela diz **Retorna um texto fixo quando é chamada.**
 
-O único campo é **Static Result**, uma caixa de várias linhas. Se você deixá-la vazia, a ferramenta devolve `OK`.
+O único campo é **Resultado estático**, uma caixa de várias linhas. Se você deixá-la vazia, a ferramenta devolve `OK`.
 
-Exemplo: uma ferramenta chamada `store_hours`, sem parâmetros, com este **Static Result**:
+Exemplo: uma ferramenta chamada `store_hours`, sem parâmetros, com este **Resultado estático**:
 
 ```text
 We are open Monday to Friday, 9am to 5pm. We are closed on weekends.
@@ -116,9 +121,9 @@ CUSTOM_TOOL_SCRIPT_ENABLED=true
 
 Quando o aplicativo do celular roda Marinara no próprio celular, em vez disso ative **Run custom script tools** (executar ferramentas de script personalizadas) em **Settings → Advanced → Custom script tools** (Configurações → Avançado → Ferramentas de script personalizadas). A mudança vale na hora.
 
-O único campo é **Script Body** (corpo do script). O script lê `args` (os valores que a IA enviou) e precisa devolver um resultado com `return`. `JSON`, `Math` e `Date` estão disponíveis.
+O único campo é **Corpo do script**. O script lê `args` (os valores que a IA enviou) e precisa devolver um resultado com `return`. `JSON`, `Math` e `Date` estão disponíveis.
 
-Exemplo: uma ferramenta chamada `add_numbers` com dois parâmetros obrigatórios do tipo number, `x` e `y`, e este **Script Body**:
+Exemplo: uma ferramenta chamada `add_numbers` com dois parâmetros obrigatórios do tipo number, `x` e `y`, e este **Corpo do script**:
 
 ```js
 const result = args.x + args.y;
@@ -126,6 +131,19 @@ return { sum: result };
 ```
 
 Quando a IA a chama com `x` valendo 2 e `y` valendo 3, a ferramenta devolve a soma 5. Se o script lançar um erro, a IA recebe um resultado de erro.
+
+Para acompanhar o que um script faz, escreva no console dele com `console.log`, `console.info`, `console.debug`, `console.warn` ou `console.error`:
+
+```js
+console.log("Adding", args);
+```
+
+A IA nunca vê essa saída. Você a encontra em dois lugares:
+
+- No log do servidor, com o nome da ferramenta. `console.warn` e `console.error` geram um aviso, que o log mostra por padrão. Os outros três aparecem só no nível `debug`. Veja [Níveis de log](../CONFIGURATION.md#logging-levels).
+- Junto com o erro em **Falhas recentes** da ferramenta, se a chamada falhou. Veja [Veja como uma ferramenta funciona nos seus chats](#see-how-a-tool-does-in-your-chats).
+
+Marinara mantém as primeiras 20 entradas de cada chamada e até 512 caracteres de cada entrada, mesmo quando o script lança um erro ou atinge o tempo limite. `args` e `context` podem conter texto do seu chat, então confira o log antes de compartilhá-lo.
 
 Um script roda código de verdade no seu servidor, dentro de uma sandbox (uma área isolada que limita o que o código pode fazer):
 
@@ -178,10 +196,28 @@ Se não funcionou: confirme que **Permitir que o modelo use ferramentas** está 
 Você também pode dar uma ferramenta a um agente, em vez de a um chat.
 
 1. Abra **Biblioteca → Agentes** e abra um agente.
-2. Abra o grupo **Tools / Function Calling** dele.
+2. Abra o grupo **Ferramentas / Chamadas de função** dele.
 3. Ative as ferramentas que esse agente pode usar.
 
 Você ainda precisa ativar **Permitir que o modelo use ferramentas** na seção **Chamada de funções** do chat. O rodapé do editor de agentes lembra você disso. Para agentes em geral, veja [Como criar agentes personalizados](../agents/custom-agents.md).
+
+<a id="see-how-a-tool-does-in-your-chats"></a>
+
+## Veja como uma ferramenta funciona nos seus chats
+
+Marinara pode contar quantas vezes a IA chama cada ferramenta personalizada e quantas chamadas falham. Use isso para descobrir se a IA envia valores errados ou se a própria ferramenta falha.
+
+1. Vá até **Configurações → Avançado → Lorebooks** e ative **Estatísticas de lorebooks e ferramentas**. A opção vem desativada, e só as chamadas feitas enquanto ela está ativada são contadas.
+2. Use a ferramenta em um chat ou por meio de um agente.
+3. Abra **Biblioteca → Ferramentas personalizadas** e clique na ferramenta. O grupo **Uso** no fim do editor mostra **Chamadas**, **Chamadas com falha** e **Última chamada**.
+
+**Falhas recentes** lista os últimos cinco erros, do mais novo para o mais antigo. Cada um mostra o horário e os argumentos, que são os valores enviados pela IA. Argumentos longos são cortados. Se um script escreveu no console antes de falhar, clique em **Saída do console** para ler. Na lista de ferramentas, toda ferramenta com chamadas que falharam mostra isso em vermelho, como **Chamadas com falha: 2 de 9**.
+
+Um erro que começa com `Invalid arguments` significa que a IA enviou os valores errados, então a ferramenta não rodou. Descreva os parâmetros com mais clareza ou desative **Obrigatório** para um valor que a ferramenta pode dispensar. Depois, clique em **Limpar estatísticas** para reiniciar as contagens.
+
+Excluir uma ferramenta exclui suas estatísticas. Uma ferramenta exportada não as inclui.
+
+O log do servidor também recebe um aviso para cada chamada que falha, mesmo com a opção desativada. O aviso mostra o nome da ferramenta, seu tipo e o erro, mas nunca o endereço de um webhook. Os argumentos só aparecem no log no nível `debug`. Veja [Níveis de log](../CONFIGURATION.md#logging-levels).
 
 ## Exportar e importar ferramentas
 

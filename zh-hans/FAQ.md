@@ -55,9 +55,9 @@ Marinara 以服务器的形式跑在一台电脑上，在另一台设备上用�
 
 ## 用 Marinara 一定要有 API 密钥吗？
 
-用在线 AI 服务就需要。**API key**(API 密钥) 是 AI 服务发的一串秘密字符，Marinara 凭它使用你在那里的账号。开始聊天前至少要有一个连接。打开 **资料库 → 连接**，点击 **新建连接**，选一个服务，粘贴密钥，再点击 **Connect**(连接)。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
+大多数在线 AI 服务都需要。**API 密钥** 是 AI 服务发的一串秘密字符，Marinara 凭它使用你在那里的账号。开始聊天前至少要有一个连接。打开 **资料库 → 连接**，点击 **新建连接**，选一个服务，粘贴密钥，再点击 **连接**。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
 
-有些选项不需要密钥。**AI Horde** 不需要账号：Marinara 会填入匿名密钥。订阅类选项（Claude、ChatGPT 和 Grok）通过命令行工具登录。内置模型 **Sidecar** 在运行 Marinara 的电脑上运行，但它用于辅助任务，不用于聊天。见 [Sidecar 设置](connections/local-model.md)。
+有些选项不需要你自己的密钥。**AI Horde** 免费，也不需要在那里注册账号。**AI Horde** 不需要账号：Marinara 会填入匿名密钥。订阅类选项（Claude、ChatGPT 和 Grok）通过命令行工具登录。内置模型 **Sidecar** 在运行 Marinara 的电脑上运行，但它用于辅助任务，不用于聊天。见 [Sidecar 设置](connections/local-model.md)。
 
 ## 支持哪些 AI 服务商？
 
@@ -79,13 +79,13 @@ Marinara 免费。AI 服务通常收费：费用由所用服务收取，许多�
 
 ## 角色卡是什么？
 
-角色卡就是一个 AI 角色保存下来的资料：名字、头像、性格、背景故事和开场白。角色卡在 **Character Editor**(角色编辑器) 里制作，也可以从其他应用导入。见[创建和编辑角色](characters/creating-and-editing-characters.md)。
+角色卡就是一个 AI 角色保存下来的资料：名字、头像、性格、背景故事和开场白。角色卡在 **角色编辑器** 里制作，也可以从其他应用导入。见[创建和编辑角色](characters/creating-and-editing-characters.md)。
 
 ## 世界书是什么？一本世界书怎么给多个角色用？
 
 世界书是一组世界设定。每个条目只在它的关键词出现在聊天里时，才会加入提示词。你可以：
 
-1. 在世界书编辑器里填写 **Linked Characters**(关联角色) 或 **Linked Personas**(关联用户角色)。之后，在任何有它们的聊天里，这本世界书都会生效。
+1. 在世界书编辑器里填写 **关联角色** 或 **关联人设**。之后，在任何有它们的聊天里，这本世界书都会生效。
 2. 打开 **聊天设置 → 世界书 → 添加世界书**，把它挂到某一个聊天上。
 3. 把单个条目限定给特定角色。
 
@@ -113,7 +113,7 @@ Noodle 是专给你的角色用的本地虚构社交网络。从 **Library → A
 
 ## 扩展是怎么运作的？能导入第三方代码吗？
 
-默认情况下，只有 Professor Mari 能创建 Personal Extension(个人扩展) 草稿。草稿一开始是关闭的，你要先批准它的确切代码，它才会运行。第三方导入默认隐藏，直到主机管理者在 `.env` 里设置 `ENABLE_EXTERNAL_EXTENSIONS=true`，并且你在 **Settings → Advanced → Security**(设置 → 高级 → 安全) 下接受警告。如果 Marinara 是在手机或平板上的 Android 应用或 iPhone 和 iPad 应用里运行的，别人写的扩展无法运行。要使用它们，请把应用连接到电脑上的 Marinara。见[个人扩展](extending/personal-extensions.md)。
+默认情况下，只有 Professor Mari 能创建 个人扩展草稿。草稿一开始是关闭的，你要先批准它的确切代码，它才会运行。第三方导入默认隐藏，直到主机管理者在 `.env` 里设置 `ENABLE_EXTERNAL_EXTENSIONS=true`，并且你在 **设置 → 高级 → 安全** 下接受警告。如果 Marinara 是在手机或平板上的 Android 应用或 iPhone 和 iPad 应用里运行的，别人写的扩展无法运行。要使用它们，请把应用连接到电脑上的 Marinara。见[个人扩展](extending/personal-extensions.md)。
 
 ## 数据存在哪里？
 
@@ -133,7 +133,7 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用，也能�
 
 ## 角色能在通话里出声说话吗？
 
-能，在 Conversation 模式里。你需要先在 **Connections** 里配好 **Text to Speech**(语音合成)。具体步骤见[通话](conversation/calls.md)，包括麦克风的语音识别。
+能，在 Conversation 模式里。先从 **智能体 → Agent Organizer** 安装 **Calls**。还需要在 **连接** 的 **语音（语音合成）** 任务里选一个模型。具体步骤见[通话](conversation/calls.md)，包括麦克风的语音识别。
 
 ## Marinara 能生成图像吗？
 
@@ -141,7 +141,7 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用，也能�
 
 ## 在应用里怎么看文档？
 
-点击顶栏的 **Docs**(文档)。手机上的文档在 Library(资料库) 页面的最下方（右上角的叠层按钮）。经典布局中，点击主页书签里的 **Documentation**(文档)。在主页的常见问题里，也可以点击 **Open Documentation**(打开文档)。
+点击顶栏的 **文档**。手机上的文档在 Library(资料库) 页面的最下方（右上角的叠层按钮）。经典布局中，点击主页书签里的 **文档**。在主页的常见问题里，也可以点击 **打开文档**。
 
 - 文档页面顶部的 **Search all guides**(搜索所有指南) 会搜索所有指南，并显示每篇里匹配的那一行。在打开的指南里，每处匹配都会高亮：按 <kbd>Enter</kbd> 或方向键在它们之间跳转。
 - **On this page**(本页内容) 列出所打开指南的各个章节。点击一项即可跳到那里。
@@ -163,7 +163,7 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用，也能�
 
 ## 去哪里求助或者报 Bug？
 
-先看[故障排查](TROUBLESHOOTING.md)。在主页上，**Discord** 通向社区聊天，**Support**(支持) 打开项目的支持页面。Bug 和功能需求请到项目的 GitHub 页面提交。在 [Android 应用](installation/android-app.md#report-a-problem)和 [iPhone 和 iPad 应用](installation/iphone-app.md#report-a-problem)里，没有 GitHub 账号也可以报告问题。
+先看[故障排查](TROUBLESHOOTING.md)。在主页上，**Discord** 通向社区聊天，**支持** 打开项目的支持页面。Bug 和功能需求请到项目的 GitHub 页面提交。没有 GitHub 账号也可以[在应用里报告问题](TROUBLESHOOTING.md#report-a-problem-in-the-app)，但这样的报告无法得到回复。
 
 ## 相关指南
 

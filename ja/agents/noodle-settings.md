@@ -14,7 +14,7 @@ Noodleを初めて使う場合は、先に[Noodle: アプリ内のソーシャ�
 | --- | --- |
 | **General**(一般) | [Refresh](#refresh)、[Translation](#translation) |
 | **Timeline**(タイムライン) | [Activity](#activity)、[Image generation](#image-generation) |
-| **Participants**(参加者) | [Invites](#invites)、[Random users](#random-users)(**Ambient profiles**)、[Active accounts](#active-accounts) |
+| **参加者** | [Invites](#invites)、[Random users](#random-users)(**Ambientプロフィール**)、[Active accounts](#active-accounts) |
 | **Advanced**(詳細設定) | **Noodle prompt**、[Image understanding](#image-understanding)、[Timeline writing](#timeline-writing)、[World / lore](#world--lore)、[Carryover](#carryover)、[Reset Noodle](#reset-noodle) |
 
 Noodleの設定はすべてグローバルで、すべてのペルソナとチャットに適用されます。変更はその場で保存されます。デフォルト値の一覧は[設定とデフォルト値](#settings-and-defaults)にあります。
@@ -40,7 +40,7 @@ Noodleの設定はすべてグローバルで、すべてのペルソナとチ�
 
 **Translate posts automatically**(投稿を自動翻訳)をオンにすると、自分のペルソナ以外が書いたすべての投稿とコメントの下に翻訳が表示されます。1件ずつ**Translate**(翻訳)をクリックする必要はありません。デフォルトは**off**です。Noodleは、チャットの**Translation**(翻訳)設定にある**Save translator defaults**(翻訳のデフォルト設定を保存)で保存したデフォルト設定を使います。保存したデフォルト設定がない場合は、Google Translateで英語に翻訳します。[メッセージの翻訳](../integrations/message-translation.md)を参照してください。すでに翻訳先の言語で書かれている文章には翻訳を追加せず、自分で隠した翻訳は隠したままになり、スイッチをオフにすると、まだ待機中の翻訳は止まります。
 
-翻訳は、自動で作ったものも**Translate**で作ったものも、このブラウザーに保存されます。更新した後も、Noodleを離れて戻った後も、再読み込みした後も、翻訳はまた表示されます。別のデバイスや、データを消去したブラウザーでは、あらためて翻訳します。**Reset Noodle timeline**(Noodleのタイムラインをリセット)を実行したときも、翻訳は消えます。
+翻訳は、自動で作ったものも**翻訳**で作ったものも、このブラウザーに保存されます。更新した後も、Noodleを離れて戻った後も、再読み込みした後も、翻訳はまた表示されます。別のデバイスや、データを消去したブラウザーでは、あらためて翻訳します。**Noodleのタイムラインをリセット**を実行したときも、翻訳は消えます。
 
 <a id="invites"></a>
 
@@ -49,7 +49,7 @@ Noodleの設定はすべてグローバルで、すべてのペルソナとチ�
 **Invites**では、更新に参加できるキャラクターを選びます。
 
 - **Professor Mari participates**(Professor Mariを参加させる): デフォルトは**on**です。オフにすると、アカウント検索からProfessor Mariを隠し、新しい投稿、返信、リアクション、メンション、プロフィール生成、チャットへの引き継ぎから除外します。これまでの履歴は残り、もう一度オンにするとアカウントも戻ります。
-- **Characters to invite**(招待するキャラクター): フォルダー一覧とキャラクター一覧の両方を絞り込む検索ボックスです。
+- **招待するキャラクター**: フォルダー一覧とキャラクター一覧の両方を絞り込む検索ボックスです。
 - **Add from folder**(フォルダーから追加): キャラクターフォルダーの一覧を開きます。1つ以上にチェックを入れ、下部の招待ボタンをクリックします。ボタンのラベルは、何もチェックしていないときは**Select folders to invite**、すでに全員が招待済みのときは**Selected folder characters are invited**、新しいキャラクターがいるときは**Invite N characters**と表示されます。
 - **Characters**(キャラクター): ライブラリーにあるすべてのキャラクターです。各行には、招待ボタンか削除ボタンと、**Invited**、**Included by folder**、**Not invited**のいずれかの状態が表示されます。
 
@@ -63,13 +63,13 @@ Noodleの設定はすべてグローバルで、すべてのペルソナとチ�
 
 オンにするには、**Invites**(招待)の**Characters**(キャラクター)一覧の先頭にある**Random users**の行を使います。デフォルトは**off**で、オフのときは**Ambient fake profiles**、オンのときは**Enabled**と表示されます。オンにすると、これらのアカウントは更新のあいだに投稿、いいね、リポスト、返信、フォローができます。これらをフォローすることはできません。
 
-**Participants**(参加者)ページの**Ambient profiles**(背景のプロフィール)では、これらのアカウントを編集したり、別の組み合わせを生成したりできます。生成し直しても投稿と関係は残りますが、プロフィール画像は削除されます。
+**参加者**ページの**Ambientプロフィール**では、これらのアカウントを編集したり、別の組み合わせを生成したりできます。生成し直しても投稿と関係は残りますが、プロフィール画像は削除されます。
 
 <a id="active-accounts"></a>
 
 ## Active accounts(アクティブなアカウント)
 
-**Active accounts**では、1回の更新に参加する対象アカウントの数を決めます。対象になるのは、招待したキャラクター、フォルダー経由で含まれるキャラクター、オンにしている場合はランダムユーザーです。これに加えて、アクティブなペルソナは常に対象になり、Professor Mariも参加しているあいだは対象になります。
+**アクティブなアカウント**では、1回の更新に参加する対象アカウントの数を決めます。対象になるのは、招待したキャラクター、フォルダー経由で含まれるキャラクター、オンにしている場合はランダムユーザーです。これに加えて、アクティブなペルソナは常に対象になり、Professor Mariも参加しているあいだは対象になります。
 
 - **Active selection**(アクティブの選び方): デフォルトは**Random range**です。**Random range**、**Exact count**、**All invited**から選びます。
 - **Random range**では、**Min active**(1から100、デフォルトは2)と**Max active**(1から100、デフォルトは5)が表示されます。更新のたびに、その範囲から数を選びます。
@@ -110,7 +110,7 @@ Noodleは、初回のプロフィールを用意する前にアクティブな�
 
 うまくいかなかった場合: 画像生成がオンでも使える画像モデルがないと、「Choose an image generation connection for Noodle first.」と表示されて更新が止まります。画像の生成に失敗すると1回だけ再試行します。もう一度失敗した場合は、更新はそのまま続き、テキストだけのきれいな投稿を公開します。
 
-これらの画像プロンプトのテンプレートは**Noodle post image**です。**Settings → Images & video → Prompt overrides → Image prompt templates**(設定 → 画像と動画 → プロンプトの上書き → 画像プロンプトのテンプレート)で編集します。画像の指示はこのテンプレートに入り、その結果がスタイルプロファイルを通ります。[画像と動画のPrompt overrides](../media/prompt-overrides.md)と[画像スタイルプロファイル](../media/style-profiles.md)を参照してください。Professor Mariにはキャラクターカードがないため、画像の投稿には組み込みのアバターと参照用のイラストを使います。
+これらの画像プロンプトのテンプレートは**Noodle post image**です。**設定 → メディア → プロンプトの上書き**で編集します。画像の指示はこのテンプレートに入り、その結果がスタイルプロファイルを通ります。[画像と動画のPrompt overrides](../media/prompt-overrides.md)と[画像スタイルプロファイル](../media/style-profiles.md)を参照してください。Professor Mariにはキャラクターカードがないため、画像の投稿には組み込みのアバターと参照用のイラストを使います。
 
 <a id="image-understanding"></a>
 
@@ -135,7 +135,7 @@ Noodleは、初回のプロフィールを用意する前にアクティブな�
 
 ### 書き手の語り口をカスタマイズする
 
-書き手の組み込みの語り口と創作の自由度に関する指示は、**Settings → Images & video → Prompt overrides → Image prompt templates → Noodle timeline voice & tone**(設定 → 画像と動画 → プロンプトの上書き → 画像プロンプトのテンプレート → Noodle timeline voice & tone)で書き換えられます。一覧の名前には「Image」とありますが、ここには、カスタマイズできるNoodleとConversationのテキストプロンプトがすべて入っています。そこに表示されるデフォルトの文章は、自分の文章を保存するまでは**Enhanced tone & continuity**に従い、保存した後はその設定に関係なく自分の文章が使われます。
+書き手の組み込みの語り口と創作の自由度に関する指示は、**設定 → メディア → プロンプトの上書き → Noodle timeline voice & tone**で書き換えられます。一覧の名前には「Image」とありますが、ここには、カスタマイズできるNoodleとConversationのテキストプロンプトがすべて入っています。そこに表示されるデフォルトの文章は、自分の文章を保存するまでは**トーンと連続性の強化**に従い、保存した後はその設定に関係なく自分の文章が使われます。
 
 この上書きが対象にするのは語り口だけです。どの構造化された操作が許されるかなど、更新を正しく保つためのルールは、**Advanced**ページの**Noodle prompt**にあります。
 
@@ -163,7 +163,7 @@ Noodleは、初回のプロフィールを用意する前にアクティブな�
 
 ここでは、アカウントと設定を残したままタイムラインを消去します。
 
-1. **Reset Noodle timeline**(Noodleのタイムラインをリセット)をクリックします。
+1. **Noodleのタイムラインをリセット**をクリックします。
 2. ダイアログの「This removes all posts, replies, likes, reposts, activity digests, and refresh records. Profiles, follows, invites, and settings stay.」という説明を読みます。
 3. **Reset timeline**(タイムラインをリセット)をクリックして確定します。
 

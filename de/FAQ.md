@@ -55,9 +55,9 @@ Für sofortige Antworten in einem einzelnen Chat schaltest du unter **Chat-Einst
 
 ## Brauche ich einen API-Key für Marinara?
 
-Ja, für Online-KI-Dienste. Ein **API-Key** ist ein geheimer Code eines KI-Dienstes, mit dem Marinara dein Konto dort nutzen kann. Bevor du einen Chat starten kannst, brauchst du mindestens eine Verbindung. Öffne **Bibliothek → Verbindungen**, klick auf **Neue Verbindung**, wähl einen Dienst, füg deinen Key ein und klick auf **Connect** (Verbinden). Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md).
+Ja, für die meisten Online-KI-Dienste. Ein **API-Key** ist ein geheimer Code eines KI-Dienstes, mit dem Marinara dein Konto dort nutzen kann. Bevor du einen Chat starten kannst, brauchst du mindestens eine Verbindung. Öffne **Bibliothek → Verbindungen**, klick auf **Neue Verbindung**, wähl einen Dienst, füg deinen Key ein und klick auf **Verbinden**. Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md).
 
-Manche Optionen brauchen keinen Key. **AI Horde** funktioniert ohne Konto: Marinara trägt den anonymen Key ein. Die Abo-Optionen (Claude, ChatGPT und Grok) melden sich über ein Kommandozeilenwerkzeug an. **Sidecar**, das eingebaute Modell, läuft auf dem Computer, auf dem Marinara läuft, ist aber für Hilfsaufgaben gedacht, nicht für deine Chats. Siehe [Sidecar einrichten](connections/local-model.md).
+Manche Optionen brauchen keinen eigenen Key. **AI Horde** ist kostenlos und funktioniert ohne eigenes Konto dort. **AI Horde** funktioniert ohne Konto: Marinara trägt den anonymen Key ein. Die Abo-Optionen (Claude, ChatGPT und Grok) melden sich über ein Kommandozeilenwerkzeug an. **Sidecar**, das eingebaute Modell, läuft auf dem Computer, auf dem Marinara läuft, ist aber für Hilfsaufgaben gedacht, nicht für deine Chats. Siehe [Sidecar einrichten](connections/local-model.md).
 
 ## Welche KI-Anbieter werden unterstützt?
 
@@ -79,13 +79,13 @@ Ja. Jeder API-Key wird vor dem Speichern mit AES-256 verschlüsselt. Exporte von
 
 ## Was ist eine Charakterkarte?
 
-Eine Charakterkarte ist das gespeicherte Profil eines KI-Charakters: Name, Avatar, Persönlichkeit, Vorgeschichte und Begrüßung. Karten legst du im **Character Editor** an oder importierst sie aus anderen Apps. Siehe [Charaktere anlegen und bearbeiten](characters/creating-and-editing-characters.md).
+Eine Charakterkarte ist das gespeicherte Profil eines KI-Charakters: Name, Avatar, Persönlichkeit, Vorgeschichte und Begrüßung. Karten legst du im **Charakter-Editor** an oder importierst sie aus anderen Apps. Siehe [Charaktere anlegen und bearbeiten](characters/creating-and-editing-characters.md).
 
 ## Was ist ein Lorebook, und wie nutze ich eines für mehrere Charaktere?
 
 Ein Lorebook ist eine Sammlung von Weltwissen. Jeder Eintrag kommt nur dann in den Prompt, wenn seine Auslösewörter im Chat auftauchen. Du kannst:
 
-1. Im Lorebook-Editor **Linked Characters** (verknüpfte Charaktere) oder **Linked Personas** (verknüpfte Personas) ausfüllen. Dann wirkt es in jedem Chat mit ihnen.
+1. Im Lorebook-Editor **Verknüpfte Charaktere** oder **Verknüpfte Personas** ausfüllen. Dann wirkt es in jedem Chat mit ihnen.
 2. **Chat-Einstellungen → Lorebooks → Lorebook hinzufügen** öffnen, um es an einen einzelnen Chat zu hängen.
 3. Einzelne Einträge auf bestimmte Charaktere beschränken.
 
@@ -113,7 +113,7 @@ Modelle können nur eine begrenzte Textmenge auf einmal lesen, deshalb fallen in
 
 ## Wie funktionieren Erweiterungen, und kann ich fremden Code importieren?
 
-Standardmäßig legt nur Professor Mari Entwürfe für Personal Extensions (persönliche Erweiterungen) an. Ein Entwurf ist zunächst ausgeschaltet, und du gibst seinen exakten Code frei, bevor er läuft. Importe von Drittanbietern sind ausgeblendet, bis der Host `ENABLE_EXTERNAL_EXTENSIONS=true` in der `.env` setzt und du die Warnung unter **Settings → Advanced → Security** bestätigst. Läuft Marinara auf deinem Handy oder Tablet in der Android-App oder der App für iPhone und iPad, laufen Erweiterungen von anderen Leuten nicht. Um sie zu nutzen, verbinde die App mit einem Marinara auf einem Computer. Siehe [Personal Extensions](extending/personal-extensions.md).
+Standardmäßig legt nur Professor Mari Entwürfe für Personal Extensions (persönliche Erweiterungen) an. Ein Entwurf ist zunächst ausgeschaltet, und du gibst seinen exakten Code frei, bevor er läuft. Importe von Drittanbietern sind ausgeblendet, bis der Host `ENABLE_EXTERNAL_EXTENSIONS=true` in der `.env` setzt und du die Warnung unter **Einstellungen → Erweitert → Sicherheit** bestätigst. Läuft Marinara auf deinem Handy oder Tablet in der Android-App oder der App für iPhone und iPad, laufen Erweiterungen von anderen Leuten nicht. Um sie zu nutzen, verbinde die App mit einem Marinara auf einem Computer. Siehe [Personal Extensions](extending/personal-extensions.md).
 
 ## Wo werden meine Daten gespeichert?
 
@@ -133,7 +133,7 @@ Er macht aus fertigem Erzähltext Bilder. Installiere **Storyboard** über **Lib
 
 ## Können Charaktere in einem Anruf laut sprechen?
 
-Ja, im Conversation Mode. Dafür brauchst du unter **Verbindungen** ein Modell für die Aufgabe **Stimme (Text to Speech)**. Die Schritte, auch zur Spracherkennung für dein Mikrofon, stehen unter [Anrufe](conversation/calls.md).
+Ja, im Conversation Mode. Installiere **Calls** über **Agenten → Agent Organizer**. Außerdem brauchst du unter **Verbindungen** ein Modell für die Aufgabe **Stimme**. Die Schritte, auch zur Spracherkennung für dein Mikrofon, stehen unter [Anrufe](conversation/calls.md).
 
 ## Kann Marinara Bilder generieren?
 
@@ -141,7 +141,7 @@ Ja. Leg eine Verbindung für Bildgenerierung an, etwa **Pollinations** (braucht 
 
 ## Wie lese ich die Dokumentation innerhalb der App?
 
-Klick in der oberen Leiste auf **Docs** (Doku). Auf dem Handy findest du die Dokumentation unten auf der Seite der Bibliothek, der Stapel-Schaltfläche oben rechts. Im klassischen Layout klickst du in den Lesezeichen von Home auf **Documentation** (Dokumentation). In der FAQ auf dem Home-Bildschirm kannst du auch auf **Open Documentation** (Dokumentation öffnen) klicken.
+Klick in der oberen Leiste auf **Dokumentation** (Doku). Auf dem Handy findest du die Dokumentation unten auf der Seite der Bibliothek, der Stapel-Schaltfläche oben rechts. Im klassischen Layout klickst du in den Lesezeichen von Home auf **Dokumentation**. In der FAQ auf dem Home-Bildschirm kannst du auch auf **Öffne Dokumentation** klicken.
 
 - **Search all guides** (Alle Anleitungen durchsuchen) oben auf der Doku-Seite durchsucht alle Anleitungen und zeigt jeweils die passende Zeile. In der geöffneten Anleitung wird jeder Treffer markiert: Mit <kbd>Enter</kbd> oder den Pfeilen springst du von Treffer zu Treffer.
 - **On this page** (Auf dieser Seite) listet die Abschnitte der geöffneten Anleitung. Ein Klick springt dorthin.
@@ -163,7 +163,7 @@ Wenn du eine Nachricht gedrückt hältst, öffnet sich ihr Menü, deshalb wird d
 
 ## Wo bekomme ich Hilfe oder melde einen Fehler?
 
-Fang mit [Fehlerbehebung](TROUBLESHOOTING.md) an. Auf Home öffnet **Discord** den Community-Chat und **Support** die Support-Seite des Projekts. Fehler und Funktionswünsche meldest du auf der GitHub-Seite des Projekts. In der [Android-App](installation/android-app.md#report-a-problem) und der [App für iPhone und iPad](installation/iphone-app.md#report-a-problem) kannst du ein Problem auch ohne GitHub-Konto melden.
+Fang mit [Fehlerbehebung](TROUBLESHOOTING.md) an. Auf Home öffnet **Discord** den Community-Chat und **Hilfe** die Support-Seite des Projekts. Fehler und Funktionswünsche meldest du auf der GitHub-Seite des Projekts. Du kannst auch ohne GitHub-Konto [ein Problem in der App melden](TROUBLESHOOTING.md#report-a-problem-in-the-app), aber auf diese Meldung kann dir niemand antworten.
 
 ## Verwandte Anleitungen
 

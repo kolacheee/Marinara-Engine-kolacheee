@@ -33,9 +33,9 @@ Um einen Chat zurückzuholen, öffne **Archived chats**, klick auf das ⋯ seine
 Bevor du anfängst: Füge unter **Connections** (Verbindungen) mindestens eine Verbindung hinzu. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 1. Klick auf den Tab des gewünschten Modus.
-2. Klick oben in der Liste auf **Neu**. Der Tooltip lautet passend zum Tab **New Conversation**, **New Roleplay** oder **New Game**. Du kannst auch über **Conversation**, **Roleplay** oder **Game** auf Home einen Chat starten.
+2. Klick oben in der Liste auf **Neu**. Der Tooltip lautet passend zum Tab **Neue Unterhaltung**, **Neues Roleplay** oder **Neues Spiel**. Du kannst auch über **Conversation**, **Roleplay** oder **Game** auf Home einen Chat starten.
 
-Marinara erstellt den Chat und öffnet seine Einrichtungsseite in einem neuen Tab: eine Seite mit den wichtigsten Auswahlmöglichkeiten und **Weitere Optionen** für den Rest. Siehe [Conversation: Erste Schritte](../conversation/getting-started.md), [Roleplay: Erste Schritte](../roleplay/getting-started.md) und [Game Mode: Erste Schritte](../game/getting-started.md). Bis du die Einrichtung abschließt, bleibt der Chat aus der Liste ausgeblendet. Verlässt du die Einrichtung und behältst den Chat, erscheint er als **Einrichtung nicht abgeschlossen**, damit du später weitermachen kannst. Der Chat beginnt mit dem Namen **Neue Conversation**, **Neues Roleplay** oder **Neues Spiel**. Sobald du seine Charaktere wählst, übernimmt er ihre Namen, etwa **Luna** oder **Luna, Sam** – egal, ob du ihn auf der Startseite, in der Chatliste oder auf der Seite eines Charakters begonnen hast. Gibt es schon einen Chat mit diesem Namen, wird der neue nummeriert: **Luna (2)**, **Luna (3)**. Der Modus gehört nicht zum Namen, weil jede Liste ihn neben dem Namen anzeigt. Hast du für Conversation oder Roleplay ein Standard-Chat-Setup angeheftet, wendet Marinara es auf den neuen Chat an. Siehe [Chat-Setups](settings-profiles.md).
+Marinara erstellt den Chat und öffnet seine Einrichtungsseite in einem neuen Tab: eine Seite mit den wichtigsten Auswahlmöglichkeiten und **Weitere Optionen** für den Rest. Siehe [Conversation: Erste Schritte](../conversation/getting-started.md), [Roleplay: Erste Schritte](../roleplay/getting-started.md) und [Game Mode: Erste Schritte](../game/getting-started.md). Bis du die Einrichtung abschließt, bleibt der Chat aus der Liste ausgeblendet. Verlässt du die Einrichtung und behältst den Chat, erscheint er als **Einrichtung nicht abgeschlossen**, damit du später weitermachen kannst. Der Chat beginnt mit dem Namen **Neue Unterhaltung**, **Neues Roleplay** oder **Neues Spiel**. Sobald du seine Charaktere wählst, übernimmt er ihre Namen, etwa **Luna** oder **Luna, Sam** – egal, ob du ihn auf der Startseite, in der Chatliste oder auf der Seite eines Charakters begonnen hast. Gibt es schon einen Chat mit diesem Namen, wird der neue nummeriert: **Luna (2)**, **Luna (3)**. Der Modus gehört nicht zum Namen, weil jede Liste ihn neben dem Namen anzeigt. Hast du für Conversation oder Roleplay ein Standard-Chat-Setup angeheftet, wendet Marinara es auf den neuen Chat an. Siehe [Chat-Setups](settings-profiles.md).
 
 Wenn es nicht funktioniert hat: Ist noch keine Verbindung gespeichert, öffnet sich statt eines Chats das Fenster **Neue Verbindung**. Wähl einen Dienst, klick auf **Connect** (Verbinden) und wähl dann ein Modell. Die vollständigen Schritte stehen in [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
@@ -72,8 +72,8 @@ Der Chat verschwindet sofort aus der Liste, und für ein paar Sekunden erscheint
 
 Hat der Chat mehrere Verzweigungen, nennt ein Dialogfenster ihre Zahl und bietet zwei Möglichkeiten:
 
-- **Delete This Branch Only** (Nur diese Verzweigung löschen) entfernt die Verzweigung, die du angeklickt hast.
-- **Delete All N branches** (Alle N Verzweigungen löschen) entfernt jede Verzweigung der Gruppe.
+- **Nur diese Verzweigung löschen** entfernt die Verzweigung, die du angeklickt hast.
+- **Alle N Verzweigungen löschen** entfernt jede Verzweigung der Gruppe.
 
 Um Verzweigungen zu verwalten, ohne den Chat zu löschen, siehe [Chat-Verzweigungen](branches.md).
 

@@ -34,10 +34,10 @@ Marinara Engine – это приложение для чата с ИИ, в ко
 - Боковая панель (`[data-component="SidebarSlot"]` в `AppShell.tsx`): один слот на компьютере. Внутри его выдвигающейся обертки (`SidebarSlotPanel`) расположены два слоя друг над другом. `ChatSidebarPanel` отображает `components/layout/ChatSidebar.tsx`, список чатов с папками и вкладками режимов (Conversation, Roleplay, Game). На компьютере он всегда смонтирован, поскольку из него загружаются счетчики непрочитанных сообщений и пузырьки уведомлений. `RightPanelDesktop` отображает `components/layout/RightPanel.tsx` и монтируется при первом открытии панели раздела. Скрытый слой имеет `invisible`, `inert` и `aria-hidden`. Переключение между Чатами и панелью раздела происходит мгновенно, а открытие и закрытие боковой панели сопровождается выдвижением.
 - Ширина: один разделитель на внутреннем краю боковой панели (aria-label "Resize sidebar") задает общую ширину от `SHARED_SIDEBAR_WIDTH_MIN` (280) до `SHARED_SIDEBAR_WIDTH_MAX` (480). Читайте ее через `selectSharedSidebarWidth`; хранилище поддерживает одинаковые значения `sidebarWidth` и `rightPanelWidth`.
 - Сторона: при `sidebarSide: "left"` слот получает CSS `order: -1`. Он сохраняет свое место в дереве React, поэтому смена стороны никогда не приводит к повторному монтированию панели. `--mari-chat-ui-inset-left` / `--mari-chat-ui-inset-right`, смещение закрепленной панели трекеров и отступы немодального `Modal` следуют выбранной стороне.
-- Телефоны и планшеты: когда `isMobileShellViewport()` возвращает true (`MOBILE_SHELL_MEDIA_QUERY` или окно слишком узкое для компоновки с закрепленной панелью), боковая панель становится полноэкранной выдвижной панелью справа, отображаемой как `ChatSidebarPanel` или `RightPanelMobile`. В этом случае `sidebarSide` только зеркально разворачивает верхнюю панель.
+- Телефоны и планшеты: когда `isMobileShellViewport()` возвращает true (`MOBILE_SHELL_MEDIA_QUERY` или окно слишком узкое для закрепленной компоновки), боковая панель открывается справа на весь экран как `ChatSidebarPanel` или `RightPanelMobile`. Настройка `sidebarSide` там не действует.
 - Центральная область: либо активная поверхность чата, либо полноэкранный редактор (персонажа, лорбука, пресета и так далее). Редакторы занимают место области чата. На компьютере редактор раздела может также плавать в собственном окне поверх чата (`components/layout/EditorFloatHost.tsx`).
 - Панели (`components/layout/RightPanel.tsx`): сопоставляет `rightPanel` с компонентом панели и сохраняет уже открывавшиеся панели смонтированными. См. [Система панелей](#panel-system-componentspanels).
-- Верхняя панель (`components/layout/TopBar.tsx`): Главная и информация о чате с одной стороны. Со стороны боковой панели `[data-tour="panel-buttons"]` содержит сначала кнопку Чаты (`[data-tour="sidebar-toggle"]`), затем по одной кнопке для каждой панели раздела. При `sidebarSide: "left"` верхняя панель зеркально разворачивается на всех устройствах (`flex-row-reverse`): кнопки панелей или кнопка **Еще** с ее меню оказываются слева, а Главная – у правого края. На всех устройствах Чаты остаются рядом с кнопками панелей, а на телефоне в вертикальной ориентации Чаты и кнопки панелей перемещаются в меню **Еще**. У Главной нет своей вкладки в полосе вкладок браузера Home: кнопка Главная на верхней панели с любой вкладки возвращает на основную страницу Главной, а логотип с пастой из полосы вкладок перенесен так, чтобы стоять по центру под этой кнопкой.
+- Верхняя панель (`components/layout/TopBar.tsx`): Home и сведения о чате с одной стороны. Со стороны боковой панели `[data-tour="panel-buttons"]` содержит сначала кнопку чатов (`[data-tour="sidebar-toggle"]`), затем по одной кнопке для каждой панели. При `sidebarSide: "left"` панель отражается (`flex-row-reverse`): кнопки панелей находятся слева, а Home – справа. На телефонах и планшетах кнопка чатов остается рядом с Home, а на телефонах кнопки чатов и панелей перемещаются в меню **Еще**.
 
 ### Навигация
 
@@ -322,6 +322,8 @@ Marinara Engine – это приложение для чата с ИИ, в ко
 | `about-me-viewer`          | `AboutMeViewerModal`          | Просмотр About me в режиме Conversation          |
 | `scene-prompt-preferences` | `ScenePromptPreferencesModal` | Настройки промпта сцены                     |
 
+Когда вообще использовать модальное окно: настройки и редакторы открываются прямо на странице, никогда не в модальном окне. Немногие допустимые окна для разовых действий перечислены в `DESIGN.md`, § Windows (modals and popovers).
+
 Все окна устроены одинаково: принимают `{ open, onClose }`, оборачивают содержимое в базовый компонент `Modal`, обращаются к API через мутации и показывают загрузку по значению `mutation.isPending`.
 
 <a id="panel-system-componentspanels"></a>
@@ -378,7 +380,7 @@ Marinara Engine – это приложение для чата с ИИ, в ко
 | Индикатор загрузки | `Spinner` | `components/ui/Spinner.tsx` |
 | Кнопка в боковой панели, панели или на панели инструментов | `Button` или `IconButton` для одного значка, с `variant` (`primary`, `danger`, `card`, `chip`) и `size` (`compact`, `small`, `icon`) | `components/ui/Button.tsx` |
 | Текстовое поле в том же интерфейсе | `Input` (`compact` для меньшей высоты) и `Textarea` | `components/ui/Input.tsx` |
-| Кнопки в `footer` окна `Modal` или в нижней панели на телефоне | `SHEET_BUTTON_PRIMARY`, `SHEET_BUTTON_SECONDARY`, `SHEET_BUTTON_DESTRUCTIVE`, `SHEET_BUTTON_QUIET` | `components/ui/neutral-surface-styles.ts` |
+| Кнопки в нижней части окна `Modal` или в нижней панели на телефоне | `SHEET_BUTTON_PRIMARY`, `SHEET_BUTTON_SECONDARY`, `SHEET_BUTTON_DESTRUCTIVE`, `SHEET_BUTTON_QUIET` | `components/ui/neutral-surface-styles.ts` |
 | Всплывающее уведомление о неудавшемся действии | `toastError(error, fallback)` | `lib/error-text.ts` |
 | Медиазапрос в компоненте | `useMatchMedia`, с именованным запросом, например `PHONE_LAYOUT_QUERY` | `hooks/use-match-media.ts` |
 | Чтение выбранного или перетащенного файла | `readBlobAsDataUrl` | `lib/read-file.ts` |

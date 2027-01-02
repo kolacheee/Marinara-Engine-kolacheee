@@ -23,7 +23,7 @@ Todos os cartões, exceto o último, têm um botão **Pular**, e todos têm um *
 - O último cartão tem uma forma de concluir: **Começar**. O **X** dele faz o mesmo. **Começar**, o **X** do último cartão, **Ensine o básico sobre IA** e **Introdução ao roleplay com IA** desbloqueiam a conquista **Aluno dedicado**; **Pular** não.
 - O último cartão também oferece o tour **Noções básicas de IA** para quem está começando a conversar com IA: clique em **Ensine o básico sobre IA** para iniciá-lo ou em **Começar** para deixá-lo para depois. Se você pular o tutorial, uma pequena janela pergunta uma vez mais tarde, depois que você configurar o primeiro modelo Principal. Em ambos os casos, o tour continua em **Coisas para experimentar → Ver tudo → Noções básicas de IA** na tela inicial. Veja [Noções básicas de IA](ai-basics.md).
 - O último cartão também tem **Introdução ao roleplay com IA**, que acompanha você na criação do primeiro personagem e do primeiro chat. Veja [Fazer a introdução ao roleplay com IA](#play-the-introduction-to-ai-roleplay).
-- O último cartão tem uma lista para o idioma dos guias dentro do aplicativo. **Começar**, **Ensine o básico sobre IA** e o **X** do último cartão salvam esse idioma; **Pular** deixa esse idioma como estava. Você pode mudá-lo depois em **Configurações → Geral → Idioma → Idioma da documentação**.
+- O último cartão tem uma lista para o idioma dos guias dentro do aplicativo. **Começar**, **Ensine o básico sobre IA** e o **x** do último cartão salvam esse idioma; **Pular** deixa esse idioma como estava. Você pode mudá-lo depois em **Configurações → Geral → Idioma → Idioma da documentação**.
 
 ## Como o tour funciona
 
@@ -66,6 +66,8 @@ Os cartões também têm estes botões:
 Se o cartão mostrar **This step is on another screen.** (esta etapa está em outra tela), clique em **Take me there** (me leve até lá) para abrir essa tela.
 
 ## Referência: as etapas
+
+Esta é a versão para computadores. A versão para celulares e tablets deixa de fora a etapa 7, então tem 18 etapas.
 
 | # | Título do cartão | O que apresenta |
 | --- | --- | --- |

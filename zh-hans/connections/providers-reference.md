@@ -58,7 +58,7 @@
 
 ### OpenAI
 
-**OpenAI** 提供 GPT 系列模型。要生成 DALL-E 图像，添加 **OpenAI**，在同一个连接上选择 **Image**(图像) 模型。其他用同一个密钥生成图像的服务也是这样。
+**OpenAI** 提供 GPT 系列模型。要生成 GPT Image 图像，添加 **OpenAI**，在同一个连接上选择 **图像** 模型。其他用同一个密钥生成图像的服务也是这样。
 
 ### Anthropic
 
@@ -66,7 +66,7 @@
 
 ### Google Gemini 和 Google Vertex AI
 
-**Google Gemini** 通过 Google AI Studio 提供 Gemini 系列模型。它是两个 Google 选项里更简单的那个。在两个 Google 选项上，Marinara 都会关闭 Google 可调整的安全过滤器，你自己在 **Custom Parameters**(自定义参数) 里设置的类别除外。Google 的核心保护措施，例如儿童安全，仍然有效。
+**Google Gemini** 通过 Google AI Studio 提供 Gemini 系列模型。它是两个 Google 选项里更简单的那个。在两个 Google 选项上，Marinara 都会关闭 Google 可调整的安全过滤器，你自己在 **自定义参数** 里设置的类别除外。Google 的核心保护措施，例如儿童安全，仍然有效。
 
 **Google Vertex AI** 通过一个 Google Cloud 项目运行 Gemini，需要更多配置。编辑地址，把 `YOUR_PROJECT_ID` 换成你的项目 ID。如果地区不是 `us-central1`，也要改掉。**API key** 输入框接受下面任意一种，Marinara 会识别你粘贴的是哪一种：
 
@@ -109,9 +109,9 @@ OpenAI 自己运行 GPT-5.6 及更新版本时，聊天历史会一直留在缓�
 
 | 标记 | 含义 |
 | --- | --- |
-| 绿色的 `1x` | 包含在订阅里，按正常速率消耗。 |
-| 更高的数值，例如 `2x` | 包含在订阅里，但每个输入 Token 会消耗额度里相应倍数的 Token。 |
-| **Paid**(付费) | 不包含在订阅里。用量从付费余额里扣除。 |
+| **套餐** | 包含在订阅里，按正常速率消耗。 |
+| 更高的费率，例如 **套餐 ×2** | 包含在订阅里，但每个 Token 会消耗相应倍数的额度。 |
+| **付费** 或价格 | 不包含在订阅里。用量从付费余额里扣除。 |
 | 没有标记 | NanoGPT 没有它的订阅数据。 |
 
 #### 订阅用量
@@ -143,15 +143,17 @@ OpenAI 自己运行 GPT-5.6 及更新版本时，聊天历史会一直留在缓�
 
 **Z.AI** 通过自身 API 提供 GLM（GLM 5.4、GLM 5.3、GLM 5.3 Flash 及更早模型）。GLM 5.2、5.3、5.4 接受 **最高** 推理等级。默认地址按量计费。Coding Plan 使用另一端点，其密钥在这里可能无效。
 
-GLM 5.4 仅在 GLM Coding Plan 提供。将 **地址** 设为 `https://api.z.ai/api/coding/paas/v4`。它始终思考，因此 **推理强度** 提供 **低**、**高**、**最大**，没有 **关闭**。
+要使用 GLM Coding Plan 密钥，把连接的 **地址** 设为 `https://api.z.ai/api/coding/paas/v4`。GLM 5.4 始终思考，因此 **推理强度** 提供 **低**、**高** 和 **最高**，没有 **关闭**。
 
 ### DeepSeek
 
-**DeepSeek** 提供 `deepseek-flash` 和 `deepseek-v4-pro`。DeepSeek 默认会思考。它的 **Reasoning Effort** 使用 DeepSeek 自己的级别，**Off** 会为该次请求关闭思考。DeepSeek 会把 **Medium**(中) 请求按 **High** 处理。思考内容会以平常的思考显示方式出现在回复里。
+**DeepSeek** 提供 `deepseek-flash` 和 `deepseek-v4-pro`。DeepSeek 默认会思考。它的 **推理强度** 使用 DeepSeek 自己的级别，**关闭** 会为该次请求关闭思考。DeepSeek 会把 **中** 请求按 **高** 处理。思考内容会以平常的思考显示方式出现在回复里。
 
-有些参数不适用，所以面板不显示它们：**Verbosity**(详细度)、**Top K** 和各项惩罚都已弃用，发送了也会被忽略。DeepSeek 一次只使用 **Temperature**(温度) 和 **Top P** 中的一个。关闭思考时看到的是 **Temperature**，开启思考时看到的是 **Top P**。
+有些参数不适用，所以面板不显示它们：**详略程度**、**Top K** 和各项惩罚都已弃用，发送了也会被忽略。只有关闭思考时才显示 **温度**。`deepseek-v4-pro` 在关闭思考时显示 **Top P**，`deepseek-flash` 则在开启思考时显示。
 
 请用 DeepSeek 自己的按钮连接 DeepSeek，不要把 **OpenAI** 指向 DeepSeek 的地址。OpenAI 服务只认 OpenAI 自家的模型，所以配上 DeepSeek 模型时会隐藏生成参数控件，你的设置也几乎都不会发送出去。
+
+DeepSeek 在非高峰时段按半价收费。要查看当前价格及下次变化时间，点击账号所在行的 **⋯**，选择 **编辑连接**，查看 **用量与余额**。Marinara 在 DeepSeek 模型旁显示的价格就是当前适用的价格。
 
 ### AI Horde
 
@@ -175,9 +177,11 @@ GLM 5.4 仅在 GLM Coding Plan 提供。将 **地址** 设为 `https://api.z.ai/
 
 NovelAI 目前只提供图像服务，没有聊天入口。
 
-**Images & video** 下的每个按钮都有自己的地址，以及自己那套是否需要密钥的规则。这些按钮包括 Stability AI、Together AI、NovelAI、Venice.ai、Atlas Cloud、fal.ai、SpicyAPI、Pollinations、Stable Horde、Seedance 2.0，以及本地服务器：ComfyUI、SD Web UI (AUTOMATIC1111 / Forge)、SwarmUI、RunPod Serverless (ComfyUI)、Draw Things 和 Block Entropy。Draw Things、ComfyUI、SwarmUI、SD Web UI 和 RunPod 带有 **Self-hosted**(自托管) 标签。
+**图像与视频** 下的每个按钮都有自己的地址，以及自己那套是否需要密钥的规则。这些按钮包括 NovelAI、Venice.ai、Atlas Cloud、fal.ai、SpicyAPI、Pollinations、Stable Horde、Seedance 2.0、Kling，以及本地服务器：ComfyUI、SD Web UI (AUTOMATIC1111 / Forge)、SwarmUI、RunPod Serverless (ComfyUI)、Draw Things 和 Block Entropy。Draw Things、ComfyUI、SwarmUI、SD Web UI 和 RunPod 带有 **自行托管** 标签。
 
 OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视频模型，来自你在该服务上的聊天连接。先添加聊天连接，再在上面选择 **Image** 或 **Video**(视频) 模型。
+
+**Kling** 需要从 [kling.ai/dev/api-key](https://kling.ai/dev/api-key) 获取 API 密钥，并预先购买额度。Kling 应用的订阅不包含这些额度。见 [Kling 模型](../media/scene-video.md#kling-models)。
 
 见[图像生成服务商与设置](../media/image-providers.md)和[场景视频生成](../media/scene-video.md)。
 
@@ -194,25 +198,25 @@ OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视�
 | 来源 | 说明 |
 | --- | --- |
 | ElevenLabs | 角色声音和旁白。 |
-| OpenAI-compatible | OpenAI，或任何照搬 OpenAI 语音格式的服务器。地址可以是以 `/audio/speech` 结尾的完整语音 URL。 |
+| OpenAI-compatible | 任何照搬 OpenAI 语音格式的服务器，以及 OpenRouter、Mistral 和 NanoGPT。地址可以是以 `/audio/speech` 结尾的完整语音 URL。 |
 | PocketTTS | 一个在你自己电脑上运行的免费语音服务器。 |
 | xAI Voice | xAI 的语音服务。 |
 
-**Add**(添加) 中的 **Voice** 类型按钮列出 **ElevenLabs**、**PocketTTS**、**Own speech server**(自己的语音服务器)、电脑支持运行时的 **Built-in model (TTS)**(内置模型（TTS）)，以及密钥也能用于语音服务的聊天服务商：OpenAI、xAI 和 NanoGPT。**Own speech server** 是自己运行的 OpenAI 兼容语音服务器，例如 Kokoro 或 AllTalk，需要填写 **Server address**(服务器地址)，密钥可选。见[自己的语音服务器](../media/tts-setup.md#your-own-speech-server)。
+**添加** 中的 **语音** 类型按钮列出 **ElevenLabs**、**本地 PocketTTS**、**自己的语音服务器**、电脑支持运行时的 **内置模型（TTS）**，以及密钥也能用于语音服务的聊天服务商：OpenRouter、Mistral、xAI 和 NanoGPT。OpenAI 不在其中，因为它会在 2027 年 1 月 6 日[停用语音模型](../media/tts-setup.md#set-the-address-key-and-model)。**自己的语音服务器** 是自己运行的 OpenAI 兼容语音服务器，例如 Kokoro 或 AllTalk，需要填写 **服务器地址**，密钥可选。见[自己的语音服务器](../media/tts-setup.md#your-own-speech-server)。
 
 每个来源都会填好默认的地址和模型。**Default voice**(默认声音) 是在没有设置更具体的声音（比如单个角色的声音）时使用的声音。**Request timeout (seconds)**(请求超时，单位为秒) 是 Marinara 等待一句语音的时长。语音服务器较慢时调高它。
 
-要选择 Marinara 默认使用的语音连接，点击 Connections 页面主模型下方的 **Jobs ›**(任务 ›)，再点击 **Voice (Text to Speech)**(语音（文本转语音）)。要用它朗读消息，在 **Text to Speech**(文本转语音) 卡片里把它选为 **Source**(来源)。见 [Text to Speech (TTS) 设置](../media/tts-setup.md)和[使用音频连接](../media/tts-setup.md#use-a-voice-model-from-a-connection)。
+要选择 Marinara 默认使用的语音连接，点击 Connections 页面主模型下方的 **任务**，再点击 **语音（语音合成）**。要用它朗读消息，在 **语音合成** 卡片里把它选为 **来源**。见 [Text to Speech (TTS) 设置](../media/tts-setup.md)和[使用音频连接](../media/tts-setup.md#use-a-voice-model-from-a-connection)。
 
 <a id="music--sound-effects"></a>
 
 ## 音乐与音效
 
-这类连接用于生成纯器乐音乐和音效，与语音分开。要添加一个，进入 **Library → Connections → New connection**(资料库 → 连接 → 新建连接)，点击 **Music**(音乐)，再点击 **ElevenLabs**、**SunoAPI** 或 **Own music server**(自己的音乐服务器)。见[添加音乐与音效连接](connecting-to-a-provider.md#adding-a-music--sound-effects-connection)。升级（见下文）或导入也可以创建这类连接。用 **Edit model**(编辑模型) 编辑它，在里面选择服务，并开启 **Music generation**(音乐生成)、**Sound-effect generation**(音效生成)，或同时开启两项。Game 设置会在 **Music & Sound Effects connection**(音乐与音效连接) 里要求选一个，默认选项是 **Use the default Music & Sound Effects connection**(使用默认的音乐与音效连接)。
+这类连接用于生成纯器乐音乐和音效，与语音分开。要添加一个，进入 **资料库 → 连接 → 新建连接**，点击 **音乐**，再点击 **ElevenLabs**、**SunoAPI** 或 **自己的音乐服务器**。见[添加音乐与音效连接](connecting-to-a-provider.md#adding-a-music--sound-effects-connection)。升级（见下文）或导入也可以创建这类连接。用 **编辑模型** 编辑它，在里面选择服务，并开启 **音乐生成**、**音效生成**，或同时开启两项。Game 设置会在 **音乐与音效连接** 里要求选一个，默认选项是 **使用默认音乐与音效连接**(使用默认的音乐与音效连接)。
 
 可用的服务：
 
-- **ElevenLabs**：默认地址 `https://api.elevenlabs.io`。需要 ElevenLabs 密钥。音乐和音效有各自的模型字段。
+- **ElevenLabs**：默认地址 `https://api.elevenlabs.io`。需要 ElevenLabs 密钥。音乐和音效有各自的模型字段。ElevenLabs 会在 2027 年 1 月 31 日移除 `music_v1`，并在 2027 年 3 月 1 日移除 `eleven_text_to_sound_v2`。如果账号仍指定其中一个模型，Marinara 会改为请求 `music_v2_5` 或 `eleven_text_to_sound_v3`，已有的音轨会保留。
 - **SunoAPI**：默认地址 `https://apibox.erweima.ai`。需要 [sunoapi.org](https://sunoapi.org/) 的密钥；开启音乐时，还需要一个公开的 HTTPS **SunoAPI music callback URL**(SunoAPI 音乐回调 URL)。这是 SunoAPI 自己的服务，不是用 Suno 订阅账号登录。
 - **Custom compatible server**(自定义兼容服务器)（在 **新建连接** 中叫 **Own music server**）：你服务器的地址。需要明确的音乐或音效端点路径，以及受支持的请求格式。见[兼容音频协议](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server)。
 
@@ -224,13 +228,13 @@ OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视�
 
 升级时，每个开启了生成的 Audio 连接都会多出一个单独的 Music & Sound Effects 连接。旧版独立的 ElevenLabs Game 设置也可能创建自己的连接，所以你可能会看到不止一个。语音连接和声音分配保持不变，已保存的 Game 账号 ID 也不会变。只有对应的迁移连接可用，并且开启了音乐或音效选项时，才能生成。否则，请选另一个合适的连接。删除迁移出来的连接后，重启时不会重新创建它。从档案恢复的端点，在你本地检查并保存之前都不可用。
 
-按游戏单独开启生成音频，或者在 Roleplay 的命令设置里开启 **Sound effects**(音效)，就能使用 `[sound: description]`。Gacha Forge 有自己的生成音频设置。关闭生成时，Game 自带的音频仍然可用。
+按游戏单独开启生成音频，或者在 Roleplay 的命令设置里开启 **音效提示**，就能使用 `[sound: description="..."]`。Gacha Forge 有自己的生成音频设置。关闭生成时，Game 自带的音频仍然可用。
 
 <a id="embeddings"></a>
 
 ## 嵌入
 
-嵌入把文本转成一串串数字，让 Marinara 能找出相关的文本。世界书的语义搜索和 Memory Recall(记忆功能) 都靠它驱动。大多数聊天服务都允许你在模型的 **Edit model** 窗口中，通过 **More**(更多) → **Semantic search (embeddings)**(语义搜索与嵌入) 设置嵌入模型，以及可选的 **Embedding endpoint URL**(嵌入端点 URL)。
+嵌入把文本转成一串串数字，让 Marinara 能找出相关的文本。世界书的语义搜索和 Memory Recall(记忆功能) 都靠它驱动。大多数聊天服务都允许你在模型的 **编辑模型** 窗口中，通过 **更多** → **语义搜索（嵌入）** 设置嵌入模型，以及可选的 **嵌入端点 URL**。
 
 **Anthropic**、**Claude (Subscription)**、**OpenAI (ChatGPT)** 和 **Grok CLI (Subscription)** 无法生成嵌入。遇到这几家，就用 **Embedding provider**(嵌入服务商) 下拉菜单借用另一个连接，比如某个 OpenAI 兼容连接、**Google Gemini** 或 **Built-in model**(内置模型)。
 
@@ -270,7 +274,7 @@ Nemotron-3.5-Embed-1B 也能读取图片。将它设为 **嵌入** 模型后，[
 
 ## 超时
 
-较慢的模型可能会碰到服务器对聊天回复和智能体调用设定的时限。相关的服务器设置见[服务器配置参考](../CONFIGURATION.md)。
+较慢的模型可能会碰到服务器对聊天回复和智能体调用设定的时限。要延长时限，打开 **设置 → 高级 → 请求超时**。见[服务器配置](../CONFIGURATION.md#timeouts)。
 
 ## 相关指南
 

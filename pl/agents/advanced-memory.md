@@ -1,11 +1,11 @@
 # Advanced memory recall
 
-Advanced memory recall to opcjonalny tryb, który wspólnie zarządza oknem bieżącej historii, podsumowaniami ciągłości i starymi fragmentami. Dzieli czat na sceny, podsumowuje każdą zakończoną scenę i przywołuje sceny oraz dokładne wiadomości, które mają znaczenie dla danej odpowiedzi. Działa bez przełącznika Agents i nie wymaga pobieranego agenta. Działa w trybach Roleplay i Game mode. Prostsze funkcje pamięci opisuje przewodnik [Memory recall i podsumowania czatu](memory.md).
+Advanced memory recall to opcjonalny tryb, który wspólnie zarządza oknem bieżącej historii, podsumowaniami ciągłości i starymi fragmentami. To opcja **Zaawansowana** ustawienia **Pamięć**, zastępująca opcję **Prosta** (Przywoływanie pamięci). Dzieli czat na sceny, podsumowuje każdą zakończoną scenę i przywołuje sceny oraz dokładne wiadomości, które mają znaczenie dla danej odpowiedzi. Działa bez przełącznika Agents i nie wymaga pobieranego agenta. Działa w trybach Roleplay i Game mode. Prostsze funkcje pamięci opisuje przewodnik [Memory recall i podsumowania czatu](memory.md).
 
 ## Włącz Advanced memory recall
 
 1. Otwórz **Chat settings → Memory recall** (Ustawienia czatu → Przywoływanie pamięci).
-2. Włącz **Advanced memory recall** (Zaawansowane przywoływanie pamięci). Możesz też włączyć **Automatic context and memory handling** (Automatyczne zarządzanie kontekstem i pamięcią) pod sekcją Agents w kreatorze konfiguracji Roleplay.
+2. Ustaw **Pamięć** na **Zaawansowana**. Poniżej pojawią się jej ustawienia. **Pamięć** możesz też ustawić na stronie konfiguracji Roleplay, pod agentami.
 3. Ustaw **Maximum allowed context before compression (tokens)** (Maksymalny kontekst przed kompresją (tokeny)) w granicach okna kontekstu twojego modelu.
 4. Ustaw **Summary and recall budget (tokens)** (Budżet podsumowań i przywoływania (tokeny)) w ramach tego limitu.
 5. Opcjonalnie: wybierz **Helper model** (Model pomocniczy).
@@ -18,7 +18,7 @@ W czacie, który ma już historię, najpierw kliknij **Prepare existing history*
 | --- | --- | --- |
 | **Maximum allowed context before compression (tokens)** | 65 000 | Gdy wysyłany prompt osiągnie ten rozmiar, starszy kontekst zostaje odcięty i podsumowany do przywoływania. |
 | **Summary and recall budget (tokens)** | 6 500 | Jaka część kontekstu przypada na wspomnienia. Zalecane jest co najmniej 10% maksimum. |
-| **Helper model** | Konto agentów, potem konto czatu | Podejmuje decyzje o scenach, pisze podsumowania i dba o ciągłość. |
+| **Model pomocniczy** | Połączenie agentów, potem połączenie czatu | Podejmuje decyzje o scenach, pisze podsumowania i dba o ciągłość. |
 | **Maximum recalled scenes** (Maksymalna liczba przywołanych scen) | 3 | Górna granica liczby scen przywoływanych przy jednej odpowiedzi. 0 wyłącza opcjonalne przywoływanie scen. |
 | **Moving context** (Przesuwanie kontekstu) | Od 3 do 5 wiadomości | Liczba wiadomości w każdym przywołanym fragmencie. 0 dla obu wartości daje podsumowania bez fragmentów. |
 | **Standalone scene check interval (messages)** (Interwał samodzielnego sprawdzania scen (wiadomości)) | 5 | Ile nowych wiadomości mija między sprawdzeniami scen. |
@@ -28,7 +28,7 @@ W czacie, który ma już historię, najpierw kliknij **Prepare existing history*
 
 Domyślny budżet to 10% domyślnego maksimum. Późniejsza zmiana maksimum go nie zmienia. Limit obejmuje cały szacowany wysyłany prompt: instrukcje, wiadomości, przywołany kontekst, narzędzia i załączniki. Tokeny odpowiedzi i zapas bezpieczeństwa są liczone osobno. To szacunek, a nie dokładny pomiar tokenizera ani limit rozliczeniowy.
 
-Wszystkie wywołania podsumowań pamięci używają **Chat summary → Maximum output size** (Podsumowanie czatu → Maksymalny rozmiar wyniku), z co najmniej 8 196 tokenami wyjściowymi, żeby zostawić miejsce na rozumowanie.
+Wszystkie wywołania podsumowań pamięci używają **Podsumowania → Maksymalny rozmiar wyniku** (Roleplay), z co najmniej 8 196 tokenami wyjściowymi, żeby zostawić miejsce na rozumowanie.
 
 <a id="prepare-existing-history"></a>
 
@@ -85,13 +85,13 @@ Advanced memory ponownie wyszukuje zmiany scen w tych wiadomościach i podsumowu
 Model decyzyjny to mały model, który odpowiada na pytania typu tak lub nie. Jest domyślnie wyłączony i zapisywany osobno dla każdego czatu.
 
 1. Włącz **Use decision model** w Advanced memory.
-2. Wybierz model w **Memory decision model** (Model decyzyjny dla pamięci). Lista zawiera wbudowane modele decyzyjne, które mogą odpowiadać, i twoje zapisane konta decyzyjne. Zatrzymany wbudowany model uruchamia się, gdy jest potrzebny. Zobacz [Modele decyzyjne](../connections/decision-models.md).
+2. Wybierz model w **Model decyzyjny dla pamięci**. Sekcja **Model wbudowany** wymienia te same modele co globalny **Model decyzyjny**. Model, który nie może jeszcze odpowiadać, jest wyszarzony z podaną przyczyną, a zatrzymany model uruchamia się, gdy jest potrzebny. Sekcja **Połączenia** wymienia zapisane połączenia decyzyjne. Zobacz [Modele decyzyjne](../connections/decision-models.md).
 
 Ten wybór jest niezależny od globalnego domyślnego modelu decyzyjnego.
 
 Model wykrywa granice scen podczas przygotowania historii i sprawdzania trwających scen. Przed nową odpowiedzią wybiera wspomnienia w dwóch przebiegach. Szczegóły opisuje sekcja [Jak działa przywoływanie decyzyjne](#how-decision-recall-works).
 
-Konta u zewnętrznych dostawców otrzymują niedawny tekst rozmowy oraz wstępnie wybrane podsumowania lub wiadomości do oceny i mogą naliczać opłaty za kilka żądań przy jednej odpowiedzi. Przywoływanie filtruje dostęp postaci przed wysłaniem kandydatów.
+Połączenia u zewnętrznych dostawców otrzymują niedawny tekst rozmowy oraz wstępnie wybrane podsumowania lub wiadomości do oceny i mogą naliczać opłaty za kilka żądań przy jednej odpowiedzi. Przywoływanie filtruje dostęp postaci przed wysłaniem kandydatów.
 
 <a id="deciding-who-sees-new-messages"></a>
 
@@ -151,7 +151,7 @@ Edycja i wyłączanie:
 
 ## W trybie Game mode
 
-Czaty w trybie Game mode włączają Advanced memory recall tak samo, w **Chat settings → Memory recall**. Bez tej funkcji sesja Game wysyła w każdej turze całą swoją historię, aż do limitu kontekstu, więc długa sesja kosztuje znacznie więcej tokenów wejściowych na turę. Po włączeniu prompt mieści się w limicie **Maximum allowed context before compression** (Maksymalny kontekst przed kompresją). Bieżąca scena trafia do niego jako bieżące wiadomości, a wcześniejsze sceny jako podsumowania oraz momenty wybrane przez przywoływanie.
+Czaty w trybie Game mode włączają Advanced memory recall tak samo: ustaw **Pamięć** na **Zaawansowana** w **Ustawienia czatu → Przywoływanie pamięci**. Bez tej funkcji sesja Game wysyła w każdej turze całą swoją historię, aż do limitu kontekstu, więc długa sesja kosztuje znacznie więcej tokenów wejściowych na turę. Po włączeniu prompt mieści się w limicie **Maksymalny kontekst przed kompresją (tokeny)** (Maksymalny kontekst przed kompresją). Bieżąca scena trafia do niego jako bieżące wiadomości, a wcześniejsze sceny jako podsumowania oraz momenty wybrane przez przywoływanie.
 
 - **Game Master czyta wszystkie wspomnienia.** Nie ma wyboru narratora, zakresów wiedzy, automatycznej widoczności wiadomości ani osobistych wspomnień postaci.
 - **Rozmieszczenie.** Podsumowania i przywołane sceny trafiają za historię, tuż przed instrukcjami tury dla postaci GM. Instrukcje i historia przed nimi pozostają takie same między turami, więc połączenie z pamięcią podręczną promptów może je wykorzystać ponownie. Gdy scena się kończy, jedno żądanie nie trafia w pamięć podręczną.
@@ -233,7 +233,7 @@ Otwórz je, żeby przeszukiwać ponumerowane podsumowania scen, sprawdzać ich r
 - Gdy jedno żądanie się nie powiedzie, przekroczy limit czasu albo jest zbyt duże, tylko te wspomnienia przechodzą na zwykłe przywoływanie, za scenami wybranymi przez model, a raport to odnotowuje. Brak połączenia albo przebieg bez żadnej odpowiedzi oznacza pełny powrót do rankingu wstępnej listy i dopasowania tekstu. Niedostępne decyzje o scenach przechodzą na standardowe sprawdzanie scen.
 - W tym trybie również powstają embeddingi. Nowa podsumowana scena dostaje je od razu. Starsze sceny i te z embeddingami z innego modelu dostają je po odpowiedziach, po kilka naraz. **Reindex** tworzy wszystkie od razu.
 - **Peek prompt → Decision diagnostics → Advanced memory activity** (Peek prompt, diagnostyka decyzji, aktywność Advanced memory) pokazuje zapisane wyniki ostatniego przywołania i sprawdzenia sceny: model, czas, oceny, wybrane wspomnienia lub początki scen, stan mechanizmu zastępczego i powód, dla którego scena nie ma fragmentu. Mieści do 128 wyników. To wcześniejsza aktywność, a nie przewidywania. Otwarcie panelu nie powtarza decyzji. Zgodne swipe'y wykorzystują zapisany wybór. Kontynuacja wybiera swoje wspomnienia od nowa.
-- Konta decyzyjne u zewnętrznych dostawców dostają ograniczone partie mieszczące się w ich budżecie kontekstu. Zarządzane modele Open-Jev korzystają ze zmierzonego czasu na pytanie, a konto decyzyjne odpowiada razem na wszystkie pytania z jednego żądania, więc czas jest liczony raz na żądanie.
+- Połączenia decyzyjne u zewnętrznych dostawców dostają ograniczone partie mieszczące się w ich budżecie kontekstu. Zarządzane modele Open-Jev korzystają ze zmierzonego czasu na pytanie, a połączenie decyzyjne odpowiada razem na wszystkie pytania z jednego żądania, więc czas jest liczony raz na żądanie.
 
 <a id="preset-placement"></a>
 

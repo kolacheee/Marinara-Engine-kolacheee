@@ -35,9 +35,9 @@ Wiersz pod tytułem mówi, którą wersję promptu czytasz, a następnie podaje 
 | **Podgląd promptu** | Ogólny podgląd. |
 | **Decision test preview** | Prompt złożony z odpowiedzi z testu decyzji. Nie został wysłany do modelu czatu. |
 
-W klasycznym układzie te same etykiety są plakietką obok tytułu: **Exact Text Model Request**, **Live preview**, **Raw Messages** i **Prompt preview**.
+W klasycznym układzie te same etykiety są plakietką obok tytułu: **Dokładny tekst żądania do modelu**, **Podgląd na żywo**, **Surowe wiadomości** i **Podgląd promptu**.
 
-Poniżej panel informacyjny może pokazywać połączenie i model (własny serwer pojawia się pod nazwą ze strony **Połączenia**, na przykład KoboldCpp), szacowaną liczbę tokenów oraz rzeczywistą liczbę tokenów promptu po zakończeniu odpowiedzi. Przy odpowiedzi pokazuje też, ile tokenów zużyła i dlaczego się zakończyła: **Ucięto po osiągnięciu limitu odpowiedzi (Maks. liczba tokenów odpowiedzi)**, **Zakończono: koniec odpowiedzi lub ciąg zatrzymujący**, **Zatrzymano na ciągu zatrzymującym** i podobne. Większość lokalnych serwerów zgłasza ciąg zatrzymujący jako zwykłe zakończenie. Token to mały kawałek tekstu – modele liczą tokeny zamiast słów. Panel pokazuje też kafelki z użytymi wartościami, takimi jak **Temperature**, **Max Output Tokens**, **Thinking**, **Reasoning**, **Verbosity**, **Service tier** i **Assistant prefill**, oraz wartości próbkowania, takie jak **Top P**, **Top K** i **Min P**. Kafelki takie jak **Service tier** i **Assistant prefill** oraz wartości próbkowania to zaawansowane ustawienia modelu. Na początek możesz je pominąć. Jeśli pierwszy model zawiódł i odpowiedź napisał twój model zapasowy, panel podaje nazwę modelu, który zawiódł, i krótki powód, na przykład "key rejected" albo "rate limited".
+Poniżej panel informacyjny może pokazywać połączenie i model (własny serwer pojawia się pod nazwą ze strony **Połączenia**, na przykład KoboldCpp), szacowaną liczbę tokenów oraz rzeczywistą liczbę tokenów promptu po zakończeniu odpowiedzi. Przy odpowiedzi pokazuje też, ile tokenów zużyła i dlaczego się zakończyła: **Ucięto po osiągnięciu limitu odpowiedzi (Maks. liczba tokenów odpowiedzi)**, **Zakończono: koniec odpowiedzi lub ciąg zatrzymujący**, **Zatrzymano na ciągu zatrzymującym** i podobne. Większość lokalnych serwerów zgłasza ciąg zatrzymujący jako zwykłe zakończenie. Token to mały kawałek tekstu – modele liczą tokeny zamiast słów. Panel pokazuje też kafelki z użytymi wartościami, takimi jak **Temperatura**, **Maksymalna liczba tokenów wyjściowych**, **Myślenie**, **Rozumowanie**, **Rozwlekłość**, **Poziom usługi** i **Wypełnienie asystenta**, oraz wartości próbkowania, takie jak **Top P**, **Top K** i **Min P**. Kafelki takie jak **Poziom usługi** i **Wypełnienie asystenta** oraz wartości próbkowania to zaawansowane ustawienia modelu. Na początek możesz je pominąć. Jeśli pierwszy model zawiódł i odpowiedź napisał twój model zapasowy, panel podaje nazwę modelu, który zawiódł, i krótki powód, na przykład "key rejected" albo "rate limited".
 
 W nagłówku **wysłane tokeny (liczba od dostawcy)** to liczba zgłoszona przez dostawcę dla żądania. Przed odpowiedzią albo w podglądzie pojawia się zamiast niej **~tokeny (szacunek)**. Wiersz pod zarysem, **Szacunek: System · Odpowiedzi · Ty**, sumuje szacunki poszczególnych sekcji. Gdy dostawca naliczył więcej, **Inne** to reszta: formatowanie wiadomości, narzędzia, obrazy i własny sposób liczenia tokenów przez dostawcę.
 
@@ -82,8 +82,8 @@ Tam, gdzie to pomaga, łącze przenosi do ustawienia, które trzeba zmienić, na
 Otwórz okno **Podgląd promptu** i sprawdź:
 
 - **Brakujące informacje.** Jeśli wpisu z lorebooka, wspomnienia albo szczegółu persony nie ma w żadnej sekcji, model nigdy go nie zobaczył.
-- **Kafelki z parametrami.** Wysoka wartość **Temperature** może sprawić, że odpowiedzi będą przypadkowe, a niska wartość **Max Output Tokens** może je ucinać.
-- **Chat History.** Sprawdź, czy są tam oczekiwane wiadomości i czy stoją we właściwej kolejności.
+- **Kafelki z parametrami.** Wysoka wartość **Temperatura** może sprawić, że odpowiedzi będą przypadkowe, a niska wartość **Maksymalna liczba tokenów wyjściowych** może je ucinać.
+- **Historia czatu.** Sprawdź, czy są tam oczekiwane wiadomości i czy stoją we właściwej kolejności.
 - **Liczba tokenów.** Duży prompt może wypchnąć starsze wiadomości poza limit modelu.
 
 Potem usuń przyczynę: popraw kartę postaci, dostosuj wpis lorebooka albo zmień ustawienie generowania. Zobacz [Parametry generowania](../prompts/generation-parameters.md).
@@ -94,11 +94,11 @@ Aby przeczytać wskazówkę, która pokierowała odpowiedzią, użyj przycisku *
 
 ## Testowanie stwierdzeń decyzyjnych
 
-[Model decyzyjny](../connections/decision-models.md) odpowiada na pytania typu tak/nie dla funkcji takich jak lorebooki. Panel **Decision diagnostics** (diagnostyka decyzji) w oknie Peek Prompt pozwala przejrzeć i przetestować te pytania dla bieżącego czatu.
+[Model decyzyjny](../connections/decision-models.md) odpowiada na pytania typu tak/nie dla funkcji takich jak lorebooki. Panel **Diagnostyka decyzji** w oknie Peek Prompt pozwala przejrzeć i przetestować te pytania dla bieżącego czatu.
 
-1. Otwórz Peek Prompt i znajdź **Decision diagnostics**.
+1. Otwórz Peek Prompt i znajdź **Diagnostyka decyzji**.
 2. Otwarcie panelu albo kliknięcie **Preview inputs** (podgląd danych wejściowych) przygotowuje treści żądań bez pytania żadnego modelu. Rozwiń **Prepared request bodies** (przygotowane treści żądań), aby zobaczyć ostatnie wiadomości, rozwinięte stwierdzenia, opcje i format żądania.
-3. Kliknij **Test decisions** (testuj decyzje), aby zadać kwalifikujące się pytania twojemu modelowi decyzyjnemu.
+3. Kliknij **Testuj decyzje**, aby zadać kwalifikujące się pytania twojemu modelowi decyzyjnemu.
 
 **Test decisions** wysyła prawdziwe żądania, więc model hostowany może naliczyć za nie opłaty. Test nie pisze odpowiedzi czatu, nie uruchamia agentów, nie zmienia stanu gry ani nie zapisuje w czacie swoich odpowiedzi i liczników czasu. Późniejsze stwierdzenia lorebooków mogą stać się osiągalne dopiero po odpowiedzi na wcześniejsze. Jawnie uruchomiony test może czekać na lokalny model rozumujący, nawet gdy zwykłe decyzje przed odpowiedzią są odraczane. Nie zmienia to twojego ustawienia dla bieżących odpowiedzi.
 
@@ -110,7 +110,7 @@ Jeśli to nie zadziałało: przy komunikacie **Could not prepare the decision te
 
 Testy korzystają z bieżącego czatu i ustawień, nawet gdy Peek Prompt otwarto ze starszej odpowiedzi. Nie odtwarzają pierwotnych żądań decyzyjnych. Obejmują stwierdzenia promptu i decyzje lorebooków, ale nie aktywację agentów ani decyzje po odpowiedzi.
 
-Gdy dla funkcji Advanced Memory (pamięci długoterminowej aplikacji Marinara Engine, zobacz [Zaawansowane przywoływanie pamięci](../agents/advanced-memory.md)) włączone jest **Use Decision model** (używaj modelu decyzyjnego), panel pokazuje też **Advanced Memory activity** (aktywność Advanced Memory). Te zapisane raporty pokazują ostatnie przywołanie i sprawdzenie końca sceny wraz z modelem, czasem, ocenami, wyborami i stanem mechanizmu zastępczego. Opisują wcześniejsze wywołania, a nie bieżący podgląd, i mogą się pojawić nawet wtedy, gdy prompt nie ma stwierdzeń decyzyjnych. Zgodne swipe'y mogą ponownie użyć wcześniejszego raportu przywołania. Każdy raport zachowuje do 128 wyników, najpierw wybrane, a resztę zlicza. Nowe raporty pojawiają się po następnym kwalifikującym się wywołaniu modelu decyzyjnego. Ich przeglądanie nie wysyła żądań do modelu.
+Gdy dla funkcji Advanced Memory (pamięci długoterminowej aplikacji Marinara Engine, zobacz [Zaawansowane przywoływanie pamięci](../agents/advanced-memory.md)) włączone jest **Używaj modelu decyzyjnego**, panel pokazuje też **Aktywność Zaawansowanego przywoływania pamięci**. Te zapisane raporty pokazują ostatnie przywołanie i sprawdzenie końca sceny wraz z modelem, czasem, ocenami, wyborami i stanem mechanizmu zastępczego. Opisują wcześniejsze wywołania, a nie bieżący podgląd, i mogą się pojawić nawet wtedy, gdy prompt nie ma stwierdzeń decyzyjnych. Zgodne swipe'y mogą ponownie użyć wcześniejszego raportu przywołania. Każdy raport zachowuje do 128 wyników, najpierw wybrane, a resztę zlicza. Nowe raporty pojawiają się po następnym kwalifikującym się wywołaniu modelu decyzyjnego. Ich przeglądanie nie wysyła żądań do modelu.
 
 ## Powiązane przewodniki
 

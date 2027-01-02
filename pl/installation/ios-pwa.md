@@ -36,7 +36,6 @@ Uruchom aplikację Marinara na jednym z tych urządzeń i pozostaw ją uruchomio
 <a id="quick-path"></a>
 <a id="connect-from-safari"></a>
 <a id="find-the-address-yourself"></a>
-
 ## Otwieranie aplikacji Marinara w przeglądarce Safari
 
 1. Na urządzeniu z serwerem wykonaj kroki z sekcji [Dostęp z telefonu lub tabletu](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet): ustaw logowanie i znajdź adres w **Settings → Advanced → Access** (Ustawienia → Zaawansowane → Dostęp). Jeśli nie ma tam adresu, zobacz [Samodzielne znalezienie adresu](../REMOTE_ACCESS.md#find-the-address-yourself).
@@ -47,9 +46,9 @@ Wczyta się ekran główny aplikacji Marinara. Nie używaj adresu `127.0.0.1` na
 
 Jeśli to nie zadziałało: sprawdź, czy serwer nadal działa i czy oba urządzenia są w tej samej sieci albo w sieci Tailscale. Sprawdź adres IP i port. Zobacz [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md#app-not-loading-on-mobile--another-device).
 
-<a id="add-to-home-screen"></a>
-
 ## Dodawanie do ekranu głównego
+
+<a id="add-to-home-screen"></a>
 
 1. Otwórz serwer Marinara w przeglądarce **Safari**.
 2. Dotknij przycisku udostępniania, czyli kwadratowej ikony ze strzałką skierowaną w górę. W niektórych układach przeglądarki Safari, na przykład przy kompaktowym pasku kart, najpierw dotknij **⋯**, a potem **Udostępnij**.
@@ -58,9 +57,9 @@ Jeśli to nie zadziałało: sprawdź, czy serwer nadal działa i czy oba urządz
 
 Na ekranie głównym pojawi się ikona aplikacji Marinara. Dotknij jej, aby otworzyć aplikację Marinara we własnym oknie, bez paska adresu przeglądarki Safari.
 
-<a id="what-the-home-screen-app-keeps"></a>
-
 ### Co zachowuje aplikacja z ekranu głównego
+
+<a id="what-the-home-screen-app-keeps"></a>
 
 Aplikacja z ekranu głównego ma własne dane przeglądarki, niezależne od Safari. Czaty, postacie i większość ustawień są na serwerze, więc wszystkie pozostają dostępne. To, co Marinara zapisuje osobno dla każdej przeglądarki, zaczyna się w aplikacji od nowa: postępy w **Do wypróbowania**, układ widgetów ekranu głównego i obejrzane wskazówki trybów czatu.
 
@@ -70,9 +69,9 @@ PWA działa najlepiej przez HTTPS, czyli bezpieczne połączenie, którego adres
 
 Samo narzędzie Tailscale nie zamienia adresu na HTTPS. Użyj konfiguracji Tailscale, która udostępnia HTTPS, albo poproś właściciela serwera o ustawienie aplikacji Marinara za HTTPS. Zobacz [Dostęp zdalny](../REMOTE_ACCESS.md#serving-over-https).
 
-<a id="clearing-and-reinstalling-the-pwa"></a>
-
 ## Czyszczenie i ponowna instalacja aplikacji PWA
+
+<a id="clearing-and-reinstalling-the-pwa"></a>
 
 Przeglądarka Safari czasem trzyma starszą wersję aplikacji albo zapisana aplikacja się zacina. Zwykle pomaga ponowna instalacja. Czaty, postacie i ustawienia są na serwerze, więc ponowna instalacja ich nie usuwa.
 
@@ -101,7 +100,7 @@ Zobacz [Zablokowany dostęp po aktualizacji](../REMOTE_ACCESS.md#locked-out-afte
 
 **Safari wciąż pokazuje starą wersję.** Odśwież stronę. Jeśli nadal wygląda staro, zainstaluj PWA ponownie, wykonując kroki opisane wyżej.
 
-**Aplikacja z ekranu głównego zamyka się lub robi się pusta podczas generowania.** Otwórz ją ponownie i wróć do czatu. Sprawny serwer pracuje dalej: odpowiedzi czatu i żądania obrazów agenta Illustrator nadal działają na serwerze, a ponownie otwarty czat odświeża się po ich zakończeniu. **Stop** nadal anuluje generowanie w wybranym czacie. Jeśli pusty ekran wraca, zgłoś to razem z kopią z sekcji Support Diagnostics.
+**Aplikacja z ekranu głównego zamyka się lub robi się pusta podczas generowania.** Otwórz ją ponownie i wróć do czatu. Sprawny serwer pracuje dalej: odpowiedzi czatu i żądania obrazów agenta Illustrator nadal działają na serwerze, a ponownie otwarty czat odświeża się po ich zakończeniu. **Zatrzymaj** nadal anuluje generowanie w wybranym czacie. Jeśli pusty ekran wraca, zgłoś to razem z kopią z sekcji Support Diagnostics.
 
 **Czerwony pasek ostrzega, że zapisy będą po cichu przepadać.** To ostrzeżenie serwera o zaufaniu sieciowym, a nie problem z urządzeniem iPhone lub iPad. Właściciel serwera musi uznać twój adres za zaufany. Zobacz [Dostęp zdalny](../REMOTE_ACCESS.md#why-is-my-save-blocked-csrf).
 

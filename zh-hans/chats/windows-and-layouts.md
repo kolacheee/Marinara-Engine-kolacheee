@@ -30,7 +30,7 @@ Marinara 可以按需要安排屏幕：移动、固定和移出聊天里的窗�
 
 **X** 会把区域缩成带图标的小按钮。把按钮拖到想要的位置，点击它就能重新打开窗口。追踪器也能以同样方式从 Trackers 窗口弹出，它们的返回按钮是 **Put back in Trackers**(放回追踪器)。
 
-在手机上，移出分区会关闭 Chat Settings，并把分区加入 **Chat tools**(聊天工具) 菜单。点三点按钮，再点分区的圆形图标。点击 **Put back in Chat settings** 可以把它放回。
+在手机上，移出分区会关闭 Chat Settings，并把分区加入 **聊天工具** 菜单。点三点按钮，再点分区的圆形图标。点击 **放回聊天设置** 可以把它放回。
 
 <a id="the-phones-chat-tools-menu"></a>
 
@@ -44,13 +44,13 @@ Marinara 可以按需要安排屏幕：移动、固定和移出聊天里的窗�
 
 ## 控制窗口及其按钮
 
-有些工具会打开自己的小窗口：**Connected chat**(所连聊天)，以及已安装资源包提供的控件。在 Game 中，新布局把工具放在聊天设置的 **Session**(会话)、**Volume**(音量) 和 **Game tools**(游戏工具) 区域里（见[游戏控制](../game/getting-started.md#the-games-controls)）。经典布局中的 **Game controls**(游戏控制)、**Session**、**Volume** 和 **Game Assets**(游戏素材) 也属于控制窗口。
+有些工具会打开自己的小窗口：**关联聊天**，以及已安装资源包提供的控件。在 Game 中，新布局把工具放在聊天设置的 **游戏进程**、**音量** 和 **游戏工具** 区域里（见[游戏控制](../game/getting-started.md#the-games-controls)）。经典布局中的 **游戏控制**、**游戏进程**、**音量** 和 **游戏素材** 也属于控制窗口。
 
 电脑上，这些按钮最初位于聊天右上角附近。点击按钮会打开它的窗口，关闭窗口后按钮会重新出现。在手机的经典布局里，它们在 **Chat tools** 菜单里，打开后是全宽面板。
 
 想把某个工具留在 Chat settings 里，打开它的窗口，选择 **Put back in Chat settings**。用区域的弹出按钮可以再次把它分离出来。**Reset view** 会恢复初始排列。
 
-拖动按钮可以移动它。拖动时，附近的按钮会自动对齐。按住 <kbd>Alt</kbd> 可自由放置，也可以让按钮获得焦点后使用方向键。Conversation(对话模式) 的 **Calls**(通话) 仍是普通按钮。在 Game(游戏模式) 中，**Character Profiles** 和手机上的 **Map**(地图) 按钮可以移动，它们的锁会为每个游戏保留位置。Game 的 HUD 面板见[移动和锁定面板](../game/hud-widgets.md#move-and-lock-panels)。
+拖动按钮可以移动它。拖动时，附近的按钮会自动对齐。按住 <kbd>Alt</kbd> 可自由放置，也可以让按钮获得焦点后使用方向键。Conversation(对话模式) 的 **Calls**(通话) 仍是普通按钮。在 Game(游戏模式) 中，**角色资料** 和手机上的 **地图** 按钮可以移动，它们的锁会为每个游戏保留位置。Game 的 HUD 面板见[移动和锁定面板](../game/hud-widgets.md#move-and-lock-panels)。
 
 <a id="each-chat-keeps-its-own-layout"></a>
 
@@ -58,7 +58,7 @@ Marinara 可以按需要安排屏幕：移动、固定和移出聊天里的窗�
 
 每个聊天都会记住窗口大小和位置、固定与锁定状态、移出的分区和按钮位置。手机上的位置，以及 Chat tools 的顺序和锁定状态，会与桌面位置分开保存。
 
-想重置某个聊天，点击 Chat Settings 标题栏里的 **Reset view**（圆形箭头）并确认。移出的分区会回到原处，窗口大小、位置、固定和锁定状态会重置为该聊天的初始布局。
+想重置某个聊天，点击 Chat Settings 标题栏里的 **重置视图**（圆形箭头）并确认。移出的分区会回到原处，窗口大小、位置、固定和锁定状态会重置为该聊天的初始布局。
 
 <a id="choose-a-layout-for-new-chats"></a>
 

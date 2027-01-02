@@ -1,11 +1,11 @@
 # Advanced memory recall
 
-Advanced memory recall es un modo opcional que gestiona conjuntamente la ventana del historial actual, los resúmenes de continuidad y los fragmentos antiguos. Divide el chat en escenas, resume cada escena terminada y recupera las escenas y los mensajes exactos que importan para cada respuesta. Funciona sin el interruptor Agents y no necesita ningún agente descargable. Funciona en Roleplay y Game mode. Para las funciones de memoria más sencillas, consulta [Memory recall y resúmenes del chat](memory.md).
+Advanced memory recall es un modo opcional que gestiona conjuntamente la ventana del historial actual, los resúmenes de continuidad y los fragmentos antiguos. Es la opción **Avanzada** de **Memoria**, en lugar de **Simple** (recuperación de memoria). Divide el chat en escenas, resume cada escena terminada y recupera las escenas y los mensajes exactos que importan para cada respuesta. Funciona sin el interruptor Agents y no necesita ningún agente descargable. Funciona en Roleplay y Game mode. Para las funciones de memoria más sencillas, consulta [Memory recall y resúmenes del chat](memory.md).
 
 ## Activar Advanced memory recall
 
 1. Abre **Chat settings → Memory recall** (Ajustes del chat → Memory recall).
-2. Activa **Advanced memory recall** (Recuperación avanzada de recuerdos). También puedes activar **Automatic context and memory handling** (Gestión automática del contexto y la memoria), debajo de Agents en el asistente de configuración de Roleplay.
+2. Establece **Memoria** en **Avanzada**. Sus ajustes aparecen debajo. También puedes establecer **Memoria** en la página de configuración de Roleplay, debajo de Agentes.
 3. Define **Maximum allowed context before compression (tokens)** (Contexto máximo permitido antes de la compresión: tokens) dentro de la ventana de contexto de tu modelo.
 4. Define **Summary and recall budget (tokens)** (Presupuesto de resúmenes y recuperación: tokens) dentro de ese límite.
 5. Opcional: elige un **Helper model** (Modelo auxiliar).
@@ -18,7 +18,7 @@ Para un chat que ya tiene historial, haz clic primero en **Prepare existing hist
 | --- | --- | --- |
 | **Maximum allowed context before compression (tokens)** | 65.000 | Cuando el prompt (las instrucciones enviadas a la IA) saliente alcanza este tamaño, el contexto más antiguo se recorta y se resume para la recuperación. |
 | **Summary and recall budget (tokens)** | 6.500 | Cuánto del contexto se destina a las memorias. Se recomienda al menos el 10% del máximo. |
-| **Helper model** | La cuenta de agentes y, si no, la cuenta del chat | Decide las escenas y escribe los resúmenes y la continuidad. |
+| **Modelo auxiliar** | La conexión de agentes y, si no, la conexión del chat | Decide las escenas y escribe los resúmenes y la continuidad. |
 | **Maximum recalled scenes** (Máximo de escenas recuperadas) | 3 | Límite superior de escenas recuperadas por respuesta. 0 desactiva la recuperación opcional de escenas. |
 | **Moving context** (Contexto móvil) | De 3 a 5 mensajes | Mensajes de cada fragmento recuperado. 0 en ambos da resúmenes sin fragmentos. |
 | **Standalone scene check interval (messages)** (Intervalo de la comprobación de escena independiente: mensajes) | 5 | Cuántos mensajes nuevos pasan entre una comprobación de escena y otra. |
@@ -28,7 +28,7 @@ Para un chat que ya tiene historial, haz clic primero en **Prepare existing hist
 
 El presupuesto predeterminado es el 10% del máximo predeterminado. Cambiar el máximo más tarde no lo modifica. El límite cubre todo el prompt saliente estimado: instrucciones, mensajes, contexto recuperado, herramientas y adjuntos. Los tokens (fragmentos de texto) de respuesta y el margen de seguridad van aparte. Es una estimación, no un límite exacto del tokenizador ni de facturación.
 
-Todas las llamadas de resumen de memoria usan **Chat summary → Maximum output size**, con al menos 8.196 tokens de salida para dejar espacio al razonamiento.
+Todas las llamadas de resumen de memoria usan **Resúmenes → Tamaño máximo de salida** (Roleplay), con al menos 8.196 tokens de salida para dejar espacio al razonamiento.
 
 <a id="prepare-existing-history"></a>
 
@@ -85,13 +85,13 @@ Advanced memory vuelve a buscar los cambios de escena en esos mensajes y resume 
 Un modelo de decisión es un modelo pequeño que responde preguntas de sí o no. Está desactivado de forma predeterminada y se guarda por cada chat.
 
 1. Activa **Use decision model** en Advanced memory.
-2. Elige un modelo en **Memory decision model** (Modelo de decisión para la memoria). Aparecen los modelos de decisión integrados que pueden responder y tus cuentas de decisión guardadas. Un modelo integrado detenido se inicia cuando se necesita. Consulta [Modelos de decisión](../connections/decision-models.md).
+2. Elige un modelo en **Modelo de decisión para la memoria**. En **Modelo integrado** aparecen los mismos modelos que en el **Modelo de decisión** global. Los que aún no pueden responder aparecen en gris con el motivo, y un modelo detenido se inicia cuando se necesita. En **Conexiones** aparecen tus conexiones de decisión guardadas. Consulta [Modelos de decisión](../connections/decision-models.md).
 
 Esta elección es independiente del valor predeterminado global de decisión.
 
 El modelo encuentra los límites de escena al preparar el historial y al comprobar las escenas en curso. Antes de una respuesta nueva, elige las memorias en dos pasadas. Consulta [Cómo funciona la recuperación con el modelo de decisión](#how-decision-recall-works) para ver los detalles.
 
-Las cuentas de servicios alojados reciben el texto de la conversación reciente y las recapitulaciones o los mensajes preseleccionados que se evalúan, y pueden cobrar por varias solicitudes en cada respuesta. La recuperación filtra el acceso de los personajes antes de enviar candidatos.
+Las conexiones de servicios alojados reciben el texto de la conversación reciente y las recapitulaciones o los mensajes preseleccionados que se evalúan, y pueden cobrar por varias solicitudes en cada respuesta. La recuperación filtra el acceso de los personajes antes de enviar candidatos.
 
 <a id="deciding-who-sees-new-messages"></a>
 
@@ -151,7 +151,7 @@ Edición y desactivación:
 
 ## En Game mode
 
-Los chats de Game mode activan Advanced memory recall en **Chat settings → Memory recall**, de la misma manera. Sin él, una sesión de Game envía todo su historial en cada turno hasta el límite de contexto, así que una sesión larga cuesta muchos más tokens de entrada por turno. Con él, el prompt se mantiene por debajo de **Maximum allowed context before compression**. La escena actual se envía como mensajes actuales, y las escenas anteriores se envían como recapitulaciones más los momentos que elige la recuperación.
+Los chats de Game mode activan la recuperación avanzada de memoria de la misma manera: establece **Memoria** en **Avanzada** en **Ajustes del chat → Memory Recall**. Sin ella, una sesión de Game envía todo su historial en cada turno hasta el límite de contexto, así que una sesión larga cuesta muchos más tokens de entrada por turno. Con ella, el prompt se mantiene por debajo de **Contexto máximo permitido antes de la compresión (tokens)**. La escena actual se envía como mensajes actuales, y las escenas anteriores se envían como recapitulaciones más los momentos que elige la recuperación.
 
 - **El Game Master lee todas las memorias.** No hay elección de Narrator, ni intervalos de conocimiento, ni visibilidad automática de mensajes, ni recuerdos personales de los personajes.
 - **Ubicación.** Las recapitulaciones y las escenas recuperadas van después del historial, justo antes de las instrucciones del turno del GM. Las instrucciones y el historial que van delante se mantienen iguales de un turno a otro, así que una conexión con caché de prompts puede reutilizarlos. Cuando termina una escena, una solicitud no aprovecha la caché.
@@ -233,7 +233,7 @@ Para mantener una escena fuera de la recuperación, desactiva su registro de mem
 - Cuando una solicitud falla, se queda sin tiempo o es demasiado grande, solo esas memorias recurren a la recuperación habitual, después de las escenas que eligió el modelo, y el recibo lo indica. Si falta la conexión o una pasada no recibe ninguna respuesta, se recurre por completo a la clasificación de la preselección y a la coincidencia de texto. Las decisiones de escena no disponibles recurren al detector de escenas estándar.
 - En este modo también se crean embeddings. Una escena recién resumida los recibe enseguida. Las escenas más antiguas y las creadas con otro modelo de embeddings los reciben después de las respuestas, unas pocas cada vez. **Reindex** los crea todos de una vez.
 - **Peek prompt → Decision diagnostics → Advanced memory activity** (Ver el prompt → Diagnóstico de decisiones → Actividad de Advanced memory) muestra los resultados guardados de la última recuperación y comprobación de escena: modelo, tiempo, puntuaciones, memorias o inicios de escena seleccionados, estado del mecanismo de respaldo y por qué una escena no tiene fragmento. Conserva hasta 128 resultados. Son actividad pasada, no predicciones. Abrirlo no vuelve a ejecutar decisiones. Los swipes compatibles reutilizan las selecciones guardadas. Una continuación vuelve a elegir sus memorias.
-- Las cuentas de decisión alojadas reciben lotes limitados dentro de su presupuesto de contexto. Los modelos Open-Jev administrados usan su tiempo medido por pregunta, y una cuenta de decisión responde juntas las preguntas de una solicitud, así que el tiempo se cuenta una sola vez por solicitud.
+- Las conexiones de decisión alojadas reciben lotes limitados dentro de su presupuesto de contexto. Los modelos Open-Jev administrados usan su tiempo medido por pregunta, y una conexión de decisión responde juntas las preguntas de una solicitud, así que el tiempo se cuenta una sola vez por solicitud.
 
 <a id="preset-placement"></a>
 

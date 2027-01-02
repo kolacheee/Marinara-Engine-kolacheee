@@ -62,25 +62,25 @@ Marinara 可以在运行它的电脑上按计划自动创建完整备份。
 3. 选择一种格式。
 4. 浏览器会下载该文件。
 
-- **Marinara Native** 保留你的角色、用户角色、聊天、世界书、预设、智能体、主题、Personal Extension(个人扩展)代码和媒体文件。恢复时不会还原 API 密钥、webhook 链接以及部分聊天设置（见 [恢复之后：重新填写密钥](#enter-your-keys-again)）。这种档案可以在 Marinara 里恢复。
+- **Marinara 原生** 保留你的角色、用户角色、聊天、世界书、预设、智能体、主题、Personal Extension(个人扩展)代码和媒体文件。恢复时不会还原 API 密钥、webhook 链接、部分聊天设置以及仅适用于当前安装的设置（见 [恢复之后：重新填写密钥](#enter-your-keys-again)）。这种档案可以在 Marinara 里恢复。
 - **Compatible JSON** 会生成一个 `.zip`，里面是供其他工具使用的普通角色、用户角色和世界书文件。这种档案不能在 Marinara 里恢复。
 
 原生档案会下载为 `marinara-profile.json`。如果档案太大，Marinara 会改为提供 ZIP 文件。点击 **Export ZIP** 即可下载 `marinara-profile.zip`。
 
 原生档案会保留正则脚本、脚本文件夹以及每个文件夹的暂停设置。要将单条脚本分享为 JSON，见[正则脚本](../extending/regex-scripts.md#import-and-replace-scripts)。
 
-原生档案保留 Personal Extension 的代码，但不保留扩展是否开启或是否获得批准的状态。恢复出来的每个扩展都处于禁用状态。请在 **Library → Extensions**(资料库 → 扩展) 里重新审核。
+原生档案保留 Personal Extension 的代码，但不保留扩展是否开启或是否获得批准的状态。恢复出来的每个扩展都处于禁用状态。请在 **资料库 → 扩展** 里重新审核。
 
-## 使用 Import Profile 恢复
+## 使用导入资料恢复
 
 **导入资料** 可以加载档案文件，或者 **下载备份** 生成的 `.zip`。
 
 1. 打开 **设置 → 数据 → 备份与恢复**。
 2. 保持按钮下方的 **Tag imported**(标记为已导入) 和 **Tag source**(标记来源) 勾选，即可给导入的角色、用户角色、世界书、预设和聊天添加 **Imported**(已导入) 和 **Backup**(备份) 标签。取消勾选则按原样恢复全部内容。
 3. 点击 **导入资料（JSON/ZIP）**。
-4. 选择 `marinara-profile.json`、`marinara-profile.zip` 或备份用的 `.zip`。按钮会显示 **Scanning Profile...**。
+4. 选择 `marinara-profile.json`、`marinara-profile.zip` 或备份用的 `.zip`。按钮会显示 **正在扫描资料...**。
 5. 阅读 **导入资料** 窗口。窗口列出 Marinara 找到的内容。Marinara 里已有的项目会被文件中的版本替换，除非选择[只添加缺失的内容](#only-add-whats-missing)。
-6. 点击 **Import** 开始导入，或点击 **Cancel** 停止。按钮会显示 **Importing Profile...**。Marinara 会先保存一份数据安全副本，再显示进度条。完成后，会有一条提示说明档案已导入。
+6. 点击 **导入** 开始导入，或点击 **取消** 停止。按钮会显示 **正在导入资料...**。Marinara 会先保存一份数据安全副本，再显示进度条。完成后，会有一条提示说明档案已导入。
 
 如果没有成功：
 
@@ -114,7 +114,7 @@ Marinara 可以在运行它的电脑上按计划自动创建完整备份。
 导入会出于安全考虑关闭一些内容，撤销不会重新开启它们。请手动重新开启这些内容：
 
 - 原来启用的主题；
-- Personal Extensions（在 **Library → Extensions**(资料库 → 扩展) 中重新审阅）；
+- Personal Extensions（在 **资料库 → 扩展** 中重新审阅）；
 - 运行脚本或 webhook 的自定义工具；
 - Professor Mari 的记忆。
 
@@ -173,7 +173,7 @@ Marinara 可以在运行它的电脑上按计划自动创建完整备份。
 
 请把 `.encryption-key` 文件和 `storage` 文件夹放在一起保存，否则已保存的 API 密钥将无法读取。iPhone 或 iPad 应用的备份里没有这个文件，所以请重新填写 API 密钥。
 
-**备份与恢复** 里的 **Existing backups**(已有备份) 列表通常是空的，你不需要它。
+**备份与恢复** 里的 **现有备份** 列表显示[清除数据](clearing-data.md)时由 **先保存备份** 创建的备份文件夹。Marinara 会一直保留它们，直到你在这里删除。
 
 ## 相关指南
 

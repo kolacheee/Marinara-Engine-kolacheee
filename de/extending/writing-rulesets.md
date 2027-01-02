@@ -13,7 +13,7 @@ Auf dieser Seite geht es darum, einen Regelsatz anzufangen, auszuprobieren und z
 1. Kopiere die Beispieldatei, deren Würfelmechanik zu deinem System passt:
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json) ist ein kleines 2d6-System mit drei Werten. Es zeigt, dass das Format weder einen d20 noch sechs Attribute voraussetzt.
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json) ist ein kleiner Pool mit zehnseitigen Würfeln, drei Grundwerten und sechs Tätigkeiten.
-   - Das offizielle [Paket für 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014) ist ein vollständiges Beispiel. Der Agent organizer installiert dessen `ruleset.json` und `catalogs/`.
+   - Das offizielle [Paket für 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014) ist ein vollständiges Beispiel. Die Seite Agenten installiert dessen `ruleset.json` und `catalogs/`.
 2. Ersetze `id` durch deine eigene ID. Sie besteht aus Kleinbuchstaben, Ziffern und einzelnen Bindestrichen, etwa `ember-roads`.
 3. Öffne deine Kopie in einem Texteditor wie Notepad oder VS Code und speichere sie mit der Endung `.json`. Ändere zuerst `name`, dann die Namen der Attribute in `sheet`, danach `rests` und den Text unter `gm`. [Bestandteile der Datei](#parts-of-the-file) führt jeden Schlüssel auf, und unter [Referenzseiten](#reference-pages) findest du die Seiten, die sie erklären.
 4. Importiere die Datei (siehe [Deinen Regelsatz ausprobieren](#try-your-ruleset)). Der Import prüft die gesamte Datei, bevor er etwas speichert, und nennt dir die ersten drei Fehler mit ihrer Stelle in der Datei.
@@ -47,7 +47,7 @@ Eine Mechanik, die in keine dieser Formen passt, etwa vergleichende Pools oder S
 
 Dasselbe gilt für alles andere, was der Engine fehlt, damit dein Regelsatz funktioniert, ob bei Proben, Charakterbögen, Gegenständen oder Kämpfen: [Öffne ein Issue](https://github.com/Pasta-Devs/Marinara-Engine/issues/new?template=feature_request.md) im Engine-Repository und beschreibe, was deine Regeln brauchen, statt sie passend zu machen.
 
-Game mode löst einen Kampf entweder nach den eigenen Kampfregeln von Marinara oder nach den Regeln deines Regelsatzes auf. Ein optionaler `battle`-Block stellt Marinaras Kampfsystem die Zahlen deiner Charakterbögen bereit; siehe [Kämpfe](ruleset-combat.md#battles-lending-the-sheet-to-marinaras-combat). Ein optionaler `combat`-Block legt fest, wie der Regelsatz den Kampf selbst auflöst; siehe [Kampfregeln](ruleset-combat.md#combat-a-fight-your-own-rules-resolve). Ein optionaler `cya`-Block definiert Kämpfe als wenige große Entscheidungen; siehe [Capability API 1.882](../development/optional-agent-packages.md#capability-api-1882-a-rulesets-choose-your-action-fights). Die **Kampfpräferenz** des Spiels wählt die Darstellung **Turn-based**, ein Schlachtfeld in **Tactical**, wenn der Regelsatz Entfernungen definiert, **Choose Your Action**, wenn er einen `cya`-Block hat, oder **Narrated** (erzählt): Dabei erzählt der Game Master den Kampf in der Geschichte, und keine Regeln lösen ihn auf. Ein Regelsatz kann mit `combat.styles` einschränken, welche dieser Stile seine Spiele verwenden, wobei `classic` die ID von **Turn-based** ist (siehe [Positionen: ein Kampf auf einem Brett](ruleset-combat.md#positions-a-fight-on-a-board)). Welche Arten zu deinen Regeln passen, erfährst du unter [Die Kampfarten für deinen Regelsatz wählen](ruleset-design-guide.md#choose-the-combat-types-for-your-ruleset). Wie tief die Kampfregeln eines Regelsatzes gehen sollten, steht unter [Kampf](ruleset-design-guide.md#combat) im Leitfaden zum Regelsatz-Design.
+Game Mode löst einen Kampf entweder nach den eigenen Kampfregeln von Marinara oder nach den Regeln deines Regelsatzes auf. Ein optionaler `battle`-Block stellt Marinaras Kampfsystem die Zahlen deiner Charakterbögen bereit; siehe [Kämpfe](ruleset-combat.md#battles-lending-the-sheet-to-marinaras-combat). Ein optionaler `combat`-Block legt fest, wie der Regelsatz den Kampf selbst auflöst; siehe [Kampfregeln](ruleset-combat.md#combat-a-fight-your-own-rules-resolve). Ein optionaler `cya`-Block definiert Kämpfe als wenige große Entscheidungen; siehe [Capability API 1.882](../development/optional-agent-packages.md#capability-api-1882-a-rulesets-choose-your-action-fights). Die **Kampfpräferenz** des Spiels wählt die Darstellung **Rundenbasiert**, ein Schlachtfeld in **Taktisch**, wenn der Regelsatz Entfernungen definiert, **Wähle deine Aktion**, wenn er einen `cya`-Block hat, oder **Erzählt**: Dabei erzählt der Game Master den Kampf in der Geschichte, und Marinara würfelt die Angriffe anhand der Charakterbögen. Ein Regelsatz kann mit `combat.styles` einschränken, welche dieser Stile seine Spiele verwenden, wobei `classic` die ID von **Rundenbasiert** ist (siehe [Positionen: ein Kampf auf einem Brett](ruleset-combat.md#positions-a-fight-on-a-board)). Welche Arten zu deinen Regeln passen, erfährst du unter [Die Kampfarten für deinen Regelsatz wählen](ruleset-design-guide.md#choose-the-combat-types-for-your-ruleset). Wie tief die Kampfregeln eines Regelsatzes gehen sollten, steht unter [Kampf](ruleset-design-guide.md#combat) im Leitfaden zum Regelsatz-Design.
 
 <a id="parts-of-the-file"></a>
 
@@ -107,13 +107,13 @@ Die Referenzseiten:
 
 ## Deinen Regelsatz ausprobieren
 
-Bevor du anfängst, schalte **Allow custom agent imports** (Import eigener Agenten erlauben) unter **Settings → Advanced → Danger zone** (Einstellungen → Erweitert → Gefahrenbereich) ein. Importierte Regelsätze verwenden denselben Sicherheitsschalter wie importierte Agenten, deshalb ist er aus, bis du ihn einschaltest. Der Import braucht außerdem Zugriff über localhost oder das Admin-Secret (**Settings → Advanced → Server & updates → Admin access**).
+Bevor du anfängst, schalte **Import eigener Agenten erlauben** unter **Einstellungen → Erweitert → Sicherheit** ein. Importierte Regelsätze verwenden denselben Sicherheitsschalter wie importierte Agenten, deshalb ist er aus, bis du ihn einschaltest. Der Import braucht außerdem Zugriff über localhost oder das Admin-Secret (**Einstellungen → Erweitert → Sicherheit**).
 
-1. Öffne das Panel **Agents** und wähle **Import agents** (Agenten importieren), das Download-Symbol in der Schaltflächenreihe oben im Panel.
+1. Öffne **Bibliothek → Agenten** und klick auf **Agenten importieren** (das Download-Symbol neben **Einsteigerpakete**). Im klassischen Layout ist es das Download-Symbol oben im Panel **Agenten**.
 2. Wähle **Game mode ruleset** (Regelsatz für Game mode) und deine JSON-Datei oder eine Regelsatz-Paketdatei mit der Endung `.ruleset.json` (siehe [Deinen Regelsatz teilen](#sharing-your-ruleset)).
 3. Lies die Prüfung. Sie zeigt Name, Version, Lizenz, Umfang des Regelsatzes und den Text für den Game Master. Wähle **Import** (importieren).
 
-Dein Regelsatz erscheint im Bereich **Rules** des Panels und in der Auswahl **Rules** des Einrichtungsassistenten für neue Spiele. Ein aus einer Datei importierter Regelsatz wird als `local/<your id>` abgelegt. Er wird dadurch nie mit einem offiziellen oder fremden Regelsatz verwechselt.
+Dein Regelsatz erscheint in der Auswahl **Regeln** des Einrichtungsassistenten für neue Spiele und im Bereich **Regeln** des klassischen Panels **Agenten**. Ein aus einer Datei importierter Regelsatz wird als `local/<your id>` abgelegt. Er wird dadurch nie mit einem offiziellen oder fremden Regelsatz verwechselt.
 
 <a id="change-a-ruleset-you-already-imported"></a>
 
@@ -183,13 +183,13 @@ your-repository/
     another-system.json
 ```
 
-Nutzer fügen dein Repository einmal hinzu, prüfen seinen Inhalt und synchronisieren es später, um neue Versionen zu erhalten. Die Liste eigener Repositories ist eine erweiterte Funktion. Wer den Server betreibt, schaltet sie mit `ENABLE_CUSTOM_AGENT_REPOS=true` ein und öffnet dann **Agents → Agent organizer → Custom sources** (Agenten → Agentenverwaltung → eigene Quellen). Regelsätze aus einem Repository werden unter dem Namen seines Besitzers abgelegt, etwa `alice/ember-roads`. So können zwei Autoren jeweils einen Regelsatz namens `v20` veröffentlichen, ohne einander in die Quere zu kommen.
+Nutzer fügen dein Repository einmal hinzu, prüfen seinen Inhalt und synchronisieren es später, um neue Versionen zu erhalten. Die Liste eigener Repositories ist eine erweiterte Funktion. Wer den Server betreibt, schaltet sie mit `ENABLE_CUSTOM_AGENT_REPOS=true` ein und öffnet dann **Bibliothek → Agenten → Eigene Quellen**. Regelsätze aus einem Repository werden unter dem Namen seines Besitzers abgelegt, etwa `alice/ember-roads`. So können zwei Autoren jeweils einen Regelsatz namens `v20` veröffentlichen, ohne einander in die Quere zu kommen.
 
 Es gelten zwei Grenzen. Ein Repository darf höchstens 32 JSON-Dateien direkt in `rulesets` enthalten; eines mit mehr wird abgelehnt. Ein Konto namens `local` kann keine Regelsätze veröffentlichen, denn `local/` ist für Regelsätze reserviert, die aus einer Datei importiert wurden.
 
 ### Im offiziellen Katalog
 
-Ein verbreitetes System mit geklärten Lizenzrechten kann über **Agent organizer** allen angeboten werden. Um eines vorzuschlagen, öffne einen Pull Request im Repository [Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Das dortige Paket `ruleset-5e-2014` zeigt die Verzeichnisstruktur.
+Ein verbreitetes System mit geklärten Lizenzrechten kann über **Bibliothek → Agenten** allen angeboten werden. Um eines vorzuschlagen, öffne einen Pull Request im Repository [Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Das dortige Paket `ruleset-5e-2014` zeigt die Verzeichnisstruktur.
 
 <a id="through-the-official-agents-catalog"></a>
 

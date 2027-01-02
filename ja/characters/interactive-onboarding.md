@@ -13,7 +13,7 @@
 ## 作者側での設定
 
 1. Character editorでキャラクターを開きます。[キャラクターの作成と編集](creating-and-editing-characters.md)を参照してください。
-2. **How they talk**(話し方)グループの**Player setup**セクションを開きます。
+2. **話し方**グループの**プレイヤー設定**セクションを開きます。
 3. **Ask players these questions**(プレイヤーにこれらの質問をする)をオンにします。スイッチの下に、短いガイドの**How player setup works**(Player setupの仕組み)が表示されます。
 
 スイッチをオフにするとPlayer setupの欄は隠れますが、書いた内容は残ります。
@@ -54,7 +54,7 @@ Role: {{player}} is a {{class}} sworn to {{faction}}.
 {{#if knowsHer == yes}}Grew up next door to {{char}}. {{relationToAna}}{{/if}}
 ```
 
-`{{#if}}`の中にしか出てこない質問は、その条件が真のときだけ尋ねられます。この例の`relationToAna`は、プレイヤーが**yes**と答えた時点で現れる追加の質問です。比較では大文字と小文字を区別しません。
+`{{#if}}`の中にしか出てこない質問は、その条件が真のときだけ尋ねられます。この例の`relationToAna`は、プレイヤーが**あり**と答えた時点で現れる追加の質問です。比較では大文字と小文字を区別しません。
 
 `{{user}}`と`{{char}}`は、作成されたペルソナの中でもマクロのまま残ります。ほかのマクロ(Marinaraが値を入れるプレースホルダーで、乱数を入れる`{{random}}`や時刻を入れる`{{time}}`など)は、ペルソナの作成時に一度だけ展開されます。その時点で値がなければ空になります。
 

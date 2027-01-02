@@ -1,6 +1,6 @@
 # Token-Budgets und Rekursion bei Lorebooks
 
-Budgets begrenzen, wie viel Lorebook-Text bei der KI ankommt, damit Lorebooks nicht den Platz belegen, den der Chat braucht. In dieser Anleitung geht es um das **Token-Budget** und das **Eintragslimit** jedes Lorebooks, um das **Lorebook-Token-Budget** des Chats, darum, wie Marinara Einträge aussortiert, und um das rekursive Durchsuchen mit **Rekursiv**.
+Budgets begrenzen, wie viel Lorebook-Text bei der KI ankommt, damit Lorebooks nicht den Platz belegen, den der Chat braucht. In dieser Anleitung geht es um das **Token-Budget** und das **Eintragslimit** jedes Lorebooks, um die Einstellung **Maximale Lorebook-Tokens pro Antwort** des Chats, darum, wie Marinara Einträge aussortiert, und um das rekursive Durchsuchen mit **Rekursiv**.
 
 Tokens sind kleine Textstücke, die Modelle zählen. Das Kontextfenster eines Modells gibt an, wie viel Text es auf einmal lesen kann, gemessen in Tokens. Lorebook-Text teilt sich dieses Fenster mit dem restlichen Prompt.
 
@@ -8,10 +8,10 @@ Tokens sind kleine Textstücke, die Modelle zählen. Das Kontextfenster eines Mo
 
 Marinara wendet jedes Mal, wenn es einen Prompt baut, zwei Budgets an. Würde ein Eintrag eines der beiden über seine Grenze bringen, wird er übersprungen.
 
-- Jedes Lorebook hat ein eigenes **Token Budget**: die Höchstzahl an Tokens, die dieses Lorebook zu einer Antwort beisteuern kann.
+- Jedes Lorebook hat ein eigenes **Token-Budget**: die Höchstzahl an Tokens, die dieses Lorebook zu einer Antwort beisteuern kann.
 - Jeder Chat hat ein einziges **Lorebook-Token-Budget**: die Höchstzahl an Tokens, die alle aktiven Lorebooks zusammen beisteuern können.
 
-## Token Budget und Entry Limit eines Lorebooks festlegen
+## Token-Budget und Eintragslimit eines Lorebooks festlegen
 
 1. Öffne ein Lorebook über **Bibliothek → Lorebooks**.
 2. Klick auf **Lorebook-Einstellungen** (im klassischen Layout der Tab **Übersicht**).
@@ -19,12 +19,12 @@ Marinara wendet jedes Mal, wenn es einen Prompt baut, zwei Budgets an. Würde ei
 
 | Einstellung | Standard | Was sie tut |
 | --- | --- | --- |
-| **Token Budget** | 2048 | Die Höchstzahl an Tokens, die dieses Lorebook zu einer Antwort beisteuert. 0 bedeutet unbegrenzt. |
+| **Token-Budget** | 2048 | Die Höchstzahl an Tokens, die dieses Lorebook zu einer Antwort beisteuert. 0 bedeutet unbegrenzt. |
 | **Eintragslimit** | 100 | Die Höchstzahl an Einträgen, die dieses Lorebook zu einer Antwort beisteuert. Möglich sind Werte von 1 bis 1000. |
 
 Das **Eintragslimit** zählt Einträge, nicht Tokens. Ein Lorebook fügt keine weiteren Einträge mehr hinzu, sobald es eine der beiden Grenzen erreicht.
 
-Ein Beispiel: Bei einem **Token Budget** von 2048 kann ein einzelner Eintrag mit 3000 Tokens nie hinzukommen. Senke ein Budget, wenn ein Lorebook zu viel Platz belegt. Erhöhe es, wenn wichtige Einträge immer wieder übersprungen werden.
+Ein Beispiel: Bei einem **Token-Budget** von 2048 kann ein einzelner Eintrag mit 3000 Tokens nie hinzukommen. Senke ein Budget, wenn ein Lorebook zu viel Platz belegt. Erhöhe es, wenn wichtige Einträge immer wieder übersprungen werden.
 
 ## Das Lorebook-Token-Budget des Chats festlegen
 
@@ -32,7 +32,7 @@ Ein Beispiel: Bei einem **Token Budget** von 2048 kann ein einzelner Eintrag mit
 2. Öffne **Chat-Einstellungen**.
 3. Suche den Abschnitt **Lorebooks** und trag einen Wert unter **Lorebook-Token-Budget** ein.
 
-Der Standard ist 8192, 0 bedeutet unbegrenzt. Das ist die Summe für alle Lorebooks, die in diesem Chat aktiv sind – zusätzlich zum eigenen **Token Budget** jedes Lorebooks.
+Der Standard ist 8192, 0 bedeutet unbegrenzt. Das ist die Summe für alle Lorebooks, die in diesem Chat aktiv sind – zusätzlich zum eigenen **Token-Budget** jedes Lorebooks.
 
 ## So werden Einträge aussortiert
 
@@ -55,14 +55,13 @@ Wurden passende Einträge übersprungen, steht oben ein Hinweis: „N matching l
 
 | Grund | Bedeutung |
 | --- | --- |
-| **lorebook budget** | Der Eintrag passte nicht ins **Token Budget** dieses Lorebooks. |
+| **Lorebook-Budget** | Der Eintrag passte nicht ins **Token-Budget** dieses Lorebooks. |
 | **chat budget** | Der Eintrag passte nicht ins **Lorebook-Token-Budget** des Chats. |
 | **lorebook and chat budgets** | Beide Grenzen waren bereits ausgeschöpft. |
-| **current-location context cap** | Der Eintrag ist mit dem aktuellen Kartenort verknüpft, für den eine eigene, feste Grenze von 2.048 Tokens gilt. |
 
-Ein Eintrag mit leerem Text oder mit Text, den Makros zu nichts machen, steht nicht in der Liste. Seine Makros laufen trotzdem, ein `{{setvar}}` darin setzt die Variable also weiterhin. Stehen beide Budgets auf 0, kann nur die Grenze für den Ort übersprungene Einträge aufführen.
+Ein Eintrag mit leerem Text oder mit Text, den Makros zu nichts machen, steht nicht in der Liste. Seine Makros laufen trotzdem, ein `{{setvar}}` darin setzt die Variable also weiterhin. Stehen beide Budgets auf 0, wird kein Eintrag übersprungen.
 
-Werden große Lorebooks immer wieder übersprungen, empfiehlt **Aktiver Kontext** die Agenten **Knowledge Retrieval** oder **Knowledge Router**. Siehe [Wissensquellen](../agents/knowledge-sources.md). Für große Lorebooks eignen sie sich oft besser als eine höhere Grenze.
+Werden große Lorebooks immer wieder übersprungen, empfiehlt **Aktiver Kontext** die Agenten **Wissensabruf** oder **Knowledge Router**. Siehe [Wissensquellen](../agents/knowledge-sources.md). Für große Lorebooks eignen sie sich oft besser als eine höhere Grenze.
 
 <a id="recursive-scanning"></a>
 
@@ -87,7 +86,7 @@ Jeder Eintrag hat außerdem in seinem Panel unter **Verhalten** drei Schalter, d
 
 Auch mit eingeschaltetem **Rekursiv** wird also nichts verkettet, bis du **Rekursion verhindern** bei mindestens einem Eintrag ausschaltest. Aus SillyTavern importierte Einträge behalten ihre dortigen Rekursionseinstellungen. Im klassischen Layout hat jeder Eintrag stattdessen einen einzelnen Schalter **Rekursion**, der standardmäßig aus ist – also das Gegenteil von **Rekursion verhindern**. Siehe [Lorebook-Einträge: Schlüsselwörter, Position und Timing](entries.md#groups-filters-and-other-options).
 
-Rekursion umgeht die Budgets nicht. Einträge aus einem rekursiven Durchlauf zählen auf das **Token-Budget**, das **Eintragslimit** und das **Lorebook-Token-Budget** des Chats.
+Rekursion umgeht die Budgets nicht. Einträge aus einem rekursiven Durchlauf zählen auf das **Token-Budget**, das **Eintragslimit** und das Budget unter **Maximale Lorebook-Tokens pro Antwort** des Chats.
 
 ## Verwandte Anleitungen
 

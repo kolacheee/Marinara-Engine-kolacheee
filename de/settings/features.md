@@ -2,7 +2,7 @@
 
 Manche Serververhaltensweisen sind optional. Jeder Schalter ist anfangs aus, außer **Gelöschte Chat-Nachrichten wiederherstellen**. Diese Option ist an, damit du eine gelöschte Nachricht mit **Rückgängig** zurückholen kannst. Du findest sie an verschiedenen Stellen in **Einstellungen**:
 
-- **Stabile Lorebook-Auswahl**, **Lorebook-Aktivierungsstatistik** und **Vektoren für neue Lorebooks einschalten**: **Einstellungen → Erweitert → Lorebooks**.
+- **Stabile Lorebook-Auswahl**, **Lorebook- und Tool-Statistik** und **Vektoren für neue Lorebooks einschalten**: **Einstellungen → Erweitert → Lorebooks**.
 - **Fehlgeschlagene Anbieteraufrufe wiederholen** und **Gewichtetes Shuffle**: **Einstellungen → Erweitert → Zeitlimits & Wiederholungen**.
 - **Recover deleted chat messages** (gelöschte Chat-Nachrichten wiederherstellen): **Einstellungen → Daten → Kürzlich gelöscht**.
 
@@ -22,7 +22,7 @@ Hier findest du die vollständige Liste der Schalter. Andere Anleitungen verlink
 | --- | --- | --- | --- | --- |
 | **Stabile Lorebook-Auswahl** | Aus | **Einstellungen → Erweitert → Lorebooks** | `LOREBOOK_STABLE_GROUP_WINNERS` | Nein |
 | **Fehlgeschlagene Anbieteraufrufe wiederholen** | Aus | **Einstellungen → Erweitert → Zeitlimits & Wiederholungen** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | Nein |
-| **Lorebook-Aktivierungsstatistik** | Aus | **Einstellungen → Erweitert → Lorebooks** | keine | Nein |
+| **Lorebook- und Tool-Statistik** | Aus | **Einstellungen → Erweitert → Lorebooks** | keine | Nein |
 | **Gelöschte Chat-Nachrichten wiederherstellen** | An | **Einstellungen → Daten → Kürzlich gelöscht** | keine | Nein |
 | **Vektoren für neue Lorebooks einschalten** | Aus | **Einstellungen → Erweitert → Lorebooks** | `LOREBOOK_NEW_BOOK_VECTORS` | Nein |
 | **Gewichtetes Shuffle** | Aus | **Einstellungen → Erweitert → Zeitlimits & Wiederholungen** | keine | Nein |
@@ -68,13 +68,15 @@ An: Abgelehnte oder nicht erreichbare Verbindungen sowie Gateway-Fehler 502/503 
 
 Aus: Es werden nur Anfragen mit Ratenbegrenzung wiederholt.
 
-### Lorebook-Aktivierungsstatistik
+### Lorebook- und Tool-Statistik
 
 Einstellungsschlüssel: `usageAndActivationStats`. Keine Umgebungsvariable.
 
 An: Sobald eine Antwort erfolgreich gespeichert ist, hält Marinara fest, welche Lorebook-Einträge aktiviert wurden, sodass du Einträge im Lorebook-Editor nach ihrer Nutzung sortieren und filtern kannst. Text, der mit **Fortsetzen** hinzugefügt wird, legt keine Aktivierungseinträge an.
 
-Aus: Es wird nichts festgehalten, und der Lorebook-Editor blendet seine Aktivierungsstatistik aus.
+Marinara zählt außerdem, wie oft jedes eigene Tool aufgerufen wird und wie oft ein Aufruf fehlschlägt. Der Tool-Editor zeigt die Zahlen und die letzten fünf Fehler. Siehe [Wie sich ein Tool in deinen Chats bewährt](../extending/custom-tools.md#see-how-a-tool-does-in-your-chats).
+
+Aus: Es wird nichts festgehalten, und der Lorebook-Editor und der Tool-Editor blenden ihre Statistiken aus.
 
 <a id="keep-deleted-conversation-messages"></a>
 
@@ -124,7 +126,7 @@ Umgebungsvariablen werden bei jeder Prüfung gelesen. Änderungen an `.env` gelt
 
 Alle Schalter werden zusammen in der App-Einstellung `features` gespeichert, einem JSON-Objekt mit booleschen Werten. Gespeichert werden nur Werte, die vom Standard abweichen. Ein fehlender Schlüssel, ein leeres Objekt oder ein unlesbarer Wert bedeuten immer den Standard: alle Schalter aus, außer **Gelöschte Chat-Nachrichten wiederherstellen**. Der Server hält eine Kopie im Arbeitsspeicher, und jeder Schreibzugriff auf die Zeile `features` aktualisiert sie sofort. Die API ist `GET` und `PUT /api/app-settings/features`. `PUT` ersetzt das gesamte Objekt und lehnt unbekannte Schlüssel und nicht-boolesche Werte ab.
 
-Die Registry ist `packages/shared/src/schemas/feature-settings.schema.ts`: Namen und Standardwerte der Schalter. Ergänze einen Schalter dort in `FEATURE_SWITCH_NAMES`, `FEATURE_SWITCH_DEFAULTS` und `featureSettingsSchema`, füge Beschriftung und Hilfetext unter `settings.features.<key>` im englischen Sprachkatalog hinzu und trage ihn in `SERVER_SWITCHES` in `packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx` ein, damit er in Settings erscheint. Serverseitig prüfst du ihn mit `isFeatureEnabled("<key>")` aus `packages/server/src/services/features/feature-settings.ts`. Im Client nutzt du `useFeatureEnabled("<key>")` aus `packages/client/src/hooks/use-feature-settings.ts`.
+Die Registry ist `packages/shared/src/schemas/feature-settings.schema.ts`: Namen und Standardwerte der Schalter. Ergänze einen Schalter dort in `FEATURE_SWITCH_NAMES`, `FEATURE_SWITCH_DEFAULTS` und `featureSettingsSchema`, füge Beschriftung und Hilfetext unter `settings.features.<key>` im englischen Sprachkatalog hinzu (oder unter einem anderen Namen aus `TEXT_KEYS` in `FeatureSwitchesSettings.tsx`) und trage ihn in `SERVER_SWITCHES` in `packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx` ein, damit er in den Einstellungen erscheint. Serverseitig prüfst du ihn mit `isFeatureEnabled("<key>")` aus `packages/server/src/services/features/feature-settings.ts`. Im Client nutzt du `useFeatureEnabled("<key>")` aus `packages/client/src/hooks/use-feature-settings.ts`.
 
 ## Verwandte Anleitungen
 

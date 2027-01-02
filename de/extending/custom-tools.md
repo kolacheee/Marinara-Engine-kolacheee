@@ -10,7 +10,7 @@ Function Calling bedeutet, dass die KI die App bittet, eine Aktion auszuführen,
 
 Bevor du anfängst: Deine Tools liegen auf der Seite **Custom tools** (eigene Tools). Öffne **Library → Custom tools** (Bibliothek → eigene Tools). Links werden deine Tools aufgelistet, rechts bearbeitest du das ausgewählte. Du kannst ein Tool auch aus einem Chat heraus über **Chat-Einstellungen → Funktionsaufrufe → Funktionen hinzufügen → Neue eigene Funktion** anlegen. Im klassischen Layout liegen Tools im Panel **Presets**, im Bereich **Functions** (Funktionen) mit dem Schraubenschlüssel-Symbol. Öffnest du Marinara von einem anderen Gerät aus, speichere zuerst das Admin-Secret unter **Settings → Advanced → Security** (Einstellungen → Erweitert → Sicherheit). Es muss mit `ADMIN_SECRET` auf dem Server übereinstimmen; siehe [Referenz zur Server-Konfiguration](../CONFIGURATION.md).
 
-Für einen ersten Versuch wähle **Static Result**: Dieser Typ braucht sonst nichts.
+Für einen ersten Versuch wähle **Statisches Ergebnis**: Dieser Typ braucht sonst nichts.
 
 <a id="creating-a-tool"></a>
 
@@ -45,13 +45,18 @@ Im klassischen Layout hat die Überschrift des Bereichs **Funktionen** die Schal
 
 Parameter sind die Eingaben, die die KI beim Aufruf an dein Tool schickt. Jeder Parameter hat einen Namen, einen Typ, eine Pflicht-Markierung und eine Beschreibung.
 
-1. Klick in der Gruppe **Parameters** (Parameter) auf **Add Parameter** (Parameter hinzufügen).
+1. Klick in der Gruppe **Parameter** auf **Parameter hinzufügen**.
 2. Gib einen Namen ein, etwa `city`.
 3. Wähle einen Typ: `string`, `number`, `boolean`, `array` oder `object`.
 4. Aktiviere **Required** (Pflichtfeld), wenn die KI diesen Wert immer mitschicken muss.
 5. Schreib eine Beschreibung, die der KI erklärt, was der Wert bedeutet, etwa `The city name to look up, such as Tokyo.`
+6. Optional: Liste bei einem Parameter vom Typ `string` oder `number` unter **Erlaubte Werte** auf, welche Werte die KI senden darf. Gib sie durch Kommas getrennt ein, etwa `celsius, fahrenheit`, und drück Enter. Lass das Feld leer, um jeden Wert zuzulassen.
 
-Mit **Add Parameter** fügst du weitere Zeilen hinzu, mit der Minus-Schaltfläche einer Zeile entfernst du sie. Eine Zeile ohne Namen fällt beim Speichern weg.
+Die KI sieht die Liste beim Aufruf des Tools. Sendet sie einen anderen Wert, lehnt Marinara den Aufruf ab und nennt ihr die erlaubten Werte, damit sie es erneut versuchen kann. Groß- und Kleinschreibung zählen: `Celsius` ist nicht `celsius`. Um einen Wert zu entfernen, klick auf das **×** daneben. Ein Wechsel des Typs leert die Liste.
+
+> **Hinweis:** Gemini-Modelle können keine Zahlenliste lesen. Schreib die Zahlen auch in die Beschreibung, damit die KI sie vor ihrem ersten Aufruf kennt.
+
+Mit **Parameter hinzufügen** fügst du weitere Zeilen hinzu, mit der Minus-Schaltfläche einer Zeile entfernst du sie. Eine Zeile ohne Namen fällt beim Speichern weg.
 
 Scheint die KI ein importiertes Tool nie aufzurufen, sind seine Parameter womöglich ungültig. Die App überspringt das Tool dann, ohne dir Bescheid zu geben. Lösche die Parameter und leg sie von Hand neu an.
 
@@ -59,13 +64,13 @@ Scheint die KI ein importiertes Tool nie aufzurufen, sind seine Parameter womög
 
 ## Einen Ausführungstyp wählen
 
-### Static Result
+### Statisches Ergebnis
 
-Ein **Static Result**-Tool gibt bei jedem Aufruf denselben Text zurück. Es braucht keinen externen Dienst. Seine Beschreibung lautet **Returns a fixed string when called.**
+Ein **Statisches Ergebnis**-Tool gibt bei jedem Aufruf denselben Text zurück. Es braucht keinen externen Dienst. Seine Beschreibung lautet **Gibt beim Aufruf einen festen Text zurück.**
 
-Das einzige Feld ist **Static Result**, ein mehrzeiliges Textfeld. Lässt du es leer, gibt das Tool `OK` zurück.
+Das einzige Feld ist **Statisches Ergebnis**, ein mehrzeiliges Textfeld. Lässt du es leer, gibt das Tool `OK` zurück.
 
-Beispiel: ein Tool namens `store_hours` ohne Parameter mit diesem **Static Result**:
+Beispiel: ein Tool namens `store_hours` ohne Parameter mit diesem Wert für **Statisches Ergebnis**:
 
 ```text
 We are open Monday to Friday, 9am to 5pm. We are closed on weekends.
@@ -116,9 +121,9 @@ CUSTOM_TOOL_SCRIPT_ENABLED=true
 
 Wenn die Handy-App Marinara auf dem Handy selbst ausführt, schalte stattdessen **Run custom script tools** (eigene Skript-Tools ausführen) unter **Settings → Advanced → Custom script tools** (Einstellungen → Erweitert → Eigene Skript-Tools) ein. Die Änderung gilt sofort.
 
-Das einzige Feld ist **Script Body**. Das Skript liest `args` (die Werte, die die KI gesendet hat) und muss mit `return` ein Ergebnis zurückgeben. `JSON`, `Math` und `Date` stehen zur Verfügung.
+Das einzige Feld ist **Skriptinhalt**. Das Skript liest `args` (die Werte, die die KI gesendet hat) und muss mit `return` ein Ergebnis zurückgeben. `JSON`, `Math` und `Date` stehen zur Verfügung.
 
-Beispiel: ein Tool namens `add_numbers` mit zwei erforderlichen Number-Parametern `x` und `y` und diesem **Script Body**:
+Beispiel: ein Tool namens `add_numbers` mit zwei erforderlichen Number-Parametern `x` und `y` und diesem **Skriptinhalt**:
 
 ```js
 const result = args.x + args.y;
@@ -126,6 +131,19 @@ return { sum: result };
 ```
 
 Ruft die KI es mit `x` = 2 und `y` = 3 auf, gibt das Tool die Summe 5 zurück. Wirft das Skript einen Fehler, bekommt die KI ein Fehlerergebnis.
+
+Um nachzuvollziehen, was ein Skript tut, schreib mit `console.log`, `console.info`, `console.debug`, `console.warn` oder `console.error` in seine Konsole:
+
+```js
+console.log("Adding", args);
+```
+
+Die KI sieht diese Ausgabe nie. Du findest sie an zwei Stellen:
+
+- Im Server-Log, mit dem Namen des Tools. `console.warn` und `console.error` erzeugen eine Warnung, die das Log standardmäßig zeigt. Die anderen drei erscheinen nur auf der Stufe `debug`. Siehe [Log-Stufen](../CONFIGURATION.md#logging-levels).
+- Zusammen mit dem Fehler unter **Letzte Fehler** des Tools, wenn der Aufruf fehlgeschlagen ist. Siehe [Prüfen, wie ein Tool in deinen Chats funktioniert](#see-how-a-tool-does-in-your-chats).
+
+Marinara behält die ersten 20 Einträge jedes Aufrufs und bis zu 512 Zeichen pro Eintrag, auch wenn das Skript einen Fehler auslöst oder sein Zeitlimit erreicht. `args` und `context` können Text aus deinem Chat enthalten, also prüfe das Log, bevor du es teilst.
 
 Ein Skript führt echten Code auf deinem Server aus, und zwar in einer Sandbox (einem abgeschotteten Bereich, der begrenzt, was Code darf):
 
@@ -178,10 +196,28 @@ Wenn es nicht funktioniert hat: Prüfe, ob **Modell darf Tools nutzen** eingesch
 Du kannst ein Tool auch einem Agenten statt einem Chat geben.
 
 1. Öffne **Library → Agents** (Bibliothek → Agenten) und darin einen Agenten.
-2. Öffne seine Gruppe **Tools / Function Calling**.
+2. Öffne seine Gruppe **Tools / Funktionsaufrufe**.
 3. Schalte die Tools ein, die dieser Agent nutzen darf.
 
 **Modell darf Tools nutzen** im Bereich **Funktionsaufrufe** des Chats musst du trotzdem einschalten. Die Fußzeile des Agenten-Editors erinnert dich daran. Mehr zu Agenten allgemein findest du unter [Eigene Agenten erstellen](../agents/custom-agents.md).
+
+<a id="see-how-a-tool-does-in-your-chats"></a>
+
+## Prüfen, wie ein Tool in deinen Chats funktioniert
+
+Marinara kann zählen, wie oft die KI jedes eigene Tool aufruft und wie oft ein Aufruf fehlschlägt. So findest du heraus, ob die KI falsche Werte sendet oder das Tool selbst scheitert.
+
+1. Öffne **Einstellungen → Erweitert → Lorebooks** und schalte **Lorebook- und Tool-Statistik** ein. Die Option ist standardmäßig aus. Gezählt werden nur Aufrufe, während sie eingeschaltet ist.
+2. Nutze das Tool in einem Chat oder über einen Agenten.
+3. Öffne **Bibliothek → Eigene Tools** und klick auf das Tool. Die Gruppe **Nutzung** unten im Editor zeigt **Aufrufe**, **Fehlgeschlagene Aufrufe** und **Letzter Aufruf**.
+
+**Letzte Fehler** listet die letzten fünf Fehler auf, den neuesten zuerst. Jeder zeigt die Zeit und die Argumente, also die von der KI gesendeten Werte. Lange Argumente werden gekürzt. Hat ein Skript vor dem Fehler in seine Konsole geschrieben, klick auf **Konsolenausgabe**, um sie zu lesen. In der Tool-Liste steht bei jedem Tool mit fehlgeschlagenen Aufrufen ein roter Hinweis, etwa **2 von 9 Aufrufen fehlgeschlagen**.
+
+Beginnt ein Fehler mit `Invalid arguments`, hat die KI falsche Werte gesendet und das Tool wurde nicht ausgeführt. Beschreibe die Parameter genauer oder schalte **Erforderlich** für einen Wert aus, ohne den das Tool auskommt. Klick dann auf **Statistik löschen**, um die Zählung neu zu beginnen.
+
+Wenn du ein Tool löschst, werden auch seine Statistiken gelöscht. Beim Export werden sie nicht mitgenommen.
+
+Das Server-Log erhält ebenfalls für jeden fehlgeschlagenen Aufruf eine Warnung, auch bei ausgeschalteter Option. Sie nennt das Tool, seinen Typ und den Fehler, aber nie die Adresse eines Webhooks. Die Argumente erscheinen nur auf der Stufe `debug` im Log. Siehe [Log-Stufen](../CONFIGURATION.md#logging-levels).
 
 ## Tools exportieren und importieren
 

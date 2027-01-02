@@ -2,13 +2,13 @@
 
 Este guia conecta um workflow local de imagem para vídeo do LTX 2.3 no ComfyUI aos Storyboards do Game mode, para que cada quadro do storyboard vire um clipe de vídeo curto. É uma configuração avançada, para jogadores com uma GPU local e o ComfyUI, e se baseia em [Workflows de vídeo do ComfyUI](comfyui.md#comfyui-video-workflows). Alguns jogadores chamam isso de Story Mode. No Marinara, os controles se chamam **Game mode** e **Storyboards**.
 
-A configuração foi montada com imagens de primeiro quadro do **Krea 2** e com o Image style **Z-Image Turbo Narrative**. Outras contas de imagem devem funcionar, desde que aceitem prompts de cena descritivos em linguagem natural. O vídeo LTX é renderizado localmente no ComfyUI. Se a imagem do primeiro quadro é gerada localmente ou por um serviço hospedado depende da conta de imagem que você escolher.
+A configuração foi montada com imagens de primeiro quadro do **Krea 2** e com o Image style **Z-Image Turbo Narrative**. Outras conexões de imagem devem funcionar, desde que aceitem prompts de cena descritivos em linguagem natural. O vídeo LTX é renderizado localmente no ComfyUI. Se a imagem do primeiro quadro é gerada localmente ou por um serviço hospedado depende da conexão de imagem que você escolher.
 
 O caminho completo tem estas etapas:
 
 1. O GM escreve um turno de narração.
 2. O Animation planner devolve um `imagePrompt` e um `narrationBeat`.
-3. O `imagePrompt` vai para a conta de imagem e vira a ilustração do primeiro quadro.
+3. O `imagePrompt` vai para a conexão de imagem e vira a ilustração do primeiro quadro.
 4. Com **Image-aware shot planning** (planejamento de tomadas com base na imagem) ativado (o padrão), o agente primeiro ajusta o `narrationBeat` à imagem pronta. Depois ele passa pelo **Narration passthrough** e vira `%prompt%`.
 5. O primeiro quadro e o prompt vão para o workflow do LTX 2.3 no ComfyUI, que cria um clipe MP4.
 
@@ -21,10 +21,10 @@ Você precisa de:
 1. Um ComfyUI local funcionando e acessível para Marinara. Veja [Configuração de workflows do ComfyUI](comfyui.md).
 2. Uma GPU com VRAM suficiente (a memória da sua placa de vídeo). Uma placa de 8 GB pode servir para um primeiro teste em 480p com um quadro-chave.
 3. O workflow editável `ltx-director-simple`, ou um grafo equivalente de imagem para vídeo do LTX 2.3 que conclua no ComfyUI, e a exportação dele em formato de API, `ltx-director-simple-api`.
-4. Uma conta de imagem no Marinara para as ilustrações do primeiro quadro.
-5. O agente **Storyboard**, baixado em **Agents → Agent organizer** (agentes → Organizador de agentes) e ativado para a partida em **Chat settings → Agents** (configurações do chat → agentes). Veja [Guia do agente Storyboard](../game/storyboard.md).
+4. Uma conexão de imagem no Marinara para as ilustrações do primeiro quadro.
+5. O agente **Storyboard**, baixado em **Biblioteca → Agentes** e ativado para a partida em **Configurações do chat → Agentes**. Veja [Guia do agente Storyboard](../game/storyboard.md).
 
-O workflow editável e a exportação de API dele são arquivos diferentes. Abra `ltx-director-simple` no ComfyUI, instale todos os nós personalizados que o ComfyUI Manager apontar como ausentes e teste o grafo por lá. Importe `ltx-director-simple-api` no Marinara. A cada mudança de nó ou de modelo, exporte o grafo de novo em formato de API e substitua o JSON no modelo de vídeo do Marinara. Não cole no Marinara o workflow normal do editor visual.
+O workflow editável e a exportação de API dele são arquivos diferentes. Abra `ltx-director-simple` no ComfyUI, instale todos os nós personalizados que o ComfyUI Manager apontar como ausentes e teste o grafo por lá. Importe `ltx-director-simple-api` no Marinara. A cada mudança de nó ou de modelo, exporte o grafo de novo em formato de API e substitua o JSON na conexão do Marinara. Não cole no Marinara o workflow normal do editor visual.
 
 ## Prepare o workflow de API do ComfyUI
 
@@ -55,9 +55,9 @@ Na exportação de API, substitua os valores correspondentes por estes marcadore
 | `%duration_seconds%` | A duração do clipe, em segundos |
 | `%length%` | A duração como contagem de quadros, no padrão de 16 FPS do Marinara |
 | `%fps%` | A taxa de quadros que Marinara usa |
-| `%width%`, `%height%` | As dimensões, a partir da resolução e da proporção de tela da conta de vídeo |
+| `%width%`, `%height%` | As dimensões, a partir da resolução e da proporção de tela da conexão de vídeo |
 | `%seed%` | Uma nova semente aleatória a cada requisição |
-| `%model%` | Valor opcional de modelo vindo da conta, quando o workflow não fixa o modelo do nó de carregamento |
+| `%model%` | Valor opcional de modelo vindo da conexão, quando o workflow não fixa o modelo do nó de carregamento |
 
 Marinara também pode preencher `%length_s%`, `%global_prompt%`, `%local_prompts%` e `%segment_lengths%`. Esses quatro são opcionais. O caminho simples não precisa deles e envia o prompt por `%prompt%`.
 
@@ -79,25 +79,25 @@ A imagem de referência fica dentro do array `segments` do `timeline_data` do LT
 1. Coloque o workflow editável na fila do ComfyUI e confirme que ele cria um MP4 que reproduz normalmente.
 2. Selecione **Save (API Format)**, **Export (API)** ou **Export to API**, de acordo com a sua versão do ComfyUI.
 3. Adicione ou confira os marcadores no novo JSON de API.
-4. Substitua o workflow guardado no modelo de vídeo do Marinara.
+4. Substitua o workflow guardado na conexão do Marinara.
 
 Se você excluir um nó e continuar usando uma exportação antiga, sobram referências a um nó que não existe mais. O ComfyUI então recusa a requisição.
 
-## Crie a conta de vídeo
+## Crie a conexão de vídeo
 
-1. Clique em **Connections** (Conexões) na barra superior e depois em **Add** (adicionar).
-2. Clique em **Video** nos chips de tipo e escolha **ComfyUI**.
+1. Abra **Biblioteca → Conexões**.
+2. Clique em **Nova conexão** e escolha uma conexão de **Geração de vídeos**.
 3. Informe o **Address** (endereço), normalmente `http://127.0.0.1:8188` quando o ComfyUI roda no mesmo computador, e clique em **Connect** (conectar).
 4. Marque **Video** e clique em **Done** (concluir). O campo do modelo pode ficar vazio. Digite um nome ali só quando o workflow usa `%model%`.
 5. Abra o modelo de vídeo da conta e cole o workflow completo em formato de API em **ComfyUI workflow (required)** (fluxo de trabalho do ComfyUI, obrigatório).
 6. Para o primeiro teste com pouca VRAM, escolha seis segundos de duração padrão, **16:9** e 480p em **Video defaults** (padrões de vídeo).
-7. Clique em **Save** (salvar).
+7. Salve a conexão.
 
 Um teste de conexão só com texto não exercita `%reference_image_name%`. Depois de salvar, teste a geração de imagem para vídeo a partir de uma imagem da Gallery ou de um Storyboard.
 
 ## Configure o chat de Game mode
 
-Abra o chat de Game mode e depois **Chat settings → Agents**. Ative primeiro **Enable agents**, **Enable storyboards** e, no cartão **Illustrator**, **Enable scene videos** (ativar os vídeos de cena). A apresentação Storyboard optimized do assistente de configuração não ativa o agente.
+Abra o chat de Game mode e depois **Configurações do chat → Agentes**. Ative primeiro **Ativar agentes** e **Ativar os storyboards**. A apresentação Storyboard optimized da página de configuração não ativa o agente.
 
 ### Illustrator
 
@@ -112,7 +112,7 @@ Abra o chat de Game mode e depois **Chat settings → Agents**. Ative primeiro *
 
 O Animation planner já recebe o contexto de aparência dos personagens do turno, por isso **Attach card appearance** fica desativado, para não acrescentar essa informação duas vezes. **Storyboard first frame** também evita repetir a direção de arte da campanha em volta da cena de primeiro quadro já pronta do planner.
 
-**Send avatar references** controla as imagens de referência enviadas ao serviço de imagem do primeiro quadro. Ele não controla a entrada de primeiro quadro do LTX: o LTX recebe a ilustração pronta por meio de `%reference_image_name%`. Só ative as referências de avatar depois de confirmar que a sua conta de imagem tem suporte a elas e que elas ajudam.
+**Enviar referências de avatar** controla as imagens de referência enviadas ao serviço de imagem do primeiro quadro. Ele não controla a entrada de primeiro quadro do LTX: o LTX recebe a ilustração pronta por meio de `%reference_image_name%`. Só ative as referências de avatar depois de confirmar que a sua conexão de imagem tem suporte a elas e que elas ajudam.
 
 O primeiro quadro pesa muito na qualidade da animação. Ele deve mostrar exatamente o instante anterior ao movimento planejado, com o sujeito, o trajeto, as mãos, a porta, o objeto ou o alvo bem visíveis.
 
@@ -120,7 +120,7 @@ O primeiro quadro pesa muito na qualidade da animação. Ele deve mostrar exatam
 
 | Configuração | Valor recomendado |
 | --- | --- |
-| **Video model** | A conta do LTX 2.3 no ComfyUI que você criou |
+| **Modelo de vídeo** | A conexão do LTX 2.3 no ComfyUI que você criou |
 | **Game video prompt** | **Narration passthrough** |
 
 **Game video prompt** controla as animações manuais da Gallery e do Game assets. Os clipes do Storyboard podem usar o próprio prompt sem mudar essas animações.
@@ -197,7 +197,7 @@ O workflow de API não corresponde ao grafo instalado. Procure um nó excluído,
 
 ### As imagens são criadas, mas os vídeos não
 
-Verifique **Automatic storyboard animations** e o **Video model** do Game mode. As animações precisam da ilustração do primeiro quadro e de uma conta de vídeo selecionada.
+Verifique **Animações automáticas do storyboard** e o **Modelo de vídeo** do Game mode. As animações precisam da ilustração do primeiro quadro e de uma conexão de vídeo selecionada.
 
 ### O LTX não recebe imagem inicial
 
@@ -221,7 +221,7 @@ Fechar a requisição do navegador ou perder a conexão pode interromper a consu
 
 ### O workflow funciona no ComfyUI, mas falha a partir do Marinara
 
-Compare o JSON salvo na conta com a sua exportação de API mais recente. Verifique a URL base, a grafia dos marcadores, os nós personalizados, os caminhos de modelo, o nó de saída, as dimensões e os campos de duração. O grafo editável pode funcionar enquanto Marinara ainda guarda um instantâneo exportado mais antigo.
+Compare o JSON salvo na conexão com a sua exportação de API mais recente. Verifique a URL base, a grafia dos marcadores, os nós personalizados, os caminhos de modelo, o nó de saída, as dimensões e os campos de duração. O grafo editável pode funcionar enquanto Marinara ainda guarda um instantâneo exportado mais antigo.
 
 Para rastreamentos no servidor, ative o log de depuração e procure por `[debug/game/storyboard-video]` e `[video-gen/comfyui]`. Uma requisição saudável mostra o prompt global concluído, o nome do arquivo de imagem de referência enviado, a duração, a contagem de quadros e um ID de prompt na fila do ComfyUI.
 

@@ -72,8 +72,8 @@ Czat od razu znika z listy, a na kilka sekund pojawia się komunikat **Przeniesi
 
 Jeśli czat ma kilka gałęzi, okno podaje ich liczbę i daje dwie możliwości:
 
-- **Delete This Branch Only** (usunięcie tylko tej gałęzi) usuwa klikniętą gałąź.
-- **Delete All N branches** (usunięcie wszystkich N gałęzi) usuwa wszystkie gałęzie w grupie.
+- **Usuń tylko tę gałąź** usuwa klikniętą gałąź.
+- **Usuń wszystkie gałęzie (N)** usuwa wszystkie gałęzie w grupie.
 
 Jak zarządzać gałęziami bez usuwania czatu, opisuje [Gałęzie czatu](branches.md).
 
@@ -101,7 +101,7 @@ Foldery grupują czaty w obrębie jednej zakładki trybu.
 | Cel | Co zrobić |
 | --- | --- |
 | Zmiana nazwy folderu | Wybierz **Zmień nazwę** w menu ⋯ wiersza folderu (albo kliknij wiersz folderu prawym przyciskiem myszy), kliknij go dwukrotnie albo dotknij dwukrotnie, albo ustaw na nim fokus i naciśnij <kbd>F2</kbd>. Pusta nazwa jest ignorowana. |
-| Usunięcie folderu | Wybierz **Usuń folder** w menu ⋯ wiersza folderu albo kliknij wiersz folderu prawym przyciskiem myszy. Gdy folder zawiera czaty, pojawia się okno **Delete Folder** (usunięcie folderu). Czaty przechodzą do folderu nadrzędnego lub na poziom główny i nie są usuwane. |
+| Usunięcie folderu | Wybierz **Usuń folder** w menu ⋯ wiersza folderu albo kliknij wiersz folderu prawym przyciskiem myszy. Gdy folder zawiera czaty, pojawia się okno **Usuń folder**. Czaty przechodzą do folderu nadrzędnego lub na poziom główny i nie są usuwane. |
 | Utworzenie folderu wewnątrz folderu | Wybierz **Nowy podfolder** w menu ⋯ wiersza folderu. Foldery można zagnieżdżać do sześciu poziomów: zobacz [Foldery wewnątrz folderów](../characters/library-organization.md#folders-inside-folders). |
 | Przeniesienie folderu do innego | Wybierz **Przenieś folder** w menu ⋯ wiersza folderu i wskaż miejsce docelowe albo przeciągnij go na nazwę drugiego folderu. |
 | Zmiana kolejności folderów | Przeciągnij folder w górę lub w dół. Menu sortowania przełącza się na **Custom** (własna). |

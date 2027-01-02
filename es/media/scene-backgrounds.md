@@ -25,7 +25,7 @@ No necesitas agregar Illustrator al chat para esto. Se ejecuta una vez y no inic
 
 Marinara construye el prompt (las instrucciones enviadas a la IA) a partir de la escena: en un juego, esto incluye el género, el escenario, el lugar, el clima y la hora del día. La imagen usa el tamaño de lienzo **Backgrounds** (Fondos), de 1280 por 720 píxeles salvo que lo cambies en **Biblioteca → Configuraciones de chat → Ajustes de imagen → Lienzos**.
 
-Si no funcionó: "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection." significa que no se encontró ningún modelo de imagen. Configura uno como se describe en **Antes de empezar**. Si el botón **Fondo** está atenuado, Illustrator no está instalado: haz clic en **Obtener Illustrator** debajo de los botones.
+Si no funcionó: "No image model is set for Illustrator or as the Images default in the Connections sidebar." significa que no se encontró ningún modelo de imagen. Configura uno como se describe en **Antes de empezar**. Si el botón **Fondo** está atenuado, Illustrator no está instalado: haz clic en **Obtener Illustrator** debajo de los botones.
 
 ## Un fondo nuevo para cada lugar nuevo
 
@@ -34,7 +34,7 @@ Con esta opción activada, Illustrator dibuja un fondo cuando la historia llega 
 1. Agrega **Illustrator** al chat: en **Ajustes del chat → Agentes**, activa **Activar agentes** y luego agrega **Illustrator** desde **Imágenes y sonido**.
 2. En la tarjeta **Illustrator**, activa **Generar fondos de escena**.
 
-Illustrator revisa la escena según su **Image Run Interval** (Intervalo de generación de imágenes), cada 5 mensajes salvo que lo cambies. Para que revise cada respuesta, usa las [comprobaciones con un modelo de decisión](#check-every-reply-with-a-decision-model). En Game Mode, el interruptor **Game Illustrator** también abarca los fondos.
+Illustrator revisa la escena según su **Intervalo de generación de imágenes**, cada 5 mensajes salvo que lo cambies. Para que revise cada respuesta, usa las [comprobaciones con un modelo de decisión](#check-every-reply-with-a-decision-model). En Game Mode, el interruptor **Ilustrador del juego** también abarca los fondos.
 
 <a id="reusing-pictures-you-already-have"></a>
 
@@ -48,7 +48,7 @@ Antes de dibujar un lugar nuevo, Illustrator busca una imagen que ya tengas, en 
 
 No importan las mayúsculas, los acentos ni "'s", y el nombre más específico tiene prioridad sobre un simple `bedroom.png`. Si alguna coincide, se muestra (con el clima de la historia, cuando existe esa versión) y no se dibuja nada. Solo un lugar sin coincidencias recibe una imagen nueva.
 
-Si nada coincide por nombre y activaste **Reuse a library background that looks like the place** (Reutilizar un fondo de la biblioteca que se parezca al lugar) en la tarjeta de Illustrator, un [modelo de decisión que lee imágenes](../connections/decision-models.md#features-that-look-at-pictures) examina hasta 4 imágenes de la biblioteca que compartan una palabra con el lugar y muestra una que coincida. Cuando tu modelo de **Embeddings** lee imágenes, como el modelo integrado Nemotron-3.5-Embed-1B, las 2 imágenes que más se parecen al lugar van primero, aunque no compartan ninguna palabra con él (consulta [Modelo de embeddings integrado](../connections/providers-reference.md#built-in-embedding-model)). Solo se dibuja una nueva cuando ninguna coincide. Está desactivado de forma predeterminada y aparece en gris sin un modelo así.
+Si nada coincide por nombre y activaste **Reutilizar un fondo de la biblioteca que se parezca al lugar** en un cuadro de búsqueda de imágenes del chat, de personajes, de personas y de sprites. Haz clic en un resultado para añadirlo a tu mensaje. La pestaña **Imágenes** tiene la tarjeta de Illustrator, un [modelo de decisión que lee imágenes](../connections/decision-models.md#features-that-look-at-pictures) examina hasta 4 imágenes de la biblioteca que compartan una palabra con el lugar y muestra una que coincida. Cuando tu modelo de **Embeddings** lee imágenes, como el modelo integrado Nemotron-3.5-Embed-1B, las 2 imágenes que más se parecen al lugar van primero, aunque no compartan ninguna palabra con él (consulta [Modelo de embeddings integrado](../connections/providers-reference.md#built-in-embedding-model)). Solo se dibuja una nueva cuando ninguna coincide. Está desactivado de forma predeterminada y aparece en gris sin un modelo así.
 
 Para asegurarte de que un lugar conserve su imagen, ponle al archivo el nombre del lugar (`kitchen.png` para "Kitchen") o asígnale una etiqueta de dos o más palabras, como `smith house kitchen` (consulta [Etiquetar un fondo](../appearance/chat-backgrounds.md#tag-a-background)). Las etiquetas de una sola palabra como `kitchen` o `night` se ignoran aquí, porque suelen describir el aspecto de una imagen.
 
@@ -138,7 +138,7 @@ Si no funcionó: sin un modelo de decisión elegido, la lista aparece desactivad
 1. Abre **Configuración → Medios → Valores predeterminados de generación**.
 2. Activa **Revisar los prompts antes de enviarlos**.
 
-Entonces se abre una ventana **Review Image Prompt** (Revisar prompt de imagen) antes de cada solicitud de imagen, incluidos los fondos dibujados. Edita el prompt y el prompt negativo y luego haz clic en **Generate** (Generar) para enviar o en **Cancel** (Cancelar) para detener. El texto que escribes se envía exactamente como está escrito.
+Entonces se abre una ventana **Revisar el prompt de imagen** antes de cada solicitud de imagen, incluidos los fondos dibujados. Edita el prompt y el prompt negativo y luego haz clic en **Generar** para enviar o en **Cancelar** para detener. El texto que escribes se envía exactamente como está escrito.
 
 ## Guías relacionadas
 

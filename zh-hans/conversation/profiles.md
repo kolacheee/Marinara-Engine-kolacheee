@@ -6,12 +6,12 @@
 
 ## 这些字段在哪里
 
-这些字段位于编辑器的 **Conversation**(对话) 区域。
+这些字段位于编辑器的 **对话资料** 区域。
 
-1. 在 **Character editor**(角色编辑器) 中打开角色，或在 **Persona editor**(用户角色编辑器) 中打开用户角色。进入的方法是：从顶栏打开 **Characters** 或 **Personas** 面板，然后点击对应卡片（参见[创建和编辑角色](../characters/creating-and-editing-characters.md)和[用户角色](../characters/personas.md)）。
-2. 点击编辑器侧面板中的 **Conversation**。
+1. 在 **角色编辑器** 中打开角色，或在 **人设编辑器** 中打开用户角色。进入的方法是：打开 **资料库** > **角色** 或 **资料库** > **人设**，然后点击对应卡片（参见[创建和编辑角色](../characters/creating-and-editing-characters.md)和[用户角色](../characters/personas.md)）。
+2. 在 **此卡片上**（用户角色中是 **此用户角色上**）下，点击 **对话资料**。
 
-该区域包含 **Convo display name**(对话显示名称) 和 **About me**(自我介绍)。角色还有 **Convo behavior**(对话行为) 和 **Weekly schedule**(每周日程)，后者可以用 **Edit schedule**(编辑日程) 或 **Create schedule**(创建日程)，参见[日程](schedules.md)。角色的自拍指令位于 **Images**(图片) 区域的 **Selfie instructions**(自拍指令) 下。见[自拍](selfies.md)。
+该区域包含 **显示名称** 和 **关于我**。角色还有 **行为** 和 **每周日程**，后者可以用 **编辑日程** 或 **创建日程**，参见[日程](schedules.md)。角色的自拍指令位于 **图片** 区域的 **自拍指令** 下。见[自拍](selfies.md)。
 
 ## 设置显示名称
 
@@ -60,7 +60,7 @@
 
 ## 让角色更改自己的 About me
 
-这是一个高级选项。名为 `update_about_me` 的工具可以让角色在聊天过程中编辑自己的简介。它默认关闭。要使用它，请打开 **Chat settings → Function calling**(聊天设置 → 函数调用)，开启 **Enable tool use**(启用工具调用)，然后添加 `update_about_me` 工具。
+这是一个高级选项。名为 `update_about_me` 的工具可以让角色在聊天过程中编辑自己的简介。它默认关闭。要使用它，请打开 **聊天设置 → 函数调用**，开启 **允许模型使用工具**，然后添加 `update_about_me` 工具。
 
 角色可以在两种范围中选一种：
 
@@ -74,9 +74,9 @@
 | 宏 | 值 |
 | --- | --- |
 | `{{convo_display}}` | 正在回复的角色的显示名称。 |
-| `{{char_about}}` | 角色当前生效的 About me。 |
-| `{{persona_about}}` | 用户角色当前生效的 About me。 |
-| `{{convo_behavior}}` | 角色的 Convo behavior。 |
+| `{{char_about}}` | 角色当前生效的 **About me**。 |
+| `{{persona_about}}` | 用户角色当前生效的 **About me**。 |
+| `{{convo_behavior}}` | 角色的 **Convo behavior**。 |
 
 ## 相关指南
 

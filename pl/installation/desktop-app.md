@@ -121,13 +121,13 @@ Gdy aplikacja działa, jej ikona jest w obszarze powiadomień paska zadań (Wind
 | **Move data folder…** (Przenieś folder danych…) | Przenosi dane do innego folderu lub na inny dysk. |
 | **Quit Marinara Engine** | Zatrzymuje aplikację. |
 
-Jeśli uruchamiasz model na tym komputerze, wyłącz **Hardware acceleration**, żeby zostawić mu pamięć karty graficznej. Okno rysuje wtedy procesor, więc aplikacja włącza też [**Reduce motion and effects**](../appearance/appearance-settings.md#other-app-style-controls) (ograniczenie animacji i efektów otoczenia). To ustawienie działa też na innych urządzeniach, które otwierają tę samą kopię aplikacji Marinara Engine.
+Jeśli uruchamiasz model na tym komputerze, wyłącz **Akceleracja sprzętowa**, żeby zostawić mu pamięć karty graficznej. Okno rysuje wtedy procesor, więc aplikacja włącza też [**Ogranicz efekty otoczenia**](../appearance/appearance-settings.md#effects). To ustawienie działa też na innych urządzeniach, które otwierają tę samą kopię aplikacji Marinara Engine.
 
-Żeby zachować efekty, wyłącz **Reduce motion and effects** w **Settings → Appearance → App style** (ustawienia, wygląd, styl aplikacji). Aplikacja włączy to ustawienie ponownie dopiero wtedy, gdy następnym razem wyłączysz **Hardware acceleration**. Gdy włączysz **Hardware acceleration** z powrotem, efekty też wrócą, chyba że to ustawienie zostało zmienione ręcznie.
+Żeby zachować efekty, wyłącz **Ogranicz efekty otoczenia** w **Ustawienia → Wygląd → Efekty**. Aplikacja włączy to ustawienie ponownie dopiero wtedy, gdy następnym razem wyłączysz **Akceleracja sprzętowa**. Gdy włączysz **Akceleracja sprzętowa** z powrotem, efekty też wrócą, chyba że to ustawienie zostało zmienione ręcznie.
 
 Jeśli w twoim systemie Linux nie widać ikony, uruchom aplikację jeszcze raz, a okno wróci. Żeby zakończyć jej pracę, naciśnij <kbd>Ctrl</kbd>+<kbd>Q</kbd>.
 
-Żeby nadać aplikacji inną ikonę, użyj ustawienia [**App icon**](../appearance/appearance-settings.md#app-icon) (ikona aplikacji) w **Settings → Appearance → App style**. Ikona na pasku menu systemu macOS się nie zmienia.
+Żeby nadać aplikacji inną ikonę, użyj ustawienia [**Ikona aplikacji**](../appearance/appearance-settings.md#app-icon) (ikona aplikacji) w **Ustawienia → Wygląd → Motyw**. Ikona na pasku menu systemu macOS się nie zmienia.
 
 Menu i własne komunikaty aplikacji są w języku wybranym w **Settings → General → App behavior → Language** (ustawienia, ogólne, zachowanie aplikacji, język).
 
@@ -148,9 +148,9 @@ Instalacja z pliku `.deb` nie potrafi podmienić się sama, tak samo jak AppImag
 
 ## Przełącz na kanał przedpremierowy
 
-Aplikacja przychodzi z kanałem **Latest stable**, czyli najnowszym wydaniem. Możesz przełączyć ją na gałąź przedpremierową, taką jak **Staging/UAT**, aby wypróbować nowe funkcje przed ich wydaniem. Wersje przedpremierowe mogą być niedokończone.
+Aplikacja przychodzi z kanałem **Latest stable**, czyli najnowszym wydaniem. Możesz przełączyć ją na gałąź przedpremierową, taką jak **Staging/UAT** albo **ui/kolacheee**, aby wypróbować nowe funkcje przed ich wydaniem. Wersje przedpremierowe mogą być niedokończone.
 
-1. Otwórz **Settings → Advanced → Server & updates** (Ustawienia → Zaawansowane → Serwer i aktualizacje) i znajdź **Release channel** (kanał wydań).
+1. Otwórz **Ustawienia → Zaawansowane → Aktualizacje** i znajdź **Kanał wydań**.
 2. Wybierz kanał. Wiersz pod spodem mówi, czym jest ten kanał.
 3. Kliknij **Switch channel** (zmień kanał), a potem **Accept** (akceptuj) w pytaniu aplikacji.
 4. Kliknij **Restart now** (uruchom ponownie teraz) albo **Later** (później), aby przełączyć się przy następnym uruchomieniu aplikacji.
@@ -228,7 +228,7 @@ Aplikacja desktopowa odpowiada tylko własnemu komputerowi, chyba że wiersz `HO
    HOST=0.0.0.0
    ```
 
-3. W aplikacji kliknij **Restart server** (Uruchom ponownie serwer) w **Settings → Advanced → Server & updates** (ustawienia, zaawansowane, serwer i aktualizacje).
+3. W aplikacji kliknij **Uruchom ponownie serwer** w **Ustawienia → Zaawansowane → Serwer**.
 4. Ustaw logowanie. Zobacz [Dostęp zdalny](../REMOTE_ACCESS.md#option-1-login-recommended).
 
 Sekcja **Settings → Advanced → Access** (ustawienia, zaawansowane, dostęp) pokazuje potem adres dla telefonu i jego kod QR. Dalsze kroki znajdziesz w sekcji [Dostęp z telefonu lub tabletu](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet).

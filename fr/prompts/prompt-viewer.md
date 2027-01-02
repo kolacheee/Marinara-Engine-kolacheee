@@ -22,7 +22,7 @@ Il s'ouvre dans son propre onglet. Si un chat est ouvert, il part de ce chat : s
 
 Sur téléphone ou tablette verticale, les colonnes se trouvent derrière **Sources / Prompt / Editor**. Cliquer sur un bloc ouvre Editor.
 
-## Inspect, Summaries et Settings
+## Inspection, résumés et réglages
 
 Les boutons en haut ouvrent ces vues dans la page ; **Retour** revient aux colonnes.
 

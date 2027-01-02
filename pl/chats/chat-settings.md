@@ -49,7 +49,7 @@ To, które sekcje widać, zależy od trybu czatu. Sekcję **Impersonate** opisuj
 - **Nazwa czatu**: nazwa na liście czatów. Kliknij ją, aby ją zmienić. Nazwa nigdy nie trafia do modelu.
 - **Gałęzie czatu**: przełączanie, zmiana nazw, eksport i import gałęzi. Zobacz [Gałęzie czatu](branches.md).
 - **Connection** (połączenie): model, który odpowiada w tym czacie. Opis niżej.
-- **Card Field Alternatives** (Warianty pól karty): wybiera alternatywną wersję pola karty dla tego czatu. Zobacz [Używanie wariantu pola w wybranych czatach](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
+- **Alternatywne pola karty** (Warianty pól karty): wybiera alternatywną wersję pola karty dla tego czatu. Zobacz [Używanie wariantu pola w wybranych czatach](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - **Preset promptu**: zapisana struktura promptu dla tego czatu. W grze zawiera też styl historii, przemoc, granice treści i wytyczne kategorii. Zobacz [Zmiana ustawień podczas gry](../game/story-settings.md#change-them-during-a-game).
 - **Preset variables** (Zmienne presetu): wybory zmiennych presetu promptu w tym czacie. Zobacz [Zmienne presetu](../prompts/preset-variables.md). (Roleplay, gdy preset ma zmienne.)
 - **Parametry zaawansowane**: nadpisuje w tym czacie ustawienia generowania, takie jak temperatura. Zobacz [Parametry generowania](../prompts/generation-parameters.md).
@@ -59,6 +59,7 @@ To, które sekcje widać, zależy od trybu czatu. Sekcję **Impersonate** opisuj
 - **Ruleset** (zestaw zasad): rozgrywa czat według zestawu zasad stołowych, z rzutami kośćmi i testami umiejętności oraz arkuszami postaci. Zobacz [Roleplay: gra z zestawem zasad](../roleplay/rulesets.md). (Roleplay.)
 - **Party** (drużyna): zastępuje sekcje **Persona** i **Characters**, łącząc je w jednym miejscu. (Game.)
 - **Czat grupowy**: kto zabiera głos w grupie. Zobacz [Czaty grupowe](group-chats.md). (Czaty z więcej niż jedną postacią.)
+- **Zastąpienie scenariusza**: daje temu czatowi własny scenariusz zamiast scenariusza postaci. Zobacz [Zastąpienie scenariusza](group-chats.md#scenario-override-roleplay). (Roleplay z jedną postacią. W grupie pole znajduje się w sekcji **Czat grupowy**.)
 - **Skrypty regex z zakresem**: osobne dla każdego czatu ustawienie skryptów regex należących do postaci. Zobacz [Skrypty regex](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting). (Widoczne tylko wtedy, gdy postać w czacie ma przypisane skrypty.)
 - **Zmienne czatu**: nazwany tekst, którego używasz ponownie przez `{{name}}`. Opis niżej.
 - **Połączone czaty**: łączy czat z innym czatem. Zobacz [Łączenie czatu Conversation z czatem Roleplay lub Game](connected-chats.md).
@@ -66,20 +67,20 @@ To, które sekcje widać, zależy od trybu czatu. Sekcję **Impersonate** opisuj
 - **Podsumowania**: przeglądanie i tworzenie podsumowań. Zobacz [Memory Recall i podsumowania czatu](../agents/memory.md#summaries-in-roleplay). (Tam, gdzie działają podsumowania.)
 - **Aktywny kontekst**: pokazuje lorebooki, wpisy Podsumowania czatu i inny kontekst aktywny w tym czacie. Zobacz [Budżety tokenów i rekurencja](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context) oraz [Sprawdzanie, których podsumowań użyła odpowiedź](../agents/memory.md#see-which-summaries-a-reply-used).
 - **Agents** (agenci): włącza pomocników. Zobacz [Agenci: pomocnicy AI w czatach](../agents/agents-overview.md).
-- **Agent activity** (aktywność agentów): pokazuje, co zrobili agenci. Pozwala ponownie uruchomić trackery, ponowić lub zatrzymać agentów i wyczyścić trackery. Zobacz [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, z włączonymi agentami lub funkcją Advanced Memory.)
-- **Author's Notes** (notatki autora): notatka, którą model czyta w każdej turze. Zobacz [Author's Notes](../roleplay/getting-started.md#authors-notes). (Roleplay.)
+- **Aktywność agentów**: pokazuje, co zrobili agenci. Pozwala ponownie uruchomić trackery, ponowić lub zatrzymać agentów i wyczyścić trackery. Zobacz [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, z włączonymi agentami lub funkcją Advanced Memory.)
+- **Notatki autora**: notatka, którą model czyta w każdej turze. Zobacz [Author's Notes](../roleplay/getting-started.md#authors-notes). (Roleplay.)
 - **Tło**: obraz tła czatu. W trybie Roleplay jest tam też **Efekt pogody**, który ręcznie włącza deszcz, śnieg i inną pogodę. (Roleplay, Game.)
 - **Gallery** (galeria): obrazy i filmy czatu. Zobacz [Galeria czatu](chat-gallery.md).
 - **Widgets** (widgety): to, które widgety paska HUD są widoczne w grze. (Game.)
 - **Combat style** (Styl walki) i **Icon packs** (Pakiety ikon): przebieg walk i grafiki używane jako ikony w tej grze. (Game.)
 - **Scene instructions** (Instrukcje sceny): instrukcje czatu sceny. Zobacz [Sceny: odgałęzienie roleplayu](../roleplay/scenes.md). (Czaty scen.)
 - **Impersonate**: ustawienia komendy `/impersonate`. (Roleplay.)
-- **Memory Recall**: pamięta wcześniejsze części czatu. Zobacz [Memory Recall i podsumowania czatu](../agents/memory.md). (Niedostępne w wersji Lite.)
+- **Przywoływanie pamięci**: pamięta wcześniejsze części czatu. Zobacz [Memory Recall i podsumowania czatu](../agents/memory.md). (Niedostępne w wersji Lite.)
 - **Wywoływanie funkcji**: pozwala modelowi używać w tym czacie narzędzi (funkcji).
 - **Translation** (tłumaczenie): automatyczne tłumaczenie wiadomości. Zobacz [Tłumaczenie wiadomości](../integrations/message-translation.md).
 - **Zużycie**: tokeny zużyte przez ten czat oraz koszt, jeśli usługa go podaje. Zobacz [Sprawdzanie zużycia czatu](#see-what-a-chat-used).
 
-Czaty Conversation mają też sekcje Autonomous Messaging (postacie piszą do ciebie pierwsze), Commands (działania, które postacie podejmują same), **Automatic Summarization** (Automatyczne podsumowywanie) oraz sekcje notatek. Opisuje je przewodnik [Tryb Conversation: pierwsze kroki](../conversation/getting-started.md).
+Czaty Conversation mają też autonomiczne wiadomości (postacie piszą do ciebie pierwsze), Commands (działania, które postacie podejmują same) i **Podsumowania**. Opisuje je przewodnik [Tryb Conversation: pierwsze kroki](../conversation/getting-started.md).
 
 ## Wybór modelu dla czatu
 
@@ -121,13 +122,13 @@ Zmienna czatu to nazwa fragmentu tekstu. Na przykład dodaj zmienną `char1` o w
 
 Twoja wiadomość nadal pokazuje wpisany tag. Tylko model widzi wartość. Zasady nadawania nazw i współpracy zmiennych z `{{setvar}}` opisuje sekcja [Zmienne czatu](../prompts/macros.md#chat-variables).
 
-Przy wielu zmiennych kliknij **Search and edit all in the State Editor** (szukaj i edytuj wszystko w State Editor). Pokazuje wszystkie zmienne na jednej liście, więc możesz je przeszukiwać, edytować, wklejać wiele naraz jako JSON i przejrzeć zmiany przed zapisem. Zobacz [State Editor](../roleplay/hud-and-trackers.md#the-state-editor).
+Przy wielu zmiennych kliknij **Przeszukuj i edytuj wszystko w Edytorze stanu** (szukaj i edytuj wszystko w State Editor). Pokazuje wszystkie zmienne na jednej liście, więc możesz je przeszukiwać, edytować, wklejać wiele naraz jako JSON i przejrzeć zmiany przed zapisem. Zobacz [State Editor](../roleplay/hud-and-trackers.md#the-state-editor).
 
 ## Konfiguracje czatu
 
 Konfiguracja czatu to zapisany zestaw ustawień czatu, który da się zastosować w innych czatach. Na komputerze pasek konfiguracji czatu znajduje się w trybie **Edytuj** u góry panelu. Nie pojawia się w trybie Game. Zapisywanie, stosowanie, import, eksport i wybór konfiguracji domyślnej opisuje przewodnik [Konfiguracje czatu](settings-profiles.md).
 
-## Pomoc, trackery i Reset View
+## Pomoc, trackery i Resetuj widok
 
 Te przyciski są na pasku tytułu.
 
@@ -136,7 +137,7 @@ Te przyciski są na pasku tytułu.
 - **Favorite layout** (ulubiony układ, pinezka) zapisuje to rozmieszczenie dla nowych czatów. Zobacz [Wybieranie układu dla nowych czatów](windows-and-layouts.md#choose-a-layout-for-new-chats).
 - **Panel trackerów** (kość) włącza lub wyłącza panel w czacie Roleplay korzystającym z agentów lub funkcji Advanced Memory. Jest na pasku tytułu niezależnie od tego, czy ustawienia czatu są zadokowane, czy pływające. Przełącznik **Panel trackerów** w widoku **Szybki dostęp** (obok **Agenci** i **Tłumacz**) oraz pozycja **Panel trackerów** w **Agenci → Sterowanie trackerami** to ten sam przełącznik. Znajdziesz go, wpisując "tracker" w polu **Znajdź ustawienie** lub w **Ctrl+K**. Na komputerze panel otwiera się obok czatu (nad krawędzią czatu na iPadzie trzymanym poziomo). Na telefonie lub tablecie trzymanym w dowolnej orientacji otwiera go pasek sceny pod górnym paskiem. Zmienia też ustawienie Panel trackerów w **Ustawienia → Roleplay → Panel trackerów**.
 
-Gdy panel trackerów nie jest widoczny, trackery na komputerze korzystają z [okna Trackers](../roleplay/hud-and-trackers.md#the-trackers-window). Jeśli obok wiadomości jest mało miejsca, okno zaczyna jako mały przycisk **Trackers**. Użyj kości, aby znów pokazać panel trackerów.
+Gdy panel trackerów nie jest widoczny, trackery na komputerze korzystają z [okna Trackers](../roleplay/hud-and-trackers.md#the-trackers-window). Jeśli obok wiadomości jest mało miejsca, okno zaczyna jako mały przycisk **Trackery**. Użyj kości, aby znów pokazać panel trackerów.
 
 ## Okna i układy
 
@@ -148,7 +149,7 @@ Gdy panel trackerów nie jest widoczny, trackery na komputerze korzystają z [ok
 <a id="the-phones-chat-tools-menu"></a>
 <a id="changing-how-chat-windows-look"></a>
 
-Na komputerze Chat Settings to okno, które możesz [przesuwać, skalować, przypinać i blokować](windows-and-layouts.md#move-pin-and-lock-a-chat-window). [Każdą sekcję możesz też wydzielić](windows-and-layouts.md#pop-a-section-out-into-its-own-window) do osobnego okna. [Każdy czat zapamiętuje swój układ](windows-and-layouts.md#each-chat-keeps-its-own-layout), a gwiazdka obok **Reset view** zapisuje [ulubiony układ dla nowych czatów](windows-and-layouts.md#choose-a-layout-for-new-chats). Zobacz [Okna, panele i układy](windows-and-layouts.md), w tym [Menu Narzędzia czatu na telefonie](windows-and-layouts.md#the-phones-chat-tools-menu) i [Zmiana wyglądu okien czatu](windows-and-layouts.md#change-how-chat-windows-look).
+Na komputerze Chat Settings to okno, które możesz [przesuwać, skalować, przypinać i blokować](windows-and-layouts.md#move-pin-and-lock-a-chat-window). [Każdą sekcję możesz też wydzielić](windows-and-layouts.md#pop-a-section-out-into-its-own-window) do osobnego okna. [Każdy czat zapamiętuje swój układ](windows-and-layouts.md#each-chat-keeps-its-own-layout), a gwiazdka obok **Resetuj widok** zapisuje [ulubiony układ dla nowych czatów](windows-and-layouts.md#choose-a-layout-for-new-chats). Zobacz [Okna, panele i układy](windows-and-layouts.md), w tym [Menu Narzędzia czatu na telefonie](windows-and-layouts.md#the-phones-chat-tools-menu) i [Zmiana wyglądu okien czatu](windows-and-layouts.md#change-how-chat-windows-look).
 
 ## Powiązane przewodniki
 

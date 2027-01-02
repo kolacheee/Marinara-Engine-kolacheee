@@ -60,7 +60,7 @@ Marinara는 그 메시지를 포함해 그 지점까지의 채팅을 새 분기�
 ### 분기 이름 바꾸기
 
 1. **Chat branches**에서 분기 줄의 연필 버튼을 클릭하세요.
-2. **Rename Branch**(분기 이름 변경) 창("Set a display name for this chat branch.")에 새 이름을 입력하세요.
+2. **Rename branch**(분기 이름 변경) 창("Set a display name for this chat branch.")에 새 이름을 입력하세요.
 3. **Rename**(이름 바꾸기)을 클릭하세요.
 
 비어 있거나 바뀌지 않은 이름은 무시됩니다.
@@ -68,11 +68,11 @@ Marinara는 그 메시지를 포함해 그 지점까지의 채팅을 새 분기�
 ### 분기 삭제하기
 
 1. **Chat branches**에서 분기 줄의 휴지통 버튼을 클릭하세요.
-2. **Delete Branch**(분기 삭제) 창("이 분기를 삭제하시겠습니까? 최근 삭제 항목으로 이동하며 30일 동안 복원할 수 있습니다.")에서 **Delete**(삭제)를 클릭하세요.
+2. **Delete branch**(분기 삭제) 창("이 분기를 삭제하시겠습니까? 최근 삭제 항목으로 이동하며 30일 동안 복원할 수 있습니다.")에서 **Delete**(삭제)를 클릭하세요.
 
 그 분기와 그 안의 메시지만 지워집니다. 다른 분기는 그대로 남습니다.
 
-분기가 둘 이상이면 섹션 아래쪽에 **Delete All Branches**(모든 분기 삭제)가 나타납니다. 이 버튼은 "분기 N개를 모두 삭제하시겠습니까? 최근 삭제 항목으로 이동하며 30일 동안 복원할 수 있습니다."라고 묻습니다. **Delete all**(전체 삭제)로 확정하세요. 채팅 목록에서 시작할 수도 있습니다. 분기가 있는 채팅을 목록에서 삭제하면 **Delete This Branch Only**(이 분기만 삭제)와 **Delete All N branches**가 제시됩니다. [채팅 목록 관리](managing-chats.md#delete-a-chat)를 참고하세요.
+분기가 둘 이상이면 섹션 아래쪽에 **Delete all branches**(모든 분기 삭제)가 나타납니다. 이 버튼은 "분기 N개를 모두 삭제하시겠습니까? 최근 삭제 항목으로 이동하며 30일 동안 복원할 수 있습니다."라고 묻습니다. **Delete all**(전체 삭제)로 확정하세요. 채팅 목록에서 시작할 수도 있습니다. 분기가 있는 채팅을 목록에서 삭제하면 **Delete this branch only**(이 분기만 삭제)와 **Delete all N Branches**가 제시됩니다. [채팅 목록 관리](managing-chats.md#delete-a-chat)를 참고하세요.
 
 ### 파일을 새 분기로 가져오기
 

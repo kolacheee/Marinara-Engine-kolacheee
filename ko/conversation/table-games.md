@@ -2,7 +2,7 @@
 
 이 가이드에서는 Conversation 채팅의 캐릭터와 겨루는 Last Card, Chess, Poker, 8-Ball Pool, Tic-Tac-Toe, Rock-Paper-Scissors를 설명합니다. Marinara는 카드를 나누거나 게임판을 차리고, 모든 규칙을 적용하며, 자리에 앉은 캐릭터가 자기 수를 각자의 말투로 이야기하게 합니다. 게임을 하는 동안에는 메시지 입력란 위에 실시간 게임판이 나타납니다.
 
-게임은 모두 선택 사항인 패키지입니다. 원하는 게임을 **Agents**(에이전트) → **Agent organizer**에서 설치하고, 카탈로그가 요구하면 Marinara를 다시 시작하세요. 설치하지 않은 게임은 슬래시 명령어가 없고, 게임 선택 목록에 나오지 않으며, **Commands**(명령어) 스위치도 숨겨져 있습니다.
+게임은 모두 선택 사항인 패키지입니다. 원하는 게임을 **Library → Agents**(라이브러리 → 에이전트)에서 설치하고, 카탈로그가 요구하면 Marinara를 다시 시작하세요. 설치하지 않은 게임은 슬래시 명령어가 없고, 게임 선택 목록에 나오지 않으며, **Commands**(명령어) 스위치도 숨겨져 있습니다.
 
 모든 게임에 적용되는 규칙은 다음과 같습니다.
 
@@ -92,9 +92,9 @@
 
 ## Tic-Tac-Toe와 Rock-Paper-Scissors
 
-**Tic-Tac-Toe**에서는 상대를 고르고, **X**, **O**, 무작위 표시 중에서 내가 쓸 것을 고르세요. X가 먼저 둡니다. 내 턴에 빈 칸을 클릭하세요. 규칙에 어긋난 수는 막히고, 승리와 무승부는 자동으로 감지됩니다.
+**Tic-tac-toe**에서는 상대를 고르고, **X**, **O**, 무작위 표시 중에서 내가 쓸 것을 고르세요. X가 먼저 둡니다. 내 턴에 빈 칸을 클릭하세요. 규칙에 어긋난 수는 막히고, 승리와 무승부는 자동으로 감지됩니다.
 
-**Rock-Paper-Scissors**에서는 상대를 고르고, 3판 2선승, 5판 3선승, 7판 4선승 중에서 고르세요. 매 라운드 **Rock**, **Paper**, **Scissors** 중 하나를 고르세요. 선택은 양쪽이 모두 낼 때까지 숨겨져 있다가, 그다음 결과와 점수가 업데이트됩니다.
+**Rock-paper-scissors**에서는 상대를 고르고, 3판 2선승, 5판 3선승, 7판 4선승 중에서 고르세요. 매 라운드 **Rock**, **Paper**, **Scissors** 중 하나를 고르세요. 선택은 양쪽이 모두 낼 때까지 숨겨져 있다가, 그다음 결과와 점수가 업데이트됩니다.
 
 ## Blackjack, Five Letters와 그 밖의 게임 패키지
 
@@ -111,7 +111,7 @@ Blackjack과 Five Letters도 Conversation mode용 공식 게임 패키지입니�
 - **Chess**: **Resign**. 먼저 "Resign and end this game?"이라고 묻습니다.
 - **Poker**: **End game**. 먼저 "End this poker game?"이라고 묻습니다. 세션이 끝난 뒤에는 **Close**라고 표시됩니다.
 - **8-Ball Pool**: **End game**. 먼저 "End this pool game?"이라고 묻습니다. 경기가 끝난 뒤에는 **Close**라고 표시됩니다.
-- **Tic-Tac-Toe**와 **Rock-Paper-Scissors**: 게임판의 닫기 또는 종료 버튼으로 경기를 지우세요.
+- **Tic-tac-toe**와 **Rock-paper-scissors**: 게임판의 닫기 또는 종료 버튼으로 경기를 지우세요.
 
 게임을 일찍 끝내면 그 게임의 상태가 삭제되고 승자는 기록되지 않습니다.
 

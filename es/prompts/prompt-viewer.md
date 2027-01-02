@@ -22,7 +22,7 @@ Se abre en su propia pestaña. Si lo abres mientras hay un chat abierto, parte d
 
 En un teléfono o tableta vertical, las columnas se eligen con **Sources / Prompt / Editor**. Al tocar un bloque se abre Editor.
 
-## Inspect, Summaries y Settings
+## Inspeccionar, resúmenes y ajustes
 
 Los botones superiores abren estas vistas dentro de la página; **Volver** vuelve a las columnas.
 

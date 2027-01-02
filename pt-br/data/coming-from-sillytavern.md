@@ -19,10 +19,10 @@ Para trazer os seus personagens, chats, presets e World Info, veja [Importar do 
 | Chats em grupo | [Chats em grupo](../chats/group-chats.md) | Adicione dois ou mais personagens a um chat | [Mostre-me](#show-groupChats) |
 | Cards de personagem, saudações alternativas | [Cards de personagem](../characters/import-export.md) | Biblioteca → **Personagens** → **Importar**. As saudações alternativas viram swipes da primeira mensagem | |
 | Quick Replies | [Respostas rápidas e comandos de barra](../chats/guided-and-impersonate.md) | Configurações → **Conversando** → **Caixa de mensagem** → **Respostas rápidas** (ativadas inicialmente), ou digite `/` | [Mostre-me](#show-quickReplies) |
-| Extensions (Summarize, Image Generation…) | [Agentes](../agents/agents-overview.md) | Biblioteca → **Agents** (agentes), depois ative por chat | [Mostre-me](#show-agents) |
-| Summarize, Vector Storage | [Recuperação de memórias e resumos](../agents/memory.md) | Configurações do chat → **Memory Recall** (recuperação de memórias) | [Mostre-me](#show-memory) |
+| Extensions (Summarize, Image Generation…) | [Agentes](../agents/agents-overview.md) | Biblioteca → **Agentes**, depois ative por chat | [Mostre-me](#show-agents) |
+| Summarize, Vector Storage | [Recuperação de memórias e resumos](../agents/memory.md) | Configurações do chat → **Recuperação de memórias** | [Mostre-me](#show-memory) |
 | Data Bank | [Fontes de conhecimento](../agents/knowledge-sources.md) | Biblioteca → **Agentes** → **Knowledge Retrieval** ou **Knowledge Router**, depois ative por chat (Roleplay) | [Mostre-me](#show-knowledgeSources) |
-| API Connections, Connection Profiles | [Conexões](../connections/connecting-to-a-provider.md) | Biblioteca → **Connections** (conexões) | [Mostre-me](#show-connections) |
+| API Connections, Connection Profiles | [Conexões](../connections/connecting-to-a-provider.md) | Biblioteca → **Conexões** | [Mostre-me](#show-connections) |
 | Prompt Itemization | [Espiar o prompt](../chats/peek-prompt.md) | A resposta mais recente da IA → **⋯** → **Espiar o prompt** | [Mostre-me](#show-peekPrompt) |
 | Extensão AIO Prompt Viewer | [AIO](../prompts/prompt-viewer.md) | O botão **AIO** (🥞) na barra superior, ou busque `aio` | |
 | Checkpoints, ramificações | [Ramificações](../chats/branches.md) | Uma mensagem → **Branch from here** (ramificar a partir daqui) | [Mostre-me](#show-branches) |

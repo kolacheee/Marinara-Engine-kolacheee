@@ -108,10 +108,10 @@ Character Tracker(角色追踪器) 可以替你更换服装和形态。在它的
 
 ## 导入或导出衣橱
 
-在 **Wardrobe** 中点击 **Import / Export**(导入 / 导出)，打开 **Import / Export wardrobe**(导入 / 导出衣橱)。
+打开 **衣橱** 标题旁的 **⋯** 菜单。
 
-- **Export JSON**(导出 JSON) 将角色卡的服装和变身形态下载为一个 JSON 文件。勾选 **Include N pictures**(包含 N 张图片)（N 是图片数量）可把参考图和头像图片放进文件，文件也会更大。
-- **Import JSON**(导入 JSON) 可从 Marinara 衣橱导出文件、Slurp 衣橱、角色卡 JSON 或服装列表加载项目。把文件拖到框中，或粘贴 JSON，然后点击 **Preview items**(预览项目)。勾选需要的项目，再点击 **Import N items**(导入 N 个项目)。开启 **Replace current wardrobe**(替换当前衣橱) 会替换现有项目，而不是追加到后面。
+- **导出 JSON** 将角色卡的服装和变身形态下载为一个 JSON 文件。**导出含 N 张图片的 JSON**（N 是图片数量）还会把参考图和头像图片放进文件，文件也会更大。
+- **导入 JSON 文件…** 可从 Marinara 衣橱导出文件、Slurp 衣橱、角色卡 JSON 或服装列表加载项目。**粘贴 JSON…** 接受剪贴板里的相同文本。两种方式都会直接在 **衣橱** 区域打开列表：勾选需要的项目，再添加即可。
 
 超过 100 个项目上限的部分会被忽略。点击 **Save** 保留导入的项目。
 

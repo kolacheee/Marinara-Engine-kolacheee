@@ -70,7 +70,7 @@ Dos botones te ayudan a gestionar los perfiles:
 - **Hybrid**: una mezcla de frases y etiquetas. Una opción general segura.
 - **Danbooru tags**: etiquetas cortas separadas por comas al estilo Danbooru. Lo mejor para checkpoints de anime SDXL como Illustrious, Pony y NovelAI.
 - **Tags**: palabras clave cortas separadas por comas, sin la convención de Danbooru.
-- **Natural language**: frases simples. Lo mejor para modelos que leen prosa, como DALL-E y los modelos Z-Image Turbo.
+- **Lenguaje natural**: frases simples. Lo mejor para modelos que leen prosa, como GPT Image y los modelos Z-Image Turbo.
 - **Off**: conserva el texto del prompt ensamblado en su orden original, incluidas las etiquetas repetidas. Elígelo cuando tu modelo de imagen necesite secuencias exactas de etiquetas.
 
 ### Gramática del prompt: Off
@@ -89,9 +89,9 @@ Con **Off**, Illustrator conserva tus etiquetas de **Illustration** configuradas
 
 Puedes seleccionar la gramática **Off** en un perfil que agregue etiquetas de estilo. El perfil integrado **Off** también deja vacíos sus campos de estilo. Tus perfiles guardados conservan su gramática actual hasta que la cambies.
 
-## El Test bench
+## El banco de pruebas
 
-El **Test bench** (banco de pruebas), dentro del editor de Style Profiles, previsualiza exactamente lo que Marinara enviaría, sin crear una imagen real.
+El **Banco de pruebas**, dentro del editor de Style Profiles, previsualiza exactamente lo que Marinara enviaría, sin crear una imagen real.
 
 1. Elige un **Image kind** (por ejemplo, retrato o fondo).
 2. Escribe un prompt aproximado en **Sample input**.
@@ -105,7 +105,7 @@ Antes de que cualquier solicitud de imagen salga de Marinara, la app compila tu 
 
 - elimina etiquetas casi duplicadas, como una etiqueta de calidad repetida;
 - mueve frases negativas simples como "avoid text" o "no watermark" al prompt negativo;
-- mantiene tus propias palabras en las imágenes de fondo, ilustración y selfie, pero destila tus palabras hasta dejar etiquetas visuales cortas que reconoce en las imágenes de retrato, avatar y sprite; y
+- mantiene tus propias palabras, excepto en las imágenes de avatar: ahí solo conserva las etiquetas visuales cortas que reconoce, salvo que la gramática sea **Lenguaje natural**; y
 - añade las etiquetas por imagen del perfil para el tipo de imagen que se está creando.
 
 ## Ejemplo de antes y después
@@ -119,16 +119,16 @@ masterpiece, masterpiece, red-haired knight, no watermark
 El Test bench muestra entonces este **Final positive prompt**:
 
 ```
-detailed eyes, solo, upper body, portrait, looking at viewer, anime screencap, masterpiece, best quality, absurdres
+masterpiece, best quality, absurdres, anime screencap, detailed eyes, solo, portrait, upper body, looking at viewer, red-haired knight
 ```
 
 Pasaron tres cosas:
 
 - "no watermark" salió del prompt positivo y pasó al **Final negative prompt**. La nota de limpieza cuenta este cambio.
-- El perfil añadió sus propias etiquetas de estilo, sus etiquetas por imagen de retrato y sus etiquetas de calidad. El "masterpiece" del resultado viene de las etiquetas del propio perfil, no de las palabras que escribiste.
-- Tus palabras escritas fueron destiladas. Para las imágenes de retrato, el compilador mantiene solo los fragmentos que reconoce como señales visuales claras. "red-haired knight" no es una de ellas, así que se descartó.
+- El perfil añadió sus propias etiquetas de calidad y estilo, y luego sus etiquetas por imagen de retrato. El "masterpiece" del resultado viene de las etiquetas del propio perfil. Las dos copias que escribiste se eliminaron como duplicados.
+- Tus propias palabras, "red-haired knight", se conservaron tal como las escribiste.
 
-Si tus palabras del sujeto desaparecen en un retrato, avatar o sprite, prueba el tipo de imagen **illustration** en su lugar. Ese tipo mantiene tus propias palabras.
+Si tus palabras del sujeto desaparecen en un avatar, prueba un perfil con la gramática **Lenguaje natural**. Esa gramática mantiene tus propias palabras.
 
 ## Orden de prioridad: chat, conexión y luego global
 

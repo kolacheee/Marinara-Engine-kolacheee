@@ -6,12 +6,12 @@
 
 ## 셀카 켜기
 
-**시작하기 전에:** **Agents**(에이전트) → **Agent organizer**에서 **Illustrator**를 설치하고, 이미지 계정을 추가하세요. 이미지 계정은 그림을 만들어 주는 서비스의 계정입니다([이미지 생성 제공자와 설정](../media/image-providers.md) 참고).
+시작하기 전에: **Library → Agents**(라이브러리 → 에이전트)에서 **Illustrator**를 설치하고 이미지 연결을 추가하세요. 이미지 연결은 그림을 만드는 서비스의 키나 주소를 저장한 것입니다([이미지 생성 제공자와 설정](../media/image-providers.md) 참고).
 
 1. Conversation 채팅을 열고 **Chat settings**(채팅 설정)를 여세요.
 2. **Agents** 섹션을 찾아 **Illustrator settings**(Illustrator 설정)를 여세요.
 3. **Generated selfies**(생성된 셀카)를 켜세요. 아래에 셀카 설정이 나타납니다.
-4. **Selfie model**(셀카 연결)에서 이미지 계정을 고르거나, 비워 두어 기본 Images 모델(**Connections → Jobs**(연결 → 작업))을 쓰세요.
+4. **Selfie model**(셀카 모델)에서 이미지 연결을 고르거나, 비워 두어 기본 Images 모델(**Connections → Jobs**(연결 → 작업))을 쓰세요.
 
 **Generated selfies**를 켜면 이 채팅의 마스터 **Commands**(명령어) 스위치도 함께 켜집니다.
 
@@ -23,8 +23,8 @@
 
 이 설정은 모두 **Illustrator settings**에 있으며 현재 채팅에만 적용됩니다.
 
-- **Selfie model**: 그림을 그리는 이미지 계정입니다. 기본값은 **Default Images model**로, **Connections → Jobs**의 기본 Images 모델을 씁니다. 이 필드에는 실제로 쓰일 모델이 표시됩니다. 기본 Images 모델이 없으면 **None (no default Images model)**이라고 표시됩니다.
-- **Prompt model**(프롬프트 모델): 그림 설명을 쓰는 텍스트 모델입니다. 기본값은 **Agent default**(에이전트 기본값)이며, Illustrator 전용 모델이 있으면 그 모델을, 없으면 Agents 모델을, 그것도 없으면 채팅의 모델을 씁니다. 이 필드에는 실제로 쓰일 모델이 표시됩니다.
+- **Selfie model**: 그림을 그리는 이미지 연결입니다. 기본값은 **Images default**(기본 이미지 모델)로, **Connections → Jobs**의 기본 Images 모델을 씁니다. 기본 Images 모델이 없으면 **None (no default Images model)**(없음, 기본 이미지 모델 없음)이라고 표시됩니다.
+- **Prompt model**(프롬프트 모델): 그림 설명을 쓰는 텍스트 모델입니다. 기본값은 **Agent default**(에이전트 기본값)이며, Illustrator 전용 모델이 있으면 그 모델을, 없으면 Agents 모델을, 그것도 없으면 채팅의 모델을 씁니다.
 - **Image style**(이미지 스타일): "anime"처럼 그림체를 나타내는 단어를 모아 저장해 둔 것입니다. 기본값은 **Settings → Images & video → Style profiles**(설정 → 이미지 및 동영상 → 스타일 프로필)에 있는 기본 스타일입니다. [이미지 스타일 프로필](../media/style-profiles.md)을 참고하세요.
 - **Images per generation**(생성당 이미지 수): 그림이나 셀카마다 몇 가지 변형을 만들지 정합니다.
 - **Resolution**(해상도): 이미지 크기입니다. 셀카에 이미지 모델이 있으면 표시됩니다. 기본값은 896x1152입니다.
@@ -51,7 +51,7 @@
    - `/selfie me in the rain`: 내 페르소나입니다. `myself`나 페르소나 이름도 사용할 수 있습니다.
    - `/selfie Emma with="James, me" at the beach`: 단체 셀카입니다. Emma가 찍고, James와 내가 함께 나옵니다. `with=`를 이름 뒤에 붙여 최대 6명까지 지정할 수 있습니다. 전체 이름, 성이 없어도 한 캐릭터가 특정되는 이름, 또는 `me`를 적으세요.
 2. **Send**를 클릭하거나, 이 채팅 모드에서 **Send on Enter**가 켜져 있으면 <kbd>Enter</kbd>를 누르세요. 명령어 메뉴가 아직 열려 있으면 <kbd>Enter</kbd>를 한 번 더 눌러 전송하세요.
-3. **Review image and video prompts**(전송 전에 미디어 프롬프트 표시)가 켜져 있으면(**Settings → Images & video → Overall generations**) 프롬프트를 검토하거나 고친 다음 **Generate**를 클릭하세요. 취소하면 이미지 요청이 전송되지 않습니다.
+3. **Review prompts before sending**(전송 전 프롬프트 검토)가 켜져 있으면(**Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)) 프롬프트를 검토하거나 고친 다음 **Generate**를 클릭하세요. 취소하면 이미지 요청이 전송되지 않습니다.
 
 셀카는 찍힌 인물이 보낸 새 메시지로 도착하며 갤러리에 저장됩니다. 내 셀카는 내 메시지로 게시되며, 답변을 요청하지 않습니다. 캐릭터에게서 답을 받고 싶다면 메시지를 보내세요. 캐릭터가 보낸 셀카와 마찬가지로, 이후 응답에서는 사진에 무엇이 나오는지 짧은 메모로 알 수 있습니다.
 
@@ -83,7 +83,7 @@
 
 그룹 채팅에서 **Character exchanges**를 켜면(**Chat settings → Autonomous messaging**), 캐릭터가 채팅의 다른 캐릭터와 함께 셀카를 찍을 수도 있습니다. 태그에 이름을 적으면 사진에 그 인물들이 모두 나옵니다. **Character exchanges**가 꺼져 있거나 채팅에 없는 캐릭터 이름을 적은 경우에는 셀카를 보낸 캐릭터만 나옵니다. **Character exchanges**가 꺼져 있으면 캐릭터가 자신의 답변에서 "group selfie with everyone"을 요청해도 마찬가지입니다. 직접 같은 문구를 입력해 요청하면 이전과 같이 채팅의 모든 캐릭터가 나옵니다.
 
-작동하지 않는 경우: 메시지에 `[selfie...]`라는 글자가 그대로 보이면 채팅이 Conversation mode인지, **Commands**와 **Selfies**가 켜져 있는지, **Generated selfies**가 켜져 있고 **Selfie model**이나 기본 Images 모델이 정해져 있는지 확인하세요. 생성이 시작된 뒤 실패한다면 이미지 계정의 오류를 확인하세요.
+작동하지 않는 경우: 메시지에 `[selfie...]`라는 글자가 그대로 보이면 채팅이 Conversation mode인지, **Commands**와 **Selfies**가 켜져 있는지, **Generated selfies**가 켜져 있고 **Selfie model**이나 기본 Images 모델이 정해져 있는지 확인하세요. 생성이 시작된 뒤 실패한다면 이미지 연결의 오류를 확인하세요.
 
 ## 셀카 다시 만들기
 
@@ -92,7 +92,7 @@
 3. 원한다면 프롬프트를 고치세요. **Character prompts**(캐릭터 프롬프트)도 포함됩니다. **Image model**(이미지 연결)을 고르거나, **Chat's image provider**(채팅의 이미지 연결)를 그대로 두세요.
 4. **Generate image**(이미지 생성)를 클릭하세요.
 
-새 그림이 메시지의 기존 그림을 대신합니다. 기존 그림은 갤러리에 남습니다. 프롬프트를 그대로 두면 새 그림에도 무엇을 보여 주는지 설명하는 문장이 유지됩니다. 프롬프트나 **Character prompts**를 편집하거나 **Inpaint image**를 쓰면 그 문장이 사라집니다. 시도할 때마다 이미지 요청 1번이 듭니다.
+새 그림이 메시지의 기존 그림을 대신합니다. 기존 그림은 갤러리에 남습니다. 프롬프트를 그대로 두면 새 그림에도 무엇을 보여 주는지 설명하는 문장이 유지됩니다. 프롬프트나 **Character prompts**를 편집하거나 **Inpaint image**를 쓰면 그 문장이 사라집니다. 시도할 때마다 이미지 요청 1번이 듭니다. 이 옵션이 생기기 전에 만든 그림은 채팅의 셀카 연결을 사용하며, 네거티브 프롬프트와 캐릭터 프롬프트가 저장되어 있지 않습니다.
 
 <a id="video-messages"></a>
 
@@ -110,10 +110,10 @@
 
 - **Generated videos**(생성된 동영상): 캐릭터가 스스로 동영상 메시지를 보내게 합니다. 클립 하나가 동영상 요청 1번이므로 새 채팅에서는 기본값이 꺼짐입니다. **Commands** 목록에서는 **Videos**로도 표시됩니다.
 - **Video run interval**(동영상 실행 간격): **Generated videos**를 켠 뒤에 표시됩니다. 클립 사이에 메시지가 몇 개 지나가야 하는지 정합니다. 자동 클립 생성을 멈추려면 **0**으로 설정하세요.
-- **Video model**(비디오 연결): 동영상 계정입니다. **Default video provider**(기본 동영상 연결)는 내 기본값을 씁니다.
+- **Video model**(동영상 모델): 동영상 연결입니다. **Default video provider**(기본 동영상 연결)는 내 기본값을 씁니다.
 - **First frame**(첫 프레임): 클립이 시작되는 그림입니다(아래 참고).
 
-`/video`와 Gallery의 **Video** 버튼은 어느 쪽이든 작동하며 간격을 무시합니다. 클립을 보낸 응답을 스와이프하면 새 스와이프가 자기 클립을 보낼 수 있습니다. 그룹 채팅에서는 캐릭터마다 응답 하나에 클립 하나를 보낼 수 있고, **Settings → Images & video → Video generation**(설정 → 이미지 및 동영상 → 동영상 생성)의 **Max videos per reply**(응답당 동영상 수)(기본값 3)까지입니다.
+`/video`와 Gallery의 **Video** 버튼은 어느 쪽이든 작동하며 간격을 무시합니다. 클립을 보낸 응답을 스와이프하면 새 스와이프가 자기 클립을 보낼 수 있습니다. 그룹 채팅에서는 캐릭터마다 응답 하나에 클립 하나를 보낼 수 있고, **Settings → Media → Video generation**(설정 → 미디어 → 동영상 생성)의 **Videos per reply**(응답당 동영상 수)(기본값 3)까지입니다.
 
 **First frame** 옵션은 다음과 같습니다.
 
@@ -122,9 +122,9 @@
 - **Avatar or sprite**(아바타 또는 스프라이트): 아바타, 아바타가 없으면 전신 스프라이트.
 - **Prompt only (no picture)**(프롬프트만(그림 없음)): 그림이 없습니다. 일부 ComfyUI 워크플로는 그림 없이는 실패합니다. **Send avatar references**에 동영상이 포함되어 있으면 이 옵션은 **Prompt only**(아바타 참조에서 가져옴)를 읽고 아바타에서 시작합니다.
 
-**Review image and video prompts**를 켜면 클립 프롬프트와 함께 셀카 프롬프트도 검토합니다.
+**Review prompts before sending**를 켜면 클립 프롬프트와 함께 셀카 프롬프트도 검토합니다.
 
-WebP 같은 다른 형식의 그림은 동영상 서비스용으로 변환됩니다. 동영상 메시지 하나는 동영상 요청 1번이며, 새 셀카에서 시작하면 이미지 요청 1번이 더 듭니다. **Prompt model**이 동영상 프롬프트를 쓰고, 그 지침은 **Settings → Images & video → Prompt overrides**(설정 → 이미지 및 동영상 → 프롬프트 재정의)의 **Video prompt templates**에 있습니다([이미지와 동영상 프롬프트 재정의](../media/prompt-overrides.md) 참고).
+WebP 같은 다른 형식의 그림은 동영상 서비스용으로 변환됩니다. 동영상 메시지 하나는 동영상 요청 1번이며, 새 셀카에서 시작하면 이미지 요청 1번이 더 듭니다. **Prompt model**이 동영상 프롬프트를 쓰고, **Settings → Media → Prompt overrides → Conversation Video Message**(설정 → 미디어 → 프롬프트 재정의 → 대화 동영상 메시지)에 그 지침이 있습니다.
 
 ## 참고: 셀카 태그
 

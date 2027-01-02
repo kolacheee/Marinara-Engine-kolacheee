@@ -2,7 +2,7 @@
 
 HUD-Widgets sind kleine Panels am linken und rechten Rand des Spielbildschirms. Sie führen Dinge mit wie eine Lebensanzeige, einen Goldzähler oder das Vertrauen eines Verbündeten. HUD steht für Heads-up-Display. Jedes Spiel hat eigene Widgets, getrennt von den HUD-Trackern in Roleplay (siehe [Roleplay-HUD und Tracker](../roleplay/hud-and-trackers.md)).
 
-Ein Spiel kann insgesamt bis zu 4 Widgets haben, beliebig auf die linke und die rechte Seite verteilt. Widgets kommen nur zum Einsatz, wenn **Custom HUD widgets** (eigene HUD-Widgets) für das Spiel eingeschaltet ist. Im Einrichtungsassistenten ist die Option standardmäßig an. Der Game Master (GM) entwirft dann beim Aufbau deiner Welt einen Startsatz.
+Ein Spiel kann insgesamt bis zu 4 Widgets haben, beliebig auf die linke und die rechte Seite verteilt. Widgets kommen nur zum Einsatz, wenn **Eigene HUD-Widgets** für das Spiel eingeschaltet ist. Auf der Einrichtungsseite ist die Option standardmäßig an (unter **Weitere Optionen → Funktionen**). Der Game Master (GM) entwirft dann beim Aufbau deiner Welt einen Startsatz.
 
 ## Widget-Typen
 
@@ -58,7 +58,7 @@ Am Handy erscheinen Widgets als kleine Pillen statt als volle Panels. Tipp auf e
 
 Du kannst Widgets auch selbst entwerfen, statt sie den GM anlegen zu lassen. Den manuellen Editor öffnest du an einer dieser Stellen:
 
-- Im Einrichtungsassistenten: Schalte **Custom HUD widgets** ein und dann **Build widget setup** (Widget-Setup bauen). Der Editor erscheint darunter.
+- Auf der Einrichtungsseite unter **Weitere Optionen → Funktionen**: Schalte **Eigene HUD-Widgets** ein und dann **Widget-Einrichtung erstellen**. Der Editor erscheint darunter.
 - In einem bestehenden Spiel: Öffne **Chat settings** (Chat-Einstellungen) und dann den Bereich **Widgets**.
 
 1. Wähl im Dropdown-Menü einen Widget-Typ und drück auf **Add** (hinzufügen).
@@ -70,7 +70,7 @@ Der Editor zeigt, wie viele der 4 erlaubten Widgets du schon verwendet hast.
 
 ## Widgets über Import und Export teilen
 
-Ein Widget-Layout lässt sich in eine Datei speichern und in ein anderes Spiel laden. Der Einrichtungsassistent und der Bereich **Widgets** der **Chat settings** haben beide diese Schaltflächen.
+Ein Widget-Layout lässt sich in eine Datei speichern und in ein anderes Spiel laden. Die Einrichtungsseite und der Bereich **Widgets** der **Chat-Einstellungen** haben beide diese Schaltflächen.
 
 1. Drück auf **Export widgets** (Widgets exportieren), um deine Widgets als JSON-Datei (ein reines Textdatenformat) herunterzuladen.
 2. Drück in einem anderen Spiel auf **Import widgets** (Widgets importieren) und wähl diese Datei aus.

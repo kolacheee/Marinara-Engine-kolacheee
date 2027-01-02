@@ -4,16 +4,22 @@
 
 ## 我该用哪种记忆功能？
 
-先从 **Memory recall**(记忆功能) 开始。它不需要额外设置，因为 Marinara 可以使用你电脑上的内置嵌入模型。聊天变得很长时，再加上摘要。
+先从 **记忆召回** 开始。它不需要额外设置，因为 **Marinara 自带的搜索** 会在你的电脑上运行（Lite 构建和 Android 除外）。聊天变得很长时，再加上摘要。
 
 | 功能 | 作用 | 适用模式 |
 | --- | --- | --- |
 | **Memory recall** | 从提示词里已放不下的较早消息中，搜索与你刚说的话相关的部分，并加回提示词。 | 所有模式 |
-| **Chat summary**(聊天摘要) | 用简短的回顾取代旧消息。 | Roleplay(角色扮演) |
-| **Automatic summarization**(自动摘要) | 每天做一份摘要，再按周汇总。始终开启。 | Conversation(对话模式) |
-| [**Advanced memory recall**](advanced-memory.md)(高级记忆功能) | 统一管理当前历史、场景摘要和召回的片段。可选。 | Roleplay 和 Game mode(游戏模式) |
+| **摘要**（Roleplay） | 用简短的回顾取代旧消息。 | Roleplay(角色扮演) |
+| **摘要**（Conversation） | 每天做一份摘要，再按周汇总。始终开启。 | Conversation(对话模式) |
+| [**高级记忆回忆**](advanced-memory.md)(高级记忆功能) | 统一管理当前历史、场景摘要和召回的片段。可选，用来替代记忆召回。 | Roleplay 和 Game mode(游戏模式) |
 
-Memory recall 和摘要各管各的，可以同时运行。Game mode 有 Memory recall，也可以选择开启 Advanced memory recall，见[在 Game mode 中](advanced-memory.md#in-game-mode)。它没有自己的摘要功能。
+Memory recall 和摘要各管各的，可以同时运行。Memory recall 和 Advanced memory recall 则不能同时运行，所以在 **聊天设置 → 记忆召回** 中合为一项选择：**记忆** 可设为 **关闭**、**简单** 或 **高级**。
+
+- **简单** 就是记忆召回：找回相关的较早消息并加入提示词。
+- **高级** 就是高级记忆召回：为长篇角色扮演建立并更新记忆。只在 Roleplay 和 Game mode 中显示。Conversation 聊天只有 **关闭** 和 **简单**。
+- **关闭** 不会召回任何内容。
+
+切换后，两种功能各自准备的记忆都会保留。Game mode 有 Memory recall，也可以选择开启 Advanced memory recall，见[在 Game mode 中](advanced-memory.md#in-game-mode)。它没有自己的摘要功能。
 
 可下载的 [Long-Term Memory](built-in-agents.md#long-term-memory) 和 [Memory Nag](built-in-agents.md#memory-nag) 智能体是独立的包，各有自己的记忆库。
 
@@ -25,33 +31,33 @@ Memory recall 依靠嵌入。嵌入就是把一条消息的含义变成一串数
 
 1. 打开一个聊天，点击 **Chat settings**(聊天设置)。
 2. 找到 **Memory recall** 一节。
-3. 开启 **Enable memory recall**。
+3. 将 **记忆** 设为 **简单**。
 
-这个设置按聊天分别保存。在 Conversation 聊天里，以及已经有活动场景的 Roleplay 或 Game 聊天里，它默认开启；其他聊天默认关闭。
+这个设置按聊天分别保存。在 Conversation 聊天里，以及已经有活动场景的 Roleplay 或 Game 聊天里，它初始设为 **简单**；其他聊天初始设为 **关闭**。
 
-Memory recall 关闭期间，Marinara 不会为这个聊天生成新的记忆块，除非聊天里有自定义智能体要读取它们。已有的记忆块会保留。开启后，Marinara 会在后台用关闭期间写下的消息补上记忆块。你可以继续聊天。聊天很长时，这需要一点时间。如果你用某个账号来做嵌入，这些旧消息会发送给对应的服务。
+**记忆** 未设为 **简单** 时，Marinara 不会为这个聊天生成新的记忆块，除非聊天里有自定义智能体要读取它们。已有的记忆块会保留。选择 **简单** 后，Marinara 会在后台用这期间写下的消息补上记忆块。你可以继续聊天。聊天很长时，这需要一点时间。如果你用某个连接来做嵌入，这些旧消息会发送给对应的服务。
 
-如果没有成功：Memory recall 需要一个嵌入来源（见下一节）。如果你什么都没设，Marinara 会使用它的内置模型，所以多数人可以跳过那一节。另外确认 **Memory recall** 一节确实出现了。有些容器构建版本叫 Marinara Lite，它们把这个功能完全关闭了。
+如果没有成功：Memory recall 需要一个嵌入来源（见下一节）。如果你什么都没设，Marinara 会使用 **Marinara 自带的搜索**，所以多数人可以跳过那一节。另外确认 **记忆召回** 一节确实出现了。有些容器构建版本叫 Marinara Lite，它们把这个功能完全关闭了。
 
 <a id="set-the-embedding-source-optional"></a>
 
 ### 设置嵌入来源（可选）
 
-Memory recall 需要一个生成指纹的模型。如果你什么都不设，Marinara 会使用内置嵌入模型（见下文），对多数人来说这是最简单的办法。想改用某个服务，就在账号上设置，而不是在聊天设置里。
+Memory recall 需要一个生成指纹的模型。如果你什么都不设，Marinara 会使用 **Marinara 自带的搜索**（见下文），对多数人来说这是最简单的办法。想改用某个服务，就在账号上设置，而不是在聊天设置里。
 
-开始之前：你需要一个提供嵌入的账号。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
+开始之前：你需要一个提供嵌入的连接。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
 
 1. 打开 **Connections**(连接)，点击模型，打开 **Edit model**(编辑模型)。
 2. 点击 **More**(更多)，找到 **Semantic search (embeddings)**(语义搜索与嵌入)。
 3. 填入嵌入模型名称，例如 `text-embedding-3-small`。
 4. 可选：设置 **Embedding endpoint URL**(嵌入端点 URL)，更改地址。
-5. 可选：用 **Embedding provider**(嵌入服务商) 借用另一个账号的密钥和地址。**Same as this provider**(与此服务商相同) 则使用这个账号自己的密钥和地址。
+5. 可选：用 **嵌入服务商** 借用另一个连接的密钥和地址。**与此服务商相同** 则使用这个连接自己的密钥和地址。
 
-有些服务不提供嵌入。这时 Marinara 会请你另选一个专门的嵌入账号，比如 OpenAI 兼容账号、Google 或内置模型。
+有些服务不提供嵌入。这时 Marinara 会请你另选一个专门的嵌入连接，比如 OpenAI 兼容连接、Google 或内置模型。
 
-想在所有地方都用同一个来源，就在 **Connections** 的 **Jobs**(分工) 标签页上为 **Embeddings**(嵌入) 工作选它。没有自己的嵌入模型的账号会使用它。账号自己的设置仍然优先。
+想在所有地方都用同一个来源，就在 **连接** 的 **任务** 标签页上为 **嵌入** 工作选它（**主模型** 下的 **任务 ›**）。没有自己的嵌入模型的连接会使用它。连接自己的设置仍然优先。
 
-既没有嵌入账号、也没有 **Embeddings** 默认值时，Marinara 会退回内置嵌入模型。它只下载一次，在你的电脑上运行，不需要 API 密钥。见[内置模型设置](../connections/local-model.md)。
+既没有嵌入连接、也没有 **嵌入** 默认值时，Marinara 会退回 **Marinara 自带的搜索**：首次需要时下载一个小模型，在你的电脑上运行，不需要 API 密钥。它不能在 Lite 构建或 Android 上运行。想要更好的效果，尤其是处理英语以外的语言，可以在 **资料库 → 连接 → 此设备上 → 嵌入** 中下载内置嵌入模型。它使用下载 [Sidecar](../connections/local-model.md) 时安装的程序运行。
 
 同一处设置也驱动世界书的语义搜索，所以设置一次就两边都能用。
 
@@ -86,7 +92,7 @@ Memory recall 只会找回提示词里已放不下的消息。整个聊天都能
 - 被 **Context message limit**(上下文消息上限) 排除的消息也算作不在提示词中。
 - 从其他聊天导入的记忆随时都可以被回忆。
 
-要让记忆功能选择任意较早消息，开启 **Enable memory recall** 下方的 **Recall from the whole chat**(从整个聊天中回忆)。这样，记忆往往会重复提示词里已有的消息。这些重复内容会消耗 Token；而且记忆放在聊天历史前面，每回合都会变化，所以服务商的提示词缓存无法复用聊天历史。
+要让记忆功能选择任意较早消息，开启 **从整个聊天中回忆**；它在 **记忆** 设为 **简单** 时显示在下方。这样，记忆往往会重复提示词里已有的消息。这些重复内容会消耗 Token；而且记忆放在聊天历史前面，每回合都会变化，所以服务商的提示词缓存无法复用聊天历史。
 
 回忆到的记忆放在聊天历史的正前方。想自己决定位置，就在聊天的预设里添加一个 **Memory recall** 标记。见[为提示词缓存调整分区顺序](../prompts/presets.md#order-sections-for-prompt-caching)。在 Conversation 提示词中，由 `{{memories}}` 宏决定它们的位置。
 
@@ -94,17 +100,19 @@ Memory recall 只会找回提示词里已放不下的消息。整个聊天都能
 
 ### Memory recall 的行为细节
 
-- **Enable memory recall** 开启时，Marinara 会在每次回复之后在后台生成记忆块。关闭时，只有聊天用到了同时具备 **Access vectors and embeddings**(访问向量和嵌入) 和 **Recalled memories**(召回的记忆) 来源的[自定义智能体](custom-agents.md)，才会生成。
+- **记忆** 设为 **简单** 时，Marinara 会在每次回复之后在后台生成记忆块。其他情况下，只有聊天用到了同时具备 **访问向量和嵌入** 和 **召回的记忆** 来源的[自定义智能体](custom-agents.md)，才会生成。
 - 至少要有 5 条新消息，才会生成一个记忆块。
 - 关系不够近的匹配会被跳过，所以哪怕已经存了记忆，回忆也可能什么都找不到。回忆到的记忆最多占上下文窗口的 15%。
 - 换过嵌入模型之后，旧记忆块就对不上了，重建它们。
 - 删掉一个聊天的消息，它的记忆块也会一起删除。
 
-## Chat summary (Roleplay)
+<a id="summaries-in-roleplay"></a>
 
-Chat summary 把较早的消息压缩成简短的回顾，也就是摘要条目。每个条目既可以让 AI 写，也可以自己写，还能单独开关。它只用于 Roleplay 聊天。
+## Roleplay 中的摘要
 
-打开 **Chat settings**，展开 **Lorebooks**(世界书) 下方的 **Chat summary**。在电脑上可以把它弹出为独立窗口，见[把区域弹出为独立窗口](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window)。
+在 Roleplay 中，**摘要** 区块把较早的消息压缩成简短的回顾，也就是摘要条目。每个条目既可以让 AI 写，也可以自己写，还能单独开关。
+
+打开 **聊天设置**，展开 **世界书** 下方的 **摘要**。在电脑上可以把它弹出为独立窗口，见[把区域弹出为独立窗口](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window)。
 
 ### 新建摘要条目
 
@@ -124,14 +132,16 @@ Chat summary 把较早的消息压缩成简短的回顾，也就是摘要条目�
 1. 开启 **Enabled**。
 2. 用 **Every** 设置两次摘要之间间隔多少条消息，包括你的消息和 AI 的消息。默认 5，范围 1 到 200。
 3. 将 **Read behind** 设为摘要需要等待多少条最新 AI 回复。默认 1：等下一条回复到来后，才为最新回复生成摘要，这样切换备选回复就不会改动摘要已覆盖的回复。0 表示包含最新回复。范围为 0 到 20。
-4. 可选：点击 **Backfill summary**，给从来没做过摘要的旧聊天补上摘要。运行时会显示进度条。想提前停下就点 **Stop**。
+4. 可选：点击 **为较早的消息生成摘要**，给从来没做过摘要的旧聊天补上摘要。运行时会显示进度条。想提前停下就点 **停止**。
 
-每次自动摘要只覆盖尚未被任何摘要覆盖的消息。计数从所有摘要覆盖的最新一条消息之后开始，因此在执行 **Backfill** 或手动生成摘要后，下一次自动摘要会等到新增消息达到 **Every** 所设数量才生成。聊天还没有摘要时，第一次自动摘要只覆盖最新的消息。其余消息用 **Backfill summary** 补齐。
+每次自动摘要只覆盖尚未被任何摘要覆盖的消息。计数从所有摘要覆盖的最新一条消息之后开始，因此在执行 **为较早的消息生成摘要** 或手动生成摘要后，下一次自动摘要会等到新增消息达到 **每** 所设数量才生成。聊天还没有摘要时，第一次自动摘要只覆盖最新的消息。其余消息用 **为较早的消息生成摘要** 补齐。
+
+**自动合并旧摘要** 默认关闭。开启后，设置 **数量超过**（初始值为 10，范围为 2 到 100）。新增一条自动摘要后，如果章节外已启用的摘要超过这个数量，就会用 **合并提示词** 将除最新一条外的所有摘要合为一个 **章节**。章节会按顺序保留原条目覆盖的消息，并在列表中显示 **章节** 标签。章节内容保持原样，后续合并不会改动它们，避免早期事件反复摘要后丢失细节。只有章节本身也超过同一数量时，才会将除最新章节外的其他章节合并，通常要聊很久才会发生。合并在新摘要保存后立即运行，此时摘要块本就已经改变，因此不会额外使提示词缓存失效。合并失败时，条目保持原样。
 
 ### 摘要提示词、服务商与输出长度
 
 - **Summary prompt**：在列表里选一个已保存的提示词。**Edit** 会打开提示词，你可以在那里修改 AI 使用的指示，用 **New template** 添加一个，或者复制、编辑和删除已保存的提示词。模板是全局的：在某个 Roleplay 聊天里选用一个模板，所有 Roleplay 聊天的提示词都会跟着变。
-- **Summary provider**(摘要服务商)：写摘要的账号。它优先使用你的默认智能体账号，其次是聊天自己的账号。
+- **摘要服务商**：写摘要的连接。它优先使用你的默认智能体连接，其次是聊天自己的连接。
 - **Maximum output size**：一条摘要最长多少。默认 4096 个 Token，范围 1 到 32768。
 
 ### 上下文来源
@@ -154,7 +164,7 @@ Chat summary 把较早的消息压缩成简短的回顾，也就是摘要条目�
 - **Recent message tail**：即使开启了隐藏，也保留这么多条最新消息可见。默认 10。从 0 起的任何整数都可以。设成 0 会隐藏整批被摘要的消息。数值越大，提示词越长，费用也越高。
 - **Collapse hidden messages**：改变被隐藏的消息在聊天记录里的样子。
 
-最新消息尾部会限制已被摘要的消息。已被摘要、且比尾部更早的消息会立刻从提示词中去掉，哪怕下一次摘要还没有把它隐藏。还没有任何摘要覆盖的较早消息仍会发送，因为去掉它就会丢失这部分内容。出现这类消息时，Chat summary 会在 **Recent message tail** 下显示有多少条。点击 **Backfill summary**，为它们生成摘要。
+最新消息尾部会限制已被摘要的消息。已被摘要、且比尾部更早的消息会立刻从提示词中去掉，哪怕下一次摘要还没有把它隐藏。还没有任何摘要覆盖的较早消息仍会发送，因为去掉它就会丢失这部分内容。出现这类消息时，摘要 会在 **近期消息尾部** 下显示有多少条。点击 **为较早的消息生成摘要**，为它们生成摘要。
 
 开启 **分批移除旧消息** 后（聊天设置 → 高级参数），尾部会从摘要覆盖的最新一条消息往前计数，而不是从聊天的最新消息往前计数。这样，已摘要消息只会在保存新摘要的回合移出提示词，两次摘要之间聊天历史的开头保持不变，提示词缓存就能持续复用。见[分批移除旧消息](../prompts/generation-parameters.md#drop-old-messages-in-steps)。
 
@@ -232,14 +242,14 @@ Chat summary 把较早的消息压缩成简短的回顾，也就是摘要条目�
 
 在合并回复的群聊里，一条回复替所有角色发言。条目中为特定角色撰写的部分，例如 `{{#if char == "Kaito"}}…{{/if}}`，会为它适用的每个角色保留，并标明哪些角色知道，例如“known only to Kaito”。只有 Advanced memory 的 **Narrator**(旁白) 才能看到的部分仍会排除在外。在角色逐个回复的群聊和单角色聊天里，每个角色照常读取这些条目，旁白则读取每个部分。
 
-## Automatic summarization (Conversation)
+## Conversation 中的摘要
 
 Conversation 聊天会给每个自然日做一份摘要，再把已经结束的整周合并成一份周摘要。之后提示词里只有各周的周摘要、本周的日摘要和今天的消息。这个功能自动运行，无法关闭。
 
 ### 编辑摘要
 
 1. 打开一个 Conversation 聊天，点击 **Chat settings**。
-2. 找到 **Automatic summarization**。
+2. 找到 **摘要**。
 3. 点击 **Edit summaries**。
 
 窗口里先列出各周，再列出还没并入某一周的日期。展开一个条目，就能编辑它的 **Summary** 文本和 **Key details** 各行。
@@ -284,21 +294,20 @@ Advanced memory recall 是一个可选模式，会一起管理当前历史窗口
 
 | 问题 | 解决办法 |
 | --- | --- |
-| Memory recall 什么都回忆不出来 | 确认嵌入来源已经配好。如果记忆块显示 **Embedding unavailable**，就设置一个 **Semantic search (embeddings)** 模型，或者使用内置模型。见[内置模型设置](../connections/local-model.md)。 |
-| 记忆块显示 **Waiting for vector** | 稍等一会儿。**Enable memory recall** 开启时，指纹是在回复之后生成的。 |
+| Memory recall 什么都回忆不出来 | 确认嵌入来源已经配好。如果记忆块显示 **嵌入不可用**，就设置一个 **语义搜索（嵌入）** 模型，或者使用内置模型。见[Sidecar 设置](../connections/local-model.md)。 |
+| 记忆块显示 **等待生成向量** | 稍等一会。**记忆** 设为 **简单** 时，会在回复后生成指纹。 |
 | 好像没有相关内容 | 回忆只会补进密切相关的记忆。什么都不加是正常的。 |
 | 聊天较短时 Memory recall 不添加任何内容 | 这是正常的。记忆功能只会添加上下文窗口里已放不下的消息。见 [Memory recall 会添加什么](#what-memory-recall-adds)。 |
 | 换了嵌入模型后回忆变差了 | 在 **Memories for this chat** 中点击 **Re-vectorize all**。 |
-| 摘要生成不出来 | 聊天需要一个可用的文本账号。Chat summary 使用 **Summary provider**。一个都不可用时，生成会被跳过。 |
+| 不生成摘要 | 聊天需要可用的文本连接。Roleplay 的 **摘要** 使用 **摘要服务商**。没有可用连接时会跳过生成。 |
 | AI 摘要一直不出现 | **Review agent outputs** 可能在等你批准。 |
-| 某条摘要卡住了 | 失败的摘要会在延迟后重试。运行 **Backfill summary**(Roleplay) 或 **Backfill**(Conversation)。 |
+| 某条摘要卡住了 | 失败的摘要会在延迟后重试。运行 **为较早的消息生成摘要**(Roleplay) 或 **补生成**(Conversation)。 |
 
 其他问题见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
 
 ## 相关指南
 
-- [Advanced memory recall](advanced-memory.md)
-- [内置模型设置](../connections/local-model.md)
+- [Sidecar 设置](../connections/local-model.md)
 - [连接 AI 服务商](../connections/connecting-to-a-provider.md)
 - [Conversation 模式：入门](../conversation/getting-started.md)
 - [Roleplay 模式：入门](../roleplay/getting-started.md)

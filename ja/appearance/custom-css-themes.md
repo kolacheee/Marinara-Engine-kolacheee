@@ -10,7 +10,7 @@
 
 ## テーマの場所
 
-**Library → Settings → Appearance**(ライブラリー → 設定 → 外観)を開き、セクションの並びにある**CSSテーマ**をクリックします。クラシックレイアウトでは**Settings → Addons → Theme Library**(設定 → アドオン → テーマライブラリー)です。
+**ライブラリー → 設定 → 外観**を開き、セクションの並びにある**CSSテーマ**をクリックします。クラシックレイアウトでは**設定 → アドオン → テーマライブラリー**です。
 
 このセクションには、次の項目があります。
 
@@ -162,7 +162,7 @@ Marinaraを動かしているコンピューターでは、シークレットは
 - **Font**と**Shape**は、別のものを選ぶまでスタイルに従います(**Preset font**(プリセットのフォント)、**Preset shape**(プリセットの形))。
 - **枠線とボタンの色**は、輪郭とボタンのアイコンを変えます。アイコンにはグラデーションの最初の色を使います。
 - **背景色**は、ボタン、ウィンドウ、展開できるセクション、編集欄を塗りつぶします。
-- **Text Color**(文字色)は、ウィジェットの文字を変えます。見出しとラベルにはグラデーションが表示され、編集欄には最初の色を使います。
+- **文字色**は、ウィジェットの文字を変えます。見出しとラベルにはグラデーションが表示され、編集欄には最初の色を使います。
 
 どの色にも、単色用のカラーピッカーとグラデーションの選択肢があります。各設定の横にある**Reset color**(色をリセット)を使うと、再びスタイルのライトモードまたはダークモードの色に従います。装飾の紋章は元の色を保ちます。
 
@@ -174,9 +174,9 @@ Marinaraを動かしているコンピューターでは、シークレットは
 | --- | --- |
 | **Use widget font in chat**(プリセットのフォントを適用) | ウィジェットのフォント。メッセージ、入力欄、チャットの操作部品に使います。 |
 | **Use widget shape in chat**(プリセットの形を適用) | 枠の形。Roleplayメッセージ(クラシックとビジュアルノベル)、Gameの会話ボックス、入力欄、操作部品に使います。Conversationメッセージは元の形を保ちます。 |
-| **Use widget colors in chat**(プリセットの色を適用) | これらの領域の枠線、背景、文字の色。Conversationメッセージも対象です。独自の色やグラデーションも適用されます。引用符で囲まれたセリフは、キャラクターやペルソナごとのDialogue Highlight Colorを保ちます。エージェントの装飾付きカードのようにHTMLでできたメッセージは、それ自体が指定した文字の色を保ちます。 |
+| **プリセットの色を適用** | これらの領域の枠線、背景、文字の色。Conversationメッセージも対象です。独自の色やグラデーションも適用されます。引用符で囲まれたセリフは、キャラクターやペルソナごとのセリフのハイライト色を保ちます。エージェントの装飾付きカードのようにHTMLでできたメッセージは、それ自体が指定した文字の色を保ちます。 |
 
-**Load More**(さらに読み込む)や**Show older**(古いものを表示)などの履歴のボタンも、ほかのチャットの操作部品と同じくスイッチに従います。Game Modeでは、スイッチは補足の発言、HUDウィジェット、マップパネル、キャラクターシート、ログ、インベントリー、戦闘画面のパネル、ダイアログにも適用されます。Professor Mariに、これらの領域のカスタムテーマを作成してもらうこともできます。
+履歴のボタン(**さらに読み込む**、**古いものを表示**、**新しいものを表示**)も、ほかのチャットの操作部品と同じくスイッチに従います。Game Modeでは、スイッチは補足の発言、HUDウィジェット、マップパネル、キャラクターシート、ログ、インベントリー、戦闘画面のパネル、ダイアログにも適用されます。Professor Mariに、これらの領域のカスタムテーマを作成してもらうこともできます。
 
 カスタムテーマでは、これらのスタイルをさらに上書きできます。[チャットウィンドウとドロワーの外観](#styling-chat-windows-and-drawers)にある変数は、スタイルの色より優先されます。ウィンドウの書体には`--mari-window-font-family`、セクションの角には`--mari-drawer-radius`を使い、タイトルの装飾を隠すには`--mari-window-ornament: none`を指定してください。スタイルの装飾をすべて取り除くには、先に**Default**を選んでください。
 
@@ -197,7 +197,7 @@ Marinaraには、カスタムCSSを追加する方法が2つあり、両方を�
 
 ## CSS変数リファレンス
 
-テーマエディターには、折りたためる**CSS Variable Reference**(CSS変数リファレンス)があります。クリックすると、上書きできる代表的な変数を確認できます。テーマは`:root`ブロックでこれらの変数を設定してアプリの見た目を変えます。リファレンスに載っている変数は次のとおりです。
+テーマエディターには、折りたためる**CSS変数のリファレンス**があります。クリックすると、上書きできる代表的な変数を確認できます。テーマは`:root`ブロックでこれらの変数を設定してアプリの見た目を変えます。リファレンスに載っている変数は次のとおりです。
 
 | 変数 | 変わる場所 |
 | --- | --- |
@@ -250,7 +250,7 @@ Marinaraには、カスタムCSSを追加する方法が2つあり、両方を�
 
 コンピューターでは、**Chat settings**(チャット設定)は移動できるウィンドウとして開きます。その中の折りたたみ可能なセクションは**drawers**(ドロワー)と呼ばれます。ドロワーは独立したウィンドウに切り離し、さらに**bubble**(バブル)と呼ばれる小さな移動可能なボタンに最小化できます。
 
-Game controls、Session、Volume、Game Assets、接続したチャット、パッケージの操作など、ほかのチャットツールもこれらのウィンドウとボタンを使います。スマートフォンでは、ほとんどのウィンドウが画面幅いっぱいのパネルとして開きます。Echo Chamberは、移動やサイズ変更ができる小さなウィンドウのままです。Chat settingsから切り離したツールは、移動できる3点アイコンの**Chat tools**(チャットツール)メニューにまとめられます。トラッカーのボタンは別に表示されます。
+Game controls、Session、Volume、Game assets、接続したチャット、パッケージの操作など、ほかのチャットツールもこれらのウィンドウとボタンを使います。スマートフォンでは、ほとんどのウィンドウが画面幅いっぱいのパネルとして開きます。Echo Chamberは、移動やサイズ変更ができる小さなウィンドウのままです。Chat settingsから切り離したツールは、移動できる3点アイコンの**チャットツール**メニューにまとめられます。トラッカーのボタンは別に表示されます。
 
 以下のクラス、データ属性、変数を使うと、これらの部品の外観をまとめて変えられます。テーマのルールは、`!important`を使わずにデフォルトを上書きします。
 
@@ -284,7 +284,7 @@ Game controls、Session、Volume、Game Assets、接続したチャット、パ�
 - `data-drawer`はドロワーの名前です。例は`chat-name`です。`roleplay-agents`や`conversation-agents`のように、チャットモードで始まる名前もあります。トラッカーには`tracker-world`、`tracker-persona`、`tracker-characters`、`tracker-quests`、`tracker-inventory`、`tracker-custom`、`agent-activity`を使います。
 - `data-presentation`は、コンピューターのウィンドウでは`"window"`、スマートフォンのパネルでは`"sheet"`です。
 - `data-pinned`と`data-locked`は、ウィンドウがピン留めまたはロックされている間、`"true"`です。
-- `data-window-control`は、タイトルバーの各ボタンの名前です。`"pin"`、`"lock"`、`"close"`、`"put-back"`があります。押された状態のピン留めボタンとロックボタンには、`aria-pressed="true"`も付きます。
+- `data-window-control`は、タイトルバーの各ボタンの名前です。`"pop-out"`、`"pin"`、`"lock"`、`"close"`、`"put-back"`があります。押された状態のピン留めボタンとロックボタンには、`aria-pressed="true"`も付きます。
 - `data-chat-settings-control`は、Chat settingsの追加のタイトルバーボタンを識別します。`"reset-view"`、`"favorite-layout"`、`"tracker-panel"`があります。現在のレイアウトが保存済みのお気に入りと一致すると、お気に入りのピンには`aria-pressed="true"`が付き、アイコンが塗りつぶされます。
 - 各サイズ変更ハンドルの`data-edge`は、`"n"`、`"s"`、`"e"`、`"w"`、`"ne"`、`"nw"`、`"se"`、`"sw"`のいずれかです。
 - 開いたドロワーの`.mari-drawer__header`内にある切り替えボタンには、`aria-expanded="true"`が付きます。
@@ -296,7 +296,7 @@ Game controls、Session、Volume、Game Assets、接続したチャット、パ�
 - バブルには、対応するウィンドウの`data-window`と`data-minimized="true"`が付きます。例は`.mari-window-bubble[data-window="control:volume"]`です。操作ウィンドウの名前は`control:game`、`control:session`、`control:volume`、`control:assets`、`control:connected-chat`、`control:package:<package>`、`control:beholder:<package>`です。ドラッグ中のバブルでは`data-dragging`が`"true"`になります。最小化したWorld Stateトラッカーのように、アイコンの代わりにリアルタイムの概要を表示するバブルには`data-banner="true"`が付き、概要に合わせて横幅が広がります。
 - ロックされたバブルには、Chat settingsボタンを含め、`data-locked="true"`が付きます。ウィンドウを開くことはできますが、そのウィンドウのロックを解除するまで移動はできません。`.mari-window-bubble[data-locked="true"]`で、これらのボタンに別の外観を付けられます。
 - スマートフォンでは、ウィンドウと、その少し大きなバブルの両方に`data-presentation="sheet"`が付きます。トラッカーパネルのバブルは`.mari-window-bubble[data-tracker-panel-toggle="bubble"]`です。
-- Chat settingsボタンもバブルです。`.mari-window-bubble[data-chat-settings-button]`で指定でき、Chat settingsが開いている間は`data-open="true"`が付きます。
+- Chat settingsボタンもバブルです。`.mari-window-bubble[data-chat-settings-button]`で指定でき、Chat settingsが開いている間は`data-open="true"`が付きます。**Chat settings in the top bar**がオンの場合、スマートフォンでは代わりに上部バーのボタンとして表示されます。このボタンには同じ2つの属性が付きますが、クラスは付きません。
 - 切り離したセクションは、`data-drawer-host`(元のウィンドウ)が付いたバブルに縮みます。そのウィンドウの**Put back**(戻す)ボタンは`[data-window-control="put-back"]`です。
 
 ### 変数
@@ -371,7 +371,7 @@ Game controls、Session、Volume、Game Assets、接続したチャット、パ�
 - **Use widget colors in chat**がオンのとき、テーマがこの2つの変数のどちらも設定していなければ、チャットのメニューにはチャットウィジェットのスタイルの色が使われます。`--mari-chat-*`変数が塗るのはメッセージと入力欄で、メニューではありません。
 - 視覚効果が減らされている環境ではぼかしがかからないため、透けるメニュー背景はページの不透明な背景色の上に重なります。
 - ポインターの下の行は、メニューの文字色で薄く色付けされるため、どんなメニュー背景にも馴染みます。`--accent`では変わりません。
-- UI Editorの**Menus and pop-ups**(メニューとポップアップ)で設定した背景は、上記の不透明な背景やアクセントの色付けも含め、メニュー背景全体を置き換えます。ここで透ける色にすると、**Model for this chat**も透けます。
+- UIエディターの**メニューとポップアップ**で設定した背景は、上記の不透明な背景やアクセントの色付けも含め、メニュー背景全体を置き換えます。ここで透ける色にすると、**このチャットのモデル**も透けます。
 - スマートフォンでは、多くのメニューが画面の下からシートとして開きます。同じ変数を使いますが、シートの上端の角の丸みだけは専用です。iPhoneとiPadではほとんどのシートにぼかしがないため、そこでも透けるメニュー背景はページの不透明な背景色の上に重なります。
 
 ## フローティングパネルのスタイル
@@ -413,7 +413,7 @@ Game controls、Session、Volume、Game Assets、接続したチャット、パ�
 | Conversationメッセージ(フォントと色のみ) | `.mari-chat-style-conversation` |
 | 枠のないConversationメッセージの文字 | `.mari-chat-style-text` |
 | CallsとConversationのグループ操作を含むチャットの操作部品 | `.mari-chat-style-control` |
-| 履歴のボタン: **Load More**、**Show older**、**Show newer**、**Latest**と、Gameのログの**Older**、**All**、**Show more older logs**。これらには`.mari-chat-style-control`も付いています | `.mari-chat-history-pager` |
+| 履歴のボタン: **さらに読み込む**、**古いものを表示**(Professor Mariのチャット)、**新しいものを表示**、**最新**と、Gameのログの**古いもの**、**すべて**、**さらに古いログを表示**。これらには`.mari-chat-style-control`も付いています | `.mari-chat-history-pager` |
 | エージェントの装飾付きカードのようにHTMLでできたメッセージ。**Use widget colors in chat**がオンのときも、その中で指定した文字の色が保たれます | `.mari-html-content` |
 
 | 変数 | 制御するもの |

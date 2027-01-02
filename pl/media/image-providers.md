@@ -8,15 +8,15 @@ Na generowaniu obrazów opierają się ilustracje scen, selfie, tła scen oraz g
 
 Klucz API to tajny kod od usługi, dzięki któremu Marinara może korzystać z twojego konta. Marinara sama wpisuje adres internetowy każdej usługi, więc rzadko trzeba go wpisywać.
 
-1. Kliknij **Connections** (Połączenia) na górnym pasku, a potem **Add** (dodaj). Otwiera się okno **Add account** (dodanie konta).
-2. Znajdź usługę. Kliknij filtr typu **Image** (obraz) albo wpisz tekst w **Search providers** (wyszukiwanie dostawców).
+1. Otwórz **Biblioteka → Połączenia** i kliknij **Nowe połączenie**. Otwiera się lista usług.
+2. Otwórz zakładkę **Obraz** i znajdź usługę. Pomaga w tym pole **Szukaj usług**.
 3. Wklej klucz w pole **API key** (klucz API). Usługi darmowe i lokalne go nie potrzebują. Przy serwerze, który uruchamiasz u siebie, wypełnij pole adresu.
-4. Kliknij **Connect** (połącz). Marinara testuje konto.
+4. Kliknij **Połącz**. Marinara testuje połączenie.
 5. Pod **Found in … — use it for:** zaznacz **Images** (obrazy). Jeśli usługa nie ma listy modeli, wpisz identyfikator modelu w wierszu. Kliknij **Done** (gotowe).
-6. Otwórz model obrazów i kliknij **Test image** (test obrazu). Marinara tworzy mały obrazek testowy.
-7. Zaznaczenie **Images** w kroku 5 ustawia też zadanie **Images** na zakładce **Jobs** (zadania) panelu **Connections**. Aby później je zmienić, kliknij tam **Images**.
+6. Otwórz model obrazów i kliknij **Testuj obraz**. Marinara tworzy jeden obraz testowy o wymiarach 1024 na 1024, który zużywa środki tak jak każdy inny obraz.
+7. Zaznaczenie **Obrazy** w kroku 5 ustawia też zadanie **Obrazy**. Aby później je zmienić, kliknij **Zadania ›** pod **Model Main** na stronie **Połączenia**, a potem **Obrazy**.
 
-Aby dodać kolejny model obrazów do konta, kliknij **⋯** w wierszu konta i wybierz **Add model** (dodanie modelu). Pełny opis tego okna znajdziesz w przewodniku [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Aby dodać kolejny model obrazów do połączenia, kliknij **⋯** w wierszu połączenia i wybierz **Dodaj model** (dodanie modelu). Pełny opis tego okna znajdziesz w przewodniku [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 Jeśli się nie udało: **Test image** kończy się błędem, gdy klucz lub adres jest nieprawidłowy. Najpierw sprawdź oba. **Test** (testuj) w menu **⋯** konta sprawdza tylko, czy Marinara może połączyć się z usługą. **Test image** tworzy prawdziwy obraz i może zużywać kredyty.
 
@@ -24,9 +24,11 @@ Jeśli się nie udało: **Test image** kończy się błędem, gdy klucz lub adre
 
 Gdy model obrazów jest już ustawiony w zadaniu **Images**, poproś o obraz w czacie.
 
-1. Dodaj agenta Illustrator do czatu w trybie Roleplay. Zobacz [Agent Illustrator](illustrator-agent.md).
-2. Otwórz **Chat settings** (ustawienia czatu), rozwiń sekcję **Gallery** (galeria) i kliknij **Illustrate** (zilustruj).
+1. Zainstaluj agenta Illustrator: otwórz **Biblioteka → Agenci**, znajdź **Illustrator** na zakładce **Wszystkie** i kliknij **Pobierz**. Zobacz [Agent Illustrator](illustrator-agent.md).
+2. Otwórz czat Roleplay, otwórz **Ustawienia czatu**, rozwiń **Galeria** i kliknij **Zilustruj**. Nie musisz w tym celu dodawać agenta Illustrator do czatu.
 3. Poczekaj, aż skończy się etap **Generating...** (generowanie). Obraz pojawi się w galerii.
+
+Dopóki Illustrator nie jest zainstalowany, **Zilustruj** i **Tło** w galerii są nieaktywne i pokazują komunikat "Zilustruj i Tło wymagają agenta Illustrator." Kliknij tam **Pobierz agenta Illustrator**, aby otworzyć go w sekcji **Agenci**.
 
 W czacie w trybie Roleplay możesz też użyć komendy `/illustrate`. Opisuje ją przewodnik [Lista komend slash](../chats/slash-commands.md).
 
@@ -50,6 +52,7 @@ Marinara sama wpisuje adres każdej usługi. Usługi w chmurze wymagają konta, 
 | fal.ai | Tak | Chmura |
 | SpicyAPI | Tak | Chmura |
 | NanoGPT | Tak | Chmura |
+| LinkAPI | Tak | Chmura |
 | Block Entropy | Tak | Chmura |
 | RunPod Serverless (ComfyUI) | Tak | Chmura |
 | Pollinations | Nie | Darmowa chmura |
@@ -67,6 +70,7 @@ Uwagi o prostych usługach:
 - **OpenRouter**: wiele modeli graficznych na jednym koncie. Marinara odczytuje z listy prowadzonej przez OpenRouter, co przyjmuje każdy model, i wysyła rozmiar, proporcje oraz tyle obrazów referencyjnych, ile model dopuszcza. Model z ustawionymi **Custom parameters** zachowuje dotychczasowy format żądania, więc twoje parametry nadal pasują. Nowego formatu używa tylko obraz z przezroczystym tłem.
 - **xAI / Grok**: korzysta z Grok Imagine.
 - **NanoGPT**: agregator, więc korzystaj z jego listy modeli. Marinara wysyła każdemu modelowi rozmiary, które NanoGPT dla niego podaje, na przykład `1.5k` z proporcjami zamiast `1344x768`, i tylko tyle obrazów referencyjnych, ile model przyjmuje. Jeśli model odrzuca negatywny prompt, Marinara rysuje obraz bez niego i zapisuje ostrzeżenie w logu serwera.
+- **LinkAPI**: brama z własnym kluczem, konfigurowana na zakładce **Obraz** tak jak pozostałe. Użyj identyfikatora modelu z listy LinkAPI.
 - **Pollinations**: najszybszy sposób, żeby wypróbować generowanie obrazów. Konto nie jest potrzebne.
 - **Stable Horde**: sieć zasilana przez społeczność. Darmowy klucz API daje twoim żądaniom wyższy priorytet w kolejce.
 - **SD Web UI** i **Draw Things**: uruchom program z włączonym interfejsem programistycznym. Marinara traktuje Draw Things jak serwer AUTOMATIC1111 (ta aplikacja działa w systemie macOS lub iOS).
@@ -78,7 +82,7 @@ Jeśli samodzielnie wypełniasz adres konta **OpenAI**, **xAI / Grok** lub **Ope
 
 ### GPT Image 2.6
 
-GPT Image 2.6 działa na koncie **OpenAI**. **GPT Image 2.6 Flare** to szybszy model. **GPT Image 2.6 Sunburst** zapewnia wyższą jakość i bardziej spójne wyniki kolejnych edycji. Oba modele przyjmują te same rozmiary i przezroczyste tła co GPT Image 2.5, a najwyższa wartość ustawienia **Image quality** (jakość obrazu) to **Max** (maksymalny).
+GPT Image 2.6 działa w połączeniu **OpenAI**. **GPT Image 2.6 Flare** to szybszy model. **GPT Image 2.6 Sunburst** zapewnia wyższą jakość i bardziej spójne wyniki kolejnych edycji. Oba modele przyjmują te same rozmiary i przezroczyste tła co GPT Image 2.5, a najwyższa wartość ustawienia **Jakość obrazu** (jakość obrazu) to **Maks.** (maksymalny).
 
 Model planuje każdy obraz, zanim zacznie go rysować. Żeby planował mniej, dodaj `{"complexity": "low"}` albo `{"complexity": "medium"}` w polu **Custom parameters** (parametry niestandardowe) modelu obrazów. Wartość domyślna to `high`. Przy wyższej złożoności tworzenie obrazu może trwać dłużej, a przy edycji model może zmienić więcej, niż prosisz.
 
@@ -86,7 +90,7 @@ GPT Image 2.6 potrafi też utworzyć krótki zapętlony GIF. Marinara prosi o ni
 
 | Limit | Wartość |
 | --- | --- |
-| Konto | **OpenAI** z kluczem API |
+| Połączenie | **OpenAI** z kluczem API |
 | Modele | GPT Image 2.6 Flare lub Sunburst |
 | Klatki | Od 2 do 12, domyślnie 9 |
 | Czas trwania klatki | Od 20 do 2000 ms, domyślnie 200 ms |
@@ -94,7 +98,7 @@ GPT Image 2.6 potrafi też utworzyć krótki zapętlony GIF. Marinara prosi o ni
 | Wysyłane obrazy | Brak. GIF powstaje wyłącznie na podstawie promptu |
 | Przezroczyste tło | Nie |
 
-OpenAI dopuszcza więcej klatek, ale nie podaje publicznie, ile pikseli może mieć jeden GIF, dlatego Marinara ogranicza się do 12 małych klatek. **OpenAI (ChatGPT)**, **OpenRouter**, **NanoGPT** i inne usługi nie potrafią tworzyć GIF-ów. Marinara odrzuca takie żądania, zanim cokolwiek wyśle, więc nic nie płacisz. Marinara wysyła żądania GIF-ów do konta **OpenAI-compatible** w taki sam sposób jak do OpenAI.
+OpenAI dopuszcza więcej klatek, ale nie podaje publicznie, ile pikseli może mieć jeden GIF, dlatego Marinara ogranicza się do 12 małych klatek. **OpenAI (ChatGPT)**, **OpenRouter Images**, **NanoGPT** i inne usługi nie potrafią tworzyć GIF-ów. Marinara odrzuca takie żądania, zanim cokolwiek wyśle, więc nic nie płacisz. Marinara wysyła żądania GIF-ów do połączenia **OpenAI-compatible** w taki sam sposób jak do OpenAI.
 
 Nieudany GIF nigdy nie jest zastępowany nieruchomym obrazem. Jeśli usługa odpowie nieruchomym obrazem, żądanie kończy się błędem. Marinara sięga po model **If it fails** (jeśli zawiedzie) zadania **Images** tylko wtedy, gdy ten model potrafi tworzyć GIF-y.
 
@@ -104,8 +108,8 @@ Nieudany GIF nigdy nie jest zastępowany nieruchomym obrazem. Jeśli usługa odp
 
 Ta usługa zamiast klucza API korzysta z twojego planu ChatGPT, więc obrazy nie wymagają kredytów API OpenAI.
 
-1. Na komputerze, na którym działa Marinara, zainstaluj narzędzie Codex CLI i jeden raz uruchom polecenie `codex login`. Z tego samego logowania korzysta konto czatu ChatGPT. Zobacz [Połączenia abonamentowe z Claude, ChatGPT i Grok](../connections/subscription-clis.md#openai-chatgpt).
-2. Wybierz **OpenAI (ChatGPT)**. Nie trzeba wpisywać klucza ani adresu. Marinara sama wpisuje model `gpt-image-2`, czyli ten, którego Codex używa do obrazów.
+1. Na komputerze, na którym działa Marinara, zainstaluj narzędzie Codex CLI i jeden raz uruchom polecenie `codex login`. Z tego samego logowania korzysta połączenie czatu ChatGPT. Zobacz [Połączenia abonamentowe z Claude, ChatGPT i Grok](../connections/subscription-clis.md#openai-chatgpt).
+2. W **Nowe połączenie** otwórz zakładkę **Obraz** i wybierz **OpenAI (ChatGPT)**. Nie trzeba wpisywać klucza ani adresu. W sekcji **Znaleziono u dostawcy … – użyj do:** wiersz **Obrazy** jest wypełniony modelem `gpt-image-2`, którego Codex używa do obrazów.
 
 **Test** w menu **⋯** konta sprawdza tylko, czy Marinara może odczytać twoje logowanie Codex. **Test image** tworzy prawdziwy obraz i wlicza się do twoich limitów obrazów w ChatGPT. Ta usługa nie potrafi tworzyć GIF-ów, nawet z identyfikatorem modelu GPT Image 2.6. Przy obrazach referencyjnych Marinara wysyła żądanie edycji i dołącza najwyżej 16 z nich. ChatGPT może zwrócić obraz o innym rozmiarze w pikselach, dlatego Marinara podaje też w prompcie oczekiwane proporcje. Ta usługa korzysta z punktu końcowego ChatGPT do obrazów, którego używa Codex, a nie z publicznego API OpenAI, więc OpenAI może go zmienić bez zapowiedzi.
 
@@ -141,7 +145,7 @@ Marinara wysyła prompt i wymiary, a potem pobiera pierwszy zwrócony obraz. Neg
 
 Utwórz klucz w [konsoli SpicyAPI](https://spicyapi.ai/console/keys) i wybierz **SpicyAPI**. Marinara sama wpisuje model `alibaba/z-image-spicy-pro/text-to-image`. Możesz wpisać inny identyfikator, na przykład `bytedance/seedream-5.0-pro/text-to-image`. **Test** w menu **⋯** konta odczytuje listę modeli, więc nic nie kosztuje. **Test image** tworzy prawdziwy obraz i zużywa twoje saldo.
 
-Wybierz usługę **SpicyAPI**. Nie używaj usługi **OpenAI** ani konta zgodnego z OpenAI z adresem SpicyAPI. Adres SpicyAPI w stylu OpenAI obsługuje tylko tekst.
+Wybierz usługę **SpicyAPI**. Nie używaj usługi **OpenAI** ani połączenia zgodnego z OpenAI z adresem SpicyAPI. Adres SpicyAPI w stylu OpenAI obsługuje tylko tekst.
 
 Każdy model przyjmuje własne ustawienia. Marinara pyta usługę SpicyAPI, które z nich przyjmuje dany model, i wysyła tylko te, w najbliższym formacie, jaki model oferuje (proporcje obrazu, szerokość i wysokość albo stały rozmiar). Jeśli model nie ma pola na negatywny prompt, negatywny prompt jest dopisywany na końcu promptu. Do innych opcji, takich jak `seed`, `resolution` czy `loras`, użyj pola **Custom parameters**.
 
@@ -258,8 +262,6 @@ Precyzyjne obrazy referencyjne w usłudze NovelAI działają na modelach V4.5 i 
 
 Żeby ograniczyć ten koszt, ustaw **Reference pictures per image** (obrazy referencyjne na obraz) w ustawieniach NovelAI połączenia. Puste pole oznacza brak limitu. Obraz referencyjny stylu też się do niego wlicza. Gdy obraz czatu (Illustrator, selfie, Regenerate) ma więcej obrazów referencyjnych niż limit, Marinara pomija najpierw obrazy lorebooków, potem lokalizację z Maps, następnie obrazy strojów, a najdłużej zachowuje własne obrazy postaci. W przypadku innych funkcji korzystających z tego połączenia, takich jak tryb Game i pakiety agentów, Marinara zachowuje pierwsze obrazy z listy, a pozostałe pomija. Limit 0 nie wysyła żadnych obrazów referencyjnych.
 
-**Reference strength** (siła referencji) w tych samych ustawieniach określa, jak wiernie obraz trzyma się swoich obrazów referencyjnych. Na V5 sięga 5, a według NovelAI dość wysoka siła często działa najlepiej, dlatego domyślnie wynosi 2. Zwiększ ją, gdy postacie nie są do siebie podobne. Zmniejsz ją, gdy obrazy kopiują pozę lub wyraz twarzy z obrazu referencyjnego, co zdarza się przy bardzo wysokich wartościach. V4.5 sięga tylko 1, więc większa liczba liczy się tam jako 1. Ustawienie obejmuje wszystkie obrazy referencyjne oprócz referencji stylu, która ma własne ustawienie **Style strength** (siła stylu).
-
 Na V5 obrazy czatu (Illustrator, selfie, Regenerate) informują usługę NovelAI o roli każdego obrazu referencyjnego. Awatar, Character sheet albo obraz przemiany pokazuje, kim jest postać, więc trafia z wyłączonym **Prefer same outfit** (preferowanie tego samego stroju), a ubrania z promptu mają pierwszeństwo. Obraz używanego stroju trafia z tą opcją włączoną, żeby zachować strój. Obraz oznaczony w garderobie jako **Only the outfit** (tylko strój) trafia jako obraz referencyjny Outfit usługi NovelAI, który bierze ubranie, a nie twarz. Działa to najlepiej, gdy prompt wymienia ubranie, choćby w jednym lub dwóch słowach: bez ubrania w prompcie NovelAI nadal kopiuje strój z obrazów referencyjnych. Obrazy lokalizacji i lorebooków zachowują swoje zwykłe ustawienia.
 
 **Character references without their art style** (obrazy referencyjne postaci bez ich stylu graficznego) wysyła te obrazy jako obraz referencyjny Character usługi NovelAI zamiast Character & Style, więc obrazy przekazują tożsamość postaci i jej ubranie, a tagi stylu w prompcie ustalają wygląd grafiki. Obejmuje to też obrazy awatara wysyłane, gdy generujesz strój w garderobie postaci, oraz postacie rysowane przez pakiety agentów, takie jak Otome Hearth. Opcja jest domyślnie wyłączona i dotyczy tylko V5.
@@ -289,12 +291,11 @@ To ustawienie nie działa w kilku przypadkach:
 - Ustawienie **Connection for pictures with references** w samym drugim modelu jest pomijane.
 
 <a id="queue-media-generation-requests"></a>
+## Kolejkowanie żądań generowania mediów
 
-## Kolejkowanie żądań obrazów i wideo
+Przełącznik **Kolejkuj żądania generowania mediów** znajduje się w **Ustawienia → Multimedia → Domyślne ustawienia generowania**. Domyślnie jest włączony.
 
-Przełącznik **Kolejkuj żądania obrazów i wideo** znajduje się w **Ustawienia → Obrazy i wideo → Ogólne generowanie**. Domyślnie jest włączony.
-
-Kiedy jest włączony, Marinara wysyła zadania graficzne do każdego konta obrazów pojedynczo, a zadania wideo do każdego konta wideo również pojedynczo, w osobnych kolejkach. Obraz i wideo dla tego samego konta mogą powstawać jednocześnie. Dotyczy to każdej funkcji, która je zleca: agenta Illustrator, trackerów, komend, galerii, zasobów trybu Game mode i pobranych agentów, takich jak Slurp. Dwa modele z tym samym adresem i kluczem API dzielą kolejkę. Różne konta nadal działają jednocześnie. Usługa NovelAI dostaje też krótką przerwę między zadaniami, a gdy odpowiada, że jest zajęta, Marinara czeka i próbuje jeszcze dwa razy.
+Kiedy jest włączony, Marinara wysyła zadania graficzne do każdego połączenia obrazów pojedynczo, a zadania wideo do każdego połączenia wideo również pojedynczo, w osobnych kolejkach. Obraz i wideo dla tego samego połączenia mogą powstawać jednocześnie. Dotyczy to każdej funkcji, która je zleca: agenta Illustrator, trackerów, komend, galerii, zasobów trybu Game mode i pobranych agentów, takich jak Slurp. Dwa modele z tym samym adresem i kluczem API dzielą kolejkę. Różne połączenia nadal działają jednocześnie. Usługa NovelAI dostaje też krótką przerwę między zadaniami, a gdy odpowiada, że jest zajęta, Marinara czeka i próbuje jeszcze dwa razy.
 
 Zostaw go włączonego przy usługach, które odrzucają dwa żądania naraz. Wyłącz go tylko wtedy, gdy twoja usługa obsługuje wiele żądań jednocześnie, a zależy ci na szybkości.
 
@@ -303,6 +304,6 @@ Zostaw go włączonego przy usługach, które odrzucają dwa żądania naraz. Wy
 - [Konfiguracja workflow w ComfyUI](comfyui.md)
 - [Agent Illustrator](illustrator-agent.md)
 - [Profile stylu obrazów](style-profiles.md)
-- [Tła scen i galeria](scene-backgrounds.md)
+- [Tła tworzone przez agenta Illustrator](scene-backgrounds.md)
 - [Selfie](../conversation/selfies.md)
 - [Obsługiwani dostawcy AI](../connections/providers-reference.md)

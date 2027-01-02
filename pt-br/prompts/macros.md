@@ -8,7 +8,7 @@ Ao montar o texto que envia para a IA, Marinara troca cada `{{tag}}` pelo valor 
 
 Você pode digitar macros nestes lugares:
 
-- Campos de personagem no **Character editor** (editor de personagem): Description, Personality, Backstory, Appearance, Scenario, Public face, Example dialogue, System prompt, Post-history instructions e o campo **Depth prompt**.
+- Campos de personagem no **Editor de personagem**: Descrição, Personalidade, História do personagem, Aparência, Cenário, Resumo público, Exemplo de diálogo, Prompt de sistema, Instruções pós-histórico e o campo **Prompt de profundidade**.
 - Campos de persona no **Persona editor** (editor de persona), que são os mesmos campos do card, exceto System prompt, Post-history instructions e **Depth prompt**, que as personas não têm.
 - Campos Description e Content das entradas de lorebook.
 - Seções do preset de prompt no **Preset editor** (editor de presets).
@@ -37,14 +37,14 @@ Estas macros trazem os nomes e os campos do card de quem fala e do personagem qu
 | `{{charNamePhonetic}}` | O nome Phonetic do personagem, ou `{{char}}` quando esse campo está vazio. |
 | `{{characters}}` | Todos os personagens do chat, incluindo os inativos, separados por vírgulas. Esta macro acrescenta apenas os nomes; ela não adiciona os cards dos personagens inativos ao prompt. |
 | `{{group}}` | Todos os outros personagens ativos do chat em grupo, sem contar quem está respondendo. A persona não faz parte dessa lista de personagens. |
-| `{{persona}}` | Os campos Description, Personality, Backstory, Appearance, Scenario e Example dialogue da persona, unidos por quebras de linha. Campos vazios são ignorados. Public face não é incluído. |
+| `{{persona}}` | Os campos Descrição, Personalidade, História do personagem, Aparência, Cenário e Exemplo de diálogo da persona, unidos por quebras de linha. Campos vazios são ignorados. Resumo público não é incluído. |
 | `{{personaDescription}}` | O campo Description da persona. |
 | `{{personaPersonality}}` | O campo Personality da persona. |
 | `{{personaBackstory}}` | O campo Backstory da persona. |
 | `{{personaAppearance}}` | O campo Appearance da persona. |
 | `{{personaScenario}}` | O campo Scenario da persona. |
 | `{{personaOutfit}}` | A roupa que a sua persona usa neste chat, definida no **Wardrobe** (guarda-roupa) do chat. Vazio quando não há roupa em uso. |
-| `{{personaPublicFace}}` | O campo Public face da persona: o que os outros poderiam saber sobre você. |
+| `{{personaPublicFace}}` | O campo Resumo público da persona: o que os outros poderiam saber sobre você. |
 
 As macros de campo do personagem leem o card do personagem atual:
 
@@ -56,7 +56,7 @@ As macros de campo do personagem leem o card do personagem atual:
 | `{{appearance}}` | Appearance |
 | `{{outfit}}` | A roupa que o personagem usa neste chat, definida no **Wardrobe** do chat. Vazio quando não há roupa em uso. Veja [Usar um item em um chat](../characters/wardrobe.md#wear-an-item-in-a-chat). |
 | `{{scenario}}` | Scenario |
-| `{{publicFace}}` | Public face |
+| `{{publicFace}}` | Resumo público |
 | `{{example}}` | Example dialogue |
 | `{{charSysInfo}}` | System prompt |
 | `{{charPostHistory}}` | Post-history instructions |
@@ -78,7 +78,7 @@ Estas quatro macros só funcionam no Conversation mode. Em qualquer outro modo, 
 | `{{persona_about}}` | O texto About me atual da persona. |
 | `{{convo_behavior}}` | O texto **Convo behavior** do personagem, mas só quando a opção de inserção está configurada para colocá-lo nesta macro. |
 
-Esses campos ficam na seção **Conversation** do **Character editor** e do **Persona editor**. A configuração completa está em [Perfis do Conversation mode](../conversation/profiles.md).
+Esses campos ficam na parte **Perfil de conversa** do **Editor de personagem** e do **Editor de persona**. A configuração completa está em [Perfis do Conversation mode](../conversation/profiles.md).
 
 ## Macros de posicionamento no Conversation mode
 
@@ -110,7 +110,7 @@ Estas macros descrevem o chat atual e a requisição atual.
 | `{{gameStoryboardKeyframeCount}}` | O alvo atual de **Keyframes per turn** do Game mode, de 1 a 200. O padrão é `3`. |
 | `{{agent::TYPE}}` | A saída salva de um agente do tipo indicado. |
 
-`{{reasoning}}` informa o nível que o modelo recebe, depois de combinadas as configurações do seu preset, do modelo e do chat. **Maximum** aparece como o nível mais alto que o modelo aceita, então pode ser `max`, `xhigh` ou `high`. Como `off` é lido como falso, `{{#if reasoning}}` mantém um bloco só enquanto o modelo pensa. Se o seu preset ou chat já tiver uma variável própria chamada `reasoning`, essa variável mantém o nome.
+`{{reasoning}}` informa o nível que o modelo recebe, depois de combinadas as configurações do seu preset, da conexão e do chat. **Máximo** aparece como o nível mais alto que o modelo aceita, então pode ser `max`, `xhigh` ou `high`. Como `off` é lido como falso, `{{#if reasoning}}` mantém um bloco só enquanto o modelo pensa. Se o seu preset ou chat já tiver uma variável própria chamada `reasoning`, essa variável mantém o nome.
 
 O valor de `{{lastGenerationType}}` é uma etiqueta simples. Entre os valores que aparecem no aplicativo estão `normal`, `continue`, `regenerate`, `impersonate`, `guided`, `autonomous`, `turn_game`, `preview`, `game_setup`, `lorebook_scan` e `retry_agents`. Essa lista pode crescer, então trate os valores como exemplos, não como um conjunto fechado.
 
@@ -190,6 +190,8 @@ Estas macros acrescentam aleatoriedade aos prompts. Use a macro de sorteio (`{{r
 | `{{random:X:Y}}` | Um número inteiro sorteado entre X e Y, incluindo os dois. |
 | `{{random::A::B::C}}` | Sorteia uma das opções e resolve as macros apenas dentro da opção escolhida. |
 | `{{random::A@2::B@0.5}}` | Um sorteio com peso. Veja as regras de peso abaixo. |
+| `{{random:A,B,C}}` | A forma do SillyTavern: escolhe uma das opções separadas por vírgulas. Escreva `\,` para uma vírgula dentro de uma opção. |
+| `{{pick::A::B}}` ou `{{pick:A,B}}` | Como uma escolha aleatória, mas mantém a mesma escolha durante todo o chat. |
 | `{{roll:XdY}}` | O total de uma rolagem de dados. Por exemplo, `{{roll:2d6}}` rola dois dados de seis faces e soma os resultados. `{{roll:d20}}` rola um dado, e `{{roll:1d8+3}}` soma 3 à rolagem. |
 
 Um sorteio simples que você pode copiar:

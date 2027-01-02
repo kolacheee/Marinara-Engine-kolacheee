@@ -1,6 +1,6 @@
 # Parâmetros de geração
 
-Os parâmetros de geração são as configurações que controlam como o modelo escreve cada resposta, como **Temperature** (temperatura) e **Max Output Tokens** (máximo de tokens na resposta). Os presets e as conexões fornecem os valores padrão, e a seção **Parâmetros avançados** de **Configurações do chat** os substitui em um chat. Os valores padrão funcionam bem para chat comum e para roleplay, então só mude essas configurações para resolver um problema específico.
+Os parâmetros de geração são as configurações que controlam como o modelo escreve cada resposta, como **Temperatura** e **Máximo de tokens de saída** (máximo de tokens na resposta). Os presets e as conexões fornecem os valores padrão, e a seção **Parâmetros avançados** de **Configurações do chat** os substitui em um chat. Os valores padrão funcionam bem para chat comum e para roleplay, então só mude essas configurações para resolver um problema específico.
 
 ## Onde encontrar
 
@@ -38,12 +38,12 @@ Cada parâmetro numérico tem uma caixa de valor e, exceto **Min P**, um botão 
 
 **Penalidade de frequência** e **Penalidade de presença** são as penalidades de repetição.
 
-**Reasoning effort** (esforço de raciocínio) informa a um modelo com raciocínio, que primeiro resolve o problema em etapas ocultas, quanto ele deve raciocinar antes de responder. As opções são **Off** (desativado), **Low**, **Medium**, **High**, **Extra high** e **Maximum**. Se o modelo não aceitar o seu nível, Marinara reduz para o nível mais forte que o modelo permite. Depois que você escolhe um modelo, os botões recebem o nome do nível que aquele modelo recebe, então **Maximum** pode aparecer como **Max**, **Extra high** ou **High**.
+**Esforço de raciocínio** informa a um modelo com raciocínio, que primeiro resolve o problema em etapas ocultas, quanto ele deve raciocinar antes de responder. As opções são **Desativado**, **Baixo**, **Médio**, **Alto**, **Extra alto** e **Máximo**. O Gemini Helium também tem **Mínimo**. Se o modelo não aceitar o seu nível, Marinara envia o nível aceito mais próximo. Depois que você escolhe um modelo, os botões recebem o nome do nível que aquele modelo recebe, então **Máximo** pode aparecer como **Máx.**, **Extra alto** ou **Alto**. OpenRouter, NanoGPT e Mistral informam os níveis de cada modelo na lista de modelos, e os botões seguem essa lista.
 
 - Com o botão de envio ligado, **Off** pede ao serviço que desligue o raciocínio, quando se sabe que o modelo aceita isso. Alguns modelos não conseguem desligar o raciocínio e ainda podem devolver raciocínio. Escolha um modelo sem raciocínio quando o raciocínio não puder aparecer.
 - Com o botão de envio desligado, nenhuma preferência de raciocínio é enviada, e o serviço usa o próprio padrão.
 
-MiniMax M3.1 Flash no NanoGPT sempre raciocina. Ele oferece de **Low** a **Max**. O NanoGPT usa **Max** quando não recebe um esforço, e Marinara envia **Low** para um **Off** salvo anteriormente.
+Alguns modelos sempre raciocinam, como Mistral 5, Kimi K3 e MiniMax M4. Eles não têm o botão **Desativado**, e Marinara envia **Baixo** para um **Desativado** que você salvou antes. A **Temperatura** e o **Top P** deles são fixos, então o painel não mostra nenhum dos dois. O MiniMax M4 raciocina em **Máx.** quando não recebe um nível.
 
 **Verbosity** (verbosidade) define o tamanho e o nível de detalhe das respostas: **None**, **Low**, **Medium** ou **High**. Só alguns modelos usam essa configuração.
 
@@ -55,7 +55,7 @@ Mude uma configuração de cada vez, para saber o que ajudou. São regras práti
 | --- | --- |
 | Respostas duras ou repetitivas | Aumente um pouco **Temperature**, para um valor entre 1,1 e 1,3. |
 | Respostas caóticas ou fora do assunto | Reduza **Temperature**, para um valor entre 0,7 e 0,9. |
-| Respostas cortadas | Aumente **Max Output Tokens**. |
+| Respostas cortadas | Aumente **Máximo de tokens de saída**. |
 | Um personagem repete sempre as mesmas construções | Aumente um pouco **Penalidade de frequência** ou **Penalidade de presença**, para um valor entre 0,3 e 0,6. |
 
 Para ver quais parâmetros foram enviados para uma mensagem, use **Peek prompt**. Para uma resposta de um serviço de chat completions (servidores compatíveis com OpenAI, OpenAI, OpenRouter e similares), o cabeçalho lista cada configuração enviada com a respectiva chave de requisição, e **Copiar o JSON da requisição** copia o corpo inteiro da requisição como foi enviado. Para outros serviços, mostra modelo, temperatura, máximo de tokens, esforço de raciocínio e mais.
@@ -103,7 +103,7 @@ Um valor continua aparecendo na caixa quando o botão de envio dele está deslig
 - Alguns modelos recusam um prompt que termina nas palavras da própria IA, incluindo **Claude (Subscription)** com qualquer modelo. Para eles, Marinara acrescenta o prefill ao começo da última resposta da IA, então a nova resposta não começa com ele.
 - Em um chat que ainda não tem resposta da IA, o prefill é enviado como a sua mensagem, no fim.
 
-**Assistant Reasoning Prefill** (preenchimento inicial do raciocínio do assistente) é um texto oculto opcional acrescentado no começo do raciocínio da IA, antes da resposta visível. Use só com modelos que aceitam um prefill de raciocínio separado, como o Kimi K3. Ele pode ser usado junto com **Assistant prefill**.
+**Preenchimento inicial do raciocínio do assistente** é um texto oculto opcional acrescentado no começo do raciocínio da IA, antes da resposta visível. Use só com modelos que aceitam um prefill de raciocínio separado, como o Kimi K3. Ele pode ser usado junto com **Preenchimento inicial do assistente**.
 
 **Tags de raciocínio** informam a Marinara como um modelo marca o raciocínio oculto em texto comum, para que ele possa esconder esse raciocínio atrás de **View model thoughts** (ver o raciocínio do modelo). Escreva um invólucro por linha, com um espaço no meio para o texto oculto. Invólucros comuns, como think, thinking, thought, barra vertical, channel e pares de colchetes, já são reconhecidos. Você só precisa disso para um invólucro fora do comum.
 
@@ -148,7 +148,7 @@ Marinara resolve cada parâmetro por esta lista. Os itens posteriores substituem
 3. Os **Parâmetros avançados** deste chat.
 4. Limites de saída. O Game aplica o limite de saída conhecido do modelo, e **Máximo de tokens de saída (teto)** da conexão limita as requisições em todos os modos. O contexto disponível pode reduzir ainda mais o orçamento.
 
-A linha **Em uso** ao lado de um parâmetro mostra o valor usado e de qual camada ele veio, por exemplo **Em uso: 16384 · este chat**, ou **Em uso: 4096 · limite de tokens de saída** quando um limite do modelo se aplica. Um botão de envio desligado mostra **not sent**. Quando a conexão define um limite de tokens de saída menor que o campo, a linha mostra **Limitado pela conexão (400)**, com o valor da conexão. Top K, Min P e as duas penalidades em 0 ficam fora da requisição, então a linha mostra **Enviado: desativado (0)**. Os serviços ainda podem exigir parâmetros ou ajustar valores não aceitos. Custom Parameters e o ajuste ao contexto podem mudar a requisição final. Redefinir os parâmetros do chat remove só a substituição deste chat (item 3). O valor passa então a vir dos **Parâmetros padrão de chat** do modelo, se estiverem definidos, ou do preset. Os limites de saída (item 4) continuam valendo depois disso.
+A linha **Em uso** ao lado de um parâmetro mostra o valor usado e de qual camada ele veio, por exemplo **Em uso: 16384 · este chat**, ou **Em uso: 4096 · limite de tokens de saída** quando um limite do modelo se aplica. Um botão de envio desligado mostra **não enviado**. Quando a conexão define um limite de tokens de saída menor que o campo, a linha mostra **Limitado pela conexão (400)**, com o valor da conexão. Top K, Min P e as duas penalidades em 0 ficam fora da requisição, então a linha mostra **Enviado: desativado (0)**. Os serviços ainda podem exigir parâmetros ou ajustar valores não aceitos. Custom Parameters e o ajuste ao contexto podem mudar a requisição final. Redefinir os parâmetros do chat remove só a substituição deste chat (item 3). O valor passa então a vir dos **Parâmetros padrão de chat** do modelo, se estiverem definidos, ou do preset. Os limites de saída (item 4) continuam valendo depois disso.
 
 Nenhum modo acrescenta valores próprios por cima. Uma [cena](../roleplay/scenes.md) segue essas camadas como qualquer chat de Roleplay. Game usa os parâmetros salvos da conexão e do chat sem impor amostragem, raciocínio nem tamanho mínimo de saída.
 
@@ -156,7 +156,7 @@ Nenhum modo acrescenta valores próprios por cima. Uma [cena](../roleplay/scenes
 
 ## Alguns modelos ignoram alguns parâmetros
 
-Nem todo modelo aceita todo parâmetro. Quando Marinara sabe que um modelo ignora ou rejeita uma configuração, ele a deixa fora da requisição e oculta seu controle. Assim, **Parâmetros avançados** e a seção **Parâmetros padrão de chat** de um modelo só mostram o que o modelo realmente recebe. Isso é comum em modelos de raciocínio, que recusam configurações de amostragem como a temperatura. Por exemplo, os modelos Gemini 3 e Gemini 4 não aceitam **Temperature**, **Top P**, **Top K**, **Frequency** nem **Presence**. Um modelo que Marinara não conhece, em um provedor com lista de modelos integrada, só recebe **Max Output Tokens** e Custom Parameters.
+Nem todo modelo aceita todo parâmetro. Quando Marinara sabe que um modelo ignora ou rejeita uma configuração, ele a deixa fora da requisição e oculta seu controle. Assim, **Parâmetros avançados** e a seção **Parâmetros padrão de chat** de um modelo só mostram o que o modelo realmente recebe. Isso é comum em modelos de raciocínio, que recusam configurações de amostragem como a temperatura. Por exemplo, os modelos Gemini 3 e Gemini 4 não aceitam **Temperatura**, **Top P**, **Top K**, **Frequência** nem **Presença**. Um modelo que Marinara não conhece, em um provedor com lista de modelos integrada, só recebe **Máximo de tokens de saída** e Custom Parameters.
 
 Alguns serviços também bloqueiam uma configuração mesmo que o próprio modelo a aceite. O OpenRouter informa o que cada modelo aceita, e Marinara oculta o restante. Outros serviços só avisam ao recusar uma requisição. Quando a recusa menciona uma dessas configurações, Marinara envia a mensagem de novo sem ela para que a resposta chegue mesmo assim, e passa a omitir essa configuração para aquele serviço e modelo. Seu controle fica oculto como os demais. Marinara se lembra disso por 30 dias. Uma configuração que você adiciona em Custom Parameters é sempre enviada exatamente como foi escrita.
 
@@ -174,19 +174,19 @@ Com um modelo de roteamento automático, que muda qual modelo responde a cada ve
 
 ## Parâmetros para agentes
 
-As chamadas dos agentes usam os **Parâmetros padrão de chat** salvos no modelo em que eles rodam: a conexão do próprio agente, ou a do chat quando o agente não tem uma. Os botões de envio e os limites dos modelos valem como em uma resposta do chat. As regras abaixo explicam quando os agentes usam os **Parâmetros avançados** de um chat.
+As chamadas dos agentes usam os **Parâmetros padrão de chat** salvos no modelo em que eles rodam: o modelo do próprio agente, depois o modelo com a tarefa **Agentes**, depois o modelo do chat. Os botões de envio e os limites dos modelos valem como em uma resposta do chat. As regras abaixo explicam quando os agentes usam os **Parâmetros avançados** de um chat.
 
 Em Roleplay, o **Reasoning effort** de um chat e o botão de envio dele também valem para o **Modelo de prompt** do Illustrator. Ilustrações automáticas, comandos do narrador e ilustrações manuais usam essa configuração do chat quando você a define. O modelo de reserva usa o próprio esforço salvo quando tem um.
 
-- **Enviados aos agentes:** Temperature, Top P, Top K, Frequency, Presence, Reasoning Effort, Verbosity, Service Tier, Custom Parameters, cabeçalhos personalizados e os parâmetros extras que você acrescenta em **Settings** (Configurações), depois **Advanced** (avançado), depois **Parâmetros de requisição personalizados** (como Top A ou uma seed). Um parâmetro com o botão de envio desligado não é enviado.
-- **Não enviados aos agentes:** Max Output Tokens, sequências de parada, prefills, Thinking Tags e outras configurações de formato do prompt. Cada agente mantém o próprio **Max Output Tokens**.
+- **Enviados aos agentes:** Temperature, Top P, Top K, Frequency, Presence, Reasoning Effort, Verbosity, Service Tier, Custom Parameters, cabeçalhos personalizados e os parâmetros extras que você acrescenta em **Configurações**, depois **Avançado**, depois **Parâmetros de requisição personalizados** (como Top A ou uma seed). Um parâmetro com o botão de envio desligado não é enviado.
+- **Não enviados aos agentes:** Max Output Tokens, sequências de parada, prefills, Thinking Tags e outras configurações de formato do prompt. Cada agente mantém o próprio **Máximo de tokens de saída**.
 - **Temperature:** um agente usa a temperatura da conexão, ou 0,7 quando nenhuma está salva. Beholder sempre usa 0, e o escritor de prompts do Illustrator usa o próprio valor. Durante uma resposta do chat, os agentes na conexão do chat recebem a temperatura e os botões de envio que o chat resolveu. As novas tentativas usam os valores salvos da conexão.
-- **Reasoning Effort:** um nível que você escolhe, ou **Desativado**, vale para todos os agentes nessa conexão cujo modelo o aceita, depois que o botão de envio correspondente é ativado. **Usar padrões personalizados nesta conexão** inicia esse botão como ele é enviado agora. Um nível alto deixa os agentes mais lentos e caros, então escolha um nível menor ou deixe o botão desativado para que pensem menos. Sem um nível salvo, agentes que respondem em JSON pedem o raciocínio desativado, e os demais mantêm o padrão do modelo. Gemini 4 Argon e Carbon não podem desativar o raciocínio, então, no Google AI Studio e no Vertex, os agentes deles enviam **Médio**, e os de Gemini 4 Hydrogen e Neon enviam **Alto**.
-- **Espaço extra para raciocínio:** quando a conexão salva um Reasoning Effort, ou o modelo é Gemini 4 Argon, Carbon, Hydrogen ou Neon, Marinara acrescenta espaço para raciocínio além do **Máximo de tokens de saída** do agente, dentro do limite de saída da conexão, do limite do modelo e do contexto livre. Um endpoint personalizado recebe esse espaço mesmo quando não envia o nível.
+- **Esforço de raciocínio:** um nível que você escolhe, ou **Desativado**, vale para todos os agentes nessa conexão cujo modelo o aceita, depois que o botão de envio correspondente é ativado. **Usar padrões personalizados nesta conexão** inicia esse botão como ele é enviado agora. Um nível alto deixa os agentes mais lentos e caros, então escolha um nível menor ou deixe o botão desativado para que pensem menos. Sem um nível salvo, agentes que respondem em JSON pedem o raciocínio desativado, e os demais mantêm o padrão do modelo. Gemini 4 Argon e Carbon não podem desativar o raciocínio, então, no Google AI Studio e no Vertex, os agentes deles enviam **Médio**, e os de Gemini 4 Hydrogen, Gemini 4 Neon e Gemini Helium enviam **Alto**.
+- **Espaço extra para raciocínio:** quando a conexão salva um Reasoning Effort, ou o modelo é Gemini 4 Argon, Carbon, Hydrogen ou Neon, ou Gemini Helium, Marinara acrescenta espaço para raciocínio além do **Máximo de tokens de saída** do agente, dentro do limite de saída da conexão, do limite do modelo e do contexto livre. Um endpoint personalizado recebe esse espaço mesmo quando não envia o nível.
 
-Os pacotes de agentes instalados seguem os mesmos valores da conexão. Um valor que a conexão salva e envia substitui o que o pacote pede, e o que fica sem definição mantém a configuração do próprio pacote. **Reasoning effort** ou **Max Output Tokens** desligados na conexão não são enviados, mesmo que o pacote peça. Temperature e Verbosity começam desligados, então o valor do próprio pacote se mantém.
+Os pacotes de agentes instalados seguem os mesmos valores da conexão. Um valor que a conexão salva e envia substitui o que o pacote pede, e o que fica sem definição mantém a configuração do próprio pacote. **Esforço de raciocínio** ou **Máximo de tokens de saída** desligados na conexão não são enviados, mesmo que o pacote peça. Temperature e Verbosity começam desligados, então o valor do próprio pacote se mantém.
 
-O planejamento de uma cena e o resumo que **Encerrar a cena** escreve seguem os valores da conta da mesma forma. O planejamento mantém seu próprio limite de 16384 tokens de saída, a menos que a conta salve um maior, para que um **Máximo de tokens de saída** salvo baixo não corte o plano.
+O planejamento de uma cena e o resumo que **Encerrar a cena** escreve seguem os valores salvos do modelo da mesma forma. O planejamento mantém seu próprio limite de 16384 tokens de saída, a menos que o modelo salve um maior, para que um **Máximo de tokens de saída** salvo baixo não corte o plano.
 
 ## Limites do histórico do chat
 
@@ -196,7 +196,7 @@ Estas configurações de **Advanced parameters** decidem quanto do histórico do
 
 **Limitar as mensagens de contexto** (também chamado de **Limite de mensagens de contexto**) envia só as últimas N mensagens em vez do chat inteiro. Vem desligado por padrão. Ao ligar, a contagem começa em 50, e você pode definir de 1 a 9999. Um número menor reduz o custo e acelera as coisas, e a IA lembra menos. Ativar também liga **Descartar mensagens antigas em blocos** em 10, salvo se já definiu um passo: remover uma mensagem por resposta impede reutilizar o histórico no cache.
 
-Em um chat de Roleplay com **Advanced Memory Recall** (recuperação avançada de memória) ativado, esse limite não é usado. Advanced Memory Recall define quanto histórico é enviado com **Maximum allowed context before compression (tokens)** (contexto máximo permitido antes da compressão, em tokens). Para enviar menos, diminua essa configuração em **Configurações do chat → Memory Recall**. Veja [Advanced Memory Recall](../agents/advanced-memory.md).
+Em um chat de Roleplay com **Advanced Memory Recall** (recuperação avançada de memória) ativado, esse limite não é usado. Advanced Memory Recall define quanto histórico é enviado com **Contexto máximo permitido antes da compressão (tokens)** (contexto máximo permitido antes da compressão, em tokens). Para enviar menos, diminua essa configuração em **Configurações do chat → Recuperação de memórias**. Veja [Advanced Memory Recall](../agents/advanced-memory.md).
 
 <a id="drop-old-messages-in-steps"></a>
 

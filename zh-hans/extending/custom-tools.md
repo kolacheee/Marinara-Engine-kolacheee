@@ -10,7 +10,7 @@
 
 开始之前：工具位于 **Custom tools**(自定义工具) 页面。打开 **Library → Custom tools**(资料库 → 自定义工具)。左侧列出工具，右侧编辑选中的工具。也可以在聊天中通过 **聊天设置 → 函数调用 → 添加函数 → 新建自定义函数** 开始创建工具。在经典布局中，工具位于 **Presets**(预设) 面板的 **Functions**(函数) 区块（扳手图标）。如果你从另一台设备打开 Marinara，先在 **Settings → Advanced → Security**(设置 → 高级 → 安全) 下保存管理员密钥。它必须与服务器的 `ADMIN_SECRET` 一致；见[服务器配置参考](../CONFIGURATION.md)。
 
-第一次尝试时，选 **Static Result**(静态结果)：它不需要任何其他东西。
+第一次尝试时，选 **静态结果**：它不需要任何其他东西。
 
 <a id="creating-a-tool"></a>
 
@@ -18,7 +18,7 @@
 2. 用小写 snake_case 填一个名称，例如 `check_weather`。AI 调用时用的就是这个确切的名称。名称以小写字母开头，之后使用小写字母、数字和下划线。
 3. 填写 **Description**(说明)。把它写成给 AI 的指令，因为 AI 要靠它判断何时调用该工具。例如：`Get the current weather for a city the user names.`
 4. 添加工具需要的参数（见[添加参数](#add-parameters)）。
-5. 在 **Execution Type**(执行类型) 下拉菜单中选择类型：**Static Result**、**Webhook** 或 **Script**(脚本)。菜单下方会显示所选类型的说明。
+5. 在 **执行类型** 下拉菜单中选择类型：**静态结果**、**Webhook** 或 **脚本**。菜单下方会显示所选类型的说明。
 6. 填写该类型对应的字段（见[选择执行类型](#choose-an-execution-type)）。
 7. 点击 **Save**(保存)。按钮附近会闪现绿色的 **Saved** 提示。
 
@@ -45,13 +45,18 @@
 
 参数是 AI 调用你的工具时传入的输入。每个参数都有名称、类型、必填标记和说明。
 
-1. 在 **Parameters**(参数) 分组中点击 **Add Parameter**(添加参数)。
+1. 在 **参数** 分组中点击 **添加参数**。
 2. 填一个名称，例如 `city`。
 3. 选择类型：`string`、`number`、`boolean`、`array` 或 `object`。
 4. 如果 AI 每次都必须传这个值，就开启 **Required**(必填)。
 5. 写一段说明，告诉 AI 这个值代表什么，例如 `The city name to look up, such as Tokyo.`
+6. 可选：对于 `string` 或 `number` 参数，在 **允许的值** 中列出 AI 可以发送的值。用逗号分隔，例如 `celsius, fahrenheit`，然后按 Enter。留空则接受任何值。
 
-用 **Add Parameter** 再加几行，或者用某行的减号按钮删掉这一行。名称为空的行会在保存时被丢弃。
+AI 调用工具时会看到这个列表。如果发送了其他值，Marinara 会拒绝调用，并告诉 AI 哪些值可以使用，方便它重试。大小写有区别：`Celsius` 不等于 `celsius`。点击值旁边的 **×** 可以移除它。更改类型会清空列表。
+
+> **注意：** Gemini 模型无法读取数字列表。请在说明里也写上这些数字，让 AI 在第一次调用前就能知道。
+
+用 **添加参数** 再加几行，或者用某行的减号按钮删掉这一行。名称为空的行会在保存时被丢弃。
 
 如果 AI 似乎从不调用某个导入的工具，可能是它的参数不合法，这时应用会跳过该工具，而且不会告诉你。删掉这些参数，再手动重新添加。
 
@@ -59,13 +64,13 @@
 
 ## 选择执行类型
 
-### Static Result
+### 静态结果
 
-**Static Result** 工具每次都返回同一段文字。它不需要任何外部服务。它的说明写着 **Returns a fixed string when called.**
+**静态结果** 工具每次都返回同一段文字。它不需要任何外部服务。它的说明写着 **调用时返回固定字符串。**
 
-唯一的字段是 **Static Result**，一个多行文本框。如果留空，工具会返回 `OK`。
+唯一的字段是 **静态结果**，一个多行文本框。如果留空，工具会返回 `OK`。
 
-示例：一个名为 `store_hours`、没有参数的工具，**Static Result** 填写如下：
+示例：一个名为 `store_hours`、没有参数的工具，**静态结果** 填写如下：
 
 ```text
 We are open Monday to Friday, 9am to 5pm. We are closed on weekends.
@@ -108,7 +113,7 @@ AI 以 `city` 为 Tokyo 调用它时，你的服务会查好天气并回复，AI
 
 **Script** 工具会在服务器上运行一小段 JavaScript 并返回结果。JavaScript 是一种常见的编程语言。它的说明写着 **Runs a JavaScript expression server-side.**
 
-脚本工具默认关闭。如果服务器没有开启它们，**Execution Type** 下拉菜单中的 **Script** 会变灰，并显示琥珀色横幅 **Script tools are disabled on this server.** 要开启脚本工具，服务器管理员需要在服务器的 `.env` 文件中加入这一行。Marinara 会自动读取更改，不用重启（见[功能开关](../settings/features.md#server-switches-in-env)）；之后重新载入页面。
+脚本工具默认关闭。如果服务器没有开启它们，**执行类型** 下拉菜单中的 **脚本** 会变灰，并显示琥珀色横幅 **此服务器已禁用脚本工具。** 要开启脚本工具，服务器管理员需要在服务器的 `.env` 文件中加入这一行。Marinara 会自动读取更改，不用重启（见[功能开关](../settings/features.md#server-switches-in-env)）；之后重新载入页面。
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
@@ -116,9 +121,9 @@ CUSTOM_TOOL_SCRIPT_ENABLED=true
 
 如果手机应用直接在手机上运行 Marinara，请改为在 **Settings → Advanced → Custom script tools**(设置 → 高级 → 自定义脚本工具) 中开启 **Run custom script tools**(运行自定义脚本工具)。设置立即生效。
 
-唯一的字段是 **Script Body**(脚本正文)。脚本读取 `args`(AI 传来的值)，并且必须 `return` 一个结果。可以使用 `JSON`、`Math` 和 `Date`。
+唯一的字段是 **脚本正文**。脚本读取 `args`(AI 传来的值)，并且必须 `return` 一个结果。可以使用 `JSON`、`Math` 和 `Date`。
 
-示例：一个名为 `add_numbers` 的工具，带两个必填的数字参数 `x` 和 `y`，**Script Body** 填写如下：
+示例：一个名为 `add_numbers` 的工具，带两个必填的数字参数 `x` 和 `y`，**脚本正文** 填写如下：
 
 ```js
 const result = args.x + args.y;
@@ -126,6 +131,19 @@ return { sum: result };
 ```
 
 AI 以 `x` 为 2、`y` 为 3 调用它时，工具返回的和为 5。如果脚本抛出错误，AI 会收到一个错误结果。
+
+要查看脚本做了什么，可以用 `console.log`、`console.info`、`console.debug`、`console.warn` 或 `console.error` 向控制台写入内容：
+
+```js
+console.log("Adding", args);
+```
+
+AI 不会看到这些输出。可以在两个地方找到它们：
+
+- 服务器日志里，带有工具名称。`console.warn` 和 `console.error` 会产生警告，日志默认显示它们。另外三种只在 `debug` 级别显示。见[日志级别](../CONFIGURATION.md#logging-levels)。
+- 调用失败时，工具的 **近期失败** 中会把输出和错误放在一起。见[查看工具在聊天中的使用情况](#see-how-a-tool-does-in-your-chats)。
+
+Marinara 保留每次调用的前 20 条输出，每条最多 512 个字符，即使脚本抛出错误或达到时间上限也一样。`args` 和 `context` 可能含有聊天文字，所以分享日志前先检查一下。
 
 脚本会在你的服务器上运行真实代码，运行环境是一个沙箱（一块隔离出来、限制代码能做什么的区域）：
 
@@ -178,10 +196,28 @@ Game 聊天可以为工具规划使用单独的连接。其费用和行为见[�
 你也可以把工具交给智能体，而不是交给聊天。
 
 1. 打开 **Library → Agents**(资料库 → 智能体)，打开一个智能体。
-2. 打开它的 **Tools / Function Calling**(工具/函数调用) 分组。
+2. 打开它的 **工具 / 函数调用** 分组。
 3. 开启该智能体可以使用的工具。
 
 你仍然需要在聊天的 **函数调用** 区块中开启 **允许模型使用工具**。智能体编辑器的底部会提醒你这一点。关于智能体的一般介绍，见[创建自定义智能体](../agents/custom-agents.md)。
+
+<a id="see-how-a-tool-does-in-your-chats"></a>
+
+## 查看工具在聊天中的使用情况
+
+Marinara 可以统计 AI 调用每个自定义工具的次数，以及调用失败的次数。用它可以判断是 AI 发送了错误的值，还是工具本身出了问题。
+
+1. 前往 **设置 → 高级 → 世界书**，开启 **世界书与工具统计**。它默认关闭，只统计开启期间的调用。
+2. 在聊天中或通过智能体使用工具。
+3. 打开 **资料库 → 自定义工具**，点击工具。编辑器底部的 **使用情况** 分组会显示 **调用次数**、**失败次数** 和 **上次调用**。
+
+**近期失败** 列出最近五次错误，最新的在前。每条显示时间和参数，也就是 AI 发送的值。过长的参数会被截断。脚本在失败前向控制台写过内容时，点击 **控制台输出** 即可阅读。工具列表里，有失败调用的工具会用红字提示，例如 **9 次调用中有 2 次失败**。
+
+以 `Invalid arguments` 开头的错误表示 AI 发送了错误的值，工具没有运行。把参数说明写得更清楚，或者对工具不需要的值关闭 **必填**。然后点击 **清除统计**，重新开始计数。
+
+删除工具也会删除它的统计。导出的工具不包含统计。
+
+即使开关关闭，服务器日志也会为每次失败调用写入警告。警告包含工具名称、类型和错误，但绝不包含 webhook 地址。参数只在 `debug` 级别的日志里出现。见[日志级别](../CONFIGURATION.md#logging-levels)。
 
 ## 导出与导入工具
 

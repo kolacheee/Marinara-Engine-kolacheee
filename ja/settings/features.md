@@ -2,7 +2,7 @@
 
 サーバーの一部の動作はオプションです。**削除したチャットメッセージを復元**以外のスイッチは初期状態でオフです。このスイッチは、削除したメッセージを**元に戻す**で復元できるように、初期状態でオンになっています。**設定**内の次の場所にあります。
 
-- **Stable lorebook picks**(ロアブックの選択を固定)、**Lorebook activation stats**(ロアブックの有効化統計)、**Vectors on for new lorebooks**(新しいロアブックのベクトルをオンにする): **Settings → Advanced → Lorebooks**(設定 → 詳細設定 → ロアブック)。
+- **ロアブックの選択を固定**、**ロアブックとツールの統計**、**新しいロアブックのベクトルをオンにする**: **設定 → 詳細設定 → ロアブック**。
 - **失敗したプロバイダーの呼び出しを再試行**と**重み付きシャッフル**: **設定 → 詳細設定 → タイムアウトと再試行**。
 - **削除したチャットメッセージを復元**: **設定 → データ → 最近削除した項目**。
 
@@ -22,7 +22,7 @@
 | --- | --- | --- | --- | --- |
 | **ロアブックの選択を固定** | オフ | **設定 → 詳細設定 → ロアブック** | `LOREBOOK_STABLE_GROUP_WINNERS` | なし |
 | **失敗したプロバイダーの呼び出しを再試行** | オフ | **設定 → 詳細設定 → タイムアウトと再試行** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | なし |
-| **ロアブックの発動統計** | オフ | **設定 → 詳細設定 → ロアブック** | なし | なし |
+| **ロアブックとツールの統計** | オフ | **設定 → 詳細設定 → ロアブック** | なし | なし |
 | **削除したチャットメッセージを復元** | オン | **設定 → データ → 最近削除した項目** | なし | なし |
 | **新しいロアブックのベクトルをオンにする** | オフ | **設定 → 詳細設定 → ロアブック** | `LOREBOOK_NEW_BOOK_VECTORS` | なし |
 | **重み付きシャッフル** | オフ | **設定 → 詳細設定 → タイムアウトと再試行** | なし | なし |
@@ -68,13 +68,15 @@
 
 オフ: レート制限だけを再試行します。
 
-### ロアブックの有効化統計
+### ロアブックとツールの統計
 
 設定キー: `usageAndActivationStats`。環境変数はありません。
 
 オン: 返信が正常に保存されたあと、Marinaraはどのロアブックのエントリーが有効になったかを記録します。これにより、ロアブックエディターで、使われた回数によってエントリーを並べ替えたり絞り込んだりできます。**Continue**(続ける)で追加したテキストは、有効化の記録に加わりません。
 
-オフ: 何も記録されず、ロアブックエディターに有効化の統計は表示されません。
+Marinaraは、各カスタムツールが呼び出された回数と、呼び出しが失敗した回数も数えます。ツールエディターには、その回数と直近5件のエラーが表示されます。[チャットでのツールの動作を確認する](../extending/custom-tools.md#see-how-a-tool-does-in-your-chats)を参照してください。
+
+オフ: 何も記録されず、ロアブックエディターとツールエディターには統計が表示されません。
 
 <a id="keep-deleted-conversation-messages"></a>
 
@@ -94,7 +96,7 @@
 
 オフ: 新しいロアブックは**Vectors**がオフの状態で作成されます。キーワードは引き続き使え、後からそのロアブックで**Vectors**をオンにできます。
 
-このスイッチが設定するのは、独自の**Vectors**の値を持たずに作成されるロアブックの初期値だけです。対象は、**Create lorebook**(ロアブックを作成)(スイッチが表示され、その本に使う値を変更できます)、ファイルに独自の設定がないインポート、Game ModeやLorebook Keeperが作成する本です。既存のロアブックはそれぞれの設定を維持します。Professor Mariが作成するロアブックは、すでに**Vectors**がオンの状態で作成されます。
+このスイッチが設定するのは、独自の**ベクトル**の値を持たずに作成されるロアブックの初期値だけです。対象は、**ロアブックを作成**(スイッチが表示され、その本に使う値を変更できます)、ファイルに独自の設定がないインポート、Game ModeやLorebook Keeperが作成する本です。既存のロアブックはそれぞれの設定を維持します。Professor Mariが作成するロアブックは、すでに**ベクトル**がオンの状態で作成されます。
 
 ### 重み付きシャッフル
 
@@ -124,7 +126,7 @@
 
 すべてのスイッチは、アプリ設定`features`に真偽値のJSONオブジェクトとしてまとめて保存します。デフォルトと異なる値だけを保存します。キーがない場合、オブジェクトが空の場合、値を読み取れない場合は、すべてデフォルトになります。**削除したチャットメッセージを復元**を除くすべてのスイッチがオフです。サーバーはコピーをメモリー上に保持し、`features`行への書き込みがあると即座に更新します。APIは`GET`と`PUT /api/app-settings/features`です。`PUT`はオブジェクト全体を置き換え、不明なキーや真偽値以外の値を拒否します。
 
-レジストリーは`packages/shared/src/schemas/feature-settings.schema.ts`で、スイッチ名とデフォルトを定義します。`FEATURE_SWITCH_NAMES`、`FEATURE_SWITCH_DEFAULTS`、`featureSettingsSchema`へ追加し、英語カタログの`settings.features.<key>`にラベルとヘルプを用意します。さらに`packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx`の`SERVER_SWITCHES`へ登録するとSettingsに表示されます。サーバーでは`packages/server/src/services/features/feature-settings.ts`の`isFeatureEnabled("<key>")`、クライアントでは`packages/client/src/hooks/use-feature-settings.ts`の`useFeatureEnabled("<key>")`を使って確認します。
+レジストリーは`packages/shared/src/schemas/feature-settings.schema.ts`で、スイッチ名とデフォルトを定義します。`FEATURE_SWITCH_NAMES`、`FEATURE_SWITCH_DEFAULTS`、`featureSettingsSchema`へ追加し、英語カタログの`settings.features.<key>`(または`FeatureSwitchesSettings.tsx`の`TEXT_KEYS`にある別の名前)にラベルとヘルプを用意します。さらに`packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx`の`SERVER_SWITCHES`へ登録するとSettingsに表示されます。サーバーでは`packages/server/src/services/features/feature-settings.ts`の`isFeatureEnabled("<key>")`、クライアントでは`packages/client/src/hooks/use-feature-settings.ts`の`useFeatureEnabled("<key>")`を使って確認します。
 
 ## 関連ガイド
 

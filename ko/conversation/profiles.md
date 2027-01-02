@@ -2,16 +2,16 @@
 
 이 가이드에서는 Conversation mode의 모든 캐릭터와 페르소나가 갖는 작은 채팅 앱 프로필을 설명합니다. 프로필은 표시 이름과 "about me" 소개글로 이루어집니다. 캐릭터에는 행동 지시문도 있습니다. 이 입력란들은 Roleplay나 Game mode에서는 쓰이지 않습니다.
 
-이것은 설정 프로필(저장해 둔 채팅 옵션 묶음, [설정 프로필](../chats/settings-profiles.md) 참고)이 아닙니다. 이 모드가 처음이라면 [Conversation mode: 시작하기](getting-started.md)를 먼저 읽으세요. 페르소나는 나를 대신하는 캐릭터 카드입니다.
+이것은 채팅 설정(저장해 둔 채팅 옵션 묶음, [채팅 설정](../chats/settings-profiles.md) 참고)이 아닙니다. 이 모드가 처음이라면 [Conversation mode: 시작하기](getting-started.md)를 먼저 읽으세요. 페르소나는 나를 대신하는 캐릭터 카드입니다.
 
 ## 이 입력란이 있는 곳
 
-이 입력란들은 편집기의 **Conversation** 섹션에 있습니다.
+이 입력란들은 편집기의 **Convo profile**(대화 프로필) 부분에 있습니다.
 
-1. **Character editor**에서 캐릭터를, **Persona editor**에서 페르소나를 여세요. 상단 바에서 **Characters**(캐릭터) 또는 **Personas**(페르소나) 패널을 연 다음 카드를 클릭하면 됩니다([캐릭터 만들기와 편집](../characters/creating-and-editing-characters.md)과 [사용자 페르소나](../characters/personas.md) 참고).
-2. 편집기 옆 패널에서 **Conversation**을 클릭하세요.
+1. **Character editor**에서 캐릭터를, **Persona editor**에서 페르소나를 여세요. **Library**(라이브러리) > **Characters**(캐릭터) 또는 **Library** > **Personas**(페르소나)를 연 다음 카드를 클릭하면 됩니다([캐릭터 만들기와 편집](../characters/creating-and-editing-characters.md)과 [사용자 페르소나](../characters/personas.md) 참고).
+2. **On this card**(이 카드에 적용)(페르소나는 **On this persona**(이 페르소나에 적용))에서 **Convo profile**을 클릭하세요.
 
-이 섹션에는 **Convo display name**(대화(콘보) 표시 이름)과 **About me**(내 소개)가 있습니다. 캐릭터에는 **Convo behavior**(대화(콘보) 동작)와 **Weekly schedule**(주간 일정)도 있습니다. **Weekly schedule**에는 **Edit schedule**(일정 편집)이나 **Create schedule**(스케줄 만들기)이 함께 표시됩니다([스케줄](schedules.md) 참고). 캐릭터의 셀카 지침은 **Images**(이미지) 섹션의 **Selfie instructions**(셀카 지침)에 있습니다. [셀카](selfies.md)를 참고하세요.
+이 섹션에는 **Convo display name**(표시 이름)과 **About me**(내 소개)가 있습니다. 캐릭터에는 **Convo behavior**(동작)와 **Weekly schedule**(주간 일정)도 있습니다. **Weekly schedule**에는 **Edit schedule**(일정 편집)이나 **Create schedule**(스케줄 만들기)이 함께 표시됩니다([스케줄](schedules.md) 참고). 캐릭터의 셀카 지침은 **Images**(이미지) 섹션의 **Selfie instructions**(셀카 지침)에 있습니다. [셀카](selfies.md)를 참고하세요.
 
 ## 표시 이름 정하기
 
@@ -60,7 +60,7 @@
 
 ## 캐릭터가 스스로 About me 바꾸게 하기
 
-고급 옵션입니다. `update_about_me`라는 도구를 쓰면 캐릭터가 대화 도중 직접 자기 소개글을 바꿀 수 있습니다. 기본값은 꺼짐입니다. 쓰려면 **Chat settings** → **Function calling**(기능 호출)을 열고 **Enable tool use**(도구 사용 활성화)를 켠 다음 `update_about_me` 도구를 추가하세요.
+고급 옵션입니다. `update_about_me`라는 도구를 쓰면 캐릭터가 대화 도중 직접 자기 소개글을 바꿀 수 있습니다. 기본값은 꺼짐입니다. 쓰려면 **Chat settings → Function calling**(채팅 설정 → 기능 호출)을 열고 **Let the model use tools**(모델의 도구 사용 허용)를 켠 다음 `update_about_me` 도구를 추가하세요.
 
 캐릭터는 두 가지 중 하나를 고릅니다.
 

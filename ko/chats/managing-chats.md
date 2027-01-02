@@ -33,9 +33,9 @@
 시작하기 전에: **Connections**(연결)에서 연결을 하나 이상 추가하세요. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
 1. 원하는 모드의 탭을 클릭하세요.
-2. 목록 위쪽의 **New**(새로 만들기)를 클릭하세요. 툴팁은 탭에 따라 **New Conversation**(새 대화), **New Roleplay**(새 롤플레이), **New Game**(새 게임) 중 하나입니다. 홈의 **Conversation**(대화), **Roleplay**, **Game**에서도 채팅을 시작할 수 있습니다.
+2. 목록 위쪽의 **New**(새로 만들기)를 클릭하세요. 툴팁은 탭에 따라 **New conversation**(새 대화 시작), **New roleplay**(새 롤플레이 시작), **New game**(새 게임 시작) 중 하나입니다. 홈의 **Conversation**(대화), **Roleplay**, **Game**에서도 채팅을 시작할 수 있습니다.
 
-Marinara가 채팅을 만들고 새 탭에 설정 페이지를 엽니다. 주요 선택 항목은 한 페이지에 모여 있고, 나머지는 **More options**(옵션 더 보기)에 있습니다. [Conversation 모드 시작하기](../conversation/getting-started.md), [Roleplay 모드 시작하기](../roleplay/getting-started.md), [Game Mode 시작하기](../game/getting-started.md)를 참고하세요. 설정을 마치기 전에는 채팅이 목록에 표시되지 않습니다. 설정을 나갈 때 보관하기로 선택하면 **Setup not finished**(설정이 완료되지 않음)로 표시되어 나중에 돌아올 수 있습니다. 채팅의 처음 이름은 **New Conversation**, **New Roleplay**, **New Game** 중 하나입니다. 캐릭터를 고르면 홈, Chats 목록, 캐릭터 페이지 중 어디에서 시작했든 **Luna**나 **Luna, Sam**처럼 캐릭터 이름을 채팅 이름으로 사용합니다. 같은 이름의 채팅이 이미 있으면 새 채팅에 **Luna (2)**, **Luna (3)** 처럼 번호를 붙입니다. 모드는 모든 목록에서 이름 옆에 표시되므로 이름에 포함하지 않습니다. Conversation이나 Roleplay용 기본 채팅 구성을 고정해 두었다면 Marinara가 새 채팅에 그 구성을 적용합니다. [채팅 구성](settings-profiles.md)을 참고하세요.
+Marinara가 채팅을 만들고 새 탭에 설정 페이지를 엽니다. 주요 선택 항목은 한 페이지에 모여 있고, 나머지는 **More options**(옵션 더 보기)에 있습니다. [Conversation 모드 시작하기](../conversation/getting-started.md), [Roleplay 모드 시작하기](../roleplay/getting-started.md), [Game Mode 시작하기](../game/getting-started.md)를 참고하세요. 설정을 마치기 전에는 채팅이 목록에 표시되지 않습니다. 설정을 나갈 때 보관하기로 선택하면 **Setup not finished**(설정이 완료되지 않음)로 표시되어 나중에 돌아올 수 있습니다. 채팅의 처음 이름은 **New conversation**, **New roleplay**, **New game** 중 하나입니다. 캐릭터를 고르면 홈, Chats 목록, 캐릭터 페이지 중 어디에서 시작했든 **Luna**나 **Luna, Sam**처럼 캐릭터 이름을 채팅 이름으로 사용합니다. 같은 이름의 채팅이 이미 있으면 새 채팅에 **Luna (2)**, **Luna (3)** 처럼 번호를 붙입니다. 모드는 모든 목록에서 이름 옆에 표시되므로 이름에 포함하지 않습니다. Conversation이나 Roleplay용 기본 채팅 구성을 고정해 두었다면 Marinara가 새 채팅에 그 구성을 적용합니다. [채팅 구성](settings-profiles.md)을 참고하세요.
 
 작동하지 않는 경우: 저장된 연결이 없으면 채팅 대신 **New connection**(새 연결) 창이 열립니다. 서비스를 고르고 **Connect**(연결)를 클릭한 다음 모델을 고르세요. 전체 단계는 [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)에 있습니다.
 
@@ -72,8 +72,8 @@ Marinara가 채팅을 만들어 열고 **Imported N messages**(메시지 N개를
 
 채팅에 분기가 여러 개 있으면 창에 분기 개수가 표시되고, 두 가지 선택지가 나옵니다.
 
-- **Delete This Branch Only**(이 분기만 삭제)는 클릭한 분기를 지웁니다.
-- **Delete All N branches**는 묶음 안의 모든 분기를 지웁니다.
+- **Delete this branch only**(이 분기만 삭제)는 클릭한 분기를 지웁니다.
+- **Delete all N Branches**는 묶음 안의 모든 분기를 지웁니다.
 
 채팅을 지우지 않고 분기를 관리하려면 [채팅 분기](branches.md)를 참고하세요.
 
@@ -101,7 +101,7 @@ Marinara가 채팅을 만들어 열고 **Imported N messages**(메시지 N개를
 | 하려는 일 | 방법 |
 | --- | --- |
 | 폴더 이름 바꾸기 | 폴더 줄의 ⋯ 메뉴에서 **Rename**을 고르거나(또는 폴더 줄을 마우스 오른쪽 버튼으로 클릭하세요), 폴더를 더블 클릭하거나 두 번 탭하세요. 또는 폴더에 포커스를 두고 <kbd>F2</kbd>를 누르세요. 빈 이름은 무시됩니다. |
-| 폴더 삭제 | 폴더 줄의 ⋯ 메뉴에서 **Delete folder**(폴더 삭제)를 고르거나 폴더 줄을 마우스 오른쪽 버튼으로 클릭하세요. 폴더에 채팅이 들어 있으면 **Delete Folder**(폴더 삭제) 창이 나타납니다. 채팅은 상위 폴더나 최상위로 옮겨지며 삭제되지 않습니다. |
+| 폴더 삭제 | 폴더 줄의 ⋯ 메뉴에서 **Delete folder**(폴더 삭제)를 고르거나 폴더 줄을 마우스 오른쪽 버튼으로 클릭하세요. 폴더에 채팅이 들어 있으면 **Delete folder**(폴더 삭제) 창이 나타납니다. 채팅은 상위 폴더나 최상위로 옮겨지며 삭제되지 않습니다. |
 | 폴더 안에 폴더 만들기 | 폴더 줄의 ⋯ 메뉴에서 **New subfolder**(새 하위 폴더)를 고르세요. 폴더는 최대 6단계까지 중첩할 수 있습니다. [폴더 안의 폴더](../characters/library-organization.md#folders-inside-folders)를 참고하세요. |
 | 폴더를 다른 폴더에 넣기 | 폴더 줄의 ⋯ 메뉴에서 **Move folder**(폴더 이동)를 고르고 옮길 위치를 선택하거나, 다른 폴더의 이름 위로 끌어다 놓으세요. |
 | 폴더 순서 바꾸기 | 폴더를 위아래로 끌어 놓으세요. 정렬 메뉴가 **Custom**(사용자 지정)으로 바뀝니다. |

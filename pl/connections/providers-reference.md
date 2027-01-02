@@ -58,7 +58,7 @@ Agregator to usługa, w której jeden klucz daje dostęp do modeli wielu firm. A
 
 ### OpenAI
 
-**OpenAI** udostępnia modele GPT. Do obrazów z DALL-E dodaj **OpenAI** i wybierz modele **Image** (obraz) na tym samym połączeniu. Dotyczy to także innych usług, które tworzą obrazy tym samym kluczem.
+**OpenAI** udostępnia modele GPT. Do obrazów z GPT Image dodaj **OpenAI** i wybierz modele **Obraz** na tym samym połączeniu. Dotyczy to także innych usług, które tworzą obrazy tym samym kluczem.
 
 ### Anthropic
 
@@ -66,7 +66,7 @@ Agregator to usługa, w której jeden klucz daje dostęp do modeli wielu firm. A
 
 ### Google Gemini i Google Vertex AI
 
-**Google Gemini** udostępnia modele Gemini przez Google AI Studio. To prostsza z opcji od Google. Na obu opcjach od Google Marinara wyłącza regulowane filtry bezpieczeństwa Google, z wyjątkiem kategorii, które ustawisz samodzielnie w polu **Custom Parameters** (parametry własne). Podstawowe zabezpieczenia Google, takie jak ochrona dzieci, nadal obowiązują.
+**Google Gemini** udostępnia modele Gemini przez Google AI Studio. To prostsza z opcji od Google. Na obu opcjach od Google Marinara wyłącza regulowane filtry bezpieczeństwa Google, z wyjątkiem kategorii, które ustawisz samodzielnie w polu **Własne parametry** (parametry własne). Podstawowe zabezpieczenia Google, takie jak ochrona dzieci, nadal obowiązują.
 
 **Google Vertex AI** udostępnia modele Gemini przez projekt w Google Cloud i wymaga więcej konfiguracji. Zmień adres i zastąp `YOUR_PROJECT_ID` identyfikatorem swojego projektu. Zmień też region, jeśli nie jest to `us-central1`. Pole **API key** przyjmuje dowolne z poniższych poświadczeń, a Marinara sama rozpoznaje, które zostało wklejone:
 
@@ -109,9 +109,9 @@ Pamięć podręczna daje największe oszczędności, gdy początek promptu pozos
 
 | Plakietka | Znaczenie |
 | --- | --- |
-| Zielone `1x` | Objęty subskrypcją, przy zwykłym zużyciu limitu. |
-| Wyższa wartość, na przykład `2x` | Objęty subskrypcją, ale każdy token wejściowy kosztuje tyle tokenów z twojego limitu. |
-| **Paid** (płatny) | Nieobjęty subskrypcją. Użycie obciąża twoje płatne saldo. |
+| **Plan** | Objęty subskrypcją, przy zwykłym zużyciu limitu. |
+| Wyższa stawka, na przykład **Plan ×2** | Objęty subskrypcją, ale każdy token zużywa odpowiednio więcej limitu. |
+| **Płatne** lub cena | Nieobjęty subskrypcją. Użycie obciąża twoje płatne saldo. |
 | Brak plakietki | Usługa NanoGPT nie miała dla niego danych o subskrypcji. |
 
 #### Zużycie subskrypcji
@@ -141,17 +141,19 @@ Ten sam wskaźnik pojawia się pod paskiem kontekstu w selektorze połączenia c
 
 ### Z.AI
 
-**Z.AI** udostępnia GLM (GLM 5.4, GLM 5.3, GLM 5.3 Flash i starsze) przez własne API. GLM 5.2, 5.3 i 5.4 akceptują **Maksymalny**. Domyślny adres rozlicza użycie. Coding Plan ma inny punkt końcowy, więc jego klucz może tu nie działać.
+**Z.AI** udostępnia GLM (GLM 5.4, GLM 5.3, GLM 5.3 Flash i starsze) przez własne API. GLM 5.2, 5.3 i 5.4 akceptują **Maks.**. Domyślny adres rozlicza użycie. Coding Plan ma inny punkt końcowy, więc jego klucz może tu nie działać.
 
-GLM 5.4 jest tylko w GLM Coding Plan. Ustaw **Adres** na `https://api.z.ai/api/coding/paas/v4`. Zawsze rozumuje, więc **Wysiłek rozumowania** oferuje **Niski**, **Wysoki**, **Maks.**, bez **Wył.**.
+Aby użyć klucza GLM Coding Plan, ustaw **Adres** połączenia na `https://api.z.ai/api/coding/paas/v4`. GLM 5.4 zawsze rozumuje, więc **Wysiłek rozumowania** oferuje **Niski**, **Wysoki**, **Maks.**, bez **Wył.**.
 
 ### DeepSeek
 
-**DeepSeek** udostępnia modele `deepseek-flash` i `deepseek-v4-pro`. Usługa DeepSeek domyślnie korzysta z myślenia. Jej ustawienie **Reasoning Effort** używa własnych poziomów usługi DeepSeek, a **Off** wyłącza myślenie w danym żądaniu. Usługa DeepSeek traktuje żądanie z poziomem **Średni** jak żądanie z poziomem **Wysoki**. Myślenie widać w odpowiedzi, w zwykłym podglądzie myśli.
+**DeepSeek** udostępnia modele `deepseek-flash` i `deepseek-v4-pro`. Usługa DeepSeek domyślnie korzysta z myślenia. Jej ustawienie **Wysiłek rozumowania** używa własnych poziomów usługi DeepSeek, a **Wył.** wyłącza myślenie w danym żądaniu. Usługa DeepSeek traktuje żądanie z poziomem **Średni** jak żądanie z poziomem **Wysoki**. Myślenie widać w odpowiedzi, w zwykłym podglądzie myśli.
 
-Część parametrów nie ma zastosowania, więc panel je pomija: ustawienia **Verbosity**, **Top K** i kary za powtórzenia zostały wycofane i są ignorowane. Usługa DeepSeek używa naraz tylko jednego z parametrów **Temperature** (losowość) i **Top P**. **Temperature** widzisz przy wyłączonym myśleniu, a **Top P** przy włączonym.
+Część parametrów nie ma zastosowania, więc panel je pomija: ustawienia **Rozwlekłość**, **Top K** i kary za powtórzenia zostały wycofane i są ignorowane. **Temperatura** jest widoczna tylko przy wyłączonym myśleniu. **Top P** widzisz dla `deepseek-v4-pro` przy wyłączonym myśleniu, a dla `deepseek-flash` przy włączonym.
 
 Połącz się z usługą DeepSeek przez jej własny kafelek, a nie przez skierowanie **OpenAI** na adres usługi DeepSeek. Usługa OpenAI oczekuje modeli OpenAI, więc przy modelu DeepSeek ukrywa opcje generowania i nie wysyła prawie żadnego z twoich ustawień.
+
+DeepSeek nalicza połowę ceny poza godzinami szczytu. Żeby zobaczyć, która cena obowiązuje teraz i kiedy się zmieni, kliknij **⋯** w wierszu konta, wybierz **Edytuj połączenie** i sprawdź sekcję **Zużycie i saldo**. Gdy Marinara pokazuje cenę obok modelu DeepSeek, jest to cena obowiązująca w danej chwili.
 
 ### AI Horde
 
@@ -175,9 +177,11 @@ Lista aktualnie działających modeli często się zmienia. Odpowiedź trwa seku
 
 NovelAI na razie służy tylko do obrazów: nie ma kafelka czatu.
 
-W sekcji **Images & video** każdy kafelek ma własny adres i własną zasadę co do tego, czy potrzebny jest klucz. Kafelki to Stability AI, Together AI, NovelAI, Venice.ai, Atlas Cloud, fal.ai, SpicyAPI, Pollinations, Stable Horde, Seedance 2.0 oraz serwery lokalne: ComfyUI, SD Web UI (AUTOMATIC1111 / Forge), SwarmUI, RunPod Serverless (ComfyUI), Draw Things i Block Entropy. Draw Things, ComfyUI, SwarmUI, SD Web UI i RunPod mają oznaczenie **Self-hosted** (samodzielnie hostowane).
+W sekcji **Obrazy i wideo** każdy kafelek ma własny adres i własną zasadę co do tego, czy potrzebny jest klucz. Kafelki to NovelAI, Venice.ai, Atlas Cloud, fal.ai, SpicyAPI, Pollinations, Stable Horde, Seedance 2.0, Kling oraz serwery lokalne: ComfyUI, SD Web UI (AUTOMATIC1111 / Forge), SwarmUI, RunPod Serverless (ComfyUI), Draw Things i Block Entropy. Draw Things, ComfyUI, SwarmUI, SD Web UI i RunPod mają oznaczenie **Samodzielnie hostowane**.
 
 Modele obrazów i wideo od OpenAI, OpenRouter, xAI, NanoGPT, Arli AI, Z.AI i Google pochodzą z twojego połączenia czatu w danej usłudze. Dodaj połączenie czatu, a potem wybierz na nim modele **Image** albo **Video** (wideo).
+
+**Kling** wymaga klucza API ze strony [kling.ai/dev/api-key](https://kling.ai/dev/api-key) oraz jednostek opłaconych z góry. Subskrypcja aplikacji Kling ich nie obejmuje. Zobacz [Modele Kling](../media/scene-video.md#kling-models).
 
 Zobacz [Dostawcy generowania obrazów i konfiguracja](../media/image-providers.md) oraz [Generowanie wideo sceny](../media/scene-video.md).
 
@@ -192,25 +196,25 @@ W sekcji **Voice** usługa audio odpowiada za głosy postaci i narrację. Wybier
 | Źródło | Co to jest |
 | --- | --- |
 | ElevenLabs | Głosy postaci i narracja. |
-| OpenAI-compatible | OpenAI albo dowolny serwer naśladujący format mowy OpenAI. Jego adres może być pełnym adresem URL mowy kończącym się na `/audio/speech`. |
+| OpenAI-compatible | Dowolny serwer naśladujący format mowy OpenAI oraz OpenRouter, Mistral i NanoGPT. Jego adres może być pełnym adresem URL mowy kończącym się na `/audio/speech`. |
 | PocketTTS | Darmowy serwer głosowy uruchamiany na własnym komputerze. |
 | xAI Voice | Usługa głosowa xAI. |
 
-Kafelek typu **Głos** w oknie **Dodaj** wymienia **ElevenLabs**, **PocketTTS**, **Własny serwer mowy**, **Model wbudowany (TTS)**, jeśli twój komputer może go uruchomić, oraz usługi czatu, których klucz pozwala też korzystać z mowy: OpenAI, xAI i NanoGPT. **Własny serwer mowy** to uruchamiany przez ciebie serwer mowy zgodny z OpenAI, na przykład Kokoro lub AllTalk, z polem **Adres serwera** i opcjonalnym kluczem. Zobacz [Własny serwer mowy](../media/tts-setup.md#your-own-speech-server).
+Kafelek typu **Głos** w oknie **Dodaj** wymienia **ElevenLabs**, **PocketTTS**, **Własny serwer mowy**, **Model wbudowany (TTS)**, jeśli twój komputer może go uruchomić, oraz usługi czatu, których klucz pozwala też korzystać z mowy: OpenRouter, Mistral, xAI i NanoGPT. Nie ma wśród nich OpenAI, ponieważ 6 stycznia 2027 [wyłącza swoje modele głosowe](../media/tts-setup.md#set-the-address-key-and-model). **Własny serwer mowy** to uruchamiany przez ciebie serwer mowy zgodny z OpenAI, na przykład Kokoro lub AllTalk, z polem **Adres serwera** i opcjonalnym kluczem. Zobacz [Własny serwer mowy](../media/tts-setup.md#your-own-speech-server).
 
 Każde źródło wpisuje domyślny adres i model. **Default voice** (domyślny głos) to głos używany wtedy, gdy nie ustawiono nic bardziej szczegółowego, na przykład głosu dla konkretnej postaci. **Request timeout (seconds)** (limit czasu żądania w sekundach) to czas, przez jaki Marinara czeka na jedną wypowiadaną kwestię. Przy wolnym serwerze głosu zwiększ tę wartość.
 
-Żeby wybrać połączenie mowy, którego Marinara używa domyślnie, kliknij **Zadania ›** pod modelem Main na stronie Połączenia, a potem **Głos (synteza mowy)**. Żeby czytać nim wiadomości na głos, wybierz je jako **Source** (źródło) w sekcji **Zamiana tekstu na mowę**. Zobacz [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md) i [Korzystanie z połączenia Audio](../media/tts-setup.md#use-a-voice-model-from-a-connection).
+Żeby wybrać połączenie mowy, którego Marinara używa domyślnie, kliknij **Zadania** pod modelem Main na stronie Połączenia, a potem **Głos (synteza mowy)**. Żeby czytać nim wiadomości na głos, wybierz je jako **Źródło** w sekcji **Zamiana tekstu na mowę**. Zobacz [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md) i [Korzystanie z połączenia Audio](../media/tts-setup.md#use-a-voice-model-from-a-connection).
 
 <a id="music--sound-effects"></a>
 
 ## Muzyka i efekty dźwiękowe
 
-Ten typ połączenia generuje instrumentalną muzykę i efekty dźwiękowe, niezależnie od mowy. Aby dodać takie połączenie, kliknij **Muzyka** w **Biblioteka → Połączenia → Nowe połączenie**, a potem **ElevenLabs**, **SunoAPI** albo **Własny serwer muzyki**. Zobacz [Dodawanie połączenia muzyki i efektów dźwiękowych](connecting-to-a-provider.md#adding-a-music--sound-effects-connection). Takie połączenie może też powstać przy aktualizacji (zobacz niżej) albo przez import. Edytujesz je przez **Edytuj model**, gdzie wybierasz usługę i włączasz **Music generation** (generowanie muzyki), **Sound-effect generation** (generowanie efektów dźwiękowych) albo oba przełączniki. Konfiguracja gry w trybie Game Mode prosi o takie połączenie w polu **Połączenie muzyki i efektów dźwiękowych**, a jego domyślny wybór to **Użyj domyślnego połączenia muzyki i efektów dźwiękowych**.
+Ten typ połączenia generuje instrumentalną muzykę i efekty dźwiękowe, niezależnie od mowy. Aby dodać takie połączenie, kliknij **Muzyka** w **Biblioteka → Połączenia → Nowe połączenie**, a potem **ElevenLabs**, **SunoAPI** albo **Własny serwer muzyki**. Zobacz [Dodawanie połączenia muzyki i efektów dźwiękowych](connecting-to-a-provider.md#adding-a-music--sound-effects-connection). Takie połączenie może też powstać przy aktualizacji (zobacz niżej) albo przez import. Edytujesz je przez **Edytuj model**, gdzie wybierasz usługę i włączasz **Generowanie muzyki**, **Generowanie efektów dźwiękowych** albo oba przełączniki. Konfiguracja gry w trybie Game Mode prosi o takie połączenie w polu **Połączenie muzyki i efektów dźwiękowych**, a jego domyślny wybór to **Użyj domyślnego połączenia muzyki i efektów dźwiękowych**.
 
 Usługi:
 
-- **ElevenLabs**: domyślny adres `https://api.elevenlabs.io`. Wymaga klucza ElevenLabs. Muzyka i efekty dźwiękowe mają osobne pola modeli.
+- **ElevenLabs**: domyślny adres `https://api.elevenlabs.io`. Wymaga klucza ElevenLabs. Muzyka i efekty dźwiękowe mają osobne pola modeli. ElevenLabs wycofuje `music_v1` 31 stycznia 2027, a `eleven_text_to_sound_v2` 1 marca 2027. Jeśli twoje konto nadal wskazuje jeden z nich, Marinara wysyła żądania do `music_v2_5` albo `eleven_text_to_sound_v3` i zachowuje dotychczasowe utwory.
 - **SunoAPI**: domyślny adres `https://apibox.erweima.ai`. Wymaga klucza z serwisu [sunoapi.org](https://sunoapi.org/), a przy włączonej muzyce także publicznego adresu HTTPS w polu **SunoAPI music callback URL** (adres zwrotny muzyki SunoAPI). To własna usługa SunoAPI, a nie logowanie do subskrypcji Suno.
 - **Custom compatible server** (**Własny serwer muzyki** w **Nowe połączenie**): adres twojego serwera. Wymaga jawnej ścieżki endpointu muzyki lub efektów dźwiękowych i obsługiwanego formatu żądania. Zobacz [kontrakty zgodnych serwerów audio](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server).
 
@@ -222,13 +226,13 @@ Uwagi:
 
 Podczas aktualizacji każde połączenie Audio z włączonym generowaniem zyskuje osobne połączenie Music & Sound Effects. Dawne samodzielne ustawienia ElevenLabs dla trybu Game Mode mogą utworzyć własne połączenie, więc może być ich więcej niż jedno. Połączenia mowy i przypisania głosów pozostają bez zmian, a zapisane identyfikatory kont Game się nie zmieniają. Generowanie działa tylko wtedy, gdy odpowiednie przeniesione połączenie jest dostępne i ma włączoną opcję muzyki lub efektów dźwiękowych. W przeciwnym razie wybierz inne odpowiednie połączenie. Usunięcie przeniesionego połączenia nie odtwarza go przy ponownym uruchomieniu. Endpointy odtworzone z profilu pozostają niedostępne, dopóki ich nie sprawdzisz i nie zapiszesz lokalnie.
 
-Włącz generowany dźwięk osobno dla każdej gry albo włącz **Sound effects** (efekty dźwiękowe) w ustawieniach komend trybu Roleplay, żeby używać `[sound: description]`. Gacha Forge ma własne ustawienie generowania dźwięku. Wbudowane dźwięki Game pozostają dostępne przy wyłączonym generowaniu.
+Włącz generowany dźwięk osobno dla każdej gry albo włącz **Sygnały dźwiękowe** w ustawieniach komend trybu Roleplay, żeby używać `[sound: description="..."]`. Gacha Forge ma własne ustawienie generowania dźwięku. Wbudowane dźwięki Game pozostają dostępne przy wyłączonym generowaniu.
 
 <a id="embeddings"></a>
 
 ## Embeddingi
 
-Embeddingi zamieniają tekst na listy liczb, dzięki czemu Marinara może znajdować powiązany tekst. Napędzają wyszukiwanie semantyczne w lorebookach i funkcję Memory Recall. Większość usług czatu pozwala ustawić model embeddingów i opcjonalne pole **Embedding endpoint URL** (adres URL endpointu embeddingów) w sekcji **Więcej** → **Wyszukiwanie semantyczne (embeddingi)** w oknie **Edytuj model**.
+Embeddingi zamieniają tekst na listy liczb, dzięki czemu Marinara może znajdować powiązany tekst. Napędzają wyszukiwanie semantyczne w lorebookach i funkcję Memory Recall. Większość usług czatu pozwala ustawić model embeddingów i opcjonalne pole **URL punktu końcowego embeddingów** (adres URL endpointu embeddingów) w sekcji **Więcej** → **Wyszukiwanie semantyczne (embeddingi)** w oknie **Edytuj model**.
 
 **Anthropic**, **Claude (Subscription)**, **OpenAI (ChatGPT)** i **Grok CLI (Subscription)** nie potrafią tworzyć embeddingów. W ich przypadku użyj listy rozwijanej **Embedding provider** (dostawca embeddingów), żeby pożyczyć inne połączenie, na przykład zgodne z OpenAI, **Google Gemini** albo **Built-in model** (model wbudowany).
 
@@ -268,7 +272,7 @@ Zmiana modeli jest bezpieczna: Marinara nigdy nie miesza wektorów z dwóch mode
 
 ## Limity czasu
 
-Wolne modele mogą przekraczać limity czasu serwera dla odpowiedzi czatu i wywołań agentów. Ustawienia serwera dla tych limitów opisuje przewodnik [Konfiguracja serwera](../CONFIGURATION.md).
+Wolne modele mogą przekraczać limity czasu serwera dla odpowiedzi czatu i wywołań agentów. Żeby je zwiększyć, otwórz **Ustawienia → Zaawansowane → Limity czasu żądań**. Zobacz [Konfiguracja serwera](../CONFIGURATION.md#timeouts).
 
 ## Powiązane przewodniki
 

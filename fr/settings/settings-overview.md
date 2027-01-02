@@ -44,13 +44,13 @@ Réglages comporte dix onglets. Sur une tablette, **Gestes tactiles** se trouve 
 | **Raccourcis** | **Raccourcis clavier**, **Gestes tactiles**. Voir [Raccourcis clavier et gestes tactiles](../home/shortcuts-and-gestures.md). |
 | **Appearance** | **Theme**, **Thèmes CSS**, **Polices et taille du texte**, **Accessibility**, **Couleurs du texte**, **Layout**, **Effects**, **Backgrounds**, **Boutons et fenêtres du chat**. Voir [Réglages d'apparence](../appearance/appearance-settings.md). |
 | **Conversation** | **Disposition Conversation**, **Emplois du temps et fuseau horaire** (le fuseau horaire suivi par l'emploi du temps de chaque personnage, et **Emplois du temps des personnages**), **Arrière-plan Conversation**. Voir [Emplois du temps](../conversation/schedules.md). |
-| **Roleplay** | **Panneau des trackers**, **Messages de roleplay**, **Avatars**, **Visual Novel** |
+| **Roleplay** | **Panneau des trackers**, **Messages de roleplay**, **Avatars**, **Roman visuel** |
 | **Game** | **Texte du jeu**, **Illustrations du jeu**, **Ressources du jeu**. Voir [Ressources de jeu](../game/game-assets.md). |
 | **Media** | **Valeurs de génération par défaut**, **Génération d'images**, **Génération de vidéos**, **Remplacements de prompt**. Les tailles d'image (formats), les styles et les modèles de prompt d'image se trouvent dans **Bibliothèque → Configurations de chat → Réglages des images** ; **Génération d'images** affiche ici les réglages définis et permet de les ouvrir. Tant que tu n'as pas installé l'agent Illustrator, cet onglet affiche seulement **Télécharger l'agent Illustrator** : ses autres sections (valeurs de génération par défaut, file d'attente des médias, remplacements de prompt) apparaissent une fois l'agent installé. Créer des images depuis un chat ou une galerie fonctionne sans lui. Voir [Profils de style](../media/style-profiles.md) et [Remplacements de prompts](../media/prompt-overrides.md). |
 | **Data** | **Import SillyTavern**, **Sauvegarde et restauration**, **Suppressions récentes**, **Exportations de chats**, **Nettoyage du stockage**, **Supprimer les données**. Voir [Sauvegarder et restaurer Marinara](../data/backup-and-restore.md) et [Effacer ou réinitialiser tes données](../data/clearing-data.md). |
 | **Advanced** | **Updates**, **Server**, **Délais et nouvelles tentatives**, **Paramètres de requête personnalisés**, **Lorebooks**, **Security**, **Access**, **Multiplayer**, **Troubleshooting**. Voir [L'onglet Advanced](#the-advanced-tab). |
 
-Les extensions personnelles et externes ne se trouvent pas dans Settings. Elles ont leur propre page, **Library → Extensions**. Voir [Extensions personnelles](../extending/personal-extensions.md).
+Les extensions personnelles et externes ne se trouvent pas dans Settings. Elles ont leur propre page, **Bibliothèque → Extensions**. Voir [Extensions personnelles](../extending/personal-extensions.md).
 
 ### Dans la disposition classique
 
@@ -98,7 +98,7 @@ Pour **Langue de la documentation**, l'anglais est intégré. Choisis une autre 
 | **Walkthroughs** | **Relancer la visite d'accueil**, relancer le guide de cet appareil, ou **Réafficher les conseils des modes de chat**. Voir [Le tutoriel de première utilisation](../home/tutorial.md). |
 | **Achievements** | Suit les succès, affiche les avis de déblocage et le widget Achievements. Voir [Succès](../home/achievements.md). Par défaut : activé. |
 | **Seasonal themes** (thèmes saisonniers) | Les apparences saisonnières de Marinara s'activent automatiquement à la période correspondante de l'année. Désactive cette option pour conserver ta propre apparence. Par défaut : activé. |
-| **Lecteur de musique** | Affiche le lecteur de musique compact. Il a besoin de l'agent **Music DJ** de **Library → Agents**, et reste grisé tant que tu ne l'as pas installé. Voir [Musique](../media/music.md). Par défaut : activé. |
+| **Lecteur de musique** | Affiche le lecteur de musique compact. Il a besoin de l'agent **Music DJ** de **Bibliothèque → Agents**, et reste grisé tant que tu ne l'as pas installé. Voir [Musique](../media/music.md). Par défaut : activé. |
 
 **Show Android status bar** et **Open Android launcher** se trouvent dans **Settings → Appearance → Layout**, et seulement dans l'application Android.
 
@@ -151,7 +151,7 @@ Si le test échoue, Marinara explique pourquoi. Le plus souvent, le serveur ne p
 | **Add CYOA choices to the message box instead of sending them** | Zone de saisie | Met un choix cliqué dans ton champ de message pour que tu puisses le modifier d'abord. |
 | **Quick replies** | Zone de saisie | Ajoute des actions de brouillon à côté du bouton d'envoi. Voir [Génération guidée et Impersonate](../chats/guided-and-impersonate.md). |
 | **Speech-to-text microphone** | Zone de saisie | Affiche un bouton de microphone dans les champs de saisie du chat. |
-| **Show characters in Persona pickers** | Zone de saisie | Liste tes personnages dans les sélecteurs de persona pour que tu puisses en incarner un. |
+| **Afficher les personnages dans les sélecteurs de persona** | Zone de saisie | Liste tes personnages dans les sélecteurs de persona pour que tu puisses en incarner un. |
 | **La flèche haut modifie le dernier message** | Modification et swipes | Appuie sur la flèche haut dans un champ vide pour modifier le dernier message (Ctrl+Haut : ton propre dernier message). |
 | **Double-click edits messages** | Modification et swipes | Double-clique sur un message Roleplay pour le modifier. |
 | **Flèches gauche/droite pour changer de swipe** | Modification et swipes | Passe d'un swipe à l'autre (plusieurs réponses gardées sur un message) avec les touches fléchées ou un balayage tactile. |
@@ -171,7 +171,7 @@ Si le test échoue, Marinara explique pourquoi. Le plus souvent, le serveur ne p
 - **Tout afficher** et **Seulement ⋯** règlent tous les boutons à la fois. **Valeurs par défaut** rétablit l'ensemble de départ.
 - Un message d'aperçu montre le résultat. En dessous, les boutons sont regroupés : **En haut du message** (gratuits, rien n'est envoyé à l'IA, comme **Modifier**, **Copier** et **Créer une branche ici**) et **Sous le message** (ils sollicitent l'IA ou un service vocal ou de traduction, donc peuvent être payants, comme **Régénérer** et **Traduire**).
 
-La section **Responses** a **Type out replies as they arrive (streaming)**, **Streaming speed**, **Trim incomplete sentences from the response**, **Ajouter une nouvelle ligne avant le texte de Continuer à écrire** (activé par défaut) et **Messages per page**. Voir [Envoyer des messages et le streaming](../chats/sending-and-streaming.md). **Thinking** a **Afficher la réflexion dans les messages** et **Ne pas replier la réflexion**. Pour les actions sur les messages, voir [Actions sur les messages](../chats/messages.md).
+La section **Réponses** a **Afficher les réponses au fil de leur arrivée (streaming)**, **Vitesse de streaming**, **Couper les phrases incomplètes de la réponse**, **Ajouter une nouvelle ligne avant le texte de Continuer à écrire** (activé par défaut) et **Messages par page**. Voir [Envoyer des messages et le streaming](../chats/sending-and-streaming.md). **Raisonnement** a **Afficher la réflexion dans les messages** et **Ne pas replier la réflexion**. Pour les actions sur les messages, voir [Actions sur les messages](../chats/messages.md).
 
 ### Mise en forme du texte
 
@@ -234,8 +234,8 @@ Voir [Raccourcis clavier et gestes tactiles](../home/shortcuts-and-gestures.md) 
 | **Server** | **Redémarrer le serveur** | |
 | **Délais et nouvelles tentatives** | Le délai d'attente pour les backends lents, et **Retry failed provider calls** | [Référence de configuration du serveur](../CONFIGURATION.md) |
 | **Paramètres de requête personnalisés** | Des contrôles réutilisables pour les champs de requête propres aux fournisseurs | [Paramètres de génération](../prompts/generation-parameters.md) |
-| **Lorebooks** | **Stable lorebook picks** et **Lorebook activation stats** | [Interrupteurs de fonctionnalités](features.md) |
-| **Security** | Le secret administrateur, **Allow custom Agent imports**, **Allow third-party extension imports** et **Load images from other websites in messages** | [Accès à distance](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
+| **Lorebooks** | **Sélections stables du lorebook** et **Statistiques des lorebooks et des outils** | [Interrupteurs de fonctionnalités](features.md) |
+| **Sécurité** | Le secret administrateur, **Autoriser l'import d'agents personnalisés**, **Autoriser l'import d'extensions tierces** et **Charger les images d'autres sites web dans les messages** | [Accès à distance](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
 | **Access** | La connexion à distance, **Ouvrir sur un téléphone ou une tablette** (l'adresse et un QR code), **Ajouter un appareil** et ce que ce serveur laisse entrer | [Accès à distance : connexion et liste d'autorisation d'IP](../REMOTE_ACCESS.md) |
 | **Multiplayer** | Jouer ensemble dans un chat sur plusieurs appareils (en cours de développement) | [Référence de configuration du serveur](../CONFIGURATION.md) |
 | **Troubleshooting** | **Copier le diagnostic pour le support**, **Debug mode** (consigne les données échangées avec le modèle dans la console du serveur), **Ouvrir la console** et **Show tap timings** (afficher les temps de réponse aux appuis) | [Résoudre les problèmes de Marinara Engine](../TROUBLESHOOTING.md#the-app-feels-slow-on-a-phone-or-tablet) |
@@ -258,7 +258,7 @@ Un réglage portant la mention **Sur cet appareil uniquement** à côté de son 
 
 | Réglage | Emplacement |
 | --- | --- |
-| **Taille d'affichage**, **Taille de police du chat** | **Paramètres → Apparence → Polices et taille du texte** |
+| **Taille d'affichage**, **Taille de police du chat**, **Taille des images du chat** | **Paramètres → Apparence → Polices et taille du texte** |
 | **Largeur de la barre latérale sur ordinateur** (aussi réglable en faisant glisser le bord de la barre latérale) | **Paramètres → Apparence → Disposition** |
 | **Nouvelle disposition**, **Pulsation de l'accent**, **Mode RGB** | **Paramètres → Apparence → Thème** |
 | **Effets graphiques réduits** | **Paramètres → Apparence → Effets** |

@@ -108,10 +108,10 @@ Las etiquetas que no son palabras clave solo identifican elementos para ti y par
 
 ## Importar o exportar un vestuario
 
-Haz clic en **Import / Export** (Importar / Exportar) en **Wardrobe** para abrir **Import / Export wardrobe** (Importar / Exportar vestuario).
+Abre el menú **⋯** junto al encabezado **Vestuario**.
 
-- **Export JSON** (Exportar JSON) descarga los atuendos y las transformaciones de la tarjeta como un único archivo JSON. Marca **Include N pictures** (Incluir N imágenes) (N es la cantidad de imágenes) para incluir las imágenes de referencia y de avatar en el archivo, lo que aumenta su tamaño.
-- **Import JSON** (Importar JSON) carga elementos desde una exportación de vestuario de Marinara, un vestuario de Slurp, un JSON de tarjeta de personaje o una lista de atuendos. Suelta archivos en el cuadro, o pega JSON, y haz clic en **Preview items** (Vista previa de elementos). Marca los elementos que quieras y haz clic en **Import N items** (Importar N elementos). Activa **Replace current wardrobe** (Reemplazar el vestuario actual) para reemplazar tus elementos en lugar de añadirlos después.
+- **Exportar JSON** descarga los atuendos y las transformaciones de la tarjeta como un único archivo JSON. **Exportar JSON con N imágenes** (N es la cantidad de imágenes) también incluye las imágenes de referencia y de avatar en el archivo, lo que aumenta su tamaño.
+- **Importar archivo JSON…** carga elementos desde una exportación de vestuario de Marinara, un vestuario de Slurp, un JSON de tarjeta de personaje o una lista de atuendos. **Pegar JSON…** usa el mismo texto desde tu portapapeles. En ambos casos se abre una lista dentro de la sección **Vestuario**: marca los elementos que quieras y añádelos.
 
 Los elementos que superen el límite de 100 quedan fuera. Haz clic en **Save** para conservar los elementos importados.
 

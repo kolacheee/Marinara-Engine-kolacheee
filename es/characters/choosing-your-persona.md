@@ -4,7 +4,7 @@ Cada chat tiene su propia persona, la tarjeta de personaje que te representa. Pu
 
 Antes de empezar: crea una persona. Consulta [Personas](personas.md).
 
-La elección solo se aplica a ese chat, así que distintos chats pueden usar distintas personas. Elige **None** (Ninguna) para no usar persona. La IA entonces te llama "User" y no recibe datos de persona. Esto se aplica en Conversation, Roleplay y Game Mode.
+La elección solo se aplica a ese chat, así que distintos chats pueden usar distintas personas. Elige **Ninguna** para no usar persona. La IA entonces te llama "User" y no recibe datos de persona. Esto se aplica en Conversation, Roleplay y el modo Game.
 
 ## Cambiar rápidamente en un chat abierto
 
@@ -30,19 +30,19 @@ Para quitar la persona, haz clic en la X que está a su lado, o elige **None** e
 
 Si no funcionó: solo puedes elegir personas que ya hayas creado. Crea una primero, o usa **Crear tu persona** desde el selector (consulta [Configuración del jugador](interactive-onboarding.md)).
 
-En Game Mode esta sección describe tu grupo dentro del juego, pero aún usa la etiqueta **Persona**.
+En el modo Game, eliges tu persona en la sección **Grupo**, junto con los personajes de tu grupo.
 
 <a id="color-your-name-in-messages"></a>
 
 ### Colorear tu nombre en los mensajes
 
-En un chat de Roleplay, la sección **Persona** tiene **Colorear el nombre de la persona en el texto**. Aplica el color del nombre de tu persona a su nombre, su nombre visible en Conversation y sus **Other names** (Otros nombres) dentro de los mensajes. Hasta que lo cambies, sigue **Colorear los nombres de personajes en el texto** en la sección **Personajes**. Un personaje del chat con el mismo nombre conserva su propio color. Para que se vea, tu persona necesita un color de nombre en la sección **Colors** (Colores) del Persona Editor.
+En un chat de Roleplay, la sección **Persona** tiene **Colorear el nombre de la persona en el texto**. Aplica el color del nombre de tu persona a su nombre, su nombre visible en Conversation y sus **Otros nombres** dentro de los mensajes. Hasta que lo cambies, sigue **Colorear los nombres de personajes en el texto** en la sección **Personajes**. Un personaje del chat con el mismo nombre conserva su propio color. Para que se vea, tu persona necesita un color de nombre en la sección **Colores** del editor de personas.
 
 <a id="send-only-your-public-summary"></a>
 
 ### Enviar solo tu resumen público
 
-En un chat de Roleplay, la sección **Persona** también tiene **Enviar resumen público**. Actívalo para que los personajes no conozcan los secretos de tu persona: cada respuesta recibe entonces el nombre y el **Resumen público** de tu persona en lugar de su **Descripción**, **Personalidad**, **Trasfondo**, **Apariencia**, **Escenario** y **Diálogo de ejemplo**. Tus atributos RPG se siguen enviando. Está desactivado de forma predeterminada y se configura para cada chat.
+En un chat de Roleplay, la sección **Persona** también tiene **Enviar solo el resumen público**. Actívalo para que los personajes no conozcan los secretos de tu persona: cada respuesta recibe entonces el nombre y el **Resumen público** de tu persona en lugar de su **Descripción**, **Personalidad**, **Trasfondo**, **Apariencia**, **Escenario** y **Diálogo de ejemplo**. Tus atributos RPG se siguen enviando. Está desactivado de forma predeterminada y se configura para cada chat.
 
 - Una persona con el **Resumen público** vacío se envía completa.
 - Suplantar sigue leyendo tu persona completa, porque ahí el modelo escribe como tú.
@@ -59,7 +59,7 @@ En un chat de Roleplay o Conversation, el selector también puede ofrecer **Crea
 
 ## Jugar como un personaje
 
-Para usar una tarjeta de personaje como tu identidad, activa **Show characters in Persona pickers** (Mostrar personajes en los selectores de persona) en **Configuración → Chateando → Cuadro de mensaje**. Los selectores muestran entonces un grupo **Play as a character** (Jugar como un personaje) que enumera tus personajes.
+Para usar una tarjeta de personaje como tu identidad, activa **Mostrar personajes en los selectores de persona** en **Configuración → Chateando → Cuadro de mensaje**. Los selectores muestran entonces un grupo **Jugar como un personaje** que enumera tus personajes.
 
 ## Guías relacionadas
 

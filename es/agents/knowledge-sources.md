@@ -24,11 +24,11 @@ Puedes añadir ambos a un mismo chat, pero se superponen y suben el costo. El ed
 
 ## Añadir un agente de conocimiento a un chat
 
-Antes de empezar: instala el agente desde **Agent organizer** (Organizador de agentes). Consulta [Descripción general de los agentes](agents-overview.md).
+Antes de empezar: instala el agente desde **Biblioteca → Agentes**. Consulta [Descripción general de los agentes](agents-overview.md).
 
 1. En un chat de Roleplay, abre **Chat settings** (Ajustes del chat).
 2. Busca la sección **Agents** y activa **Enable agents**.
-3. Abre el grupo **Writer agents** y haz clic en **Knowledge Retrieval** o **Knowledge Router**.
+3. Abre el grupo **Memoria y trasfondo** y haz clic en **Recuperación de conocimiento** o **Enrutador de conocimiento**.
 4. En la ventana de configuración, elige tus fuentes (consulta más abajo) y luego haz clic en **Add agent**.
 
 Luego la tarjeta de ajustes del agente aparece en **Agents**, y el agente se ejecuta en cada nuevo turno. Mientras Knowledge Retrieval trabaja, el indicador de progreso puede mostrar **Retrieving knowledge…**.
@@ -88,8 +88,8 @@ Cuando eliges lorebooks de origen para el enrutador, aparece una insignia de cob
 Knowledge Router también puede encontrar entradas candidatas por significado, no solo por palabra clave. Para esto usa un embedder, un modelo pequeño que convierte texto en números para que Marinara pueda comparar el significado. El enrutador funciona sin él.
 
 1. Abre el editor del lorebook y busca **Semantic search (embeddings)** (Búsqueda semántica: embeddings).
-2. Elige una cuenta que tenga un modelo de embeddings. Si configuraste la tarea **Embeddings** en la pestaña **Jobs** (Tareas) de **Connections** (Conexiones), se elige por ti, salvo que antes hayas elegido otra fuente.
-3. Usa la misma fuente de embeddings que la cuenta de tu chat. Los vectores de un tamaño diferente se omiten.
+2. Elige una conexión que tenga un modelo de embeddings. Si configuraste la tarea **Embeddings** en la pestaña **Tareas** de **Conexiones**, se elige por ti, salvo que antes hayas elegido otra fuente.
+3. Usa la misma fuente de embeddings que la conexión de tu chat. Los vectores de un tamaño diferente se omiten.
 4. Haz clic en el botón de vectorizar. Muestra cuántas entradas aún necesitan vectores. **Re-vectorize all** (Revectorizar todo) rehace todas las entradas.
 
 Si un lorebook no tiene vectores, o no hay ningún embedder disponible, el enrutador construye su lista de candidatos solo con las palabras clave. Nada se rompe. Consulta [Búsqueda semántica para lorebooks](../lorebooks/semantic-search.md).

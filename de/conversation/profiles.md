@@ -2,16 +2,16 @@
 
 Jeder Charakter und jede Persona hat ein kleines Chat-App-Profil für Conversation mode: einen Anzeigenamen und eine Kurzbiografie („about me“). Charaktere haben außerdem eine Verhaltensanweisung. Diese Felder werden in Roleplay oder Game mode nie verwendet.
 
-Das ist kein Einstellungsprofil (ein gespeicherter Satz von Chat-Optionen, siehe [Einstellungsprofile](../chats/settings-profiles.md)). Neu im Modus? Lies zuerst [Conversation mode: Erste Schritte](getting-started.md). Eine Persona ist die Charakterkarte, die dich vertritt.
+Das ist kein Chat-Setup (ein gespeicherter Satz von Chat-Optionen, siehe [Chat-Setups](../chats/settings-profiles.md)). Neu im Modus? Lies zuerst [Conversation mode: Erste Schritte](getting-started.md). Eine Persona ist die Charakterkarte, die dich vertritt.
 
 ## Wo diese Felder liegen
 
-Die Felder liegen im Abschnitt **Conversation** des Editors.
+Die Felder liegen im Abschnitt **Conversation-Profil** des Editors.
 
-1. Öffne den Charakter im **Charakter-Editor** oder die Persona im **Persona-Editor**. Öffne dazu das Panel **Charaktere** oder **Personas** über die obere Leiste und klick auf die Karte (siehe [Charaktere erstellen und bearbeiten](../characters/creating-and-editing-characters.md) und [Benutzer-Personas](../characters/personas.md)).
-2. Klick in der Seitenleiste des Editors auf **Conversation**.
+1. Öffne den Charakter im **Charakter-Editor** oder die Persona im **Persona-Editor**. Öffne dazu **Bibliothek** > **Charaktere** oder **Bibliothek** > **Personas** und klick auf die Karte (siehe [Charaktere erstellen und bearbeiten](../characters/creating-and-editing-characters.md) und [Benutzer-Personas](../characters/personas.md)).
+2. Klick unter **Auf dieser Karte** (**Bei dieser Persona** bei einer Persona) auf **Conversation-Profil**.
 
-Der Abschnitt enthält **Convo display name** und **About me**. Bei einem Charakter hat er außerdem **Convo behavior** und **Weekly schedule** (mit **Edit schedule** oder **Create schedule**, siehe [Zeitpläne](schedules.md)). Vorgaben für die Selfies des Charakters findest du im Abschnitt **Bilder** unter **Selfie instructions** (Selfie-Anweisungen) (siehe [Selfies](selfies.md)).
+Der Abschnitt enthält **Anzeigename** und **Über mich**. Bei einem Charakter hat er außerdem **Verhalten** und **Wochenplan** (mit **Zeitplan bearbeiten** oder **Zeitplan erstellen**, siehe [Zeitpläne](schedules.md)). Vorgaben für die Selfies des Charakters findest du unter **Bilder** als **Selfie-Anweisungen** (siehe [Selfies](selfies.md)).
 
 ## Einen Anzeigenamen festlegen
 
@@ -60,7 +60,7 @@ Das **About me** der Karte ist der Standard überall. Du kannst für einen Chat 
 
 ## Einen Charakter sein eigenes About me ändern lassen
 
-Das ist eine fortgeschrittene Option. Ein Tool namens `update_about_me` lässt einen Charakter während eines Chats seine eigene Biografie bearbeiten. Es ist standardmäßig aus. Um es zu nutzen, öffne **Chat settings → Function calling**, schalte **Enable tool use** ein und füge dann das Tool `update_about_me` hinzu.
+Das ist eine fortgeschrittene Option. Ein Tool namens `update_about_me` lässt einen Charakter während eines Chats seine eigene Biografie bearbeiten. Es ist standardmäßig aus. Um es zu nutzen, öffne **Chat-Einstellungen → Funktionsaufrufe**, schalte **Modell darf Tools nutzen** ein und füge dann das Tool `update_about_me` hinzu.
 
 Der Charakter wählt eine von zwei Möglichkeiten:
 

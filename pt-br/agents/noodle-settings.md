@@ -14,7 +14,7 @@ Se você ainda não conhece o Noodle, leia antes [Noodle: a linha do tempo socia
 |---|---|
 | **General** (geral) | [Refresh](#refresh), [Translation](#translation) |
 | **Timeline** (linha do tempo) | [Activity](#activity), [Image generation](#image-generation) |
-| **Participants** (participantes) | [Invites](#invites), [Usuários aleatórios](#random-users) (**Ambient profiles**), [Active accounts](#active-accounts) |
+| **Participantes** | [Invites](#invites), [Usuários aleatórios](#random-users) (**Perfis Ambient**), [Active accounts](#active-accounts) |
 | **Advanced** (avançado) | **Noodle prompt**, [Image understanding](#image-understanding), [Timeline writing](#timeline-writing), [World / lore](#world--lore), [Carryover](#carryover), [Reset Noodle](#reset-noodle) |
 
 Todas as configurações do Noodle são globais. Elas valem para todas as personas e todos os chats. As mudanças são salvas assim que você as faz. A lista completa dos valores padrão está em [Configurações e valores padrão](#settings-and-defaults).
@@ -36,14 +36,14 @@ As atualizações automáticas rodam dentro do servidor, então a página do Noo
 
 **Translate posts automatically** (traduzir posts automaticamente) vem **off** por padrão. Ele mostra uma tradução abaixo de cada post e comentário que não foi escrito pelas suas personas, sem precisar clicar em **Translate** (traduzir) em cada um. Noodle usa os padrões do tradutor salvos nas configurações de **Translation** de um chat, com **Save translator defaults** (salvar padrões do tradutor). Sem padrões salvos, ele traduz para o inglês com o Google Translate. Veja [Tradução de mensagens](../integrations/message-translation.md). Um texto que já está no idioma de destino não ganha uma cópia extra, uma tradução que você oculta continua oculta, e desativar o botão interrompe as traduções que ainda estão na fila.
 
-As traduções ficam guardadas neste navegador, tanto as automáticas quanto as feitas com **Translate**. Elas voltam depois de uma atualização, de sair do Noodle ou de recarregar a página. Outro dispositivo, ou um navegador cujos dados foram limpos, traduz tudo de novo. O botão **Reset Noodle timeline** também esquece essas traduções.
+As traduções ficam guardadas neste navegador, tanto as automáticas quanto as feitas com **Traduzir**. Elas voltam depois de uma atualização, de sair do Noodle ou de recarregar a página. Outro dispositivo, ou um navegador cujos dados foram limpos, traduz tudo de novo. O botão **Redefinir a linha do tempo do Noodle** também esquece essas traduções.
 
 ## Invites
 
 A seção **Invites** (convites) escolhe quais personagens podem participar de uma atualização.
 
 - **Professor Mari participates** (a Professor Mari participa): padrão **on**. Desative para esconder a Professor Mari da descoberta de contas e tirá-la dos próximos posts, respostas, reações, menções, gerações de perfil e transferências para os chats. O histórico existente continua, e reativar a opção restaura a conta dela.
-- **Characters to invite** (personagens a convidar): uma caixa de busca que filtra tanto a lista de pastas quanto a lista de personagens.
+- **Personagens a convidar**: uma caixa de busca que filtra tanto a lista de pastas quanto a lista de personagens.
 - **Add from folder** (adicionar a partir de uma pasta): abre a lista das suas pastas de personagens. Marque uma ou mais e clique no botão de convite lá embaixo. O texto do botão mostra **Select folders to invite** quando nada está marcado, **Selected folder characters are invited** quando todos já foram convidados e **Invite N characters** quando há novos personagens.
 - **Characters** (personagens): todos os personagens da sua biblioteca. Cada linha tem um botão para convidar ou remover e um status: **Invited**, **Included by folder** ou **Not invited**.
 
@@ -57,11 +57,11 @@ Os usuários aleatórios são seis contas de ambiente embutidas, que não vêm d
 
 Ative-as na linha **Random users** (usuários aleatórios), no topo da lista **Characters**, em **Invites**. Ela vem **off** por padrão e mostra **Ambient fake profiles** quando desativada e **Enabled** quando ativada. Ativadas, essas contas podem postar, curtir, repostar, responder e seguir durante uma atualização. Elas nunca podem ser seguidas.
 
-**Ambient profiles** (perfis de ambiente), na página **Participants**, permite editar essas identidades ou gerar um conjunto diferente. Sortear de novo mantém os posts e as relações, mas remove as imagens de perfil.
+**Perfis Ambient**, na página **Participantes**, permite editar essas identidades ou gerar um conjunto diferente. Sortear de novo mantém os posts e as relações, mas remove as imagens de perfil.
 
 ## Active accounts
 
-A seção **Active accounts** (contas ativas) define quantas contas elegíveis participam de uma atualização. São elegíveis os seus personagens convidados, os personagens incluídos por pasta e os usuários aleatórios, se estiverem ativados. A sua persona ativa é sempre elegível, além dessas contas, e a Professor Mari também, enquanto ela participar.
+A seção **Contas ativas** define quantas contas elegíveis participam de uma atualização. São elegíveis os seus personagens convidados, os personagens incluídos por pasta e os usuários aleatórios, se estiverem ativados. A sua persona ativa é sempre elegível, além dessas contas, e a Professor Mari também, enquanto ela participar.
 
 - **Active selection** (seleção de contas ativas), padrão **Random range**: **Random range**, **Exact count** ou **All invited**.
 - **Random range** mostra **Min active** (de 1 a 100, padrão 2) e **Max active** (de 1 a 100, padrão 5). Cada atualização sorteia um número entre os dois.
@@ -98,7 +98,7 @@ Esta seção deixa o Noodle anexar imagens feitas por IA a alguns posts. Ela exi
 
 Se não funcionou: com a geração de imagens ativada, mas sem um modelo de imagem utilizável, a atualização é bloqueada com "Choose an image generation connection for Noodle first." Uma imagem que falha é tentada mais uma vez. Se falhar de novo, a atualização segue e publica um post limpo, só com texto.
 
-O modelo desses prompts de imagem se chama **Noodle post image**. Edite-o em **Settings → Images & video → Prompt overrides → Image prompt templates** (Configurações → Imagens e vídeo → Substituições de prompt → Modelos de prompt de imagem). As suas instruções de imagem entram nesse modelo, e o resultado passa pelo seu perfil de estilo. Veja [Prompt overrides para imagem e vídeo](../media/prompt-overrides.md) e [Perfis de estilo de imagem](../media/style-profiles.md). A Professor Mari não tem card de personagem, então as imagens dos posts dela usam o avatar e a arte de referência embutidos.
+O modelo desses prompts de imagem se chama **Noodle post image**. Edite-o em **Configurações → Mídia → Substituições de prompt**. As suas instruções de imagem entram nesse modelo, e o resultado passa pelo seu perfil de estilo. Veja [Prompt overrides para imagem e vídeo](../media/prompt-overrides.md) e [Perfis de estilo de imagem](../media/style-profiles.md). A Professor Mari não tem card de personagem, então as imagens dos posts dela usam o avatar e a arte de referência embutidos.
 
 ## Image understanding
 
@@ -119,7 +119,7 @@ Esta seção ajusta o tom e a memória de quem escreve a atualização.
 
 ### Personalizar a voz de quem escreve
 
-Você pode reescrever as instruções embutidas de tom e de liberdade criativa de quem escreve em **Settings → Images & video → Prompt overrides → Image prompt templates → Noodle timeline voice & tone**. O título da lista diz "Image", mas ela reúne todos os prompts de texto personalizáveis do Noodle e do Conversation. O texto padrão ali acompanha **Enhanced tone & continuity** até você salvar um texto próprio; depois disso, o seu é usado de qualquer jeito.
+Você pode reescrever as instruções embutidas de tom e de liberdade criativa de quem escreve em **Configurações → Mídia → Substituições de prompt → Noodle timeline voice & tone**. A seção se chama "Image", mas a lista reúne todos os prompts de texto personalizáveis do Noodle e do Conversation. O texto padrão ali acompanha **Tom e continuidade aprimorados** até você salvar um texto próprio; depois disso, o seu é usado de qualquer jeito.
 
 Essa substituição cobre apenas a voz e o tom. As regras que mantêm uma atualização válida, como quais ações estruturadas são permitidas, ficam no **Noodle prompt**, na página **Advanced**.
 
@@ -141,7 +141,7 @@ A transferência só puxa a atividade dos personagens convidados no Noodle, mais
 
 Isso limpa a linha do tempo e mantém as suas contas e configurações.
 
-1. Clique em **Reset Noodle timeline**.
+1. Clique em **Redefinir a linha do tempo do Noodle**.
 2. Leia a caixa de diálogo: "This removes all posts, replies, likes, reposts, activity digests, and refresh records. Profiles, follows, invites, and settings stay."
 3. Clique em **Reset timeline** para confirmar.
 

@@ -30,7 +30,7 @@ Saca una sección de Chat Settings para darle su propia ventana.
 
 **X** reduce la sección a un botón pequeño con su icono. Arrastra el botón donde quieras y haz clic en él para volver a abrir la ventana. Los trackers salen de la ventana Trackers del mismo modo, y su botón de retorno es **Put back in Trackers**.
 
-En un teléfono, abrir una sección en una ventana separada cierra Chat Settings y añade la sección al menú **Chat tools** (Herramientas del chat). Toca los tres puntos y luego el icono redondo de la sección. Toca **Devolver a Ajustes del chat** para devolverla.
+En un teléfono, abrir una sección en una ventana separada cierra Chat Settings y añade la sección al menú **Herramientas del chat**. Toca los tres puntos y luego el icono redondo de la sección. Toca **Devolver a Ajustes del chat** para devolverla.
 
 <a id="the-phones-chat-tools-menu"></a>
 
@@ -44,13 +44,13 @@ Arrastra el botón de tres puntos para mover el menú. Ábrelo y usa el candado 
 
 ## Ventanas de controles y sus botones
 
-Algunas herramientas abren sus propias ventanas pequeñas: **Connected chat** y los controles de los paquetes instalados. En un juego, la nueva distribución mantiene sus herramientas en las secciones **Sesión**, **Volumen** y **Herramientas del juego** de Ajustes del chat (consulta [Los controles del juego](../game/getting-started.md#the-games-controls)). En el diseño clásico, **Game controls**, **Session**, **Volume** y **Game Assets** de un juego también son ventanas de controles.
+Algunas herramientas abren sus propias ventanas pequeñas: **Chat conectado** y los controles de los paquetes instalados. En un juego, la nueva distribución mantiene sus herramientas en las secciones **Sesión**, **Volumen** y **Herramientas del juego** de Ajustes del chat (consulta [Los controles del juego](../game/getting-started.md#the-games-controls)). En el diseño clásico, **Controles del juego**, **Sesión**, **Volumen** y **Recursos del juego** de un juego también son ventanas de controles.
 
 En una computadora, estos botones empiezan cerca de la esquina superior derecha del chat. Haz clic en uno para abrir su ventana. Al cerrar la ventana, vuelve el botón. En el diseño clásico en un teléfono, están en el menú **Chat tools** y se abren como paneles de ancho completo.
 
 Para guardar una dentro de Ajustes del chat, abre su ventana y elige **Devolver a Ajustes del chat**. Usa el botón de separar de la sección para volver a separarla. **Restablecer vista** restaura la disposición inicial.
 
-Arrastra un botón para moverlo. Los botones cercanos se alinean mientras arrastras. Mantén pulsada <kbd>Alt</kbd> para colocarlo libremente, o usa las teclas de flecha mientras tiene el foco. **Calls** (Llamadas) de Conversation sigue siendo un botón normal. En Game, **Character Profiles** (Perfiles de personaje) y el botón **Map** (Mapa) del teléfono se pueden mover, y su bloqueo conserva las posiciones de cada partida. Para los paneles HUD de Game, consulta [Mover y bloquear paneles](../game/hud-widgets.md#move-and-lock-panels).
+Arrastra un botón para moverlo. Los botones cercanos se alinean mientras arrastras. Mantén pulsada <kbd>Alt</kbd> para colocarlo libremente, o usa las teclas de flecha mientras tiene el foco. **Llamadas** de Conversation sigue siendo un botón normal. En Game, **Perfiles de personajes** y el botón **Mapa** del teléfono se pueden mover, y su bloqueo conserva las posiciones de cada partida. Para los paneles HUD de Game, consulta [Mover y bloquear paneles](../game/hud-widgets.md#move-and-lock-panels).
 
 <a id="each-chat-keeps-its-own-layout"></a>
 
@@ -58,7 +58,7 @@ Arrastra un botón para moverlo. Los botones cercanos se alinean mientras arrast
 
 Cada chat recuerda los tamaños y las posiciones de las ventanas, las fijaciones y los bloqueos, las secciones separadas y las posiciones de los botones. Las posiciones del teléfono y el orden y el bloqueo de Chat tools se guardan por separado de las posiciones de escritorio.
 
-Para empezar de cero en un chat, haz clic en **Reset view** (la flecha circular) en la barra de título de Chat Settings y confirma. Las secciones separadas vuelven a su lugar, y los tamaños, las posiciones, las fijaciones y los bloqueos de las ventanas vuelven al diseño inicial del chat.
+Para empezar de cero en un chat, haz clic en **Restablecer vista** (la flecha circular) en la barra de título de Chat Settings y confirma. Las secciones separadas vuelven a su lugar, y los tamaños, las posiciones, las fijaciones y los bloqueos de las ventanas vuelven al diseño inicial del chat.
 
 <a id="choose-a-layout-for-new-chats"></a>
 

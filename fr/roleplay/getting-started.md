@@ -64,13 +64,13 @@ Ouvre **Réglages du chat** (en haut à droite), va dans **Agents** et trouve la
 | **Côté par défaut** | **Gauche** ou **Droite** : le côté où démarrent les nouveaux sprites. |
 | **Avatars d'expression** | Quand l'option est activée, les avatars des messages utilisent le sprite d'expression actuel du personnage. |
 
-Les quatre curseurs de taille et d'opacité sont enregistrés dans ce navigateur seulement. Ils ne se synchronisent pas avec les autres appareils.
+La taille, l'opacité, le côté et la position des sprites sont enregistrés dans ce navigateur seulement. Ils ne se synchronisent pas avec les autres appareils.
 
 Pour déplacer les sprites à la main :
 
-1. Clique sur **Arrange** (disposer), le bouton sur la scène. Il devient **Done** (terminé).
-2. Fais glisser un sprite, puis clique sur la petite coche au-dessus pour valider.
-3. Clique sur **Done** pour terminer. **Reset** (réinitialiser) efface tous les placements personnalisés.
+1. Clique sur **Disposer** dans la carte **Expression Engine**. Le bouton devient **Terminé**.
+2. Fais glisser les sprites où tu veux. Chaque position est enregistrée quand tu relâches.
+3. Clique sur **Terminé**, ou sur la petite coche au-dessus d'un sprite, pour finir. **Réinitialiser** efface tous les placements personnalisés.
 
 Pour définir une expression en tapant, envoie `/emote happy` pour la scène, ou `/emote "Aria" angry` pour un seul personnage. Envoie `/emote` seul pour lister les expressions de chaque personnage.
 
@@ -78,9 +78,11 @@ Si ça n'a pas marché : les sprites ont besoin d'une bibliothèque de sprites t
 
 ## Les outils du chat
 
-Les outils du chat (recherche, branches, résumé, contexte actif, Activité des agents, Notes de l'auteur, Galerie) sont des sections de **Réglages du chat**. Ouvre-le avec le bouton **Réglages du chat** en haut à droite (sur téléphone, l'icône de curseurs). Voir [Vue d'ensemble des Chat Settings](../chats/chat-settings.md) pour le rôle de chacune, et [Détacher une section dans sa propre fenêtre](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window).
+Les outils du chat (recherche, branches, résumé, contexte actif, Activité des agents, Notes de l'auteur, Galerie) sont des sections de **Réglages du chat**. Ouvre-le avec le bouton **Réglages du chat** en haut à droite (sur téléphone, l'icône de curseurs). Voir [Réglages du chat](../chats/chat-settings.md) pour le rôle de chacune, et [Détacher une section dans sa propre fenêtre](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window).
 
-### Author's Notes
+<a id="authors-notes"></a>
+
+### Notes de l'auteur
 
 Le réglage **Notes de l'auteur** est une note que l'IA lit à chaque réponse, ou toutes les quelques réponses. Utilise-la pour un rappel permanent, comme une règle de ton ou un fait caché.
 
@@ -99,7 +101,7 @@ Deux autres réglages se trouvent à côté de **Profondeur d'insertion** :
 
 Tu peux aussi définir la note depuis la zone de message : tape `/note` et le texte. Voir [Commandes slash](../chats/slash-commands.md).
 
-Pour une note plus longue, fais glisser le coin inférieur du champ sur ordinateur. Author's Notes fonctionne de la même façon en Game Mode et en mode Conversation.
+Pour une note plus longue, fais glisser le coin inférieur du champ sur ordinateur. Les notes de l'auteur fonctionnent de la même façon en Game Mode et en mode Conversation.
 
 ## Agent activity
 
@@ -107,8 +109,8 @@ Pour une note plus longue, fais glisser le coin inférieur du champ sur ordinate
 
 - Onglet **Activity** (activité) : les sorties que les agents ont enregistrées, appelées bulles de pensée. Écarte-en une, ou utilise **Clear all** (tout effacer). Les sorties des agents personnalisés apparaissent ici aussi.
 - Pendant que les agents travaillent, son icône se change en roue de chargement. Si un agent échoue, un point apparaît sur l'icône jusqu'à ce que tu l'ouvres.
-- Les agents en échec sont listés avec un bouton pour réessayer. Tu peux aussi arrêter les agents en cours, relancer les trackers et utiliser **Clear Trackers** (effacer les trackers).
-- Onglet **Injections** : affiché seulement quand **Debug mode** (mode débogage) est activé dans **Settings → Advanced → Troubleshooting** (Paramètres → Avancé → Dépannage). Il liste les fragments de prompt que les agents de type rédacteur ont enregistrés avant la dernière réponse. Parmi ces agents figurent **Prose Guardian**, qui réécrit les réponses selon tes règles de style, et le **Narrative Director**, qui oriente l'intrigue. Tu peux consulter, modifier et relancer un fragment. Une modification ne change que ce qui sera utilisé quand tu régénéreras cette même réponse, si bien que la régénération reste reproductible. Elle ne change pas la réponse affichée à l'écran.
+- Les agents en échec sont listés avec un bouton pour réessayer. Tu peux aussi arrêter les agents en cours, relancer les trackers et utiliser **Effacer les trackers**.
+- Onglet **Insertions** : affiché seulement quand **Mode débogage** est activé (**Paramètres → Avancé → Dépannage**). Il liste le texte que les agents ont ajouté au prompt de la dernière réponse, par exemple **Knowledge Retrieval**, **Knowledge Router** ou un agent personnalisé. Tu peux consulter et modifier un fragment, et le relancer sauf s'il vient de l'un de ces deux agents Knowledge. Une modification ne change que ce qui sera utilisé quand tu régénéreras cette même réponse, si bien que la régénération reste reproductible. Elle ne change pas la réponse affichée à l'écran.
 
 Pour tous les agents, voir [Agents : des aides IA pour tes chats](../agents/agents-overview.md). Pour l'agent qui oriente l'histoire, voir [Narrative Director et Secret Plot](narrative-director.md).
 

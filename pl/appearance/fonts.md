@@ -52,7 +52,7 @@ Jeśli to nie zadziałało, przeczytaj komunikat błędu.
 
 Przycisk **Otwórz folder czcionek** pod listą rozwijaną **Czcionka** otwiera folder `data/fonts/` w eksploratorze plików na komputerze serwera, a nie na urządzeniu, którego używasz. Jeśli aplikacja Marinara Engine działa na twoim własnym komputerze, folder po prostu się otworzy. Przy połączeniu z telefonu albo drugiego komputera skopiuj pliki czcionek do folderu `data/fonts/` na serwerze samodzielnie.
 
-Gdy wybrana jest czcionka domyślna, pola promptów w edytorze presetów i pole Example Dialogue postaci używają czcionki o stałej szerokości znaków. Każda inna czcionka też się do nich stosuje. Pozostałe pola promptów, na przykład szablon promptu agenta, zostają przy czcionce o stałej szerokości znaków.
+Edytory używają czcionki aplikacji w każdym polu, w którym piszesz, na przykład w promptach presetu czy przykładowym dialogu postaci. Tylko pola na kod, taki jak CSS, JSON i wyrażenia regularne, używają czcionki o stałej szerokości znaków.
 
 ## Powiązane przewodniki
 

@@ -8,11 +8,11 @@ Music DJ는 이미 있는 곡을 재생합니다. Marinara가 새 음악과 효�
 
 **Music DJ**는 선택해서 설치하는 다운로드 가능한 에이전트입니다. 에이전트는 채팅 뒤에서 실행되는 도우미입니다. 답변이 나올 때마다 장면의 분위기를 읽고 어울리는 음악을 재생할 수 있습니다.
 
-시작하기 전에 **Agents**(에이전트)를 열고 **Agent organizer**를 선택해 **Music DJ**를 설치하세요. 설치 직후에는 꺼져 있습니다. 다른 에이전트처럼 채팅마다 켜세요. Roleplay(롤플레이) 채팅에서 동작하고, Game mode에서는 별도 토글로([Game mode의 Music DJ](#music-dj-in-game-mode)), Conversation에서는 **Music**(음악) 명령어로([Conversation의 Music 명령어](#the-conversation-music-command)) 동작합니다.
+시작하기 전에 **Library → Agents**(라이브러리 → 에이전트)를 열고 **All**(전체) 탭에서 **Music DJ**를 설치하세요. 설치 직후에는 꺼져 있습니다. 다른 에이전트처럼 채팅마다 켜세요. Roleplay(롤플레이) 채팅에서 동작하고, Game mode에서는 별도 토글로([Game mode의 Music DJ](#music-dj-in-game-mode)), Conversation에서는 **Music**(음악) 명령어로([Conversation의 Music 명령어](#the-conversation-music-command)) 동작합니다.
 
 세 가지 소스에서 재생합니다. 선택 에이전트 **Procedural Music**을 추가하면 음악을 스스로 작곡하는 네 번째 소스 **Procedural**이 더해집니다.
 
-| 소스 | 필요한 계정 | 비용 | 어울리는 경우 |
+| 소스 | 필요한 연결 | 비용 | 어울리는 경우 |
 | --- | --- | --- | --- |
 | **Spotify** | 본인 Spotify 계정, 재생하려면 Spotify Premium | 설정은 무료, 재생은 Premium 필요 | 실제 곡을 이름 그대로 내 기기에서 재생 |
 | **YouTube** | 무료 Google API 키 | 무료 | 로그인도 Premium도 없이 재생 |
@@ -20,7 +20,7 @@ Music DJ는 이미 있는 곡을 재생합니다. Marinara가 새 음악과 효�
 
 현재 소스는 상단 바에 고정된 작은 **Music player**(음악 플레이어)로 표시됩니다. 휴대폰이나 좁은 창에서는 끌어서 옮길 수 있는 작은 원형 플로팅 위젯이 됩니다.
 
-Music DJ 설정은 한곳에서 공유합니다. 오른쪽 **Agents** 패널을 열고 **Music DJ**를 여세요. 미니 플레이어의 톱니바퀴 아이콘(툴팁 **Music DJ setup**(Music DJ 설정))을 클릭해도 됩니다.
+Music DJ 설정은 한곳에서 공유합니다. **Library → Agents**를 열고 **Music DJ**를 여세요. 미니 플레이어의 톱니바퀴 아이콘(툴팁 **Music DJ setup**(Music DJ 설정))을 클릭해도 됩니다.
 
 ### 음악 소스 고르기
 
@@ -124,11 +124,11 @@ Music DJ는 처음 찾은 폴더를 씁니다. 이 채팅의 폴더, 캐릭터�
 - **Use default**(기본값 사용)는 이 채팅에 지정한 폴더를 해제합니다. 그러면 채팅은 캐릭터의 폴더를, 없으면 기본 폴더를 재생합니다.
 - **Unlink from**(연결 해제)과 캐릭터 이름이 적힌 버튼은 모든 채팅에서 그 캐릭터의 폴더를 해제합니다.
 
-채팅에 Music DJ를 추가할 때도 같은 **Apply to** 선택지가 나타납니다. 채팅 자체의 폴더는 채팅 내보내기, 설정 프로필, **Export profile**(프로필 내보내기) 파일에 들어가지 않습니다. 에이전트를 내보낼 때는 기본 폴더와 캐릭터 폴더가 빠집니다. 각 경로는 이 서버의 파일을 가리키므로 그 경로는 다른 서버에서 작동하지 않습니다.
+채팅에 Music DJ를 추가할 때도 같은 **Apply to** 선택지가 나타납니다. 채팅 자체의 폴더는 채팅 내보내기, 채팅 구성, **Export profile**(프로필 내보내기) 파일에 들어가지 않습니다. 에이전트를 내보낼 때는 기본 폴더와 캐릭터 폴더가 빠집니다. 각 경로는 이 서버의 파일을 가리키므로 그 경로는 다른 서버에서 작동하지 않습니다.
 
 ## 음악 플레이어 사용하기
 
-**Music player**는 데스크톱에서는 상단 바의 배지로, 모바일에서는 끌어서 옮길 수 있는 위젯으로 표시됩니다. 표시하거나 숨기려면 **Settings → General → App behavior**(설정 → 일반 → 앱 동작)를 열고 **Music player**를 켜거나 끄세요. 기본값은 켜짐입니다. Music DJ나 Procedural Music을 설치하기 전에는 이 스위치가 꺼진 채로 있고 플레이어도 표시되지 않습니다.
+**Music player**는 데스크톱에서는 상단 바의 배지로, 모바일에서는 끌어서 옮길 수 있는 위젯으로 표시됩니다. 표시하거나 숨기려면 **Settings → General → Extras**(설정 → 일반 → 부가 기능)를 열고 **Music player**를 켜거나 끄세요. 기본값은 켜짐입니다. 켜져 있지만 Music DJ를 설치하지 않았다면 플레이어에 **Download Music DJ agent to configure**(설정하려면 Music DJ 에이전트를 다운로드하세요)와 **Browse agents**(에이전트 찾아보기) 버튼이 표시됩니다.
 
 새 프로필에서는 소스가 **YouTube**로 시작합니다. 플레이어의 원형 소스 전환 버튼(툴팁 "Switch to ... player"), 편집기의 **Music player** 버튼, 채팅의 **Music DJ** 설정에서 바꿀 수 있습니다.
 
@@ -174,32 +174,32 @@ Conversation에서는 Music DJ를 에이전트로 추가할 수 없습니다. �
 
 ## 음악과 효과음 생성하기
 
-Marinara는 Music DJ 없이도 새 연주곡을 작곡하고 효과음을 만들 수 있습니다. Game mode와 Gacha Forge는 둘 다 만들고, Roleplay의 **Sound cues**(사운드 큐)는 효과음을 만듭니다. 이 기능에는 ElevenLabs, SunoAPI 또는 직접 운영하는 호환 서버의 **Music & sound effects**(음악 및 효과음) 계정이 필요합니다. 계정을 추가하려면 **Connections → Add account**(연결 → 계정 추가)를 열고 **Music**을 클릭하세요. [Music & sound effects 계정 추가하기](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)와 [효과음과 음악 생성](../game/game-assets.md#generated-sound-effects-and-music)을 참고하세요.
+Marinara는 Music DJ 없이도 새 연주곡을 작곡하고 효과음을 만들 수 있습니다. Game mode와 Gacha Forge는 둘 다 만들고, Roleplay의 **Sound cues**(사운드 큐)는 효과음을 만듭니다. 이 기능에는 ElevenLabs, SunoAPI 또는 직접 운영하는 호환 서버의 **Music & sound effects**(음악 및 효과음) 연결이 필요합니다. 연결을 추가하려면 **Library → Connections → New connection**(라이브러리 → 연결 → 새 연결)를 열고 **Music**을 클릭하세요. [Music & sound effects 연결 추가하기](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection)와 [효과음과 음악 생성](../game/game-assets.md#generated-sound-effects-and-music)을 참고하세요.
 
 <a id="game-music-and-sound-effects-on-a-compatible-audio-server"></a>
 
 ### 호환 오디오 서버의 Game 음악과 효과음
 
-1. **Connections → Add account**(연결 → 계정 추가)에서 **Music**(음악)을 클릭한 다음 **Own music server**(자체 음악 서버)를 클릭하세요. **Server address**(서버 주소)와 키를 입력한 뒤 **Connect**(연결)를 클릭하세요. 계정의 모델 편집기가 열립니다. 기존 **Music & sound effects** 계정을 바꾸려면 **Edit model**(모델 편집)로 열고 **Custom compatible server**(사용자 지정 호환 서버)를 고르세요.
+1. **Library → Connections → New connection**(라이브러리 → 연결 → 새 연결)에서 **Music**(음악)을 클릭한 다음 **Own music server**(자체 음악 서버)를 클릭하세요. **Server address**(서버 주소)와 키를 입력한 뒤 **Connect**(연결)를 클릭하세요. 연결의 모델 편집기가 열립니다. 기존 **Music & sound effects** 연결을 바꾸려면 **Edit model**(모델 편집)로 열고 **Custom compatible server**(사용자 지정 호환 서버)를 고르세요.
 2. 주소와 키를 확인하고 음악이나 효과음 서버의 모델을 입력하세요.
 3. **Generation API format**(생성 API 형식)을 설정하고 서버가 제공하는 엔드포인트 경로를 입력하세요. 경로를 비워 두면 해당 기능을 사용할 수 없습니다.
 4. **Music generation**(음악 생성), **Sound-effect generation**(효과음 생성) 중 하나 또는 둘 다 켜세요.
-5. Game 설정이나 게임의 오디오 설정에서 이 계정을 선택하세요. 음성 계정은 **Voice**(음성) 작업의 음성 설정에서 별도로 선택해 두세요([Text to speech(TTS) 설정](tts-setup.md) 참고).
+5. Game 설정이나 게임의 오디오 설정에서 이 연결을 선택하세요. 음성 연결은 **Voice**(음성) 작업의 음성 설정에서 별도로 선택해 두세요([Text to speech(TTS) 설정](tts-setup.md) 참고).
 
-엔드포인트 경로는 계정의 Base URL 뒤에 붙습니다. `http://localhost:8002/v1`에서 `/v1/chat/completions`로 요청하려면 `chat/completions`를 쓰세요. 로컬 HTTP 엔드포인트를 쓰려면 `.env`에 `TTS_LOCAL_URLS_ENABLED=true`가 필요합니다.
+엔드포인트 경로는 연결의 Base URL 뒤에 붙습니다. `http://localhost:8002/v1`에서 `/v1/chat/completions`로 요청하려면 `chat/completions`를 쓰세요. 로컬 HTTP 엔드포인트를 쓰려면 `.env`에 `TTS_LOCAL_URLS_ENABLED=true`가 필요합니다.
 
 API 형식 두 가지를 지원합니다.
 
 - **Prompt JSON → MP3 audio**(프롬프트 JSON → MP3 오디오)는 `{ "model": "your-model", "prompt": "the requested sound", "duration": 5, "response_format": "mp3" }`를 보내고 MP3 바이트를 받습니다. Game 음악은 상황별 트랙의 길이(기본값 120초)를 씁니다. 효과음은 5초를 요청합니다. NanoGPT를 쓰려면 주소에 `https://api.nano-gpt.com/api/v1`, 엔드포인트 경로에 `audio/speech`를 입력하세요. 프롬프트는 NanoGPT가 읽는 필드에 담아 보냅니다. 길이를 정하는 필드는 없으므로 트랙 길이는 `google/lyria-4` 같은 NanoGPT의 모델이 정합니다.
 - **Chat Completions → inline audio (ACE-Step compatible)**(Chat Completions → 인라인 오디오, ACE-Step 호환)는 `model`, 사용자 `messages` 항목 하나, `stream: false`, 그리고 `duration`, `instrumental: true`, `format: "mp3"`를 담은 `audio_config`를 보냅니다. `choices[0].message.audio`에서 인라인 MP3를 받으며, base64 데이터 URL을 담은 ACE-Step 오디오 URL 배열이나 base64 `data`를 담은 객체를 지원합니다. [ACE-Step 호환 API 규약](https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/Openrouter_API_DOC.md)을 참고하세요. 원격 결과 URL과 비동기 작업 API는 지원하지 않습니다.
 
-서버가 구현한 기능만 켜세요. OpenAI 호환 음성 엔드포인트가 있다고 음악이나 효과음도 지원하는 것은 아닙니다. Infermatic 같은 서비스는 이 형식 중 하나를 제공하거나 어댑터를 제공해야 합니다. ElevenLabs나 SunoAPI의 기본 생성 기능을 쓰려면 **Music & sound effects** 아래에서 해당 소스를 쓰세요. [계정 참고서](../connections/providers-reference.md#music--sound-effects)를 참고하세요.
+서버가 구현한 기능만 켜세요. OpenAI 호환 음성 엔드포인트가 있다고 음악이나 효과음도 지원하는 것은 아닙니다. Infermatic 같은 서비스는 이 형식 중 하나를 제공하거나 어댑터를 제공해야 합니다. ElevenLabs나 SunoAPI의 기본 생성 기능을 쓰려면 **Music & sound effects** 아래에서 해당 소스를 쓰세요. [연결 참고서](../connections/providers-reference.md#music--sound-effects)를 참고하세요.
 
 생성되는 상황별 음악은 지역이나 조우 단계마다 한 번 만들어 재사용합니다. 반복되는 효과음은 오디오 캐시를 씁니다. 생성 오류가 나도 캐시된 오디오는 남아 있어 다시 시도할 수 있습니다.
 
 ## 문제 해결
 
-- **미니 플레이어가 보이지 않음**: **Settings → General → App behavior**에서 **Music player**를 켜세요.
+- **미니 플레이어가 보이지 않음**: **Settings → General → Extras**에서 **Music player**를 켜세요.
 - **Spotify에서 아무것도 재생되지 않음**: 재생하려면 Spotify Premium과 동작 중인 Spotify 기기가 필요합니다. 기기에서 데스크톱 앱을 열거나, 데스크톱에서 **Enable Marinara player**를 클릭하세요.
 - **다른 컴퓨터에서 Spotify 로그인 창이 실패함**: "Browser couldn't reach the callback?" 붙여 넣기 상자를 쓰거나, 서버에 `SPOTIFY_REDIRECT_URI`를 설정하세요.
 - **YouTube 검색이 실패함**: 프로젝트에 **YouTube Data API v3**가 활성화되어 있고 키가 HTTP 리퍼러로 제한되지 않았는지 확인하세요. 하루 쿼터를 다 썼다면 다음 날 다시 시도하거나 다른 키를 쓰세요.

@@ -1,22 +1,22 @@
 # Crear agentes personalizados
 
-Un agente personalizado es un ayudante que escribes tú: tus propias instrucciones, cuándo se ejecuta y qué puede cambiar. Construye uno cuando ningún [agente descargable](built-in-agents.md) haga lo que quieres. Si un agente instalado se acerca a lo que buscas, pasa el cursor sobre su tarjeta en el panel **Agents** (Agentes) y haz clic en **Copy agent** (Copiar agente) para obtener una copia editable.
+Un agente personalizado es un ayudante que escribes tú: tus propias instrucciones, cuándo se ejecuta y qué puede cambiar. Construye uno cuando ningún [agente descargable](built-in-agents.md) haga lo que quieres. Si un agente instalado se acerca a lo que buscas, pasa el cursor sobre su tarjeta en la página **Agentes** y haz clic en **Copiar agente** para obtener una copia editable.
 
 Antes de empezar: lee [Agentes: ayudantes de IA para tus chats](agents-overview.md). Construir un agente no lo ejecuta. Lo añades a un chat después. Los agentes personalizados funcionan en todos los modos de chat.
 
 ## Crear un agente personalizado
 
-1. Abre el panel **Agents**.
-2. Haz clic en **Add** (Añadir), el icono del signo más, cerca de la parte superior. Se abre el editor de agentes a página completa.
+1. Abre **Biblioteca → Agentes**.
+2. Haz clic en **Nuevo agente** arriba a la derecha. Se abre el editor de agentes a página completa.
 3. Escribe un nombre en el campo de título, por ejemplo `Weather Reporter`.
 4. Rellena **Description** (Descripción) y **Author** (Autor).
 5. Elige una **Pipeline phase** (Fase del pipeline). Consulta [Pipeline phase](#pipeline-phase).
 6. Activa los poderes que necesita en **Custom agent abilities** (Habilidades del agente personalizado).
 7. Elige un **Result type** (Tipo de resultado) que coincida con lo que produce el agente. Si tienes dudas, elige **Context injection**. No necesita ninguna habilidad ni un formato de salida estricto.
 8. Escribe sus instrucciones en **Prompt template** (Plantilla de prompt).
-9. Haz clic en **Save** (Guardar) en la barra superior. Aparece una insignia verde **Saved**.
+9. Haz clic en **Guardar** en la parte superior del editor, o pulsa <kbd>Ctrl</kbd>+<kbd>S</kbd>.
 
-El agente aparece ahora en la sección **Custom agents** (Agentes personalizados) del panel **Agents**. Para usarlo, abre un chat, ve a **Chat settings** (Ajustes del chat), activa **Enable agents** (Activar agentes) y añade el agente desde **Custom agents**.
+El agente aparece ahora en **Tus agentes** en la página **Agentes**. Para usarlo, abre un chat, ve a **Ajustes del chat**, activa **Activar agentes** y añade el agente desde **Agentes personalizados**.
 
 ## Pipeline phase
 
@@ -174,7 +174,7 @@ Un agente con la habilidad **Trigger image generation** recibe dos controles adi
 
 De forma predeterminada, un agente se ejecuta con su cadencia normal (la frecuencia con la que se ejecuta). Las **Activation keywords** (Palabras clave de activación) omiten el agente a menos que la escena sea relevante, lo que ahorra tokens (fragmentos de texto).
 
-1. En **Activation keywords**, escribe una palabra clave o frase por línea, como `tavern` o `secret door`.
+1. En **Palabras clave de activación**, escribe palabras clave o frases separadas por comas, como `tavern, secret door`. También puedes poner una por línea.
 2. Establece **Scan depth** en el número de mensajes recientes que se buscan. El valor predeterminado es 5 y el máximo es 200.
 
 Entonces el agente solo se ejecuta cuando una palabra clave aparece en esos mensajes. Deja el cuadro vacío para desactivar el filtro. La cadencia y cualquier pregunta de activación siguen aplicándose.
@@ -186,7 +186,7 @@ Los agentes descargables tienen la misma sección. Consulta [Palabras clave y pr
 Un agente puede llamar a herramientas: funciones que la IA ejecuta para obtener o cambiar algo, y cuyo resultado luego lee. Esto también se llama function calling.
 
 1. En el editor de agentes, abre **Tools / Function calling** y activa cada herramienta que quieras. La lista incluye herramientas integradas y las tuyas. Para construir una, consulta [Herramientas personalizadas](../extending/custom-tools.md).
-2. En **Chat settings**, abre **Function calling** y activa **Enable tool use**. Sin él, las herramientas del agente permanecen desactivadas.
+2. En **Ajustes del chat**, abre **Llamada a funciones** y activa **Permitir que el modelo use herramientas**. Sin él, las herramientas del agente permanecen desactivadas.
 
 Los agentes importados nunca obtienen acceso a herramientas. Revisa un agente importado y luego selecciona tú sus herramientas.
 
@@ -207,9 +207,9 @@ Cuando alguien añade el agente a un chat, un menú desplegable **Prompt mode** 
 ## Otros ajustes
 
 - **Model override** (Modelo alternativo): usa un modelo distinto para este agente, por ejemplo uno más barato. Déjalo vacío para usar el modelo de la tarea **Agents** o, si no hay ninguno, el modelo del chat. El agente envía los parámetros de generación guardados en esa conexión. Consulta [Parámetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
-- **Agent budget**: **Context size** es cuántos mensajes recientes lee el agente (5 de forma predeterminada). Lee cada mensaje completo. Si no caben todos en el contexto del modelo, primero se dejan fuera los más antiguos. **Max output tokens** es la cantidad de tokens reservados para la respuesta del agente (4096 de forma predeterminada, de 128 a 32768).
+- **Presupuesto del agente**: **Historial del chat** es cuántos mensajes recientes lee el agente (5 de forma predeterminada). Lee cada mensaje completo. Si no caben todos en el contexto del modelo, primero se dejan fuera los más antiguos. **Máximo de tokens de salida** es la cantidad de tokens reservados para la respuesta del agente (4096 de forma predeterminada, de 128 a 32768).
 - **Add as prompt section**: hace que la salida más reciente del agente esté disponible como una sección que puedes colocar en un preset (ajuste guardado) de prompt.
-- **Context sources** (Fuentes de contexto): lo que lee el agente además de sus instrucciones. **Characters** (Personajes) y **Persona** tienen tres opciones cada uno: **Off** (Desactivado), **Full card** (Tarjeta completa) o **Public face** (Imagen pública). **Public face** envía solo el nombre y el campo **Public face** de la tarjeta. Si ese campo está vacío, solo se envía el nombre. Para escribir uno, consulta [Personalidad e historia](../characters/creating-and-editing-characters.md#personality--story). Cuando varios agentes comparten una solicitud, cada fuente usa la opción más amplia entre ellos: **Full card**, luego **Public face** y después **Off**.
+- **Fuentes de contexto**: lo que lee el agente además de sus instrucciones. **Personajes** y **Persona** tienen tres opciones cada uno: **Desactivado**, **Tarjeta completa** o **Resumen público**. **Resumen público** envía solo el nombre y el campo **Resumen público** de la tarjeta. Si ese campo está vacío, solo se envía el nombre. Para escribir uno, consulta [Pestaña Tarjeta](../characters/creating-and-editing-characters.md#card). Cuando varios agentes comparten una solicitud, cada fuente usa la opción más amplia entre ellos: **Tarjeta completa**, luego **Resumen público** y después **Desactivado**.
 - **Previous output** (Salida anterior, en **Context sources**): el agente lee su última salida correcta. Con **JSON context output** (Salida de contexto en JSON), devuelve `{"text":"main prompt content","agent-context":"private continuation context"}`. Solo `text` entra en el prompt principal. **Hide output as spoilers** (Ocultar la salida como spoiler) mantiene contraídas las salidas guardadas. Las regeneraciones omiten el turno reemplazado, y los mensajes eliminados o los swipes inactivos no pueden aportar contexto.
 
 Las macros como `{{user}}` y `{{char}}` funcionan en **Prompt template**. Consulta [Macros](../prompts/macros.md).
@@ -245,27 +245,27 @@ Marinara reemplaza la respuesta con `editedText`. Las notas de `changes` aparece
 
 ## Importar y exportar agentes
 
-Para exportar un agente, haz clic en **Export agent** (Exportar agente, el icono de subir) en la barra superior del editor. El archivo contiene el prompt y los ajustes del agente, nunca definiciones de herramientas personalizadas. Para exportar varios, usa **Select agents** (Seleccionar agentes) en el menú **⋯** del panel **Agents**, elígelos y expórtalos.
+Para exportar un agente, elige **Exportar** en el menú **⋯** de la parte superior de su editor, o elige **Exportar** en su menú **⋯** bajo **Tus agentes** en **Biblioteca → Agentes**. El archivo contiene el prompt y los ajustes del agente, nunca definiciones de herramientas personalizadas. Para exportar varios a la vez, haz clic en **Seleccionar** (el icono de verificación junto al título **Agentes**), elige agentes bajo **Tus agentes** y haz clic en **Exportar** en la barra inferior. El mismo menú **⋯** también tiene **Duplicar** y **Eliminar**.
 
 Las importaciones externas están bloqueadas de forma predeterminada.
 
-1. Abre **Settings → Advanced → Danger zone** (Configuración → Avanzado → Zona de peligro) y activa **Allow custom agent imports** (Permitir importaciones de agentes personalizados). No hace falta ningún cambio en `.env`.
-2. En el panel **Agents**, haz clic en **Import / Export** (Importar / Exportar), luego en **Import** (Importar), y elige archivos de agente o una carpeta. Para sincronizar agentes desde un repositorio, consulta [Añadir un repositorio de agentes personalizados](agent-repositories.md#add-a-custom-agent-repository).
+1. Abre **Configuración → Avanzado → Seguridad** y activa **Permitir importaciones de agentes personalizados**. No hace falta cambiar `.env`.
+2. Abre **Biblioteca → Agentes**, haz clic en **Importar / Exportar**, luego en **Importar** (el icono de descarga junto a **Kits de inicio**), elige **Elegir archivos** o **Elegir carpeta…** y selecciona los archivos de los agentes.
 3. Revisa la lista de permisos que muestra Marinara. Aprueba solo lo que necesita el agente. Las capacidades sin marcar permanecen bloqueadas.
 
-Este bloqueo solo afecta a los agentes de archivos, carpetas o repositorios personalizados. Los agentes que creas y los agentes oficiales de **Agent organizer** (Organizador de agentes) funcionan con normalidad. Cada archivo importado recibe una nueva identidad personalizada, así que no puede reemplazar a un agente oficial.
+Este bloqueo solo afecta a los agentes de archivos, carpetas o repositorios personalizados. Los agentes que creas y los agentes oficiales de **Biblioteca → Agentes** funcionan con normalidad. Cada archivo importado recibe una nueva identidad personalizada, así que no puede reemplazar a un agente oficial.
 
-Por seguridad, Marinara ignora las funciones incluidas, borra las selecciones de herramientas, sanea el CSS temporal y comprueba las capacidades aprobadas antes de que un agente importado pueda cambiar mensajes, trackers, lorebooks, fondos, sprites, contenido multimedia, dispositivos hápticos, datos About me, prompts o imágenes. Importa por separado las funciones de confianza, revísalas y adjúntalas tú al agente. Desactivar el interruptor de **Danger zone** impide que se ejecuten los agentes importados.
+Por seguridad, Marinara ignora las funciones incluidas, borra las selecciones de herramientas, sanea el CSS temporal y comprueba las capacidades aprobadas antes de que un agente importado pueda cambiar mensajes, trackers, lorebooks, fondos, sprites, contenido multimedia, dispositivos hápticos, datos About me, prompts o imágenes. Importa por separado las funciones de confianza, revísalas y adjúntalas tú al agente. Desactivar **Permitir importaciones de agentes personalizados** impide que se ejecuten los agentes importados.
 
 <a id="activation-questions"></a>
 
 ## Preguntas de activación
 
-Una pregunta de activación pregunta si la escena reciente necesita tu agente. Detecta paráfrasis que las palabras clave pasan por alto. Necesita un **Decision model** (modelo de decisión), un modelo pequeño que responde preguntas de sí o no. Elige uno en el panel Connections. Consulta [Modelos de decisión](../connections/decision-models.md). Con **Decision model** en **None** (Ninguno), el valor predeterminado, los campos de la pregunta permanecen desactivados y un agente con pregunta se ejecuta como si no tuviera ninguna.
+Una pregunta de activación pregunta si la escena reciente necesita tu agente. Detecta paráfrasis que las palabras clave pasan por alto. Necesita un **Modelo de decisión**, un modelo pequeño que responde preguntas de sí o no. Elige uno para la tarea **Decisión** en la página **Tareas** (**Tareas ›** en la página Conexiones). Consulta [Modelos de decisión](../connections/decision-models.md). Con **Modelo de decisión** en **Ninguno**, el valor predeterminado, los campos de la pregunta permanecen desactivados y un agente con pregunta se ejecuta como si no tuviera ninguna.
 
 1. Abre el agente personalizado.
 2. Escribe una **Question** (Pregunta) de hasta 500 caracteres. Las macros `{{user}}` y `{{char}}` funcionan en ella.
-3. Establece **Run when probability is at least** (Ejecutar cuando la probabilidad sea al menos) en el umbral de este agente. El agente se ejecuta cuando la probabilidad de "sí" alcanza el umbral, así que los valores más altos omiten más ejecuciones. El editor muestra un valor recomendado para tu modelo: 0,5 para modelos de chat locales y cuentas Decision, 0,3 o 0,5 para la mayoría de los modelos de decisión integrados, o 0,1 para los modelos Open-Jev integrados. Compruébalo con tus propios chats después de cambiar de modelo. Consulta [Umbrales](../connections/decision-models.md#thresholds).
+3. Establece **Ejecutar cuando la probabilidad sea al menos** en el umbral de este agente. El agente se ejecuta cuando la probabilidad de "sí" alcanza el umbral, así que los valores más altos omiten más ejecuciones. El editor muestra un valor recomendado para tu modelo: 0,5 para modelos de chat locales y conexiones de decisión, 0,3 o 0,5 para la mayoría de los modelos de decisión integrados, o 0,1 para los modelos Open-Jev integrados. Compruébalo con tus propios chats después de cambiar de modelo. Consulta [Umbrales](../connections/decision-models.md#thresholds).
 4. Opcional: en **Show the decision model** (Mostrar al modelo de decisión), elige **Pictures** (Imágenes: las últimas 1 a 3) o **Clips** para que la pregunta los examine, y **Ask only when a picture or clip is in** (Preguntar solo cuando haya una imagen o un clip en) los mensajes más recientes. Esto necesita un modelo de decisión integrado que los lea (Liquid d1, Valen o Winnow, y la versión completa de Valen para clips); de lo contrario, aparece en gris. Con una ventana definida, se omite el agente en los turnos sin una imagen o un clip en ella. Cada imagen o clip hace que la pregunta tarde más. Consulta [Imágenes y clips](../connections/decision-models.md#pictures-and-clips).
 5. Opcional: establece **Bypass the question after this many messages without a successful run** (Omitir la pregunta después de esta cantidad de mensajes sin una ejecución correcta). Después de esa cantidad de mensajes se omite la pregunta, así que un modelo que sigue respondiendo "no" no puede impedir para siempre que el agente se ejecute. Las palabras clave y la cadencia siguen aplicándose.
 
@@ -279,7 +279,7 @@ Cómo se ejecuta:
 - Un tiempo de espera agotado, un modelo no disponible o una respuesta inválida permiten que el agente se ejecute normalmente. El límite de tiempo depende del tipo de modelo y de si el modelo tiene que razonar primero. Consulta [Límites de tiempo](../connections/decision-models.md#time-limits).
 - Los agentes importados con una pregunta de activación o declaraciones de decisión muestran un aviso que enlaza a la guía de modelos de decisión. Sin un Decision model, el agente se ejecuta siempre que lo permitan las palabras clave y **Trigger cadence**, y las declaraciones de decisión en los prompts se tratan como "no".
 
-Las preguntas de activación funcionan igual para los agentes descargables, salvo los que se enumeran en [Palabras clave y preguntas de activación](built-in-agents.md#activation-keywords-and-questions).
+Las preguntas de activación funcionan igual para los agentes descargables, salvo los que se enumeran en [Palabras clave y preguntas de activación](built-in-agents.md#activation-keywords-and-questions). El Illustrator integrado también tiene sus propias comprobaciones fijas de lugares nuevos y clima; consulta [Comprobaciones del modelo de decisión](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model).
 
 <a id="decision-statements-in-the-agents-prompt"></a>
 

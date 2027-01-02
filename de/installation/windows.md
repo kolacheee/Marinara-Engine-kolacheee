@@ -38,6 +38,8 @@ Der Installer legt eine Git-Kopie des neuesten stabilen Releases an, damit Marin
 
 Läuft Marinara schon, öffnet die Verknüpfung es erneut in deinem Browser. Hat die laufende Kopie eine andere Version als die im Ordner (zum Beispiel nachdem du die Version gewechselt hast), meldet der Launcher *„A different version of Marinara Engine is still running“* und fordert dich auf, zuerst das alte Konsolenfenster zu schließen. So landest du nicht aus Versehen in der falschen Version. Ein Test-Branch wie `staging` oder `ui/...` holt Updates aus demselben Branch auf GitHub.
 
+<a id="install-from-source"></a>
+
 ## Aus dem Quellcode installieren
 
 Nimm diesen Weg, wenn du die Befehle lieber selbst ausführst oder die Staging-Version (für Testende) willst.

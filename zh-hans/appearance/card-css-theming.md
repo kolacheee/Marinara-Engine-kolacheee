@@ -10,7 +10,7 @@
 - **角色卡 CSS** 是嵌在卡里的 CSS，用来给这张卡的消息做主题。
 - **Card theming**(角色卡主题) 是按聊天开启角色卡 CSS 的控件，位于 **Chat settings → Characters**(聊天设置 → 角色)（Game 中则是 **Party**(队伍)）。
 - **选择器**是 CSS 规则里决定给哪些元素设置样式的部分。两个选择器之间的空格表示“内部”，所以 `.a .b` 匹配的是位于 `.a` 内部的 `.b`。
-- **布局**指消息的排布方式。Conversation(对话模式) 有 **Linear**(线性) 行布局和 **Bubbles**(气泡) 两种。
+- **布局**指消息的排布方式。Conversation(对话模式) 有 **线性** 行布局和 **气泡** 两种。
 
 ## 快速上手
 
@@ -45,7 +45,7 @@
 
 角色的消息会立刻变样。
 
-如果没有生效：只有当聊天里的某个活跃角色在 **Creator notes** 中写了 CSS 时，**Disabled**、**Exclusive** 和 **Chat** 按钮才会出现。光有用户角色的 CSS 不会让它们出现，所以用户角色的主题还需要聊天里有一个带 `<style>` 块的角色。确认你的 `<style>` 块已经保存。
+如果没有生效：只有当聊天里的某个活跃角色在 **作者备注** 中写了 CSS 时，**已禁用**、**独占** 和 **聊天** 按钮才会出现。光有用户角色的 CSS 不会让它们出现，所以用户角色的主题还需要聊天里有一个带 `<style>` 块的角色。确认你的 `<style>` 块已经保存。在 Roleplay 聊天里，**为正文中的角色名称着色** 位于 **角色** 中的 **添加角色** 下方。
 
 在所有布局下，名字都会泛起粉色光晕，正文变成淡粉色。气泡规则会加上紫色渐变和粉色边框。`.mari-message-bubble` 只存在于 **Bubbles** 布局和 Roleplay 里，所以在 Conversation 默认的 **Linear** 布局下，气泡规则不起作用。
 
@@ -140,7 +140,7 @@ Roleplay 和 Conversation 使用相同的结构。请只用下表里的 `mari-*`
 | `[data-card-css] p`、`[data-card-css] span` | 正文里的段落和行内 span。 |
 | `[data-grouped]` | 同一角色连续发出的后续消息。仅限 Conversation。想选中一组里的第一条，用 `[data-card-css]:not([data-grouped])`。 |
 
-要切换布局，打开 **Settings → Appearance → Conversation presentation → Chat layout**(设置 → 外观 → 对话呈现 → 聊天布局)。**Linear** 布局没有气泡，所以给 `.mari-message-content`(正文) 和 `[data-card-css]`(消息行) 设置样式。
+要切换布局，打开 **设置 → 对话 → 对话布局 → 聊天布局**。**线性** 布局没有气泡，所以给 `.mari-message-content`(正文) 和 `[data-card-css]`(消息行) 设置样式。
 
 一个做过样式的气泡：
 
@@ -209,7 +209,7 @@ Roleplay 和 Conversation 使用相同的结构。请只用下表里的 `mari-*`
 | `[data-card-css] .mari-about-me-avatar` | 放大后的头像容器。圆形本身用 `... > div`。 |
 | `[data-card-css] .mari-about-me-status` | 在线状态圆点（仅角色有）。 |
 | `[data-card-css] .mari-about-me-name` | 显示名标题。 |
-| `[data-card-css] .mari-about-me-handle` | 第二行的 @name，Convo 显示名不同时才出现。 |
+| `[data-card-css] .mari-about-me-handle` | 第二行的 @name，Conversation 显示名不同时才出现。 |
 | `[data-card-css] .mari-about-me-presence` | 状态或活动那一行（仅角色有）。 |
 | `[data-card-css] .mari-about-me-box` | About me 的容器方框。 |
 | `[data-card-css] .mari-about-me-label` | “ABOUT ME”那行小标题。 |
@@ -426,5 +426,5 @@ Output a single <style> block I can paste into Creator Notes.
 ## 相关指南
 
 - [外观设置](appearance-settings.md)
-- [自定义 CSS 主题（Theme library）](custom-css-themes.md)
+- [自定义 CSS 主题](custom-css-themes.md)
 - [创建和编辑角色](../characters/creating-and-editing-characters.md)

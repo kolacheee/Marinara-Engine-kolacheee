@@ -141,7 +141,7 @@ Tło utworzone przez agenta Illustrator w jednym czacie może na stałe należe�
 1. Otwórz **Ustawienia czatu → Galeria** w czacie.
 2. Na obrazie kliknij przycisk z postacią (**Add to a character's or persona's gallery** – dodanie do galerii postaci lub persony) i wybierz, do kogo należy.
 
-Oznaczenie jako tło i przypisane miejsca zostają zachowane. Obraz nie jest kopiowany i pozostaje w galerii postaci lub persony po usunięciu czatu. Eksport postaci w formacie **Marinara Native** zachowuje te oznaczenia.
+Oznaczenie jako tło i przypisane miejsca zostają zachowane. Obraz nie jest kopiowany i pozostaje w galerii postaci lub persony po usunięciu czatu. Eksport postaci w formacie **Natywny Marinara** zachowuje te oznaczenia.
 
 Tła z galerii też otrzymują warianty pogodowe. Wariant z deszczem lub śniegiem zapisuje się w Bibliotece teł jako `gallery-…--wx-rain.png`.
 

@@ -25,7 +25,7 @@ Zanim zaczniesz: dodaj połączenie do generowania tekstu. Zobacz [Łączenie z 
 6. Kiedy asystentka skończy, kliknij **Open** (otwarcie) na wyniku, żeby zobaczyć nową postać.
 7. Jeśli zmiana ci się nie podoba, kliknij **Undo** (cofnięcie) na jej karcie zmiany.
 
-Jeśli to nie zadziałało: gdy nie dodano żadnego połączenia, po naciśnięciu przycisku wysyłania otwiera się lista **Connections** (Połączenia). Wybierz albo dodaj tam połączenie.
+Jeśli to nie zadziałało: gdy nie dodano żadnego połączenia, po naciśnięciu przycisku wysyłania otwiera się lista **Model dla Prof. Mari**. Dodaj tam połączenie.
 
 ## Co potrafi
 
@@ -36,7 +36,7 @@ Zanim coś edytuje, najpierw to czyta, a gdy prośba jest niejasna, dopytuje.
 - Napisanie funkcji [Player Setup](../characters/interactive-onboarding.md) postaci i wypełnienie [arkusza zestawu zasad](../characters/colors-and-stats.md#ruleset-sheets) dla zainstalowanego zestawu zasad Game Mode. Gdy wartość nie pasuje do zestawu zasad, zmiana asystentki zostaje odrzucona z podaniem przyczyny.
 - Utworzenie lub edycja motywu, agenta, presetu promptu albo szkicu rozszerzenia Personal Extension. Szkic pozostaje wyłączony, dopóki nie przeczytasz jego kodu i nie zatwierdzisz go w **Biblioteka → Rozszerzenia**.
 - Edycja jednej sekcji presetu na miejscu, bez podmieniania całego presetu.
-- Porównanie agentów do pobrania i podpowiedź, które pasują do twojego celu. W trybie Workspace asystentka może przeczytać przegląd agenta i pobrać jego poradniki tematyczne, jeśli są dostępne. Zapytaj o konkretne zadanie, na przykład konfigurację awatara. Do instalacji kieruje cię do **Biblioteka → Agenci**. Zobacz [Agenci do pobrania: przegląd pakietów](../agents/built-in-agents.md).
+- Porównanie agentów do pobrania i podpowiedź, które pasują do twojego celu. Asystentka może przeczytać przegląd agenta i pobrać jego poradniki tematyczne, jeśli są dostępne. Zapytaj o konkretne zadanie, na przykład konfigurację awatara. Do instalacji kieruje cię do **Biblioteka → Agenci**. Zobacz [Agenci do pobrania: przegląd pakietów](../agents/built-in-agents.md).
 - Tworzenie lub przypisywanie obrazów, takich jak awatary, sprite'y, tła i obrazy motywu, oraz kadrowanie, przycinanie, zmienianie ich rozmiaru i usuwanie z nich jednolitego tła. Najpierw potrzebne jest połączenie do generowania obrazów. Asystentka sama go nie utworzy. O grafice motywu przeczytasz w sekcji [Poproś Professor Mari o stworzenie grafiki](../appearance/theme-author-guide.md#ask-professor-mari-to-make-the-art). Kliknij stworzony przez nią obraz, żeby otworzyć go w pełnym rozmiarze, przeczytać użyty prompt, pobrać go albo zmienić prompt i wygenerować obraz ponownie. Nowy obraz zastępuje poprzedni w jej odpowiedzi.
 - Wyszukiwanie publicznych stron wiki Fandom, gdy zbierasz informacje o postaci albo świecie.
 
@@ -76,7 +76,7 @@ Zanim zaczniesz: dodaj połączenie do generowania tekstu. Zobacz [Łączenie z 
 2. Wybierz połączenie do generowania tekstu z listy **Connections**. Jeśli masz pobrany **Sidecar**, czyli model wbudowany, pojawia się on tu również, ale jest za mały, żeby dobrze sprawdzać się w jej zadaniach.
 3. Kliknij model na liście, żeby go użyć. Model zapisuje się w połączeniu, więc twoje inne czaty na tym połączeniu też się na niego przełączają. **Sidecar** nie ma listy modeli.
 
-Na telefonie dotknij połączenia, żeby go użyć, albo dotknij strzałki na końcu jego wiersza, żeby najpierw zobaczyć jego modele. Gdy nie ma jeszcze żadnych połączeń, lista pokazuje **Add a connection** (dodanie połączenia).
+Na telefonie dotknij połączenia, żeby zobaczyć jego modele, a potem dotknij modelu. Gdy nie ma jeszcze żadnych połączeń, lista pokazuje **Nowe połączenie**.
 
 <a id="reviewing-her-changes"></a>
 
@@ -97,7 +97,7 @@ Karta należy do czatu, w którym asystentka wprowadziła zmianę. Usunięcie cz
 
 ### Zmiany, które czekają na ciebie
 
-Wstrzymana zmiana nie jest zapisywana, dopóki jej nie zatwierdzisz. Pokazuje **Apply** (zastosowanie) i **Don't apply** (rezygnacja z zastosowania). Usunięcie pokazuje **Delete** (usunięcie) i **Put back** (przywrócenie). Zmiany są wstrzymywane w trybie **Zawsze najpierw pytaj** oraz przy plikach wrażliwych i zależnościach (zobacz [Wstrzymane zmiany plików i bibliotek](#held-changes-for-files-and-libraries)). Wyszukiwarka Search nie wyświetla jej zmian: otwórz asystentkę Professor Mari, żeby je zastosować albo cofnąć.
+Wstrzymana zmiana nie jest zapisywana, dopóki jej nie zatwierdzisz. Pokazuje **Zastosuj** (zastosowanie) i **Nie stosuj** (rezygnacja z zastosowania). Usunięcie pokazuje **Usuń** (usunięcie) i **Przywróć**. Zmiany są wstrzymywane w trybie **Zawsze najpierw pytaj** oraz przy plikach wrażliwych i zależnościach (zobacz [Wstrzymane zmiany plików i bibliotek](#held-changes-for-files-and-libraries)). Wyszukiwarka Search nie wyświetla jej zmian: otwórz asystentkę Professor Mari, żeby je zastosować albo cofnąć.
 
 Gdy wstrzymana zmiana dotyczy otwartego elementu, edytor pokazuje ją w samym polu, pod napisem **Professor Mari sugeruje**. Stare i nowe słowa są oznaczone. Możesz odpowiedzieć od razu tam:
 
@@ -108,7 +108,7 @@ Gdy wstrzymana zmiana dotyczy otwartego elementu, edytor pokazuje ją w samym po
 
 Jeśli coś wpisano w tym samym polu, notatka informuje, że **Zachowaj** zastąpi twój tekst. Po użyciu **Zachowaj** przy polu widać **Edytowane przez Professor Mari** z przyciskiem **Cofnij**.
 
-Kiedy asystentka tworzy albo aktualizuje postać, personę, lorebook lub preset, wynik może pokazywać przycisk **Open**, który otwiera ten element. Zaktualizowany wynik może też pokazywać **Review** (przejrzyj), dopóki czeka przegląd.
+Kiedy asystentka tworzy albo aktualizuje postać, personę, lorebook lub preset, wynik może pokazywać przycisk **Otwórz**, który otwiera ten element.
 
 ## Menu plusa
 
@@ -215,7 +215,7 @@ Szybkie odpowiedzi są wyłączone, dopóki nie włączysz przełącznika **Quic
 
 ## Czytanie FAQ
 
-Otwórz **Zobacz wszystkie** w widgecie **Wypróbuj teraz** na ekranie głównym i kliknij **Przeczytaj FAQ** (albo skrót **FAQ** w klasycznym układzie), żeby otworzyć **FAQ Professor Mari**. To stała, spisana lista, a nie czat z AI, więc nie zna twojej konfiguracji. Wpisz coś w polu **Search FAQ** (szukaj w FAQ), żeby przefiltrować pytania. Każde pytanie ma tag kategorii, na przykład **Setup**, **Connections** albo **Game Mode**. Dotknij pytania, żeby przeczytać odpowiedź.
+Otwórz **Zobacz wszystkie** w widgecie **Wypróbuj teraz** na ekranie głównym i kliknij **Przeczytaj FAQ** (albo skrót **FAQ** w klasycznym układzie), żeby otworzyć **FAQ Professor Mari**. To stała, spisana lista, a nie czat z AI, więc nie zna twojej konfiguracji. Wpisz coś w polu **Szukaj w FAQ**, żeby przefiltrować pytania. Każde pytanie ma tag kategorii, na przykład **Konfiguracja**, **Połączenia** albo **Game**. Dotknij pytania, żeby przeczytać odpowiedź.
 
 ## Ograniczenia i bezpieczeństwo
 
@@ -261,7 +261,7 @@ Przy włączonych motywach sezonowych Marinara co roku automatycznie przełącza
 
 Jeśli podczas wydarzenia wybierzesz inną Mari, pozostanie do jego końca. Na przykład zmiana z **Imprezowa Professor Mari** nadal pozwala **Professor Mari na kacu** przejąć jej miejsce o 4:00. Twoja zwykła Mari wraca po Halloween i ponownie 4 stycznia.
 
-Żeby zachować zwykłą Mari i pominąć dekoracje, włącz **Motywy sezonowe** w **Ustawienia → Wygląd**.
+Żeby zachować zwykłą Mari i pominąć dekoracje, wyłącz **Motywy sezonowe** w **Ustawienia → Wygląd**.
 
 ### Dokumenty Skill
 
@@ -285,7 +285,7 @@ Wspomnienie to stała preferencja, którą asystentka zapamiętuje, na przykład
 
 ## Zaufanie i stan odzyskiwania
 
-Otwórz **Context** w jej nagłówku, żeby zobaczyć, co jest wysyłane z następną wiadomością, co zostaje w tym czacie i jak asystentka jest skonfigurowana: jaki ma model, jaki budżet kontekstu i czy jej powłoka działa w piaskownicy. Nagłówek pokazuje też oczekujące zatwierdzenia, dokumenty Skill i wspomnienia. **Context** nie daje dodatkowego dostępu.
+Otwórz **Kontekst** w jej nagłówku, żeby zobaczyć, co jest wysyłane z następną wiadomością, co zostaje w tym czacie i jak asystentka jest skonfigurowana: jaki ma model, jaki budżet kontekstu i czy jej powłoka działa w piaskownicy. Nagłówek pokazuje też **Zmiany**, **Umiejętności** i **Wspomnienia**. **Kontekst** nie daje dodatkowego dostępu.
 
 Kiedy prośba się nie uda, czat zachowuje przyczynę i pokazuje **Retry** (ponów), jeśli prośbę da się wysłać ponownie. Najpierw usuń wskazany problem z połączeniem, piaskownicą albo dostępem. Jeśli twoje pytanie nie zostało zapisane, wraca do pola wiadomości razem z plikami. **Retry** i **Retry with another model** (ponów z innym modelem) wysyłają wtedy to, co jest w polu.
 
@@ -318,7 +318,7 @@ W zainstalowanej aplikacji desktopowej może to robić tylko w trybie kodu źró
 
 ### Wstrzymane zmiany plików i bibliotek
 
-- **Sensitive files** (pliki wrażliwe: pliki zależności, programy uruchamiające, instalatory, przepływy CI) pokazują ścieżkę i nową treść z przyciskami **Apply change** (zastosowanie zmiany) i **Discard** (odrzucenie).
+- **Pliki wrażliwe** (pliki wrażliwe: pliki zależności, programy uruchamiające, instalatory, przepływy CI) pokazują ścieżkę i nową treść z przyciskami **Zastosuj zmianę** (zastosowanie zmiany) i **Nie teraz**.
 - **Dependencies** (zależności) pokazują pakiet npm, dokładną wersję i sumę kontrolną z rejestru z przyciskami **Install** (instalacja) i **Not now** (nie teraz). Polecenia instalacji są w jej powłoce zablokowane. Zatwierdzenie biblioteki oznacza zaufanie jej kodowi, kiedy aplikacja Marinara Engine go uruchamia.
 
 ### Jak asystentka obsługuje decyzje
@@ -326,7 +326,7 @@ W zainstalowanej aplikacji desktopowej może to robić tylko w trybie kodu źró
 Model decyzyjny to mały model, który odpowiada na pytania typu tak lub nie. Przy **Activation questions** (pytania aktywacyjne) agentów, stwierdzeniach **Decision** (decyzja) wpisów lorebooka i promptach warunkowych asystentka najpierw sprawdza, który model decyzyjny wybrano.
 
 - Pyta, zanim doda treść decyzyjną, a bez modelu decyzyjnego nie dodaje decyzji do nowej pracy, chyba że o to poprosisz.
-- Woli oszczędne użycie ze sterowaniem czasem: **Sticky** (utrzymanie aktywności) lub **Cooldown** (przerwa) we wpisach lorebooka, **Trigger Cadence** (częstotliwość uruchamiania) przy aktywacji agentów oraz `sticky`, `cooldown` lub `every` w warunkach promptu.
+- Woli oszczędne użycie ze sterowaniem czasem: **Przyklejony** (utrzymanie aktywności) lub **Czas odnowienia** (przerwa) we wpisach lorebooka, **Częstotliwość wyzwalania** (częstotliwość uruchamiania) przy aktywacji agentów oraz `sticky`, `cooldown` lub `every` w warunkach promptu.
 - Pyta, zanim doda zmienną treść na początku promptu albo wewnątrz historii czatu, żeby początek promptu pozostał stabilny dla zapisywania promptu w pamięci podręcznej po stronie usługi.
 - Powiedz jej "Stop reminding me to set up a Decision model", żeby przestała przypominać.
 

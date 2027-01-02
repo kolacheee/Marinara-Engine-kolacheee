@@ -141,7 +141,7 @@ Um plano de fundo que o Illustrator criou em um chat pode passar a pertencer a u
 1. Abra **Configurações do chat → Galeria** no chat.
 2. Na imagem, clique no botão de pessoa (**Add to a character's or persona's gallery**) e escolha a quem ela pertence.
 
-A marcação de plano de fundo e os locais vão junto. A imagem não é copiada e permanece na galeria quando o chat é excluído. Exportar um personagem como **Marinara Native** mantém essas marcações.
+A marcação de plano de fundo e os locais vão junto. A imagem não é copiada e permanece na galeria quando o chat é excluído. Exportar um personagem como **Nativo do Marinara** mantém essas marcações.
 
 Os planos de fundo de galerias também recebem versões por clima. A versão de chuva ou neve é salva na Biblioteca de planos de fundo como `gallery-…--wx-rain.png`.
 

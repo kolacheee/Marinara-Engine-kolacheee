@@ -72,8 +72,8 @@ O chat sai da lista na hora, e uma mensagem **… movido para Excluídos recente
 
 Se o chat tiver várias ramificações, uma caixa de diálogo diz quantas são e oferece duas opções:
 
-- **Delete This Branch Only** (excluir só esta ramificação) remove a ramificação em que você clicou.
-- **Delete All N branches** (excluir todas as N ramificações) remove todas as ramificações do grupo.
+- **Excluir só esta ramificação** remove a ramificação em que você clicou.
+- **Excluir todas as N ramificações** remove todas as ramificações do grupo.
 
 Para gerenciar as ramificações sem excluir o chat, veja [Ramificações de chat](branches.md).
 
@@ -101,7 +101,7 @@ As pastas agrupam chats dentro de uma aba de modo.
 | Para fazer isto | Faça isto |
 | --- | --- |
 | Renomear uma pasta | Escolha **Renomear** no menu ⋯ da linha da pasta (ou clique com o botão direito na linha da pasta), dê um clique duplo ou toque duplo nela, ou coloque o foco nela e pressione <kbd>F2</kbd>. Um nome vazio é ignorado. |
-| Excluir uma pasta | Escolha **Excluir pasta** no menu ⋯ da linha da pasta, ou clique com o botão direito na linha da pasta. Uma caixa de diálogo **Delete Folder** (excluir a pasta) aparece quando a pasta tem chats. Os chats vão para a pasta acima dela, ou para o nível principal, e não são excluídos. |
+| Excluir uma pasta | Escolha **Excluir pasta** no menu ⋯ da linha da pasta, ou clique com o botão direito na linha da pasta. Uma caixa de diálogo **Excluir pasta** aparece quando a pasta tem chats. Os chats vão para a pasta acima dela, ou para o nível principal, e não são excluídos. |
 | Criar uma pasta dentro de outra | Escolha **Nova subpasta** no menu ⋯ da linha da pasta. As pastas podem ter até seis níveis: veja [Pastas dentro de pastas](../characters/library-organization.md#folders-inside-folders). |
 | Mover uma pasta para outra | Escolha **Mover pasta** no menu ⋯ da linha da pasta e escolha o destino, ou arraste-a até o nome da outra pasta. |
 | Reordenar as pastas | Arraste uma pasta para cima ou para baixo. O menu de ordenação passa para **Custom** (personalizado). |

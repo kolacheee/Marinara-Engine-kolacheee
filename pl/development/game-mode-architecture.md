@@ -49,7 +49,7 @@ Mistrz gry zmienia arkusz postaci za pomocą `[sheet: who="Name" op="…"]`. Ope
 
 ## Walka od początku do końca
 
-Gdy **Combat preference** (preferowany styl walki) ma wartość **Narrated** (walka opowiadana), Mistrz gry opowiada walkę w historii i żaden z opisanych niżej fragmentów kodu nie działa. Każda inna walka toczy się w jednym z poniższych stylów, wybranym przez zestaw zasad i ustawienie **Combat preference** gry:
+Gdy **Preferencja walki** (preferowany styl walki) ma wartość **Narracyjna** (walka opowiadana), Mistrz gry opowiada walkę w historii i żaden z opisanych niżej fragmentów kodu nie działa. Przy zestawie zasad z blokiem `combat` usługa `narrated-round.service.ts` najpierw wykonuje rzuty dla każdej rundy i zapisuje obrażenia na kartach. Każda inna walka toczy się w jednym z poniższych stylów, wybranym przez zestaw zasad i ustawienie **Preferencja walki** gry:
 
 | Zestaw zasad | Styl | Serwer |
 | --- | --- | --- |

@@ -4,16 +4,22 @@ Jedes KI-Modell kann immer nur eine begrenzte Textmenge auf einmal lesen. Diese 
 
 ## Welche Gedächtnisfunktion brauche ich?
 
-Fang mit **Memory recall** an. Es funktioniert ohne zusätzliche Einrichtung, weil Marinara ein eingebautes Embedding-Modell auf deinem Rechner nutzen kann. Nimm Zusammenfassungen dazu, wenn Chats sehr lang werden.
+Fang mit **Memory Recall** an. Es funktioniert ohne zusätzliche Einrichtung, weil **Marinaras eigene Suche** auf deinem Computer läuft (außer in Lite-Builds und unter Android). Nimm Zusammenfassungen dazu, wenn Chats sehr lang werden.
 
 | Funktion | Was sie tut | Gilt für |
 | --- | --- | --- |
 | **Memory recall** | Durchsucht ältere Nachrichten, die nicht mehr in den Prompt passen, nach den Stellen, die zu deiner letzten Eingabe passen, und fügt sie in den Prompt ein. | Alle Modi |
-| **Chat summary** | Ersetzt alte Nachrichten durch kurze Rückblicke. | Roleplay |
-| **Automatic summarization** | Fasst jeden Tag zusammen, dann jede Woche. Immer an. | Conversation |
-| [**Erweiterter Erinnerungsabruf**](advanced-memory.md) | Verwaltet Live-Verlauf, Szenenzusammenfassungen und abgerufene Auszüge gemeinsam. Optional. | Roleplay und Game mode |
+| **Zusammenfassungen** (Roleplay) | Ersetzt alte Nachrichten durch kurze Rückblicke. | Roleplay |
+| **Zusammenfassungen** (Conversation) | Fasst jeden Tag zusammen, dann jede Woche. Immer an. | Conversation |
+| [**Erweiterter Erinnerungsabruf**](advanced-memory.md) | Verwaltet Live-Verlauf, Szenenzusammenfassungen und abgerufene Auszüge gemeinsam. Optional und anstelle von Memory Recall. | Roleplay und Game Mode |
 
-Memory recall und Zusammenfassungen erledigen unterschiedliche Aufgaben und können gleichzeitig laufen. Game mode hat Memory recall und auf Wunsch Advanced memory recall (siehe [In Game mode](advanced-memory.md#in-game-mode)). Eine eigene Zusammenfassungsfunktion hat er nicht.
+Memory Recall und Zusammenfassungen erledigen unterschiedliche Aufgaben und können gleichzeitig laufen. Memory Recall und Advanced memory recall können das nicht. Deshalb bilden sie unter **Chat-Einstellungen → Memory Recall** eine Auswahl: **Erinnerungen** steht auf **Aus**, **Einfach** oder **Erweitert**.
+
+- **Einfach** ist Memory Recall: Es ruft passende ältere Nachrichten ab und fügt sie dem Prompt hinzu.
+- **Erweitert** ist Advanced memory recall: Es erstellt und aktualisiert Erinnerungen für lange Roleplay-Chats. Es erscheint nur in Roleplay und Game Mode. Conversation-Chats bieten **Aus** und **Einfach**.
+- **Aus** ruft nichts ab.
+
+Beim Wechsel bleiben die vorbereiteten Erinnerungen beider Funktionen erhalten. Game Mode hat Memory Recall und auf Wunsch Advanced memory recall (siehe [In Game Mode](advanced-memory.md#in-game-mode)). Eine eigene Zusammenfassungsfunktion hat er nicht.
 
 Die herunterladbaren Agenten [Long-Term Memory](built-in-agents.md#long-term-memory) und [Memory Nag](built-in-agents.md#memory-nag) sind separate Pakete mit eigenen Erinnerungsspeichern.
 
@@ -25,33 +31,33 @@ Memory recall arbeitet mit Embeddings. Ein Embedding ist ein numerischer Fingera
 
 1. Öffne einen Chat und klick auf **Chat settings** (Chat-Einstellungen).
 2. Such den Abschnitt **Memory recall**.
-3. Schalte **Enable memory recall** ein.
+3. Setze **Erinnerungen** auf **Einfach**.
 
-Die Einstellung gilt pro Chat. In Conversation-Chats ist sie standardmäßig an, ebenso in Roleplay- oder Game-Chats mit aktiver Szene. In allen anderen Chats ist sie standardmäßig aus.
+Die Einstellung gilt pro Chat. In Conversation-Chats und in Roleplay- oder Game-Chats mit aktiver Szene beginnt sie auf **Einfach**. In anderen Chats beginnt sie auf **Aus**.
 
-Solange Memory recall aus ist, erstellt Marinara für den Chat keine neuen Chunks, außer einer seiner eigenen Agenten liest sie. Die vorhandenen Chunks bleiben erhalten. Schaltest du es ein, holt Marinara im Hintergrund auf und erstellt Chunks aus den Nachrichten, die in der Zwischenzeit dazugekommen sind. Du kannst weiterchatten. Bei einem langen Chat dauert das einen Moment. Nutzt du für Embeddings ein Konto, werden diese älteren Nachrichten dabei an den Dienst geschickt.
+Solange **Erinnerungen** nicht auf **Einfach** steht, erstellt Marinara für den Chat keine neuen Chunks, außer einer seiner eigenen Agenten liest sie. Die vorhandenen Chunks bleiben erhalten. Wählst du **Einfach**, holt Marinara im Hintergrund auf und erstellt Chunks aus den Nachrichten, die in der Zwischenzeit dazugekommen sind. Du kannst weiterchatten. Bei einem langen Chat dauert das einen Moment. Nutzt du für Embeddings eine Verbindung, werden diese älteren Nachrichten dabei an den Dienst geschickt.
 
-Wenn es nicht funktioniert hat: Memory recall braucht eine Embedding-Quelle (nächster Abschnitt). Legst du keine fest, nutzt Marinara sein eingebautes Modell, die meisten können diesen Abschnitt also überspringen. Prüf, ob **Memory recall** überhaupt erscheint. Einige Container-Builds, bekannt als Marinara Lite, schalten es vollständig ab.
+Wenn es nicht funktioniert hat: Memory Recall braucht eine Embedding-Quelle (nächster Abschnitt). Legst du keine fest, nutzt Marinara **Marinaras eigene Suche**, die meisten können diesen Abschnitt also überspringen. Prüf, ob **Memory Recall** überhaupt erscheint. Einige Container-Builds, bekannt als Marinara Lite, schalten es vollständig ab.
 
 <a id="set-the-embedding-source-optional"></a>
 
 ### Die Embedding-Quelle festlegen (optional)
 
-Memory recall braucht ein Modell, das die Fingerabdrücke erzeugt. Legst du nichts fest, nutzt Marinara das eingebaute Embedding-Modell (siehe unten). Für die meisten ist das die einfachste Lösung. Willst du stattdessen einen Dienst nutzen, legst du ihn an einem Konto fest, nicht in den Chat-Einstellungen.
+Memory recall braucht ein Modell, das die Fingerabdrücke erzeugt. Legst du nichts fest, nutzt Marinara **Marinaras eigene Suche** (siehe unten). Für die meisten ist das die einfachste Lösung. Willst du stattdessen einen Dienst nutzen, legst du ihn an einem Konto fest, nicht in den Chat-Einstellungen.
 
-Bevor du anfängst: Du brauchst ein Konto, das Embeddings anbietet. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+Bevor du anfängst: Du brauchst eine Verbindung, die Embeddings anbietet. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 1. Öffne **Connections** (Verbindungen) und klick auf das Modell, um **Edit model** (Modell bearbeiten) zu öffnen.
 2. Klick auf **More** (Mehr) und such den Abschnitt **Semantic search (embeddings)**.
 3. Trag den Namen eines Embedding-Modells ein, zum Beispiel `text-embedding-3-small`.
 4. Optional: Leg unter **Embedding endpoint URL** eine andere Adresse fest.
-5. Optional: Leih dir über **Embedding provider** (Embedding-Anbieter) Key und Adresse eines anderen Kontos. **Same as this provider** (wie dieser Anbieter) behält die eigenen dieses Kontos.
+5. Optional: Leih dir über **Embedding-Verbindung** Key und Adresse einer anderen Verbindung. **Wie diese Verbindung** behält die eigenen dieser Verbindung.
 
-Manche Dienste bieten keine Embeddings an. Marinara bittet dich dann, ein eigenes Embedding-Konto zu wählen, etwa ein OpenAI-kompatibles, Google oder das eingebaute Modell.
+Manche Dienste bieten keine Embeddings an. Marinara bittet dich dann, eine eigene Embedding-Verbindung zu wählen, etwa eine OpenAI-kompatible, Google oder das eingebaute Modell.
 
-Willst du überall dieselbe Quelle nutzen, wähl sie für die Aufgabe **Embeddings** auf dem Tab **Aufgaben** in **Verbindungen**. Konten ohne eigenes Embedding-Modell verwenden sie dann. Die Einstellung eines Kontos hat weiterhin Vorrang.
+Willst du überall dieselbe Quelle nutzen, wähl sie für die Aufgabe **Embeddings** auf dem Tab **Aufgaben** in **Verbindungen** (**Aufgaben ›** unter **Haupt-Chatmodell**). Verbindungen ohne eigenes Embedding-Modell verwenden sie dann. Die Einstellung einer Verbindung hat weiterhin Vorrang.
 
-Gibt es weder ein Embedding-Konto noch einen **Embeddings**-Standard, greift Marinara auf ein eingebautes Embedding-Modell zurück. Es wird einmal heruntergeladen und läuft ohne API-Key auf deinem Rechner. Siehe [Eingebautes Modell einrichten](../connections/local-model.md).
+Gibt es weder eine Embedding-Verbindung noch einen **Embeddings**-Standard, greift Marinara auf **Marinaras eigene Suche** zurück: ein kleines Modell, das beim ersten Bedarf einmal heruntergeladen wird und ohne API-Key auf deinem Computer läuft. Es läuft nicht in Lite-Builds oder unter Android. Für bessere Ergebnisse, besonders außerhalb des Englischen, lade das eingebaute Embedding-Modell unter **Bibliothek → Verbindungen → Auf diesem Gerät → Embeddings** herunter. Es läuft mit dem Programm, das beim Herunterladen von [Sidecar](../connections/local-model.md) installiert wird.
 
 Dieselbe Einstellung treibt auch die semantische Suche in Lorebooks an, du richtest sie also einmal für beides ein.
 
@@ -86,7 +92,7 @@ Memory recall holt nur Nachrichten zurück, die nicht mehr im Prompt stehen. Sol
 - Nachrichten, die wegen **Limit für Kontextnachrichten** wegfallen, gelten als außerhalb des Prompts.
 - Aus einem anderen Chat importierte Erinnerungen können jederzeit abgerufen werden.
 
-Damit der Erinnerungsabruf jede frühere Nachricht auswählen kann, schalte **Erinnerungen aus dem ganzen Chat abrufen** unter **Memory recall aktivieren** ein. Erinnerungen wiederholen dann oft Nachrichten, die bereits im Prompt stehen. Die Wiederholungen kosten Tokens. Weil die Erinnerungen vor dem Chatverlauf stehen und sich bei jedem Zug ändern, kann der Prompt-Cache des Dienstes den Verlauf nicht wiederverwenden.
+Damit der Erinnerungsabruf jede frühere Nachricht auswählen kann, schalte **Erinnerungen aus dem ganzen Chat abrufen** ein. Die Option erscheint unter **Erinnerungen**, solange dort **Einfach** gewählt ist. Erinnerungen wiederholen dann oft Nachrichten, die bereits im Prompt stehen. Die Wiederholungen kosten Tokens. Weil die Erinnerungen vor dem Chatverlauf stehen und sich bei jedem Zug ändern, kann der Prompt-Cache des Dienstes den Verlauf nicht wiederverwenden.
 
 Abgerufene Erinnerungen stehen direkt vor dem Chatverlauf. Um ihre Position selbst festzulegen, füge dem Preset des Chats einen **Memory recall**-Marker hinzu. Siehe [Abschnitte für Prompt-Caching anordnen](../prompts/presets.md#order-sections-for-prompt-caching). In einem Conversation-Prompt legt das Makro `{{memories}}` ihre Position fest.
 
@@ -94,19 +100,21 @@ Die Live-Vorschau in [Prompt ansehen](../chats/peek-prompt.md) führt Memory rec
 
 ### Wie sich Memory recall verhält
 
-- Marinara erstellt Chunks im Hintergrund nach jeder Antwort, solange **Enable memory recall** an ist. Ist es aus, geschieht das nur, wenn der Chat einen [eigenen Agenten](custom-agents.md) nutzt, der **Access vectors and embeddings** (Auf Vektoren und Embeddings zugreifen) und die Quelle **Recalled memories** (abgerufene Erinnerungen) hat.
+- Marinara erstellt Chunks im Hintergrund nach jeder Antwort, solange **Erinnerungen** auf **Einfach** steht. Andernfalls geschieht das nur, wenn der Chat einen [eigenen Agenten](custom-agents.md) nutzt, der **Auf Vektoren und Embeddings zugreifen** und die Quelle **Abgerufene Erinnerungen** hat.
 - Ein Chunk entsteht erst, wenn mindestens 5 neue Nachrichten vorliegen.
 - Schwache Treffer werden übersprungen, der Abruf kann also leer ausgehen, obwohl Erinnerungen vorhanden sind. Abgerufene Erinnerungen belegen höchstens 15 % des Kontextfensters.
 - Nachdem du das Embedding-Modell gewechselt hast, passen alte Chunks nicht mehr. Bau sie neu auf.
 - Löschst du die Nachrichten eines Chats, werden auch dessen Chunks gelöscht.
 
+<a id="summaries-in-roleplay"></a>
+
 <a id="chat-summary-roleplay"></a>
 
-## Chat summary (Roleplay)
+## Zusammenfassungen in Roleplay
 
-Chat summary presst ältere Nachrichten zu kurzen Rückblicken zusammen, den sogenannten Summary Entries. Jeder Eintrag kann von der KI oder von dir geschrieben werden, und jeder lässt sich an- und abschalten. Die Funktion gibt es nur in Roleplay-Chats.
+In Roleplay fasst der Abschnitt **Zusammenfassungen** ältere Nachrichten zu kurzen Rückblicken zusammen, den sogenannten Zusammenfassungseinträgen. Jeder Eintrag kann von der KI oder von dir geschrieben werden, und jeder lässt sich an- und abschalten.
 
-Öffne **Chat settings** und klapp **Chat summary** unter **Lorebooks** auf. Am Computer kannst du den Abschnitt in einem eigenen Fenster öffnen. Siehe [Einen Abschnitt in einem eigenen Fenster öffnen](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window).
+Öffne **Chat-Einstellungen** und klapp **Zusammenfassungen** unter **Lorebooks** auf. Am Computer kannst du den Abschnitt in einem eigenen Fenster öffnen. Siehe [Einen Abschnitt in einem eigenen Fenster öffnen](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window).
 
 ### Einen Summary Entry anlegen
 
@@ -126,14 +134,16 @@ Das Panel **Automatic summaries** hält die Zusammenfassungen aktuell, während 
 1. Schalte **Enabled** ein.
 2. Leg unter **Every** fest, wie viele Nachrichten von dir und der KI zwischen zwei Zusammenfassungen liegen. Der Standard ist 5, möglich sind 1 bis 200.
 3. Leg unter **Read behind** fest, wie viele der neuesten KI-Antworten eine Zusammenfassung abwartet. Der Standard ist 1: Die neueste Antwort wird erst zusammengefasst, sobald die nächste eintrifft. So ändert ein Swipe nie eine Antwort, die bereits von einer Zusammenfassung abgedeckt ist. 0 bezieht die neueste Antwort ein. Möglich sind 0 bis 20.
-4. Optional: Klick auf **Backfill summary**, um einen älteren Chat zusammenzufassen, der nie Zusammenfassungen hatte. Ein Fortschrittsbalken erscheint. Mit **Stop** brichst du vorzeitig ab.
+4. Optional: Klick auf **Ältere Nachrichten zusammenfassen**, um einen älteren Chat zusammenzufassen, der nie Zusammenfassungen hatte. Ein Fortschrittsbalken erscheint. Mit **Stopp** brichst du vorzeitig ab.
 
-Jede automatische Zusammenfassung deckt nur Nachrichten ab, die noch keine Zusammenfassung abdeckt. Die Zählung beginnt nach der neuesten bereits abgedeckten Nachricht. Nach **Backfill** oder einer selbst erstellten Zusammenfassung wartet die nächste automatische Zusammenfassung also auf die unter **Every** festgelegte Anzahl neuer Nachrichten. In einem Chat ohne Zusammenfassungen deckt die erste automatische Zusammenfassung nur die neuesten Nachrichten ab. Nutze **Backfill summary** für den Rest.
+Jede automatische Zusammenfassung deckt nur Nachrichten ab, die noch keine Zusammenfassung abdeckt. Die Zählung beginnt nach der neuesten bereits abgedeckten Nachricht. Nach **Ältere Nachrichten zusammenfassen** oder einer selbst erstellten Zusammenfassung wartet die nächste automatische Zusammenfassung also auf die unter **Alle** festgelegte Anzahl neuer Nachrichten. In einem Chat ohne Zusammenfassungen deckt die erste automatische Zusammenfassung nur die neuesten Nachrichten ab. Nutze **Ältere Nachrichten zusammenfassen** für den Rest.
+
+**Ältere Zusammenfassungen automatisch zusammenführen** ist standardmäßig aus. Schalte es ein und setze **Wenn es mehr gibt als** (anfangs 10, von 2 bis 100). Sobald eine neue automatische Zusammenfassung dafür sorgt, dass mehr als diese Anzahl eingeschalteter Zusammenfassungen außerhalb von Kapiteln vorliegen, werden alle außer der neuesten mit deinem **Prompt zum Zusammenführen** zu einem **Kapitel** zusammengeführt. Das Kapitel behält die von den alten Einträgen abgedeckten Nachrichten in ihrer Reihenfolge und zeigt in der Liste die Kennzeichnung **Kapitel**. Kapitel bleiben so erhalten, wie sie geschrieben wurden: Spätere Zusammenführungen lassen sie in Ruhe, damit frühe Ereignisse nicht immer wieder zusammengefasst werden und Details verlieren. Erst wenn die Kapitel selbst dieselbe Anzahl überschreiten, werden alle außer dem neuesten Kapitel zusammengeführt. Das dauert einen langen Chat. Die Zusammenführung läuft direkt nach dem Speichern der neuen Zusammenfassung, wenn sich der Zusammenfassungsblock ohnehin ändert. So unterbricht sie das Prompt-Caching nicht zusätzlich. Schlägt sie fehl, bleiben die Einträge unverändert.
 
 ### Summary prompt, Summary provider und Ausgabegröße
 
 - **Summary prompt**: Wähl in der Liste einen gespeicherten Prompt. **Edit** öffnet die Prompts: Dort änderst du die Anweisungen, die die KI verwendet, legst mit **New template** einen neuen an oder duplizierst, bearbeitest und löschst gespeicherte. Vorlagen gelten global: Wählst du in einem Roleplay-Chat eine aus, ändert sich der Prompt für jeden Roleplay-Chat.
-- **Summary provider**: das Konto, das die Zusammenfassungen schreibt. Es nimmt zuerst dein Standard-Agent-Konto und danach das Konto des Chats selbst.
+- **Anbieter für Zusammenfassungen**: die Verbindung, die die Zusammenfassungen schreibt. Marinara nutzt zuerst deine Standard-Agentenverbindung und danach die Verbindung des Chats selbst.
 - **Maximum output size**: wie lang eine Zusammenfassung sein darf. Der Standard sind 4096 Tokens, möglich sind 1 bis 32768.
 
 ### Kontextquellen
@@ -156,7 +166,7 @@ Wie die Anzeigeoptionen unten gelten sie für jeden Roleplay-Chat, bis du sie in
 - **Recent message tail**: hält so viele der neuesten Nachrichten sichtbar, auch wenn das Ausblenden an ist. Der Standard ist 10. Jede ganze Zahl ab 0 ist möglich. Bei 0 wird der ganze zusammengefasste Block ausgeblendet. Höhere Werte machen Prompts größer und teurer.
 - **Collapse hidden messages**: ändert, wie ausgeblendete Nachrichten im Verlauf aussehen.
 
-**Recent message tail** begrenzt zusammengefasste Nachrichten. Eine zusammengefasste Nachricht, die älter ist als diese neuesten Nachrichten, bleibt sofort aus dem Prompt heraus, noch bevor die nächste Zusammenfassung sie ausblendet. Eine ältere Nachricht, die noch keine Zusammenfassung abdeckt, wird weiterhin gesendet, weil sie sonst verloren ginge. Gibt es solche Nachrichten, zeigt Chat summary unter dieser Einstellung an, wie viele es sind. Klick auf **Backfill summary**, um sie zusammenzufassen.
+**Ende der letzten Nachrichten** begrenzt zusammengefasste Nachrichten. Eine zusammengefasste Nachricht, die älter ist als diese neuesten Nachrichten, bleibt sofort aus dem Prompt heraus, noch bevor die nächste Zusammenfassung sie ausblendet. Eine ältere Nachricht, die noch keine Zusammenfassung abdeckt, wird weiterhin gesendet, weil sie sonst verloren ginge. Gibt es solche Nachrichten, zeigt **Zusammenfassungen** unter **Ende der letzten Nachrichten** an, wie viele es sind. Klick auf **Ältere Nachrichten zusammenfassen**, um sie zusammenzufassen.
 
 Ist **Alte Nachrichten schrittweise entfernen** an (Chat-Einstellungen → Erweiterte Parameter), zählt die Anzahl der neuesten Nachrichten von der letzten durch eine Zusammenfassung abgedeckten Nachricht zurück statt von der neuesten Nachricht. Zusammengefasste Nachrichten verlassen den Prompt dann nur in dem Zug, in dem eine neue Zusammenfassung gespeichert wird. So bleibt der Anfang des Chatverlaufs zwischen den Zusammenfassungen gleich, und das Prompt-Caching kann ihn weiter wiederverwenden. Siehe [Alte Nachrichten schrittweise entfernen](../prompts/generation-parameters.md#drop-old-messages-in-steps).
 
@@ -234,14 +244,14 @@ Verbleibende Nachrichten, die ein gelöschter Eintrag ausgeblendet hatte, werden
 
 In einem Gruppenchat mit zusammengeführten Antworten spricht eine einzige Antwort für alle Charaktere. Ein Teil eines Eintrags, der für bestimmte Charaktere geschrieben ist, etwa `{{#if char == "Kaito"}}…{{/if}}`, bleibt für jeden Charakter erhalten, für den er gilt, und wird mit den Charakteren gekennzeichnet, die ihn kennen, etwa „known only to Kaito“ (nur Kaito bekannt). Teile, die nur der **Narrator** (Erzähler) von Advanced memory erhält, bleiben außen vor. In Gruppenchats, in denen die Charaktere einzeln nacheinander antworten, und in Chats mit nur einem Charakter liest jeder Charakter die Einträge wie bisher, und der Narrator liest jeden Teil.
 
-## Automatic summarization (Conversation)
+## Zusammenfassungen in Conversation
 
 Conversation-Chats fassen jeden Kalendertag zusammen und bündeln abgeschlossene Wochen dann zu einer Wochenzusammenfassung. Der Prompt enthält danach nur noch die Wochenzusammenfassungen, die Tageszusammenfassungen der laufenden Woche und die heutigen Nachrichten. Das läuft von allein und lässt sich nicht abschalten.
 
 ### Zusammenfassungen bearbeiten
 
 1. Öffne einen Conversation-Chat und klick auf **Chat settings**.
-2. Such **Automatic summarization**.
+2. Such **Zusammenfassungen**.
 3. Klick auf **Edit summaries**.
 
 Das Fenster listet zuerst die Wochen auf, danach die Tage, die noch nicht zu einer Woche zusammengefasst wurden. Klapp einen Eintrag auf, um den Text unter **Zusammenfassung** und die Zeilen unter **Wichtige Details** zu bearbeiten.
@@ -258,6 +268,7 @@ Ein Tag kann ohne Zusammenfassung bleiben, etwa nachdem du einen alten Chat impo
 <a id="advanced-memory-recall-roleplay-and-game-mode"></a>
 
 ## Advanced memory recall (Roleplay und Game mode)
+
 
 <a id="fixing-memory-problems"></a>
 <a id="optional-decision-model"></a>
@@ -286,21 +297,20 @@ Advanced memory recall ist ein optionaler Modus, der das Live-Verlaufsfenster, K
 
 | Problem | Lösung |
 | --- | --- |
-| Memory recall ruft nichts ab | Prüf, ob eine Embedding-Quelle eingerichtet ist. Zeigen die Chunks **Embedding unavailable**, leg ein Modell unter **Semantic search (embeddings)** fest oder nutze das eingebaute Modell. Siehe [Eingebautes Modell einrichten](../connections/local-model.md). |
-| Chunks zeigen **Waiting for vector** | Gib ihnen etwas Zeit. Die Fingerabdrücke entstehen nach den Antworten, solange **Enable memory recall** an ist. |
+| Memory recall ruft nichts ab | Prüf, ob eine Embedding-Quelle eingerichtet ist. Zeigen die Chunks **Embedding nicht verfügbar**, leg ein Modell unter **Semantische Suche (Embeddings)** fest oder nutze das eingebaute Modell. Siehe [Sidecar einrichten](../connections/local-model.md). |
+| Chunks zeigen **Wartet auf Vektor** | Gib ihnen etwas Zeit. Die Fingerabdrücke entstehen nach den Antworten, solange **Erinnerungen** auf **Einfach** steht. |
 | Nichts scheint zu passen | Der Abruf ergänzt nur eng passende Erinnerungen. Dass nichts dazukommt, ist normal. |
 | Memory recall fügt nichts hinzu, solange der Chat kurz ist | Das ist zu erwarten. Der Erinnerungsabruf fügt nur Nachrichten hinzu, die nicht mehr ins Kontextfenster passen. Siehe [Was Memory recall hinzufügt](#what-memory-recall-adds). |
 | Der Abruf ist nach einem Wechsel des Embedding-Modells schlechter geworden | Klick in **Memories for this chat** auf **Re-vectorize all**. |
-| Es entstehen keine Zusammenfassungen | Der Chat braucht ein funktionierendes Textkonto. Chat summary nutzt den **Summary provider**. Funktioniert keins, entfällt die Generierung. |
+| Es entstehen keine Zusammenfassungen | Der Chat braucht eine funktionierende Textverbindung. **Zusammenfassungen** in Roleplay nutzen **Anbieter für Zusammenfassungen**. Funktioniert keine, entfällt die Generierung. |
 | KI-Zusammenfassungen erscheinen nie | **Review agent outputs** wartet vielleicht auf deine Freigabe. |
-| Eine Zusammenfassung hängt fest | Fehlgeschlagene Zusammenfassungen werden nach einer Weile erneut versucht. Starte **Backfill summary** (Roleplay) oder **Backfill** (Conversation). |
+| Eine Zusammenfassung hängt fest | Fehlgeschlagene Zusammenfassungen werden nach einer Weile erneut versucht. Starte **Ältere Nachrichten zusammenfassen** (Roleplay) oder **Nachholen** (Conversation). |
 
 Für andere Probleme siehe [Fehlerbehebung in Marinara Engine](../TROUBLESHOOTING.md).
 
 ## Verwandte Anleitungen
 
-- [Advanced memory recall](advanced-memory.md)
-- [Eingebautes Modell einrichten](../connections/local-model.md)
+- [Sidecar einrichten](../connections/local-model.md)
 - [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md)
 - [Conversation mode: Erste Schritte](../conversation/getting-started.md)
 - [Roleplay mode: Erste Schritte](../roleplay/getting-started.md)

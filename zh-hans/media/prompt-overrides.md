@@ -6,25 +6,25 @@ Marinara 制作图片或视频片段时，会按模板为图像模型或视频�
 
 立绘是一张角色美术图，比如一个表情或一个姿势。分镜是一组插画帧，来自 Game mode(游戏模式) 的一个回合，或一集已完成的 Roleplay(角色扮演)。
 
-开始之前：Prompt overrides 只对会生成图像或视频的功能起作用，而这些功能需要先有一个图像或视频生成账号。没有账号，模板就永远用不上。见[图像生成服务商与设置](image-providers.md)和[场景视频生成](scene-video.md)。
+开始之前：Prompt overrides 只对会生成图像或视频的功能起作用，而这些功能需要先有一个图像或视频生成连接。没有连接，模板就永远用不上。见[图像生成服务商与设置](image-providers.md)和[场景视频生成](scene-video.md)。
 
 ## 找到编辑器
 
-打开 **Settings → Images & video → Prompt overrides**(设置 → 图像与视频 → 提示词覆盖)。点击编辑器标题即可展开。
+图像和视频模板分布在两处：
 
-| 编辑器 | 涵盖的模板 |
+| 位置 | 涵盖的模板 |
 | --- | --- |
-| **Video prompt templates**(视频提示词模板) | Game 和 Gallery(图库) 的场景视频、Conversation(对话模式) 的视频消息、Conversation call 的角色片段、会动的 Expression(表情) 肖像。 |
-| **Image prompt templates**(图像提示词模板) | Conversation 自拍、Game 的 NPC 肖像、场景美术、分镜提示词、**Noodle post image** 模板、各编辑器里 **Generate with AI**(用 AI 生成) 生成的图像，以及其他图像构建器。 |
+| **资料库 → 聊天方案 → 图像设置 → 提示词** | Conversation 自拍、Game 的 NPC 肖像、场景美术、分镜提示词、Maps 地点插画、**Noodle 帖子配图** 模板、各编辑器里 **用 AI 生成** 生成的图像，以及其他图像构建器。 |
+| **设置 → 媒体 → 提示词覆盖**（**视频生成提示词覆盖**） | Game 和图库的场景视频、Conversation 视频消息、Conversation 通话中的角色片段、会动的表情肖像。安装 Illustrator 智能体之前，**媒体** 选项卡只提供下载该智能体的选项。 |
 
 ## 编辑模板
 
 1. 打开一个编辑器。
-2. 从 **Prompt to customize**(要自定义的提示词) 里选一个模板。列表内容取决于编辑器。
+2. 从 **已注册提示词** 里选一个模板。列表内容取决于编辑器。
 3. 看一下旁边的状态标记，再读一读下拉菜单下方的简短说明。
 4. 在 **Available variables**(可用变量) 下面，点击变量按钮即可插入。变量写成 `${charName}` 这样的形式。
 5. 在 **Template**(模板) 框里编辑文本。
-6. 查看 **Preview with example values**(使用示例值预览)，了解 Marinara 如何填充模板。
+6. 查看 **渲染预览**。它会用示例值填充模板。
 7. 修正所有 **Unknown variables**(未知变量) 警告。**Available variables** 列表里没有的名字不会被填充。
 8. 点击 **Save**(保存)。
 
@@ -38,7 +38,7 @@ Marinara 制作图片或视频片段时，会按模板为图像模型或视频�
 
 ## 保留模板但不使用
 
-关闭预览下方的 **Use custom template**(使用自定义模板)，再点击 **Save**。Marinara 会使用内置模板，保留你的修改，并显示 **Custom paused**。
+关闭预览下方的 **应用此覆盖**。帮助文字写着“关闭后会保留模板，但不使用它。”Marinara 会继续使用内置模板，状态标签显示 **自定义已暂停**。
 
 ## 恢复内置模板
 

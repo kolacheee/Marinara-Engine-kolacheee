@@ -49,7 +49,7 @@ Game Master는 `[sheet: who="Name" op="…"]`로 시트를 변경합니다. 태�
 
 ## 전투의 전체 처리 과정
 
-**Combat preference**(전투 방식 설정)가 **Narrated**(서술)이면 Game Master가 전투를 이야기로 서술하며 아래 코드는 실행되지 않습니다. 그 밖의 전투는 규칙 집합과 게임의 **Combat preference**에 따라 아래 방식 중 하나로 진행됩니다.
+**Combat preference**(전투 방식 설정)가 **Narrated**(내레이션)이면 Game Master가 전투를 이야기로 서술하며 아래 코드는 실행되지 않습니다. `combat` 블록이 있는 규칙 집합에서는 `narrated-round.service.ts`가 라운드마다 먼저 주사위를 굴리고 시트에 피해를 기록합니다. 그 밖의 전투는 규칙 집합과 게임의 **Combat preference**에 따라 아래 방식 중 하나로 진행됩니다.
 
 | 규칙 집합 | 방식 | 서버 |
 | --- | --- | --- |

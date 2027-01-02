@@ -6,7 +6,7 @@
 
 스프라이트는 두 가지입니다.
 
-- **Facial Expressions**(표정)는 기쁨, 슬픔, 분노 같은 감정을 나타내는 인물 그림입니다.
+- **Facial expressions**(표정)는 기쁨, 슬픔, 분노 같은 감정을 나타내는 인물 그림입니다.
 - **Full-body**(전신) 이미지는 대기, 걷기, 전투 자세 같은 포즈를 나타내는 전신 그림입니다.
 
 스프라이트는 Roleplay Mode와 Game Mode(게임 모드)에서 화면에 나타나며, Conversation(대화) 채팅에서는 나타나지 않습니다. 캐릭터는 모든 채팅에서 자기 스프라이트를 그대로 가지므로, 업로드는 어느 모드에서든 할 수 있습니다. 페르소나에도 같은 **Sprites**(스프라이트) 섹션이 있습니다.
@@ -15,9 +15,9 @@
 
 1. 캐릭터(또는 페르소나)를 편집기에서 여세요.
 2. **Images**(이미지) 탭을 클릭한 다음 탭 맨 위의 **Sprites**를 클릭하세요.
-3. 위쪽에서 **Facial Expressions**, **Full-body**, **Clips**(클립)(클립) 중 하나를 고르세요.
+3. 위쪽에서 **Facial expressions**, **Full-body**, **Clips**(클립) 중 하나를 고르세요.
 
-아래 절에서는 **Facial Expressions**와 **Full-body**를 설명합니다. **Clips**는 통화 기능의 일부입니다. [Conversation 음성 통화와 영상 통화](../conversation/calls.md)를 참고하세요.
+아래 절에서는 **Facial expressions**와 **Full-body**를 설명합니다. **Clips**는 통화 기능의 일부이며, 해당 기능을 설치하면 나타납니다. [Conversation 음성 통화와 영상 통화](../conversation/calls.md)를 참고하세요.
 
 <a id="upload-your-own-sprites"></a>
 
@@ -27,7 +27,7 @@ PNG, JPEG, GIF, WebP, AVIF, SVG 이미지를 올릴 수 있습니다. 배경이 
 
 ### 스프라이트 한 장 이상 올리기
 
-1. **Images → Sprites**를 열고 **Facial Expressions** 또는 **Full-body**를 고르세요.
+1. **Images → Sprites**를 열고 **Facial expressions** 또는 **Full-body**를 고르세요.
 2. **Add sprites**(스프라이트 추가)를 클릭하세요.
 3. **Upload images**(이미지 업로드)를 클릭한 다음, 폴더 안으로 들어가 그 안의 이미지를 선택하세요. 여러 장을 함께 선택할 수 있습니다.
 4. **Import images**(이미지 가져오기) 창에서 **Import**(가져오기)를 클릭하세요. **Cancel**은 아무것도 추가하지 않습니다.
@@ -112,9 +112,9 @@ Visual Novel을 제외한 Roleplay 채팅에서는 스프라이트가 채팅의 
 
 시작하기 전에: 이미지 생성 연결을 추가하세요. 움직이는 스프라이트를 만들려면 동영상 연결도 필요합니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
-1. **Add sprites**를 열고 **Generate sprite**(스프라이트 생성)를 클릭하세요. 페르소나 편집기에서는 이 버튼이 **Add sprite**에 있습니다. **Generate Sprites**(스프라이트 생성) 창이 열립니다.
-2. 위쪽에서 소스를 고르세요. **Expressions (Portrait)**(표정(인물)) 또는 **Full-body**입니다.
-3. **Image Generation Connection**(이미지 생성 연결)을 고르세요.
+1. **Add sprites**를 열고 **Generate sprite**(스프라이트 생성)를 클릭하세요. 페르소나 편집기에서는 이 버튼이 **Add sprite**에 있습니다. **Generate sprites**(스프라이트 생성) 창이 열립니다.
+2. 위쪽에서 소스를 고르세요. **Expressions (portrait)**(표정(인물)) 또는 **Full-body**입니다.
+3. **Image generation connection**(이미지 생성 연결)을 고르세요.
 4. 원하면 **Reference images**(참조 이미지)를 추가하거나, 상자를 체크해 현재 아바타나 [캐릭터 시트](#character-sheet)를 참조로 사용하세요. 이미지는 최대 4장까지 보내며, 켠 체크박스는 각각 한 장으로 셉니다. 캐릭터에 이미 스프라이트가 있으면 **Use a saved sprite as a reference image**(저장된 스프라이트를 참조 이미지로 사용)가 켜져 있습니다. 기본 표정(neutral이 있으면 그 표정)을 요청과 함께 보내므로 새 스프라이트가 기존 스프라이트와 비슷하게 만들어집니다.
 5. **Appearance description**(외형 설명)을 확인하세요. 처음에는 아바타 생성기와 같은 외형을 사용합니다. 이미지용 외모가 켜져 있으면 그 내용을, 그렇지 않으면 카드의 외모나 설명을 사용합니다. **Use the character sheet as a reference**(캐릭터 시트를 참조로 사용)를 체크하지 않았다면 필수입니다.
 6. 필요하면 **Transparent sprite background**(투명 스프라이트 배경)를 켜세요. Marinara가 배경을 투명하게 만듭니다. 투명한 그림을 그리는 모델에는 투명 배경을 요청하고, 그려진 가장자리를 그대로 유지합니다. 그 밖의 모델은 **Appearance description**의 색과 다른 단색 초록, 마젠타, 청록 배경을 그리고, Marinara가 그 배경을 제거합니다. 체크박스 아래 줄에 어느 방식이 적용되는지 표시됩니다. 어떤 모델이 투명한 그림을 그리는지는 연결에서 설정합니다. [투명 배경](../media/image-providers.md#transparent-backgrounds)을 참고하세요.
@@ -130,13 +130,13 @@ Visual Novel을 제외한 Roleplay 채팅에서는 스프라이트가 채팅의 
 
 ### 애니메이션 초상화
 
-**Expressions (Portrait)** 소스의 **Generate animated portraits**(애니메이션 초상화 생성)는 짧게 움직이는 클립을 만들고, 각 클립을 반복 재생되는 GIF 스프라이트로 바꿉니다. GIF는 짧은 애니메이션이 재생되는 이미지 파일입니다. 이 기능은 이미지 연결 대신 동영상 연결을 사용합니다. [애니메이션 표정](../media/animated-expressions.md)을 참고하세요.
+**Expressions (portrait)** 소스의 **Generate animated portraits**(애니메이션 초상화 생성)는 짧게 움직이는 클립을 만들고, 각 클립을 반복 재생되는 GIF 스프라이트로 바꿉니다. GIF는 짧은 애니메이션이 재생되는 이미지 파일입니다. 이 기능은 이미지 연결 대신 동영상 연결을 사용합니다. [애니메이션 표정](../media/animated-expressions.md)을 참고하세요.
 
 ## 스프라이트 배경 정리하기
 
 스프라이트는 캐릭터만 보일 때 가장 보기 좋습니다. 생성된 스프라이트는 모델이 지원하면 자체 투명도를 사용합니다. 그렇지 않으면 Marinara가 이미지에 맞춰 고른 단색 배경을 가장자리까지 부드럽게 제거하고, 머리카락과 옷감처럼 일부가 비치는 픽셀에 남은 그 색까지 씻어 냅니다. 예전의 흰색 배경 스프라이트도 그대로 작동합니다.
 
-이미 배경이 투명한 그림은 다시 정리하지 않습니다. 배경을 다시 제거하면 이미 깔끔한 가장자리만 흐려지기 때문입니다. 투명한 그림을 그리는 모델이 단색 배경의 그림을 보내면 Marinara는 그려진 그대로 두고 검토 단계에서 이를 알립니다. **Apply Cleanup**(정리 적용)을 클릭해 배경을 제거하거나, 그림을 그대로 유지하세요.
+이미 배경이 투명한 그림은 다시 정리하지 않습니다. 배경을 다시 제거하면 이미 깔끔한 가장자리만 흐려지기 때문입니다. 투명한 그림을 그리는 모델이 단색 배경의 그림을 보내면 Marinara는 그려진 그대로 두고 검토 단계에서 이를 알립니다. **Apply cleanup**(정리 적용)을 클릭해 배경을 제거하거나, 그림을 그대로 유지하세요.
 
 ### 한 장씩 직접 정리하기
 
@@ -209,6 +209,6 @@ Marinara가 안전용 사본을 남겨 둡니다. "Last cleanup has a restore po
 
 `GET /api/sprites/:ownerId`는 폴더에 있든 없든 모든 스프라이트를 돌려줍니다. `GET /api/sprites/:ownerId/catalog`는 폴더를 하나씩 가져오는 도구를 위해 폴더와 배정 정보를 더해 줍니다. 각 스프라이트에는 변하지 않는 `expression` 핸들, 수정할 수 있는 `label`, `folderId`, URL이 있습니다. 배정에는 폴더 ID를 쓰세요. `folders` 배열은 저장된 순서이며, 편집기는 새 폴더가 맨 위에 오도록 이를 거꾸로 표시합니다. 폴더 순서는 에이전트의 우선순위나 사용 가능 여부를 정하지 않습니다.
 
-채팅의 에셋 브라우저는 수정한 라벨을 보여 주지만, 실제로는 구체적인 `card://sprites/<ownerId>/<filename>` 링크를 넣으므로 이름을 바꾼 뒤에도 링크가 계속 작동합니다. `card://sprites/facial/joy.png` 같은 채팅 범위 링크도 수정한 라벨을 찾을 수 있습니다. 일치하는 파일 이름이 이미 있으면 그쪽이 우선합니다.
+채팅의 **Gallery** 검색란은 수정한 라벨을 보여 주지만, 실제로는 구체적인 `card://sprites/<ownerId>/<filename>` 링크를 넣으므로 이름을 바꾼 뒤에도 링크가 계속 작동합니다. `card://sprites/facial/joy.png` 같은 채팅 범위 링크도 수정한 라벨을 찾을 수 있습니다. 일치하는 파일 이름이 이미 있으면 그쪽이 우선합니다.
 
 선택 사항인 메타데이터가 없거나 읽을 수 없어도, 쓸 수 있는 이미지는 숨겨지지 않습니다. 수정 작업은 손상된 메타데이터를 덮어쓰지 않고 거부합니다. 읽기 전용 목록은 접근할 수 없는 라이브러리를 건너뛰며, 내보내기와 쓰기 작업은 연결된 소유자 디렉터리를 거부합니다.

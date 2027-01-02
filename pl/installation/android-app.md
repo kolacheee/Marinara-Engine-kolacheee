@@ -72,7 +72,7 @@ Gdy Marinara działa na samym telefonie, niektóre rzeczy są niedostępne.
 | --- | --- |
 | Built-in model (model wbudowany), lokalna zamiana mowy na tekst i wbudowane głosy | Użyj konta w usłudze. |
 | Subskrypcje Claude, ChatGPT i Grok | Użyj klucza API. Subskrypcje potrzebują programu na komputerze. |
-| Agenci bez wersji na telefon, na przykład Calls, Noodle i Slurp | Zajrzyj do sekcji **Agent organizer** (organizowanie agentów). Tacy agenci mają tam oznaczenie **No phone version yet** (jeszcze bez wersji na telefon). |
+| Agenci bez wersji na telefon, na przykład Calls, Noodle i Slurp | Zajrzyj do sekcji **Biblioteka → Agenci**. Tacy agenci mają tam oznaczenie **Nie ma jeszcze wersji na telefon** (jeszcze bez wersji na telefon). |
 | Pobieranie kart postaci i lorebooków w aplikacji Marinara | Pobierz plik w swojej przeglądarce, a potem [go zaimportuj](../characters/import-export.md#importing-a-character). |
 | Tworzenie sprite'ów, usuwanie tła i edycja obrazów | Zrób to na komputerze. |
 | Import całego folderu SillyTavern | Importuj postacie, czaty, presety i lorebooki pojedynczo. |
@@ -90,7 +90,7 @@ Gdy Marinara działa na samym telefonie, pyta raz o każdą usługę AI, zanim t
 
 ### Zmiana ikony aplikacji
 
-Otwórz **Settings → Appearance → App style** i wybierz ikonę w części **App icon** (ikona aplikacji). Ekran główny pokaże ją kilka sekund po wyjściu z aplikacji. Zmiana zamyka aplikację, więc przy następnym otwarciu uruchomi się ona od nowa. Zobacz [App icon](../appearance/appearance-settings.md#app-icon).
+Otwórz **Ustawienia → Wygląd → Motyw** i wybierz ikonę w części **Ikona aplikacji**. Ekran główny pokaże ją kilka sekund po wyjściu z aplikacji. Zmiana zamyka aplikację, więc przy następnym otwarciu uruchomi się ona od nowa. Zobacz [App icon](../appearance/appearance-settings.md#app-icon).
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -131,18 +131,18 @@ Jeśli aplikacja jest połączona z innym urządzeniem, zaktualizuj aplikację M
 
 ## Przełączanie na kanał przedpremierowy
 
-Kanał wydań to wersja Marinara, którą uruchamia aplikacja. **Latest Stable** jest dołączona do aplikacji. Pozostałe kanały, na przykład **Staging/UAT**, to wersje, które są jeszcze testowane: dostają nowe funkcje jako pierwsze i mogą mieć błędy.
+Kanał wydań to wersja Marinara, którą uruchamia aplikacja. **Najnowsza stabilna** jest dołączona do aplikacji. Pozostałe kanały, na przykład **Staging/UAT**, to wersje, które są jeszcze testowane: dostają nowe funkcje jako pierwsze i mogą mieć błędy.
 
-Kanały wydań są tylko w aplikacji z GitHuba. Kopia z Google Play dostaje wersje z Google Play i nie ma **Release Channel**.
+Kanały wydań są tylko w aplikacji z GitHuba. Kopia z Google Play dostaje wersje z Google Play i nie ma **Kanał wydań**.
 
-1. Otwórz **Settings → Advanced → App Version** (Ustawienia → Zaawansowane → Serwer i aktualizacje) i znajdź **Release Channel** (kanał wydań).
+1. Otwórz **Ustawienia → Zaawansowane → Wersja aplikacji** (Ustawienia → Zaawansowane → Serwer i aktualizacje) i znajdź **Kanał wydań**.
 2. Wybierz kanał. Wiersz pod nim mówi, czym jest ten kanał.
 3. Stuknij **Switch channel** (Zmień kanał). Aplikacja pobiera kanał i pokazuje postęp.
 4. Stuknij **Restart now** (Uruchom ponownie teraz). Marinara uruchamia się ponownie na nowym kanale.
 
-Pobieranie wymaga połączenia z internetem i trochę wolnego miejsca. Aplikacja sprawdza każde pobranie, zanim go użyje. Jeśli kanał dwa razy zatrzyma się podczas uruchamiania, aplikacja wraca do **Latest Stable** i pod **Release Channel** podaje powód. Jeśli twoje dane są już w formacie, którego **Latest Stable** nie potrafi otworzyć, aplikacja zostaje na kanale.
+Pobieranie wymaga połączenia z internetem i trochę wolnego miejsca. Aplikacja sprawdza każde pobranie, zanim go użyje. Jeśli kanał dwa razy zatrzyma się podczas uruchamiania, aplikacja wraca do **Najnowsza stabilna** i pod **Kanał wydań** podaje powód. Jeśli twoje dane są już w formacie, którego **Najnowsza stabilna** nie potrafi otworzyć, aplikacja zostaje na kanale.
 
-Gdy kanał zapisuje twoje dane w nowszym formacie przechowywania niż obecny, aplikacja najpierw kopiuje dane do kopii zapasowej w swojej prywatnej pamięci. **Latest Stable** w twojej aplikacji może nie otworzyć danych w nowszym formacie. Aby mieć kopię, którą przywrócisz w dowolnym miejscu, [pobierz kopię zapasową](#keep-a-copy-of-your-data) przed zmianą.
+Gdy kanał zapisuje twoje dane w nowszym formacie przechowywania niż obecny, aplikacja najpierw kopiuje dane do kopii zapasowej w swojej prywatnej pamięci. **Najnowsza stabilna** w twojej aplikacji może nie otworzyć danych w nowszym formacie. Aby mieć kopię, którą przywrócisz w dowolnym miejscu, [pobierz kopię zapasową](#keep-a-copy-of-your-data) przed zmianą.
 
 <a id="update-a-pre-release-channel"></a>
 
@@ -150,13 +150,13 @@ Gdy kanał zapisuje twoje dane w nowszym formacie przechowywania niż obecny, ap
 
 Gdy kanał ma nowszą wersję, Marinara pyta o to przy uruchomieniu. Stuknij **Download update** (Pobierz aktualizację), a gdy będzie gotowa, **Restart now**. Po wybraniu **Later** (Później) Marinara zapyta ponownie następnym razem.
 
-Niektóre wersje kanału wymagają nowszej wersji samej aplikacji. **Release Channel** mówi wtedy, żeby najpierw zaktualizować aplikację: zobacz [Aktualizacja aplikacji](#update-the-app).
+Niektóre wersje kanału wymagają nowszej wersji samej aplikacji. **Kanał wydań** mówi wtedy, żeby najpierw zaktualizować aplikację: zobacz [Aktualizacja aplikacji](#update-the-app).
 
 <a id="go-back-to-latest-stable"></a>
 
 ### Powrót do Latest Stable
 
-Wybierz **Latest Stable** pod **Release Channel**, stuknij **Switch channel**, a potem **Restart now**. Jeśli twoje dane są w formacie przechowywania nowszym, niż potrafi otworzyć **Latest Stable** aplikacji, aplikacja nie pozwoli wrócić. Zostań na kanale, aż aktualizacja aplikacji przyniesie **Latest Stable**, które go otworzy, albo przywróć kopię zapasową sprzed zmiany.
+Wybierz **Najnowsza stabilna** pod **Kanał wydań**, stuknij **Zmień kanał**, a potem **Uruchom ponownie teraz**. Jeśli twoje dane są w formacie przechowywania nowszym, niż potrafi otworzyć **Najnowsza stabilna** aplikacji, aplikacja nie pozwoli wrócić. Zostań na kanale, aż aktualizacja aplikacji przyniesie **Najnowsza stabilna**, które go otworzy, albo przywróć kopię zapasową sprzed zmiany.
 
 <a id="keep-a-copy-of-your-data"></a>
 

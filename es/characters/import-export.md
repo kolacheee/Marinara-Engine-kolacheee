@@ -6,7 +6,7 @@ Una tarjeta de personaje es un archivo que contiene un personaje: nombre, descri
 
 ## Importar un personaje
 
-Antes de empezar: ten un archivo de tarjeta de personaje en tu dispositivo. Si prefieres buscar tarjetas en internet, consulta [Card Browser](bot-browser.md).
+Antes de empezar: ten un archivo de tarjeta de personaje en tu dispositivo. Si prefieres buscar tarjetas en internet, consulta [Explorador de tarjetas](bot-browser.md).
 
 1. Abre **Biblioteca** y luego **Personajes**.
 2. Haz clic en **Importar** en la parte superior. La franja **Importar personaje** aparece en la parte superior de la página, encima de tus tarjetas, con las opciones de importación.
@@ -48,7 +48,7 @@ Si no funcionó: lee el mensaje rojo junto al archivo. Los demás archivos del l
 | **Import tags** (Importar etiquetas) | **Tag imported** (Etiquetar como importado; activado de forma predeterminada): añade la etiqueta **Imported** (Importado). |
 | | **Tag source** (Etiquetar el origen; activado de forma predeterminada): añade de dónde procede el archivo: **ST** para una tarjeta de SillyTavern, **CharX** para un `.charx` y **Marinara** para una exportación de Marinara. |
 
-Una tarjeta exportada por el propio Marinara (cualquier archivo **Compatible** o **Marinara Native**) no recibe ninguna de las dos etiquetas cuando vuelves a importarla, porque es tu propia tarjeta que regresa. La indicación debajo de las casillas lo aclara. Las tarjetas del [Explorador de bots](bot-browser.md) siguen recibiendo la etiqueta de su sitio.
+Una tarjeta exportada por el propio Marinara (cualquier archivo **Compatible** o **Nativo de Marinara**) no recibe ninguna de las dos etiquetas cuando vuelves a importarla, porque es tu propia tarjeta que regresa. La indicación debajo de las casillas lo aclara. Las tarjetas del [Explorador de bots](bot-browser.md) siguen recibiendo la etiqueta de su sitio.
 
 Los elementos importados conservan su propio nombre y descripción. Para encontrar todo lo que importaste, elige **Imported** en el filtro **Tags** (Etiquetas) junto a la búsqueda. Todas las franjas de importación de la Library (Characters, Personas, Lorebooks y Presets) y la importación de chats tienen las mismas dos casillas **Import tags**. El [Card Browser](bot-browser.md) usa el nombre del sitio como origen, por ejemplo **Chub**.
 
@@ -81,9 +81,9 @@ Cuando quien creó una tarjeta publica una versión más reciente, puedes actual
 ### Desde la franja de importación
 
 1. Importa el archivo de la tarjeta más reciente como siempre (pasos de arriba).
-2. Si parece un personaje que ya tienes, la importación se detiene en **Already in your library** (Ya está en tu biblioteca), y la ventana se desplaza hacia arriba hasta ese punto. Marinara encuentra coincidencias con una tarjeta descargada de la misma página del Card Browser, o con una que tenga el mismo nombre y creador. El motivo aparece debajo de cada opción.
+2. Si parece un personaje que ya tienes, la importación se detiene en **Ya está en tu biblioteca**, y la ventana se desplaza hacia arriba hasta ese punto. Marinara encuentra coincidencias con una tarjeta descargada de la misma página del explorador de tarjetas, o con una que tenga el mismo nombre y creador. El motivo aparece debajo de cada opción.
 3. Para cada tarjeta, elige una opción:
-   - **Actualizar "Nombre"**: actualiza ese personaje en su lugar. Esta es la opción predeterminada solo para una tarjeta de la misma página del Card Browser.
+   - **Actualizar "Nombre"**: actualiza ese personaje en su lugar. Esta es la opción predeterminada solo para una tarjeta de la misma página del explorador de tarjetas.
    - **Update another character…** (Actualizar otro personaje…): elige cualquier personaje de una lista. Úsalo para una tarjeta que llegó por otra vía, por ejemplo de un sitio web a SillyTavern y luego a Marinara, de modo que su nombre o creador ya no coincide.
    - **Agregar como personaje nuevo**: conserva ambos. Esta es la opción predeterminada cuando solo coinciden el nombre y el creador, por ejemplo una tarjeta que exportaste tú, para que nada se sobrescriba a menos que lo elijas.
    - **Skip this card** (Omitir esta tarjeta): la deja fuera.
@@ -97,11 +97,11 @@ Cuando quien creó una tarjeta publica una versión más reciente, puedes actual
 2. Haz clic en **⋯** en la parte superior y elige **Actualizar desde un archivo de tarjeta…**.
 3. Elige la tarjeta más reciente (.png, .json o .charx), revisa las opciones y haz clic en **Update** (Actualizar).
 
-Para un personaje descargado del [Card Browser](bot-browser.md), el mismo menú tiene **Check for update** (Buscar actualización). Abre la página de esa tarjeta en el Card Browser, donde puedes comparar e importar la versión más reciente.
+Para un personaje descargado del [Explorador de tarjetas](bot-browser.md), el mismo menú tiene **Buscar actualización**. Abre la página de esa tarjeta en el explorador de tarjetas, donde puedes comparar e importar la versión más reciente.
 
 ### Notas del creador
 
-Las notas del creador son el texto breve debajo de cada tarjeta en **Characters**, y algunas personas guardan ahí CSS personalizado. Elige una opción:
+Las notas del creador son las notas de quien creó la tarjeta sobre ella, y algunas personas guardan ahí CSS personalizado. Elige una opción:
 
 | Opción | Qué ocurre |
 | --- | --- |
@@ -123,13 +123,13 @@ Abre el personaje, busca **Historial de versiones** en **Detalles** y restaura l
 
 | Formato | Qué obtienes | Ideal para |
 | --- | --- | --- |
-| **Marinara Native** | Un archivo `.marinara.json` con los metadatos de Marinara, los sprites, las imágenes de la galería y los lorebooks adjuntos. | Mover un personaje entre instalaciones de Marinara con todo el detalle. |
+| **Nativo de Marinara** | Un archivo `.marinara.json` con los metadatos de Marinara, los sprites, las imágenes de la galería y los lorebooks adjuntos. | Mover un personaje entre instalaciones de Marinara con todo el detalle. |
 | **Compatible JSON** | Un archivo de tarjeta sencillo que otras apps pueden leer. Descarta los extras exclusivos de Marinara, como los sprites y las imágenes de la galería. | Otras apps que leen tarjetas JSON. |
-| **Compatible PNG Card** | Una imagen de tarjeta con los datos dentro de la imagen. Deja fuera los sprites y las imágenes de la galería a menos que marques **Include sprites** (Incluir sprites) (consulta abajo). | Apps y sitios que esperan una tarjeta PNG, como SillyTavern, Chub y Risu. |
+| **Tarjeta PNG compatible** | Una imagen de tarjeta con los datos dentro de la imagen. Deja fuera los sprites y las imágenes de la galería a menos que marques **Incluir sprites en las tarjetas PNG compatibles** (consulta abajo). | Apps y sitios que esperan una tarjeta PNG, como SillyTavern, Chub y Risu. |
 
-Cuando el personaje tiene sprites, la ventana muestra una casilla **Include sprites** debajo de los formatos, con lo que añaden al tamaño del archivo (por ejemplo, "unos 7,5 MB más"). Empieza desmarcada: otras apps ignoran los sprites de Marinara, y pueden multiplicar el tamaño de una tarjeta PNG. Márcala cuando el PNG vaya a otra persona que use Marinara, que entonces recibirá los sprites al importarlo. **Marinara Native** siempre los conserva.
+Cuando el personaje tiene sprites, la ventana muestra una casilla **Incluir sprites en las tarjetas PNG compatibles** debajo de los formatos, con lo que añaden al tamaño del archivo (por ejemplo, "unos 7,5 MB más"). Empieza desmarcada: otras apps ignoran los sprites de Marinara, y pueden multiplicar el tamaño de una tarjeta PNG. Márcala cuando el PNG vaya a otra persona que use Marinara, que entonces recibirá los sprites al importarlo. **Nativo de Marinara** siempre los conserva.
 
-**Compatible PNG Card** usa el avatar tal como lo recortaste en el editor, así que el encuadre es el mismo en otras apps. Si no hay recorte, se usa la imagen completa.
+**Tarjeta PNG compatible** usa el avatar tal como lo recortaste en el editor, así que el encuadre es el mismo en otras apps. Si no hay recorte, se usa la imagen completa.
 
 Todos los formatos se crean a partir de la tarjeta guardada. Si el editor tiene cambios sin guardar, como un recorte que acabas de ajustar, la ventana **Exportar personaje** lo indica y ofrece **Guardar cambios**; guarda antes de elegir un formato para incluirlos.
 
@@ -144,7 +144,7 @@ Los dos formatos **Compatible** añaden los campos **Backstory** (Trasfondo) y *
 
 Los tres formatos conservan el **Title / comment** del personaje, la nota breve bajo su nombre. Cuando tú o alguien con quien compartas la tarjeta importa el archivo en Marinara como personaje nuevo, ese personaje tiene la misma nota. Las demás apps la ignoran.
 
-La [Configuración del jugador](interactive-onboarding.md) de una tarjeta se conserva en **Marinara Native** y **Compatible PNG Card**, así que la tarjeta sigue haciendo sus preguntas cuando alguien la importa a Marinara. **Compatible JSON** la omite.
+La [Configuración del jugador](interactive-onboarding.md) de una tarjeta se conserva en **Nativo de Marinara** y **Tarjeta PNG compatible**, así que la tarjeta sigue haciendo sus preguntas cuando alguien la importa a Marinara. **JSON compatible** la omite.
 
 ## Exportar muchos personajes a la vez
 
@@ -152,7 +152,7 @@ La [Configuración del jugador](interactive-onboarding.md) de una tarjeta se con
 2. Haz clic en **Select** (Seleccionar), junto al título de la página (el icono de marca de verificación), y haz clic en los personajes que quieras.
 3. Haz clic en **Export** (Exportar) en la barra de abajo. Marinara descarga `marinara-characters.zip`.
 
-El zip contiene un archivo **Marinara Native** por personaje. La exportación masiva no tiene opción de PNG ni de JSON. Para esos formatos, usa la exportación de un solo personaje. Para más formas de seleccionar personajes, consulta [Organizar tu biblioteca de personajes](library-organization.md#export-or-delete-many-characters).
+El zip contiene un archivo **Nativo de Marinara** por personaje. La exportación masiva no tiene opción de PNG ni de JSON. Para esos formatos, usa la exportación de un solo personaje. Para más formas de seleccionar personajes, consulta [Organizar tu biblioteca de personajes](library-organization.md#export-or-delete-many-characters).
 
 ## Guías relacionadas
 

@@ -38,11 +38,19 @@ Im klassischen Layout stehen Einträge als Zeilen im Tab **Einträge**. Klick au
 | **Primäre Schlüssel** | Wörter, die den Eintrag auslösen. Tipp ein Schlüsselwort ein und drück <kbd>Enter</kbd>, um es hinzuzufügen. Schon ein einziger Treffer aktiviert einen **Normal**-Eintrag. |
 | **Content** | Der Text, der an die KI geht. Schreib eine schlichte Tatsache. Er kann [Makros](../prompts/macros.md) verwenden, und unter dem Feld steht eine Token-Schätzung. |
 | **Secondary keys** | Zusätzliche Schlüsselwörter, die nur **Selective**-Einträge nutzen. |
-| **Description** | Eine kurze Zusammenfassung, die nur der Agent **Knowledge Router** liest. Sie geht nie an das Hauptmodell. Siehe [Wissensquellen](../agents/knowledge-sources.md). |
+| **Beschreibung** | Eine kurze Zusammenfassung, die nur der Agent **Knowledge Router** liest. Sie geht nie an das Hauptmodell. Siehe [Wissensquellen](../agents/knowledge-sources.md). |
 
 Eine Liste mit mehr als 10 Schlüsselwörtern zeigt die ersten 10. Klick auf **Show N more** (N weitere anzeigen), um den Rest zu sehen, und auf **Collapse** (Einklappen), um ihn wieder auszublenden. Ausgeblendete Schlüsselwörter treffen weiterhin.
 
 Ein Eintrag namens `Silverhaven` mit den Schlüsselwörtern `Silverhaven` und `the capital` und dem Inhalt `Silverhaven is the mountain capital. Its people mine blue crystal and distrust outsiders.` erreicht die KI zum Beispiel immer dann, wenn eines der beiden Schlüsselwörter im jüngsten Chatverlauf auftaucht.
+
+### Den Inhalt mit dem Zauberstab schreiben
+
+Die Zauberstab-Schaltfläche über **Inhalt** schreibt den Text für dich. Gib dem Eintrag zuerst einen Namen und ergänze Hinweise, die die KI verwenden soll, etwa ein paar Wörter unter **Inhalt** oder **Beschreibung**. Marinara fordert 50–200 Wörter an oder ungefähr so viele, wie **Inhalt** bereits hat, falls es mehr sind. Hat der Eintrag keine primären Schlüsselwörter und ist er nicht **Konstant** (siehe [Einen Eintragstyp wählen](#choose-an-entry-type)), schlägt der Zauberstab auch Schlüsselwörter vor.
+
+Die KI liest außerdem den Namen und die Beschreibung des Lorebooks sowie seine anderen Einträge. Einträge, die der Text deines Entwurfs aktivieren würde, und **Konstant**-Einträge werden mit ihrem Inhalt gesendet, soweit sie hineinpassen und ihre eigenen Filter es zulassen. Die übrigen werden nur mit ihrem Namen gesendet; ausgeschaltete Einträge werden nicht gesendet.
+
+Das Ergebnis wird von selbst gespeichert, wie deine eigenen Eingaben. Wenn du **Inhalt** bearbeitest, während der Zauberstab arbeitet, bleibt dein Text erhalten. Der Zauberstab verwendet dasselbe Modell wie der Zauberstab der Karte. Siehe [Ein Kartenfeld mit dem Zauberstab schreiben](../characters/creating-and-editing-characters.md#write-a-card-field-with-the-wand).
 
 ### Regeln für Schlüsselwort-Treffer
 
@@ -55,6 +63,8 @@ Standardmäßig trifft ein Schlüsselwort, sobald es irgendwo im jüngsten Chatv
 Im klassischen Layout stehen **Ganze Wörter** und **Groß-/Kleinschreibung beachten** im aufgeklappten Eintrag. Regex ist dort ein Symbol in der Zeile (Tooltip **Regex-Abgleich der Schlüssel aktivieren**), das sich orange färbt, wenn es an ist.
 
 Nutz **Regex-Schlüssel** nur, wenn du dich mit regulären Ausdrücken auskennst. Jedes Muster läuft mit einem kurzen Zeitlimit, und ein Muster, das zu lange läuft, trifft nicht – halte Muster deshalb einfach. `\bVlad(?:'s)?\b` trifft zum Beispiel „Vlad“ und „Vlad's“.
+
+<a id="choose-an-entry-type"></a>
 
 ## Einen Eintragstyp wählen
 
@@ -70,12 +80,12 @@ Für einen **Selektiv**-Eintrag ergänzt du **Sekundäre Schlüssel** und wähls
 
 | Logic | Wann der Eintrag auslöst |
 | --- | --- |
-| **AND Any** | Mindestens ein Secondary Key kommt ebenfalls vor. |
-| **AND All** | Jeder Secondary Key kommt ebenfalls vor. |
-| **NOT Any** | Kein Secondary Key kommt vor. |
-| **NOT All** | Nicht alle Secondary Keys kommen gemeinsam vor. |
+| **UND Beliebig** | Mindestens ein Secondary Key kommt ebenfalls vor. |
+| **UND Alle** | Jeder Secondary Key kommt ebenfalls vor. |
+| **NICHT Beliebig** | Kein Secondary Key kommt vor. |
+| **NICHT Alle** | Nicht alle Secondary Keys kommen gemeinsam vor. |
 
-Ein Eintrag mit dem Primary Key `king`, dem Secondary Key `Silverhaven` und **AND Any** löst zum Beispiel nur aus, wenn der Chat beide erwähnt.
+Ein Eintrag mit dem Primary Key `king`, dem Secondary Key `Silverhaven` und **UND Beliebig** löst zum Beispiel nur aus, wenn der Chat beide erwähnt.
 
 Wenn es nicht funktioniert hat: Ein **Normal**-Eintrag ohne Schlüsselwörter bietet nichts, was treffen könnte. Ergänze Schlüsselwörter oder stell ihn auf **Constant**. Ein Eintrag ohne Schlüsselwörter lässt sich zwar trotzdem nach Bedeutung finden, aber nur bei vollständig eingerichteter [semantischer Suche](semantic-search.md).
 
@@ -93,7 +103,7 @@ Diese Bedienelemente legen fest, wo ein aktivierter Eintrag im Prompt eingefügt
 | **Depth** | Erscheint nur bei **@ Depth**. Wie viele Nachrichten vor der neuesten der Eintrag sitzt. Standard 4. |
 | **Reihenfolge** | Die Reihenfolge, wenn mehrere Einträge aktiv werden. Ein niedrigerer Wert kommt zuerst und bleibt erhalten, wenn das Budget nicht für alle Einträge reicht. Standard 100. |
 
-**Vor den Charakterdefinitionen** und **Nach den Charakterdefinitionen** werden dort eingefügt, wo das Preset seine Lorebook-Marker platziert. Ein **Lorebook Marker (All)** fügt die Positionen ein, die kein früherer Marker bereits eingefügt hat. Ist er der einzige Marker, fügt er beide zusammen ein. Das mitgelieferte **Marinara's Universal Preset** hat einen solchen Marker vor dem Chatverlauf. Siehe [Abschnitte und Marker](../prompts/presets.md#sections-and-markers).
+**Vor den Charakterdefinitionen** und **Nach den Charakterdefinitionen** werden dort eingefügt, wo das Preset seine Lorebook-Marker platziert. Ein **Lorebook-Marker (Alle)** fügt die Positionen ein, die kein früherer Marker bereits eingefügt hat. Ist er der einzige Marker, fügt er beide zusammen ein. Das mitgelieferte **Marinara's Universal Preset** hat einen solchen Marker vor dem Chatverlauf. Siehe [Abschnitte und Marker](../prompts/presets.md#sections-and-markers).
 
 Die Einstellung **Rolle** sitzt unter **Position**. Sie kennzeichnet den eingefügten Text als **System**, **Nutzer** oder **Assistent**, wirkt sich nur bei **@ Tiefe** aus und steht standardmäßig auf **System**.
 
@@ -138,7 +148,7 @@ Die **Timing**-Felder steuern das Verhalten über mehrere Nachrichten hinweg. Al
 
 In der Aussage kannst du Makros wie `{{user}}` und `{{char}}` verwenden.
 
-Bevor du anfängst: Wähl im Panel **Connections** (Verbindungen) unter **Decision model** (Entscheidungsmodell) ein Decision-Modell. Ohne Decision-Modell oder ohne Antwort gilt die Aussage als nein. Der Editor warnt dich, wenn keines gewählt ist.
+Bevor du anfängst: Klick im Panel **Verbindungen** auf dem Tab **Aufgaben** auf **Decision** und wähle ein Modell. Ohne Decision-Modell oder ohne Antwort gilt die Aussage als nein. Der Editor warnt dich, wenn keines gewählt ist.
 
 - Ein Eintrag mit **Voraussetzen** wird dann nicht neu aktiviert. Ein Eintrag, der noch **Haftend** ist, bleibt aber aktiv.
 - Eine Aussage mit **Auslösen** aktiviert den Eintrag dann nicht, seine Schlüsselwörter können das aber weiterhin.
@@ -207,7 +217,7 @@ Gewohnheiten, die ein Lorebook schlank halten:
 - Bau große Welten als Baum auf. Leg neben einem Eintrag für jedes Mitglied einen Hub-Eintrag für die Gruppe an, etwa einen für das Imperium, der seine Mitglieder aufzählt.
 - Lass **Rekursion verhindern** bei Hubs an. Sonst zieht schon der Name der Gruppe den vollständigen Eintrag jedes Mitglieds auf einmal in den Prompt.
 
-Nimm zum Beispiel die Regel, wie sich der Schurke töten lässt – eine Tatsache, die die KI gern vergisst. Stell sie auf **Selective** mit **AND Any**, schalt **Ganze Wörter** ein und setz **Order** auf 10. Nimm die Primary Keys `weakness`, `kill`, `destroy`, `stake` und die Secondary Keys `Vlad`, `the count`. Die Secondary Keys halten den Eintrag still, wenn die Party einen Wolf erlegt. **Ganze Wörter** verhindert, dass `stake` in „mistake“ trifft. Der niedrige Wert unter **Reihenfolge** verhindert, dass der Eintrag weggelassen wird, wenn viele Einträge aktiv werden.
+Nimm zum Beispiel die Regel, wie sich der Schurke töten lässt – eine Tatsache, die die KI gern vergisst. Stell sie auf **Normal** mit **UND Beliebig**, schalt **Ganze Wörter** ein und setz **Reihenfolge** auf 10. Nimm die Primary Keys `weakness`, `kill`, `destroy`, `stake` und die Secondary Keys `Vlad`, `the count`. Die Secondary Keys halten den Eintrag still, wenn die Party einen Wolf erlegt. **Ganze Wörter** verhindert, dass `stake` in „mistake“ trifft. Der niedrige Wert unter **Reihenfolge** verhindert, dass der Eintrag weggelassen wird, wenn viele Einträge aktiv werden.
 
 Wie ein Lorebook eingerichtet ist (global, verknüpft oder eingebettet), entscheidet darüber, welche Chats es verwenden. Mehr dazu unter [Lorebooks – Überblick](overview.md) und [Lorebooks mit Charakteren und Personas verknüpfen](linking-to-characters.md).
 
@@ -292,7 +302,7 @@ Als Gruppen erscheinen Ordner nur, wenn die Liste nach **Prompt-Reihenfolge** (d
 | Symptom | Lösung |
 | --- | --- |
 | Ein Eintrag löst nie aus. | Gib ihm Schlüsselwörter oder stell ihn auf **Constant**. Prüf, ob das Lorebook eingeschaltet und im Chat aktiv ist. |
-| Ein Schlüsselwort hat funktioniert und dann nicht mehr. | Marinara durchsucht nur die letzten paar Nachrichten (**Scan Depth**, Standard 2). Erhöh **Scan Depth**, ergänze **Sticky** oder stell den Eintrag auf **Constant**. |
+| Ein Schlüsselwort hat funktioniert und dann nicht mehr. | Marinara durchsucht nur die letzten paar Nachrichten (**Scan-Tiefe**, Standard 2). Erhöh **Scan-Tiefe**, ergänze **Haftend** oder stell den Eintrag auf **Konstant**. |
 | Ein Eintrag löst in den falschen Szenen aus. | Nutz **Ganze Wörter**, Secondary Keys mit **Selective** oder einen Charakterfilter. |
 | Wichtiges Weltwissen fällt weg. | Gib ihm einen niedrigeren **Order**-Wert oder erhöh das **Token-Budget**. **Aktiver Kontext** in **Chat-Einstellungen** zeigt, was übersprungen wurde und warum. Siehe [Token-Budgets und Rekursion bei Lorebooks](token-budgets.md). |
 | Die KI ignoriert einen Eintrag. | Prüf in **Aktiver Kontext**, ob er aktiviert wurde. Eine Tatsache weit weg von der neuesten Nachricht hat weniger Einfluss als eine, die mit **@ Tiefe** nahe an ihr steht. |

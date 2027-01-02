@@ -11,11 +11,10 @@
 
 ## エージェントのインストール
 
-1. Sparklesのアイコンから**Agents**(エージェント)パネルを開きます。
-2. **Agent organizer**(エージェント管理)を選びます。
-3. **Storyboard**を開いて**Install**を選びます。
-4. GameかRoleplayのチャットを開き、**Chat settings → Agents**(チャット設定 → エージェント)を開きます。
-5. **Enable agents**(エージェントを有効にする)をオンにし、続けてStoryboardカードの**Enable storyboards**(絵コンテを有効にする)をオンにします。
+1. **ライブラリー → エージェント**を開き、**すべて**をクリックします。
+2. **Storyboard**を探し、**入手**をクリックします。
+3. GameかRoleplayのチャットを開き、**チャット設定 → エージェント**を開きます。
+4. **エージェントを有効にする**をオンにし、続けてStoryboardカードの**ストーリーボードを有効にする**をオンにします。
 
 インストールするとエージェントを使えるようになりますが、すべてのチャットで有効になるわけではありません。Marinaraを再起動する必要はありません。
 
@@ -27,7 +26,7 @@ Game modeの絵コンテは、完了したGMの語りちょうど1ターンを�
 
 ### Gameの絵コンテを作る
 
-**始める前に:** Gameに画像のアカウント(Game独自のものか、全体のStoryboardの設定のもの)が必要です。[画像生成プロバイダーと設定](../media/image-providers.md)を参照してください。
+**始める前に:** Gameに画像の接続(Game独自のものか、全体のStoryboardの設定のもの)が必要です。[画像生成プロバイダーと設定](../media/image-providers.md)を参照してください。
 
 1. Storyboardをインストールし、Game modeのチャットを開きます。
 2. **Chat settings → Agents**(チャット設定 → エージェント)を開き、**Enable agents**をオンにしてから、**Enable storyboards**をオンにします。
@@ -47,7 +46,7 @@ Storyboardカードには、スイッチが2つあります。
 
 自動生成が動くのは、そのGameでエージェントが有効なあいだだけです。また、すでに絵コンテのあるターンに対して、絵コンテを作り直すことはありません。直近のターンにもう1つ絵コンテが欲しいときは、Galleryの手動操作を使います。
 
-**Review image and video prompts**(送信前にメディアのプロンプトを表示)がオンの場合(**Settings → Images & video → Overall generations**(設定 → 画像と動画 → 生成全般))、手動のGame storyboardでは、組み立てた画像プロンプトを確認できます。自動のStoryboardでは、ゲームが止まらないよう確認をスキップします。
+**設定 → メディア → 生成のデフォルト**の**送信前にプロンプトを確認**がオンの場合、手動のGame storyboardでは、組み立てた画像プロンプトを確認できます。自動のStoryboardでは、ゲームが止まらないよう確認をスキップします。
 
 ### Gameの設定
 
@@ -67,7 +66,7 @@ Storyboardカードには、スイッチが2つあります。
 | **Storyboard illustration prompt** | Game scene illustration | 計画したフレームを画像サービス向けに整形します。 |
 | **Storyboard video prompt** | Cinematic scene video | 最初のフレームと動きの計画を動画サービス向けに整形します。 |
 
-パッケージには、NovelAI、コミック、漫画、アニメ、LTX向けのプランナーも入っています。アニメーションのプランナーを選んだだけでは動画は有効になりません。**Automatic storyboard animations**と動画のアカウントがやはり必要です。
+パッケージには、NovelAI、コミック、漫画、アニメ、LTX向けのプランナーも入っています。アニメーションのプランナーを選んだだけでは動画は有効になりません。**ストーリーボードのアニメーションを自動作成**と動画の接続がやはり必要です。
 
 チャットごとにエージェントのデフォルトを上書きできます。Chat settingsでは、継承している値に**Using agent default**と表示され、値を上書きするとリセット用の操作が現れます。
 
@@ -79,9 +78,9 @@ Game modeは、静止画とアニメーションで別々のプランナーを�
 completed GM narration
   -> still or animation planner
   -> Storyboard illustration prompt
-  -> image account
+  -> image connection
   -> optional storyboard video prompt
-  -> video account
+  -> video connection
 ```
 
 物語の見せ場を選んで順序を決めるのはプランナーです。イラストのプロンプトはサービス向けの整形役であり、もう1つのプランナーではありません。アニメーションがオンの場合、アニメーションのプランナーが最初のフレームの正確な描写と動きの指示を作り、動画のプロンプトがその動きの指示を最終的なリクエストに変えます。
@@ -91,11 +90,11 @@ completed GM narration
 - **Floating viewer**(フローティングのビューアー)は、Gameの上に浮かぶ、ドラッグとリサイズができるパネルです。語りを読んでいる位置を追いかけ、対応するフレームを表示します。動画は用意できていれば再生し、そうでなければフレームの画像を表示します。閉じると、現在のターンのあいだだけ隠れます。開き直すには**Gallery → View storyboard**を使います。
 - **Game background**(Gameの背景)は、表示中のフレームを画面のほかの要素の背後に置きます。オンのあいだは生成されたシーン背景を置き換えるため、**Generate background**は使えません。背景のクリップは一度だけ再生され、最後のフレームで止まります。
 
-**Floating viewer**には、最初から再生、再生と一時停止、ミュートの専用ボタンがあります。背景のクリップでこれらを操作するには、**Game controls**(ゲームの操作。チャットの右上付近にあるゲームコントローラーのボタン)を開きます。コンピューターではウィンドウ、スマートフォンではパネルとして開きます。Chat settingsに移した場合は、そこにある**Game controls**セクションを開いてください。
+フローティングビューアーには、最初から再生、再生と一時停止、ミュートの専用ボタンがあります。背景のクリップでは、**チャット設定**の**セッション**セクションを開きます。クラシックレイアウトでは、**Gameの操作**(チャットの右上付近にあるゲームコントローラーのボタン)を開きます。コンピューターではウィンドウ、スマートフォンではパネルとして開きます。Chat settingsに移した場合は、そこにある**Gameの操作**セクションを開いてください。
 
 ### Storyboard optimizedはエージェントのスイッチではない
 
-ウィザードの**Storyboard optimized**の演出は、GMの語りのプロンプトを変えて、絵にしやすいはっきりとした視覚的な手がかりがターンに含まれるようにします。Storyboardのインストールや有効化、メディアの自動生成の有効化、画像と動画のアカウントの選択は行いません。エージェントは、**Standard**と**Storyboard optimized**のどちらでも使えます。エージェントのインストールと有効化は別に行ってください。
+設定ページの**ストーリーボード向け**の演出は、GMの語りのプロンプトを変えて、絵にしやすいはっきりとした視覚的な手がかりがターンに含まれるようにします。Storyboardのインストールや有効化、メディアの自動生成の有効化、画像と動画の接続の選択は行いません。エージェントは、**標準**と**ストーリーボード向け**のどちらでも使えます。エージェントのインストールと有効化は別に行ってください。
 
 ### Game modeのレシピ
 
@@ -107,14 +106,14 @@ completed GM narration
 
 Gameのチェックリストは次のとおりです。
 
-- **Illustrator**: On(ウィザードのFeaturesステップ)
-- 画像のアカウント: Google/Nano Banana、**Image style**: Default、セットアップで生成された画風はそのまま
+- **Illustrator**: オン(設定ページの**その他のオプション → 機能**)
+- 画像の接続: Google/Nano Banana、**画像スタイル**: Default、セットアップで生成された画風はそのまま
 - **Automatic storyboard illustrations**: On
 - **Automatic storyboard animations**: Off
 - **Keyframes per turn**: 3
-- 動画のアカウント: None
+- 動画の接続: None
 
-これで通常の静止画の絵コンテを作れます。保存されたComic pageのアニメーションの流れが働くのは、あとから動画のアカウントを選び、**Automatic storyboard animations**をオンにしたときだけです。
+これで通常の静止画の絵コンテを作れます。保存されたComic pageのアニメーションの流れが働くのは、あとから動画の接続を選び、**ストーリーボードのアニメーションを自動作成**をオンにしたときだけです。
 
 #### NovelAIへのタグの直接送信
 
@@ -126,7 +125,7 @@ ${scenePrompt}
 
 Gameのチェックリストは次のとおりです。
 
-- **Image style**: Danbooru。あわせて、Danbooruのプロファイルから文章形式の**Style text**を削除します。
+- **画像スタイル**: Danbooru。**スタイルのテキスト**は見た目を説明する文章です。プロンプトにタグだけを入れたい場合は、空にしてください。
 - **Use campaign art style**: Off
 - **Attach card appearance**: Off
 - **Send avatar references**: Off
@@ -140,7 +139,7 @@ Gameのチェックリストは次のとおりです。
 
 流れ: **Still planner**は静止画だけの場合の受け皿としてStill keyframes、**Animation planner**はLTX simple image-to-video、**Storyboard illustration prompt**はStoryboard first frame、**Storyboard video prompt**はNarration passthrough、**Use storyboard template**はOnです。
 
-VRAMが8 GBのGPUでは、480pのキーフレーム1枚から始めます。うまく動いたら、キーフレーム3枚やより大きなサイズへ進めます。ComfyUIのアカウント、プレースホルダー、確認手順の全体は[Game modeのLTX 2.3絵コンテ](../media/ltx-2-3-storyboards.md)を参照してください。
+VRAMが8 GBのGPUでは、480pのキーフレーム1枚から始めます。うまく動いたら、キーフレーム3枚やより大きなサイズへ進めます。ComfyUIの接続、プレースホルダー、確認手順の全体は[Game modeのLTX 2.3絵コンテ](../media/ltx-2-3-storyboards.md)を参照してください。
 
 <a id="roleplay-storyboards"></a>
 
@@ -155,7 +154,7 @@ Roleplayの絵コンテは、完了したやり取りを1つの映像的なエ�
 3. **Automatic mode**を選びます。
    - **Manual only**: 自動のエピソードは作りません。**Create storyboard**で、必要なときに静止画のエピソードを作ります。
    - **Still images**: イラスト付きのエピソードを自動で作ります。
-   - **Animations**: キーフレーム画像と、フレームごとのクリップを自動で作ります。動画のアカウントが必要です。
+   - **アニメーション**: キーフレーム画像と、フレームごとのクリップを自動で作ります。動画の接続が必要です。
 4. **Messages per episode**と**Keyframes per episode**を設定します。
 5. 新しいAIの返信を完了させるか、**Chat settings → Gallery**を開いて**Create storyboard**を選びます。
 
@@ -186,12 +185,12 @@ StoryboardはIllustratorとは別のエージェントで、Illustratorの手動
 
 ## Storyboardエージェントの設定
 
-**Agents**(エージェント)パネルを開き、**Storyboard**を選んで設定画面を開きます。ここでの値は、独自の上書きを持たないチャットのデフォルトになります。
+**ライブラリー → エージェント**を開き、**Storyboard**をクリックして設定画面を開きます。ここでの値は、独自の上書きを持たないチャットのデフォルトになります。
 
 | 設定 | デフォルト | 役割 |
 | --- | --- | --- |
-| Agent connection | 選択中のエージェント用アカウント | モデルで絵コンテを計画します。 |
-| **Image model** | **Use the chat image connection** | すべてのキーフレームを生成します。フォールバックの流れのどこかに画像のアカウントが必要です。 |
+| Agent connection | 選択中のエージェント用接続 | モデルで絵コンテを計画します。 |
+| **画像モデル** | **チャットの画像接続を使う** | すべてのキーフレームを生成します。フォールバックの流れのどこかに画像の接続が必要です。 |
 | **Video connection** | **Use the chat video connection** | アニメーションがオンのときにクリップを生成します。 |
 | **Automatic generation** | Still images | 新しく有効にしたチャットで最初に使う、自動生成の動作です。 |
 | **Keyframes per turn** | 3(範囲は1から200) | 目標とする、順序の付いたフレームの枚数です。 |
@@ -207,9 +206,9 @@ Game mode向けには、ライブラリーにプランナーの設定が2つあ�
 
 計画のあとは、共通の整形プロンプトが最終的なリクエストを作ります。**Default image prompt**(Game scene illustration)と**Default video prompt**(Cinematic scene video)です。番号付きの各ステージには、それぞれ折りたたまれた**Prompt library**(プロンプトライブラリー)があります。Stage 2は画像の整形、Stage 3は画像を考慮した動きのプランナー、Stage 4は動画の受け渡し用の整形です。画像の選択肢には**Storyboard illustration**と**Storyboard first frame**もあります。動画の選択肢には**Anime Game video**、**Comic page video**、**Narration passthrough**があります。GameとRoleplayのチャットでは、別々の整形プロンプトを選べます。
 
-Stage 3の**Image-aware shot planning**(画像を考慮したショット計画)は、動画のアカウントの**Video prompting instructions**(動画プロンプトの作成指示)にも従います。アカウントエディターのこの欄に、カメラの言い回し、プロンプトの長さ、音の指示など、使う動画モデルが求めるものを書いてください。
+Stage 3の**画像を考慮したショットの計画**は、動画の接続の**動画プロンプトの指示**にも従います。接続エディターのこの欄に、カメラの言い回し、プロンプトの長さ、音の指示など、使う動画モデルが求めるものを書いてください。
 
-アカウントの選ばれ方は、モードによって少し異なります。Roleplayにはチャットごとのプロンプト、画像、動画の選択欄があり、**Use global default**を選ぶとStoryboardの設定を引き継ぎます。Game modeは、Game独自の計画、画像、動画のアカウントが設定されていればそれを使い、なければエージェントのデフォルトに戻ります。静止画には画像のアカウントが必要です。アニメーションには、キーフレーム画像の生成の成功と、動画のアカウントが必要です。
+接続の選ばれ方は、モードによって少し異なります。Roleplayにはチャットごとのプロンプト、画像、動画の選択欄があり、**全体のデフォルトを使う**を選ぶとStoryboardの設定を引き継ぎます。Game modeは、Game独自の計画、画像、動画の接続が設定されていればそれを使い、なければエージェントのデフォルトに戻ります。静止画には画像の接続が必要です。アニメーションには、キーフレーム画像の生成の成功と、動画の接続が必要です。
 
 ## 画像プロンプトとキャラクターの一貫性
 
@@ -235,7 +234,7 @@ Stage 3の**Image-aware shot planning**(画像を考慮したショット計画)
 ### Create storyboardは押せるのに生成が失敗する
 
 - そのチャットで**Enable agents**と**Enable storyboards**をオンにします。
-- RoleplayのStoryboardカード、Gameの設定、全体のStoryboardの設定のいずれかで、有効な画像生成のアカウントを選びます。
+- RoleplayのStoryboardカード、Gameの設定、全体のStoryboardの設定のいずれかで、有効な画像生成の接続を選びます。
 - AIかGMの返信が終わるのを待ってから、もう一度試します。
 
 ### Roleplayで自動のエピソードができない
@@ -248,7 +247,7 @@ Stage 3の**Image-aware shot planning**(画像を考慮したショット計画)
 ### 画像は出るのに動画が出ない
 
 - Roleplayでは**Animations**を選びます。Game modeでは**Automatic storyboard animations**をオンにします。
-- image-to-videoの入力に対応したVideo generationのアカウントを選びます。
+- image-to-videoの入力に対応したVideo generationの接続を選びます。
 - Galleryの**Videos**タブを確認します。クリップは、そのキーフレーム画像より遅れて仕上がることがあります。
 - モデルの失敗で計画が代替の処理に切り替わった場合、Marinaraは代替の画像を残し、その実行では動画を省くことがあります。
 

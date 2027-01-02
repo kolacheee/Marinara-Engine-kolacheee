@@ -7,7 +7,7 @@
 **시작하기 전에:** **Connections**(연결)에서 연결을 추가하고([AI 제공자에 연결하기](../connections/connecting-to-a-provider.md) 참고) 캐릭터를 하나 이상 준비하세요. 페르소나는 나를 대신하는 캐릭터 카드이며 선택 사항입니다([사용자 페르소나](../characters/personas.md) 참고).
 
 1. 홈 화면에서 **Conversation**(대화)을 클릭하세요. 또는 채팅 목록을 열고(오른쪽 위의 **Library**(라이브러리), 사이드바 위쪽의 **Chats**(채팅) 순으로 클릭) **Conversation** 탭을 고른 다음 **New**(새로 만들기)를 클릭하세요.
-2. **New Conversation**(새 대화) 페이지가 별도 탭으로 열립니다. 위쪽 제목을 클릭해 채팅 이름을 정하세요(선택 사항).
+2. **New conversation**(새 대화) 페이지가 별도 탭으로 열립니다. 위쪽 제목을 클릭해 채팅 이름을 정하세요(선택 사항).
 3. **Who**(등장인물) 아래에서 **Messaging**(메시지 주고받기)에 캐릭터를 한 명 이상 고르고, **Your persona**(내 페르소나)에 페르소나를 고르세요. **Add a random character**(무작위 캐릭터 추가)는 아직 채팅에 없는 캐릭터 중 주사위를 굴려 고른 한 명을 추가합니다. 사용자에게 질문하는 카드는 **Your persona** 아래에 **Create your persona**(페르소나 만들기)를 표시할 수 있으며, **Start**(시작)를 클릭하면 질문합니다. [플레이어 설정](../characters/interactive-onboarding.md)을 참고하세요.
 4. **How they talk**(말하는 방식) 아래에서 **Model**(모델)과 **Preset**(프리셋)을 확인하세요. 대부분의 채팅에서는 기본값으로 충분합니다.
 5. 선택 사항: **More options**(옵션 더 보기)를 클릭하면 **Messages and commands**(메시지 및 명령), **Custom prompt**(사용자 지정 프롬프트), **Parameters**(매개변수)를 설정할 수 있습니다(아래 표 참고).
@@ -26,12 +26,12 @@ Conversation 채팅은 캐릭터의 인사말(**First message**(첫 메시지))�
 | 옵션 | 기본값 | 하는 일 |
 | --- | --- | --- |
 | **Autonomous messages**(자율 메시지) | 켜짐 | 한동안 아무 말이 없으면 캐릭터가 먼저 메시지를 보냅니다. |
-| **Schedules**(스케줄) | 꺼짐 | 캐릭터마다 주간 일과를 만들어 대화 가능한 시간과 답장 지연에 사용합니다. |
+| **schedules**(스케줄) | 꺼짐 | 캐릭터마다 주간 일과를 만들어 대화 가능한 시간과 답장 지연에 사용합니다. |
 | **Commands**(명령어) | 꺼짐 | 캐릭터가 스스로 하는 동작을 통제하는 마스터 스위치입니다. |
 
-**Schedules**를 켜고, 나타나는 입력란에서 시간대를 고르세요. **Chat settings**에도 같은 스위치가 있습니다. 스케줄과 먼저 말 걸기 한도는 [캐릭터 스케줄과 자율 메시지](schedules.md)에 있습니다.
+**schedules**를 켜고, 나타나는 입력란에서 시간대를 고르세요. **Chat settings**에도 같은 스위치가 있습니다. 스케줄과 먼저 말 걸기 한도는 [캐릭터 스케줄과 자율 메시지](schedules.md)에 있습니다.
 
-나중에 **Chat settings** → **Autonomous messaging**(자율 메시지)에서 바꿀 수 있습니다. 캐릭터가 너무 자주 메시지를 보낸다면 그곳에서 **Autonomous messages**를 끄거나 상태를 **Do Not Disturb**로 바꾸세요.
+나중에 **Chat settings** → **Autonomous messaging**(자율 메시지)에서 바꿀 수 있습니다. 캐릭터가 너무 자주 메시지를 보낸다면 그곳에서 **Autonomous messages**를 끄거나 상태를 **Do not disturb**로 바꾸세요.
 
 <a id="choose-which-commands-a-character-can-use"></a>
 
@@ -39,18 +39,18 @@ Conversation 채팅은 캐릭터의 인사말(**First message**(첫 메시지))�
 
 명령은 캐릭터가 스스로 하기로 결정하는 동작입니다. 직접 입력하는 것이 아닙니다. 설정을 마친 뒤 **Chat settings** → **Agents**(에이전트) → **Commands**를 여세요. 마스터 **Commands** 스위치가 모든 명령 계열을 제어합니다. 이 스위치가 꺼져 있으면 어떤 계열도 동작하지 않습니다.
 
-계열마다 자체 스위치가 있습니다. 직접 켜야 하는 **Videos**와 **Gallery Pictures**를 제외하면 모두 켜진 채로 시작합니다. 선택 사항인 에이전트에 딸린 계열은 **Library → Agents**(라이브러리 → 에이전트)에서 그 에이전트를 설치했을 때만 표시됩니다.
+계열마다 자체 스위치가 있습니다. 직접 켜야 하는 **Videos**와 **Gallery pictures**를 제외하면 모두 켜진 채로 시작합니다. 선택 사항인 에이전트에 딸린 계열은 **Library → Agents**(라이브러리 → 에이전트)에서 그 에이전트를 설치했을 때만 표시됩니다.
 
 | 계열 | 캐릭터가 할 수 있는 일 | 필요한 에이전트 |
 | --- | --- | --- |
-| **Schedule Updates** | 자신의 현재 상태를 바꿉니다. | 없음 |
-| **Cross-Post** | 다른 채팅으로 메시지를 보냅니다. | 없음 |
+| **Schedule updates** | 자신의 현재 상태를 바꿉니다. | 없음 |
+| **Cross-post** | 다른 채팅으로 메시지를 보냅니다. | 없음 |
 | **Memories** | 다른 캐릭터를 위한 기억을 만듭니다. | 없음 |
 | **Scenes** | 몰입형 장면을 시작합니다. | 없음 |
 | **Influence** | 연결된 채팅에 영향을 줍니다. | 없음 |
 | **Notes** | 연결된 채팅에 오래 남는 메모를 저장합니다. | 없음 |
 | **Reactions** | 이모지 배지로 메시지에 반응합니다. | 없음 |
-| **Gallery Pictures** | 자신의 Gallery에서 그림을 보냅니다. | 아니요 |
+| **Gallery pictures** | 자신의 Gallery에서 그림을 보냅니다. | 아니요 |
 | **Selfies** | 생성된 셀카를 요청합니다. | Illustrator |
 | **Videos** | 짧은 동영상 메시지를 보냅니다. | Illustrator |
 | **Music** | 활성 Music Player로 노래를 재생합니다. | Music DJ |
@@ -60,13 +60,13 @@ Conversation 채팅은 캐릭터의 인사말(**First message**(첫 메시지))�
 | **Chess** | 체스 도전을 수락합니다. | Chess |
 | **Poker** | Texas Hold'em 테이블에 앉습니다. | Poker |
 | **8-Ball Pool** | 포켓볼 한 게임을 준비합니다. | 8-Ball Pool |
-| **Tic-Tac-Toe** | 틱택토 도전을 수락합니다. | Tic-Tac-Toe |
-| **Rock-Paper-Scissors** | 가위바위보 대결을 수락합니다. | Rock-Paper-Scissors |
+| **Tic-tac-toe** | 틱택토 도전을 수락합니다. | Tic-Tac-Toe |
+| **Rock-paper-scissors** | 가위바위보 대결을 수락합니다. | Rock-Paper-Scissors |
 | 게임 이름으로 표시되는 다른 게임 | 해당 게임을 시작하거나 초대를 수락합니다. | Blackjack이나 Five Letters 등 해당 게임 |
 
 **Influence**와 **Notes**는 [Conversation을 Roleplay나 Game에 연결하기](../chats/connected-chats.md)를 참고하세요. 마지막 열은 **Library → Agents**에서 설치할 에이전트 이름입니다.
 
-**Gallery Pictures**는 각 캐릭터에게 자신의 Gallery에 있는 최신 그림을 최대 20개까지 설명으로 보여 주며, 캐릭터는 상황에 맞을 때 하나를 고릅니다. 설명이 없거나 이모지 또는 스티커로 태그된 그림은 제공하지 않습니다. 설명을 추가하려면 [그림 설명하기](../characters/galleries.md#describe-pictures)를 참고하세요.
+**Gallery pictures**는 각 캐릭터에게 자신의 Gallery에 있는 최신 그림을 최대 20개까지 설명으로 보여 주며, 캐릭터는 상황에 맞을 때 하나를 고릅니다. 설명이 없거나 이모지 또는 스티커로 태그된 그림은 제공하지 않습니다. 설명을 추가하려면 [그림 설명하기](../characters/galleries.md#describe-pictures)를 참고하세요.
 
 <a id="your-presence-status"></a>
 
@@ -78,7 +78,7 @@ Conversation 채팅은 캐릭터의 인사말(**First message**(첫 메시지))�
 | --- | --- |
 | **Active** | 온라인입니다. |
 | **Idle** | 자리를 비웠습니다. |
-| **Do Not Disturb** | 자율 메시지를 막습니다. |
+| **Do not disturb** | 자율 메시지를 막습니다. |
 | **Invisible** | 모델에게 내 상태를 숨깁니다. |
 
 **Active** 상태로 10분 동안 아무것도 하지 않으면 Marinara가 **Idle**로 바꾸고, 돌아오면 다시 **Active**로 바꿉니다. 상태를 직접 고르면 **Active**를 다시 고를 때까지 이 자동 변경이 멈춥니다. **Idle**은 먼저 말 걸기를 막지 않습니다.
@@ -95,13 +95,13 @@ Conversation 채팅은 캐릭터의 인사말(**First message**(첫 메시지))�
 
 ## 알아 두면 좋은 점
 
-Conversation 채팅은 캐릭터 카드의 **First Message**(첫 메시지)를 쓰지 않으며, **Dialogue highlight color**(대사 하이라이트 색상)와 **Message box color**(메시지 말풍선 색상)도 쓰지 않습니다. **Name display color**(이름 색상)는 여전히 각 메시지 위의 이름에 색을 입힙니다. [색상이 적용되는 곳](../characters/colors-and-stats.md#where-your-colors-show)을 참고하세요.
+Conversation 채팅은 캐릭터 카드의 **First message**(첫 메시지)를 쓰지 않으며, **Dialogue highlight color**(대사 하이라이트 색상)와 **Message box color**(메시지 말풍선 색상)도 쓰지 않습니다. **Name display color**(이름 색상)는 여전히 각 메시지 위의 이름에 색을 입힙니다. [색상이 적용되는 곳](../characters/colors-and-stats.md#where-your-colors-show)을 참고하세요.
 
 ## 문제 해결
 
 | 증상 | 해결 방법 |
 | --- | --- |
-| 캐릭터가 메시지를 너무 자주 보냅니다 | **Autonomous messages**를 끄거나 **Do Not Disturb**로 바꾸세요. [스케줄](schedules.md)에서 자리 비움 시간을 더 늘려도 됩니다. |
+| 캐릭터가 메시지를 너무 자주 보냅니다 | **Autonomous messages**를 끄거나 **Do not disturb**로 바꾸세요. [스케줄](schedules.md)에서 자리 비움 시간을 더 늘려도 됩니다. |
 | 그룹 채팅에서 한 캐릭터만 계속 대답합니다 | [그룹 채팅과 여럿이 나누는 대화](../chats/group-chats.md)에서 누가 말할지 설정하세요. |
 | 캐릭터가 앞서 나온 내용을 잊어버립니다 | 컨텍스트 창(모델이 한 번에 읽는 글의 양)이 더 큰 모델을 쓰거나, 중요한 사실을 로어북 항목에 넣으세요. |
 | 셀카가 캐릭터처럼 보이지 않습니다 | [셀카](selfies.md)를 참고하세요. |

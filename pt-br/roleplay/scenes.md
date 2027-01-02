@@ -14,7 +14,7 @@ Antes de começar: abra um chat de Conversation que já tenha algumas mensagens.
 2. Pressione <kbd>Enter</kbd>. A janela **Scene prompt setup** (preparação do prompt da cena) abre.
 3. Se você vir **Scene persona** (persona da cena), escolha quem interpreta você. **Use the conversation persona** (usar a persona da Conversation) mantém a persona da Conversation.
 4. Se você vir **Scene characters** (personagens da cena), deixe **Let the scene planner choose characters** (deixar o planejador da cena escolher os personagens) ativado para que Marinara escolha. Ou desative a opção e escolha pelo menos um personagem.
-5. Escolha um **Prompt preset** (preset de prompt). Deixe em **None** (nenhum) para usar o preset do seu [perfil de configurações](../chats/settings-profiles.md#choosing-the-default-profile) padrão de Roleplay. Marinara lembra a sua escolha para a próxima cena.
+5. Escolha um **Preset de prompt**. Deixe em **Nenhum** para usar o preset da sua [configuração de chat](../chats/settings-profiles.md#choosing-the-default-chat-setup) padrão de Roleplay. Marinara lembra a sua escolha para a próxima cena.
 6. Em **POV**, escolha **First person**, **Second person** ou **Third person**.
 7. Em **Tense** (tempo verbal), escolha **Past**, **Present** ou **Future**.
 8. Opcional: escreva observações em **Extra instructions** (instruções extras) para direcionar a cena.
@@ -28,10 +28,10 @@ Um personagem também pode pedir para começar uma cena. Um convite **Set up sce
 
 Como a cena abre:
 
-- Ela parte do seu perfil de configurações padrão de Roleplay, como qualquer novo chat de Roleplay. Um [perfil de configurações](../chats/settings-profiles.md) é um conjunto salvo de configurações do chat.
+- Ela parte da sua configuração de chat padrão de Roleplay, como qualquer novo chat de Roleplay. Uma [configuração de chat](../chats/settings-profiles.md) é um conjunto salvo de configurações do chat.
 - Marinara publica primeiro até duas mensagens do narrador: uma nota curta sobre como jogar a cena e, depois, a descrição da cena. Se o plano da cena não tiver nota ou descrição, a mensagem correspondente é omitida.
 - Com um personagem, a abertura é escrita na voz dele, com as falas entre aspas duplas, a menos que as suas instruções de escrita definam outro estilo.
-- Em uma cena em grupo, a abertura segue o modo de grupo do perfil. **Merged (narrator)** é o padrão: uma única resposta dá voz a todos os personagens. No modo **Individual**, o personagem que abre a cena a escreve. Veja [Chats em grupo](../chats/group-chats.md#choose-who-speaks).
+- Em uma cena em grupo, a abertura segue o modo de grupo da configuração de chat. **Mesclado (narrador)** é o padrão: uma única resposta dá voz a todos os personagens. No modo **Individual**, o personagem que abre a cena a escreve. Veja [Chats em grupo](../chats/group-chats.md#choose-who-speaks).
 
 ## Usar a barra da cena
 
@@ -40,21 +40,20 @@ Dentro de uma cena, os botões de uma barra acima da caixa de mensagem controlam
 | Botão | O que faz |
 | --- | --- |
 | **Back to conversation** (voltar para a conversa) | Volta ao chat de Conversation que começou a cena. A cena continua aberta. Só aparece quando a cena começou em um chat de Conversation. |
-| **End scene** (encerrar a cena) | Salva um resumo e encerra a cena. Abre primeiro a janela **End scene**. |
+| **Encerrar a cena** | Salva um resumo e encerra a cena. Clique em **Sim** em **Encerrar e salvar o resumo?**. |
 | **Discard** (descartar) | Exclui a cena e não salva nada. Clique em **Discard scene** (descartar a cena) para confirmar. |
 | **Convert** (converter) | Transforma a cena em um Roleplay independente. Veja abaixo. |
 
-Para encerrar a cena, clique em **End scene** na janela **End scene**. O botão mostra **Saving...** enquanto Marinara escreve um resumo curto na conversa como uma lembrança e, depois, leva você de volta para lá. **Cancel** mantém a cena aberta. **Discard** não guarda nada. Tanto encerrar quanto descartar tiram a cena da sua conversa.
+Para encerrar a cena, clique em **Encerrar a cena** e depois em **Sim** em **Encerrar e salvar o resumo?**. O botão mostra **Salvando...** enquanto Marinara escreve um resumo curto na conversa como uma lembrança e, depois, leva você de volta para lá. **Não** mantém a cena aberta. **Descartar** não guarda nada. Tanto encerrar quanto descartar tiram a cena da sua conversa.
 
 ## Mudar como o resumo da cena é escrito
 
-O resumo segue o **Scene summary prompt** (prompt do resumo da cena): as instruções enviadas ao modelo depois das mensagens da cena. Por padrão, ele pede um resumo vívido, mas conciso, de no máximo 200 palavras. Essas configurações valem para todas as cenas e são separadas dos prompts do **Chat summary** (resumo do chat) do Roleplay. Veja [Memory recall e resumos do chat](../agents/memory.md#chat-summary-roleplay).
+O resumo segue o **Prompt do Resumo da cena**: as instruções enviadas ao modelo depois das mensagens da cena. Por padrão, ele pede um resumo vívido, mas conciso, de no máximo 200 palavras. Essas configurações valem para todas as cenas e são separadas dos prompts do **Resumo do chat** do Roleplay. Veja [Memory recall e resumos do chat](../agents/memory.md#summaries-in-roleplay).
 
-1. Na barra da cena, clique em **End scene**.
+1. Abra **Configurações do chat** na cena e vá para a seção **Prompt do Resumo da cena**. A engrenagem ao lado de **Sim** e **Não** em **Encerrar e salvar o resumo?** também a abre.
 2. Clique em **Save as template** (salvar como modelo), digite um nome e depois clique em **Save as template** na caixa que se abre. O padrão embutido não pode ser alterado, então você edita a sua própria cópia.
 3. Edite o texto abaixo de **Scene summary prompt**. As mudanças são salvas quando você clica fora do campo.
 4. Digite um número em **Maximum words** (máximo de palavras). `{{maxWords}}` nas instruções vira esse número.
-5. Clique em **End scene** para escrever o resumo agora, ou em **Cancel**. As suas configurações continuam salvas de qualquer jeito.
 
 Para trocar de prompt, escolha um modelo salvo ou **Built-in default** (padrão embutido) na lista ao lado de **Scene summary prompt**. **Delete template** (excluir o modelo) remove o modelo selecionado. **Restore defaults** (restaurar os padrões) volta ao padrão embutido e a 200 palavras, e mantém os seus modelos.
 

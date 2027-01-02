@@ -9,7 +9,7 @@
 
 이름의 철자가 틀린 경우처럼 명령어를 실행할 수 없으면 Marinara가 이유를 알려 주고, 입력한 내용을 첨부 파일과 함께 입력란에 되돌려 놓습니다. 고친 다음 다시 보내세요.
 
-`/`를 입력하는 순간 입력란 위에 일치하는 명령어 목록이 나타납니다. 각 줄에는 명령어 형식과 짧은 설명이 표시됩니다. 줄을 클릭해 입력란에 채우고, 필요한 텍스트를 덧붙인 다음 보내세요. 명령어 이름 뒤에 공백을 입력해도 줄이 남아 형식을 계속 볼 수 있습니다. 이때 처음 누르는 <kbd>Enter</kbd>는 메뉴만 닫습니다. 입력란의 안내 문구에도 명령어가 나옵니다. Roleplay(롤플레이)에서는 **Write your response, / for commands**(응답을 입력, / 입력 시 명령어), Conversation(대화)에서는 "Message @Alice, / for commands"입니다. 입력란 옆의 더하기 메뉴에는 자주 쓰는 명령어가 있고, 대부분의 줄은 명령어를 채워 주는 양식을 엽니다. [더하기 메뉴](sending-and-streaming.md#the-plus-menu)를 참고하세요. 두 모드에서는 `/hide`, `/unhide`, `/goto`, `/scene`, `/prompt`를 쓸 수 있습니다. Roleplay에서는 `/as`, `/dm`, `/html`과 `/impersonate` 명령어도 쓸 수 있습니다.
+`/`를 입력하는 순간 입력란 위에 일치하는 명령어 목록이 나타납니다. 각 줄에는 명령어 형식과 짧은 설명이 표시됩니다. 줄을 클릭해 입력란에 채우고, 필요한 텍스트를 덧붙인 다음 보내세요. 명령어 이름 뒤에 공백을 입력해도 줄이 남아 형식을 계속 볼 수 있습니다. 이때 처음 누르는 <kbd>Enter</kbd>는 메뉴만 닫습니다. 입력란의 안내 문구에도 명령어가 나옵니다. Roleplay(롤플레이)에서는 **Write your response, / for commands**(응답을 입력, / 입력 시 명령어), Conversation(대화)에서는 "Message @Alice, / for commands"입니다. 휴대폰에서는 입력란이 좁아 안내 문구가 **Message…** 또는 **Write…**로만 표시됩니다. 그래도 `/`를 입력하면 메뉴가 열립니다. 입력란 옆의 더하기 메뉴에는 자주 쓰는 명령어가 있고, 대부분의 줄은 명령어를 채워 주는 양식을 엽니다. [더하기 메뉴](sending-and-streaming.md#the-plus-menu)를 참고하세요. 두 모드에서는 `/hide`, `/unhide`, `/goto`, `/scene`, `/prompt`를 쓸 수 있습니다. Roleplay에서는 `/as`, `/dm`, `/html`과 `/impersonate` 명령어도 쓸 수 있습니다.
 
 표에는 명령어마다 형식이 해당 줄에 적혀 있습니다. `[name]`이나 `[range]`처럼 대괄호로 묶인 이름은 실제 값으로 바꾸고, 대괄호는 입력하지 마세요. `(optional)`로 표시된 입력은 생략할 수 있습니다. `|`는 선택지를 구분합니다. 명령어 상당수에는 `/continue`의 `/cont`처럼 더 짧은 별칭이 있습니다. 앱의 모든 명령어를 보려면 다음을 입력하세요.
 
@@ -17,9 +17,9 @@
 /help
 ```
 
-일부 명령어는 브라우저에서 실행되며 비용이 들지 않습니다. 다른 명령어는 모델에게 글을 쓰게 하므로 내 계정을 사용하며, 토큰(서비스가 세고 요금을 매기는 단위)을 쓸 수 있습니다.
+일부 명령어는 브라우저에서 실행되며 비용이 들지 않습니다. 다른 명령어는 모델에게 글을 쓰게 하므로 내 연결을 사용하며, 토큰(서비스가 세고 요금을 매기는 단위)을 쓸 수 있습니다.
 
-슬래시 명령어는 Conversation과 Roleplay 메시지 입력란에서 동작합니다. Game에서는 범위나 프롬프트 없이 입력한 `/illustrate`(또는 `/ill`)만 동작하며, 이것도 Game 일러스트가 이미지 계정으로 설정되어 있을 때만 동작합니다. 그 밖에 슬래시로 시작하는 입력은 모두 일반 텍스트로 전송됩니다. Roleplay와 Conversation에서 `/photo`, `/illustrate`, `/selfie`, `/video` 명령어는 Illustrator 에이전트가 필요하며, 이 에이전트를 설치했을 때만 나타납니다.
+슬래시 명령어는 Conversation과 Roleplay 메시지 입력란에서 동작합니다. Game에서는 범위나 프롬프트 없이 입력한 `/illustrate`(또는 `/ill`)만 동작하며, 이것도 Game 일러스트가 이미지 연결로 설정되어 있을 때만 동작합니다. 그 밖에 슬래시로 시작하는 입력은 모두 일반 텍스트로 전송됩니다. Roleplay와 Conversation에서 `/illustrate`, `/selfie`, `/video` 명령어는 Illustrator 에이전트가 필요하며, 이 에이전트를 설치했을 때만 나타납니다.
 
 여러 명령어가 메시지 번호를 사용합니다. Marinara는 채팅의 첫 메시지를 1번으로 셉니다. `/goto`, `/hide`, `/unhide`가 이 번호를 사용합니다. **Show message numbers**(메시지 번호 표시)로 번호를 표시할 수 있습니다. [메시지 조작](messages.md#message-display-toggles)을 참고하세요.
 
@@ -31,7 +31,9 @@
 |---|---|
 | `/help` | 모든 슬래시 명령어를 보여 줍니다. |
 | `/send` | 답변을 요청하지 않고 페르소나로 메시지를 게시합니다. **Send**와 마찬가지로 매크로가 채워집니다. 형식은 `/send [message]`입니다. |
-| `/continue` | 새 메시지 없이 마지막 AI 답변에 글을 더 붙입니다. 별칭은 `/cont`입니다. **Settings → General → Responses → Add a new line before /continue text**(설정 → 일반 → 응답 → /continue 텍스트 앞에 새 줄 추가)는 이어 쓴 글이 빈 줄 다음에서 시작할지, 끊긴 지점에서 바로 시작할지 정합니다. |
+| `/continue` | 새 메시지 없이 마지막 AI 답변에 글을 더 붙입니다. 별칭은 `/cont`입니다. **Settings → Chatting → Responses → Add a new line before Continue text**(설정 → 채팅 → 응답 → 이어 쓰기 텍스트 앞에 새 줄 추가)는 이어 쓴 글이 빈 줄 다음에서 시작할지, 끊긴 지점에서 바로 시작할지 정합니다. |
+| `/swipe` | **Regenerate**와 SillyTavern의 `/swipe`처럼 최신 AI 답변의 새 스와이프를 만듭니다. 메시지 입력란의 텍스트는 지침으로 쓰지 않습니다. [재생성, 이어 쓰기, 다시 시도](messages.md#regenerate-continue-and-retry)를 참고하세요. |
+| `/del` | SillyTavern의 `/del`처럼 마지막 메시지 하나나 여러 개를 삭제합니다. **Delete**처럼 먼저 확인합니다. 하나면 **Delete message**(메시지 삭제) 창이 열리고, 여러 개면 선택된 상태로 선택 막대가 열려 **Delete selected**(선택 항목 삭제)를 눌러야 합니다. 형식은 `/del [count (optional)]`입니다. [메시지 삭제하기](messages.md#delete-a-message)를 참고하세요. |
 | `/goto` | 채팅을 지정한 번호의 메시지로 스크롤합니다. 별칭은 `/jump`, `/scroll`입니다. 형식은 `/goto [number]`입니다. |
 | `/hide` | 이후 턴에서 모델이 메시지를 보지 못하게 숨깁니다. 형식은 `/hide [range] [name (optional)]`입니다. |
 | `/unhide` | 숨긴 메시지를 모델에 다시 보냅니다. 형식은 `/unhide [range] [name (optional)]`입니다. |
@@ -83,6 +85,7 @@ Roleplay에서는 범위 뒤에 캐릭터 이름을 붙이면 그 캐릭터에�
 | `/impersonate_draft` | 보내기 전에 수정할 수 있도록 페르소나의 답변을 입력창에 작성합니다. 아무것도 게시하지 않습니다. `/impd`, `/imp_draft`도 가능합니다. 형식: `/impersonate_draft [direction (optional)]`. |
 | `/impersonate_post` | **Result goes to**와 관계없이 페르소나의 답변을 즉시 작성하고 게시합니다. `/impp`, `/imp_post`도 가능합니다. 형식: `/impersonate_post [direction (optional)]`. |
 | `/impersonate_prompt` | 이 채팅에서 `/impersonate`가 쓰는 지시문을 설정합니다. 별칭은 `/imp_prompt`입니다. 형식은 `/impersonate_prompt [prompt or reset]`입니다. |
+| `/note` | Roleplay 전용입니다. SillyTavern의 `/note`처럼 이 채팅의 작가노트를 설정합니다. 텍스트가 없으면 노트를 보여 줍니다. 별칭은 `/authors_note`입니다. 형식은 `/note [text (optional)]`입니다. [작가노트](../roleplay/getting-started.md#authors-notes)를 참고하세요. |
 
 대부분 Roleplay에서 가장 잘 동작합니다. `/impersonate` 계열 명령은 Conversation에서 쓸 수 없습니다.
 

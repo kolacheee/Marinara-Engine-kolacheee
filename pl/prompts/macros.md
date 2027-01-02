@@ -8,7 +8,7 @@ Kiedy Marinara buduje tekst wysyłany do AI, podmienia każdy zapis `{{tag}}` na
 
 Makra można wpisywać w tych miejscach:
 
-- Pola postaci w panelu **Character editor** (edytor postaci): Description, Personality, Backstory, Appearance, Scenario, Public face, Example dialogue, System prompt, Post-history instructions oraz pole **Depth prompt**.
+- Pola postaci w panelu **Edytor postaci**: Description, Personality, Backstory, Appearance, Scenario, Publiczne podsumowanie, Example dialogue, System prompt, Post-history instructions oraz pole **Prompt na głębokości**.
 - Pola persony w panelu **Persona editor** (edytor persony) – te same pola karty, z wyjątkiem System prompt, Post-history instructions i **Depth prompt**, których persony nie mają.
 - Pola Description i Content we wpisie lorebooka.
 - Sekcje presetu promptu w panelu **Preset editor** (edytor presetów).
@@ -37,14 +37,14 @@ Te makra wstawiają imiona oraz pola kart osoby mówiącej i odpowiadającej pos
 | `{{charNamePhonetic}}` | Pole Phonetic name postaci, a przy pustym polu `{{char}}`. |
 | `{{characters}}` | Wszystkie postacie w czacie, także nieaktywne, oddzielone przecinkami. To makro dodaje tylko nazwy; nie dodaje do promptu kart nieaktywnych postaci. |
 | `{{group}}` | Wszystkie pozostałe aktywne postacie w czacie grupowym, bez postaci właśnie odpowiadającej. Persona nie należy do tej listy postaci. |
-| `{{persona}}` | Pola Description, Personality, Backstory, Appearance, Scenario i Example dialogue twojej persony, połączone znakami nowej linii. Puste pola są pomijane. Pole Public face nie jest uwzględniane. |
+| `{{persona}}` | Pola Description, Personality, Backstory, Appearance, Scenario i Example dialogue twojej persony, połączone znakami nowej linii. Puste pola są pomijane. Pole Publiczne podsumowanie nie jest uwzględniane. |
 | `{{personaDescription}}` | Pole Description twojej persony. |
 | `{{personaPersonality}}` | Pole Personality twojej persony. |
 | `{{personaBackstory}}` | Pole Backstory twojej persony. |
 | `{{personaAppearance}}` | Pole Appearance twojej persony. |
 | `{{personaScenario}}` | Pole Scenario twojej persony. |
 | `{{personaOutfit}}` | Strój, którego twoja persona używa w tym czacie, z sekcji **Wardrobe** (Garderoba). Puste, gdy nie ma stroju. |
-| `{{personaPublicFace}}` | Pole Public face twojej persony: co inni mogliby o tobie wiedzieć. |
+| `{{personaPublicFace}}` | Pole Publiczne podsumowanie twojej persony: co inni mogliby o tobie wiedzieć. |
 
 Makra pól postaci czytają kartę bieżącej postaci:
 
@@ -56,7 +56,7 @@ Makra pól postaci czytają kartę bieżącej postaci:
 | `{{appearance}}` | Appearance |
 | `{{outfit}}` | Strój, którego postać używa w tym czacie, z sekcji **Wardrobe**. Puste, gdy nie ma stroju. Zobacz [Używanie elementu garderoby w czacie](../characters/wardrobe.md#wear-an-item-in-a-chat). |
 | `{{scenario}}` | Scenario |
-| `{{publicFace}}` | Public face |
+| `{{publicFace}}` | Publiczne podsumowanie |
 | `{{example}}` | Example dialogue |
 | `{{charSysInfo}}` | System prompt |
 | `{{charPostHistory}}` | Post-history instructions |
@@ -78,7 +78,7 @@ Te cztery makra działają wyłącznie w trybie Conversation mode. W każdym inn
 | `{{persona_about}}` | Bieżące pole About me twojej persony. |
 | `{{convo_behavior}}` | Tekst z pola **Convo behavior** postaci, ale tylko wtedy, gdy ustawienie wstawiania kieruje go właśnie do tego makra. |
 
-Te pola edytuje się w sekcji **Conversation** w panelu **Character editor** i w panelu **Persona editor**. Pełną konfigurację opisuje przewodnik [Profile w trybie Conversation mode](../conversation/profiles.md).
+Te pola edytuje się w części **Profil Conversation** w panelu **Edytor postaci** i w panelu **Edytor persony**. Pełną konfigurację opisuje przewodnik [Profile w trybie Conversation mode](../conversation/profiles.md).
 
 ## Makra rozmieszczenia w trybie Conversation
 
@@ -110,7 +110,7 @@ Te makra opisują bieżący czat i bieżące zapytanie.
 | `{{gameStoryboardKeyframeCount}}` | Bieżąca wartość docelowa **Keyframes per turn** w trybie Game mode, od 1 do 200. Domyślnie `3`. |
 | `{{agent::TYPE}}` | Zapisany wynik agenta danego typu. |
 
-`{{reasoning}}` podaje poziom, który dostaje model, po nałożeniu na siebie ustawień presetu, modelu i czatu. **Maximum** pokazuje się jako najwyższy poziom, jaki model przyjmuje, więc może to być `max`, `xhigh` albo `high`. Ponieważ `off` czyta się jako fałsz, `{{#if reasoning}}` zachowuje blok tylko wtedy, gdy model myśli. Jeśli twój preset lub czat ma już własną zmienną o nazwie `reasoning`, to ta zmienna zachowuje nazwę.
+`{{reasoning}}` podaje poziom, który dostaje model, po nałożeniu na siebie ustawień presetu, połączenia i czatu. **Maksymalny** pokazuje się jako najwyższy poziom, jaki model przyjmuje, więc może to być `max`, `xhigh` albo `high`. Ponieważ `off` czyta się jako fałsz, `{{#if reasoning}}` zachowuje blok tylko wtedy, gdy model myśli. Jeśli twój preset lub czat ma już własną zmienną o nazwie `reasoning`, to ta zmienna zachowuje nazwę.
 
 Wartość `{{lastGenerationType}}` to prosta etykieta. W aplikacji pojawiają się między innymi `normal`, `continue`, `regenerate`, `impersonate`, `guided`, `autonomous`, `turn_game`, `preview`, `game_setup`, `lorebook_scan` i `retry_agents`. Ta lista może się rozrastać, więc traktuj ją jako przykłady, a nie zamknięty zbiór.
 
@@ -190,6 +190,8 @@ Te makra wprowadzają do promptów element przypadku. Makro losowe (`{{random}}`
 | `{{random:X:Y}}` | Losowa liczba całkowita z przedziału od X do Y, razem z krańcami. |
 | `{{random::A::B::C}}` | Losuje jedną opcję, a potem rozwija makra tylko w wybranej opcji. |
 | `{{random::A@2::B@0.5}}` | Losowanie z wagami. Zasady opisuje sekcja niżej. |
+| `{{random:A,B,C}}` | Forma z aplikacji SillyTavern: wybiera jedną z opcji rozdzielonych przecinkami. Wpisz `\,`, żeby użyć przecinka wewnątrz opcji. |
+| `{{pick::A::B}}` lub `{{pick:A,B}}` | Jak losowy wybór, ale zachowuje ten sam wybór przez cały czat. |
 | `{{roll:XdY}}` | Suma rzutu kością. Na przykład `{{roll:2d6}}` rzuca dwiema sześciościennymi kośćmi i dodaje wyniki. `{{roll:d20}}` rzuca jedną kością, a `{{roll:1d8+3}}` dodaje 3 do wyniku rzutu. |
 
 Oto prosty przykład losowego wyboru do skopiowania:

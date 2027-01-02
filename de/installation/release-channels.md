@@ -33,7 +33,7 @@ Die Desktop-App kommt mit **Latest stable**. Du wechselst den Kanal in der App. 
 
 ### Zu ui/kolacheee oder Staging/UAT wechseln
 
-1. Öffne **Settings → Advanced → Server & updates** (Einstellungen → Erweitert → Server und Updates) und such **Release channel** (Release-Kanal).
+1. Öffne **Einstellungen → Erweitert → Updates** und such **Release-Kanal**.
 2. Wähle **ui/kolacheee** oder **Staging/UAT**. Die Zeile darunter sagt, was das für ein Kanal ist.
 3. Klick auf **Switch channel** (Kanal wechseln) und dann in der Frage der App auf **Accept** (annehmen).
 4. Klick auf **Restart now** (Jetzt neu starten) oder auf **Later** (Später), um beim nächsten Start der App zu wechseln.
@@ -96,7 +96,7 @@ Das gilt für Marinara, das mit `start.bat`, `start.sh` oder Termux installiert 
 ### In den Einstellungen wechseln
 
 1. Öffne Marinara unter `http://127.0.0.1:7860` auf dem Computer, auf dem es läuft.
-2. Öffne **Settings → Advanced → Server & updates** (Einstellungen → Erweitert → Server und Updates) und such **Release channel** (Release-Kanal).
+2. Öffne **Einstellungen → Erweitert → Updates** und such **Release-Kanal**.
 3. Wähle **ui/kolacheee**, **Staging/UAT** oder **Latest stable**.
 4. Klick auf **Switch to** (Wechseln zu) mit dem Namen des Kanals. Während es läuft, zeigt der Knopf **Switching…** (Wird gewechselt …).
 5. Warte auf die Meldung „Update applied successfully. Please relaunch the app to use the new version.“ (Update erfolgreich angewendet. Starte die App neu, um die neue Version zu nutzen.). Marinara beendet sich dann. Starte es mit deinem Launcher wieder.

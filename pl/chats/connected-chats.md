@@ -31,6 +31,7 @@ Jeśli wolisz zacząć od czatu Roleplay lub Game, otwórz w nim **Chat settings
 Otwórz **Chat settings → Connected chats** i kliknij przycisk rozłączenia (z etykietą **Disconnect**). To kasuje też oczekujące wpływy i zapisane notatki związane z tym połączeniem. Usunięcie czatu również go rozłącza.
 
 <a id="out-of-character-or-part-of-the-story"></a>
+
 ## Poza fabułą albo część fabuły
 
 Pod połączonym czatem sekcja **Connected chats** pokazuje opcję **The Conversation is** (czat Conversation jest). Wybór jest taki sam w ustawieniach obu czatów, więc możesz go zmienić w każdym z nich:
@@ -46,8 +47,8 @@ Niektóre połączenia zaczynają się inaczej albo nie dają wyboru:
 - Połączenie z Game nie daje wyboru, podobnie jak trwająca scena.
 
 <a id="count-the-roleplay-as-time-together"></a>
-
 <a id="time-together"></a>
+
 ## Wspólny czas
 
 **Time together** (wspólny czas) to przełącznik w sekcji **Connected chats** czatu Conversation połączonego z czatem Roleplay lub Game. Pojawia się też w czacie prywatnym otwartym z Roleplay i wtedy liczy czas spędzony w tym Roleplay. Domyślnie jest wyłączony.
@@ -61,6 +62,7 @@ Gdy jest włączony, twój czas z postaciami w połączonym czacie liczy się w 
 Działa tak samo, niezależnie od tego, czy czat Conversation jest poza fabułą, czy jest częścią fabuły.
 
 <a id="when-the-link-is-part-of-the-story"></a>
+
 ## Gdy połączenie jest częścią fabuły
 
 Czat Conversation to wtedy wiadomości tekstowe między tobą a postaciami z fabuły, a nie rozmowa o fabule z zewnątrz:
@@ -76,11 +78,13 @@ Czat Conversation to wtedy wiadomości tekstowe między tobą a postaciami z fab
 Czat prywatny, który otworzył Roleplay (zobacz [Pisanie do postaci z fabuły](#text-a-character-from-the-story)), zawsze jest częścią fabuły.
 
 <a id="what-the-other-chat-knows"></a>
+
 ## Co wie drugi czat
 
 Połączony czat Conversation albo czat prywatny otwarty z Roleplay czyta przed każdą odpowiedzią ostatnie 20 wiadomości z Roleplay. Marinara przedstawia je jako zdarzenia: tekst narratora z osadzonymi w nim wiadomościami tekstowymi, które narrator wysłał, oraz wiersze w rodzaju "Ylli texted Raven privately" dla kart. Narracja fabuły dociera do każdego takiego czatu. Wiadomość tekstowa, odpowiedź albo coś przekazanego dociera tylko do czatu, w którym jedna z jego postaci to wysłała lub dostała, więc prywatna wiadomość do Raven nigdy nie pojawi się w czacie grupowym, w którym Raven nie ma. **Peek prompt** pokazuje ten sam tekst, który jest używany przy tworzeniu odpowiedzi.
 
 <a id="story-details"></a>
+
 ### Szczegóły fabuły
 
 Przełącznik **Story details** (szczegóły fabuły) znajdziesz w sekcji **Connected chats** obu połączonych czatów oraz w czacie prywatnym otwartym z Roleplay. Domyślnie jest włączony, więc czat Conversation zawsze otrzymuje poniższe informacje z Roleplay.
@@ -101,7 +105,7 @@ W czacie Conversation nie uruchamia się żaden tracker. Nie wymaga to dodatkowe
 
 ### Funkcja Cross-chat awareness
 
-Czat Conversation może też wiedzieć o innych czatach swoich postaci bez żadnego połączenia. **Cross-chat awareness** to przełącznik w sekcji **Connected chats** czatu Conversation. Jego opis brzmi "Characters know what happens in their other chats". Kiedy postać występuje w kilku czatach Conversation, potrafi pamiętać to, co wydarzyło się w pozostałych, i o tym wspominać. Marinara dobiera te czaty po wspólnej postaci, a nie po wspólnym użytkowniku. Przełącznik jest domyślnie włączony.
+**Świadomość innych czatów** to przełącznik w sekcji **Połączone czaty** czatu Conversation. Jego opis brzmi "Characters know what happens in their other chats". Kiedy postać występuje w kilku czatach Conversation, potrafi pamiętać to, co wydarzyło się w pozostałych, i o tym wspominać. Marinara dobiera te czaty po wspólnej postaci, a nie po wspólnym użytkowniku. Przełącznik jest domyślnie włączony.
 
 W prompcie każdy wiersz z innego czatu podaje, kto mówił. Odpowiedź w czacie grupowym w trybie **Grouped** jest dzielona na jeden wiersz na postać, karta **From** z Roleplay jest odczytywana jako treść narracji, a informacje przekazane w odpowiedzi poleceniem `[influence]` są oznaczone jako przekazane. Wiadomości ukryte przed postacią pozostają przed nią ukryte także w jej pozostałych czatach.
 
@@ -122,6 +126,7 @@ Postacie zapisują te polecenia w swoich wiadomościach, a Marinara usuwa je z t
 Fakty zapisane poleceniem `[note]` pojawiają się w sekcji **Conversation notes** (notatki z czatu Conversation) w panelu **Chat settings** czatu fabularnego. Przy każdej notatce jest przycisk usuwania. **Clear all notes** (usunięcie wszystkich notatek) po potwierdzeniu usuwa je wszystkie i tej operacji nie da się cofnąć. Gdy nie ma żadnych notatek, sekcja informuje, że pojawią się w niej notatki zapisane poleceniem `[note]`.
 
 <a id="texts-join-the-story"></a>
+
 ### Wiadomości tekstowe dołączają do fabuły
 
 Gdy połączenie jest częścią fabuły, oraz w każdym czacie prywatnym otwartym przez Roleplay, wiadomości tekstowe po wiadomości prywatnej są traktowane jako zdarzenia w tej fabule, [dopóki oba czaty są ze sobą związane](#when-the-link-is-part-of-the-story). Twoja następna tura w Roleplay najpierw dodaje nowe wiadomości do jego historii:
@@ -137,6 +142,7 @@ Gdy połączenie jest częścią fabuły, oraz w każdym czacie prywatnym otwart
 Połączenie używane do rozmów poza fabułą nie dodaje do fabuły żadnych wiadomości tekstowych.
 
 <a id="seeing-what-crossed-the-link"></a>
+
 ### Co przeszło przez połączenie
 
 Karty pokazują, co wysłano z jednego czatu do drugiego. Każda ma przycisk **Open chat** (otwórz czat) prowadzący do drugiego czatu, a długi tekst ma **Show all** (pokaż wszystko). Gdy drugi czat zostanie usunięty, karta zostaje jako zapis, bez przycisku.
@@ -151,6 +157,7 @@ Karty pokazują, co wysłano z jednego czatu do drugiego. Każda ma przycisk **O
 - **Texts with Raven** w Roleplay nad twoją wiadomością: nowe wiadomości tekstowe z tego czatu. Zobacz [Wiadomości tekstowe dołączają do fabuły](#texts-join-the-story).
 
 <a id="text-a-character-from-the-story"></a>
+
 ## Pisanie do postaci z fabuły
 
 Żeby napisać do postaci bez opuszczania Roleplay, otwórz menu przycisku plusa obok pola wiadomości i wybierz **Text a character** (napisz do postaci) albo wpisz `/dm`. Wybierz, do kogo piszesz, i napisz wiadomość. Przy połączonym czacie Conversation lista zaczyna się też od **Everyone in the linked chat** (wszyscy w połączonym czacie): wiadomość trafia tam jak zwykła, a grupa odpowiada jak zwykle. Gdy wybierzesz jedną postać, a w połączonym czacie jest ich kilka, wiadomość zaczyna się od `@Name`, żeby ta postać odpowiedziała. **Send to** (wyślij do) pozwala wybrać **Linked chat** (połączony czat) albo **Private chat** (czat prywatny). Bez połączonego czatu Conversation albo gdy tej postaci w nim nie ma, wiadomość trafia do czatu prywatnego z nią, który Marinara tworzy za pierwszym razem.
@@ -175,9 +182,10 @@ W przypadku każdej innej wiadomości:
 Przy `group` wiadomość trafia do wszystkich w połączonym czacie, bez wybierania postaci. Gdy ten czat jest poza fabułą, jest to tam zwykła wiadomość, a nie część fabuły.
 
 <a id="switching-between-connected-chats"></a>
+
 ## Przeskakiwanie między połączonymi czatami
 
-Gdy połączenie istnieje, w obu czatach pojawia się przycisk **Connected chat** (połączony czat, ikona podwójnej strzałki). Na komputerze zaczyna w prawym górnym rogu i można go przeciągać. Na telefonie otwórz menu **Chat tools** (narzędzia czatu) z trzema kropkami, otwórz **Connected chat** i wybierz **Switch to** (przełącz na) z nazwą drugiego czatu.
+Gdy połączenie istnieje, w obu czatach pojawia się przycisk **Połączony czat** (połączony czat, ikona podwójnej strzałki). Na komputerze zaczyna w prawym górnym rogu i można go przeciągać. W klasycznym układzie na telefonie otwórz menu **Narzędzia czatu** z trzema kropkami, otwórz **Połączony czat** i wybierz **Przełącz na** z nazwą drugiego czatu.
 
 Żeby trzymać tę kontrolkę wewnątrz Chat settings, wybierz **Put back in Chat settings** (przeniesienie do Chat settings). Pojawia się wtedy jako osobna sekcja **Connected chat**. Użyj przycisku wydzielania w tej sekcji, żeby znów zrobić z niej osobne okno.
 

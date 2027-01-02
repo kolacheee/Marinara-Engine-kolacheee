@@ -73,7 +73,7 @@ Marinara 在磁盘上同一时间只保留一个 Sidecar 模型。选另一个�
 
 两个开关都关时，模型不会自己启动。开启其中一个，或者有聊天或工作用到它时，它才会启动。要为它分配其他工作，打开 Connections 页面上的 **任务 ›**（见[为每项工作选择模型](connecting-to-a-provider.md#choosing-the-model-for-each-job)）。启用智能体的方法见[记忆功能与聊天摘要](../agents/memory.md)。
 
-在 Game Mode 的设置里，**Scene effects model**(场景效果模型) 可以使用 Sidecar。见 [Game Mode：入门](../game/getting-started.md)。
+在 Game mode 的设置里，**场景效果模型** 可以使用 Sidecar。见 [Game mode：入门](../game/getting-started.md)。
 
 ### 世界书嵌入
 
@@ -89,7 +89,7 @@ Marinara 在磁盘上同一时间只保留一个 Sidecar 模型。选另一个�
 
 1. 打开一个聊天，点击聊天输入框里的模型按钮（芯片图标）。
 2. 在 **Model for this chat**(此聊天的模型) 里选 **Sidecar（设备端）**。它在列表最下面，模型下载完成后才会出现。
-3. 发一条消息。会弹出一条警告，说明这个模型很小，回复可能又慢又短、质量偏低。
+3. 发一条消息。这个模型很小，回复可能又慢又短、质量偏低。
 
 ## 运行时设置
 
@@ -124,14 +124,14 @@ Marinara 在磁盘上同一时间只保留一个 Sidecar 模型。选另一个�
 | --- | --- | --- |
 | **Native tool calls**(原生工具调用) | On | 允许模型使用工具。Professor Mari 和自定义智能体需要开启它。 |
 | **Max parallel agent jobs**(智能体最大并行任务数) | 2 | 同时运行多少个任务。1 到 16。 |
-| **Pooling type**(池化类型) | None | 模型怎样把文本转成数字，供世界书搜索使用。做世界书嵌入时选 **Mean**。 |
+| **嵌入端点** | None | 模型怎样把文本转成数字，供世界书搜索使用。做世界书嵌入时选 **平均**。 |
 | **Physical batch size** | 512 | 每批世界书嵌入处理的文本量。128 到 32768。长条目失败时调大。Gemma 通常用 1024 就行。 |
 
 有些设置因系统而异：
 
 - 在 Windows 和 Linux(x64) 上，**Runtime target** 提供 Auto detect、NVIDIA GPU、AMD GPU、Intel GPU、Vulkan GPU、CPU only 和 System llama-server。其他系统的选项更少。
-- 在 Apple Silicon 上，MLX 会自动帮你选加速器。**Runtime target**、**GPU offload**、**KV cache type**、**Native tool calls**、**Pooling type** 和 **Physical batch size** 都不显示。
-- **Max response tokens** 不限制 Game Mode 的场景分析，后者有自己的上限。
+- 在 Apple Silicon 上，MLX 会自动帮你选加速器。**运行时目标** 和 **GPU 卸载** 只显示一段说明，**KV 缓存类型**、**原生工具调用**、**嵌入端点** 和 **物理批大小** 则不显示。
+- **最大回复 token 数** 不限制 Game Mode 的场景分析，后者有自己的上限。
 - **Expert** 里的 **Diagnostics**(诊断信息) 会显示运行时构建版本、检测到的显卡和上一次的启动命令。
 
 <a id="allow-runtime-installs"></a>
@@ -163,7 +163,7 @@ Marinara 只下载为你当前版本批准的 llama.cpp、MLX 和 uv 版本，�
 
 手机和老电脑优先选 Tiny。Base 对口齿不清的语音识别更准，但启动更慢。要删除已下载的模型，点击 **Delete Local Whisper**(删除 Local Whisper，垃圾桶按钮)。卸载 Calls 也会删掉它。
 
-你的音频不会离开你的电脑，只有文字会发给你的聊天模型。要在通话中使用它，把通话的音频输入设为 Local Whisper。见 [Conversation 音频和视频通话](../conversation/calls.md)。如果改为开启 **Speech to text** 服务器，通话就会把你的语音发到那里。见[使用你自己的语音识别服务器](../conversation/calls.md#use-your-own-speech-to-text-server)。
+你的音频不会离开你的电脑，只有文字会发给你的聊天模型。要在通话中使用它，把通话的音频输入设为 Local Whisper。见 [Conversation 音频和视频通话](../conversation/calls.md)。如果改为开启 **听写** 服务器，通话就会把你的语音发到那里。见[使用你自己的语音识别服务器](../conversation/calls.md#use-your-own-speech-to-text-server)。
 
 <a id="troubleshooting"></a>
 
@@ -175,7 +175,7 @@ Marinara 只下载为你当前版本批准的 llama.cpp、MLX 和 uv 版本，�
 | **Local runtime failed to start.** 窗口会显示错误和日志文件路径。卡片会显示 **Local runtime unavailable**。 | 点击 **Retry startup**(重试启动)。还是不行就点击 **Reinstall runtime**(重新安装运行时)，或者换一个 **Runtime target**。**Continue without local AI**(不使用本地 AI，继续) 会关闭辅助开关，让 Marinara 在没有这个模型的情况下继续工作。 |
 | 运行时下载报告文件大小或 SHA-256 不匹配。 | Marinara 已经丢弃了这个文件。更新 Marinara 后再试。如果仍然失败，不要自己打开这个文件，把运行时目标和错误信息报告出来。 |
 | 世界书搜索提示本地模型未启用。 | 开启 **Use for tracker agents (roleplay)** 或 **Use for game scene analysis**，然后重新向量化。 |
-| Game Mode 横幅显示 **Local scene helper failed to start**。 | 点击横幅里的 **Open Local AI Model**(打开本地 AI 模型)，可以重试、换模型，或者关闭本地场景分析。 |
+| Game Mode 横幅显示 **本地场景辅助服务启动失败**。 | 点击横幅里的 **打开内置模型**，可以重试、换模型，或者关闭本地场景分析。 |
 
 需要更多帮助，见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
 

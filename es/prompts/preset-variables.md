@@ -18,8 +18,8 @@ De forma predeterminada, una variable con varias opciones es una elección únic
 
 ## Añadir una variable de preset
 
-1. Abre el panel **Presets** y haz clic en un preset para abrir el **Preset editor**.
-2. Ve a la pestaña **Sections** y desplázate hasta el panel **Preset variables**, abajo del todo.
+1. Abre **Biblioteca → Presets** y haz clic en un preset para abrir el **Editor de presets**.
+2. Haz clic en **Variables** en la columna izquierda del editor. En el diseño clásico, ve a la pestaña **Secciones** y desplázate hasta el panel **Variables de preset**, abajo del todo.
 3. Haz clic en **Add variable** (Añadir variable). Aparece una nueva tarjeta de variable. Haz clic en ella para expandirla.
 4. Establece el **Variable name**. El campo solo conserva letras, números y guiones bajos. Este es el nombre que escribes entre llaves.
 5. Rellena **Question (shown to user)**. El usuario lo lee al elegir.

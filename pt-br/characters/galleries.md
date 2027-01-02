@@ -4,11 +4,11 @@ A **Galeria**, parte da aba **Imagens** dos editores de personagem e de persona,
 
 ## Encontre a Galeria
 
-Todo personagem e toda persona tem a própria galeria. Abra o personagem no Character Editor (editor de personagem) ou a persona no Persona Editor (editor de persona), clique na aba **Imagens** e depois em **Galeria**, no topo dela. A galeria de um personagem tem o título **Galeria do personagem**, e a de uma persona, **Galeria da persona**. As duas funcionam do mesmo jeito.
+Todo personagem e toda persona tem a própria galeria. Abra o personagem no editor de personagem ou a persona no editor de persona, clique na aba **Imagens** e depois em **Galeria**, no topo dela. A galeria de um personagem tem o título **Galeria do personagem**, e a de uma persona, **Galeria da persona**. As duas funcionam do mesmo jeito.
 
 A galeria tem duas sub-abas:
 
-- **Images** guarda as imagens que você envia.
+- **Imagens** guarda as imagens que você envia ou cria com IA.
 - **Videos** guarda os vídeos que você envia, mais os vídeos de cena e os trechos de chamada de vídeo ligados a este personagem.
 
 A galeria do próprio chat é outra coisa. Ela guarda as ilustrações de cena e os anexos gerados daquele chat. Deixe lá a arte temporária de cena e aqui a arte que você quer manter por mais tempo.
@@ -47,7 +47,7 @@ Antes de começar: adicione uma conexão de geração de imagens.
 3. Para uma folha de stickers ou emojis, liste os nomes em **Figurinhas a desenhar** ou **Emojis a desenhar**, separados por vírgulas. Cabem até 16 em uma folha.
 4. Figurinhas e emojis podem ser desenhados a partir do avatar ou da [ficha de personagem](sprites.md#character-sheet): marque a caixa da imagem que você quer.
 5. Clique em **Gerar**.
-6. Clique em **Save as Background** (salvar como plano de fundo), **Save Stickers** (salvar stickers) ou **Save Emoji** (salvar emojis), ou em **Salvar como ficha de personagem**.
+6. Clique em **Salvar como plano de fundo**, **Salvar figurinhas** ou **Salvar emojis**, ou em **Salvar como ficha de personagem**.
 
 <a id="choose-reference-pictures"></a>
 
@@ -82,7 +82,7 @@ O emoji personalizado é uma imagem pequena no meio do texto, escrita como `:nam
 1. Abra **Imagens → Galeria** e selecione **Imagens**.
 2. Clique no pequeno botão de tag no canto superior esquerdo da imagem (dica **Tag as emoji or sticker**).
 3. Clique em **Make emoji** ou em **Make sticker**.
-4. Na caixa de diálogo **Custom Emoji** ou **Custom Sticker**, digite um nome e confirme.
+4. Na caixa de diálogo **Emoji personalizado** ou **Sticker personalizado**, digite um nome e confirme.
 
 O nome usa de 1 a 32 letras minúsculas, números e sublinhados. Os outros caracteres são convertidos para você, então "Big Grin" vira `big_grin`.
 
@@ -110,13 +110,13 @@ O botão passa a mostrar **Plano de fundo:** com os lugares. Clique nele para **
 
 As imagens criadas em um chat podem ser movidas para cá a partir da Galeria do chat com o botão de pessoa. Veja [A galeria do chat](../chats/chat-gallery.md#per-image-actions).
 
-Exportar como **Marinara Native** mantém todas as marcações (emoji, sticker e plano de fundo) junto com a galeria.
+Exportar como **Nativo do Marinara** mantém todas as marcações (emoji, sticker e plano de fundo) junto com a galeria.
 
 <a id="describe-pictures"></a>
 
 ## Descrever imagens
 
-Qualquer imagem da galeria pode ter uma descrição curta do que mostra. Os chats de Conversation usam as descrições dos emojis e stickers marcados para escolher quais oferecer (veja [Descreva emojis e stickers](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). A descrição é salva com a imagem e incluída em uma exportação **Marinara Native**.
+Qualquer imagem da galeria pode ter uma descrição curta do que mostra. Os chats de Conversation usam as descrições dos emojis e stickers marcados para escolher quais oferecer (veja [Descreva emojis e stickers](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). A descrição é salva com a imagem e incluída em uma exportação **Nativo do Marinara**.
 
 - Para escrever uma, clique no botão de tag no canto superior esquerdo da imagem e escolha **Adicionar descrição**, ou **Editar descrição** para alterá-la.
 - Para a IA escrever as descrições, clique em **Selecionar imagens**, escolha as imagens e clique em **Descrever com IA**. O modelo de **Leitura de imagens** examina cada uma e escreve uma descrição curta. Se algumas já tiverem descrição, escolha descrever só as que estão sem descrição ou todas de novo.
@@ -139,23 +139,23 @@ Qualquer imagem da galeria de um personagem pode aparecer dentro do texto do cha
 
 Funciona em:
 
-- **First Message**, **Saudações alternativas** e **Example Dialogue** no card de personagem. A pré-visualização de Markdown do campo mostra a imagem enquanto você edita.
+- **Primeira mensagem**, **Saudações alternativas** e **Exemplo de diálogo** no card de personagem. A pré-visualização de Markdown do campo mostra a imagem enquanto você edita.
 - Qualquer mensagem que um personagem envia, no Roleplay e no modo Conversation.
 - Chats em grupo. Em uma resposta com vários falantes, `self` é resolvido para cada falante. Se a galeria do falante não tiver o arquivo, Marinara procura nos outros personagens do chat, na ordem do chat. Se dois personagens tiverem o mesmo nome de arquivo, a imagem do próprio falante prevalece.
 
 Não funciona em:
 
-- **As suas próprias mensagens**. Elas não têm personagem falante, então uma referência `self` aparece como imagem quebrada. Para publicar você mesmo a imagem de um personagem, use a inserção do navegador de recursos do chat, que escreve a forma completa `card://characters/<id>/...`.
+- **As suas próprias mensagens**. Elas não têm personagem falante, então uma referência `self` aparece como imagem quebrada. Para publicar você mesmo a imagem de um personagem, digite na caixa de busca da **Galeria** do chat e clique na imagem. Isso escreve a forma completa `card://characters/<id>/...`.
 - **Mensagens do sistema**. Elas não mostram imagens de Markdown, então a referência aparece como texto.
 - **Galerias de persona**. As suas mensagens não têm falante, então use a forma de persona `card://personas/<id>/gallery/<file>`.
 
-Um link completo contém o id interno do personagem, e os ids são gerados de novo quando um personagem é importado, então os links completos quebram para qualquer pessoa com quem você compartilhe o personagem. A forma `self` não contém id. Ela sobrevive a uma exportação e importação **Marinara Native**, porque as imagens da galeria viajam dentro da exportação com os nomes dos arquivos. As exportações **Compatible PNG Card** e **Compatible JSON** não incluem a galeria, então nenhuma referência de galeria funciona depois de um compartilhamento desse jeito. Use **Marinara Native** quando um personagem usar imagens da galeria.
+Um link completo contém o id interno do personagem, e os ids são gerados de novo quando um personagem é importado, então os links completos quebram para qualquer pessoa com quem você compartilhe o personagem. A forma `self` não contém id. Ela sobrevive a uma exportação e importação **Nativo do Marinara**, porque as imagens da galeria viajam dentro da exportação com os nomes dos arquivos. As exportações **Card PNG compatível** e **JSON compatível** não incluem a galeria, então nenhuma referência de galeria funciona depois de um compartilhamento desse jeito. Use **Nativo do Marinara** quando um personagem usar imagens da galeria.
 
 <a id="save-web-images-from-greetings"></a>
 
 ### Salvar imagens da web das saudações
 
-Muitos cards mostram imagens de outros sites nas saudações, e esses links podem quebrar. Quando **First Message** ou **Saudações alternativas** mostram imagens da web, **Diálogo e saudações** tem um botão **Save images locally** (salvar imagens localmente).
+Muitos cards mostram imagens de outros sites nas saudações, e esses links podem quebrar. Quando **Primeira mensagem** ou **Saudações alternativas** mostram imagens da web, **Diálogo e saudações** tem um botão **Salvar imagens localmente**.
 
 1. Abra a aba **Card** e encontre **Diálogo e saudações**.
 2. Clique em **Save images locally**. Marinara baixa as imagens para a galeria e troca cada link por uma referência `card://self/gallery/...`.

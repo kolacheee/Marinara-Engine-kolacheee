@@ -8,11 +8,11 @@ Music DJ odtwarza utwory, które już istnieją. Żeby Marinara komponowała now
 
 **Music DJ** to opcjonalny agent do pobrania. Agent to pomocnik, który działa w tle czatu. Po każdej odpowiedzi Music DJ może odczytać nastrój sceny i odtworzyć pasującą muzykę.
 
-Zanim zaczniesz: otwórz **Agents** (Agenci), wybierz **Agent organizer** (organizowanie agentów) i zainstaluj agenta **Music DJ**. Po instalacji jest wyłączony. Włącz go dla czatu tak samo jak każdego innego agenta. Działa w czatach Roleplay, w trybie Game mode przez osobny przełącznik ([Music DJ w trybie Game mode](#music-dj-in-game-mode)) oraz w trybie Conversation przez komendę **Music** ([Komenda Music w trybie Conversation](#the-conversation-music-command)).
+Zanim zaczniesz: otwórz **Biblioteka → Agenci** i zainstaluj agenta **Music DJ** z zakładki **Wszystkie**. Po instalacji jest wyłączony. Włącz go dla czatu tak samo jak każdego innego agenta. Działa w czatach Roleplay, w trybie Game mode przez osobny przełącznik ([Music DJ w trybie Game mode](#music-dj-in-game-mode)) oraz w trybie Conversation przez komendę **Muzyka** ([Komenda Music w trybie Conversation](#the-conversation-music-command)).
 
 Odtwarza muzykę z trzech źródeł. Opcjonalny agent **Procedural Music** dodaje czwarte, **Procedural**, które komponuje własną muzykę.
 
-| Źródło | Potrzebne konto | Koszt | Najlepsze do |
+| Źródło | Potrzebne połączenie | Koszt | Najlepsze do |
 | --- | --- | --- | --- |
 | **Spotify** | Własne konto Spotify oraz Spotify Premium do odtwarzania | Konfiguracja za darmo, odtwarzanie w ramach Premium | Prawdziwe, konkretne utwory na twoich urządzeniach |
 | **YouTube** | Darmowy klucz API Google | Bezpłatnie | Odtwarzanie bez logowania i bez Premium |
@@ -20,7 +20,7 @@ Odtwarza muzykę z trzech źródeł. Opcjonalny agent **Procedural Music** dodaj
 
 Aktywne źródło widać jako mały odtwarzacz **Music player** (odtwarzacz muzyki) przypięty do górnego paska. Na telefonach i w wąskich oknach zmienia się w mały, pływający, okrągły widget, który da się przeciągać.
 
-Agenta Music DJ konfiguruje się w jednym wspólnym miejscu. Otwórz prawy panel **Agents**, a potem **Music DJ**. Możesz też kliknąć ikonę koła zębatego na mini odtwarzaczu (podpowiedź **Music DJ setup**).
+Agenta Music DJ konfiguruje się w jednym wspólnym miejscu. Otwórz **Biblioteka → Agenci**, a potem **Music DJ**. Możesz też kliknąć ikonę koła zębatego na mini odtwarzaczu (podpowiedź **Konfiguracja Music DJ**).
 
 ### Wybór źródła muzyki
 
@@ -124,11 +124,11 @@ Gdy czat odtwarza muzykę z Game assets (nie ma własnego folderu na tym urządz
 - **Use default** (użycie domyślnego folderu) usuwa folder tego czatu. Czat odtwarza wtedy muzykę z folderu postaci albo z domyślnego.
 - **Unlink from** (odłączenie od) razem z imieniem postaci usuwa folder postaci ze wszystkich czatów.
 
-Ten sam wybór **Apply to** pojawia się przy dodawaniu agenta Music DJ do czatu. Eksporty czatów, profile ustawień i pliki **Export profile** (eksport profilu) pomijają własny folder czatu. Eksporty agentów pomijają folder domyślny i foldery postaci. Każda ścieżka wskazuje pliki na tym serwerze, więc na innym serwerze ścieżka by nie zadziałała.
+Ten sam wybór **Zastosuj do** pojawia się przy dodawaniu agenta Music DJ do czatu. Eksporty czatów, konfiguracje czatu i pliki **Eksportuj profil** (eksport profilu) pomijają własny folder czatu. Eksporty agentów pomijają folder domyślny i foldery postaci. Każda ścieżka wskazuje pliki na tym serwerze, więc na innym serwerze ścieżka by nie zadziałała.
 
 ## Korzystanie z odtwarzacza muzyki
 
-**Music player** to kafelek na górnym pasku na komputerze i przeciągany widget na telefonie. Żeby go pokazać lub ukryć, otwórz **Settings → General → App behavior** (ustawienia, ogólne, zachowanie aplikacji) i przestaw przełącznik **Music player**. Domyślnie jest włączony. Dopóki nie zainstalujesz agenta Music DJ lub Procedural Music, przełącznik pozostaje wyłączony, a odtwarzacz jest ukryty.
+**Odtwarzacz muzyki** to kafelek na górnym pasku na komputerze i przeciągany widget na telefonie. Żeby go pokazać lub ukryć, otwórz **Ustawienia → Ogólne → Dodatki** i przestaw przełącznik **Odtwarzacz muzyki**. Domyślnie jest włączony. Gdy jest włączony, ale Music DJ nie jest zainstalowany, odtwarzacz pokazuje **Pobierz agenta Music DJ, aby skonfigurować** i przycisk **Przeglądaj agentów**.
 
 W świeżym profilu źródłem jest na początku **YouTube**. Zmienisz je okrągłym przełącznikiem źródła na odtwarzaczu (podpowiedź "Switch to ... player"), przyciskami **Music player** w edytorze albo w ustawieniach **Music DJ** w czacie.
 
@@ -174,32 +174,32 @@ Postać może wtedy podać nazwę utworu dla Spotify albo opisać utwór dla You
 
 ## Generowanie muzyki i efektów dźwiękowych
 
-Marinara potrafi też komponować nową muzykę instrumentalną i efekty dźwiękowe, bez agenta Music DJ. Tryb Game mode i pakiet Gacha Forge tworzą jedno i drugie, a **Sound cues** (sygnały dźwiękowe) w trybie Roleplay tworzą efekty dźwiękowe. Potrzebne jest do tego konto **Music & sound effects** (muzyka i efekty dźwiękowe) w usłudze ElevenLabs, SunoAPI albo na twoim własnym zgodnym serwerze. Żeby je dodać, otwórz **Connections → Add account** (połączenia, dodanie konta) i kliknij **Music**. Zobacz [Dodawanie konta muzyki i efektów dźwiękowych](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account) i [Generowane efekty dźwiękowe i muzyka](../game/game-assets.md#generated-sound-effects-and-music).
+Marinara potrafi też komponować nową muzykę instrumentalną i efekty dźwiękowe, bez agenta Music DJ. Tryb Game mode i pakiet Gacha Forge tworzą jedno i drugie, a **Sygnały dźwiękowe** (sygnały dźwiękowe) w trybie Roleplay tworzą efekty dźwiękowe. Potrzebne jest do tego połączenie **Muzyka i efekty dźwiękowe** (muzyka i efekty dźwiękowe) w usłudze ElevenLabs, SunoAPI albo na twoim własnym zgodnym serwerze. Żeby je dodać, otwórz **Biblioteka → Połączenia → Nowe połączenie** i kliknij **Muzyka**. Zobacz [Dodawanie połączenia muzyki i efektów dźwiękowych](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection) i [Generowane efekty dźwiękowe i muzyka](../game/game-assets.md#generated-sound-effects-and-music).
 
 <a id="game-music-and-sound-effects-on-a-compatible-audio-server"></a>
 
 ### Muzyka i efekty dźwiękowe gry na zgodnym serwerze audio
 
-1. W **Połączenia → Dodaj konto** kliknij **Muzyka**, a potem **Własny serwer muzyki**. Wpisz **Adres serwera** i klucz, a potem kliknij **Połącz**. Otwiera się edytor modelu konta. Żeby zamiast tego zmienić istniejące konto **Muzyka i efekty dźwiękowe**, otwórz je przez **Edytuj model** i wybierz **Własny zgodny serwer**.
+1. W **Biblioteka → Połączenia → Nowe połączenie** kliknij **Muzyka**, a potem **Własny serwer muzyki**. Wpisz **Adres serwera** i klucz, a potem kliknij **Połącz**. Otwiera się edytor modelu połączenia. Żeby zamiast tego zmienić istniejące połączenie **Muzyka i efekty dźwiękowe**, otwórz je przez **Edytuj model** i wybierz **Własny zgodny serwer**.
 2. Sprawdź adres i klucz, a potem wpisz model serwera muzyki lub efektów dźwiękowych.
 3. Ustaw **Format API generowania** i wpisz ścieżki endpointów udostępnianych przez serwer. Pusta ścieżka pozostawia daną funkcję niedostępną.
 4. Włącz **Generowanie muzyki**, **Generowanie efektów dźwiękowych** lub obie opcje.
-5. Wybierz to konto podczas konfiguracji gry albo w jej ustawieniach dźwięku. Konto mowy wybierz osobno w ustawieniach głosu zadania **Głos** (zobacz [Konfiguracja syntezy mowy (TTS)](tts-setup.md)).
+5. Wybierz to połączenie podczas konfiguracji gry albo w jej ustawieniach dźwięku. Połączenie mowy wybierz osobno w ustawieniach głosu zadania **Głos** (zobacz [Konfiguracja syntezy mowy (TTS)](tts-setup.md)).
 
-Ścieżki endpointów są dodawane do adresu bazowego konta. Dla `http://localhost:8002/v1` użyj `chat/completions`, żeby dotrzeć do `/v1/chat/completions`. Lokalne endpointy HTTP wymagają `TTS_LOCAL_URLS_ENABLED=true` w `.env`.
+Ścieżki endpointów są dodawane do adresu bazowego połączenia. Dla `http://localhost:8002/v1` użyj `chat/completions`, żeby dotrzeć do `/v1/chat/completions`. Lokalne endpointy HTTP wymagają `TTS_LOCAL_URLS_ENABLED=true` w `.env`.
 
 Obsługiwane są dwa formaty API:
 
 - **Prompt JSON → dźwięk MP3** wysyła `{ "model": "your-model", "prompt": "the requested sound", "duration": 5, "response_format": "mp3" }` i oczekuje bajtów MP3. Muzyka w grze używa czasu trwania ścieżki dla danego kontekstu (domyślnie 120 sekund). Efekty dźwiękowe żądają 5 sekund. W przypadku NanoGPT użyj adresu `https://api.nano-gpt.com/api/v1` i ścieżki endpointu `audio/speech`. NanoGPT dostaje prompt w tym polu, które odczytuje, i nie ma pola na długość, więc o długości utworu decyduje model, na przykład `google/lyria-4`.
 - **Chat Completions → dźwięk w odpowiedzi (zgodność z ACE-Step)** wysyła `model`, jeden wpis użytkownika w `messages`, `stream: false` oraz `audio_config` z `duration`, `instrumental: true` i `format: "mp3"`. Przyjmuje MP3 zawarte w `choices[0].message.audio`: albo tablicę adresów audio ACE-Step z adresem danych base64, albo obiekt z polem `data` w base64. Zobacz [kontrakt API zgodnego z ACE-Step](https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/Openrouter_API_DOC.md). Zdalne adresy wyników i asynchroniczne API zadań nie są obsługiwane.
 
-Włącz tylko funkcje zaimplementowane przez twój serwer. Sam endpoint mowy zgodny z OpenAI nie oznacza obsługi muzyki ani efektów dźwiękowych. Usługa taka jak Infermatic musi udostępniać jeden z tych formatów albo dostarczać adapter. Do natywnego generowania ElevenLabs lub SunoAPI użyj tego źródła w sekcji **Muzyka i efekty dźwiękowe**. Zobacz [przegląd kont](../connections/providers-reference.md#music--sound-effects).
+Włącz tylko funkcje zaimplementowane przez twój serwer. Sam endpoint mowy zgodny z OpenAI nie oznacza obsługi muzyki ani efektów dźwiękowych. Usługa taka jak Infermatic musi udostępniać jeden z tych formatów albo dostarczać adapter. Do natywnego generowania ElevenLabs lub SunoAPI użyj tego źródła w sekcji **Muzyka i efekty dźwiękowe**. Zobacz [przegląd połączeń](../connections/providers-reference.md#music--sound-effects).
 
 Muzyka dopasowana do kontekstu powstaje raz na obszar lub poziom spotkania i jest wykorzystywana ponownie. Powtarzane efekty dźwiękowe korzystają z pamięci podręcznej audio. Po błędzie generowania audio z pamięci podręcznej pozostaje dostępne i możesz spróbować ponownie.
 
 ## Rozwiązywanie problemów
 
-- **Brakuje mini odtwarzacza**: włącz **Music player** w **Settings → General → App behavior**.
+- **Brakuje mini odtwarzacza**: włącz **Odtwarzacz muzyki** w **Ustawienia → Ogólne → Dodatki**.
 - **Spotify nic nie odtwarza**: odtwarzanie wymaga Spotify Premium i aktywnego urządzenia Spotify. Otwórz desktopową aplikację Spotify na jakimś urządzeniu albo kliknij **Enable Marinara player** na komputerze.
 - **Okno logowania Spotify nie działa na innym komputerze**: skorzystaj z pola wklejania "Browser couldn't reach the callback?" albo ustaw `SPOTIFY_REDIRECT_URI` na serwerze.
 - **Wyszukiwanie w YouTube zawodzi**: sprawdź, czy **YouTube Data API v3** jest włączone dla twojego projektu i czy klucz nie jest ograniczony po nagłówku HTTP referrer. Po wyczerpaniu dziennego limitu spróbuj następnego dnia albo użyj innego klucza.

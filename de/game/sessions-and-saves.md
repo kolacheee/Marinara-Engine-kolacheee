@@ -18,14 +18,15 @@ Wie du zu einem früheren Moment zurückkehrst, steht unter [Wie das Spiel speic
 
 ## Session öffnen
 
-In **Session** (Sitzung) beendest du Sitzungen, startest neue und liest deinen Verlauf nach.
+Im Tab **Sitzungen** des Game-Bereichs beendest du Sitzungen, startest neue und liest deinen Verlauf.
 
 1. Öffne einen Game-Chat.
-2. Klick oder tippe nahe der oberen rechten Ecke des Chats auf die Schaltfläche **Session** (das Feder-Symbol). Du kannst sie an eine andere Stelle ziehen (siehe [Steuerungsfenster und ihre Schaltflächen](../chats/windows-and-layouts.md#control-windows-and-their-buttons)).
-3. **Session** öffnet sich am Computer als Fenster und am Handy als Panel über die ganze Breite. Die erste Zeile zeigt die aktuelle Sitzungsnummer und den Status.
-4. Es gibt zwei Tabs: **Session history** (Sitzungsverlauf) und **Journal**. Bleib für die Sitzungssteuerung auf **Session history**.
+2. Ist der Game-Bereich ausgeblendet, klick oder tipp auf die Schaltfläche mit dem Gamecontroller in der oberen Leiste (**Game-Bereich anzeigen**).
+3. Öffne den Tab **Sitzungen**. Die aktuelle Sitzung steht mit ihren Schaltflächen oben und trägt die Bezeichnung **Sitzung N (aktuell)**. Darunter folgen abgeschlossene Sitzungen.
 
-Hast du dieses Fenster mit **Put back in Chat settings** (zurück in die Chat-Einstellungen) verschoben, öffne stattdessen den Abschnitt **Session** in Chat settings.
+Der Abschnitt **Sitzung** der **Chat-Einstellungen** zeigt die Sitzungsnummer und den Status sowie **Sitzung beenden** (oder **Neue Sitzung**) und **Checkpoints**. Das Journal findest du im Tab **Tagebuch** des Game-Bereichs.
+
+Im klassischen Layout klick oder tipp nahe der oberen rechten Ecke des Chats auf **Sitzung** (das Federsymbol); auf dem Smartphone liegt die Schaltfläche im Menü **Chat-Tools**. Es öffnet sich ein Fenster mit den Tabs **Sitzungsverlauf** und **Tagebuch**. Bleib für die folgenden Schritte auf **Sitzungsverlauf**.
 
 <a id="end-a-session"></a>
 
@@ -33,9 +34,9 @@ Hast du dieses Fenster mit **Put back in Chat settings** (zurück in die Chat-Ei
 
 Beende eine Sitzung, wenn du ein Kapitel abschließen und den GM zusammenfassen lassen willst.
 
-1. Öffne **Session** und bleib auf **Session history**.
+1. Öffne den Tab **Sitzungen** des Game-Bereichs (im klassischen Layout **Sitzungsverlauf**).
 2. Ganz oben findest du die aktuelle Sitzung, beschriftet mit **Session N (current)**.
-3. Klick in dieser Zeile auf die Schaltfläche **Sitzung beenden** – das kleine Quadrat-Symbol. Die Zeile hat mehrere kleine Symbol-Schaltflächen, also fahr mit der Maus darüber, um ihre Tooltips zu lesen. Ein Dialogfenster mit dem Titel **Sitzung beenden** bittet um Bestätigung.
+3. Klick in dieser Zeile auf **Sitzung beenden** (das kleine Quadrat). Die Zeile hat mehrere kleine Symbolschaltflächen; zeig darauf, um ihre Tooltips zu lesen. **Sitzung beenden** im Abschnitt **Sitzung** der **Chat-Einstellungen** tut dasselbe. Ein Dialog mit dem Titel **Sitzung beenden** bittet dich um Bestätigung.
 4. Optional: Schreib eine Notiz in das Feld **Was soll in der nächsten Sitzung passieren (optional)?**, bis zu 5.000 Zeichen. Lass es leer, damit der GM entscheidet.
 5. Klick im Dialogfenster auf **Sitzung beenden**. Mit **Cancel** (Abbrechen) brichst du ab.
 
@@ -47,7 +48,7 @@ Wenn es nicht funktioniert hat, prüf, ob dein GM-Modell erreichbar ist. Die Zus
 
 Ist eine Sitzung abgeschlossen, heißt dieselbe Schaltfläche in ihrer Zeile **New session** (neue Sitzung).
 
-1. Öffne **Session** und wechsle zu **Session history**.
+1. Öffne den Tab **Sitzungen** des Game-Bereichs (im klassischen Layout **Sitzungsverlauf**).
 2. Klick in der Zeile der aktuellen Sitzung auf **New session** (das Play-Symbol).
 
 Der GM setzt die Geschichte mit der letzten Zusammenfassung fort und mit der Notiz, die du gegebenenfalls beim Beenden der Sitzung geschrieben hast.
@@ -99,20 +100,20 @@ Auf einer aufgeklappten Sitzung erscheinen zwei weitere Schaltflächen:
 
 Game mode legt für jede neue Kampagne eine Momentaufnahme des Setups ab, mit dem sie erstellt wurde. Spiel erst und teil die Kombination dann, wenn sie gut funktioniert.
 
-1. Öffne die Kampagne und dann **Session**.
-2. Klapp auf **Session history** den Bereich **Initial game setup** (ursprüngliches Spiel-Setup) auf.
+1. Öffne die Kampagne und den Tab **Sitzungen** des Game-Bereichs (im klassischen Layout **Sitzungsverlauf**).
+2. Klapp **Erste Spieleinrichtung** auf.
 3. Sieh dir die gespeicherten Angaben an: Abenteuer, Besetzung, Modell, Prompt, Generierungsparameter sowie Optik-, Storyboard- und Weltwerkzeug-Einstellungen.
 4. Klick auf **Copy setup** (Setup kopieren), um den Text zu kopieren, oder auf **Download setup** (Setup herunterladen), um eine Textdatei zu speichern.
 
 > **Warnung:** Der Text enthält deine langen Spielerpräferenzen und eigenen GM-Anweisungen. Eine heruntergeladene Datei enthält außerdem die Richtlinien zur Altersfreigabe und die inhaltlichen Grenzen des Spiels. Lies ihn, bevor du ihn postest. Zugangsdaten, Server-URLs, API-Keys und lokale Datenbank-IDs sind nie enthalten.
 
-Charakterkarten, Personas, Lorebooks, Modelle und Konten werden genannt, aber nicht mitgeliefert. Wer damit spielen will, braucht also eigene Entsprechungen. Kampagnen aus der Zeit vor den Momentaufnahmen können Einstellungen, die nie gespeichert wurden, nicht wiederherstellen. **Initial game setup** erscheint deshalb nur, wenn eine verlässliche Momentaufnahme vorliegt.
+Charakterkarten, Personas, Lorebooks, Modelle und Verbindungen werden genannt, aber nicht mitgeliefert. Wer damit spielen will, braucht also eigene Entsprechungen. Kampagnen aus der Zeit vor den Momentaufnahmen können Einstellungen, die nie gespeichert wurden, nicht wiederherstellen. **Erste Spieleinrichtung** erscheint deshalb nur, wenn eine verlässliche Momentaufnahme vorliegt.
 
 ## Die verborgenen Notizen des GM ansehen
 
 **Show spoilers** (das Augen-Symbol in der Zeile der aktuellen Sitzung) legt die privaten Notizen des GM zur aktuellen Sitzung offen. Wer sie liest, verdirbt sich womöglich die Wendungen der Geschichte.
 
-1. Öffne **Session** und wechsle zu **Session history**.
+1. Öffne den Tab **Sitzungen** des Game-Bereichs (im klassischen Layout **Sitzungsverlauf**).
 2. Klick in der Zeile der aktuellen Sitzung auf **Show spoilers** (das Augen-Symbol).
 
 Die Ansicht kann **World overview**, **Story arc**, **Plot twists**, **Party arcs** und die gespeicherten **Maps**, **NPCs** und **Character cards** zeigen. Um sie auszublenden, klick auf dieselbe Schaltfläche, die jetzt **Hide spoilers** heißt.
@@ -125,7 +126,7 @@ Um diese Notizen zu ändern, klick auf **Edit spoilers** (Spoiler bearbeiten), b
 
 Wenn der GM etwas falsch macht, etwa beim Ruf eines NPC oder bei einer Quest, die offen bleibt, kannst du die gespeicherten Daten selbst korrigieren.
 
-1. Öffne **Game controls** (Spielsteuerung) und wähle **Edit game data** (Spieldaten bearbeiten). Am Handy steckt **Game controls** im Drei-Punkte-Menü **Chat tools**.
+1. Öffne **Chat-Einstellungen → Game-Tools** und wähle **Spieldaten bearbeiten**. Im klassischen Layout liegt die Option unter **Spielsteuerung**, auf dem Smartphone im Drei-Punkte-Menü **Chat-Tools**.
 2. Das Fenster **Game data** (Spieldaten) öffnet sich. Eine Warnung lautet: „Hand edits can break a game. Every change is checked before it saves, and names can't change here.“
 3. Wähl einen Abschnitt aus der Liste (am Handy aus einer Reihe von Chips). Das Suchfeld findet einen Wert in allen Abschnitten gleichzeitig.
 4. Ändere Werte unter **Fields** (Felder) oder wechsle für die Rohdaten zu **JSON**.
@@ -156,12 +157,12 @@ Marinara legt außerdem automatische Checkpoints an: beim Start und beim Ende ei
 
 So kehrst du zurück:
 
-1. Öffne **Game controls → Checkpoints**. Dort stehen die neuesten zuerst.
+1. Öffne **Chat-Einstellungen → Sitzung** und klick auf **Checkpoints** (im klassischen Layout **Spielsteuerung → Checkpoints**). Die neuesten stehen oben.
 2. Klick beim gewünschten Moment auf **Load** (laden).
 
 **Load** bringt das Spiel zu diesem Moment zurück. Tracker, Karte, Geschichte, die Karten und Bögen der Party, NPCs, Journal, deine Notizen, Inventar, Sitzungszusammenfassungen, die Story-Pläne des GM, HUD-Widgets, Zeit, Wetter und Moral kehren alle dorthin zurück. Eine Systemnachricht markiert die Stelle, an der das Spiel zurückgesetzt wurde. Deine Einstellungen bleiben, wie sie sind. **Delete** (löschen) entfernt einen Checkpoint endgültig.
 
-Um nur einen misslungenen Zug rückgängig zu machen, nutze **Retry turn** (Zug wiederholen) in **Game controls** oder wechsle per Swipe zu einer anderen Version der Antwort.
+Um nur einen misslungenen Zug rückgängig zu machen, nutze **Zug wiederholen** unter **Chat-Einstellungen → Game-Tools** (**Spielsteuerung** im klassischen Layout) oder wechsle per Swipe zu einer anderen Version der Antwort.
 
 Wie du eine eigene Kopie deiner Daten anlegst, steht unter [Marinara sichern und wiederherstellen](../data/backup-and-restore.md).
 

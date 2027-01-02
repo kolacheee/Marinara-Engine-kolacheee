@@ -58,7 +58,7 @@ Chaque serveur nommé a sa propre tuile sous **Auto-hébergé**, qui renseigne c
 
 Les noms qui se terminent par `.local` (comme `http://gpu-box.local:11434/v1`) fonctionnent sans aucun réglage, comme `localhost`.
 
-Dans **Edit model** (modifier le modèle), le champ d'adresse affiche cet avertissement : "Only use URLs from providers you trust. A malicious endpoint could intercept your messages and API keys." Ne saisis qu'une adresse que tu as configurée toi-même ou en laquelle tu as pleinement confiance.
+Ne saisis qu'une adresse que tu as configurée toi-même ou en laquelle tu as pleinement confiance. Un serveur malveillant pourrait intercepter tes messages et tes clés API.
 
 Sous Windows, un serveur qui tourne peut quand même être bloqué. Si Marinara ne le détecte pas, le pare-feu Windows Defender le bloque peut-être. Ouvre **Windows Security → Firewall & network protection → Allow an app through firewall** (Sécurité Windows → Pare-feu et protection du réseau → Autoriser une application via le pare-feu), et ajoute Node.js ou le programme de ton serveur.
 
@@ -68,7 +68,7 @@ Sous Windows, un serveur qui tourne peut quand même être bloqué. Si Marinara 
 
 **Connecter** a déjà vérifié l'adresse. Pour vérifier que le modèle répond :
 
-1. Clique sur ton modèle dans le panneau **Connections**. L'éditeur de modèle s'ouvre.
+1. Dans le panneau **Connexions**, clique sur **⋯** sur le compte et choisis **Tester**. Le test vérifie que l'adresse est joignable et affiche le temps écoulé.
 2. Sous **Tests de connexion**, clique sur **Envoyer un message de test**. Ce bouton envoie un court message et affiche la réponse, avec le nombre de tokens utilisés et la raison de son arrêt. **Coupé à la limite de sortie** signifie que **Tokens de sortie maximum** l'a arrêtée.
 
 Si le test réussit, ouvre un chat et choisis le modèle dans **Modèle pour ce chat**. Voir [Choisir un modèle pour un seul chat](connecting-to-a-provider.md#choosing-a-model-for-one-chat).
@@ -103,7 +103,7 @@ Le même modèle peut répondre aux questions de décision, comme les vérificat
 
 Une connexion compatible OpenAI à un serveur sur ton propre ordinateur ou ton réseau domestique reçoit deux requêtes à la fois de Marinara, dans l'ordre des tâches : les agents qui s'exécutent avant la réponse, puis la réponse, puis les agents qui s'exécutent en parallèle ou après elle, puis tout le reste. Une des deux places reste libre pour la réponse : un tracker ou un assistant de mémoire ne fait donc jamais attendre la réponse derrière lui.
 
-Si ton serveur exécute un nombre différent de requêtes à la fois (par exemple avec `OLLAMA_NUM_PARALLEL` dans Ollama, ou le réglage de parallélisme dans LM Studio ou KoboldCpp), clique sur **Clé, adresse, solde** sur la carte de la connexion pour ouvrir **Modifier la connexion**, ouvre **Plus d'options** et règle **Requêtes parallèles** sur le même nombre (le champ affiche 2 quand il est vide). Avec deux requêtes simultanées ou plus, les trackers et les tâches en arrière-plan laissent une place libre pour la réponse. Avec 1, Marinara envoie une requête à la fois : une réponse peut donc devoir attendre qu'un tracker en cours ait terminé.
+Si ton serveur exécute un nombre différent de requêtes à la fois (par exemple avec `OLLAMA_NUM_PARALLEL` dans Ollama, ou le réglage de parallélisme dans LM Studio ou KoboldCpp), clique sur **Clé, adresse, solde** sur la carte de la connexion pour ouvrir **Modifier la connexion**, ouvre **Plus d'options** et règle **Requêtes parallèles** sur le même nombre (le champ affiche 2 quand il est vide). Avec deux requêtes simultanées ou plus, les trackers et les tâches en arrière-plan laissent une place libre pour la réponse. Avec 1, Marinara envoie une requête à la fois : une réponse peut donc devoir attendre qu'un tracker en cours ait terminé. Un compte pour un service nommé, comme OpenAI, qui passe par un proxy sur ton ordinateur n'a pas de limite tant que tu n'en définis pas une ici.
 
 ## L'interrupteur Treat as local/custom endpoint
 

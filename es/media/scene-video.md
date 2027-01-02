@@ -6,12 +6,12 @@ Los videos de escena funcionan en chats de Roleplay y de Game mode. Los chats de
 
 Game mode y **Animate illustration** (Animar ilustración) siempre parten de una imagen, así que genera o sube una primero. En Roleplay, `/video` y el botón **Video** de la Gallery siguen el ajuste **First frame** (Primer fotograma) de Illustrator. Sin un First frame elegido, no necesitan ninguna imagen.
 
-Los videos de escena necesitan un modelo de video, no un modelo de imagen. Los clips terminados se guardan con el chat y se muestran en la Gallery, donde puedes fijarlos, descargarlos o verlos.
+Los videos de escena usan un tipo de conexión distinto, **Generación de video**, no la generación normal de imágenes. Los clips terminados se guardan con el chat y se muestran en la Gallery, donde puedes fijarlos, descargarlos o verlos.
 
 ## Configurar un servicio de video
 
-1. Haz clic en **Connections** (Conexiones) en la barra superior y luego en **Add** (Añadir). Se abre la ventana **Add account** (Añadir cuenta).
-2. Haz clic en **Video** en los chips de tipo y elige un servicio. Los servicios se enumeran abajo.
+1. Abre **Biblioteca → Conexiones** y haz clic en **Nueva conexión**. Se abre la lista de servicios.
+2. Abre la pestaña **Video** y elige un servicio. Los servicios se enumeran abajo.
 3. Pega la API key (clave de API) de un servicio en la nube. La versión local de ComfyUI no necesita ninguna. SwarmUI necesita un Swarm Auth token solo si tu servidor requiere una cuenta.
 4. Haz clic en **Connect** (Conectar). En **Found in … — use it for:** (Encontrado en…, úsalo para:), marca **Video**. Si la fila tiene un campo vacío, escribe el ID del modelo. Haz clic en **Done** (Listo). NanoGPT no tiene modelo predeterminado, así que elige uno de su lista. Para ComfyUI y SwarmUI, el campo puede quedar vacío. Escribe ahí un modelo solo cuando tu flujo de trabajo usa `%model%`.
 5. Abre el modelo de video y haz clic en **Test video** (Probar video) para comprobarlo.
@@ -40,7 +40,7 @@ Para **SwarmUI**, Marinara rellena `http://127.0.0.1:7801`. Pega un flujo de tra
 
 ### Convertirlo en el modelo de video predeterminado
 
-Para usar un modelo de video cuando un chat no tiene uno propio, establece la tarea **Video** en la pestaña **Jobs** (Tareas) del panel **Connections**. Los Chat settings (Ajustes del chat) y el asistente de configuración de una partida lo muestran como **Default video provider** (Proveedor de video predeterminado). Sin un modelo del chat y sin un predeterminado, las acciones de video muestran un aviso para que elijas uno.
+Para usar un modelo de video cuando un chat no tiene uno propio, establece la tarea **Video** en la pestaña **Tareas** (**Tareas ›** bajo **Modelo principal** en la página **Conexiones**). Los ajustes del chat y la configuración de Game lo muestran como **Conexión de video predeterminada**. Sin un modelo del chat y sin un predeterminado, las acciones de video muestran un aviso para que elijas uno.
 
 ### Instrucciones para los prompts de video
 
@@ -82,9 +82,9 @@ Los chats de Roleplay y de Game mode pueden crear videos de escena desde la Gall
 
 - **First frame**: sigue el ajuste **First frame** de Illustrator. Puede ser una imagen nueva de Illustrator de la respuesta más reciente (dibujada primero y luego animada), el avatar o sprite del personaje, o ninguna imagen. Sin ninguno elegido, el clip se crea solo a partir de la historia.
 - **Avatar**: el clip empieza desde quien tu descripción nombra primero, incluida tu persona. Basta con una parte del nombre que nadie más comparta, escrita con mayúscula ("Lena" para "Dr. Lena Kowalski"). Si tu descripción no nombra a nadie, el clip empieza desde el personaje del chat.
-- **Revisión**: con **Review image and video prompts** (Mostrar los prompts de medios antes de enviar) activado, puedes revisar y editar primero el prompt del clip.
-- **Contexto**: la IA lee tantos mensajes recientes como Illustrator para una imagen —el **Context size** (Tamaño del contexto) de Illustrator, en **Agent budget** (Presupuesto del agente), en su pantalla de configuración—.
-- **Sin imagen**: cuando el clip parte sin imagen o desde un avatar, la IA describe la escena por sí misma. Sus instrucciones son **Roleplay clip director** (Director de clips de Roleplay), en **Settings → Images & video → Prompt overrides → Video prompt templates** (Configuración → Imágenes y video → Anulaciones de prompts → Plantillas de prompts de video).
+- **Revisión**: con **Revisar los prompts antes de enviarlos** activado, puedes revisar y editar primero el prompt del clip.
+- **Contexto**: la IA lee tantos mensajes recientes como Illustrator para una imagen (el **Historial del chat** de Illustrator, en **Presupuesto del agente**, en su pantalla de configuración).
+- **Sin imagen**: cuando el clip parte sin imagen o desde un avatar, la IA describe la escena por sí misma. Sus instrucciones son **Director de clips de Roleplay**, en **Configuración → Medios → Anulaciones de prompts**.
 
 El clip terminado se reproduce en línea debajo de la respuesta más reciente, incluso cuando la imagen venía de una anterior. Los clips no se abren solos en una ventana flotante. Para abrir uno en una ventana flotante, usa **Pin video to chat** (Fijar video al chat) en **Videos**. Para quitar un clip de un mensaje, usa su botón **X**. El clip sigue en la Gallery.
 
@@ -94,7 +94,7 @@ Antes de empezar: activa **Enable scene videos** en **Chat settings → Agents �
 
 1. Asegúrate de que el juego tenga una ilustración de escena. Usa **Illustrate** (Ilustrar) para crear una. El clip empieza a partir de la más reciente.
 2. Haz clic en **Video** en la fila de acciones de la parte superior de la Gallery.
-3. Si **Review image and video prompts** está activado (**Settings → Images & video → Overall generations**, Configuración → Imágenes y video → Generaciones generales), revisa o edita el prompt y haz clic en **Generate** (Generar). Cancelar no inicia una solicitud.
+3. Si **Revisar los prompts antes de enviarlos** está activado (**Configuración → Medios → Valores predeterminados de generación**), revisa o edita el prompt y haz clic en **Generar**. Cancelar no inicia una solicitud.
 4. El botón muestra **Generating...** (Generando...) y un aviso indica que la generación de video está en curso.
 5. Cuando termina, el clip aparece en **Videos**.
 
@@ -108,7 +108,7 @@ Si no hay ninguna ilustración, Marinara dice "Generate a scene illustration bef
 2. Pasa el cursor sobre la imagen.
 3. Haz clic en **Animate illustration** (el icono de película).
 
-Con la revisión de prompts activada, una ventana muestra el prompt compilado exacto, la duración, la relación de aspecto y la resolución para esa imagen. Tu edición se aplica solo a ese clip. En Roleplay, la IA que planea el movimiento lee tantos mensajes recientes como Illustrator, hasta la respuesta a la que pertenece la imagen. Sus instrucciones reutilizables son **Roleplay gallery animation director** (Director de animación de la galería de Roleplay), en **Settings → Images & video → Prompt overrides → Video prompt templates**.
+Con la revisión de prompts activada, una ventana muestra el prompt compilado exacto, la duración, la relación de aspecto y la resolución para esa imagen. Tu edición se aplica solo a ese clip. En Roleplay, la IA que planea el movimiento lee tantos mensajes recientes como Illustrator, hasta la respuesta a la que pertenece la imagen. Sus instrucciones reutilizables son **Director de animación de la galería de Roleplay**, en **Configuración → Medios → Anulaciones de prompts**.
 
 Cada clip en **Videos** se reproduce en línea con su duración y el nombre del modelo. Usa **Pin video to chat** o **Download scene video** (Descargar video de escena). Si no hay clips, la pestaña dice **No videos yet** (Aún no hay videos).
 
@@ -194,16 +194,16 @@ Cuando creas un chat de Game mode, el asistente de configuración tiene un selec
 
 ## Ajustes de generación de video
 
-Algunos valores predeterminados de video son de toda la app. Abre **Settings → Images & video** y busca **Video generation** ("Set default clip lengths for Game, Gallery, and Calls").
+Algunos valores predeterminados de video son de toda la app. Abre **Configuración → Medios** y busca **Generación de video** ("Set default clip lengths for Game, Gallery, and Calls").
 
 - **Default scene video length** (Duración predeterminada del video de escena): se usa solo cuando el modelo de video seleccionado no tiene duración propia. El valor predeterminado es 10 segundos. El rango es de 1 a 60.
-- **Video prompt templates** (Plantillas de prompts de video), en la sección **Prompt overrides** (Anulaciones de prompts) de la misma pestaña: edita los prompts de video reutilizables. **Roleplay gallery animation director** define las instrucciones que se envían al Prompt model antes de un clip de la Gallery de Roleplay. Su variable `${durationSeconds}` se convierte en la duración del clip.
+- **Anulaciones del prompt de generación de video**: edita los prompts de video reutilizables. **Director de animación de la galería de Roleplay** define las instrucciones que se envían al modelo de prompts antes de un clip de la galería de Roleplay. Su variable `${durationSeconds}` se convierte en la duración del clip.
 - **Max videos per reply** (Máximo de videos por respuesta): cuántos mensajes de video pueden enviar los personajes de Conversation en una respuesta, y cuántos clips añade Illustrator a una respuesta de Roleplay. El valor predeterminado es 3. El rango es de 1 a 10. Cada personaje de Conversation envía como máximo uno. Este límite importa en los chats grupales y cuando pides varios videos a la vez. Súbelo para que más personajes puedan enviar un clip. Bájalo para ahorrar solicitudes. Los clips que superan el límite se omiten. `/video` y el botón **Video** de la Gallery no cuentan.
 - **Animated expression length** (Duración de la expresión animada) pertenece a los sprites de retrato animado. Consulta [Expresiones animadas](animated-expressions.md).
 
 ## Storyboards
 
-El agente descargable Storyboard convierte una escena en imágenes ordenadas de fotogramas clave y puede animarlas con tu modelo de video. Consulta la [Guía del agente Storyboard](../game/storyboard.md). Para un flujo de trabajo de LTX 2.3 en ComfyUI, consulta [Storyboards con LTX 2.3 en Game mode](ltx-2-3-storyboards.md).
+El agente descargable Storyboard crea imágenes de fotogramas clave y clips ordenados en los modos Roleplay y Game. Cuando las animaciones están activadas, Marinara anima cada fotograma clave generado correctamente con el modelo de video seleccionado y el **Prompt de video del storyboard** del agente. Consulta la [Guía del agente Storyboard](../game/storyboard.md).
 
 ## Solución de problemas
 
@@ -229,7 +229,7 @@ El mensaje suele empezar con el motivo en palabras sencillas, seguido del mensaj
 
 ### Una solicitud de video sigue fallando
 
-Comprueba que la cuenta tenga una API key válida y acceso a video. Abre la cuenta en **Connections** y confirma la clave y el modelo. Para los tiempos de espera del servidor, consulta la [Referencia de configuración del servidor](../CONFIGURATION.md).
+Comprueba que la conexión tenga una API key válida y acceso a video. Abre la conexión en **Conexiones** y confirma la clave y el modelo. Para los tiempos de espera del servidor, consulta la [Referencia de configuración del servidor](../CONFIGURATION.md).
 
 ## Guías relacionadas
 

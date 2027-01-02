@@ -8,13 +8,13 @@ El JSON que pegas en Marinara es una instantánea. El JSON guardado no se mantie
 
 Instala ComfyUI, agrega los checkpoints y los nodos personalizados que tu flujo de trabajo necesite, e inicia su servidor. La dirección local habitual es `http://127.0.0.1:8188`.
 
-Si ComfyUI se ejecuta en otra computadora de tu red doméstica, su servidor debe escuchar en una dirección que Marinara pueda alcanzar. Revisa el firewall de la otra computadora si la conexión falla.
+Si ComfyUI se ejecuta en otra computadora de tu red doméstica, su servidor debe escuchar en una dirección que Marinara pueda alcanzar. Las conexiones de imágenes también requieren `IMAGE_LOCAL_URLS_ENABLED=true` en el `.env` de Marinara; consulta la [Referencia de configuración del servidor](../CONFIGURATION.md). Revisa el firewall de la otra computadora si la conexión sigue fallando.
 
 Puede que un modelo de lenguaje local y un modelo de imagen no quepan al mismo tiempo en la memoria de la GPU, sobre todo en una tarjeta de 8 GB. La cola de imágenes de Marinara impide que los trabajos de imagen se ejecuten juntos, pero no puede hacer que dos modelos cargados quepan en la misma VRAM. Si te quedas sin memoria, usa un modelo de lenguaje en la nube, ejecuta ComfyUI en otro dispositivo, o descarga un modelo antes de usar el otro.
 
 ## Crear la conexión de Marinara
 
-1. Haz clic en **Connections** (Conexiones) y luego en **Add** (Añadir). En la ventana **Add account** (Añadir cuenta), elige **ComfyUI** para un servidor local o **RunPod Serverless (ComfyUI)** para un endpoint de RunPod.
+1. Abre **Biblioteca → Conexiones** y haz clic en **Nueva conexión**. En la pestaña **Imagen**, elige **ComfyUI** para un servidor local o **RunPod Serverless (ComfyUI)** para un endpoint de RunPod.
 2. Para ComfyUI local, ingresa su dirección (`http://127.0.0.1:8188`). No se necesita API key (clave de API), a menos que un proxy delante de ComfyUI la pida (consulta [Usar un proxy con autenticación](#use-an-authenticated-proxy)). Con el campo **ComfyUI workflow (optional)** (Flujo de trabajo de ComfyUI: opcional) vacío, Marinara usa un flujo de trabajo básico integrado de texto a imagen.
 3. Para RunPod, ingresa tu API key y el **RunPod endpoint ID** (ID del endpoint de RunPod). Se requiere un flujo de trabajo personalizado.
 4. Configura **Local image defaults** (Valores predeterminados de imagen local) en el modelo de imagen. Estos valores reemplazan los marcadores de posición correspondientes en tu flujo de trabajo.
@@ -26,14 +26,14 @@ Si no funcionó, consulta [Solución de problemas](#troubleshooting).
 
 ## Usar un proxy con autenticación
 
-ComfyUI en sí no tiene inicio de sesión. Cuando un proxy delante de ComfyUI pide un token o encabezados adicionales, Marinara los envía con cada solicitud a ComfyUI: cola, historial, descarga de imágenes, subida de referencias y lista de modelos. El token se guarda en la cuenta, y los encabezados, en el modelo de imagen o de video.
+ComfyUI en sí no tiene inicio de sesión. Cuando un proxy delante de ComfyUI pide un token o encabezados adicionales, Marinara los envía con cada solicitud a ComfyUI: cola, historial, descarga de imágenes, subida de referencias y lista de modelos. El token se guarda en la conexión, y los encabezados, en el modelo de imagen o de video.
 
-1. Si el proxy comprueba un token, abre **Connections**, edita la cuenta de ComfyUI e ingresa el token en **API key** (clave de API). Marinara lo envía como un encabezado `Authorization: Bearer`. Un valor que ya incluye un esquema, como `Basic ...`, se envía tal cual.
-2. Guarda la cuenta.
+1. Si el proxy comprueba un token, abre **Conexiones**, edita la conexión de ComfyUI e ingresa el token en **API key**. Marinara lo envía como un encabezado `Authorization: Bearer`. Un valor que ya incluye un esquema, como `Basic ...`, se envía tal cual.
+2. Guarda la conexión.
 3. Si el proxy necesita encabezados adicionales que no sean secretos, abre el modelo de imagen o de video y despliega **Local image defaults** o **Video defaults** (Valores predeterminados de video). Ingresa un objeto JSON en **Custom request headers** (Encabezados de solicitud personalizados).
 4. Guarda el modelo y elige **Test image** o **Test video** (Probar video). Un 401 o un 403 significa que el proxy rechazó las credenciales.
 
-> **Advertencia:** Nunca pegues secretos en **Custom request headers**. Usa **API key** para los secretos. Las exportaciones de cuentas no incluyen la clave.
+> **Advertencia:** Nunca pegues secretos en **Encabezados de solicitud personalizados**. Usa **API key** para los secretos. Las exportaciones de conexiones no incluyen la clave.
 
 ## Construir y exportar un flujo de trabajo
 
@@ -51,7 +51,7 @@ Un flujo de trabajo en formato API es diferente del flujo de trabajo normal del 
 
 ## Flujos de trabajo de video de ComfyUI
 
-Añade una cuenta de **ComfyUI** y abre su modelo de video. Pega un flujo de trabajo en formato API en el campo **ComfyUI workflow (required)** (Flujo de trabajo de ComfyUI: obligatorio). WAN 2.2 y otros grafos de video locales son compatibles siempre que el mismo flujo de trabajo se ejecute en ComfyUI y guarde un MP4 mediante una salida como el nodo central **SaveVideo**.
+Añade una conexión de **ComfyUI** y abre su modelo de video. Pega un flujo de trabajo en formato API en el campo **Flujo de trabajo de ComfyUI (obligatorio)**. WAN 2.2 y otros grafos de video locales son compatibles siempre que el mismo flujo de trabajo se ejecute en ComfyUI y guarde un MP4 mediante una salida como el nodo central **SaveVideo**.
 
 Los flujos de trabajo de video pueden usar estos marcadores de posición, que se mantienen entre comillas:
 
@@ -69,7 +69,7 @@ Los flujos de trabajo de video pueden usar estos marcadores de posición, que se
 
 Los flujos de trabajo de storyboards de LTX 2.3 también pueden usar `%global_prompt%`, `%local_prompts%` y `%segment_lengths%`. Consulta [Storyboards de LTX 2.3](ltx-2-3-storyboards.md#placeholders).
 
-Marinara encola el flujo de trabajo, espera a que termine y descarga el MP4 nombrado en una salida `gifs` o `images`. Las acciones de imagen a video proporcionan `%reference_image_name%`; las pruebas de conexión solo de texto no lo hacen, así que mantén esa entrada opcional cuando el mismo flujo de trabajo deba admitir ambas.
+Marinara encola el flujo de trabajo mediante `/prompt`, consulta `/history` y descarga el MP4 nombrado en una salida `gifs` o `images`. Las acciones de imagen a video proporcionan `%reference_image_name%`; las pruebas de conexión solo de texto no lo hacen, así que mantén esa entrada opcional cuando el mismo flujo de trabajo deba admitir ambas.
 
 Los renderizados locales de WAN pueden superar los 30 minutos en GPUs de gama media. Los trabajos de video de ComfyUI usan `VIDEO_GEN_TIMEOUT_MS`, no el `COMFYUI_GEN_TIMEOUT` que es solo para imágenes. Si un flujo de trabajo válido se corta antes de tiempo, aumenta **Video generation** (Generación de video) en **Settings → Advanced → Request timeouts** (Configuración → Avanzado → Tiempos de espera de las solicitudes) y reinicia Marinara.
 
@@ -81,7 +81,7 @@ Para una conexión de **ComfyUI local**, mantén cada marcador de posición dent
 
 Para una conexión de **RunPod Serverless (ComfyUI)**, mantén entre comillas los marcadores de posición de texto como `"%prompt%"`, `"%model%"` y `"%sampler%"`, pero deja sin comillas los marcadores de posición numéricos como `%width%`, `%height%`, `%seed%`, `%steps%`, `%cfg%`, `%denoise%` y `%clip_skip%`. La sustitución de RunPod ocurre antes de que Marinara analice el flujo de trabajo, así que el número insertado hace que el JSON enviado sea válido. El editor de conexiones puede marcar temporalmente esta plantilla como JSON no válido porque el token sin comillas no se reemplaza hasta el momento de la generación; esta advertencia no impide que se guarde.
 
-Las partes relevantes de un flujo de trabajo API **local** básico pueden verse así:
+Las partes relevantes de un flujo de trabajo API **Local** básico pueden verse así:
 
 ```json
 {

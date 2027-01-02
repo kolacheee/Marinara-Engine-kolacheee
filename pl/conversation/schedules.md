@@ -4,6 +4,11 @@ Wiadomości autonomiczne to wiadomości, które postać wysyła do ciebie pierws
 
 Harmonogramy są opcjonalne. Przy wyłączonych harmonogramach postacie nadal odzywają się same zależnie od swojej gadatliwości (jak często postać zaczyna rozmowę) i twojej obecności.
 
+Ile trwa "jakiś czas":
+
+- **Z harmonogramem:** czas oczekiwania postaci zapisany w jej harmonogramie; 2 godziny, chyba że harmonogram mówi inaczej (trzy razy dłużej, gdy postać jest zajęta).
+- **Bez harmonogramu:** od około 30 minut dla bardzo rozmownej postaci do 6 godzin dla małomównej (gadatliwość 50 oznacza około 3 godzin). Gdy twój status to **Bezczynny**, czas jest krótszy: od 10 minut do 3 godzin.
+
 Jeśli potrzebujesz tylko harmonogramu, przejdź do sekcji [Włącz harmonogramy](#turn-on-schedules).
 
 ## Włącz wiadomości autonomiczne
@@ -41,7 +46,9 @@ Postać może też mieć własny **Daily safety limit** (ustawiany w jej harmono
 
 ## Włącz harmonogramy
 
-1. W **Chat settings → Autonomous messaging** włącz **Schedules** (harmonogramy). (W kreatorze nowego czatu ta sama opcja nazywa się **Generate schedules**.) Istniejące harmonogramy pojawiają się od razu.
+Zanim zaczniesz: włącz **Autonomiczne wiadomości**.
+
+1. W **Ustawienia czatu → Autonomiczne wiadomości** włącz **Harmonogramy**. Istniejące harmonogramy pojawiają się od razu.
 2. Wybierz swoją strefę czasową w polu pod spodem.
 3. Kliknij **Generate** (generuj), aby utworzyć harmonogramy dla postaci, które ich nie mają. Gdy harmonogramy już istnieją, przycisk nazywa się **Regenerate**.
 4. Poczekaj na koniec. Pojawi się wtedy lista **Edit schedules** z jednym wierszem na postać. Wiersz podaje, ile dni jest wypełnionych (na przykład **3 days scheduled**), albo **Create schedule**. Lista pokazuje się dopiero wtedy, gdy harmonogramy istnieją.
@@ -51,7 +58,7 @@ Harmonogram należy do postaci i jest używany w każdym czacie Conversation. Wy
 
 Każde żądanie harmonogramu używa modelu zadania **Schedules** w **Connections → Jobs**. Dopóki to zadanie nie ma modelu, używa modelu czatu albo Main, gdy żaden czat nie jest otwarty. Model **If it fails** tego zadania odpowiada raz, gdy pierwszy zwróci błąd. Zarówno **Character schedule manager** (menedżer harmonogramów postaci), jak i edytor harmonogramu mają listę **Generation model**, która zastępuje zadanie tylko dla tego okna; ten wybór nie jest zapisywany. Odnowienia i inne miejsca, które generują harmonogramy, używają tego zadania.
 
-Automatyczne tygodniowe odnawianie jest wyłączone, chyba że włączysz **Renew weekly** (odnawiaj co tydzień) dla tej postaci w oknie **Character schedule manager**. Otworzysz je przyciskiem kalendarza na dole panelu **Chats**, na zakładce **CONVO**, obok pola statusu.
+Automatyczne tygodniowe odnawianie jest wyłączone, chyba że włączysz **Odnawiaj co tydzień** (odnawiaj co tydzień) dla tej postaci w oknie **Menedżer harmonogramów postaci**. Otworzysz je przyciskiem kalendarza na dole listy czatów, obok pola statusu.
 
 Aplikacja próbuje odnowić harmonogram raz dla każdego czatu przy każdym wczytaniu strony aplikacji. Jeśli się to nie uda, nie próbuje ponownie, dopóki nie wczytasz strony od nowa. Kliknij **Generate**, aby spróbować jeszcze raz.
 
@@ -145,22 +152,24 @@ Otwórz **Schedule AI**, aby model przepisał harmonogram. Wybierz jedną opcję
 
 Jeśli to nie zadziałało: twój szkic zostaje zachowany. Jeśli wywołanie nadal się nie udaje po użyciu modelu **If it fails**, kliknij przycisk jeszcze raz. Odpowiedź, którą model napisał w złym formacie, nie trafia do modelu **If it fails**. Kliknij **Stop** albo zamknij edytor, aby przerwać trwające żądanie. Jeśli edytor pokazuje **Edit generated schedule JSON**, model zwrócił tekst, którego nie dało się odczytać. Popraw tam tekst i kliknij **Apply to draft**.
 
-### Bloki dzienne
+### Codzienne aktywności
 
-Każdy dzień od poniedziałku do niedzieli ma własny wiersz. Pusty dzień pokazuje **No blocks scheduled for this day**. Każdy blok ma status, zakres czasu, taki jak `09:00-11:30`, i krótką aktywność, taką jak `at work`.
+Każdy dzień od poniedziałku do niedzieli ma własny wiersz. Pusty dzień pokazuje **Brak aktywności zaplanowanych na ten dzień.**. Każda aktywność ma status, zakres czasu, taki jak `09:00-11:30`, i krótki opis, taki jak `at work`.
 
-1. Kliknij **Add block** pod danym dniem.
+1. Wybierz dzień (na telefonie naciśnij jego etykietę nad widokiem dnia), a potem kliknij **Dodaj aktywność** nad aktywnościami tego dnia. Strona harmonogramów otwiera się na dzisiejszym dniu, więc jego aktywności można od razu edytować. Nowa aktywność trafia na koniec listy dnia i zostaje podświetlona. Zaczyna jako `09:00-10:00`, **Online**, `free`. Na telefonie **Dodaj aktywność** jest też obok nazwy dnia nad widokiem dnia. Możesz również nacisnąć pustą godzinę w widoku dnia: w ten sam sposób zostanie dodana godzinna aktywność `free`, zaczynająca się o tej godzinie. Wiersz z przyciskiem **Zapisz harmonogram** pozostaje u góry ekranu podczas przewijania.
 2. Wybierz status: **Online**, **Away**, **Busy** lub **Offline**.
 3. Wpisz zakres czasu i aktywność.
 4. Kliknij **Save schedule**. Przycisk **Cancel** zamyka edytor bez zapisu.
 
-Użyj ikony kosza, aby usunąć blok. Aby przepisać jeden dzień, wpisz wskazówkę w polu **Guide Monday** (albo innego dnia) i kliknij **Regenerate Monday**.
+Użyj ikony kosza, aby usunąć aktywność. Aby przepisać jeden dzień, wpisz wskazówkę w polu **Guide Monday** (albo innego dnia) i kliknij **Regenerate Monday**.
 
-Podczas bloku **Offline** postać nigdy nie pisze pierwsza i zostawia twoje wiadomości bez odpowiedzi. Podczas bloku **Busy** czeka trzy razy dłużej niż zwykle.
+Podczas aktywności **Offline** postać nigdy nie pisze pierwsza i zostawia twoje wiadomości bez odpowiedzi. Podczas aktywności **Zajęty** czeka trzy razy dłużej niż zwykle.
+
+Gdy na bieżącą porę nie przypada żadna aktywność, postać ma status **Online** i aktywność `free`, a **Menedżer harmonogramów postaci** pokazuje **Wolne**.
 
 ### Przenieś harmonogram między postaciami
 
-Kliknij **Export schedule**, aby pobrać szkic jako plik JSON (bloki tygodniowe, podsumowanie, gadatliwość, momenty odezwań i czasy). W edytorze innej postaci kliknij **Import schedule**, aby go wczytać. Aplikacja sprawdza plik i przenosi harmonogram na bieżący tydzień. Nic nie zostaje zapisane, dopóki nie klikniesz **Save schedule**.
+Kliknij **Eksportuj harmonogram**, aby pobrać szkic jako plik JSON (aktywności tygodniowe, podsumowanie, gadatliwość, momenty odezwań i czasy). W edytorze innej postaci kliknij **Importuj harmonogram**, aby go wczytać. Aplikacja sprawdza plik i przenosi harmonogram na bieżący tydzień. Nic nie zostaje zapisane, dopóki nie klikniesz **Zapisz harmonogram**.
 
 ## Odpowiedź, gdy postać jest offline
 

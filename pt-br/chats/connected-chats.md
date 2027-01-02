@@ -102,7 +102,7 @@ Nenhum tracker roda na Conversation e não há requisição extra. Os campos que
 
 ### Cross-chat awareness
 
-Mesmo sem ligação, uma Conversation pode saber dos outros chats dos personagens. **Cross-chat awareness** (consciência entre chats) é um botão liga/desliga na seção **Connected chats** de uma Conversation. A descrição diz "Characters know what happens in their other chats". Quando um personagem está em mais de um chat de Conversation, ele pode lembrar e mencionar o que aconteceu nos outros. Marinara encontra esses chats pelo personagem compartilhado, não pelo usuário compartilhado. A opção vem ativada por padrão.
+**Consciência entre chats** é um botão liga/desliga na seção **Chats conectados** de uma Conversation. A descrição diz "Characters know what happens in their other chats". Quando um personagem está em mais de um chat de Conversation, ele pode lembrar e mencionar o que aconteceu nos outros. Marinara encontra esses chats pelo personagem compartilhado, não pelo usuário compartilhado. A opção vem ativada por padrão.
 
 No prompt, cada linha de outro chat nomeia quem falou. Uma resposta em um chat em grupo no modo **Grouped** é dividida em uma linha por personagem, um cartão **From** de um Roleplay aparece como o que a história disse, e o que uma resposta repassou com `[influence]` aparece como informação repassada. As mensagens ocultas para um personagem continuam ocultas para ele nos outros chats também.
 
@@ -182,7 +182,7 @@ Com `group`, a mensagem vai para todos no chat ligado, sem escolher um personage
 
 ## Alternar entre chats conectados
 
-Com uma ligação feita, aparece nos dois chats um botão **Connected chat** (chat conectado), que é um ícone de seta dupla. No computador, ele começa no canto superior direito, e você pode arrastá-lo. No celular, abra o menu de três pontos **Chat tools** (ferramentas do chat), abra **Connected chat** e escolha **Switch to** (alternar para) e o nome do outro chat.
+Com uma ligação feita, aparece nos dois chats um botão **Chat conectado**, que é um ícone de seta dupla. No computador, ele começa no canto superior direito, e você pode arrastá-lo. No layout clássico no celular, abra o menu de três pontos **Ferramentas do chat**, abra **Chat conectado** e escolha **Alternar para** e o nome do outro chat.
 
 Para manter o controle dentro de Chat settings, escolha **Put back in Chat settings** (devolver para as configurações do chat). Ele passa a aparecer como uma seção própria, **Connected chat**. Use o botão de destacar dessa seção para transformá-lo de novo em uma janela separada.
 

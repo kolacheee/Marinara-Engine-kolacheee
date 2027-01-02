@@ -70,7 +70,7 @@ Dois botões ajudam a organizar os perfis:
 - **Hybrid**: mistura de frases e tags. Uma escolha geral segura.
 - **Danbooru tags**: tags curtas no estilo Danbooru, separadas por vírgula. Melhor opção para checkpoints SDXL de anime, como Illustrious, Pony e NovelAI.
 - **Tags**: palavras-chave curtas separadas por vírgula, sem a convenção do Danbooru.
-- **Natural language**: frases simples. Melhor opção para modelos que leem prosa, como DALL-E e os modelos Z-Image Turbo.
+- **Linguagem natural**: frases simples. Melhor opção para modelos que leem prosa, como GPT Image e os modelos Z-Image Turbo.
 - **Desativada**: mantém o texto montado do prompt na ordem original, inclusive as tags repetidas. Escolha esta opção quando o modelo de imagem precisar de sequências exatas de tags.
 
 ### Gramática do prompt: Desativada
@@ -91,7 +91,7 @@ Você pode selecionar a gramática **Desativada** em um perfil que acrescenta ta
 
 ## A bancada de testes
 
-A **Test bench** (bancada de testes), dentro do editor de Style Profiles, mostra exatamente o que Marinara enviaria, sem gerar uma imagem de verdade.
+A **Bancada de testes**, dentro do editor de Style Profiles, mostra exatamente o que Marinara enviaria, sem gerar uma imagem de verdade.
 
 1. Escolha um **Image kind** (tipo de imagem), por exemplo retrato ou plano de fundo.
 2. Digite um prompt aproximado no campo **Sample input** (entrada de exemplo).
@@ -105,7 +105,7 @@ Antes de qualquer pedido de imagem sair do Marinara, o prompt é compilado com o
 
 - remove tags quase duplicadas, como uma tag de qualidade repetida;
 - move frases negativas simples, como "avoid text" ou "no watermark", para o prompt negativo;
-- preserva as suas palavras em imagens de plano de fundo, ilustração e selfie, mas destila o seu texto em tags visuais curtas que reconhece para imagens de retrato, avatar e sprite; e
+- preserva as suas palavras, exceto nas imagens de avatar: nelas, mantém apenas tags visuais curtas que reconhece, a menos que a gramática seja **Linguagem natural**; e
 - acrescenta as tags do perfil correspondentes ao tipo de imagem que está sendo criado.
 
 ## Exemplo de antes e depois
@@ -119,16 +119,16 @@ masterpiece, masterpiece, red-haired knight, no watermark
 A Test bench então mostra este **Final positive prompt**:
 
 ```
-detailed eyes, solo, upper body, portrait, looking at viewer, anime screencap, masterpiece, best quality, absurdres
+masterpiece, best quality, absurdres, anime screencap, detailed eyes, solo, portrait, upper body, looking at viewer, red-haired knight
 ```
 
 Três coisas aconteceram:
 
 - "no watermark" saiu do prompt positivo e foi para o **Final negative prompt**. A observação de limpeza contabiliza essa mudança.
-- O perfil acrescentou as próprias tags de estilo, as tags de retrato e as tags de qualidade. O "masterpiece" do resultado vem das tags do perfil, não do que você digitou.
-- O seu texto foi destilado. Em retratos, o compilador mantém apenas os trechos que reconhece como pistas visuais claras. "red-haired knight" não é um deles, por isso foi descartado.
+- O perfil acrescentou as próprias tags de qualidade e de estilo, depois as tags de retrato. O "masterpiece" do resultado vem das tags do perfil. As duas cópias que você digitou foram removidas como duplicatas.
+- As suas palavras, "red-haired knight", ficaram como você as digitou.
 
-Se as palavras do seu tema sumirem em um retrato, avatar ou sprite, experimente o tipo de imagem **illustration**. Esse tipo preserva o texto que você escreveu.
+Se as palavras do seu tema sumirem em um avatar, experimente um perfil com a gramática **Linguagem natural**. Essa gramática preserva o texto que você escreveu.
 
 ## Ordem de prioridade: chat, conexão e depois global
 

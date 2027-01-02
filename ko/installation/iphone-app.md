@@ -78,7 +78,7 @@ Marinara를 iPhone 자체에서 실행하면 일부 기능은 작동하지 않�
 | --- | --- |
 | **Built-in model**(내장 모델), 로컬 음성 인식, 내장 음성 | 서비스 계정을 쓰세요. |
 | Claude, ChatGPT, Grok 구독 | API 키를 쓰세요. 구독을 쓰려면 컴퓨터에서 실행되는 프로그램이 필요합니다. |
-| Calls, Noodle, Slurp처럼 휴대폰 버전이 없는 에이전트 | **Agent organizer**에서 확인하세요. 이런 에이전트에는 **No phone version yet**이 표시됩니다. |
+| Calls, Noodle, Slurp처럼 휴대폰 버전이 없는 에이전트 | **Library → Agents**(라이브러리 → 에이전트)에서 확인하세요. 이런 에이전트에는 **No phone version yet**이 표시됩니다. |
 | Marinara 안에서 캐릭터 카드와 로어북 다운로드 | Safari에서 파일을 다운로드한 다음 [가져오세요](../characters/import-export.md#importing-a-character). |
 | 스프라이트 만들기, 배경 제거, 그림 편집 | 컴퓨터에서 하세요. |
 | SillyTavern 폴더 전체 가져오기 | 캐릭터, 채팅, 프리셋, 로어북을 하나씩 가져오세요. |
@@ -102,7 +102,7 @@ YouTube의 쿠키는 iPhone에 저장되지 않습니다. 음악을 멈추거나
 
 ### 앱 아이콘 바꾸기
 
-이 설정은 iOS 16.4 또는 iPadOS 16.4 이상에서 쓸 수 있습니다. **Settings → Appearance → App style**을 열고 **App icon**(앱 아이콘)에서 하나를 고르세요. 홈 화면에 바로 표시되고, iOS가 아이콘이 바뀌었다는 메시지를 보여 줍니다. [App icon](../appearance/appearance-settings.md#app-icon)을 참고하세요.
+이 설정은 iOS 16.4 또는 iPadOS 16.4 이상에서 쓸 수 있습니다. **Settings → Appearance → Theme**(설정 → 모양 → 테마)을 열고 **App icon**(앱 아이콘)에서 하나를 고르세요. 홈 화면에 바로 표시되고, iOS가 아이콘이 바뀌었다는 메시지를 보여 줍니다. [App icon](../appearance/appearance-settings.md#app-icon)을 참고하세요.
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -139,7 +139,7 @@ iOS나 사용자가 이 작업을 멈추면 답변도 멈춥니다. 이미 저�
 
 ## 사전 출시 버전 사용해 보기
 
-릴리스 채널은 앱이 실행하는 Marinara의 버전입니다. App Store 앱은 Apple의 승인을 받은 후 **Latest Stable**을 따릅니다. iPhone에서는 다른 채널이 TestFlight 빌드로 제공됩니다. App Store 앱은 자기 자신의 새 버전을 다운로드할 수 없기 때문입니다. TestFlight는 App Store에 나오기 전의 앱을 테스트하는 Apple의 앱입니다.
+릴리스 채널은 앱이 실행하는 Marinara의 버전입니다. App Store 앱은 Apple의 승인을 받은 후 **Latest stable**을 따릅니다. iPhone에서는 다른 채널이 TestFlight 빌드로 제공됩니다. App Store 앱은 자기 자신의 새 버전을 다운로드할 수 없기 때문입니다. TestFlight는 App Store에 나오기 전의 앱을 테스트하는 Apple의 앱입니다.
 
 | 채널 | 설명 | 참여 |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ iOS나 사용자가 이 작업을 멈추면 답변도 멈춥니다. 이미 저�
 2. iPhone에서 원하는 채널의 링크를 열고 **Accept**(수락)를 탭합니다.
 3. TestFlight에서 **Install**(설치)을 탭합니다. TestFlight 빌드가 지금 있는 앱을 대체하며, 데이터는 그대로 남습니다.
 
-채널은 하나만 참여하세요. 두 개에 참여하면 TestFlight는 더 새로운 빌드를 설치합니다. 사용 중인 채널을 확인하려면 **Settings → Advanced → App Version**(설정 → 고급 → 서버 및 업데이트)를 열고 **Release Channel**(릴리스 채널)을 찾습니다. **Latest Stable**로 돌아가려면 App Store에 나온 후 그곳에서 Marinara Engine을 설치하세요.
+채널은 하나만 참여하세요. 두 개에 참여하면 TestFlight는 더 새로운 빌드를 설치합니다. 사용 중인 채널을 확인하려면 **Settings → Advanced → App version**(설정 → 고급 → 서버 및 업데이트)를 열고 **Release channel**(릴리스 채널)을 찾습니다. **Latest stable**로 돌아가려면 App Store에 나온 후 그곳에서 Marinara Engine을 설치하세요.
 
 > **경고:** 채널은 App Store 버전이 열 수 없는 새로운 저장 형식으로 데이터를 저장할 수 있습니다. 참여하기 전에 [데이터 사본을 보관하세요](#keep-a-copy-of-your-data).
 
@@ -175,7 +175,7 @@ iCloud에 있든 컴퓨터에 있든, iPhone 자체 백업에는 이 데이터�
 iPhone에서 iPhone으로의 전송과 iPhone 전체 백업으로도 데이터를 옮길 수 있습니다. 먼저 **Download backup**으로 백업을 만들고, 새 iPhone에서 채팅이 보일 때까지 이전 iPhone을 그대로 두세요. 새 iPhone에서는 다음 두 가지를 직접 해야 할 수도 있습니다.
 
 - **API 키.** iPhone에서 iPhone으로 전송하거나 컴퓨터에 만든 암호화된 백업을 쓰면 함께 옮겨집니다. iCloud 백업은 백업을 만든 바로 그 iPhone에만 키를 되돌려 놓습니다. 다른 iPhone에서는 Marinara가 **Some API keys are needed again**(일부 API 키가 다시 필요합니다)이라는 메시지와 함께 해당 계정의 이름을 보여 줍니다.
-- **에이전트.** **Agent organizer**(에이전트 관리)에 "Not downloaded on this device. Get it again to use it."(이 기기에 다운로드되지 않았습니다. 사용하려면 다시 받으세요)라고 표시됩니다. 에이전트를 다시 다운로드하세요. 에이전트의 데이터는 그대로 있습니다.
+- **에이전트.** **Library → Agents**에 "Not downloaded on this device. Get it again to use it."(이 기기에 다운로드되지 않았습니다. 사용하려면 다시 받으세요)라고 표시됩니다. 에이전트를 다시 다운로드하세요. 에이전트의 데이터는 그대로 있습니다.
 
 <a id="move-your-data-over-from-another-marinara"></a>
 

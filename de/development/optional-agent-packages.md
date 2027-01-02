@@ -1,6 +1,6 @@
 # Optionale Agent- und Capability-Pakete
 
-Status: umgesetzt im Entwicklungszyklus für v2.3.0, Issue #3612. Die aktuelle Capability API steht in der Konstante `supportedCapabilityApi` in `packages/shared/src/schemas/capability-package.schema.ts` (1.883, als diese Zeile geprüft wurde). Die Versionsabschnitte unten sind nicht numerisch sortiert.
+Status: umgesetzt im Entwicklungszyklus für v2.3.0, Issue #3612. Die aktuelle Capability API steht in der Konstante `supportedCapabilityApi` in `packages/shared/src/schemas/capability-package.schema.ts` (1.882, als diese Zeile geprüft wurde). Die Versionsabschnitte unten sind nicht numerisch sortiert.
 
 ## Ziel
 
@@ -308,7 +308,7 @@ Die dritte Regel kann absichtlich ganze Pakete ausschließen: `conversation-call
 
 Verben laufen nur für installierte, bereite Pakete mit `chat-write`. Diese Berechtigung schützt auch die Persistenz-API für Nachrichten, Chat-Metadaten, Roleplay-Ereignisse und räumliche Snapshots. `chat-read` schützt Lesezugriffe auf Chats, Nachrichten, Spielzustand und räumliche Snapshots. Dieselben Prüfungen gelten in Transaktionen und Chatsperren; Schreibrecht gewährt nicht automatisch Leserecht. Engine-eigene Persistenzaufrufe bleiben vertrauenswürdig.
 
-Nach der Installation zeigt die Detailansicht von Agent organizer (Agentenverwaltung) die Berechtigungen der installierten Version. Fordert die Katalogversion andere, stehen sie separat dabei. Installation und Update benötigen weiterhin die bestehende Freigabe für genau diese Version und Prüfsumme. Modellbefehle fragen nicht jeden Zug erneut nach.
+Nach der Installation zeigt die Detailansicht der Seite Agenten die Berechtigungen der installierten Version. Fordert die Katalogversion andere, stehen sie separat dabei. Installation und Update benötigen weiterhin die bestehende Freigabe für genau diese Version und Prüfsumme. Modellbefehle fragen nicht jeden Zug erneut nach.
 
 Das sind API-Prüfungen, keine JavaScript-Sandbox. Netzwerk-, Speicher- und UI-Berechtigungen sind Zugriffsdeklarationen. Browser- und Servercode eines Pakets bleibt vertrauenswürdiger Code mit Zugriff auf seine Host-Umgebung; installiere nur vertrauenswürdige Pakete. Die Engine prüft, ob das Paket bereit ist, nicht nur, ob seine Dateien ausgeliefert werden können: Nach einem Update mit `restart-required` werden die Verben bis zum Engine-Neustart nicht aufgelöst.
 
@@ -426,7 +426,7 @@ In der Basis bleiben nur der Paketmanager, der Katalog-Client, die generischen V
 
 Der offizielle Katalog ist ein schemavalidiertes, versioniertes JSON-Dokument und wird über HTTPS geladen. Jeder Release-Eintrag nennt unveränderliche Artefakt-URLs, SHA-256-Prüfsummen, Dateigrößen in Byte, die Engine-Kompatibilität, die Berechtigungen und ob die Laufzeit einen Neustart braucht. Ein Regelsatz-Eintrag kann außerdem unter `locales` seine Sprachpakete nach Sprache auflisten (Capability API 1.811), jeweils mit eigener URL, SHA-256-Prüfsumme und Größe in Byte sowie dem übersetzten Namen und der übersetzten Beschreibung für die Store-Karte. Nach der Installation des Regelsatzes lädt die Engine nur das Paket in ihrer aktuellen Sprache und lädt es bei einem Sprachwechsel erneut (`POST /api/capability-packages/rulesets/language`, von der Seite beim Öffnen und bei jedem Wechsel gesendet). Sie speichert es bei der installierten Version und entfernt die anderen Sprachpakete; siehe [Regelsätze für Game mode schreiben](../extending/writing-rulesets.md).
 
-Updates brauchen die Zustimmung des Nutzers: Abgesehen von einmaligen Migrationen, die die früheren eingebauten Funktionen einer aktualisierten Installation erhalten (siehe [Kompatibilitäts-Migration](#compatibility-migration)), lädt oder installiert der Start nie ein Paket. `GET /api/capability-packages/updates/pending` listet jedes installierte offizielle Paket auf, dessen Katalogversion neuer ist und zur laufenden Engine und zur Capability-API passt; eine Version, die der Nutzer bereits abgelehnt hat, fehlt darin. Der Client zeigt sie gesammelt in einer Abfrage **Agent updates available** an. Das Fenster installiert jedes ausgewählte Update über die normale Installationsstrecke, festgelegt auf die angebotene Version und die SHA-256-Prüfsumme des Artefakts. Nicht ausgewählte Updates werden genauso abgelehnt wie mit **Not now**. **Not now** speichert die abgelehnten Versionen in `DATA_DIR/capability-packages/update-decisions-v1.json` (`POST /api/capability-packages/updates/decline`), sodass diese Version nicht erneut angeboten wird, eine neuere aber schon. **Update** bleibt in **Agent organizer (Agentenverwaltung)** so oder so verfügbar. Fehler bleiben auf das jeweilige Paket beschränkt. Ist der Katalog offline oder schlägt eine Prüfung fehl, bleiben vorhandene Dateien und der Registry-Stand nutzbar; scheitert die Bereitschaft einer Server-Laufzeit, greift der Rollback auf die Vorgängerversion.
+Updates brauchen die Zustimmung des Nutzers: Abgesehen von einmaligen Migrationen, die die früheren eingebauten Funktionen einer aktualisierten Installation erhalten (siehe [Kompatibilitäts-Migration](#compatibility-migration)), lädt oder installiert der Start nie ein Paket. `GET /api/capability-packages/updates/pending` listet jedes installierte offizielle Paket auf, dessen Katalogversion neuer ist und zur laufenden Engine und zur Capability-API passt; eine Version, die der Nutzer bereits abgelehnt hat, fehlt darin. Der Client zeigt sie gesammelt in einer Abfrage **Agenten-Updates verfügbar** an. Das Fenster installiert jedes ausgewählte Update über die normale Installationsstrecke, festgelegt auf die angebotene Version und die SHA-256-Prüfsumme des Artefakts. Nicht ausgewählte Updates werden genauso abgelehnt wie mit **Nicht jetzt**. **Nicht jetzt** speichert die abgelehnten Versionen in `DATA_DIR/capability-packages/update-decisions-v1.json` (`POST /api/capability-packages/updates/decline`), sodass diese Version nicht erneut angeboten wird, eine neuere aber schon. **Aktualisieren** bleibt auf der Seite **Agenten** so oder so verfügbar. Fehler bleiben auf das jeweilige Paket beschränkt. Ist der Katalog offline oder schlägt eine Prüfung fehl, bleiben vorhandene Dateien und der Registry-Stand nutzbar; scheitert die Bereitschaft einer Server-Laufzeit, greift der Rollback auf die Vorgängerversion.
 
 Release Notes werden als `notes.json` neben der `catalog.json` veröffentlicht, die sie beschreiben, nie in einem Katalogeintrag oder einem Manifest: Eine ältere Engine verwirft einen Katalogeintrag mit einem Schlüssel, den sie nicht kennt. Jedes ausstehende Update trägt als `releaseNotes` die Notes jeder Version nach der installierten bis zur angebotenen, die neueste zuerst, und `releaseHighlight` ist wahr, wenn eine davon als Änderung markiert ist, die dem Nutzer auffallen wird. Notes sind reiner Text und werden nie als Markdown oder HTML gerendert.
 
@@ -459,8 +459,6 @@ Der Server verwaltet die Registry der installierten Pakete und stellt den Client
 
 Turn-Game-Pakete lassen sich im laufenden Betrieb neu laden: Die Installation registriert Server-Engine und manuellen Slash-Befehl sofort, die Deinstallation löst die Laufzeit ohne Neustart der Engine wieder ab. Die Einstellung **Conversation commands** (Chat-Befehle) je Chat regelt nur, ob Charaktere den versteckten Befehl des Pakets auslösen dürfen – den eigenen Slash-Befehl schränkt sie nicht ein. Die aktuellen offiziellen Turn-Game-Manifeste tragen aus Vorsicht weiterhin die alte Neustart-Markierung, damit sie mit Engine-Versionen vor 2.3.2 kompatibel bleiben; seit 2.3.2 erkennt die Engine die Art `turn-game`, aktiviert sicher im laufenden Betrieb und meldet das Paket als aktiv und einsatzbereit.
 
-Auf einem Computer beginnt der Server zuerst, Anfragen anzunehmen, und aktiviert dann die installierten Pakete nacheinander, die mit der Berechtigung `agent-runtime` zuerst. Braucht ein Paket länger als drei Sekunden, startet das nächste parallel dazu. Bis ein Paket bereit oder fehlgeschlagen ist, beantwortet die Engine Anfragen unter `/api/<package id>` eines Pakets mit der Berechtigung `routes` mit 503 und dem Code `CAPABILITY_PACKAGE_STARTING`, und eine Nachricht in einem Chat, der das Paket verwendet, wartet darauf. Die Aktivierung darf vom Prüfen der Dateien bis zum Ende von `selfCheck` 15 Minuten dauern. Danach gilt das Paket bis zum nächsten Start als fehlgeschlagen, und seine Version bleibt installiert. Lange synchrone Arbeit sorgt dafür, dass die gesamte Engine nicht mehr antwortet, also teile sie auf und warte dazwischen mit await.
-
 ### Speicherplatz: Laufzeitkopien und behaltene Versionen
 
 Ein Paket-Server läuft nicht direkt aus `DATA_DIR/capability-packages/versions/<id>/<version>`. Jede Aktivierung prüft die installierten Dateien, kopiert sie in einen neuen Ordner unter `DATA_DIR/capability-runtime-snapshots` und importiert die Kopie. Die Kopie wird gelöscht, wenn diese Laufzeit stoppt.
@@ -474,7 +472,7 @@ Ein Paket-Server läuft nicht direkt aus `DATA_DIR/capability-packages/versions/
 
 ### Capability API 1.866: Paketdateien und Web-Routen
 
-Die Server-Hälfte eines Pakets bekommt `activate(context)`. Drei seiner Mitglieder geben dem Paket einen Fastify-Server und den Datenordner in die Hand: `context.app` ist eine eigene Fastify-Instanz des Pakets, deren Routen die Engine bereitstellt, `context.dataDir` ist der Pfad des Datenordners, und `context.api.registerPrivilegedRoutes(plugin, { prefix })` nimmt ein Fastify-Plugin entgegen. Sie funktionieren weiterhin, und ältere Pakete dürfen sie weiter benutzen. Sie binden ein Paket aber an Node und Fastify, die die Handy-App nicht hat (#11270). Neuer Code benutzt deshalb zwei Mitglieder, die nur Web-Standard-Werte annehmen und zurückgeben:
+Die Server-Hälfte eines Pakets bekommt `activate(context)`. Drei seiner Mitglieder geben dem Paket den eigenen Server und Datenordner der Engine in die Hand: `context.app` ist die Fastify-Instanz, `context.dataDir` ist der Pfad des Datenordners, und `context.api.registerPrivilegedRoutes(plugin, { prefix })` nimmt ein Fastify-Plugin entgegen. Sie funktionieren weiterhin, und ältere Pakete dürfen sie weiter benutzen. Sie binden ein Paket aber an Node und Fastify, die die Handy-App nicht hat (#11270). Neuer Code benutzt deshalb zwei Mitglieder, die nur Web-Standard-Werte annehmen und zurückgeben:
 
 - `api.files`: Zugriff auf den eigenen Ordner des Pakets, `DATA_DIR/package-data/<package id>`.
 - `api.registerRoutes(routes, { prefix })`: Routen auf Standard-`Request` und -`Response`.
@@ -707,12 +705,6 @@ await api.registerRoutes(
 - Ein Paket muss 1.869 nicht deklarieren. Eine Engine vor 1.869 ignoriert `media` und behält die Admin-Prüfung, sodass die Datei nur dort lädt, wo auch die anderen Routen des Pakets funktionieren.
 
 <a id="capability-api-1882-a-rulesets-choose-your-action-fights"></a>
-### Capability API 1.883: Pakettabellen in einer festen Anzahl von Dateien
-
-`context.app.db._fileStore.registerTables(tables, { groupRows: true })` hält die Zeilen jeder aufgeführten Tabelle in 32 Dateien statt in einer Datei pro Zeile, was sich bei einer großen Tabelle viel schneller öffnen lässt. Eine ältere Engine ignoriert das zweite Argument und behält eine Datei pro Zeile, deshalb braucht das Paket keine Versionsdeklaration. Ein Paket, das `groupRows` verwendet, muss `registerTables` immer mit `await` abwarten, weil der Aufruf auch auf einem Computer mit einem Promise antwortet. Die Engine liest die Zeilen dann in kurzen Schritten und beantwortet währenddessen weiter Anfragen.
-
-Die Engine wandelt eine vorhandene Tabelle im Hintergrund um, wenn sie die Tabelle mit der Option registriert, und behält ein Archiv der alten Zeilen. Ein Paket, das bei laufender Engine aktualisiert wird, wird beim nächsten Start der Engine umgewandelt. Eine umgewandelte Tabelle bleibt umgewandelt, wenn eine spätere Paketversion die Option weglässt. Eine Engine, die älter als Speicherformat 14 ist, verweigert den Start mit den umgewandelten Daten. Siehe `docs/development/file-storage.md`.
-
 ### Capability API 1.882: Choose-Your-Action-Kämpfe eines Regelsatzes
 
 Eine Regelsatzdefinition darf `cya` enthalten: die Regeln für ihre Kämpfe in Choose Your Action, einem rundenbasierten Stil ohne Spielfeld. Jemand wählt eine Aktion, ihr Ziel darf gegebenenfalls antworten, die eigenen Würfel des Regelsatzes werden geworfen, und die Datei legt fest, was daraus folgt. Ein Regelsatz mit `cya` und ohne `combat` wird in diesem Stil gespielt; neben `combat` ist es ein weiterer Stil zur Auswahl. Nur `actions`, `health` und `foes` sind Pflicht, und kein Teil ist an ein bestimmtes System gebunden.
@@ -802,9 +794,9 @@ Es prüft keine Funktion, die aus dem Ergebnis von `require()` gelesen wird, und
 - Was der Server für einen Aufruf behält, etwa eine Chat-Sperre oder einen Wert in `AsyncLocalStorage`, bleibt über `await`, Promises und Timer erhalten. Ein Callback, den die Web-Ansicht selbst aufruft, bekommt es nicht, etwa das `pull` eines `ReadableStream` oder ein Event-Listener. Warte dort nicht auf Arbeit an einem Chat, den derselbe Aufruf gesperrt hat: Beide würden aufeinander warten.
 - Lies Dateien mit `node:fs/promises` oder `api.files`. `readFileSync` wirft einen Fehler, weil ein Handy seinen Speicher nur asynchron liest.
 - `fetch` erreicht die eigene API der Engine wie auf einem Computer, unter `http://127.0.0.1` oder `http://localhost` mit dem Port aus `process.env.PORT` oder 7860, wenn er nicht gesetzt ist. Die App beantwortet die Anfrage selbst und prüft sie wie ein Computer, also sende dieselben Header. Nimm den Port nicht aus einer Anfrage, die deine Routen erhalten: Auf einem Handy ist das nicht der Port, unter dem die Engine antwortet.
-- Die Engine antwortet unter ihrer eigenen Adresse erst, wenn sie gestartet ist. Eine Anfrage in `activate`, während die Engine startet, schlägt dort fehl.
+- Die Engine antwortet unter ihrer eigenen Adresse erst, wenn sie gestartet ist. Eine Anfrage in `activate`, während die Engine startet, schlägt dort wie auf einem Computer fehl.
 - `fetch` erreicht jede andere Adresse über die App.
-- Warte auf `context.app.db._fileStore.registerTables(tables)`. Auf einem Handy gibt der Aufruf ein Promise zurück und liest zuerst die Dateien der Tabellen, daher schlägt eine Abfrage an eine der Tabellen fehl, bis das Promise erfüllt ist. Auf einem Computer registriert er sie, bevor er zurückkehrt, außer wenn das Paket `groupRows` übergibt (siehe Capability API 1.883).
+- Warte auf `context.app.db._fileStore.registerTables(tables)`. Auf einem Handy gibt der Aufruf ein Promise zurück und liest zuerst die Dateien der Tabellen, daher schlägt eine Abfrage an eine der Tabellen fehl, bis das Promise erfüllt ist. Auf einem Computer registriert er sie, bevor er zurückkehrt.
 - `api.files.adoptLegacyFolder` kopiert einen alten Ordner, der mit einem Profil oder einem Backup von einem Computer kam. Jede Kopie trägt den Zeitpunkt, zu dem sie erstellt wurde, nicht das Datum des Originals, weil der Speicher eines Handys die Dateizeiten selbst setzt.
 
 <a id="compatibility-migration"></a>
@@ -829,7 +821,7 @@ Jede Deinstallation muss bestätigt werden. Betroffene Chats fallen auf ihre gew
 
 ## Katalog-Oberfläche
 
-Im **Agents**-Panel gibt es die Schaltfläche `Agent organizer`. Sie entspricht der Schaltfläche `Download` in den Panels Characters und Personas, die den **Card browser** (Kartenbrowser) öffnet, und öffnet selbst eine bildschirmfüllende, responsive Bibliothek mit Suche, Paketarten, Kompatibilitätsangaben, Installations- und Update-Status, Berechtigungen, Speicherbedarf, Dokumentation und Schaltflächen zum Deinstallieren.
+Im **Agenten**-Panel gibt es die Schaltfläche `Browse agents`. Sie entspricht der Schaltfläche `Download` in den Panels Characters und Personas, die den **Kartenbrowser** öffnet, und öffnet selbst eine bildschirmfüllende, responsive Bibliothek mit Suche, Paketarten, Kompatibilitätsangaben, Installations- und Update-Status, Berechtigungen, Speicherbedarf, Dokumentation und Schaltflächen zum Deinstallieren.
 
 Am Desktop stehen Suche, Modusfilter und Bereiche in einer Seitenleiste neben den Store-Seiten. Auf dem Handy stehen Suche, Modusfilter und Bereichs-Chips oberhalb der Seite; eine Agentenseite ersetzt die Liste und bietet eine ausdrückliche Zurück-Navigation und fingerfreundliche Aktionen. Leere, offline, inkompatibel, beschädigter Download, abgebrochene Installation, Update, Rollback und „Neustart nötig“ sind vollwertige Zustände der Oberfläche.
 
@@ -1409,7 +1401,7 @@ Die Browser-Ansicht (`home-browser-tab`) bekommt diese Props:
 - `openChat(chatId)` wechselt zu einem Chat, etwa für eine Schaltfläche „Go to scene“ an einem gesperrten Thread.
 - `focusSceneOriginId` ist der Thread, der angezeigt werden soll, wenn der Nutzer aus einer Szene zurückkommt (Back, End scene, Discard). Ruf `onFocusSceneOriginHandled()` auf, sobald du ihn angezeigt hast.
 
-Wissenswerte Regeln:
+Diese Regeln solltest du kennen:
 
 - `data` sind die eigenen Einstellungen dieser Szene, ein einfaches JSON-Objekt mit höchstens 4.000 Zeichen. Die Engine speichert es mit der Szene und übergibt es an `claim(originId, { sceneChatId, characterIds, data })` und an `release` als `end.data`, sodass jede Szene selbst entscheiden kann: `claim` kann eine Szene ohne Sperre zulassen (`true` zurückgeben und nichts speichern), und `release` kann entsperren, ohne die Zusammenfassung zu übernehmen, oder sie in dem Umfang übernehmen, den die Szene verlangt hat.
 - Nur `getContext` ist erforderlich. Ein Paket, das nur Szenen starten will, lässt `claim` und `release` weg: Dann wird nichts gesperrt, aus demselben Ursprung können beliebig viele Szenen laufen, und an ihrem Ende wird nichts übergeben (**Zurück** führt trotzdem zum Paket zurück). Lass nur `release` weg, um zu sperren, ohne das Ergebnis zu erfahren, oder nur `claim`, um Ergebnisse ohne Sperre zu erfahren.
@@ -1750,7 +1742,7 @@ const references =
 
 GIFs erzeugt nur GPT Image 2.6 Flare oder Sunburst (`gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`) über eine OpenAI-Verbindung. Ein GIF entsteht allein aus dem Prompt: OpenAI erzeugt GIFs nur über `/v1/images/generations`, und dieser Endpunkt nimmt kein Bild an. Die Engine lehnt die folgenden Anfragen ab, noch bevor ein Platz in der Warteschlange belegt oder ein kostenpflichtiger Aufruf gesendet wird. Der Fehler hat den `code` `"animation-unsupported"`:
 
-- Eine Verbindung, die keine GIFs erzeugen kann (ChatGPT (Codex login), OpenRouter, NanoGPT, ToAPIs oder jeder andere Dienst und jedes andere Modell): „This image connection can't make GIFs. Use GPT Image 2.6 Flare or Sunburst on an OpenAI connection.“
+- Eine Verbindung, die keine GIFs erzeugen kann (OpenAI (ChatGPT), OpenRouter, NanoGPT, ToAPIs oder jeder andere Dienst und jedes andere Modell): „This image connection can't make GIFs. Use GPT Image 2.6 Flare or Sunburst on an OpenAI connection.“
 - Ein Bild, also ein nicht leeres `referenceImage` oder ein nicht leerer Eintrag in `referenceImages`, oder `referenceIsCanvas: true`: „A GIF is drawn from the prompt alone, so it can't start from a picture.“
 
 Ein leeres Array `referenceImages` oder ein leerer String zählt nicht als Bild. `POST /api/characters/avatar-generation` nimmt im Body dasselbe Feld `animation` an und beantwortet diese Ablehnungen mit 400 `{ error, code: "animation-unsupported" }`. Andernfalls ist das `image` der Antwort eine `data:image/gif;base64,…`-URL.
@@ -2008,7 +2000,7 @@ export async function activate({ api }) {
 }
 ```
 
-Wichtige Regeln:
+Diese Regeln solltest du kennen:
 
 - Der Schlüssel muss `mari-actions:<package-id>` des registrierenden Pakets sein. Ohne Berechtigung oder unter einer fremden Paket-ID schlägt die Registrierung mit einem Fehler fehl. Eine von Mari ausgeführte Aktion gehört damit immer zum genannten Paket.
 - `list()` liefert Einträge `{ name, summary?, inputs? }`. Namen bestehen aus 1 bis 80 Buchstaben, Ziffern, `.`, `_` oder `-`; andere Einträge werden nicht angezeigt. Mari liest `summary` und `inputs`, also formuliere sie verständlich. Nur die ersten 50 Aktionen sind sichtbar und ausführbar. Mari sieht höchstens 40 Eingaben pro Aktion; Eingabenamen werden bei 80 und Texte bei 300 Zeichen gekürzt. `list()` muss innerhalb von 5 Sekunden antworten, sonst werden die Aktionen des Pakets ausgelassen.

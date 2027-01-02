@@ -58,7 +58,7 @@
 
 以 `.local` 结尾的名称（例如 `http://gpu-box.local:11434/v1`）和 `localhost` 一样，不用改任何设置就能用。
 
-在 **Edit model**(编辑模型) 里，地址字段会显示一条警告：“Only use URLs from providers you trust. A malicious endpoint could intercept your messages and API keys.”只填自己搭建或完全信任的地址。
+只填自己搭建或完全信任的地址。恶意服务器可能会截取消息和 API 密钥。
 
 在 Windows 上，服务器明明在运行，也可能被拦住。如果 Marinara 检测不到它，可能是 Windows Defender Firewall 挡住了。打开 **Windows Security → Firewall & network protection → Allow an app through firewall**(Windows 安全中心 → 防火墙和网络保护 → 允许应用通过防火墙)，把 Node.js 或你的服务器程序加进去。
 
@@ -68,7 +68,7 @@
 
 **Connect** 已经检查过这个地址。要检查模型是否能回答：
 
-1. 在 **Connections** 面板里点击你的模型，打开模型编辑器。
+1. 在 **连接** 面板中，点击账号上的 **⋯**，选择 **测试**。它会检查地址能否访问，并显示耗时。
 2. 在 **服务商测试** 下点击 **发送测试消息**。它会发送一条简短的消息，显示回复、使用的 Token 数和结束原因。**达到输出上限（最大输出 Token 数），已截断** 表示 **最大输出 Token 数** 让它停止了。
 
 通过后，打开一个聊天，在 **此聊天的模型** 里选这个模型。见[为单个聊天选择模型](connecting-to-a-provider.md#choosing-a-model-for-one-chat)。
@@ -103,7 +103,7 @@ PROVIDER_LOCAL_URLS_ENABLED=true
 
 通过 OpenAI 兼容连接访问你自己的电脑或家庭网络上的服务器时，Marinara 会同时发送最多两个请求，并按任务顺序排队：先是回复前运行的智能体，然后是回复，再是与回复同时或在回复后运行的智能体，最后是其他所有任务。其中一个空位会留给回复，因此追踪器或记忆辅助智能体不会让回复排在它后面等待。
 
-如果服务器设置的同时运行请求数不同（例如 Ollama 的 `OLLAMA_NUM_PARALLEL`，或 LM Studio、KoboldCpp 的并行设置），点击连接卡片上的 **密钥、地址、余额** 打开 **编辑连接**，展开 **更多选项**，把 **并行请求数** 设为相同的数值（留空时显示 2）。设为 2 或更大时，追踪器和后台任务会为回复留出一个空位。设为 1 时，Marinara 每次只发送一个请求，所以回复可能要等正在运行的追踪器完成。
+如果服务器设置的同时运行请求数不同（例如 Ollama 的 `OLLAMA_NUM_PARALLEL`，或 LM Studio、KoboldCpp 的并行设置），点击连接卡片上的 **密钥、地址、余额** 打开 **编辑连接**，展开 **更多选项**，把 **并行请求数** 设为相同的数值（留空时显示 2）。设为 2 或更大时，追踪器和后台任务会为回复留出一个空位。设为 1 时，Marinara 每次只发送一个请求，所以回复可能要等正在运行的追踪器完成。OpenAI 等具名服务商的账号如果通过你电脑上的代理连接，在这里设置之前没有并发限制。
 
 ## Treat as local/custom endpoint 开关
 
@@ -131,7 +131,7 @@ Marinara 把每个请求作为消息列表发送到服务器的聊天补全端�
 | **自建服务器采样器** | 见下文 | 每项默认关闭，需要手动打开开关。 |
 | **自定义参数** | 任意 | 用原始 JSON 填写其他参数。 |
 
-使用自己的服务器时，无论是在电脑、本地网络还是互联网上（租用的 GPU 或隧道），**自建服务器采样器** 都位于 **高级参数** 中（聊天的高级参数，或模型的 **默认聊天参数**）。OpenRouter、DeepSeek、Chutes 等已知在线服务不会显示这一项。其中有 **重复惩罚**（`repetition_penalty`）、**重复惩罚范围**（`repetition_penalty_range`）、**DRY 倍率**、**DRY 底数**、**DRY 允许长度**（`dry_multiplier`, `dry_base`, `dry_allowed_length`）、**XTC 阈值** 和 **XTC 概率**（`xtc_threshold`, `xtc_probability`）、**Typical P**(`typical_p`)、**Mirostat 模式**、**Mirostat tau** 和 **Mirostat eta**（`mirostat`, `mirostat_tau`, `mirostat_eta`），以及 **平滑系数**（`smoothing_factor`）。服务器会忽略不认识的键，而且各服务器对某些采样器的命名不同：llama.cpp 接受 `repeat_penalty` 和 `repeat_last_n`，KoboldCpp 接受 `rep_pen` 和 `rep_pen_range`，TabbyAPI 和 text-generation-webui 接受 `mirostat_mode`。把这些名称填到 **自定义参数** 里：
+使用自己的服务器时，无论是在电脑、本地网络还是互联网上（租用的 GPU 或隧道），**自建服务器采样器** 都位于 **高级参数** 中（聊天的高级参数，或模型的 **默认聊天参数**）。OpenRouter、DeepSeek、Chutes 等已知在线服务不会显示这一项。其中有 **重复惩罚**（`repetition_penalty`）、**重复惩罚范围**（`repetition_penalty_range`）、**DRY 倍率**、**DRY 底数**、**DRY 允许长度**（`dry_multiplier`, `dry_base`, `dry_allowed_length`）、**XTC 阈值** 和 **XTC 概率**（`xtc_threshold`, `xtc_probability`）、**`typical_p`**、**Mirostat 模式**、**Mirostat tau** 和 **Mirostat eta**（`mirostat`, `mirostat_tau`, `mirostat_eta`），以及 **平滑系数**（`smoothing_factor`）。服务器会忽略不认识的键，而且各服务器对某些采样器的命名不同：llama.cpp 接受 `repeat_penalty` 和 `repeat_last_n`，KoboldCpp 接受 `rep_pen` 和 `rep_pen_range`，TabbyAPI 和 text-generation-webui 接受 `mirostat_mode`。把这些名称填到 **自定义参数** 里：
 
 ```json
 { "repeat_penalty": 1.1, "repeat_last_n": 256 }

@@ -36,7 +36,7 @@ Sur téléphone, détacher une section ferme les réglages du chat et ajoute la 
 
 ### Le menu Outils du chat sur téléphone
 
-Ce menu fait partie de la disposition classique. Le bouton déplaçable à trois points regroupe les outils que tu as sortis de Réglages du chat. Appuie dessus pour déployer des boutons ronds à icône, puis appuie sur un outil. Appuie à nouveau sur les points pour les replier. Les boutons des trackers, le bouton de carte de Game et Character Profiles restent séparés.
+Ce menu fait partie de la disposition classique. Le bouton déplaçable à trois points regroupe les outils que tu as sortis de Réglages du chat. Appuie dessus pour déployer des boutons ronds à icône, puis appuie sur un outil. Appuie à nouveau sur les points pour les replier. Les boutons des trackers, le bouton de carte de Game et les profils des personnages restent séparés.
 
 Fais glisser le bouton à trois points pour déplacer le menu. Ouvre-le et utilise le cadenas en haut pour le fixer en place. Tant qu'il est déverrouillé, fais glisser un outil vers le haut ou le bas pour changer son ordre, ou donne-lui le focus et utilise les flèches. Le verrouillage empêche à la fois le déplacement et le changement d'ordre. Le menu suit le style des widgets de ton chat.
 
@@ -50,7 +50,7 @@ Sur ordinateur, ces boutons se trouvent au départ près du coin supérieur droi
 
 Pour en garder un dans Réglages du chat, ouvre sa fenêtre et choisis **Remettre dans Réglages du chat**. Utilise le bouton de détachement de la section pour le séparer à nouveau. **Réinitialiser la vue** rétablit la disposition de départ.
 
-Fais glisser un bouton pour le déplacer. Les boutons voisins s'alignent pendant que tu le fais glisser. Maintiens <kbd>Alt</kbd> pour le placer librement, ou utilise les touches fléchées quand il a le focus. **Calls** de Conversation reste un bouton ordinaire. En Game, **Profils des personnages** et le bouton **Carte** sur téléphone sont déplaçables, et leur verrouillage conserve les positions propres à chaque partie. Pour les panneaux HUD de Game, consulte [Déplacer et verrouiller les panneaux](../game/hud-widgets.md#move-and-lock-panels).
+Fais glisser un bouton pour le déplacer. Les boutons voisins s'alignent pendant que tu le fais glisser. Maintiens <kbd>Alt</kbd> pour le placer librement, ou utilise les touches fléchées quand il a le focus. **Appels** de Conversation reste un bouton ordinaire. En Game, **Profils des personnages** et le bouton **Carte** sur téléphone sont déplaçables, et leur verrouillage conserve les positions propres à chaque partie. Pour les panneaux HUD de Game, consulte [Déplacer et verrouiller les panneaux](../game/hud-widgets.md#move-and-lock-panels).
 
 <a id="each-chat-keeps-its-own-layout"></a>
 

@@ -321,7 +321,9 @@ Describe the new weather in a sentence.
 
 #### 요청과 시간
 
-호스팅된 Decision 계정에서는 한 턴에 유료 요청이 여러 번 발생할 수 있습니다. 문장을 묶어 보낼 수 있지만, 로어북 활성화, 새로 활성화된 항목의 내용, 재귀 일치, 에이전트 단계에는 묶음이 더 필요할 수 있습니다. 로컬 채팅 모델은 요금 대신 처리 시간이 늘어나며, `decision_choice:`에는 옵션마다 예/아니요 질문 하나로 답합니다. 각 문장의 시간 제한은 Decision 모델에 따라 다릅니다. [시간 제한](../connections/decision-models.md#time-limits)을 참고하세요.
+호스팅된 Decision 연결에서는 한 턴에 유료 요청이 여러 번 발생할 수 있습니다. 문장을 묶어 보낼 수 있지만, 로어북 활성화, 새로 활성화된 항목의 내용, 재귀 일치, 에이전트 단계에는 묶음이 더 필요할 수 있습니다. 로컬 채팅 모델은 요금 대신 처리 시간이 늘어나며, `decision_choice:`에는 옵션마다 예/아니요 질문 하나로 답합니다.
+
+요청마다 시간 제한이 있습니다. 기본값은 호스팅된 Decision 연결은 1.5초, OpenAI 호환 채팅 모델 연결이나 로컬 모델은 4초입니다. [시간 제한](../connections/decision-models.md#time-limits)을 참고하세요. **Also gate agents that run before the reply**를 켜지 않으면 로컬 추론 모델은 답변 전에는 판정을 하지 않습니다.
 
 <a id="answer-reuse"></a>
 
@@ -344,7 +346,7 @@ Marinara는 보통 같은 턴과 같은 Decision 모델에 대해 성공한 답�
 가능성이 높은 원인은 다음 순서입니다.
 
 1. Decision 모델이 설정되지 않았습니다. 모든 판정 조건이 거짓입니다. 편집기는 판정을 사용하는 필드 아래에 경고를 표시합니다.
-2. Decision 모델이 답하지 않습니다. 호스팅 계정의 잘못된 키, 크레딧 부족, 요청 제한, 중지됐거나 너무 느린 로컬 모델, 시작하지 못한 설치형 판정 모델 등이 원인입니다. [Decision 모델 문제 해결](../connections/decision-models.md#troubleshooting)을 참고하세요.
+2. Decision 모델이 답하지 않습니다. 호스팅 연결의 잘못된 키, 크레딧 부족, 요청 제한, 중지됐거나 너무 느린 로컬 모델, 시작하지 못한 설치형 판정 모델 등이 원인입니다. [Decision 모델 문제 해결](../connections/decision-models.md#troubleshooting)을 참고하세요.
 3. 추론 모델이며, 기본적으로 답글 전에 실행되는 판정에는 답하지 않습니다.
 4. 계획 단계의 문장이 너무 많아 허용량을 넘었습니다.
 5. 답은 하지만 임계값에 미치지 못합니다. 보통 표현이 원인입니다.

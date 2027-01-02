@@ -1,11 +1,11 @@
 # Advanced memory recall
 
-Advanced memory recall(高级记忆功能) 是一个可选模式，会一起管理当前历史窗口、连续性摘要和旧片段。它把聊天分成一个个场景，为每个结束的场景写摘要，并在每次回复时召回相关的场景和原文消息。它不依赖 Agents 总开关，也不需要下载任何智能体。它适用于 Roleplay(角色扮演) 和 Game mode(游戏模式)。较简单的记忆功能见[记忆功能与聊天摘要](memory.md)。
+Advanced memory recall(高级记忆功能) 是一个可选模式，会一起管理当前历史窗口、连续性摘要和旧片段。它对应 **记忆** 中的 **高级** 选项，用来替代 **简单**（Memory Recall）。它把聊天分成一个个场景，为每个结束的场景写摘要，并在每次回复时召回相关的场景和原文消息。它不依赖 Agents 总开关，也不需要下载任何智能体。它适用于 Roleplay(角色扮演) 和 Game mode(游戏模式)。较简单的记忆功能见[记忆功能与聊天摘要](memory.md)。
 
 ## 开启 Advanced memory recall
 
 1. 打开 **Chat settings → Memory recall**(聊天设置 → 记忆召回)。
-2. 开启 **Advanced memory recall**(高级记忆回忆)。也可以在 Roleplay 设置向导的 Agents 下方开启 **Automatic context and memory handling**(自动管理上下文和记忆)。
+2. 把 **记忆** 设为 **高级**，相关设置会显示在下方。也可以在 Roleplay 设置页面的 Agents 下方设置 **记忆**。
 3. 把 **Maximum allowed context before compression (tokens)**(压缩前允许的最大上下文（token）) 设在模型的上下文窗口以内。
 4. 在这个上限以内设置 **Summary and recall budget (tokens)**(摘要与回忆预算（token）)。
 5. 可选：选择一个 **Helper model**(辅助模型)。
@@ -18,7 +18,7 @@ Advanced memory recall(高级记忆功能) 是一个可选模式，会一起管�
 | --- | --- | --- |
 | **Maximum allowed context before compression (tokens)** | 65,000 | 发出的提示词达到这个大小时，较早的上下文会被截断并生成摘要，供以后召回。 |
 | **Summary and recall budget (tokens)** | 6,500 | 上下文中有多少用于记忆。建议至少设为最大值的 10%。 |
-| **Helper model** | 智能体账号，其次是聊天账号 | 负责场景判断、摘要和连续性。 |
+| **辅助模型** | 智能体连接，其次是聊天连接 | 负责场景判断、摘要和连续性。 |
 | **Maximum recalled scenes**(最多回忆的场景数) | 3 | 每次回复最多召回的场景数。设为 0 会关闭可选的场景召回。 |
 | **Moving context**(移动上下文) | 3 到 5 条消息 | 每个召回片段里的消息数。两项都设为 0，就只用摘要、不带片段。 |
 | **Standalone scene check interval (messages)**(独立场景检查间隔（消息数）) | 5 | 两次场景检查之间间隔多少条新消息。 |
@@ -28,7 +28,7 @@ Advanced memory recall(高级记忆功能) 是一个可选模式，会一起管�
 
 默认预算是默认最大值的 10%。之后再改最大值不会改变它。这个上限计算预计发出的整个提示词：指令、消息、召回的上下文、工具和附件。回复 Token 和安全余量另算。它是估算值，不是精确的分词器计数或计费上限。
 
-所有记忆摘要调用都使用 **Chat summary → Maximum output size**(聊天摘要 → 最大输出大小)，并至少预留 8,196 个输出 Token，为推理留出空间。
+所有记忆摘要调用都使用 **摘要 → 最大输出大小**（Roleplay），并至少预留 8,196 个输出 Token，为推理留出空间。
 
 <a id="prepare-existing-history"></a>
 
@@ -85,13 +85,13 @@ Advanced memory 会在这些消息里重新查找场景变化，并为发生变�
 Decision 模型是一种回答是非题的小模型。它默认关闭，按聊天保存。
 
 1. 在 Advanced memory 中开启 **Use decision model**。
-2. 在 **Memory decision model**(记忆决策模型) 中选择一个模型。列表里有能够回答的内置 Decision 模型和你已保存的 Decision 账号。已停止的内置模型会在需要时启动。见 [Decision 模型](../connections/decision-models.md)。
+2. 在 **记忆决策模型** 中选择一个模型。**内置模型** 下列出的模型与全局 **决策模型** 相同。暂时无法回答的模型会显示为灰色，并注明原因；已停止的模型会在需要时启动。**连接** 下列出已保存的 Decision 连接。见 [Decision 模型](../connections/decision-models.md)。
 
 这里的选择独立于全局 Decision 默认值。
 
 这个模型在准备历史和检查进行中的场景时识别场景边界。新回复之前，它分两轮挑选记忆。详情见[决策回忆的工作方式](#how-decision-recall-works)。
 
-托管账号会收到最近的对话文本，以及候选名单中待评分的场景回顾或消息，一次回复可能产生多次收费请求。回忆功能在发送候选内容前，会先按角色访问权限筛选。
+托管连接会收到最近的对话文本，以及候选名单中待评分的场景回顾或消息，一次回复可能产生多次收费请求。回忆功能在发送候选内容前，会先按角色访问权限筛选。
 
 <a id="deciding-who-sees-new-messages"></a>
 
@@ -151,7 +151,7 @@ Decision 模型是一种回答是非题的小模型。它默认关闭，按聊�
 
 ## 在 Game mode 中
 
-Game mode 聊天同样在 **Chat settings → Memory recall** 中开启 Advanced memory recall。不开启时，Game 会话每回合都会发送完整历史，直到上下文上限，因此长会话每回合消耗的输入 Token 会多得多。开启后，提示词会保持在 **Maximum allowed context before compression** 以内。当前场景以原文消息发送，较早的场景则以回顾加上召回选中的片段发送。
+Game mode 聊天也用同样的方法开启 Advanced memory recall：在 **聊天设置 → 记忆召回** 中把 **记忆** 设为 **高级**。不开启时，Game 会话每回合都会发送完整历史，直到上下文上限，因此长会话每回合消耗的输入 Token 会多得多。开启后，提示词会保持在 **压缩前允许的最大上下文** 以内。当前场景以原文消息发送，较早的场景则以回顾加上召回选中的片段发送。
 
 - **游戏主持人（GM）读取所有记忆。** 没有 Narrator 选择、知识范围、自动消息可见性，也没有角色回想。
 - **位置。** 回顾和召回的场景放在历史之后、GM 回合指令之前。前面的指令和历史在各回合之间保持不变，所以支持提示词缓存的连接可以复用它们。场景结束时，会有一次请求无法命中缓存。
@@ -233,7 +233,7 @@ Game mode 聊天同样在 **Chat settings → Memory recall** 中开启 Advanced
 - 某个请求失败、超时或太大时，只有这些记忆会回退到普通回忆，排在模型选中的场景之后，回执也会注明这一点。连接缺失，或某一轮一个答案都没收到时，则完全回退到候选名单的排序和文本匹配。场景决策不可用时，回退到标准的场景检查。
 - 这个模式下也会生成嵌入。新生成摘要的场景会立即得到嵌入。较早的场景，以及用别的嵌入模型生成过嵌入的场景，会在之后的回复中陆续补上，每次几个。**Reindex** 会一次全部生成。
 - **Peek prompt → Decision diagnostics → Advanced memory activity**(查看提示词 → 决策诊断 → Advanced memory 活动) 会显示最近一次召回和场景检查的已保存结果：模型、用时、分数、选中的记忆或场景起点、回退状态，以及场景为何没有摘录。它最多保留 128 个结果。这些是过去的活动，不是预测。打开它不会重新执行决策。兼容的备选回复会复用已保存的选择。续写会重新选择记忆。
-- 托管的 Decision 账号会在其上下文预算内收到有限的批次。受管理的 Open-Jev 模型使用实测的单题用时；Decision 账号会在一个请求里一并回答该请求的所有问题，所以每个请求只计算一次用时。
+- 托管的 Decision 连接会在其上下文预算内收到有限的批次。受管理的 Open-Jev 模型使用实测的单题用时；Decision 连接会在一个请求里一并回答该请求的所有问题，所以每个请求只计算一次用时。
 
 <a id="preset-placement"></a>
 

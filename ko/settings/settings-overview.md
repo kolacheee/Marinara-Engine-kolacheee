@@ -44,7 +44,7 @@ Settings에는 탭이 10개 있습니다. 태블릿에서는 **Touch gestures**(
 | **Shortcuts** | **Keyboard shortcuts**(키보드 단축키), **Touch gestures**. [키보드 단축키와 터치 동작](../home/shortcuts-and-gestures.md)을 참고하세요. |
 | **Appearance** | **Theme**, **CSS themes**, **Fonts & text size**, **Accessibility**(접근성), **Text colors**(텍스트 색상), **Layout**(레이아웃), **Effects**(효과), **Backgrounds**(배경), **Chat buttons & windows**(채팅 버튼 및 창). [모양 설정](../appearance/appearance-settings.md)을 참고하세요. |
 | **Conversation**(대화) | **Conversation layout**(대화 레이아웃), **Schedules & time zone**(스케줄 및 시간대)(모든 캐릭터의 스케줄에 적용되는 시간대와 **Character schedules**(캐릭터 스케줄)), **Conversation background**(대화 배경). [스케줄](../conversation/schedules.md)을 참고하세요. |
-| **Roleplay**(롤플레이) | **Tracker panel**(트래커 패널), **Roleplay messages**(롤플레이 메시지), **Avatars**, **Visual Novel**(비주얼 노벨) |
+| **Roleplay**(롤플레이) | **Tracker panel**(트래커 패널), **Roleplay messages**(롤플레이 메시지), **Avatars**, **Visual novel**(비주얼 노벨) |
 | **Game**(게임) | **Game text**(게임 텍스트), **Game art**(게임 아트), **Game assets**(게임 에셋). [게임 에셋](../game/game-assets.md)을 참고하세요. |
 | **Media**(미디어) | **Generation defaults**(생성 기본값), **Image generation**(이미지 생성), **Video generation**(동영상 생성), **Prompt overrides**(프롬프트 재정의). 그림 크기(캔버스), 스타일, 이미지 프롬프트 템플릿은 **Library → Chat setups → Image settings**(라이브러리 → 채팅 구성 → 이미지 설정)에 있습니다. 여기의 **Image generation**(이미지 생성)은 설정된 내용을 보여 주고 그 페이지를 엽니다. Illustrator 에이전트를 설치하기 전에는 이 탭에 **Download Illustrator agent**(Illustrator 에이전트 다운로드)만 표시됩니다. 다른 섹션(생성 기본값, 미디어 대기열, 프롬프트 재정의)는 에이전트를 설치하면 나타납니다. 채팅이나 갤러리에서 그림을 만드는 데에는 에이전트가 없어도 됩니다. [스타일 프로필](../media/style-profiles.md)과 [프롬프트 재정의](../media/prompt-overrides.md)를 참고하세요. |
 | **Data** | **SillyTavern import**, **Backup & restore**, **Recently deleted**(최근 삭제 항목), **Chat exports**(채팅 내보내기), **Storage cleanup**(저장 공간 정리), **Delete data**. [Marinara 백업과 복원](../data/backup-and-restore.md)과 [데이터 지우기와 초기화](../data/clearing-data.md)를 참고하세요. |
@@ -151,8 +151,8 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 | **Add CYOA choices to the message box instead of sending them**(CYOA 선택지를 전송하지 않고 메시지 입력란에 추가) | 메시지 입력창 | 클릭한 선택지를 메시지 입력란에 넣어 먼저 고칠 수 있게 합니다. |
 | **Quick replies**(퀵 리플라이) | 메시지 입력창 | 전송 버튼 옆에 초안 작업 버튼을 추가합니다. [지침 기반 생성과 Impersonate](../chats/guided-and-impersonate.md)를 참고하세요. |
 | **Speech-to-text microphone**(음성-텍스트 변환 마이크) | 메시지 입력창 | 채팅 입력란에 마이크 버튼을 표시합니다. |
-| **Show characters in Persona pickers**(페르소나 선택기에서 캐릭터 표시) | 메시지 입력창 | 페르소나 선택기에 캐릭터를 나열하므로, 캐릭터 중 하나로 플레이할 수 있습니다. |
-| **Up Arrow edits last message**(위쪽 화살표로 마지막 메시지 편집) | 편집 및 스와이프 | 입력란이 비어 있을 때 Up Arrow를 누르면 가장 최근 메시지를 편집합니다(Ctrl+Up: 내가 쓴 가장 최근 메시지). |
+| **Show characters in persona pickers**(페르소나 선택기에서 캐릭터 표시) | 메시지 입력창 | 페르소나 선택기에 캐릭터를 나열하므로, 캐릭터 중 하나로 플레이할 수 있습니다. |
+| **Up Arrow edits last message**(위쪽 화살표로 마지막 메시지 편집) | 편집 및 스와이프 | 입력란이 비어 있을 때 Up arrow를 누르면 가장 최근 메시지를 편집합니다(Ctrl+Up: 내가 쓴 가장 최근 메시지). |
 | **Double-click edits messages**(더블 클릭으로 메시지 편집) | 편집 및 스와이프 | Roleplay 메시지를 더블 클릭하면 편집합니다. |
 | **Left/Right Arrow move between swipes**(왼쪽/오른쪽 화살표로 스와이프 전환) | 편집 및 스와이프 | 화살표 키나 터치 스와이프로 스와이프(메시지 하나에 남겨 둔 여러 답변) 사이를 오갑니다. |
 | **Reroll past the newest swipe**(최신 스와이프 이후 다시 생성) | 편집 및 스와이프 | 가장 새로운 스와이프에서 한 번 더 스와이프하면 새 응답을 만듭니다. |
@@ -171,7 +171,7 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 - **Show all**(모두 표시)과 **Only ⋯**(⋯만 표시)는 모든 버튼을 한 번에 설정합니다. **Defaults**(기본값)는 처음 구성으로 되돌립니다.
 - 미리보기 메시지에서 결과를 볼 수 있습니다. 그 아래에는 버튼이 두 그룹으로 나뉩니다. **Top of the message**(메시지 위)는 **Edit**(편집), **Copy**(복사), **Branch from here**(여기서 분기)처럼 AI에 아무것도 보내지 않아 무료인 동작입니다. **Under the message**(메시지 아래)는 **Regenerate**(재생성), **Translate**(번역)처럼 AI, 음성 또는 번역 서비스에 요청하므로 비용이 들 수 있는 동작입니다.
 
-**Responses** 섹션에는 **Type out replies as they arrive (streaming)**(답장이 도착하는 대로 표시, 스트리밍), **Streaming speed**(스트리밍 속도), **Trim incomplete sentences from the response**(응답에서 완성되지 않은 문장 제거), **이어 쓰기 텍스트 앞에 새 줄 추가**(기본값은 켜짐), **Messages per page**(한 번에 표시할 메시지 수)가 있습니다. [메시지 보내기와 스트리밍](../chats/sending-and-streaming.md)을 참고하세요. **Thinking**에는 **Show thinking in messages**(메시지에 추론 표시)와 **Don't collapse thinking**(생각 접지 않기)가 있습니다. 메시지 조작은 [메시지 조작](../chats/messages.md)을 참고하세요.
+**Responses** 섹션에는 **Type out replies as they arrive (streaming)**(답장이 도착하는 대로 표시, 스트리밍), **Streaming speed**(스트리밍 속도), **Trim incomplete sentences from the response**(응답에서 완성되지 않은 문장 제거), **이어 쓰기 텍스트 앞에 새 줄 추가**(기본값은 켜짐), **Messages per page**(한 번에 표시할 메시지 수)가 있습니다. [메시지 보내기와 스트리밍](../chats/sending-and-streaming.md)을 참고하세요. **Thinking**에는 **Show thinking in messages**(메시지에 추론 표시)와 **Keep thinking expanded**(생각 펼친 상태 유지)가 있습니다. 메시지 조작은 [메시지 조작](../chats/messages.md)을 참고하세요.
 
 ### Text formatting
 
@@ -234,8 +234,8 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 | **Server** | **Restart server**(서버 재시작) | |
 | **Timeouts & retries** | 응답이 느린 백엔드를 기다릴 시간과 **Retry failed provider calls**(실패한 프로바이더 호출 재시도) | [서버 설정 참고 문서](../CONFIGURATION.md) |
 | **Custom request parameters** | 제공자별 요청 필드에 재사용할 수 있는 조작 항목 | [생성 파라미터](../prompts/generation-parameters.md) |
-| **Lorebooks**(로어북) | **Stable lorebook picks**(안정적인 로어북 선택)와 **Lorebook activation stats**(로어북 활성화 통계) | [기능 스위치](features.md) |
-| **Security** | 관리자 시크릿, **Allow custom Agent imports**(사용자 지정 에이전트 가져오기 허용), **Allow third-party extension imports**(서드파티 확장 가져오기 허용), **Load images from other websites in messages**(메시지에서 다른 웹사이트의 이미지 불러오기) | [원격 접근](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
+| **Lorebooks**(로어북) | **Stable lorebook picks**(안정적인 로어북 선택)와 **Lorebook and tool stats**(로어북 및 도구 통계) | [기능 스위치](features.md) |
+| **Security** | 관리자 시크릿, **Allow custom agent imports**(사용자 지정 에이전트 가져오기 허용), **Allow third-party extension imports**(서드파티 확장 가져오기 허용), **Load images from other websites in messages**(메시지에서 다른 웹사이트의 이미지 불러오기) | [원격 접근](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
 | **Access** | 원격 로그인, **Open on a phone or tablet**(휴대폰이나 태블릿에서 열기)(주소와 QR 코드), **Add a device**(기기 추가), 이 서버가 허용하는 접근 | [원격 접근](../REMOTE_ACCESS.md) |
 | **Multiplayer** | 여러 기기에서 하나의 채팅을 함께 플레이하기(개발 중) | [서버 설정 참고 문서](../CONFIGURATION.md) |
 | **Troubleshooting** | **Copy support diagnostics**(지원 진단 정보 복사), **Debug mode**(디버그 모드)(모델 요청 내용을 서버 콘솔에 기록), **Open console**(콘솔 열기), **Show tap timings** | [문제 해결](../TROUBLESHOOTING.md#the-app-feels-slow-on-a-phone-or-tablet) |
@@ -258,7 +258,7 @@ Marinara는 대부분의 설정을 서버에 저장합니다. 그래서 어느 �
 
 | 설정 | 위치 |
 | --- | --- |
-| **Display size**(디스플레이 사이즈), **Chat font size**(채팅 폰트 사이즈) | **Settings → Appearance → Fonts & text size** |
+| **Display size**(디스플레이 사이즈), **Chat font size**(채팅 폰트 사이즈), **Chat picture size**(채팅 이미지 크기) | **Settings → Appearance → Fonts & text size** |
 | **Desktop sidebar width**(데스크톱 사이드바 너비)(사이드바 가장자리를 끌어서도 조절 가능) | **Settings → Appearance → Layout**(설정 → 모양 → 레이아웃) |
 | **New layout**, **Accent pulse**(강조 효과), **RGB mode**(RGB 모드) | **Settings → Appearance → Theme** |
 | **Reduced paint effects**(렌더링 효과 간소화) | **Settings → Appearance → Effects**(설정 → 모양 → 효과) |

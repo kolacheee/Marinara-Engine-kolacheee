@@ -121,13 +121,13 @@ AppImage 是一个装着整个应用的文件，不需要安装。
 | **Move data folder…**(移动数据文件夹…) | 把你的数据移到另一个文件夹或驱动器。 |
 | **Quit Marinara Engine** | 停止 Marinara。 |
 
-如果你在这台电脑上运行模型，就关闭 **Hardware acceleration**，让模型能使用显存。这时窗口由处理器绘制，所以应用还会开启 [**Reduce motion and effects**](../appearance/appearance-settings.md#other-app-style-controls)(减少环境动画和特效)。打开这个 Marinara 的其他设备也共用这项设置。
+如果你在这台电脑上运行模型，就关闭 **硬件加速**，让模型能使用显存。这时窗口由处理器绘制，所以应用还会开启 [**减少环境特效**](../appearance/appearance-settings.md#effects)。打开这个 Marinara 的其他设备也共用这项设置。
 
-想保留特效，就在 **Settings → Appearance → App style**(设置 → 外观 → 应用样式) 里关闭 **Reduce motion and effects**。只有你下次再关闭 **Hardware acceleration** 时，应用才会重新开启它。重新开启 **Hardware acceleration** 后，特效也会恢复，除非你自己改过这项设置。
+想保留特效，就在 **设置 → 外观 → 特效** 里关闭 **减少环境特效**。只有你下次再关闭 **硬件加速** 时，应用才会重新开启它。重新开启 **硬件加速** 后，特效也会恢复，除非你自己改过这项设置。
 
 如果你的 Linux 桌面不显示图标，再启动一次应用，窗口就会重新出现。要退出，按 <kbd>Ctrl</kbd>+<kbd>Q</kbd>。
 
-想给应用换个图标，就使用 **Settings → Appearance → App style** 里的 [**App icon**](../appearance/appearance-settings.md#app-icon)(应用图标)。macOS 菜单栏里的图标不会变。
+想给应用换个图标，就使用 **设置 → 外观 → 主题** 里的 [**应用图标**](../appearance/appearance-settings.md#app-icon)。macOS 菜单栏里的图标不会变。
 
 这个菜单和应用自己的消息，使用你在 **Settings → General → App behavior → Language**(设置 → 常规 → 应用行为 → 语言) 里选择的语言。
 
@@ -148,9 +148,9 @@ AppImage 是一个装着整个应用的文件，不需要安装。
 
 ## 切换到预发布通道
 
-应用自带 **Latest stable**，也就是最新的正式发布版本。你可以把它切换到 **Staging/UAT** 这样的预发布分支，在新功能发布前先试用。预发布版本可能还没做完。
+应用自带 **最新稳定版**，也就是最新的正式发布版本。你可以把它切换到 **测试版（Staging/UAT）** 或 **ui/kolacheee** 这样的预发布分支，在新功能发布前先试用。预发布版本可能还没做完。
 
-1. 打开 **Settings → Advanced → Server & updates**(设置 → 高级 → 服务器与更新)，找到 **Release channel**(发布通道)。
+1. 打开 **设置 → 高级 → 更新**，找到 **发行通道**。
 2. 选一个通道。下面那行会说明这个通道是什么。
 3. 点击 **Switch channel**(切换通道)，然后在应用的询问里点击 **Accept**(接受)。
 4. 点击 **Restart now**(立即重启)；如果想在下次启动应用时再切换，点击 **Later**(稍后)。
@@ -228,7 +228,7 @@ AppImage 是一个装着整个应用的文件，不需要安装。
    HOST=0.0.0.0
    ```
 
-3. 在 Marinara 里，点击 **Settings → Advanced → Server & updates**(设置 → 高级 → 服务器与更新) 里的 **Restart server**(重启服务器)。
+3. 在 Marinara 里，点击 **设置 → 高级 → 服务器** 中的 **重启服务器**。
 4. 设置登录。见[远程访问](../REMOTE_ACCESS.md#option-1-login-recommended)。
 
 之后，**Settings → Advanced → Access**(设置 → 高级 → 访问) 里会显示供手机使用的地址和它的二维码。后续步骤见[从手机或平板访问](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet)。

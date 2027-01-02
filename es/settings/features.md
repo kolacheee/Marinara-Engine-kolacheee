@@ -2,7 +2,7 @@
 
 Algunos comportamientos del servidor son opcionales. Todos los interruptores empiezan desactivados excepto **Recuperar mensajes de chat eliminados**, que empieza activado para que puedas recuperar un mensaje eliminado con **Deshacer**. Están en distintos lugares de **Configuración**:
 
-- **Stable lorebook picks** (Selecciones estables del lorebook), **Lorebook activation stats** (Estadísticas de activación del lorebook) y **Vectors on for new lorebooks** (Vectores activado para los lorebooks nuevos): **Settings → Advanced → Lorebooks** (Configuración → Avanzado → Lorebooks).
+- **Selecciones estables del lorebook**, **Estadísticas de lorebooks y herramientas** y **Vectores activado para los lorebooks nuevos**: **Configuración → Avanzado → Lorebooks**.
 - **Reintentar llamadas fallidas al proveedor** y **Shuffle ponderado**: **Configuración → Avanzado → Tiempos de espera y reintentos**.
 - **Recuperar mensajes de chat eliminados**: **Configuración → Datos → Eliminados recientemente**.
 
@@ -22,7 +22,7 @@ Esta es la lista única de interruptores. Las demás guías enlazan aquí.
 | --- | --- | --- | --- | --- |
 | **Selecciones estables del lorebook** | Desactivado | **Configuración → Avanzado → Lorebooks** | `LOREBOOK_STABLE_GROUP_WINNERS` | No |
 | **Reintentar llamadas fallidas al proveedor** | Desactivado | **Configuración → Avanzado → Tiempos de espera y reintentos** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | No |
-| **Estadísticas de activación del lorebook** | Desactivado | **Configuración → Avanzado → Lorebooks** | ninguna | No |
+| **Estadísticas de lorebooks y herramientas** | Desactivado | **Configuración → Avanzado → Lorebooks** | ninguna | No |
 | **Recuperar mensajes de chat eliminados** | Activado | **Configuración → Datos → Eliminados recientemente** | ninguna | No |
 | **Vectores activado para los lorebooks nuevos** | Desactivado | **Configuración → Avanzado → Lorebooks** | `LOREBOOK_NEW_BOOK_VECTORS` | No |
 | **Shuffle ponderado** | Desactivado | **Configuración → Avanzado → Tiempos de espera y reintentos** | ninguna | No |
@@ -68,13 +68,15 @@ Activado: se reintenta una conexión rechazada o inaccesible, o un error de puer
 
 Desactivado: solo se reintentan los límites de frecuencia.
 
-### Estadísticas de activación del lorebook
+### Estadísticas de lorebooks y herramientas
 
 Clave: `usageAndActivationStats`. Sin variable de entorno.
 
 Activado: después de que una respuesta se guarda correctamente, Marinara registra qué entradas del lorebook se activaron, para que puedas ordenar y filtrar las entradas por uso en el editor del lorebook. El texto añadido con **Continuar** no añade registros de activación.
 
-Desactivado: no se registra nada, y el editor del lorebook oculta sus estadísticas de activación.
+Marinara también cuenta cuántas veces se llama a cada herramienta personalizada y cuántas veces falla una llamada. El editor de herramientas muestra los recuentos y los últimos cinco errores. Consulta [Ver cómo funciona una herramienta en tus chats](../extending/custom-tools.md#see-how-a-tool-does-in-your-chats).
+
+Desactivado: no se registra nada, y los editores de lorebooks y de herramientas ocultan sus estadísticas.
 
 <a id="keep-deleted-conversation-messages"></a>
 
@@ -124,7 +126,7 @@ Las variables se leen en cada comprobación, por lo que los cambios de `.env` no
 
 Todos los interruptores se guardan juntos en el ajuste de la app `features`, un objeto JSON de booleanos. Solo se guardan valores distintos del predeterminado. Una clave ausente, un objeto vacío o un valor ilegible significan el valor inicial: todos desactivados excepto **Recuperar mensajes de chat eliminados**. El servidor mantiene una copia en memoria, y cualquier escritura en la fila `features` la actualiza de inmediato. La API es `GET` y `PUT /api/app-settings/features`. `PUT` reemplaza el objeto completo y rechaza claves desconocidas y valores que no sean booleanos.
 
-El registro es `packages/shared/src/schemas/feature-settings.schema.ts`: nombres y valores predeterminados. Añade allí el interruptor en `FEATURE_SWITCH_NAMES`, `FEATURE_SWITCH_DEFAULTS` y `featureSettingsSchema`, dale etiqueta y ayuda bajo `settings.features.<key>` en el catálogo inglés y añádelo a `SERVER_SWITCHES` en `packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx` para mostrarlo en Settings. En el servidor, compruébalo con `isFeatureEnabled("<key>")` de `packages/server/src/services/features/feature-settings.ts`. En el cliente, usa `useFeatureEnabled("<key>")` de `packages/client/src/hooks/use-feature-settings.ts`.
+El registro es `packages/shared/src/schemas/feature-settings.schema.ts`: nombres y valores predeterminados. Añade allí el interruptor en `FEATURE_SWITCH_NAMES`, `FEATURE_SWITCH_DEFAULTS` y `featureSettingsSchema`, dale etiqueta y ayuda bajo `settings.features.<key>` en el catálogo inglés (o bajo otro nombre de los enumerados en `TEXT_KEYS` en `FeatureSwitchesSettings.tsx`) y añádelo a `SERVER_SWITCHES` en `packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx` para mostrarlo en Settings. En el servidor, compruébalo con `isFeatureEnabled("<key>")` de `packages/server/src/services/features/feature-settings.ts`. En el cliente, usa `useFeatureEnabled("<key>")` de `packages/client/src/hooks/use-feature-settings.ts`.
 
 ## Guías relacionadas
 

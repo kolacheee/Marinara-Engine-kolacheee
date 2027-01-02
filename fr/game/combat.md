@@ -18,7 +18,7 @@ Un ensemble de règles qui utilise sa fiche de personnage dans les batailles pro
 
 ## Choisir un système de combat
 
-Tu choisis entre Turn-based, Tactical, Choose Your Action et Narrated avec **Préférence de combat**, à l'étape **Monde** de l'assistant de configuration. Pour changer plus tard, ouvre **Réglages du chat**, développe **Style de combat** et choisis un **Système de combat**. Un ensemble de règles qui gère ses propres combats peut limiter les choix. Choose Your Action est proposé dans une partie utilisant les classes MRPG sans ensemble de règles, ainsi que dans une partie dont l'ensemble de règles prévoit ce type de combat. Dans une bataille Narrated, tu écris ce que fait ton personnage et le GM raconte le combat. Voir [Batailles Choose Your Action](#choose-your-action-battles) et [Batailles Narrated](#narrated-battles).
+Tu choisis entre Turn-based, Tactical, Choose Your Action et Narrated avec **Combat**, sous **Monde** sur la page de configuration **Nouvelle partie**. Pour changer plus tard, ouvre **Réglages du chat**, développe **Style de combat** et choisis un **Système de combat**. Un ensemble de règles qui gère ses propres combats peut limiter les choix. Choose Your Action est proposé dans une partie utilisant les classes MRPG sans ensemble de règles, ainsi que dans une partie dont l'ensemble de règles prévoit ce type de combat. Dans une bataille Narrated, tu écris ce que fait ton personnage et le GM raconte le combat. Voir [Batailles Choose Your Action](#choose-your-action-battles) et [Batailles Narrated](#narrated-battles).
 
 ## Le début d'une rencontre
 
@@ -57,7 +57,7 @@ Dans un combat Turn-based, **Journal de combat** raconte chaque coup en une cour
 
 La ligne simple apparaît d’abord, puis la narration la remplace un instant plus tard. Marinara demande le round entier en une seule requête, pas une par coup. Les lignes proviennent de la première source disponible :
 
-1. Le modèle intégré, qui tourne gratuitement sur ton ordinateur. Voir [Configurer le modèle intégré](../connections/local-model.md).
+1. Sidecar, le modèle intégré qui tourne gratuitement sur l'ordinateur où Marinara s'exécute. Voir [Configurer Sidecar](../connections/local-model.md).
 2. Le modèle du jeu choisi dans **Connexion des effets de scène**.
 3. Des lignes écrites gratuitement par Marinara.
 
@@ -92,7 +92,7 @@ L'ordre dans lequel chacun agit dépend de **Ordre des tours**. Voir [Ordre des 
 
 Une bataille Choose Your Action a un écran de combat, mais pas de plateau. Au tour d'un personnage, tu choisis une action et sa cible, et tu vois les chances de réussite avant de te décider. Le jeu lance les dés et indique ce qui se passe. Ce mode convient aux histoires où un combat se joue en quelques grandes décisions et où parler est une aussi bonne façon de s'en sortir que de gagner.
 
-- **Dans une nouvelle partie**, choisis **Choose Your Action** sous **Préférence de combat**, à l'étape **Monde** de l'assistant.
+- **Dans une nouvelle partie**, choisis **Choisis ton action** sous **Monde** → **Combat** sur la page de configuration **Nouvelle partie**.
 - **Dans une partie déjà en cours**, ouvre **Réglages du chat**, développe **Style de combat** et règle **Système de combat** sur **Choose Your Action: pick each action, and the rules roll the dice** (choisis chaque action, et les règles lancent les dés). Le changement s'applique à partir du prochain combat.
 
 Dans une partie sans ensemble de règles, ton équipe combat avec les mêmes classes, compétences, caractéristiques et équipements que dans toute autre [bataille MRPG](#battles-in-an-mrpg-game). Voici ce qui change :
@@ -128,13 +128,13 @@ Dans un salon multijoueur, une partie réglée sur Choose Your Action joue ses c
 
 Choisis **Narrated** (raconté) pour vivre un combat en l'écrivant au lieu de le jouer sur un écran de combat. Le GM commence et termine le combat dans l'histoire. Tu continues d'écrire dans la même zone de saisie : dis ce que fait ton personnage, et le GM raconte ce qui se passe et décide de l'issue. Si ta partie a de la musique, une musique de combat joue tant que le combat dure.
 
-- **Dans une nouvelle partie**, choisis **Narrated** sous **Combat preference**, à l'étape **World** de l'assistant.
+- **Dans une nouvelle partie**, choisis **Raconté** sous **Combat**, dans **Monde** sur la page de configuration **Nouvelle partie**.
 - **Dans une partie déjà en cours**, ouvre **Chat settings**, déplie **Combat style** et règle **Battle system** sur **Narrated: no battle screen, told in the story** (pas d'écran de combat, raconté dans l'histoire). Le changement s'applique à partir du prochain combat.
 
 Une bataille Narrated laisse de côté tout ce qui appartient à l'écran de combat :
 
 - **L'écran.** Il n'y a ni barres de vie, ni menu d'actions, ni plateau, ni journal de combat.
-- **Battle narration** (narration des combats) et **Turn order** (ordre des tours). Ces deux réglages sont masqués tant que Narrated est choisi.
+- **Narration des combats** et **Ordre des tours**. Ces deux réglages sont masqués tant que Raconté est choisi, tout comme les options de boss et de compagnons sur la page **Nouvelle partie**.
 - **Les récompenses.** Marinara ne donne ni butin ni expérience : les personnages dotés de classes MRPG ne gagnent donc pas de niveau avec ces combats. Le GM peut toujours donner des objets dans l'histoire.
 
 Si la musique de combat continue après un combat, le GM ne l'a pas encore terminé. Écris ce qui y met fin, par exemple "Le dernier bandit s'enfuit, et nous reprenons notre souffle."
@@ -195,6 +195,8 @@ Dans une partie MRPG, la **Difficulty** (difficulté) détermine le nombre et la
 
 Les ennemis puissants peuvent avoir des mécaniques de boss, des règles spéciales que le GM écrit pour ce combat. Une mécanique se déclenche à intervalle régulier, par exemple tous les quelques rounds, ou quand le boss passe sous un seuil de vie défini. Elle peut frapper toute ton équipe, renforcer le boss ou appliquer un effet de statut. Quand l'une d'elles se déclenche, **Combat log** l'affiche pour que tu puisses réagir.
 
+Dans une partie MRPG, chaque boss change aussi une fois en cours de combat. Quand il tombe sous la moitié de ses HP, il se débarrasse de ses altérations et combat autrement. Un boss rapide devient plus rapide mais se protège moins, et un boss en armure abandonne son armure pour gagner en vitesse. Un boss qui combat à distance ou avec des sorts prépare pendant un tour un coup contre toute l'équipe : tu peux donc te protéger ou l'achever avant. Un soigneur dresse un bouclier.
+
 Dans une partie MRPG, chaque boss change aussi une seule fois en cours de combat. Quand ses HP passent sous la moitié, il se débarrasse de ses maux et combat autrement. Un boss rapide devient plus rapide mais se défend moins bien, et un boss en armure s'en débarrasse pour gagner en vitesse. Un boss qui combat à distance ou avec des sorts passe un tour à préparer un coup contre toute l'équipe, ce qui te laisse le temps de te défendre ou de l'achever avant. Un soigneur dresse un bouclier.
 
 Quand tu gagnes, les ennemis lâchent du butin, qui va directement dans les sacs de l'équipe. Les objets ont une rareté : commun, peu commun, rare, épique et légendaire. Une difficulté plus élevée oriente le butin vers les objets plus rares et en donne un peu plus. Une notification indique ce qui est tombé, et le GM est informé que le butin est déjà dans tes sacs.
@@ -205,7 +207,7 @@ Les objets lâchés dépendent de ta partie. Dans une partie dont l'ensemble de 
 
 Le GM peut déclencher un Quick-time event (QTE) pour les moments rapides, comme une esquive ou une poursuite. Un panneau apparaît par-dessus l'écran avec une barre de compte à rebours qui rétrécit, le message **React quickly!** et un bouton numéroté par choix. Clique sur l'action voulue avant la fin du chrono pour gagner un bonus. Plus tu réagis vite, plus le bonus est important. Si le temps s'écoule, tu prends un malus à la place. Un QTE n'utilise aucun dé.
 
-Pour désactiver les QTE (jeu avec un lecteur d'écran ou sans limite de temps), désactive **Quick time events** à l'étape **Features** (fonctionnalités) de l'assistant.
+Pour désactiver les QTE (jeu avec un lecteur d'écran ou sans limite de temps), désactive **Événements de réflexes** sur la page de configuration, sous **Plus d'options → Fonctionnalités**.
 
 ## Le combat sur téléphone
 
@@ -238,7 +240,7 @@ Chaque round est réglé par des calculs de dés fixes, pas par l'IA. Le combat 
 
 #### L'ajustement selon la difficulté
 
-Dans une partie Legacy, les dégâts sont ensuite ajustés selon la **Difficulty** que tu définis dans l'assistant de configuration. Les modificateurs de météo et d'effets de statut s'appliquent après lui. Le multiplicateur ne s'applique qu'aux attaques des ennemis : une partie plus difficile fait frapper les ennemis plus fort, tandis que les dégâts de ton équipe restent les mêmes.
+Dans une partie Legacy, les dégâts sont ensuite ajustés selon la **Difficulté** que tu définis sur la page de configuration. Les modificateurs de météo et d'effets de statut s'appliquent après lui. Le multiplicateur ne s'applique qu'aux attaques des ennemis : une partie plus difficile fait frapper les ennemis plus fort, tandis que les dégâts de ton équipe restent les mêmes.
 
 | Difficulté | Multiplicateur des dégâts ennemis |
 | --- | --- |

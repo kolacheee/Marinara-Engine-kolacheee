@@ -2,16 +2,16 @@
 
 Chaque personnage et chaque persona a un petit profil de style application de chat pour le mode Conversation : un nom d'affichage et une bio "à propos de moi". Les personnages ont aussi une instruction de comportement. Ces champs ne servent jamais en mode Roleplay ni en Game mode.
 
-Ce n'est pas un profil de réglages (un ensemble enregistré d'options de chat, voir [Profils de réglages](../chats/settings-profiles.md)). Tu découvres le mode ? Lis d'abord [Mode Conversation : premiers pas](getting-started.md). Une persona est la fiche de personnage qui te représente.
+Ce n'est pas une configuration de chat (un ensemble enregistré d'options de chat, voir [Configurations de chat](../chats/settings-profiles.md)). Tu découvres le mode ? Lis d'abord [Mode Conversation : premiers pas](getting-started.md). Un persona est la fiche de personnage qui te représente.
 
 ## Où se trouvent ces champs
 
-Les champs se trouvent dans la section **Conversation** de l'éditeur.
+Les champs se trouvent dans la section **Profil Conversation** de l'éditeur.
 
-1. Ouvre le personnage dans le **Character editor** (éditeur de personnage), ou la persona dans le **Persona editor** (éditeur de persona). Pour y aller, ouvre le panneau **Personnages** ou **Personas** depuis la barre du haut, puis clique sur la fiche (voir [Créer et modifier des personnages](../characters/creating-and-editing-characters.md) et [Personas utilisateur](../characters/personas.md)).
-2. Clique sur **Conversation** dans le panneau latéral de l'éditeur.
+1. Ouvre le personnage dans l'**Éditeur de personnage**, ou le persona dans l'**Éditeur de persona**. Pour y aller, ouvre **Bibliothèque** > **Personnages** ou **Bibliothèque** > **Personas**, puis clique sur la fiche (voir [Créer et modifier des personnages](../characters/creating-and-editing-characters.md) et [Personas utilisateur](../characters/personas.md)).
+2. Sous **Sur cette fiche** (**Sur ce persona** pour un persona), clique sur **Profil Conversation**.
 
-La section contient **Convo display name** et **About me**. Sur un personnage, elle a aussi **Convo behavior** et **Weekly schedule** (avec **Edit schedule** ou **Create schedule**, voir [emplois du temps](schedules.md)). Les directives pour les selfies du personnage se trouvent dans la section **Images** (images), sous **Selfie instructions** (instructions pour les selfies) (voir [Selfies](selfies.md)).
+La section contient **Nom affiché** et **À propos de moi**. Sur un personnage, elle a aussi **Comportement** et **Emploi du temps hebdomadaire** (avec **Modifier l'emploi du temps** ou **Créer un emploi du temps**, voir [emplois du temps](schedules.md)). Les directives pour les selfies du personnage ont été déplacées dans **Images**, sous **Instructions pour les selfies** (voir [Selfies](selfies.md)).
 
 ## Définir un nom d'affichage
 
@@ -60,7 +60,7 @@ Le **About me** de la fiche est la valeur par défaut partout. Tu peux définir 
 
 ## Laisser un personnage changer son propre About me
 
-C'est une option avancée. Un outil nommé `update_about_me` permet à un personnage de modifier sa propre bio pendant un chat. Il est désactivé par défaut. Pour l'utiliser, ouvre **Chat settings → Function calling**, active **Enable tool use**, puis active l'outil `update_about_me`.
+C'est une option avancée. Un outil nommé `update_about_me` permet à un personnage de modifier sa propre bio pendant un chat. Il est désactivé par défaut. Pour l'utiliser, ouvre **Réglages du chat → Appel de fonctions**, active **Autoriser le modèle à utiliser des outils**, puis ajoute l'outil `update_about_me`.
 
 Le personnage choisit entre deux options. Tu l'approuves d'abord.
 

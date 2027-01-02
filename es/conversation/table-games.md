@@ -2,7 +2,7 @@
 
 Juega Last Card, ajedrez, póker, billar 8-Ball, tres en raya y piedra, papel o tijera contra los personajes de un chat de Conversation. Marinara reparte las cartas o prepara el tablero, aplica todas las reglas y hace que cada personaje sentado narre sus jugadas con su personalidad. Mientras juegas aparece un tablero en vivo encima del cuadro de mensaje.
 
-Cada juego es un paquete opcional. Instala los que quieras desde **Agents → Agent organizer** (Organizador de agentes) y reinicia Marinara si el catálogo lo pide. Un juego que no has instalado no tiene comando con barra, no aparece en el selector de juegos y su interruptor de **Commands** permanece oculto.
+Cada juego es un paquete opcional. Instala los que quieras desde **Biblioteca → Agentes** y reinicia Marinara si el catálogo lo pide. Un juego que no has instalado no tiene comando con barra, no aparece en el selector de juegos y su interruptor de **Comandos** permanece oculto.
 
 Reglas que se aplican a todos los juegos:
 
@@ -92,9 +92,9 @@ Haz clic en **Start game**. En tu turno, elige uno de los tiros sugeridos y las 
 
 ## Tic-Tac-Toe y Rock-Paper-Scissors
 
-En **Tic-Tac-Toe**, elige al oponente y si juegas con **X**, **O** o una marca aleatoria. X mueve primero. Haz clic en un cuadro vacío en tu turno. Las jugadas ilegales se bloquean, y se detectan las victorias y los empates.
+En **Tres en raya**, elige al oponente y si juegas con **X**, **O** o una marca aleatoria. X mueve primero. Haz clic en un cuadro vacío en tu turno. Las jugadas ilegales se bloquean, y se detectan las victorias y los empates.
 
-En **Rock-Paper-Scissors**, elige al oponente y una partida al mejor de tres, cinco o siete. Elige **Rock**, **Paper** o **Scissors** en cada ronda. Las elecciones permanecen ocultas hasta que ambas están hechas, y entonces se actualizan el resultado y el marcador.
+En **Piedra, papel o tijera**, elige al oponente y una partida al mejor de tres, cinco o siete. Elige **Piedra**, **Papel** o **Tijera** en cada ronda. Las elecciones permanecen ocultas hasta que ambas están hechas, y entonces se actualizan el resultado y el marcador.
 
 ## Blackjack, Five Letters y otros paquetes de juegos
 
@@ -111,7 +111,7 @@ Cada tablero tiene un botón X.
 - **Chess**: **Resign**. Pregunta "Resign and end this game?" primero.
 - **Poker**: **End game**. Pregunta "End this poker game?" primero. Después de que termina la sesión dice **Close**.
 - **8-Ball Pool**: **End game**. Pregunta "End this pool game?" primero. Después de que termina la partida dice **Close**.
-- **Tic-Tac-Toe** y **Rock-Paper-Scissors**: usa el botón de cerrar o de terminar del tablero para borrar la partida.
+- **Tres en raya** y **Piedra, papel o tijera**: usa el botón de cerrar o de terminar del tablero para borrar la partida.
 
 Terminar un juego antes de tiempo borra su estado y no registra ningún ganador.
 

@@ -55,9 +55,9 @@ Nie. Harmonogram należy do postaci, więc używa go każdy czat w trybie Conver
 
 ## Czy do korzystania z aplikacji Marinara Engine potrzebny jest klucz API?
 
-Tak, w przypadku usług AI online. **Klucz API** to tajny kod od usługi AI, dzięki któremu Marinara może korzystać z twojego konta w tej usłudze. Przed rozpoczęciem czatu potrzebujesz co najmniej jednego połączenia. Otwórz **Biblioteka → Połączenia**, kliknij **Nowe połączenie**, wybierz usługę, wklej klucz i kliknij **Połącz**. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
+Tak, w przypadku większości usług AI online. **Klucz API** to tajny kod od usługi AI, dzięki któremu Marinara może korzystać z twojego konta w tej usłudze. Przed rozpoczęciem czatu potrzebujesz co najmniej jednego połączenia. Otwórz **Biblioteka → Połączenia**, kliknij **Nowe połączenie**, wybierz usługę, wklej klucz i kliknij **Połącz**. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
 
-Niektóre opcje nie wymagają klucza. **AI Horde** działa bez konta: Marinara wpisuje anonimowy klucz tej usługi. Opcje subskrypcyjne (Claude, ChatGPT i Grok) logują się przez narzędzie wiersza poleceń. **Sidecar**, model wbudowany, działa na komputerze, na którym działa Marinara, ale służy do zadań pomocniczych, a nie do prowadzenia czatów. Zobacz [Konfiguracja Sidecar](connections/local-model.md).
+Niektóre opcje nie wymagają własnego klucza. **AI Horde** jest bezpłatne i działa bez konta w tej usłudze. **AI Horde** działa bez konta: Marinara wpisuje anonimowy klucz tej usługi. Opcje subskrypcyjne (Claude, ChatGPT i Grok) logują się przez narzędzie wiersza poleceń. **Sidecar**, model wbudowany, działa na komputerze, na którym działa Marinara, ale służy do zadań pomocniczych, a nie do prowadzenia czatów. Zobacz [Konfiguracja Sidecar](connections/local-model.md).
 
 ## Których dostawców AI obsługuje Marinara?
 
@@ -79,13 +79,13 @@ Tak. Każdy klucz API jest szyfrowany algorytmem AES-256, zanim zostanie zapisan
 
 ## Czym jest karta postaci?
 
-Karta postaci to zapisany profil postaci AI: imię, awatar, osobowość, historia i powitanie. Karty tworzy się w panelu **Character Editor** (edytor postaci) albo importuje z innych aplikacji. Zobacz [Tworzenie i edycja postaci](characters/creating-and-editing-characters.md).
+Karta postaci to zapisany profil postaci AI: imię, awatar, osobowość, historia i powitanie. Karty tworzy się w panelu **Edytor postaci** (edytor postaci) albo importuje z innych aplikacji. Zobacz [Tworzenie i edycja postaci](characters/creating-and-editing-characters.md).
 
 ## Czym jest lorebook i jak używać jednego przy kilku postaciach?
 
 Lorebook to zbiór faktów o świecie. Każdy wpis trafia do promptu tylko wtedy, gdy w czacie pojawią się jego słowa wyzwalające. Możesz:
 
-1. Wypełnić pole **Linked Characters** (powiązane postacie) lub **Linked Personas** (powiązane persony) w edytorze lorebooka. Lorebook działa wtedy w każdym czacie z nimi.
+1. Wypełnić pole **Powiązane postacie** (powiązane postacie) lub **Powiązane persony** (powiązane persony) w edytorze lorebooka. Lorebook działa wtedy w każdym czacie z nimi.
 2. Otworzyć **Ustawienia czatu → Lorebooki → Dodaj lorebook** (ustawienia czatu, lorebooki, dodanie lorebooka), żeby przypisać go do jednego czatu.
 3. Ograniczyć pojedyncze wpisy do wybranych postaci.
 
@@ -105,7 +105,7 @@ Zwykle czat nie ma połączenia ani modelu, klucz API jest błędny albo na poł
 
 ## Dlaczego postać nie pamięta wcześniejszych wiadomości?
 
-Modele czytają naraz tylko ograniczoną ilość tekstu, więc w długich czatach stare wiadomości wypadają z pola widzenia. Pomagają w tym dwa narzędzia. **Memory Recall** przywraca pasujące starsze wiadomości, a podsumowania skracają stare wiadomości do streszczeń. Oba znajdziesz w **Ustawienia czatu**. W długich czatach w trybie Roleplay ustaw **Pamięć** na **Zaawansowana** w **Ustawienia czatu → Memory Recall**. Zobacz [Memory Recall i podsumowania czatu](agents/memory.md).
+Modele czytają naraz tylko ograniczoną ilość tekstu, więc w długich czatach stare wiadomości wypadają z pola widzenia. Pomagają w tym dwa narzędzia. **Przywoływanie pamięci** przywraca pasujące starsze wiadomości, a podsumowania skracają stare wiadomości do streszczeń. Oba znajdziesz w **Ustawienia czatu**. W długich czatach w trybie Roleplay ustaw **Pamięć** na **Zaawansowana** w **Ustawienia czatu → Przywoływanie pamięci**. Zobacz [Memory Recall i podsumowania czatu](agents/memory.md).
 
 ## Jak utworzyć kopię zapasową danych?
 
@@ -133,7 +133,7 @@ Zamienia gotowy tekst opowieści w obrazy. Zainstaluj agenta **Storyboard** z **
 
 ## Czy postacie mogą mówić na głos w rozmowie?
 
-Tak, w trybie Conversation. Potrzebna jest skonfigurowana funkcja **Text to Speech** (synteza mowy) w **Connections**. Kroki, w tym rozpoznawanie mowy z mikrofonu, opisuje przewodnik [Rozmowy](conversation/calls.md).
+Tak, w trybie Conversation. Zainstaluj **Rozmowy głosowe** z sekcji **Agenci → Przeglądaj agentów**. Potrzebujesz też modelu w zadaniu **Głos** w **Połączenia**. Kroki, w tym rozpoznawanie mowy z mikrofonu, opisuje przewodnik [Rozmowy](conversation/calls.md).
 
 ## Czy Marinara potrafi generować obrazy?
 
@@ -141,7 +141,7 @@ Tak. Dodaj połączenie do generowania obrazów, na przykład **Pollinations** (
 
 ## Jak czytać dokumentację w aplikacji?
 
-Kliknij **Docs** na górnym pasku. Na telefonie dokumentacja znajduje się na dole strony biblioteki (przycisk ze stosem w prawym górnym rogu). W klasycznym układzie kliknij **Dokumentacja** w zakładkach ekranu głównego. W sekcji FAQ na ekranie głównym możesz też kliknąć **Otwórz dokumentację**.
+Kliknij **Dokumentacja** na górnym pasku. Na telefonie dokumentacja znajduje się na dole strony biblioteki (przycisk ze stosem w prawym górnym rogu). W klasycznym układzie kliknij **Dokumentacja** w zakładkach ekranu głównego. W sekcji FAQ na ekranie głównym możesz też kliknąć **Otwórz dokumentację**.
 
 - **Szukaj we wszystkich poradnikach**, na górze strony dokumentacji, przeszukuje wszystkie poradniki i pokazuje pasujący wiersz każdego z nich. W otwartym poradniku każde trafienie jest podświetlone: naciśnij <kbd>Enter</kbd> lub strzałki, aby przechodzić między nimi.
 - **Na tej stronie** wyświetla sekcje otwartego poradnika. Kliknij jedną, aby do niej przejść.
@@ -163,7 +163,7 @@ Przytrzymanie wiadomości otwiera jej menu, więc tekst nie jest zaznaczany. Uż
 
 ## Gdzie szukać pomocy albo zgłosić błąd?
 
-Zacznij od przewodnika [Rozwiązywanie problemów](TROUBLESHOOTING.md). Na ekranie głównym **Discord** otwiera czat społeczności, a **Support** (wsparcie) – stronę wsparcia projektu. Błędy i propozycje funkcji zgłaszaj na stronie projektu w serwisie GitHub. W [aplikacji na system Android](installation/android-app.md#report-a-problem) i [aplikacji na iPhone'a i iPada](installation/iphone-app.md#report-a-problem) możesz też zgłosić problem bez konta w serwisie GitHub.
+Zacznij od przewodnika [Rozwiązywanie problemów](TROUBLESHOOTING.md). Na ekranie głównym **Discord** otwiera czat społeczności, a **Wesprzyj** – stronę wsparcia projektu. Błędy i propozycje funkcji zgłaszaj na stronie projektu w serwisie GitHub. Możesz też [zgłosić problem w aplikacji](TROUBLESHOOTING.md#report-a-problem-in-the-app) bez konta w serwisie GitHub, ale nikt nie może odpowiedzieć na takie zgłoszenie.
 
 ## Powiązane przewodniki
 

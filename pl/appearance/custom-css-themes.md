@@ -162,7 +162,7 @@ Te elementy możesz zmieniać osobno:
 - **Font** i **Shape** korzystają ze stylu (opcje **Preset font** i **Preset shape**, czyli czcionka i kształt presetu), dopóki nie wybierzesz innych.
 - **Kolor obramowań i przycisków** zmienia obrysy oraz ikony przycisków. Ikony korzystają z pierwszego koloru gradientu.
 - **Kolor tła** wypełnia przyciski, okna, rozwijane sekcje i pola edycji.
-- **Text Color** (kolor tekstu) zmienia tekst widgetów. Gradienty są widoczne w nagłówkach i etykietach, a pola edycji korzystają z pierwszego koloru.
+- **Kolor tekstu** zmienia tekst widgetów. Gradienty są widoczne w nagłówkach i etykietach, a pola edycji korzystają z pierwszego koloru.
 
 Każdy kolor ma narzędzie wyboru jednolitego koloru oraz opcję gradientu. **Reset color** (przywrócenie koloru) przy danej opcji przywraca jasne lub ciemne kolory stylu. Ozdobne emblematy zachowują swoje oryginalne kolory.
 
@@ -174,9 +174,9 @@ Trzy przełączniki pod narzędziami wyboru kolorów rozszerzają działanie sty
 | --- | --- |
 | **Zastosuj czcionkę presetu** | Czcionkę widgetów w wiadomościach, polach wpisywania i kontrolkach czatu. |
 | **Zastosuj kształt presetu** | Kształt ramki w wiadomościach Roleplay (w układzie klasycznym i visual novel), polu dialogowym Game, polach wpisywania i kontrolkach. Wiadomości Conversation zachowują swój kształt. |
-| **Zastosuj kolory presetu** | Kolory obramowań, tła i tekstu w tych obszarach, także w wiadomościach Conversation. Twoje własne kolory i gradienty też są stosowane. Wypowiedzi w cudzysłowie zachowują kolor Dialogue Highlight Color ustawiony dla danej postaci lub persony. Wiadomość złożona z HTML, na przykład ostylowany blok od agenta, zachowuje kolory tekstu, które sama ustawia. |
+| **Zastosuj kolory presetu** | Kolory obramowań, tła i tekstu w tych obszarach, także w wiadomościach Conversation. Twoje własne kolory i gradienty też są stosowane. Wypowiedzi w cudzysłowie zachowują kolor wyróżnienia dialogu ustawiony dla danej postaci lub persony. Wiadomość złożona z HTML, na przykład ostylowany blok od agenta, zachowuje kolory tekstu, które sama ustawia. |
 
-Przyciski historii, czyli **Load More** (wczytaj więcej) i **Show older** (pokaż starsze), stosują się do przełączników tak jak pozostałe kontrolki czatu. W trybie Game Mode przełączniki obejmują też uwagi poboczne, widgety paska HUD, panel mapy, karty postaci, dzienniki, ekwipunek, panele walki i okna dialogowe. Asystentka Professor Mari może też tworzyć własne motywy dla tych obszarów.
+Przyciski historii, czyli **Wczytaj więcej**, **Pokaż starsze** i **Pokaż nowsze**, stosują się do przełączników tak jak pozostałe kontrolki czatu. W trybie Game Mode przełączniki obejmują też uwagi poboczne, widgety paska HUD, panel mapy, karty postaci, dzienniki, ekwipunek, panele walki i okna dialogowe. Asystentka Professor Mari może też tworzyć własne motywy dla tych obszarów.
 
 Własny motyw nadal może nadpisywać style. Zmienne okien i rozwijanych sekcji opisane w sekcji [Styl okien i rozwijanych sekcji czatu](#styling-chat-windows-and-drawers) mają pierwszeństwo przed kolorami stylu. Zmienna `--mari-window-font-family` ustawia czcionkę okien, `--mari-drawer-radius` zmienia narożniki sekcji, a `--mari-window-ornament: none` ukrywa ozdobę przy tytule. Aby usunąć wszystkie ozdoby stylu, najpierw wybierz **Default**.
 
@@ -197,7 +197,7 @@ Nazwa motywu może mieć do 200 znaków. Kod CSS może zajmować do 256 KiB, lic
 
 ## Wykaz zmiennych CSS
 
-Edytor motywu ma rozwijaną sekcję **CSS Variable Reference**. Kliknij ją, aby zobaczyć najbardziej przydatne zmienne, które można nadpisać. Motyw zmienia wygląd aplikacji, ustawiając te zmienne w bloku `:root`. Wykaz wymienia następujące zmienne:
+Edytor motywu ma rozwijaną sekcję **Lista zmiennych CSS**. Kliknij ją, aby zobaczyć najbardziej przydatne zmienne, które można nadpisać. Motyw zmienia wygląd aplikacji, ustawiając te zmienne w bloku `:root`. Wykaz wymienia następujące zmienne:
 
 | Zmienna | Za co odpowiada |
 | --- | --- |
@@ -250,7 +250,7 @@ Niektóre zmienne ustalają kolory większej liczby elementów, niż sugerują i
 
 Na komputerze **Ustawienia czatu** otwiera się jako przesuwane okno. Jego rozwijane sekcje nazywają się po angielsku **drawers**. Sekcję można wydzielić do osobnego okna, a potem zminimalizować do małego, przesuwanego przycisku, nazywanego **bubble**.
 
-Takie okna i przyciski służą też innym narzędziom czatu, w tym **Game controls** (sterowanie grą), **Session** (sesja), **Volume** (głośność), **Game Assets** (zasoby gry), powiązanym czatom i kontrolkom pakietów. Na telefonie większość okien otwiera się jako panele na całą szerokość; Echo Chamber pozostaje niewielkim oknem, które można przesuwać i którego rozmiar można zmieniać. Narzędzia wydzielone z Ustawienia czatu znajdziesz w przesuwanym menu **Chat tools** (narzędzia czatu) z trzema kropkami; przyciski trackerów pozostają osobno.
+Takie okna i przyciski służą też innym narzędziom czatu, w tym sterowanie grą, sesja, głośność, zasoby gry, powiązanym czatom i kontrolkom pakietów. Na telefonie większość okien otwiera się jako panele na całą szerokość; Echo Chamber pozostaje niewielkim oknem, które można przesuwać i którego rozmiar można zmieniać. Narzędzia wydzielone z Ustawienia czatu znajdziesz w przesuwanym menu **Narzędzia czatu** z trzema kropkami; przyciski trackerów pozostają osobno.
 
 Poniższe klasy, atrybuty i zmienne pozwalają nadać tym elementom wspólny styl. Reguły własnego motywu nadpisują ustawienia domyślne bez `!important`.
 
@@ -284,7 +284,7 @@ Poniższe klasy, atrybuty i zmienne pozwalają nadać tym elementom wspólny sty
 - `data-drawer` określa sekcję, na przykład `chat-name`. Niektóre nazwy zaczynają się od trybu czatu, jak `roleplay-agents` lub `conversation-agents`. Trackery korzystają z nazw `tracker-world`, `tracker-persona`, `tracker-characters`, `tracker-quests`, `tracker-inventory`, `tracker-custom` i `agent-activity`.
 - `data-presentation` ma wartość `"window"` w oknie na komputerze albo `"sheet"` w panelu na telefonie.
 - `data-pinned` i `data-locked` mają wartość `"true"`, gdy okno jest przypięte lub zablokowane.
-- `data-window-control` określa przycisk paska tytułu: `"pin"`, `"lock"`, `"close"` lub `"put-back"`. Włączony przycisk przypięcia lub blokady ma też `aria-pressed="true"`.
+- `data-window-control` określa przycisk paska tytułu: `"pop-out"`, `"pin"`, `"lock"`, `"close"` lub `"put-back"`. Włączony przycisk przypięcia lub blokady ma też `aria-pressed="true"`.
 - `data-chat-settings-control` oznacza dodatkowe przyciski paska tytułu **Ustawienia czatu**: `"reset-view"`, `"favorite-layout"` i `"tracker-panel"`. Pinezka ulubionego układu ma `aria-pressed="true"` i wypełnioną ikonę, gdy bieżący układ odpowiada zapisanemu ulubionemu.
 - `data-edge` ma wartość `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"` lub `"sw"` na odpowiednim uchwycie zmiany rozmiaru.
 - Przycisk otwartej sekcji wewnątrz `.mari-drawer__header` ma `aria-expanded="true"`.
@@ -295,8 +295,8 @@ Poniższe klasy, atrybuty i zmienne pozwalają nadać tym elementom wspólny sty
 - `data-dragging` ma wartość `"true"` na sekcji podczas przeciągania jej tytułu, a `data-drop-target` ma wartość `"true"` na oknie, nad którym trzymasz wydzieloną sekcję gotową do włożenia z powrotem.
 - Przycisk zminimalizowanego okna ma jego `data-window` i `data-minimized="true"`, na przykład `.mari-window-bubble[data-window="control:volume"]`. Okna kontrolek mają nazwy `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>` i `control:beholder:<package>`. Podczas przeciągania przycisku `data-dragging` ma na nim wartość `"true"`. Przycisk, który zamiast ikony pokazuje aktualne podsumowanie, na przykład zminimalizowany tracker World State, ma `data-banner="true"` i rozszerza się do szerokości tego podsumowania.
 - Zablokowany przycisk, także przycisk **Ustawienia czatu**, ma `data-locked="true"`. Nadal otwiera swoje okno, ale nie da się go przesunąć, dopóki okno jest zablokowane. Użyj `.mari-window-bubble[data-locked="true"]`, aby wyróżnić takie przyciski.
-- Na telefonie okna mają `data-presentation="sheet"`. Ten sam atrybut mają ich nieco większe przyciski. Przycisk **Panel trackerów** to `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
-- Przycisk **Ustawienia czatu** także jest przyciskiem okna: `.mari-window-bubble[data-chat-settings-button]`. Ma `data-open="true"`, gdy **Ustawienia czatu** jest otwarte.
+- Na telefonie okna mają `data-presentation="sheet"`. Ten sam atrybut mają ich nieco większe przyciski. Przycisk panelu trackerów to `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
+- Przycisk Ustawienia czatu także jest przyciskiem okna: `.mari-window-bubble[data-chat-settings-button]`. Ma `data-open="true"`, gdy Ustawienia czatu jest otwarte. Gdy włączono **Ustawienia czatu na górnym pasku**, na telefonie pojawia się zamiast niego przycisk na górnym pasku, który ma te same dwa atrybuty, ale nie ma tej klasy.
 - Wydzielona sekcja zmniejsza się do przycisku z `data-drawer-host` (oknem, z którego pochodzi). Przycisk **Put back** (włożenie z powrotem) w jej oknie to `[data-window-control="put-back"]`.
 
 ### Zmienne
@@ -371,7 +371,7 @@ Gdy w **Settings → Appearance** włączony jest **Tint menus with the accent c
 - Przy włączonym **Use widget colors in chat** menu czatu przyjmują kolory stylu widgetów czatu, jeśli motyw nie ustawia żadnej z tych dwóch zmiennych. Zmienne `--mari-chat-*` ustalają kolory wiadomości i pól wpisywania, a nie menu.
 - Tam, gdzie efekty są ograniczone, nie ma rozmycia, więc półprzezroczyste tło menu leży na nieprzezroczystym kolorze strony.
 - Wiersz pod wskaźnikiem otrzymuje delikatny odcień koloru tekstu menu, żeby pasował do dowolnego tła menu. `--accent` go nie zmienia.
-- Tło ustawione dla **Menus and pop-ups** w edytorze interfejsu zastępuje całe tło menu, w tym opisane wyżej nieprzezroczyste tła i zabarwienie akcentem. Przezroczysty kolor w tym miejscu sprawia, że **Model dla tego czatu** też staje się przezroczysty.
+- Tło ustawione dla **Menu i wyskakujące okna** w edytorze interfejsu zastępuje całe tło menu, w tym opisane wyżej nieprzezroczyste tła i zabarwienie akcentem. Przezroczysty kolor w tym miejscu sprawia, że **Model dla tego czatu** też staje się przezroczysty.
 - Na telefonie wiele menu otwiera się jako panel wysuwany od dołu ekranu. Używają tych samych zmiennych, z tą różnicą, że taki panel ma własne zaokrąglenie u góry. Na urządzeniach iPhone i iPad większość takich paneli nie ma rozmycia, więc półprzezroczyste tło menu leży tam również na nieprzezroczystym kolorze strony.
 
 ## Stylowanie pływających paneli
@@ -413,7 +413,7 @@ Trzy przełączniki **Używaj widgetów w czacie** pozwalają też własnemu mot
 | Wiadomości Conversation (tylko czcionka i kolory) | `.mari-chat-style-conversation` |
 | Tekst wiadomości Conversation bez obramowania | `.mari-chat-style-text` |
 | Kontrolki czatu, w tym Calls i kontrolki grup Conversation | `.mari-chat-style-control` |
-| Przyciski historii: **Load More**, **Show older**, **Show newer** (pokaż nowsze), **Latest** (najnowsze) oraz **Older** (starsze), **All** (wszystkie) i **Show more older logs** (pokaż więcej starszych dzienników) w dziennikach Game. Mają też `.mari-chat-style-control` | `.mari-chat-history-pager` |
+| Przyciski historii: **Wczytaj więcej**, **Pokaż starsze** (czat Professor Mari), **Pokaż nowsze**, **Najnowsze** oraz **Starsze**, **Wszystkie** i **Pokaż więcej starszych logów (** (pokaż więcej starszych dzienników) w dziennikach Game. Mają też `.mari-chat-style-control` | `.mari-chat-history-pager` |
 | Wiadomość złożona z HTML, na przykład ostylowany blok od agenta. Ustawione w niej kolory tekstu zostają zachowane przy włączonym **Zastosuj kolory presetu** | `.mari-html-content` |
 
 | Zmienna | Co zmienia |

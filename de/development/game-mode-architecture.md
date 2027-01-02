@@ -49,7 +49,7 @@ Der Game Master ändert einen Charakterbogen mit `[sheet: who="Name" op="…"]`.
 
 ## Ein Kampf von Anfang bis Ende
 
-Steht **Combat preference** (Kampfpräferenz) auf **Narrated** (erzählt), erzählt der Game Master den Kampf in der Geschichte, und der im Folgenden beschriebene Code läuft nicht. Jeder andere Kampf wird in einem der unten aufgeführten Stile ausgetragen, abhängig vom Regelsatz und der **Combat preference** des Spiels:
+Steht **Kampfpräferenz** auf **Erzählt**, erzählt der Game Master den Kampf in der Geschichte, und der im Folgenden beschriebene Code läuft nicht. Hat der Regelsatz einen `combat`-Block, würfelt `narrated-round.service.ts` zuerst jede Runde aus und trägt den Schaden auf den Bögen ein. Jeder andere Kampf wird in einem der unten aufgeführten Stile ausgetragen, abhängig vom Regelsatz und der **Kampfpräferenz** des Spiels:
 
 | Regelsatz | Stil | Server |
 | --- | --- | --- |

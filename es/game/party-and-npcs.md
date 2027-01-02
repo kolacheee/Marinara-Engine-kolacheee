@@ -4,7 +4,7 @@ Esta guía cubre a las personas de tu campaña en Game Mode: los miembros de tu 
 
 ## Revisar tu grupo y tu inventario
 
-1. Haz clic en **Character Profiles** (Perfiles de personajes) y elige un retrato para ver la hoja de ese personaje.
+1. Haz clic en **Perfiles de personajes** y elige un retrato para ver la hoja de ese personaje.
 2. Haz clic en **Inventory** (Inventario) encima del texto de la historia para ver lo que lleva cada uno.
 
 A continuación se detallan ambos.
@@ -15,9 +15,9 @@ A continuación se detallan ambos.
 
 En la nueva distribución, la pestaña **Grupo** del panel del juego muestra quién viaja contigo: elige un miembro para ver su tarjeta, y **Abrir ficha ›** abre su ficha completa. El resto de esta sección describe el diseño clásico.
 
-**Character Profiles** es un botón de retrato que muestra quién viaja contigo. Se queda fuera del menú **Chat tools** (Herramientas del chat). Consulta [Los controles del juego](getting-started.md#the-games-controls). Con varios miembros en el grupo, va alternando sus retratos y muestra una insignia con el número. Antes de que la historia añada a alguien, el grupo es solo tu persona.
+**Perfiles de personajes** es un botón de retrato que muestra quién viaja contigo. Se queda fuera del menú **Herramientas del chat**. Consulta [Los controles del juego](getting-started.md#the-games-controls). Con varios miembros en el grupo, va alternando sus retratos y muestra una insignia con el número. Antes de que la historia añada a alguien, el grupo es solo tu persona.
 
-1. Haz clic o toca el botón **Character Profiles**.
+1. Haz clic o toca el botón **Perfiles de personajes**.
 2. Haz clic o toca un retrato para abrir la hoja de ese personaje.
 
 Para quitar a un compañero, en una computadora pasa el cursor sobre su retrato y haz clic en la **X**. Esto funciona con cualquier compañero que haya reclutado el GM, durante la configuración o más tarde. Tu propia persona (el personaje que interpretas) no tiene **X**.
@@ -46,17 +46,17 @@ Un personaje nuevo puede mostrar "Character data will populate as the story prog
 
 ### Editar una hoja a mano
 
-**Retry** (Reintentar), **Save Sheet** (Guardar hoja) y **Cancel** (Cancelar) solo aparecen después de hacer clic en **Edit card** (Editar tarjeta).
+**Reintentar**, **Guardar ficha** y **Cancelar** solo aparecen después de hacer clic en **Editar tarjeta**.
 
 1. Abre la hoja del personaje y haz clic en **Edit card**.
 2. Cambia lo que necesites:
-   - **Class** (Clase) y una descripción corta en **Sheet Details** (Detalles de la hoja).
-   - **Roleplay Stats** (Estadísticas de Roleplay; partidas Legacy): activa **Enable** (Activar) para llevar el registro de reservas y atributos. **Add Pool** (Añadir reserva) añade una barra (nombre, valor actual, valor máximo, color). **Add Attribute** (Añadir atributo) añade una puntuación como STR. Una partida con clases MRPG no los usa para pruebas ni peleas.
+   - **Clase** y una descripción corta en **Detalles de la ficha**.
+   - **Estadísticas de Roleplay** (partidas Legacy): activa **Activar** para llevar el registro de reservas y atributos. **Añadir reserva** añade una barra (nombre, valor actual, valor máximo, color). **Añadir atributo** añade una puntuación como STR. Una partida con clases MRPG no los usa para pruebas ni peleas.
    - **Abilities**, **Strengths** y **Weaknesses**: **Add** (Añadir) agrega una línea.
-   - **Details**: **Add Detail** (Añadir detalle) añade un dato con etiqueta.
-3. Haz clic en **Save Sheet**. Haz clic en **Cancel** para descartar tus cambios.
+   - **Detalles**: **Añadir detalle** añade un dato con etiqueta.
+3. Haz clic en **Guardar ficha**. Haz clic en **Cancelar** para descartar tus cambios.
 
-Para que la IA vuelva a crear la hoja, haz clic en **Retry** mientras editas. Usa el personaje y el historial actual del juego, y hace una solicitud a tu modelo. Crea un borrador: "new sheet draft is ready. Review it, then save to apply." (el borrador de la hoja nueva está listo; revísalo y luego guarda para aplicarlo). Revisa el borrador y luego haz clic en **Save Sheet**. Úsalo después de que la historia haya cambiado mucho a un personaje. En una pantalla estrecha, el botón solo muestra un icono.
+Para que la IA vuelva a crear la hoja, haz clic en **Reintentar** mientras editas. Usa el personaje y el historial actual del juego, y hace una solicitud a tu modelo. Crea un borrador: "new sheet draft is ready. Review it, then save to apply." (el borrador de la hoja nueva está listo; revísalo y luego guarda para aplicarlo). Revisa el borrador y luego haz clic en **Guardar ficha**. Úsalo después de que la historia haya cambiado mucho a un personaje. En una pantalla estrecha, el botón solo muestra un icono.
 
 ### La ficha del conjunto
 
@@ -153,7 +153,7 @@ Cuando un NPC tiene el mismo nombre que una de tus tarjetas de personaje, las il
 
 ### Voces de los NPC
 
-Cuando texto a voz está activado, cada fila de NPC muestra **Voice:** (Voz:) y la voz con la que habla ese NPC. **Automatic** (Automática) es la voz que le asigna Game Mode: la de un personaje con el mismo nombre, una de **Random NPC voices** o tu voz predeterminada. Consulta [Configuración de texto a voz (TTS)](../media/tts-setup.md#random-npc-voices-game-mode-only).
+Cuando texto a voz está activado, cada fila de NPC muestra **Voz:** y la voz con la que habla ese NPC. **Automática** es la voz que le asigna Game Mode: la de un personaje con el mismo nombre, una de **Voces aleatorias para NPC** o tu voz predeterminada. Consulta [Configuración de texto a voz (TTS)](../media/tts-setup.md#random-npc-voices).
 
 1. Selecciona **Voice:** debajo del NPC.
 2. Elige una voz de la lista. Se guarda al instante y lee las líneas del NPC en la narración y el combate, solo en esta partida.

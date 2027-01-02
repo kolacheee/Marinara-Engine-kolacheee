@@ -94,7 +94,7 @@ L'épingle à côté du menu déroulant marque la configuration de chat utilisé
 
 Les configurations de chat enregistrent des réglages, pas les secrets des fournisseurs. Une configuration de chat exportée ou importée laisse aussi de côté le webhook du miroir Discord, l'adresse DeepLX, la clé DeepL, l'adresse Intiface et le dossier Music DJ. Les configurations de chat que tu enregistres sur cette installation les conservent. Les fichiers exportés laissent de côté le persona, les lorebooks et les choix de variables de preset, car ils appartiennent à cette installation.
 
-## La configuration de chat Par défaut
+## La configuration de chat par défaut
 
 Conversation et Roleplay ont chacun une configuration de chat **Par défaut** intégrée. L'appliquer remet les réglages qu'elle contrôle aux valeurs par défaut de Marinara pour ce mode. Elle ne peut être ni renommée, ni écrasée, ni supprimée. Les contrôles désactivés indiquent **Impossible d'enregistrer dans la configuration de chat par défaut**, **Impossible de renommer la configuration de chat par défaut** et **Impossible de supprimer la configuration de chat par défaut**.
 

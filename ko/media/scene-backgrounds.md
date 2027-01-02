@@ -25,7 +25,7 @@
 
 Marinara는 장면을 바탕으로 프롬프트를 만듭니다. 게임에서는 장르, 설정, 장소, 날씨, 시간대가 포함됩니다. 그림에는 **Backgrounds**(배경) 캔버스 크기가 적용되며, **Library → Chat setups → Image settings → Canvases**(라이브러리 → 채팅 구성 → 이미지 설정 → 캔버스)에서 바꾸지 않으면 1280 x 720픽셀입니다.
 
-작동하지 않는 경우: "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection."은 이미지 모델을 찾지 못했다는 뜻입니다. **시작하기 전에**에서 설명한 대로 모델을 설정하세요. **Background** 버튼이 회색으로 비활성화되어 있으면 Illustrator가 설치되지 않은 것입니다. 버튼 아래의 **Get Illustrator**(Illustrator 다운로드)를 클릭하세요.
+작동하지 않는 경우: "No image model is set for Illustrator or as the Images default in the Connections sidebar."은 이미지 모델을 찾지 못했다는 뜻입니다. **시작하기 전에**에서 설명한 대로 모델을 설정하세요. **Background** 버튼이 회색으로 비활성화되어 있으면 Illustrator가 설치되지 않은 것입니다. 버튼 아래의 **Get Illustrator**(Illustrator 다운로드)를 클릭하세요.
 
 ## 새로운 장소마다 새 배경 만들기
 
@@ -34,7 +34,7 @@ Marinara는 장면을 바탕으로 프롬프트를 만듭니다. 게임에서는
 1. 채팅에 **Illustrator**를 추가하세요. **Chat settings → Agents**(채팅 설정 → 에이전트)에서 **Enable agents**(에이전트 활성화)를 켠 다음 **Pictures & sound**(그림 및 사운드)에서 **Illustrator**를 추가하세요.
 2. **Illustrator** 카드에서 **Generate scene backgrounds**(장면 배경 생성)를 켜세요.
 
-Illustrator는 **Image Run Interval**(이미지 실행 간격)에 따라 장면을 확인합니다(바꾸지 않으면 메시지 5개마다). 답변마다 확인하게 하려면 [Decision 모델 확인](#check-every-reply-with-a-decision-model)을 쓰세요. Game Mode에서는 **Game Illustrator** 스위치가 배경에도 적용됩니다.
+Illustrator는 **Image run interval**(이미지 실행 간격)에 따라 장면을 확인합니다(바꾸지 않으면 메시지 5개마다). 답변마다 확인하게 하려면 [Decision 모델 확인](#check-every-reply-with-a-decision-model)을 쓰세요. Game Mode에서는 **Game Illustrator** 스위치가 배경에도 적용됩니다.
 
 <a id="reusing-pictures-you-already-have"></a>
 
@@ -48,7 +48,7 @@ Illustrator는 새 장소를 그리기 전에 이미 가진 그림을 다음 순
 
 대소문자, 악센트, "'s"는 구분하지 않으며, 단순한 `bedroom.png`보다 가장 구체적인 이름을 우선합니다. 맞는 그림이 있으면 그 그림을 표시하고(이야기의 날씨에 맞는 버전이 있으면 그 버전으로) 새로 그리지 않습니다. 맞는 그림이 없는 장소에만 새 그림을 만듭니다.
 
-이름이 맞는 그림이 없고 Illustrator 카드에서 **Reuse a library background that looks like the place**(장소와 비슷한 라이브러리 배경 재사용)를 켰다면, [그림을 읽는 Decision 모델](../connections/decision-models.md#features-that-look-at-pictures)이 장소와 같은 단어가 들어간 라이브러리 그림을 최대 4장까지 살펴보고 맞는 그림을 보여 줍니다. 내장 Nemotron-3.5-Embed-1B처럼 **Embeddings**(임베딩) 모델이 이미지를 읽으면, 장소와 같은 단어가 없어도 그 장소와 가장 비슷하게 보이는 그림 2장을 먼저 살펴봅니다([내장 임베딩 모델](../connections/providers-reference.md#built-in-embedding-model) 참고). 맞는 그림이 하나도 없을 때만 새로 그립니다. 기본적으로 꺼져 있으며, 이런 모델이 없으면 회색으로 비활성화됩니다.
+이름이 맞는 그림이 없고 채팅, 캐릭터, 페르소나, 스프라이트 이미지를 찾는 검색란에서 **Reuse a library background that looks like the place**(장소와 비슷한 라이브러리 배경 재사용)를 켰다면 결과를 클릭해 메시지에 추가하세요. **Images**(이미지) 탭에는 Illustrator 카드가 있으며, [그림을 읽는 Decision 모델](../connections/decision-models.md#features-that-look-at-pictures)이 장소와 같은 단어가 들어간 라이브러리 그림을 최대 4장까지 살펴보고 맞는 그림을 보여 줍니다. 내장 Nemotron-3.5-Embed-1B처럼 **Embeddings**(임베딩) 모델이 이미지를 읽으면, 장소와 같은 단어가 없어도 그 장소와 가장 비슷하게 보이는 그림 2장을 먼저 살펴봅니다([내장 임베딩 모델](../connections/providers-reference.md#built-in-embedding-model) 참고). 맞는 그림이 하나도 없을 때만 새로 그립니다. 기본적으로 꺼져 있으며, 이런 모델이 없으면 회색으로 비활성화됩니다.
 
 한 장소에 같은 그림이 계속 쓰이게 하려면 장소를 따라 파일 이름을 짓거나("Kitchen"이라면 `kitchen.png`), `smith house kitchen`처럼 두 단어 이상으로 된 태그를 붙이세요([배경에 태그 달기](../appearance/chat-backgrounds.md#tag-a-background) 참고). `kitchen`이나 `night`처럼 한 단어로 된 태그는 보통 그림의 모습을 설명하므로 여기서는 무시됩니다.
 
@@ -138,7 +138,7 @@ Illustrator는 보통 실행 간격에 따라 장면을 확인하므로 새 장�
 1. **Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)를 여세요.
 2. **Review prompts before sending**(전송 전 프롬프트 검토)를 켜세요.
 
-그러면 생성할 배경을 포함해 이미지 요청마다 **Review Image Prompt** 창이 열립니다. 프롬프트와 부정 프롬프트를 수정한 다음 **Generate**(생성)를 클릭해 전송하거나 **Cancel**(취소)을 클릭해 중단하세요. 입력한 글은 적은 그대로 전송됩니다.
+그러면 생성할 배경을 포함해 이미지 요청마다 **Review image prompt** 창이 열립니다. 프롬프트와 부정 프롬프트를 수정한 다음 **Generate**(생성)를 클릭해 전송하거나 **Cancel**(취소)을 클릭해 중단하세요. 입력한 글은 적은 그대로 전송됩니다.
 
 ## 관련 가이드
 

@@ -23,7 +23,7 @@ Każda karta poza ostatnią ma przycisk **Pomiń**, a każda karta ma **X** (**Z
 - Ostatnia karta ma jeden sposób zakończenia: **Zaczynamy**. Jej **X** działa tak samo. **Zaczynamy**, **X** na ostatniej karcie, **Naucz mnie podstaw AI** i **Wprowadzenie do roleplayu z AI** odblokowują osiągnięcie **Pilna nauka**; **Pomiń** nie.
 - Ostatnia karta proponuje też oprowadzenie **Podstawy AI** dla osób zaczynających czatowanie z AI: kliknij **Naucz mnie podstaw AI**, żeby je rozpocząć, albo **Zaczynamy**, żeby zostawić je na później. Jeśli pominiesz samouczek, małe okno zapyta o to raz później, po skonfigurowaniu pierwszego modelu Main. W obu przypadkach oprowadzenie pozostaje dostępne w **Wypróbuj teraz → Zobacz wszystkie → Podstawy AI** na ekranie głównym. Zobacz [Podstawy AI](ai-basics.md).
 - Na ostatniej karcie jest też **Wprowadzenie do roleplayu z AI**, które prowadzi przez pierwszą postać i pierwszy czat. Zobacz [Przejdź wprowadzenie do roleplayu z AI](#play-the-introduction-to-ai-roleplay).
-- Na ostatniej karcie jest lista wyboru języka przewodników w aplikacji. **Zaczynamy**, **Naucz mnie podstaw AI** i **X** ostatniej karty zapisują go; **Pomiń** zostawia go bez zmian. Później możesz go zmienić w **Ustawienia → Ogólne → Język → Język dokumentacji**.
+- Na ostatniej karcie jest lista wyboru języka przewodników w aplikacji. **Zaczynamy**, **Naucz mnie podstaw AI** i **x** ostatniej karty zapisują go; **Pomiń** zostawia go bez zmian. Później możesz go zmienić w **Ustawienia → Ogólne → Język → Język dokumentacji**.
 
 ## Jak działa samouczek
 
@@ -66,6 +66,8 @@ Karty mają też te przyciski:
 Jeśli na karcie widać **This step is on another screen.** (ten krok jest na innym ekranie), kliknij **Take me there** (zabierz mnie tam), żeby otworzyć ten ekran.
 
 ## Zestawienie: kroki
+
+To wersja na komputery. Wersja na telefony i tablety pomija krok 7, więc ma 18 kroków.
 
 | # | Tytuł karty | Co obejmuje |
 | --- | --- | --- |

@@ -76,9 +76,9 @@ cd Marinara-Engine
 
 ## Marinaraのアップデート
 
-`./start-termux.sh`を実行するたびに、起動スクリプトはGitHubで新しいバージョンを確認し、アップデートしてから起動します。アップデートせずに起動するには、`--skip-update`を付けます。UI刷新のプレイテストなどのテスト用ブランチでは、ランチャーはGitHub上のそのブランチに追従します。GitHub側でブランチが書き換えられた場合、自分でコミットを作っていなければ、手元のコピーも自動的に新しいバージョンに移ります。そのほかのオプションとAPKのアップデート手順は、[Marinara Engineのアップデート](../UPGRADING.md#android-termux)を参照してください。
+`./start-termux.sh`を実行するたびに、起動スクリプトはGitHubで新しいバージョンを確認し、アップデートしてから起動します。アップデートせずに起動するには、`--skip-update`を付けます。**ui/kolacheee**などのテスト用ブランチでは、ランチャーはGitHub上のそのブランチに追従します。GitHub側でブランチが書き換えられた場合、自分でコミットを作っていなければ、手元のコピーも自動的に新しいバージョンに移ります。そのほかのオプションとAPKのアップデート手順は、[Marinara Engineのアップデート](../UPGRADING.md#android-termux)を参照してください。
 
-UI刷新のプレイテストを試すには、Marinaraで**Settings → Advanced → Updates → Release channel → ui/kolacheee**(設定 → 詳細設定 → アップデート → リリースチャンネル → ui/kolacheee)を開き、**Switch to ui/kolacheee**(ui/kolacheeeに切り替え)を選びます。Termuxでは、次を実行することもできます。
+レイアウトとデザインが異なるバージョンの**ui/kolacheee**を試すには、Marinaraで**設定 → 詳細設定 → アップデート → リリースチャンネル → ui/kolacheee**を開き、**Switch to ui/kolacheee**(ui/kolacheeeに切り替え)を選びます。Termuxでは、次を実行することもできます。
 
 ```bash
 cd ~/Marinara-Engine
@@ -87,7 +87,7 @@ git checkout -B ui/kolacheee origin/ui/kolacheee
 ./start-termux.sh
 ```
 
-Androidアプリ(APK)は常にリリース版に戻るため、プレイテストにはTermuxでのインストールを使ってください。
+元に戻す場合や、代わりにAndroidアプリを切り替える場合は、[リリースチャンネル](release-channels.md)を参照してください。
 
 起動スクリプトは、アップデートのときにローカルのpnpmキャッシュから使われていないパッケージも削除します。これで、古いリリースがストレージを数ギガバイトも埋めてしまうのを防ぎます。チャットや設定には影響しません。
 

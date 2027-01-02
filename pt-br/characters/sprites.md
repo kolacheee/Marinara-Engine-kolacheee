@@ -6,7 +6,7 @@ Antes de começar: dê a cada arquivo o nome do humor, como `happy.png`, para qu
 
 Existem dois tipos de sprite:
 
-- **Facial Expressions** (expressões faciais) são retratos para humores como feliz, triste ou bravo.
+- **Expressões faciais** são retratos para humores como feliz, triste ou bravo.
 - **Full-body** (corpo inteiro) são imagens do corpo todo para poses como parado, andando ou em posição de combate.
 
 Os sprites aparecem na tela no Roleplay Mode e no Game Mode, não nos chats de Conversation. Você pode fazer upload deles em qualquer modo, porque os sprites de um personagem estão disponíveis em todos os chats. Uma persona tem a mesma seção **Sprites**.
@@ -15,9 +15,9 @@ Os sprites aparecem na tela no Roleplay Mode e no Game Mode, não nos chats de C
 
 1. Abra um personagem (ou uma persona) no editor dele.
 2. Clique na aba **Imagens** e depois em **Sprites**, no topo dela.
-3. No topo, escolha uma categoria: **Facial Expressions**, **Full-body** ou **Clips**.
+3. No topo, escolha uma categoria: **Expressões faciais**, **Corpo inteiro** ou **Clipes**.
 
-As seções abaixo explicam **Facial Expressions** e **Full-body**. **Clips** faz parte do recurso de chamadas. Veja [Chamadas de áudio e vídeo no Conversation](../conversation/calls.md).
+As seções abaixo explicam **Expressões faciais** e **Corpo inteiro**. **Clipes** faz parte do recurso de chamadas e aparece quando ele está instalado. Veja [Chamadas de áudio e vídeo no Conversation](../conversation/calls.md).
 
 <a id="upload-your-own-sprites"></a>
 
@@ -112,10 +112,10 @@ Quatro controles deslizantes definem o tamanho e o nível de transparência. **T
 
 Antes de começar: adicione uma conexão de geração de imagens. Para sprites animados, você também precisa de uma conexão de vídeo. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
-1. Abra **Add sprites** e clique em **Gerar sprite**. No editor de persona, o botão fica em **Adicionar sprite**. A janela **Generate Sprites** abre.
-2. Escolha uma origem no topo: **Expressions (Portrait)** ou **Full-body**.
-3. Escolha uma **Image Generation Connection** (conexão de geração de imagens).
-4. Se quiser, adicione **Imagens de referência** ou marque uma caixa para usar o avatar atual ou a [ficha de personagem](#character-sheet) como referência. Até quatro imagens são enviadas, e cada caixa marcada conta como uma. Quando o personagem já tem sprites, **Use a saved sprite as a reference image** (usar um sprite salvo como imagem de referência) fica ativado: o rosto em repouso (neutro, quando houver) é enviado com a requisição, para que os novos sprites se pareçam com os que você já tem.
+1. Abra **Adicionar sprites** e clique em **Gerar sprite**. No editor de persona, o botão fica em **Adicionar sprite**. A janela **Gerar sprites** abre.
+2. Escolha uma origem no topo: **Expressões (retrato)** ou **Corpo inteiro**.
+3. Escolha uma **Conexão de geração de imagens**.
+4. Se quiser, adicione **Imagens de referência** ou marque uma caixa para usar o avatar atual ou a [ficha de personagem](#character-sheet) como referência. Até quatro imagens são enviadas, e cada caixa marcada conta como uma. Quando o personagem já tem sprites, **Usar um sprite salvo como imagem de referência** fica ativado: o rosto em repouso (neutro, quando houver) é enviado com a requisição, para que os novos sprites se pareçam com os que você já tem.
 5. Confira a **Descrição da aparência**. Ela começa com a mesma aparência usada pelo gerador de avatares: a aparência para imagens quando está ativada; caso contrário, a aparência ou a descrição do card. Ela é obrigatória, a menos que **Use the character sheet as a reference** (usar a ficha de personagem como referência) esteja marcada.
 6. Se quiser, ative **Transparent sprite background** (fundo transparente do sprite). Marinara deixa o plano de fundo transparente. Um modelo que desenha imagens transparentes recebe esse pedido, e as bordas são mantidas exatamente como foram desenhadas. Qualquer outro modelo desenha um fundo liso verde, magenta ou ciano, diferente das cores da **Descrição da aparência**, e Marinara o remove. A linha abaixo da caixa informa qual caso se aplica. A conexão define quais modelos desenham imagens transparentes: veja [Fundos transparentes](../media/image-providers.md#transparent-backgrounds).
 7. Defina **Número de expressões** (ou **Número de poses**, para corpo inteiro) e escolha quais expressões ou poses criar.
@@ -130,7 +130,7 @@ A geração pode levar alguns minutos, mais em serviços lentos. Espere em vez d
 
 ### Retratos animados
 
-Na origem **Expressions (Portrait)**, **Generate animated portraits** cria clipes curtos em movimento e transforma cada um em um sprite GIF em loop. O GIF é um arquivo de imagem que reproduz uma animação curta. Essa opção usa uma conexão de vídeo, não uma conexão de imagem. Veja [Expressões animadas](../media/animated-expressions.md).
+Na origem **Expressões (retrato)**, **Gerar retratos animados** cria clipes curtos em movimento e transforma cada um em um sprite GIF em loop. O GIF é um arquivo de imagem que reproduz uma animação curta. Essa opção usa uma conexão de vídeo, não uma conexão de imagem. Veja [Expressões animadas](../media/animated-expressions.md).
 
 ## Limpe o plano de fundo dos sprites
 
@@ -176,7 +176,9 @@ Arraste sprites para uma pasta, ou arraste um sprite que está numa pasta para a
 
 Clique em **Select** para mostrar as caixas de seleção e **Select all sprites** (selecionar todos os sprites). Depois, arraste juntos os sprites selecionados ou use a limpeza e a exclusão. **Cancel** sai do modo de seleção. A busca filtra os sprites visíveis. Uma busca sem resultados não significa que a biblioteca está vazia.
 
-### Character Sheet
+<a id="character-sheet"></a>
+
+### Ficha de personagem
 
 A **Ficha de personagem** fica no topo da aba **Imagens**, acima dos sprites. É uma imagem que mostra aos modelos de imagem como o personagem é, muitas vezes de vários lados. Clique em **Manage** para criar, enviar ou escolher uma.
 
@@ -209,6 +211,6 @@ Você recebe um zip com os arquivos dos sprites e um `catalog.json` com os rótu
 
 `GET /api/sprites/:ownerId` retorna todos os sprites, em pastas ou soltos. `GET /api/sprites/:ownerId/catalog` acrescenta as pastas e quais sprites estão em cada uma, para ferramentas que importam uma pasta por vez. Cada sprite tem um identificador estável `expression`, um `label` editável, um `folderId` e uma URL. Use os IDs de pasta para saber em qual pasta está cada sprite. O array `folders` é a ordem salva, que o editor mostra invertida para que as pastas novas apareçam primeiro. A ordem das pastas não define a prioridade nem a disponibilidade para os agentes.
 
-O navegador de recursos do chat mostra os rótulos editados, mas insere links concretos `card://sprites/<ownerId>/<filename>`, que continuam funcionando depois de uma renomeação. Links do escopo do chat, como `card://sprites/facial/joy.png`, também podem resolver o rótulo editado. Um nome de arquivo correspondente que já existe tem prioridade.
+A caixa de busca da **Galeria** do chat mostra os rótulos editados, mas insere links concretos `card://sprites/<ownerId>/<filename>`, que continuam funcionando depois de uma renomeação. Links do escopo do chat, como `card://sprites/facial/joy.png`, também podem resolver o rótulo editado. Um nome de arquivo correspondente que já existe tem prioridade.
 
 Metadados opcionais ausentes ou ilegíveis não escondem imagens utilizáveis. As edições recusam metadados danificados em vez de substituí-los. Listagens somente leitura pulam bibliotecas inacessíveis, e os caminhos de exportação e gravação recusam diretórios de dono vinculados.

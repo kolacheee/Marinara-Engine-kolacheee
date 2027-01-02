@@ -64,13 +64,13 @@ Abra **Configurações do chat** (no canto superior direito), vá até **Agents*
 | **Lado padrão** | **Left** (esquerda) ou **Right**: o lado em que os novos sprites começam. |
 | **Avatares de expressão** | Quando ativado, os avatares das mensagens usam o sprite de expressão atual do personagem. |
 
-Os quatro controles deslizantes de tamanho e opacidade ficam salvos só neste navegador. Eles não são sincronizados com outros dispositivos.
+O tamanho, a opacidade, o lado e a posição dos sprites ficam salvos só neste navegador. Eles não são sincronizados com outros dispositivos.
 
 Para mover os sprites na mão:
 
-1. Clique em **Arrange** (organizar), o botão na cena. Ele vira **Done** (concluir).
-2. Arraste um sprite e depois clique no pequeno visto acima dele para confirmar.
-3. Clique em **Done** para terminar. **Reset** (redefinir) limpa todas as posições personalizadas.
+1. Clique em **Organizar** no cartão **Expression Engine**. Ele vira **Concluir**.
+2. Arraste os sprites para onde quiser. Cada um é salvo quando você o solta.
+3. Clique em **Concluir**, ou no pequeno visto acima de um sprite, para terminar. **Redefinir** limpa todas as posições personalizadas.
 
 Para definir uma expressão digitando, envie `/emote happy` para a cena, ou `/emote "Aria" angry` para um personagem. Envie só `/emote` para listar as expressões de cada personagem.
 
@@ -82,7 +82,7 @@ As ferramentas do chat (busca, ramificações, resumo, contexto ativo, Agent act
 
 ### Author's Notes
 
-**Author's Notes** (notas do autor) é uma nota que a IA lê em toda resposta, ou a cada poucas respostas. Use para um lembrete permanente, como uma regra de tom ou um fato escondido.
+**Notas do autor** é uma nota que a IA lê em toda resposta, ou a cada poucas respostas. Use para um lembrete permanente, como uma regra de tom ou um fato escondido.
 
 1. Abra **Configurações do chat** e abra **Notas do autor**. No celular ou em um tablet na vertical, fica em **Escrita**, dentro de **Todas as configurações**. No computador, vem depois de **Galeria**.
 2. Digite a nota, por exemplo: "Keep the tone dark and suspenseful."
@@ -103,12 +103,12 @@ Para uma nota mais longa, arraste o canto inferior da caixa no computador. As Au
 
 ## Agent activity
 
-**Agent activity** (atividade dos agentes) mostra o que os agentes do chat fizeram. Ela aparece assim que o chat usa agentes ou Advanced Memory. Você a encontra como seção própria logo abaixo de **Agents** em **Configurações do chat**, no fim do Painel de trackers e, no computador, no fim da janela Trackers.
+**Atividade dos agentes** mostra o que os agentes do chat fizeram. Ela aparece assim que o chat usa agentes ou Advanced Memory. Você a encontra como seção própria logo abaixo de **Agentes** em **Configurações do chat**, no fim do Painel de trackers e, no computador, no fim da janela Trackers.
 
 - Aba **Activity** (atividade): as saídas que os agentes salvaram, chamadas de balões de pensamento. Dispense uma ou use **Clear all** (limpar tudo). As saídas de agentes personalizados também aparecem aqui.
 - Enquanto os agentes trabalham, o ícone dela vira um indicador giratório. Se um agente falha, um pontinho aparece no ícone até você abri-la.
-- Os agentes que falharam aparecem em uma lista com um botão para tentar novamente. Você também pode parar os agentes em execução, executar os trackers de novo e usar **Clear Trackers** (limpar os trackers).
-- Aba **Injections**: só aparece quando o **Debug mode** (modo de depuração) está ativado em **Configurações → Avançado → Solução de problemas**. Ela lista os trechos de prompt que os agentes do tipo escritor salvaram antes da última resposta. Entre esses agentes estão o **Prose Guardian**, que reescreve as respostas para seguir as suas regras de estilo, e o **Narrative Director**, que conduz o enredo. Você pode ver, editar e rodar de novo um trecho. A edição muda só o que é usado quando você regenera aquela mesma resposta, então a regeneração continua repetível. Ela não altera a resposta que está na tela.
+- Os agentes que falharam aparecem em uma lista com um botão para tentar novamente. Você também pode parar os agentes em execução, executar os trackers de novo e usar **Limpar os trackers**.
+- Aba **Inserções**: só aparece quando o **Modo de depuração** está ativado (**Configurações → Avançado → Solução de problemas**). Ela lista o texto que os agentes adicionaram ao prompt da última resposta, como **Knowledge Retrieval**, **Knowledge Router** ou um agente personalizado. Você pode ver e editar um trecho e rodá-lo de novo, a menos que ele venha de um desses dois agentes de Knowledge. A edição muda só o que é usado quando você regenera aquela mesma resposta, então a regeneração continua repetível. Ela não altera a resposta que está na tela.
 
 Para conhecer todos os agentes, veja [Agentes: ajudantes de IA para os seus chats](../agents/agents-overview.md). Para o agente que conduz a história, veja [Narrative Director e Secret Plot](narrative-director.md).
 

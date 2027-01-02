@@ -121,13 +121,13 @@ Solange die App läuft, findest du ihr Symbol unter Windows im Infobereich der T
 | **Move data folder…** (Datenordner verschieben…) | Verschiebt deine Daten in einen anderen Ordner oder auf ein anderes Laufwerk. |
 | **Quit Marinara Engine** | Beendet Marinara. |
 
-Wenn du auf diesem Computer ein Modell ausführst, schalte **Hardwarebeschleunigung** aus, damit das Modell den Speicher der Grafikkarte nutzen kann. Dein Prozessor zeichnet dann das Fenster, deshalb schaltet die App auch [**Bewegung und Effekte reduzieren**](../appearance/appearance-settings.md#other-app-style-controls) ein. Andere Geräte, die dieses Marinara öffnen, teilen diese Einstellung.
+Wenn du auf diesem Computer ein Modell ausführst, schalte **Hardwarebeschleunigung** aus, damit das Modell den Speicher der Grafikkarte nutzen kann. Dein Prozessor zeichnet dann das Fenster, deshalb schaltet die App auch [**Umgebungseffekte reduzieren**](../appearance/appearance-settings.md#effects) ein. Andere Geräte, die dieses Marinara öffnen, teilen diese Einstellung.
 
-Um die Effekte zu behalten, schalte **Reduce motion and effects** in **Settings → Appearance → App style** (Einstellungen → Erscheinungsbild → App-Stil) aus. Die App schaltet die Einstellung erst wieder ein, wenn du **Hardware acceleration** das nächste Mal ausschaltest. Wenn du **Hardware acceleration** wieder einschaltest, kommen auch die Effekte zurück, außer du hast die Einstellung selbst geändert.
+Um die Effekte zu behalten, schalte **Umgebungseffekte reduzieren** in **Einstellungen → Darstellung → Effekte** aus. Die App schaltet die Einstellung erst wieder ein, wenn du **Hardwarebeschleunigung** das nächste Mal ausschaltest. Wenn du **Hardwarebeschleunigung** wieder einschaltest, kommen auch die Effekte zurück, außer du hast die Einstellung selbst geändert.
 
 Zeigt dein Linux-Desktop kein Symbol, starte die App noch einmal, um das Fenster zurückzuholen. Zum Beenden drückst du <kbd>Ctrl</kbd>+<kbd>Q</kbd>.
 
-Um der App ein anderes Symbol zu geben, nutz [**App icon**](../appearance/appearance-settings.md#app-icon) (App-Symbol) unter **Settings → Appearance → App style**. Das Symbol in der Menüleiste von macOS bleibt gleich.
+Um der App ein anderes Symbol zu geben, nutz [**App-Symbol**](../appearance/appearance-settings.md#app-icon) unter **Einstellungen → Darstellung → Theme**. Das Symbol in der Menüleiste von macOS bleibt gleich.
 
 Das Menü und die eigenen Meldungen der App erscheinen in der Sprache, die du unter **Settings → General → App behavior → Language** (Einstellungen → Allgemein → App-Verhalten → Sprache) auswählst.
 
@@ -148,9 +148,9 @@ Eine `.deb`-Installation kann sich nicht selbst ersetzen, und ein AppImage kann 
 
 ## Zu einem Vorabversions-Kanal wechseln
 
-Die App kommt mit **Latest stable**, dem neuesten Release. Du kannst sie auf einen Vorabversions-Branch wie **Staging/UAT** umstellen, um neue Funktionen auszuprobieren, bevor sie erscheinen. Vorabversionen können unfertig sein.
+Die App kommt mit **Neueste stabile Version**, dem neuesten Release. Du kannst sie auf einen Vorabversions-Branch wie **Staging/UAT** oder **ui/kolacheee** umstellen, um neue Funktionen auszuprobieren, bevor sie erscheinen. Vorabversionen können unfertig sein.
 
-1. Öffne **Settings → Advanced → Server & updates** (Einstellungen → Erweitert → Server und Updates) und such **Release channel** (Release-Kanal).
+1. Öffne **Einstellungen → Erweitert → Updates** und such **Release-Kanal**.
 2. Wähle einen Kanal. Die Zeile darunter sagt, was das für ein Kanal ist.
 3. Klick auf **Switch channel** (Kanal wechseln) und dann in der Frage der App auf **Accept** (annehmen).
 4. Klick auf **Restart now** (jetzt neu starten) oder auf **Later** (später), um beim nächsten Start der App zu wechseln.
@@ -228,7 +228,7 @@ Die Desktop-App antwortet nur dem eigenen Computer, solange die Zeile `HOST` in 
    HOST=0.0.0.0
    ```
 
-3. Klick in Marinara unter **Settings → Advanced → Server & updates** (Einstellungen → Erweitert → Server und Updates) auf **Restart server** (Server neu starten).
+3. Klick in Marinara unter **Einstellungen → Erweitert → Server** auf **Server neu starten**.
 4. Richte eine Anmeldung ein. Siehe [Fernzugriff](../REMOTE_ACCESS.md#option-1-login-recommended).
 
 Unter **Settings → Advanced → Access** (Einstellungen → Erweitert → Zugriff) siehst du dann die Adresse für dein Handy und einen QR-Code dazu. Die weiteren Schritte findest du unter [Zugriff von einem Handy oder Tablet](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet).

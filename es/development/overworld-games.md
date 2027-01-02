@@ -15,7 +15,7 @@ El modo permanece bloqueado salvo que el servidor configure esta opción. No la 
 Una partida nueva se juega en uno de dos modos de juego. Eliges el modo en el primer paso, y la partida lo conserva en todas sus sesiones:
 
 - **Overworld** es un mundo creado para tu ambientación, que se recorre en un mapa del overworld, con pueblos, lugares que explorar y mazmorras. Necesita un kit de ambientación y un mundo. Hasta que elijas un kit, se usa el de tu primer género (High fantasy si el género no tiene uno), y se genera un mundo al azar para él.
-- **VN** es Game mode como siempre ha sido, contado como una novela visual: escena por escena, con el mapa de la escena y las batallas, y sin kit de ambientación, mundo, overworld, pueblos ni mapas de mazmorras.
+- **Novela visual** (VN) es Game mode como siempre ha sido, contado como una novela visual: escena por escena, con el mapa de la escena y las batallas, y sin kit de ambientación, mundo, overworld, pueblos ni mapas de mazmorras.
 
 Overworld está bloqueado salvo que quien administra el servidor defina `MARINARA_OVERWORLD_GAMES`. Mientras está bloqueado, su tarjeta aparece atenuada con la nota "Las partidas Overworld, con un kit de ambientación y un mundo generado, todavía no están listas. Las partidas nuevas empiezan como partidas VN." Entonces todas las partidas nuevas son VN, y las opciones de kit de ambientación y de mundo no aparecen. Una partida creada antes de que existiera esta opción sigue jugándose como antes: con un mundo es una partida Overworld; sin él, una partida VN.
 
@@ -83,7 +83,7 @@ Para cambiar de vista, usa **Show scene** (Mostrar la escena) y **Show overworld
 
 ### Paquetes de mosaicos
 
-Los paquetes de mosaicos guardan la paleta y cada mosaico (cada tipo de terreno, los asentamientos por tamaño, el grupo, y las calles, los tejados y los habitantes de un pueblo) como filas de píxeles o, en un paquete de imágenes, como hojas PNG. Cada familia de ambientación tiene un paquete integrado. Abre el panel **Agents** (Agentes) y busca **Tile packs** (Paquetes de mosaicos) para:
+Los paquetes de mosaicos guardan la paleta y cada mosaico (cada tipo de terreno, los asentamientos por tamaño, el grupo, y las calles, los tejados y los habitantes de un pueblo) como filas de píxeles o, en un paquete de imágenes, como hojas PNG. Cada familia de ambientación tiene un paquete integrado. Abre **Biblioteca → Agentes** y busca **Paquetes de mosaicos** para:
 
 - elegir con qué paquete se dibuja cada ambientación (**Built in** (Integrado), es el suyo propio),
 - usar **Import a tile pack** (Importar un paquete de mosaicos) con un archivo `.tilepack.json`,
@@ -144,6 +144,21 @@ En un juego con un mundo, el tiempo también pasa por su cuenta:
 - Mientras el overworld está delante y el juego te está esperando, pasa un minuto de juego cada cinco segundos reales. Se detiene mientras el GM escribe, antes de que hayas leído su respuesta, mientras la vista de escena está delante y mientras la app está en segundo plano.
 - Una caminata por el overworld hace pasar los días que tarda su ruta.
 - Cuando el Game Master (GM) dice que pasan días (un viaje, un descanso largo, una espera), el reloj avanza esos días. Una respuesta regenerada no lo vuelve a mover. Fija el día a mano si la nueva respuesta describe una duración distinta.
+
+## Clima
+
+En una partida con un mundo generado, el clima depende de la zona del mapa donde se encuentra el grupo:
+
+- **El terreno alrededor del grupo.** Los desiertos son secos y rara vez llueve, las selvas son húmedas y cálidas, los campos nevados son fríos y las montañas son más frías y tienen más niebla que los valles a sus pies.
+- **La latitud y el mar.** En un mapa de un mundo entero, los extremos superior e inferior están cerca de los polos y el centro está cerca del ecuador. La distancia al mar también cuenta: las costas tienen inviernos suaves y los lugares muy al interior tienen veranos calurosos e inviernos muy fríos.
+- **La estación local.** Al sur del ecuador, el verano llega durante el invierno del calendario. Cerca del ecuador, el año tiene una estación húmeda y otra seca en lugar de invierno.
+- **El clima que se desplaza.** Los sistemas meteorológicos se mueven por el mapa a lo largo de horas y días, así que el cielo no pasa de una ola de calor a la niebla en un solo paso, y los lugares cercanos comparten el clima. Los chubascos y las tormentas eléctricas en climas cálidos se forman por la tarde.
+
+Cuando la historia o el GM pide un clima que el lugar no puede tener en ese momento, como nieve en un desierto caluroso en verano, la partida usa el clima más parecido que encaje (en ese caso, un viento frío y fuerte). Se informa al GM del clima y de lo que no puede ocurrir allí.
+
+Una partida sin un mundo generado deduce el clima a partir del nombre de la ubicación, como "desierto", "puerto" o "montaña".
+
+Un mundo puede empezar con bloqueos ya establecidos. Cuando construyes un mundo a partir de tus lorebooks, cualquier lugar que el trasfondo describa como ajeno a las leyes de la naturaleza, como "en Sallow Vale siempre es otoño" o "Gotham nunca ve el sol", queda bloqueado desde el primer día. Lo mismo ocurre con un bloqueo que describa la ambientación. Se informa al GM de estos lugares, y aun así puede levantar un bloqueo en la historia.
 
 ## Combate
 

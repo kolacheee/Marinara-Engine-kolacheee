@@ -1,6 +1,6 @@
 # 선택 설치 에이전트 및 기능 패키지
 
-상태: v2.3.0 개발 주기에 이슈 #3612로 구현되었습니다. 현재 Capability API는 `packages/shared/src/schemas/capability-package.schema.ts`의 `supportedCapabilityApi` 상수입니다(이 문장을 확인했을 때는 1.883). 아래 버전별 섹션은 번호순으로 정렬되어 있지 않습니다.
+상태: v2.3.0 개발 주기에 이슈 #3612로 구현되었습니다. 현재 Capability API는 `packages/shared/src/schemas/capability-package.schema.ts`의 `supportedCapabilityApi` 상수입니다(이 문장을 확인했을 때는 1.882). 아래 버전별 섹션은 번호순으로 정렬되어 있지 않습니다.
 
 ## 목표
 
@@ -303,7 +303,7 @@ GM에게 허용되는 값을 알려 주는 것은 개략 페이로드입니다. 
 
 패키지가 선언한 모델 명령은 패키지가 `chat-write`를 선언하고 설치되어 준비된 경우에만 실행됩니다. 이 권한은 메시지, 채팅 메타데이터, roleplay 이벤트, 공간 스냅샷을 비롯해 패키지 영속성 API를 통한 쓰기도 제어합니다. `chat-read`는 채팅, 메시지, 게임 상태, 공간 스냅샷 읽기를 제어합니다. 영속성 트랜잭션과 채팅 잠금 안에서도 같은 검사가 적용되며 쓰기 권한이 읽기 권한을 암묵적으로 부여하지 않습니다. 엔진 자체의 영속성 호출은 계속 신뢰됩니다.
 
-설치 후 **Agent organizer** (에이전트 관리) 상세 화면은 설치된 버전이 선언한 권한을 보여 줍니다. 카탈로그 버전이 다른 권한을 요청하면 별도로 표시합니다. 코드 설치나 업데이트에는 정확한 버전과 체크섬에 연결된 기존 승인이 계속 필요하며 모델 명령은 턴마다 별도 승인을 요청하지 않습니다.
+설치 후 Agents 페이지의 상세 화면은 설치된 버전이 선언한 권한을 보여 줍니다. 카탈로그 버전이 다른 권한을 요청하면 별도로 표시합니다. 코드 설치나 업데이트에는 정확한 버전과 체크섬에 연결된 기존 승인이 계속 필요하며 모델 명령은 턴마다 별도 승인을 요청하지 않습니다.
 
 이는 API 검사이며 JavaScript 샌드박스가 아닙니다. 네트워크, 저장소, UI 권한은 접근 선언입니다. 패키지의 브라우저 및 서버 코드는 신뢰된 코드로 남아 호스트 환경에 접근할 수 있으므로 신뢰하는 패키지만 설치하세요. 파일 제공 가능 여부가 아니라 준비 상태를 검사하므로 업데이트 후 패키지가 `restart-required` 상태가 되면 엔진을 다시 시작할 때까지 해당 명령을 해석하지 않습니다.
 
@@ -421,7 +421,7 @@ Engine 전투는 일반 적의 행동을 자체 결정합니다. GM 쪽의 보�
 
 공식 카탈로그는 스키마로 검증하고 버전을 매긴 JSON 문서이며 HTTPS로 다운로드합니다. 릴리스 항목마다 변하지 않는 아티팩트 URL, SHA-256 다이제스트, 바이트 크기, 엔진 호환 정보, 권한, 실행에 다시 시작이 필요한지 여부가 들어 있습니다. 규칙 집합 항목은 `locales`에 언어별 언어 팩을 나열할 수도 있습니다(Capability API 1.811). 각 팩에는 자체 URL, SHA-256 다이제스트와 바이트 크기, 스토어 카드의 번역된 이름과 설명이 포함됩니다. Engine은 규칙 집합을 설치한 뒤 현재 언어의 팩만 가져오며, 언어가 바뀔 때마다 다시 가져옵니다(`POST /api/capability-packages/rulesets/language`, 페이지가 열릴 때와 변경될 때마다 페이지에서 전송). 해당 팩을 설치된 버전과 함께 보관하고 나머지 팩은 제거합니다. [규칙 집합 작성하기](../extending/writing-rulesets.md)를 참고하세요.
 
-업데이트에는 사용자의 동의가 필요합니다. 업그레이드한 설치의 예전 내장 기능을 유지하는 일회성 마이그레이션([호환성 마이그레이션](#compatibility-migration) 참고)을 제외하면, 시작할 때 패키지를 다운로드하거나 설치하는 일은 없습니다. `GET /api/capability-packages/updates/pending`은 카탈로그 버전이 더 새롭고 실행 중인 엔진 및 Capability API와 호환되는 설치된 공식 패키지를 나열하되, 사용자가 이미 거절한 버전은 뺍니다. 클라이언트는 이를 **Agent updates available**(에이전트 업데이트 있음) 안내 하나로 보여 줍니다. 이 안내 창은 선택한 각 업데이트를 제시된 버전과 아티팩트 SHA-256에 고정해 일반 설치 파이프라인으로 설치합니다. 선택하지 않은 업데이트는 **Not now**와 같은 방식으로 거절됩니다. **Not now**(나중에)는 거절한 버전을 `DATA_DIR/capability-packages/update-decisions-v1.json`에 기록하므로(`POST /api/capability-packages/updates/decline`) 그 버전은 다시 제시되지 않지만, 더 새 버전은 제시됩니다. 어느 쪽이든 **Agent organizer (에이전트 관리)**의 **Update**는 계속 쓸 수 있습니다. 실패는 패키지 단위로 격리합니다. 카탈로그에 연결하지 못하거나 검증에 실패해도 이미 있는 파일과 레지스트리 상태는 그대로 쓸 수 있고, 서버 런타임 준비에 실패하면 이전 버전으로 되돌리는 경로를 탑니다.
+업데이트에는 사용자의 동의가 필요합니다. 업그레이드한 설치의 예전 내장 기능을 유지하는 일회성 마이그레이션([호환성 마이그레이션](#compatibility-migration) 참고)을 제외하면, 시작할 때 패키지를 다운로드하거나 설치하는 일은 없습니다. `GET /api/capability-packages/updates/pending`은 카탈로그 버전이 더 새롭고 실행 중인 엔진 및 Capability API와 호환되는 설치된 공식 패키지를 나열하되, 사용자가 이미 거절한 버전은 뺍니다. 클라이언트는 이를 **Agent updates available**(에이전트 업데이트 있음) 안내 하나로 보여 줍니다. 이 안내 창은 선택한 각 업데이트를 제시된 버전과 아티팩트 SHA-256에 고정해 일반 설치 파이프라인으로 설치합니다. 선택하지 않은 업데이트는 **Not now**와 같은 방식으로 거절됩니다. **Not now**(나중에)는 거절한 버전을 `DATA_DIR/capability-packages/update-decisions-v1.json`에 기록하므로(`POST /api/capability-packages/updates/decline`) 그 버전은 다시 제시되지 않지만, 더 새 버전은 제시됩니다. 어느 쪽이든 **Agents** 페이지의 **Update**는 계속 쓸 수 있습니다. 실패는 패키지 단위로 격리합니다. 카탈로그에 연결하지 못하거나 검증에 실패해도 이미 있는 파일과 레지스트리 상태는 그대로 쓸 수 있고, 서버 런타임 준비에 실패하면 이전 버전으로 되돌리는 경로를 탑니다.
 
 릴리스 노트는 설명 대상인 `catalog.json` 옆에 `notes.json`으로 게시하며, 카탈로그 항목이나 매니페스트 안에는 절대 넣지 않습니다. 오래된 엔진은 모르는 키가 있는 카탈로그 항목을 버리기 때문입니다. 대기 중인 각 업데이트에는 설치된 버전 다음부터 제시된 버전까지 모든 버전의 노트가 최신순으로 `releaseNotes`에 담기며, 그중 하나라도 사용자가 알아챌 변경으로 표시되어 있으면 `releaseHighlight`가 true입니다. 노트는 일반 텍스트이며 Markdown이나 HTML로 렌더링하지 않습니다.
 
@@ -454,8 +454,6 @@ Engine 전투는 일반 적의 행동을 자체 결정합니다. GM 쪽의 보�
 
 턴제 게임 패키지는 즉시 다시 불러올 수 있습니다. 설치하면 서버 엔진과 수동 슬래시 실행 명령어가 바로 등록되고, 제거하면 엔진을 다시 시작하지 않아도 런타임이 분리됩니다. 채팅별 **Conversation commands**(Conversation 명령어) 설정은 캐릭터가 패키지의 숨은 명령을 내보낼 수 있는지만 제어할 뿐, 직접 입력하는 슬래시 실행 명령어까지 막지는 않습니다. 현재 공식 턴제 게임 매니페스트는 2.3.2 이전 엔진과의 호환을 위해 예전의 다시 시작 표시를 보수적으로 그대로 두고 있습니다. 2.3.2부터 엔진은 `turn-game` 종류를 인식해 안전하게 즉시 활성화하고, 패키지를 바로 쓸 수 있는 활성 상태로 반환합니다.
 
-컴퓨터에서는 서버가 먼저 요청을 받기 시작한 다음 설치된 패키지를 하나씩 활성화하며, `agent-runtime` 권한이 있는 패키지를 먼저 활성화합니다. 한 패키지가 3초보다 오래 걸리면 다음 패키지가 그와 나란히 시작합니다. 패키지가 준비되거나 실패할 때까지, `routes` 권한이 있는 패키지의 `/api/<package id>` 아래로 보낸 요청은 `CAPABILITY_PACKAGE_STARTING` 코드와 함께 503을 응답하고, 그 패키지를 사용하는 채팅의 메시지는 패키지를 기다립니다. 파일 확인부터 `selfCheck`가 끝날 때까지 활성화에는 15분까지 걸릴 수 있습니다. 그 뒤에는 다음 시작 때까지 패키지가 실패한 것으로 간주되며, 그 버전은 설치된 채로 남습니다. 긴 동기 작업은 Engine 전체가 응답하지 못하게 하므로, 작업을 여러 부분으로 나누고 그 사이에 await하세요.
-
 ### 디스크 사용량: 런타임 사본과 보관 버전
 
 패키지 서버는 `DATA_DIR/capability-packages/versions/<id>/<version>`에서 직접 실행되지 않습니다. 활성화할 때마다 설치된 파일을 검증하고, `DATA_DIR/capability-runtime-snapshots` 아래의 새 폴더로 복사한 다음 그 사본을 가져옵니다. 사본은 해당 런타임이 멈출 때 삭제됩니다.
@@ -469,7 +467,7 @@ Engine 전투는 일반 적의 행동을 자체 결정합니다. GM 쪽의 보�
 
 ### Capability API 1.866: 패키지 파일과 웹 라우트
 
-패키지의 서버 쪽은 `activate(context)`를 받습니다. 컨텍스트 멤버 가운데 세 개는 Fastify 서버와 데이터 폴더를 패키지에 넘깁니다. `context.app`은 패키지 전용 Fastify 인스턴스이며 그 라우트는 Engine이 제공하고, `context.dataDir`은 데이터 폴더의 경로이며, `context.api.registerPrivilegedRoutes(plugin, { prefix })`는 Fastify 플러그인을 받습니다. 이 멤버들은 계속 동작하며, 이전 패키지는 계속 써도 됩니다. 하지만 패키지를 Node와 Fastify에 묶어 두는데, 휴대폰 앱에는 둘 다 없습니다(#11270). 그래서 새 코드는 웹 표준 값만 받고 반환하는 다음 두 멤버를 사용합니다.
+패키지의 서버 쪽은 `activate(context)`를 받습니다. 컨텍스트 멤버 가운데 세 개는 Engine 자체 서버와 데이터 폴더를 패키지에 넘깁니다. `context.app`은 Fastify 인스턴스이며, `context.dataDir`은 데이터 폴더의 경로이며, `context.api.registerPrivilegedRoutes(plugin, { prefix })`는 Fastify 플러그인을 받습니다. 이 멤버들은 계속 동작하며, 이전 패키지는 계속 써도 됩니다. 하지만 패키지를 Node와 Fastify에 묶어 두는데, 휴대폰 앱에는 둘 다 없습니다(#11270). 그래서 새 코드는 웹 표준 값만 받고 반환하는 다음 두 멤버를 사용합니다.
 
 - `api.files`: 패키지 전용 폴더인 `DATA_DIR/package-data/<package id>`에 대한 접근.
 - `api.registerRoutes(routes, { prefix })`: 표준 `Request`와 `Response`로 동작하는 라우트.
@@ -702,11 +700,6 @@ await api.registerRoutes(
 - 패키지가 1.869를 선언할 필요는 없습니다. 1.869 이전의 Engine은 `media`를 무시하고 관리자 확인을 유지하므로, 파일은 패키지의 다른 라우트가 동작하는 곳에서만 로드됩니다.
 
 <a id="capability-api-1882-a-rulesets-choose-your-action-fights"></a>
-### Capability API 1.883: 정해진 수의 파일에 저장하는 패키지 테이블
-
-`context.app.db._fileStore.registerTables(tables, { groupRows: true })`는 지정한 각 테이블의 행을 행마다 파일 하나가 아니라 32개 파일에 보관하며, 큰 테이블은 이렇게 하면 훨씬 빨리 열립니다. 오래된 Engine은 두 번째 인수를 무시하고 행마다 파일 하나를 유지하므로 패키지에서 버전을 선언할 필요가 없습니다. `groupRows`를 사용하는 패키지는 컴퓨터에서도 Promise가 반환되므로 항상 `registerTables`를 `await`로 기다려야 합니다. 그러면 Engine은 행을 짧은 단계로 나누어 읽으며 그동안에도 요청에 계속 응답합니다.
-
-Engine은 이 옵션과 함께 테이블을 등록할 때 기존 테이블을 백그라운드에서 변환하고 이전 행의 아카이브를 보관합니다. Engine이 실행 중일 때 업데이트된 패키지는 다음에 Engine을 시작할 때 변환됩니다. 변환된 테이블은 이후 패키지 버전에서 옵션을 빼도 변환된 상태로 남습니다. 저장 형식 14보다 오래된 Engine은 변환된 데이터로는 시작을 거부합니다. `docs/development/file-storage.md`를 참고하세요.
 
 ### Capability API 1.882: 규칙 집합의 Choose Your Action 전투
 
@@ -797,9 +790,9 @@ const { text } = await buildPackagePhoneServer({ entry: "src/server.ts" });
 - 채팅 잠금이나 `AsyncLocalStorage` 값처럼 서버가 한 번의 호출 동안 유지하는 것은 `await`, 프로미스, 타이머를 거쳐도 남아 있습니다. `ReadableStream`의 `pull`이나 이벤트 리스너처럼 웹 뷰가 직접 부르는 콜백에는 전달되지 않습니다. 그곳에서 같은 호출이 잠근 채팅의 작업을 기다리지 마세요. 둘이 서로를 계속 기다리게 됩니다.
 - 파일은 `node:fs/promises`나 `api.files`로 읽으세요. 휴대폰은 저장소를 비동기로만 읽으므로 `readFileSync`는 오류를 던집니다.
 - `fetch`는 컴퓨터에서처럼 `http://127.0.0.1`이나 `http://localhost`로 Engine 자체 API에 연결됩니다. 포트는 `process.env.PORT`의 값이고, 설정되어 있지 않으면 7860입니다. 앱이 요청에 직접 응답하고 컴퓨터와 똑같이 확인하므로 같은 헤더를 보내세요. 라우트가 받은 요청에서 포트를 가져오지 마세요. 휴대폰에서는 그것이 Engine이 응답하는 포트가 아닙니다.
-- Engine은 시작을 마친 뒤에만 자기 주소에서 응답합니다. Engine이 시작하는 동안 `activate`에서 보낸 요청은 그곳에서 실패합니다.
+- Engine은 시작을 마친 뒤에만 자기 주소에서 응답합니다. Engine이 시작하는 동안 `activate`에서 보낸 요청은 컴퓨터에서와 마찬가지로 그곳에서 실패합니다.
 - `fetch`는 그 밖의 모든 주소에 앱을 통해 연결됩니다.
-- `context.app.db._fileStore.registerTables(tables)`는 `await`로 기다리세요. 휴대폰에서는 Promise를 반환하고 먼저 테이블의 파일을 읽으므로, Promise가 이행될 때까지 해당 테이블에 대한 쿼리는 실패합니다. 컴퓨터에서는 호출이 끝나기 전에 테이블을 등록합니다. 단, 패키지가 `groupRows`를 전달하는 경우는 예외입니다(Capability API 1.883 참고).
+- `context.app.db._fileStore.registerTables(tables)`는 `await`로 기다리세요. 휴대폰에서는 Promise를 반환하고 먼저 테이블의 파일을 읽으므로, Promise가 이행될 때까지 해당 테이블에 대한 쿼리는 실패합니다. 컴퓨터에서는 호출이 끝나기 전에 테이블을 등록합니다.
 - `api.files.adoptLegacyFolder`는 컴퓨터의 프로필이나 백업과 함께 들어온 이전 폴더를 복사합니다. 휴대폰의 저장소는 파일 시간을 스스로 정하므로, 각 복사본에는 원본의 날짜가 아니라 복사한 시간이 기록됩니다.
 
 <a id="compatibility-migration"></a>
@@ -824,7 +817,7 @@ const { text } = await buildPackagePhoneServer({ entry: "src/server.ts" });
 
 ## 카탈로그 화면
 
-**Agents**(에이전트) 패널에는 Characters 패널과 Personas 패널에서 Card browser를 여는 `Download` 버튼에 대응하는 `Agent organizer` 컨트롤이 있습니다. 이 컨트롤을 누르면 전체 화면 라이브러리가 열리고, 검색, 패키지 종류, 호환 정보, 설치/업데이트 상태, 권한, 저장 공간 사용량, 문서, 제거 컨트롤을 화면 크기에 맞춰 보여 줍니다.
+**Agents**(에이전트) 패널에는 Characters 패널과 Personas 패널에서 Card browser를 여는 `Download` 버튼에 대응하는 `Browse agents` 컨트롤이 있습니다. 이 컨트롤을 누르면 전체 화면 라이브러리가 열리고, 검색, 패키지 종류, 호환 정보, 설치/업데이트 상태, 권한, 저장 공간 사용량, 문서, 제거 컨트롤을 화면 크기에 맞춰 보여 줍니다.
 
 데스크톱에서는 스토어 페이지 옆의 사이드바에 검색, 모드 필터, 섹션을 보여 줍니다. 모바일에서는 페이지 위에 검색, 모드 필터, 섹션 칩을 보여 줍니다. 에이전트 페이지가 목록을 대신하며, 명확한 뒤로 가기와 손가락으로 누르기 쉬운 크기의 조작 버튼을 제공합니다. 비어 있음, 오프라인, 호환되지 않음, 다운로드 손상, 설치 중단, 업데이트, 롤백, 다시 시작 필요 상태도 모두 완전히 지원합니다.
 
@@ -1741,7 +1734,7 @@ const references =
 
 GIF를 만드는 것은 OpenAI 연결의 GPT Image 2.6 Flare 또는 Sunburst(`gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`)뿐입니다. GIF는 프롬프트만으로 그립니다. OpenAI는 그림을 받지 않는 `/v1/images/generations`에서만 GIF를 만들기 때문입니다. Engine은 큐 슬롯을 차지하거나 비용이 드는 호출을 보내기 전에 다음 요청을 거부하며, `code`가 `"animation-unsupported"`인 오류를 반환합니다.
 
-- GIF를 만들 수 없는 연결(ChatGPT (Codex login), OpenRouter, NanoGPT, ToAPIs 또는 그 밖의 서비스나 모델): "This image connection can't make GIFs. Use GPT Image 2.6 Flare or Sunburst on an OpenAI connection."
+- GIF를 만들 수 없는 연결(OpenAI (ChatGPT), OpenRouter, NanoGPT, ToAPIs 또는 그 밖의 서비스나 모델): "This image connection can't make GIFs. Use GPT Image 2.6 Flare or Sunburst on an OpenAI connection."
 - 그림(비어 있지 않은 `referenceImage`나 `referenceImages` 항목, 또는 `referenceIsCanvas: true`): "A GIF is drawn from the prompt alone, so it can't start from a picture."
 
 빈 `referenceImages` 배열이나 빈 문자열은 그림으로 보지 않습니다. `POST /api/characters/avatar-generation`은 요청 본문에서 같은 `animation`을 받으며, 이런 거부에는 400 `{ error, code: "animation-unsupported" }`로 응답합니다. 그 밖의 경우 응답의 `image`는 `data:image/gif;base64,…` URL입니다.

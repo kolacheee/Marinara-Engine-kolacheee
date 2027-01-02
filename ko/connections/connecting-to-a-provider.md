@@ -78,9 +78,9 @@ Claude나 Gemini 형식만 받는 프록시는 **Online service**에서 설정�
 
 <a id="adding-a-music--sound-effects-connection"></a>
 
-### Music & Sound Effects 연결 추가하기
+### music & sound effects 연결 추가하기
 
-**Music & Sound Effects**(음악 및 효과음) 연결은 Game Mode, Roleplay의 **Sound Cues**(사운드 큐), Gacha Forge 같은 에이전트를 위한 음악과 효과음을 만듭니다. 메시지를 소리 내어 읽는 음성 연결과는 별개입니다.
+**Music & sound effects**(음악 및 효과음) 연결은 Game mode, Roleplay의 **Sound cues**(사운드 큐), Gacha Forge 같은 에이전트를 위한 음악과 효과음을 만듭니다. 메시지를 소리 내어 읽는 음성 연결과는 별개입니다.
 
 1. **Library → Connections**에서 **New connection**을 클릭한 다음 **Music** 탭을 클릭하세요. 목록에 **ElevenLabs**, **SunoAPI**, **Own music server**(자체 음악 서버)가 표시됩니다.
 2. 사용하는 서비스를 클릭하세요.
@@ -88,7 +88,7 @@ Claude나 Gemini 형식만 받는 프록시는 **Online service**에서 설정�
 4. **Connect**를 클릭하세요. Marinara는 키를 테스트하지 않고 연결을 저장합니다. 효과음은 켜져 있습니다. **ElevenLabs**와 **Own music server**는 음악도 켜져 있습니다. SunoAPI 음악은 다음 단계에서 콜백 URL을 추가할 때까지 꺼져 있습니다. **ElevenLabs**는 창이 닫히면 연결을 사용할 준비가 끝납니다.
 5. **SunoAPI**나 **Own music server**는 연결의 모델 편집기가 열립니다. SunoAPI는 **SunoAPI music callback URL**(SunoAPI 음악 콜백 URL)을 입력하고 **Music generation**(음악 생성)을 켜세요. 자체 서버는 **Generation API format**(생성 API 형식)을 고르고 엔드포인트 경로를 입력하세요. 그런 다음 저장하세요.
 
-첫 Music & Sound Effects 연결이 기본값이 되며, Game 설정의 **Use the default Music & Sound Effects connection**(기본 음악 및 효과음 연결 사용)가 이 연결을 사용합니다. 키를 확인하려면 **Edit model**(모델 편집)로 연결의 모델을 열고 **Generate test music**(테스트 음악 생성)을 클릭하세요. 테스트 곡마다 서비스에서 요금이 발생할 수 있습니다. 서비스별 자세한 내용은 [음악 및 효과음](providers-reference.md#music--sound-effects)을 참고하세요.
+첫 music & sound effects 연결이 기본값이 되며, Game 설정의 **Use the default music & sound effects connection**(기본 음악 및 효과음 연결 사용)가 이 연결을 사용합니다. 키를 확인하려면 **Edit model**(모델 편집)로 연결의 모델을 열고 **Generate test music**(테스트 음악 생성)을 클릭하세요. 테스트 곡마다 서비스에서 요금이 발생할 수 있습니다. 서비스별 자세한 내용은 [음악 및 효과음](providers-reference.md#music--sound-effects)을 참고하세요.
 
 ### 연결 없이 채팅 시작하기
 
@@ -160,7 +160,7 @@ Main, Agents와 미디어 작업 외에 **Image reading**(이미지 판독)과 *
 - **Search all connections or paste a model ID…**(모든 연결 검색 또는 모델 ID 붙여넣기…)는 모든 연결을 검색합니다. **Browse**(찾아보기)는 한 연결의 전체 목록을 엽니다.
 - **Same as Main**(Main과 동일)은 채팅에 따로 고른 모델을 지웁니다. **Shuffle**(셔플)은 매번 다른 모델을 고릅니다.
 
-여기서 고른 모델은 그 채팅에만 적용됩니다. 연결의 전체 목록(**All models**)에서 고른 모델은 내 모델 목록에 추가되지 않고 그 채팅에서 시험해 봅니다. 모델을 고른 기기의 메시지 입력란 위에 **Trying**(시험 중)과 모델 이름이 표시되며, **Star**(별표, 내 모델 목록에 추가), **Tune**(조정, 추가 후 설정 열기), **Undo**가 함께 있습니다. 이 안내는 채팅의 다음 답변 뒤에 또는 직접 닫으면 사라집니다. 내 모델 목록에서 모델을 고른 뒤에 나오는 메시지에는 **Make it my Main model**(내 메인 모델로 설정)과 **Undo**(되돌리기)가 있습니다. 이 알림을 끄려면 **Settings → Chatting → Message info → Show model switch notice**를 끄세요. Game Mode(게임 모드)에서는 이 필드의 라벨이 **Game Master model**(GM / 파티 모델)입니다.
+여기서 고른 모델은 그 채팅에만 적용됩니다. 연결의 전체 목록(**All models**)에서 고른 모델은 내 모델 목록에 추가되지 않고 그 채팅에서 시험해 봅니다. 모델을 고른 기기의 메시지 입력란 위에 **Trying**(시험 중)과 모델 이름이 표시되며, **Star**(별표, 내 모델 목록에 추가), **Tune**(조정, 추가 후 설정 열기), **Undo**가 함께 있습니다. 이 안내는 채팅의 다음 답변 뒤에 또는 직접 닫으면 사라집니다. 내 모델 목록에서 모델을 고른 뒤에 나오는 메시지에는 **Make it my Main model**(내 메인 모델로 설정)과 **Undo**(되돌리기)가 있습니다. 이 알림을 끄려면 **Settings → Chatting → Message info → Show model switch notice**를 끄세요. Game mode(게임 모드)에서는 이 필드의 라벨이 **Game Master model**(GM / 파티 모델)입니다.
 
 ## 자주 나는 오류
 

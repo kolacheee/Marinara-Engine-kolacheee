@@ -1,6 +1,6 @@
 # Configurer le retour haptique
 
-Le retour haptique permet à un personnage IA d'envoyer des signaux tactiles à un appareil haptique connecté (un jouet intime) pendant un chat. Ce guide explique comment installer l'application compagnon, ajouter l'agent **Haptic Feedback** (retour haptique) à un chat, te connecter à ton appareil et ajuster les réglages tactiles.
+Le retour haptique permet à un personnage IA d'envoyer des signaux tactiles à un appareil haptique connecté (un jouet intime) pendant un chat. Ce guide explique comment installer l'application compagnon, ajouter l'agent **Retour haptique** à un chat, te connecter à ton appareil et ajuster les réglages tactiles.
 
 Marinara Engine ne parle pas directement à l'appareil. Il envoie ses commandes à une application compagnon gratuite, **Intiface Central**, qui pilote ton appareil. Intiface Central utilise **Buttplug.io**, un standard ouvert que prennent en charge de nombreux jouets et applications. Marinara s'y connecte via une adresse réseau. Le retour haptique est un agent de chat (une aide IA que tu ajoutes à un chat). Il fonctionne dans les modes Conversation, Roleplay et Game.
 
@@ -10,20 +10,20 @@ Marinara Engine ne parle pas directement à l'appareil. Il envoie ses commandes 
 2. Ouvre l'application et démarre son serveur avec le bouton de démarrage du serveur.
 3. Associe ton appareil dans Intiface Central pour que l'application le voie.
 
-Tant qu'Intiface Central ne tourne pas avec son serveur démarré, Marinara ne peut pas envoyer de signaux tactiles. L'agent **Haptic Feedback** doit aussi être installé. Voir la [vue d'ensemble des agents](../agents/agents-overview.md).
+Tant qu'Intiface Central ne tourne pas avec son serveur démarré, Marinara ne peut pas envoyer de signaux tactiles. L'agent **Retour haptique** doit aussi être installé. Voir la [vue d'ensemble des agents](../agents/agents-overview.md).
 
 ## Ajouter l'agent Haptic Feedback
 
 1. Ouvre un chat en mode Conversation, Roleplay ou Game.
 2. Ouvre **Réglages du chat** et va dans **Agents**.
-3. Ajoute l'agent **Haptic Feedback**. Un encart **Haptic Feedback** apparaît dans la liste **Agents**.
+3. Ajoute l'agent **Retour haptique**. Un encart **Retour haptique** apparaît dans la liste **Agents**.
 4. Active l'interrupteur **Retour haptique** en haut de l'encart.
 
-L'interrupteur est désactivé par défaut. Quand il est désactivé, la description affiche "Allow this agent to send touch cues during the chat." Quand il est activé, elle affiche "Touch cues are enabled for this chat." Une fois l'interrupteur activé, l'IA envoie des signaux tactiles cachés pendant qu'elle écrit. Ils n'apparaissent pas sous forme de texte dans le chat. Marinara les envoie à tous les appareils connectés.
+L'interrupteur est désactivé par défaut. Quand il est désactivé, la description affiche "Allow this agent to send touch cues during the chat." Quand il est activé, elle affiche "Touch cues are enabled for this chat." Une fois l'interrupteur activé, l'IA envoie des signaux tactiles cachés. Ils n'apparaissent pas sous forme de texte dans le chat. L'agent choisit l'appareil pour chaque signal. Un signal qu'un personnage écrit dans un message Conversation est envoyé à tous les appareils connectés.
 
 ## Se connecter et rechercher les appareils
 
-Quand tu ouvres l'encart, Marinara tente de se connecter à Intiface Central avec l'adresse enregistrée. La ligne d'état affiche un point vert quand la connexion est établie et un point rouge sinon. Juste à côté se trouve **Connect** (se connecter) quand tu es hors ligne et **Disconnect** (se déconnecter) quand tu es connecté.
+Quand tu ouvres l'encart, Marinara tente de se connecter à Intiface Central avec l'adresse enregistrée. La ligne d'état affiche **Connecté** avec l'adresse du serveur, ou **Non connecté**. Juste à côté se trouve **Connecter** quand tu es hors ligne et **Déconnecter** quand tu es connecté.
 
 1. Clique sur **Connect**. En cas de succès, la ligne affiche "Connected" avec l'adresse du serveur.
 2. Clique sur **Scan for devices** (rechercher des appareils) pour relancer la recherche. Pendant la recherche, le bouton affiche "Scanning...".
@@ -84,7 +84,7 @@ Si l'IA ne déclenche jamais ton appareil, vérifie dans l'ordre :
 
 1. Intiface Central est ouvert et son serveur est démarré.
 2. Ton appareil est associé et apparaît dans la liste après **Scan for devices**.
-3. Le point d'état est vert et l'interrupteur **Retour haptique** est activé.
+3. La ligne d'état affiche **Connecté** et l'interrupteur **Retour haptique** est activé.
 4. Sur un téléphone ou un appareil distant, voir [Utiliser le retour haptique depuis un autre appareil](#use-it-from-another-device).
 
 Quand Intiface Central n'est pas connecté, ou qu'aucun appareil n'est branché, Marinara ignore le signal et n'affiche aucune erreur dans le chat.

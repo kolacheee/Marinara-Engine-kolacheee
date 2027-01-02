@@ -44,13 +44,13 @@
 | **快捷键** | **键盘快捷键**、**触控手势**。见[键盘快捷键与触控手势](../home/shortcuts-and-gestures.md)。 |
 | **Appearance**(外观) | **Theme**(主题)、**CSS 主题**、**字体与文字大小**、**Accessibility**(无障碍)、**文字颜色**、**Layout**(布局)、**Effects**(效果)、**Backgrounds**(背景)、**聊天按钮与窗口**。参见[外观设置](../appearance/appearance-settings.md)。 |
 | **Conversation**(对话模式) | **对话布局**、**日程与时区**（所有角色日程使用的时区，以及 **角色日程**）、**对话背景**。见[日程](../conversation/schedules.md)。 |
-| **Roleplay**(角色扮演) | **追踪器面板**、**角色扮演消息**、**Avatars**(头像)、**Visual Novel**(视觉小说) |
+| **角色扮演** | **追踪器面板**、**角色扮演消息**、**头像**、**视觉小说** |
 | **Game**(游戏) | **游戏文本**、**游戏美术**、**游戏素材**。参见[游戏素材](../game/game-assets.md)。 |
 | **Media**(媒体) | **生成默认设置**、**图像生成**、**视频生成**、**提示词覆盖**。图片尺寸（画布）、风格和图像提示词模板位于 **资料库 → 聊天方案 → 图片设置**；这里的 **图像生成** 会显示当前设置，并提供打开它的入口。在你安装 Illustrator 智能体之前，这个选项卡只显示 **下载插画师智能体**：其他部分（生成默认设置、媒体队列、提示词覆盖）在安装后才会出现。不安装它，也可以从聊天或图库生成图片。参见[风格方案](../media/style-profiles.md)和[提示词覆盖](../media/prompt-overrides.md)。 |
 | **Data**(数据) | **SillyTavern 导入**、**备份与恢复**、**最近删除**、**聊天导出**、**存储清理**、**删除数据**。参见[备份与恢复 Marinara](../data/backup-and-restore.md)和[清除或重置数据](../data/clearing-data.md)。 |
 | **Advanced**(高级) | **Updates**(更新)、**Server**(服务器)、**超时与重试**、**自定义请求参数**、**Lorebooks**(世界书)、**Security**、**Access**(访问)、**Multiplayer**(多人模式)、**Troubleshooting**(故障排查)。参见[高级选项卡](#the-advanced-tab)。 |
 
-个人扩展和外部扩展不在设置中，而是有独立的页面：**Library → Extensions**(资料库 → 扩展)。参见[个人扩展](../extending/personal-extensions.md)。
+个人扩展和外部扩展不在设置中，而是有独立的页面：**资料库 → 扩展**。参见[个人扩展](../extending/personal-extensions.md)。
 
 ### 在经典布局中
 
@@ -98,7 +98,7 @@
 | **Walkthroughs** | **Replay the welcome tour**(重看欢迎导览)、重看此设备的操作指引，或 **Reset chat tips**(重置聊天提示)。参见[首次使用教程](../home/tutorial.md)。 |
 | **Achievements** | 记录成就，显示解锁提示和成就小组件。参见[成就](../home/achievements.md)。默认值：开启。 |
 | **Seasonal themes** | Marinara 的季节外观会在一年中的对应时节自动开启。关闭后会保留你自己的外观。默认值：开启。 |
-| **Music player** | 显示紧凑的音乐播放器。它需要先从 **Library → Agents**(资料库 → 智能体) 中安装 **Music DJ** 智能体，安装之前一直是灰显状态。参见[音乐](../media/music.md)。默认值：开启。 |
+| **音乐播放器** | 显示紧凑的音乐播放器。它需要先从 **资料库 → 智能体** 中安装 **Music DJ** 智能体，安装之前一直是灰显状态。参见[音乐](../media/music.md)。默认值：开启。 |
 
 **Show Android status bar**(显示 Android 状态栏) 和 **Open Android launcher**(打开 Android 启动器（应用或浏览器）) 位于 **Settings → Appearance → Layout**(设置 → 外观 → 布局)，仅在 Android 应用中出现。
 
@@ -115,7 +115,7 @@ Marinara 为通知播放内置提示音。想使用你自己的声音：
 
 这个声音会在连接到此服务器的每台设备上播放。你可以预览、替换或删除它。如果无法读取该文件，Marinara 会播放内置提示音。该文件属于备份和档案导出的一部分。
 
-**Background notifications**(后台通知) 负责角色自行发送的对话消息。**Generation completion notifications**(生成完成通知) 负责你在 Conversation、Roleplay 和 Game Mode 中自行发起的回复。两者都在 Marinara 已打开但不在焦点时生效。它们从不显示消息内容。 **Notification position**(通知位置) 决定错误消息和其他通知在电脑、平板和手机上的显示位置。**底部**（默认）会将通知显示在电脑或横向平板的右下角，在手机或竖向平板上则沿底边显示，始终位于消息框和弹窗按钮上方。**顶部**会将通知显示在顶部中央，位于顶栏及其下方的页面标题、工具栏或聊天按钮之下，不会挡住这些控件。切换页面后，与上一页有关的通知会消失。
+**后台通知** 负责角色自行发送的对话消息。**生成完成通知** 负责你在 Conversation、Roleplay 和 Game Mode 中自行发起的回复。两者都在 Marinara 已打开但不在焦点时生效。它们从不显示消息内容。 **通知位置** 决定错误消息和其他通知在电脑、平板和手机上的显示位置。**底部**（默认）会将通知显示在电脑或横向平板的右下角，在手机或竖向平板上则沿底边显示，始终位于消息框和弹窗按钮上方。**顶部**会将通知显示在顶部中央，位于顶栏及其下方的页面标题、工具栏或聊天按钮之下，不会挡住这些控件。切换页面后，与上一页有关的通知会消失。
 
 在手机上的 Marinara Engine 应用里，这两种通知都在 **This app**(此应用) 下。只有应用不在屏幕上时，通知才会出现。第一次开启其中一种时，手机会询问是否允许应用向你发送通知。
 
@@ -153,7 +153,7 @@ Marinara 为通知播放内置提示音。想使用你自己的声音：
 | **Add CYOA choices to the message box instead of sending them** | 消息输入框 | 点击的选项会放入消息框，方便你先编辑。 |
 | **Quick replies** | 消息输入框 | 在发送按钮旁边添加草稿操作。参见[引导生成与 Impersonate](../chats/guided-and-impersonate.md)。 |
 | **Speech-to-text microphone** | 消息输入框 | 在聊天输入框中显示麦克风按钮。 |
-| **Show characters in Persona pickers** | 消息输入框 | 在用户角色选择器中列出你的角色，方便你扮演其中一个。 |
+| **在人设选择器中显示角色** | 消息输入框 | 在用户角色选择器中列出你的角色，方便你扮演其中一个。 |
 | **上方向键编辑最后一条消息** | 编辑与备选回复 | 输入框为空时按 Up Arrow，即可编辑最新一条消息（Ctrl+Up：自己最新的一条消息）。 |
 | **Double-click edits messages** | 编辑与备选回复 | 双击 Roleplay 消息即可编辑它。 |
 | **左右方向键切换候选回复** | 编辑与备选回复 | 使用方向键或触屏滑动，在备选回复（同一条消息上保留的多个回答）之间切换。 |
@@ -173,7 +173,7 @@ Marinara 为通知播放内置提示音。想使用你自己的声音：
 - **显示全部**和**仅 ⋯** 可以一次设置所有按钮。**默认值**恢复初始配置。
 - 示例消息会显示效果。下方的按钮分为两组：**消息顶部**（免费，不会向 AI 发送任何内容，例如**编辑**、**复制**和**从此处创建分支**）和**消息下方**（会请求 AI、语音或翻译服务，因此可能产生费用，例如**重新生成**和**翻译**）。
 
-**Responses** 部分包含 **Type out replies as they arrive (streaming)**(收到回复时逐字显示（流式输出）)、**Streaming speed**(流式速度)、**Trim incomplete sentences from the response**(裁掉回复中不完整的句子)、**在续写文本前添加新行**（默认开启）和 **Messages per page**(每页消息数)。参见[发送消息与流式输出](../chats/sending-and-streaming.md)。**Thinking** 包含 **在消息中显示思考过程** 和 **不折叠思考过程**。消息操作请参见[消息操作](../chats/messages.md)。
+**回复** 部分包含 **收到回复时逐字显示（流式输出）**、**流式输出速度**、**移除回复中未完成的句子**、**在续写文本前添加新行**（默认开启）和 **每页消息数**。参见[发送消息与流式输出](../chats/sending-and-streaming.md)。**思考** 包含 **在消息中显示思考过程** 和 **保持思考过程展开**。消息操作请参见[消息操作](../chats/messages.md)。
 
 ### 文本格式
 
@@ -236,8 +236,8 @@ Marinara 为通知播放内置提示音。想使用你自己的声音：
 | **Server** | **重启服务器** | |
 | **超时与重试** | 后端响应缓慢时的等待时长，以及 **Retry failed provider calls**(重试失败的服务商调用) | [服务器配置参考](../CONFIGURATION.md) |
 | **自定义请求参数** | 用于服务商专有请求字段的可复用控件 | [生成参数](../prompts/generation-parameters.md) |
-| **世界书** | **Stable lorebook picks**(稳定的世界书抽选) 和 **Lorebook activation stats**(世界书激活统计) | [功能开关](features.md) |
-| **Security** | 管理员密钥、**Allow custom Agent imports**(允许导入自定义智能体)、**Allow third-party extension imports**(允许导入第三方扩展) 和 **Load images from other websites in messages**(在消息中加载其他网站的图片) | [远程访问](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
+| **世界书** | **稳定的世界书抽选** 和 **世界书与工具统计** | [功能开关](features.md) |
+| **安全** | 管理员密钥、**允许导入自定义智能体**、**允许导入第三方扩展** 和 **在消息中加载其他网站的图片** | [远程访问](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
 | **Access** | 远程登录、**在手机或平板上打开**（地址和二维码）、**添加设备**，以及此服务器允许哪些访问 | [远程访问](../REMOTE_ACCESS.md) |
 | **Multiplayer** | 跨设备一起玩同一个聊天（开发中） | [服务器配置参考](../CONFIGURATION.md) |
 | **Troubleshooting** | **复制支持诊断信息**、**Debug mode**(调试模式)（在服务器控制台中记录模型负载）、**打开控制台** 和 **Show tap timings**(显示点击耗时) | [故障排查](../TROUBLESHOOTING.md#the-app-feels-slow-on-a-phone-or-tablet) |
@@ -260,7 +260,7 @@ Marinara 把大部分设置保存在服务器上，因此你使用的每个浏�
 
 | 设置 | 位置 |
 | --- | --- |
-| **显示大小**、**聊天字号** | **设置 → 外观 → 字体与文字大小** |
+| **显示大小**、**聊天字号**、**聊天图片大小** | **设置 → 外观 → 字体与文字大小** |
 | **桌面端侧边栏宽度**（也可以拖动侧边栏边缘设置） | **设置 → 外观 → 布局** |
 | **新布局**、**强调色脉动**、**RGB 模式** | **设置 → 外观 → 主题** |
 | **降低绘制特效** | **设置 → 外观 → 效果** |

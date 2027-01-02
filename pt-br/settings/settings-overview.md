@@ -134,7 +134,7 @@ Instale o aplicativo ntfy no celular primeiro. Abra Marinara no computador servi
 Dois interruptores escolhem:
 
 - **Mensagens que personagens enviam por conta própria**: mensagens autônomas de Conversation, escritas mesmo sem dispositivos abertos.
-- **Respostas iniciadas por você, se fechar Marinara antes de terminarem**: só se fechou ou saiu antes de salvar. Com a app aberta, os avisos próprios cuidam disso.
+- **Respostas iniciadas por você, se fechar Marinara antes de terminarem**: uma resposta só gera notificação se você fechou Marinara ou saiu da página antes de ela ser salva. Enquanto Marinara está aberto, seus próprios avisos cuidam disso.
 
 O aviso traz autor e “Open Marinara to read it.”. **Mostrar prévia da mensagem** envia o começo, até 200 caracteres. Tocar abre em **Endereço a abrir**, inicialmente o endereço usado ao ativar. Mude se o celular usa outro.
 
@@ -153,7 +153,7 @@ Se o teste falhar, Marinara explica. O mais comum é o servidor não alcançar *
 | **Add CYOA choices to the message box instead of sending them** | Caixa de mensagem | Coloca uma escolha clicada na sua caixa de mensagem, para você poder editá-la antes. |
 | **Quick replies** | Caixa de mensagem | Adiciona ações de rascunho ao lado do botão Send. Veja [Geração guiada e Impersonate](../chats/guided-and-impersonate.md). |
 | **Speech-to-text microphone** | Caixa de mensagem | Mostra um botão de microfone nos campos de mensagem. |
-| **Show characters in Persona pickers** | Caixa de mensagem | Lista os seus personagens nos seletores de persona, para você poder jogar como um deles. |
+| **Mostrar personagens nos seletores de persona** | Caixa de mensagem | Lista os seus personagens nos seletores de persona, para você poder jogar como um deles. |
 | **Seta para cima edita a última mensagem** | Edição e swipes | Pressione a seta para cima em um campo vazio para editar a mensagem mais recente (Ctrl+Seta para cima: a sua própria mensagem mais recente). |
 | **Double-click edits messages** | Edição e swipes | Dê um duplo clique em uma mensagem de Roleplay para editá-la. |
 | **Setas para a esquerda/direita alternam entre swipes** | Edição e swipes | Alterna entre os swipes (várias respostas guardadas em uma mensagem) com as setas do teclado ou com um toque deslizante. |
@@ -173,7 +173,7 @@ Se o teste falhar, Marinara explica. O mais comum é o servidor não alcançar *
 - **Mostrar todos** e **Só ⋯** definem todos os botões de uma vez. **Padrões** volta ao conjunto inicial.
 - Uma mensagem de exemplo mostra o resultado. Abaixo dela, os botões ficam agrupados: **No topo da mensagem** (grátis, nada é enviado à IA, como **Editar**, **Copiar** e **Ramificar a partir daqui**) e **Abaixo da mensagem** (esses fazem solicitações à IA ou a um serviço de voz ou tradução, então podem gerar custos, como **Regenerar** e **Traduzir**).
 
-A seção **Responses** tem **Exibir as respostas aos poucos conforme chegam (streaming)**, **Streaming speed**, **Trim incomplete sentences from the response**, **Adicionar uma nova linha antes do texto de Continuar escrevendo** (ativado por padrão) e **Messages per page**. Veja [Enviar mensagens e streaming](../chats/sending-and-streaming.md). **Raciocínio** tem **Mostrar o raciocínio nas mensagens** e **Não recolher o raciocínio**. Para as ações de mensagem, veja [Ações de mensagem](../chats/messages.md).
+A seção **Respostas** tem **Exibir as respostas aos poucos conforme chegam (streaming)**, **Velocidade do streaming**, **Cortar frases incompletas da resposta**, **Adicionar uma nova linha antes do texto de Continuar escrevendo** (ativado por padrão) e **Mensagens por página**. Veja [Enviar mensagens e streaming](../chats/sending-and-streaming.md). **Raciocínio** tem **Mostrar o raciocínio nas mensagens** e **Manter o raciocínio expandido**. Para as ações de mensagem, veja [Ações de mensagem](../chats/messages.md).
 
 ### Formatação de texto
 
@@ -236,7 +236,7 @@ Veja [Atalhos de teclado e gestos de toque](../home/shortcuts-and-gestures.md) e
 | **Servidor** | **Reiniciar o servidor** | |
 | **Tempos limite e novas tentativas** | Quanto tempo esperar por backends lentos e **Repetir chamadas de provedor que falharam** | [Referência de configuração do servidor](../CONFIGURATION.md) |
 | **Parâmetros de requisição personalizados** | Controles reutilizáveis para campos de requisição específicos de cada provedor | [Parâmetros de geração](../prompts/generation-parameters.md) |
-| **Lorebooks** | **Seleções estáveis de lorebook** e **Estatísticas de ativação de lorebook** | [Botões liga/desliga de recursos](features.md) |
+| **Lorebooks** | **Seleções estáveis de lorebook** e **Estatísticas de lorebooks e ferramentas** | [Botões liga/desliga de recursos](features.md) |
 | **Segurança** | O segredo de administrador, **Permitir importações de agentes personalizados**, **Permitir a importação de extensões de terceiros** e **Carregar imagens de outros sites nas mensagens** | [Acesso remoto](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
 | **Acesso** | O login remoto, **Abrir em um telefone ou tablet** (o endereço e um código QR), **Adicionar um dispositivo** e o que este servidor deixa entrar | [Acesso remoto: login e lista de IPs permitidos](../REMOTE_ACCESS.md) |
 | **Multijogador** | Jogar o mesmo chat juntos em vários dispositivos (em desenvolvimento) | [Referência de configuração do servidor](../CONFIGURATION.md) |
@@ -260,7 +260,7 @@ Uma configuração com a indicação **Somente neste dispositivo** ao lado do no
 
 | Configuração | Onde |
 | --- | --- |
-| **Tamanho de exibição**, **Tamanho da fonte do chat** | **Configurações → Aparência → Fontes e tamanho do texto** |
+| **Tamanho de exibição**, **Tamanho da fonte do chat**, **Tamanho das imagens do chat** | **Configurações → Aparência → Fontes e tamanho do texto** |
 | **Largura da barra lateral no computador** (também pode ser definida arrastando a borda da barra lateral) | **Configurações → Aparência → Layout** |
 | **Novo layout**, **Pulsação do destaque**, **Modo RGB** | **Configurações → Aparência → Tema** |
 | **Efeitos de pintura reduzidos** | **Configurações → Aparência → Efeitos** |

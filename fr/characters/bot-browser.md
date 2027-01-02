@@ -1,6 +1,6 @@
 # Card browser : trouver et importer des personnages
 
-Le **Card browser** (navigateur de fiches) trouve des fiches de personnage sur des sites publics et les importe dans ta bibliothèque depuis Marinara : tu n'as pas à télécharger puis téléverser les fichiers à la main.
+Le **Navigateur de fiches**, la page **Parcourir en ligne** de ta bibliothèque, trouve des fiches de personnage sur des sites publics et les importe dans ta bibliothèque depuis Marinara : tu n'as pas à télécharger puis téléverser les fichiers à la main.
 
 Une fiche de personnage est un fichier qui contient le nom, la personnalité, le message d'accueil et les autres détails d'un personnage. Avec les réglages par défaut, tu n'as besoin ni de compte ni de clé API pour parcourir et importer des fiches.
 
@@ -8,29 +8,29 @@ Quand l'application mobile fait tourner Marinara sur le téléphone lui-même, e
 
 ## Ouvrir le Card browser
 
-1. Clique sur **Characters** (personnages) ou **Personas** dans la barre de navigation du haut. Si tu ne les vois pas, ouvre d'abord **More** (plus).
-2. Clique sur le bouton **Download** (télécharger) en haut. Son infobulle indique **Download character cards**.
+1. Ouvre **Bibliothèque**, puis **Personnages**.
+2. Clique sur **Parcourir en ligne** (le globe) en haut.
 
-Le Card browser occupe toute la zone de contenu, sous le titre **Browse character cards online**. Pour le quitter, clique sur la flèche de retour en haut à gauche.
+Le navigateur de fiches s'ouvre sur une page intitulée **Parcourir en ligne**, avec la source à côté du titre, par exemple **Navigation dans ChubAI**. Le chemin en haut indique **Bibliothèque › Personnages › Parcourir en ligne** ; clique sur **Personnages** pour revenir.
 
-Le bouton **Download** (télécharger) du panneau **Lorebooks** ouvre le même navigateur sur les lorebooks à télécharger. Voir [Télécharger un lorebook depuis Chub](../lorebooks/import-export.md#download-a-lorebook-from-chub).
+**Parcourir en ligne** sur la page **Lorebooks** ouvre le même navigateur sur les lorebooks à télécharger. Voir [Télécharger un lorebook depuis Chub](../lorebooks/import-export.md#download-a-lorebook-from-chub).
 
 Si tu le fermes puis le rouvres, ta dernière recherche, tes filtres et le personnage sélectionné sont toujours là. Recharger l'application les remet à zéro.
 
 ## Choisir une source
 
-Clique sur le bouton de source dans l'en-tête. Le menu liste, dans l'ordre : **ChubAI**, **JannyAI**, **CharacterTavern**, **Pygmalion**, **Wyvern**, **DataCat**, **PlotLight** et **PlotLight personas**. **ChubAI** est sélectionné la première fois. Changer de source efface le texte de recherche, les tags et les filtres. Chaque source garde son propre réglage de contenu adulte et sa propre connexion au site.
+Clique sur le bouton de source en haut à droite (il affiche la source actuelle, par exemple **ChubAI**). Le menu liste, dans l'ordre : **ChubAI**, **JannyAI (fiches JanitorAI)**, **CharacterTavern**, **Pygmalion**, **Wyvern**, **DataCat**, **PlotLight** et **PlotLight personas**. **ChubAI** est sélectionné la première fois. Changer de source efface le texte de recherche, les tags et les filtres. Chaque source garde son propre réglage de contenu adulte et sa propre connexion au site.
 
 | Source | Contenu adulte (NSFW) |
 | --- | --- |
-| **ChubAI** | La case **NSFW** fonctionne. Décochée par défaut. |
-| **JannyAI** | La case **NSFW** fonctionne. Décochée par défaut. |
+| **ChubAI** | L'interrupteur **NSFW** fonctionne. Désactivé par défaut. |
+| **JannyAI** | L'interrupteur **NSFW** fonctionne. Désactivé par défaut. |
 | **Pygmalion** | Grisée tant que tu ne t'es pas [connecté](#log-in-to-pygmalion). Ensuite, elle suit les réglages de ton compte Pygmalion. |
 | **Wyvern** | Toujours grisée. Choisis plutôt le tri **🔞 Popular NSFW**. |
-| **DataCat** | Chaque fiche est marquée adulte, donc la case reste cochée en permanence. |
+| **DataCat** | Chaque fiche est marquée adulte, donc l'interrupteur reste activé en permanence. |
 | **PlotLight** et **PlotLight personas** | Toujours grisée. PlotLight applique ses propres règles. Les résultats marqués adultes reçoivent un badge **NSFW**. |
 
-Tu ne sais pas par où commencer ? Utilise **ChubAI**, la première source. Chaque source démarre sur son propre ordre de tri, et tu peux le changer dans le menu déroulant de tri.
+**JannyAI** liste les personnages de JanitorAI : c'est donc là que tu trouveras les fiches JanitorAI. Tu ne sais pas par où commencer ? Utilise **ChubAI**, la première source. Chaque source démarre sur son propre ordre de tri, et tu peux le changer dans le menu déroulant de tri.
 
 Les fiches adultes portent un petit badge rouge **NSFW** sur leur vignette. Le menu affiche **ChubAI**, mais le lien externe d'une fiche indique **View on Chub**, le nom que le site se donne lui-même.
 
@@ -60,9 +60,15 @@ Certaines fiches ne peuvent pas être téléchargées, par exemple quand le cré
 
 ## Recherche, tri et pages
 
-Saisis du texte dans **Search characters**. Pas besoin d'appuyer sur <kbd>Enter</kbd>. Marinara lance la recherche un instant après que tu as arrêté de taper, puis de nouveau quand tu vides le champ ou modifies un filtre. Chaque source a son propre menu déroulant de tri. Clique sur le bouton **Refresh** (actualiser), la flèche circulaire, pour relancer la recherche.
+Saisis du texte dans le champ de recherche. Pas besoin d'appuyer sur <kbd>Enter</kbd>. Marinara lance la recherche un instant après que tu as arrêté de taper, puis de nouveau quand tu vides le champ ou modifies un filtre. Chaque source a son propre menu déroulant de tri. Clique sur le bouton **Actualiser**, la flèche circulaire, pour relancer la recherche.
 
 Sous les résultats se trouvent **Previous** et **Next**, avec une étiquette comme **Page 2**. Quand une source ne peut pas indiquer de total, seule la page en cours s'affiche. **PlotLight** n'indique jamais de total : l'en-tête affiche donc **Browsing PlotLight**. Une page PlotLight peut n'afficher que quelques fiches, voire aucune, et être quand même suivie d'autres pages. **Next** reste actif, pour que tu puisses continuer à parcourir.
+
+<a id="open-a-card-from-a-link"></a>
+
+### Ouvrir une fiche depuis un lien
+
+Sur **ChubAI** ou **JannyAI**, colle un lien vers une page de personnage dans le champ de recherche (**Rechercher, ou coller un lien Chub ou JannyAI**), par exemple `chub.ai/characters/…` ou `jannyai.com/characters/…`. La fiche s'ouvre dans sa vue détaillée, où **Importer** l'ajoute. Le champ **Lien** de la fenêtre **Importer un personnage** fait la même chose. Si le lien ne mène pas à une page de personnage, un message te l'indique.
 
 ## Filtrer par tags
 

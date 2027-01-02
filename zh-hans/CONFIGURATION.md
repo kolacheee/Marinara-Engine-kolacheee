@@ -17,7 +17,7 @@ Marinara 首次启动时会建好一个空的 `.env`。每行写成 `KEY=value`�
 | 官方 Docker 或 Podman 镜像 | `/app/data/.env`，和数据在同一个存储卷里 |
 | Android 应用、iPhone 和 iPad 应用 | 没有。手机上没有这样的文件可以编辑。 |
 
-1. 打开项目根文件夹里的 `.env.example`。它列出了每一项设置及其默认值。使用桌面应用或容器时，请阅读 [GitHub 上的 `.env.example`](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example)。
+1. 打开项目根文件夹里的 `.env.example`。它列出了大部分设置及其默认值。使用桌面应用或容器时，请阅读 [GitHub 上的 `.env.example`](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example)。
 2. 把你要改的那行复制到 `.env`。
 3. 修改 `=` 后面的值，然后保存文件。
 
@@ -37,7 +37,7 @@ BASIC_AUTH_PASS=correct-horse-battery-staple
 
 ## 重启还是热重载
 
-Marinara 运行期间会监视 `.env`。大部分设置几乎立即生效，无需重启。每次变更，日志里都会出现一行 `[env-watcher]`。如果监视无法启动，服务器会改为每 30 秒检查一次文件，并在日志里说明。
+Marinara 运行期间会监视 `.env`。大部分设置几乎立即生效，无需重启。当 `LOG_LEVEL=info` 或 `debug` 时，每次变更，日志里都会出现一行 `[env-watcher]`。如果监视无法启动，服务器会改为每 30 秒检查一次文件，并在日志里说明。
 
 如果修改没有被读到，比如从另一台机器编辑，或者编辑的是容器的绑定挂载，就设置 `MARINARA_ENV_WATCH=poll`。要关闭监视，设置 `MARINARA_ENV_WATCH=0`。这两项都是高级选项。
 
@@ -49,7 +49,7 @@ Marinara 运行期间会监视 `.env`。大部分设置几乎立即生效，无�
 - `AUTO_OPEN_BROWSER`、`AUTO_CREATE_DEFAULT_CONNECTION`
 - `LOG_DISABLE_REQUEST_LOGGING`、`LOG_FORMAT`
 - `STORAGE_CACHE_WINDOWS_BOOT_ID`、`SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`、`SHUTDOWN_FORCE_EXIT_ON_REPEAT`
-- 图像、视频、立绘和 ComfyUI 的超时与轮询设置：`IMAGE_GEN_TIMEOUT_MS`、`IMAGE_GEN_MAX_RESPONSE_BYTES`、`VIDEO_GEN_TIMEOUT_MS`、`VIDEO_GEN_MAX_RESPONSE_BYTES`、`SPRITE_GENERATION_TIMEOUT_MS`、`SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`、`COMFYUI_GEN_TIMEOUT`，以及四个 `*_VIDEO_POLL_INTERVAL_MS` 设置
+- 图像、视频、立绘和 ComfyUI 的超时与轮询设置：`IMAGE_GEN_TIMEOUT_MS`、`IMAGE_GEN_MAX_RESPONSE_BYTES`、`VIDEO_GEN_TIMEOUT_MS`、`VIDEO_GEN_MAX_RESPONSE_BYTES`、`SPRITE_GENERATION_TIMEOUT_MS`、`SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`、`COMFYUI_GEN_TIMEOUT`，以及五个 `*_VIDEO_POLL_INTERVAL_MS` 设置
 
 启动脚本会在服务器启动前读取 `AUTO_UPDATE_ENABLED`，所以改动从下次启动起生效，日志不会对此发出提醒。
 
@@ -201,7 +201,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | 变量 | 默认值 | 作用 |
 | --- | --- | --- |
 | `PROVIDER_LOCAL_URLS_ENABLED` | `false` | 允许 AI 服务的 URL 访问私有或局域网地址。Android 上默认开启。 |
-| `IMAGE_LOCAL_URLS_ENABLED` | `false` | 允许图像服务的 URL 访问私有或局域网地址。私有的结果 URL 仍然必须与该服务的源完全一致。 |
+| `IMAGE_LOCAL_URLS_ENABLED` | `false` | 允许图像服务的 URL 访问私有或局域网地址。ComfyUI、SwarmUI、SD Web UI 和 Draw Things 无需开启此项也能使用。私有的结果 URL 仍然必须与该服务的源完全一致。 |
 | `TTS_LOCAL_URLS_ENABLED` | `false` | 允许语音合成 URL 访问私有或局域网地址。PocketTTS 和兼容 OpenAI 的语音地址无需开启此项即可使用。 |
 | `STT_LOCAL_URLS_ENABLED` | `false` | 允许 Speech to text(语音识别) 服务器 URL 访问私有或局域网地址。同一台机器上的服务器不开这个开关也能用。 |
 | `DEEPLX_LOCAL_URLS_ENABLED` | `false` | 允许 DeepLX 翻译 URL 访问私有或局域网地址。 |
@@ -303,7 +303,7 @@ Fork 可以让 `MARINARA_NOTICES_URL` 指向自己的文件。
 | `CORS_ORIGINS` | 空 | 允许从其他地址发起跨源请求的浏览器源。Marinara 自己的页面和 Vite 开发服务器无需列出。在由 APK 管理的 Android 安装中，始终不允许手机本机提供的页面。 |
 | `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | 遗留开关。当前版本不再内置任何入门密钥，所以它什么也不会创建。请在应用里自行添加连接。 |
 
-**Schedule timezone** 默认使用你设备的时区。你可以在 Conversation 的设置流程中、Conversation 的 Chat settings(聊天设置) 里，或者角色日程编辑器里修改它。它是一项全局设置，所有 Conversation 聊天共用，并会同步到同一服务器上的其他客户端。
+**日程时区** 默认使用你设备的时区。你可以在 Conversation 的设置流程中、Conversation 的 Chat settings(聊天设置) 里，或者角色日程编辑器里修改它。它是一项全局设置，所有 Conversation 聊天共用，并会同步到同一服务器上的其他客户端。
 
 ### 媒体与立绘工具
 
@@ -323,10 +323,11 @@ Fork 可以让 `MARINARA_NOTICES_URL` 指向自己的文件。
 
 | 变量 | 默认值 | 作用 |
 | --- | --- | --- |
-| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | 服务器多久查询一次 Google Veo 任务。 |
+| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | 服务器多久查询一次 Google 视频 任务。 |
 | `XAI_VIDEO_POLL_INTERVAL_MS` | `5000` | 多久查询一次 xAI Imagine 任务。 |
 | `OPENROUTER_VIDEO_POLL_INTERVAL_MS` | `10000` | 多久查询一次 OpenRouter 视频任务。 |
 | `SEEDANCE_VIDEO_POLL_INTERVAL_MS` | `10000` | 多久查询一次 Seedance 任务。 |
+| `KLING_VIDEO_POLL_INTERVAL_MS` | `10000` | 服务器多久查询一次 Kling 任务。 |
 | `VIDEO_REFERENCE_PUBLIC_BASE_URL` | 空 | 本服务器的公网 HTTPS 地址，供必须按 URL 拉取参考图的服务使用。 |
 
 ### 世界书
@@ -336,7 +337,7 @@ Fork 可以让 `MARINARA_NOTICES_URL` 指向自己的文件。
 | 变量 | 默认值 | 作用 |
 | --- | --- | --- |
 | `LOREBOOK_STABLE_GROUP_WINNERS` | `false` | 只要候选不变，就在每个聊天中保留同一个包含组胜出条目，而不是每次生成重新抽选。这能让提示词开头保持稳定，便于服务商缓存提示词。 |
-| `LOREBOOK_NEW_BOOK_VECTORS` | `false` | 新世界书默认开启 **Vectors**(向量)，让条目可以立即向量化并按含义查找。适用于在应用里创建的世界书、导入时没有自带设置的世界书，以及 Game Mode 和 Lorebook Keeper 创建的世界书。Professor Mari 创建的世界书本来就默认开启 **Vectors**。已有世界书保留各自的设置。 |
+| `LOREBOOK_NEW_BOOK_VECTORS` | `false` | 新世界书默认开启 **向量**，让条目可以立即向量化并按含义查找。适用于在应用里创建的世界书、导入时没有自带设置的世界书，以及 Game Mode 和 Lorebook Keeper 创建的世界书。Professor Mari 创建的世界书本来就默认开启 **向量**。已有世界书保留各自的设置。 |
 | `LOREBOOK_COMPACT_STORED_SCANS` | `false` | 只在最新的助手或旁白消息上保存激活条目的完整文本。旧消息保留条目 ID、关键词和评分。这能让带大型世界书的聊天小得多。如果删除了较新的消息，Active context 和智能体重试会为再次成为最新的那条消息显示条目当前的文本。 |
 
 `scripts/compact-lorebook-scans.mjs` 会把同样的规则应用到较早的聊天。先停止服务器。不传入 `--apply` 时它只是试运行，写入前会备份两个消息表。

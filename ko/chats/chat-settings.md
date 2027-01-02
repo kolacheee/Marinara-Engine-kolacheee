@@ -49,7 +49,7 @@ Chat settings 위쪽의 **Find a setting**(설정 찾기)에 입력하세요. �
 - **Chat name**(채팅 제목): 채팅 목록에 표시되는 이름입니다. 클릭하면 이름을 바꿀 수 있습니다. 모델에는 절대 전송되지 않습니다.
 - **Chat branches**(채팅 분기): 분기를 전환하고, 이름을 바꾸고, 내보내고, 가져옵니다. [채팅 분기](branches.md)를 참고하세요.
 - **Connection**(연결): 이 채팅에서 어떤 모델이 답할지 정합니다. 아래를 참고하세요.
-- **Card Field Alternatives**(카드 대체 필드): 이 채팅에서 사용할 카드 필드의 대체 버전을 고릅니다. [선택한 채팅에서 대체 필드 사용하기](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats)를 참고하세요.
+- **Card field alternates**(카드 대체 필드): 이 채팅에서 사용할 카드 필드의 대체 버전을 고릅니다. [선택한 채팅에서 대체 필드 사용하기](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats)를 참고하세요.
 - **Prompt preset**(프롬프트 프리셋): 이 채팅에 쓰는 저장된 프롬프트 구조입니다. 게임에서는 이야기 스타일, 폭력 수준, 콘텐츠 경계와 등급 지침도 담습니다. [게임 도중 변경하기](../game/story-settings.md#change-them-during-a-game)를 참고하세요.
 - **Preset variables**(프리셋 변수): 이 채팅에서 사용할 프롬프트 프리셋 변수의 선택 항목입니다. [프리셋 변수](../prompts/preset-variables.md)를 참고하세요. (프리셋에 변수가 있는 Roleplay.)
 - **Advanced parameters**(고급 매개변수): temperature 같은 생성 설정을 이 채팅에서만 다르게 지정합니다. [생성 파라미터](../prompts/generation-parameters.md)를 참고하세요.
@@ -59,6 +59,7 @@ Chat settings 위쪽의 **Find a setting**(설정 찾기)에 입력하세요. �
 - **Ruleset**(규칙 집합): 탁상용 규칙 집합으로 채팅을 플레이하며, 주사위 판정과 캐릭터 시트를 씁니다. [Roleplay: 규칙 집합으로 플레이하기](../roleplay/rulesets.md)를 참고하세요. (Roleplay)
 - **Party**(파티): **Persona**와 **Characters**를 한곳에 모아 대신합니다. Game에 있습니다.
 - **Group chat**(그룹 채팅): 그룹에서 누가 말할지 정합니다. [그룹 채팅과 여럿이 나누는 대화](group-chats.md)를 참고하세요. 캐릭터가 둘 이상인 채팅에 있습니다.
+- **Scenario override**(시나리오 재정의): 이 채팅에서 캐릭터의 시나리오 대신 별도 시나리오를 사용합니다. [시나리오 재정의](group-chats.md#scenario-override-roleplay)를 참고하세요. (캐릭터가 한 명인 Roleplay. 그룹에서는 **Group chat** 안에 입력란이 있습니다.)
 - **Scoped regex scripts**(범위 지정 정규식 스크립트): 캐릭터에 속한 정규식 스크립트를 채팅별로 제어합니다. [정규식 스크립트](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting)를 참고하세요. 채팅의 캐릭터에게 범위 스크립트가 있을 때만 표시됩니다.
 - **Chat variables**(채팅 변수): `{{name}}`으로 다시 쓰는 이름 붙은 텍스트입니다. 아래를 참고하세요.
 - **Connected chats**(연결된 채팅): 채팅을 다른 채팅과 연결합니다. [Conversation을 Roleplay나 Game에 연결하기](connected-chats.md)를 참고하세요.
@@ -67,19 +68,19 @@ Chat settings 위쪽의 **Find a setting**(설정 찾기)에 입력하세요. �
 - **Active context**(활성 컨텍스트): 이 채팅에서 활성화된 로어북, Chat Summary 항목과 기타 컨텍스트를 보여 줍니다. [토큰 예산과 재귀](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context)와 [답변에 쓰인 요약 확인하기](../agents/memory.md#see-which-summaries-a-reply-used)를 참고하세요.
 - **Agents**(에이전트): 도우미를 켭니다. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
 - **Agent activity**(에이전트 활동): 에이전트가 한 일을 보여 줍니다. 트래커를 다시 실행하고, 에이전트를 재시도하거나 중지하고, 트래커를 비울 수 있습니다. [에이전트 활동](../roleplay/getting-started.md#agent-activity)을 참고하세요. 에이전트나 Advanced Memory를 켠 Roleplay 채팅에 있습니다.
-- **Author's Notes**(작가노트): 모델이 매 턴 읽는 노트입니다. [Author's Notes](../roleplay/getting-started.md#authors-notes)를 참고하세요. Roleplay에 있습니다.
+- **Author's notes**(작가노트): 모델이 매 턴 읽는 노트입니다. [Author's Notes](../roleplay/getting-started.md#authors-notes)를 참고하세요. Roleplay에 있습니다.
 - **Background**(배경): 채팅의 배경 그림입니다. Roleplay에는 비, 눈, 그 밖의 날씨를 직접 시작하는 **Weather effect**(날씨 효과)도 있습니다. Roleplay와 Game에 있습니다.
 - **Gallery**(갤러리): 채팅의 이미지와 동영상입니다. [채팅 갤러리](chat-gallery.md)를 참고하세요.
 - **Widgets**(위젯): 게임에 표시할 HUD 위젯을 정합니다. Game에 있습니다.
 - **Combat style**(전투 스타일)과 **Icon packs**: 전투 진행 방식과 이 게임의 아이콘에 쓰는 그림입니다. Game에 있습니다.
 - **Scene instructions**(장면 지침): 장면 채팅의 지시입니다. [장면: Roleplay 분기하기](../roleplay/scenes.md)를 참고하세요. (장면 채팅.)
 - **Impersonate**: `/impersonate` 명령어의 설정입니다. Roleplay에 있습니다.
-- **Memory Recall**(기억 회상): 채팅의 앞부분을 기억합니다. [Memory Recall과 채팅 요약](../agents/memory.md)을 참고하세요. Lite 버전에는 없습니다.
+- **Memory recall**(기억 회상): 채팅의 앞부분을 기억합니다. [Memory Recall과 채팅 요약](../agents/memory.md)을 참고하세요. Lite 버전에는 없습니다.
 - **Function calling**(기능 호출): 이 채팅에서 모델이 도구(함수)를 쓸 수 있게 합니다.
 - **Translation**(번역): 메시지를 자동으로 번역합니다. [메시지 번역](../integrations/message-translation.md)을 참고하세요.
 - **Usage**(사용량): 이 채팅이 사용한 토큰과 서비스에서 보고한 비용입니다. [채팅 사용량 확인하기](#see-what-a-chat-used)를 참고하세요.
 
-Conversation 채팅에는 캐릭터가 먼저 메시지를 보내는 Autonomous Messaging, 캐릭터가 스스로 하는 행동인 Commands, **Automatic Summarization**(자동 요약), 노트 섹션도 있습니다. 이 섹션들은 [Conversation Mode: 시작하기](../conversation/getting-started.md)를 참고하세요.
+Conversation 채팅에는 캐릭터가 먼저 메시지를 보내는 Autonomous Messaging, 캐릭터가 스스로 하는 행동인 Commands, **Automatic summarization**(자동 요약)도 있습니다. 이 섹션들은 [Conversation Mode: 시작하기](../conversation/getting-started.md)를 참고하세요.
 
 ## 채팅의 모델 고르기
 
@@ -121,7 +122,7 @@ Chat settings 맨 끝의 **Usage** 섹션은 이 채팅에서 사용한 토큰�
 
 내 메시지에는 입력한 태그가 그대로 표시되며, 모델만 값을 봅니다. 이름 규칙과 변수가 `{{setvar}}`와 함께 작동하는 방식은 [채팅 변수](../prompts/macros.md#chat-variables)를 참고하세요.
 
-변수가 많으면 **Search and edit all in the State Editor**(상태 편집기에서 모두 검색하고 편집)를 클릭하세요. 모든 변수가 목록으로 열리며, 검색하고, 편집하고, 여러 개를 JSON으로 붙여 넣고, 저장하기 전에 변경 사항을 검토할 수 있습니다. [State Editor](../roleplay/hud-and-trackers.md#the-state-editor)를 참고하세요.
+변수가 많으면 **Search and edit all in the State editor**(상태 편집기에서 모두 검색하고 편집)를 클릭하세요. 모든 변수가 목록으로 열리며, 검색하고, 편집하고, 여러 개를 JSON으로 붙여 넣고, 저장하기 전에 변경 사항을 검토할 수 있습니다. [State Editor](../roleplay/hud-and-trackers.md#the-state-editor)를 참고하세요.
 
 ## 채팅 구성
 

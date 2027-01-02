@@ -11,7 +11,7 @@ Un persona est la fiche de personnage qui te représente dans un chat : ton nom,
 5. Écris ta **Description** : ton nom, ton apparence et ta façon d'agir.
 6. Clique sur **Enregistrer** en haut. Rien n'est enregistré avant cela.
 
-Le persona est enregistré et s'ouvre dans le Persona Editor (éditeur de persona), où tu peux remplir le reste. Dans la disposition classique, **Nouveau persona** ouvre plutôt la fenêtre **Créer un persona**.
+Le persona est enregistré et s'ouvre dans l'éditeur de persona, où tu peux remplir le reste. Dans la disposition classique, **Nouveau persona** ouvre plutôt la fenêtre **Créer un persona**.
 
 Sélectionne-le ensuite dans le chat où tu veux l'utiliser. Voir [Choisir ton persona dans un chat](choosing-your-persona.md).
 
@@ -23,35 +23,35 @@ La macro `{{user}}` est un espace réservé. Marinara la remplace par le nom du 
 
 ## La page Personas
 
-Ouvre **Bibliothèque → Personas**. Elle fonctionne comme la [page Personnages](library-organization.md#the-characters-page) : fiches avec portrait, **Importer**, **Nouveau persona** (vide ou à partir d'un modèle), un champ de recherche, le menu de tri (**De A à Z**, **De Z à A**, **Récents**, **Plus récents**, **Plus anciens**, **Le plus de tokens**, **Le moins de tokens**, **Mon ordre**) et les tailles de fiche. Contrairement à la page Personnages, elle n'a pas de bouton **Tags**. Clique sur une fiche pour ouvrir le persona dans le Persona Editor.
+Ouvre **Bibliothèque → Personas**. Elle fonctionne comme la [page Personnages](library-organization.md#the-characters-page) : fiches avec portrait, **Importer**, **Nouveau persona** (vide ou à partir d'un modèle), un champ de recherche, le menu de tri (**De A à Z**, **De Z à A**, **Récents**, **Plus récents**, **Plus anciens**, **Le plus de tokens**, **Le moins de tokens**, **Mon ordre**) et les tailles de fiche. Contrairement à la page Personnages, elle n'a pas de bouton **Tags**. En **Vue en liste**, clique sur une fiche pour ouvrir le persona dans l'éditeur de persona. En **Vue en grille**, clique sur une image pour voir le persona en plus grand, puis sur **Modifier le persona** pour ouvrir l'éditeur.
 
 Les mêmes outils que sur la page Characters fonctionnent ici : **⋯** sur une fiche (**Duplicate**, **Move to folder**, **Export**, **Select**, **Delete**), le glissement des fiches dans **My order**, **Nouveau dossier** (les dossiers peuvent contenir des dossiers : voir [Dossiers imbriqués](library-organization.md#folders-inside-folders)), et **Select** pour exporter ou supprimer plusieurs personas à la fois dans `marinara-personas.zip`. Voir [Actions d'une fiche](library-organization.md#a-cards-actions).
 
 ## Dans la disposition classique : le panneau Personas
 
-Le panneau classique **Personas** affiche les mêmes dossiers et le même ordre sous forme de liste. Clique sur une ligne pour ouvrir ce persona dans le Persona Editor.
+Le panneau classique **Personas** affiche les mêmes dossiers et le même ordre sous forme de liste. Clique sur une ligne pour ouvrir ce persona dans l'éditeur de persona.
 
 | Contrôle | Ce qu'il fait |
 | --- | --- |
-| **Download** (télécharger) | Ouvre le [Card Browser](bot-browser.md), où tu trouves aussi des personas sur PlotLight. |
-| **Open Library** (ouvrir la bibliothèque) | Ouvre la Persona Library en pleine page, avec la même grille et le même aperçu que la Character Library. |
+| **Télécharger** | Ouvre le [Card Browser](bot-browser.md), où tu trouves aussi des personas sur PlotLight. |
+| **Ouvrir la Bibliothèque** | Ouvre la bibliothèque de personas en pleine page, avec la même grille et le même aperçu que la bibliothèque de personnages. |
 | **New** | Crée un persona. |
 | **Import** (importer) | Ouvre la fenêtre **Importer un persona**. |
 | **Select** (sélectionner) | Active le mode sélection, pour supprimer et exporter en bloc. |
 | Champ de recherche | Texte indicatif **Search personas/tags** (rechercher des personas/tags). Il cherche dans le nom, la description, le commentaire et les tags. Pour les recherches par tag, voir [Recherche](library-organization.md#search). |
 | Menu déroulant de tri | **Manual order** (ordre manuel), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Le plus de tokens** ou **Le moins de tokens** (taille estimée, également affichée sur chaque ligne). |
-| **New Folder** (nouveau dossier) | Crée un dossier. |
+| **Nouveau dossier** | Crée un dossier. |
 | **Tags** | Déploie la liste des tags pour filtrer. |
 
-En **Manual order**, fais glisser une ligne, ou appuie sur <kbd>Alt</kbd>+<kbd>Up</kbd> ou <kbd>Alt</kbd>+<kbd>Down</kbd> sur une ligne qui a le focus. Sur écran tactile, appuie longuement sur une ligne pour la saisir. Passe le pointeur sur une ligne pour voir **Duplicate** (dupliquer) et **Delete** (supprimer). Un bouton **Load more** (charger plus) apparaît quand tes personas ne tiennent pas sur une seule page. Sans aucun persona, le panneau affiche **No personas yet**.
+En **Ordre manuel**, fais glisser une ligne, ou appuie sur <kbd>Alt</kbd>+<kbd>Up</kbd> ou <kbd>Alt</kbd>+<kbd>Down</kbd> sur une ligne qui a le focus. Sur écran tactile, appuie longuement sur une ligne pour la saisir. Passe le pointeur sur une ligne pour voir **Dupliquer** et **Supprimer**. Si tu as beaucoup de personas, le panneau en charge davantage à mesure que tu fais défiler. Sans aucun persona, le panneau affiche **Pas encore de personas**.
 
-## Le Persona Editor
+## L'éditeur de persona
 
-Le Persona Editor s'ouvre sous forme de page dans son propre onglet. Le chemin en haut affiche **Bibliothèque › Personas ›** suivi du nom du persona ; clique sur **Personas** pour revenir à la liste. En haut de la page, tu trouves :
+L'éditeur de persona s'ouvre sous forme de page dans son propre onglet. Le chemin en haut affiche **Bibliothèque › Personas ›** suivi du nom du persona ; clique sur **Personas** pour revenir à la liste. En haut de la page, tu trouves :
 
 - **Enregistrer**. Il affiche **Enregistré** quand il n'y a rien à enregistrer, et **Modifications non enregistrées** avec un bouton **Enregistrer** après une modification. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> sur Mac) enregistre aussi. **Enregistrer** conserve le numéro de version du persona.
 - **Enregistrer la version**. La flèche à côté de **Enregistrer** ouvre **Enregistrer** et **Enregistrer la version**, qui augmente le numéro de version d'un cran (1.0 → 1.1), comme dans l'[éditeur de personnage](creating-and-editing-characters.md). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> sur Mac) fait la même chose.
-- Le menu **⋯** (**Plus d'actions**), avec **Demander à Professor Mari**, **Exporter le persona**, **Déplacer vers Personnages**, **Ajouter le persona comme personnage**, **Dupliquer le persona** et **Supprimer le persona**.
+- Le menu **⋯** (**Plus d'actions**), avec **Demander à Professor Mari**, **Exporter le persona**, **Déplacer vers Personnages**, **Ajouter le persona comme personnage**, **Dupliquer** et **Supprimer le persona**.
 
 À gauche se trouvent l'avatar (**Ajouter une image** et **Téléverser** ; si une connexion de génération d'images est configurée, un bouton baguette en génère aussi un), un champ de titre ou de commentaire pour une courte étiquette comme `Modern AU version`, les tags, **Demander à Professor Mari** et **Aide-moi à remplir ceci**.
 
@@ -59,7 +59,7 @@ Rien ne s'enregistre automatiquement. Si tu quittes l'éditeur avec des modifica
 
 **Sur ce persona** liste les parties du persona : **Fiche** (avec **Description**), **Lorebook du persona** et **Détails**. Clique sur l'une d'elles pour y accéder. Les autres parties ont un **+** : **Images**, **Couleurs**, **Profil Conversation**, **Caractéristiques de Roleplay** et **Game Mode**. Clique sur l'une d'elles pour l'ajouter à la page.
 
-Dans une fenêtre très large, l'éditeur de persona affiche le même **Inspecteur** à côté des champs que le Character Editor (voir [L'inspecteur dans une fenêtre très large](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window)). Son **Aperçu** montre les champs **Description**, **Personnalité**, **Apparence** et **Passé** du persona, avec `{{user}}` remplacé par le nom du persona, ainsi que **Chats avec ce persona**.
+Dans une fenêtre très large, l'éditeur de persona affiche le même **Inspecteur** à côté des champs que l'éditeur de personnage (voir [L'inspecteur dans une fenêtre très large](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window)). Son **Aperçu** montre les champs **Description**, **Personnalité**, **Apparence** et **Passé** du persona, avec `{{user}}` remplacé par le nom du persona, ainsi que **Chats avec ce persona**.
 
 L'éditeur de persona fonctionne comme le [Character Editor](creating-and-editing-characters.md). Les notes ci-dessous couvrent ce qui diffère.
 
@@ -69,7 +69,7 @@ L'éditeur de persona fonctionne comme le [Character Editor](creating-and-editin
 | **Fiche** | Voir [Fiche](#card) plus bas. |
 | **Profil Conversation** | Des champs utilisés uniquement en mode Conversation. Voir [Profils du mode Conversation](../conversation/profiles.md). |
 | **Lorebook** | Rattache des entrées de lorebook qui s'activent quand ce persona est dans le chat. Voir [Vue d'ensemble des lorebooks](../lorebooks/overview.md). |
-| **Images** | **Fiche de personnage**, **Sprites** (illustrations en pied pour le Game Mode et le Roleplay, avec **Facial Expressions** (expressions du visage), **En pied**, **Clips** et **Téléverser un dossier**) et **Galerie** (images et vidéos de référence, avec **Téléverser des images de persona** et **Téléverser des vidéos de persona**). Voir [Sprites de personnage](sprites.md) et [Galeries de personnages et de personas](galleries.md). |
+| **Images** | **Fiche de personnage**, **Sprites** (illustrations en pied pour le Game Mode et le Roleplay, avec **Expressions faciales**, **En pied**, **Clips** et **Téléverser un dossier**) et **Galerie** (images et vidéos de référence, avec **Téléverser des images de persona** et **Téléverser des vidéos de persona**). Voir [Sprites de personnage](sprites.md) et [Galeries de personnages et de personas](galleries.md). |
 | **Colors** | Les couleurs du nom, des dialogues et de la bulle de message. Voir [Couleurs des personnages et Caractéristiques de Roleplay](colors-and-stats.md). |
 | **Caractéristiques de Roleplay** et **Game Mode** | Les barres d'état, les attributs RPG et les blocs de Game Mode. Voir [Caractéristiques de Roleplay et Game Mode](#roleplay-stats-and-game-mode) plus bas. |
 
@@ -132,35 +132,36 @@ Pour exporter, clique sur **⋯**, puis sur **Exporter le persona** dans l'édit
 
 | Format | Ce que tu obtiens |
 | --- | --- |
-| **Marinara Native** | Tous les détails du persona propres à Marinara, les sprites et les lorebooks attachés. Sers-t'en pour déplacer un persona d'une installation de Marinara à une autre. |
+| **Natif Marinara** | Tous les détails du persona propres à Marinara, les sprites et les lorebooks attachés. Sers-t'en pour déplacer un persona d'une installation de Marinara à une autre. |
 | **Compatible JSON** | Uniquement les champs de persona simples, pour les autres outils. |
 
 Un export groupé télécharge un seul zip, avec un fichier par persona.
 
 ## Dupliquer ou supprimer un persona
 
-Pour dupliquer, clique sur **Dupliquer** dans une ligne ou sur **Dupliquer le persona** dans le menu **⋯** de l'éditeur. La copie s'appelle "{original name} (Copy)" et garde tous les champs de fiche, les couleurs, les caractéristiques et les champs Convo. Aucun chat ne change de persona.
+Pour dupliquer, clique sur **Dupliquer** dans une ligne ou sur **Dupliquer** dans le menu **⋯** de l'éditeur. La copie s'appelle "{original name} (Copy)" et garde tous les champs de fiche, les couleurs, les caractéristiques et les champs Convo. Aucun chat ne change de persona.
 
-Pour supprimer, clique sur **Supprimer** dans une ligne ou dans le menu **⋯** de l'éditeur, puis confirme. Le persona passe dans **Recently deleted** (éléments récemment supprimés), et le message de confirmation propose **Annuler**. Tu peux le restaurer depuis [Recently deleted](../chats/managing-chats.md#recently-deleted) pendant 30 jours. Pour l'ouvrir, clique sur **Suppressions récentes** (la corbeille avec une flèche de restauration) en haut de la liste des chats, ou va dans **Paramètres → Données → Suppressions récentes**, puis choisis **Personas** dans son menu **Afficher**. Pour en supprimer plusieurs, clique sur **Sélectionner**, coche les personas et utilise **Supprimer** dans la barre de sélection. Si une suppression échoue, ces personas restent sélectionnés pour que tu puisses réessayer.
+Pour supprimer, clique sur **Supprimer** dans une ligne ou dans le menu **⋯** de l'éditeur, puis confirme. Le persona passe dans **Suppressions récentes**, et le message de confirmation propose **Annuler**. Tu peux le restaurer depuis [Suppressions récentes](../chats/managing-chats.md#recently-deleted) pendant 30 jours. Pour l'ouvrir, clique sur **Suppressions récentes** (la corbeille avec une flèche de restauration) en haut de la liste des chats, ou va dans **Paramètres → Données → Suppressions récentes**, puis choisis **Personas** dans son menu **Afficher**. Pour en supprimer plusieurs, clique sur **Plus d'actions** (**⋯**), puis sur **Sélectionner des personas**, coche les personas et utilise **Supprimer** dans la barre de sélection. Si une suppression échoue, ces personas restent sélectionnés pour que tu puisses réessayer.
 
 <a id="move-a-card-between-characters-and-personas"></a>
 
 ## Déplacer une fiche entre Personnages et Personas
 
-**Déplacer vers Personnages**, dans le menu **…** du Persona Editor, et **Déplacer vers Personas**, dans celui du Character Editor, déplacent la même fiche vers l'autre bibliothèque. Rien n'est copié. La fiche garde ses chats, sa galerie, ses versions, ses lorebooks et sa voix, et l'éditeur reste ouvert sur elle.
+**Déplacer vers Personnages**, dans le menu **…** de l'éditeur de persona, et **Déplacer vers Personas**, dans celui de l'éditeur de personnage, déplacent la même fiche vers l'autre bibliothèque. Rien n'est copié. La fiche garde ses chats, sa galerie, ses versions, ses lorebooks et sa voix, et l'éditeur reste ouvert sur elle.
 
 - Les modifications non enregistrées sont d'abord enregistrées. Si l'enregistrement échoue, la fiche reste à sa place.
 - Chaque bibliothèque a ses propres dossiers : la fiche est donc retirée de ses dossiers.
 - Un message propose **Annuler** pendant quelques secondes. Il remet la fiche dans sa bibliothèque et dans les dossiers qu'elle a quittés.
 - Professor Mari reste un personnage.
-- Si tu incarnes la fiche dans un chat, tu continues à l'incarner après le déplacement. Ses lorebooks, sa tenue et l'historique de ses messages dans ce chat sont conservés.
+- Si tu incarnes la fiche dans un chat, tu continues à l'incarner après le déplacement. Ses lorebooks, sa tenue 
+  et l'historique de ses messages dans ce chat sont conservés.
 - Une partie existante garde son joueur après un déplacement. Pour une nouvelle partie, tu peux seulement choisir un joueur parmi tes personas.
 
 Pour garder la fiche et créer plutôt une copie indépendante dans l'autre bibliothèque, utilise **Ajouter le persona comme personnage** ou **Importer le personnage comme persona**.
 
 ## Ajouter un persona comme personnage
 
-**Ajouter le persona comme personnage**, dans le menu **⋯** de l'éditeur, crée une nouvelle fiche parmi tes personnages. Elle reprend le nom, la description, la personnalité, le scénario, le passé, l'apparence, les tags, le créateur, la version et l'avatar. Le persona reste tel quel. Pour modifier la nouvelle fiche, voir [Créer et modifier des personnages](creating-and-editing-characters.md).
+**Ajouter le persona comme personnage**, dans le menu **⋯** de l'éditeur, crée une nouvelle fiche parmi tes personnages. Elle copie les champs de la fiche et l'avatar, mais pas la galerie ni la planche de référence. Définis à nouveau trois éléments sur la nouvelle fiche : le recadrage de l'avatar, une **Icône de Game Mode** provenant de la galerie et les chats qui utilisent un champ alternatif. Le persona reste tel quel. Pour modifier la nouvelle fiche, voir [Créer et modifier des personnages](creating-and-editing-characters.md).
 
 ## Guides associés
 

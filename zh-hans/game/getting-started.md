@@ -11,6 +11,7 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 - [Game Mode：战斗](combat.md)：遭遇战、行动菜单、伤害计算和快速反应事件。
 - [Game Mode：MRPG 职业](mrpg-classes.md)：选择职业、属性、等级与晋升、职业人物卡、共享游戏，以及把 Legacy 游戏迁移过去的方法。
 - [Game Mode：故事设置](story-settings.md)：内容分级、故事风格、暴力程度和内容边界。
+- [Game Mode：担任 DM 主持游戏](running-as-dm.md)：作为 DM 或 Co-DM 自己撰写场景，让 AI 处理规则。
 - [Game Mode：队伍与 NPC](party-and-npcs.md)：Character Profiles、人物卡和冒险日志。
 - [Game Mode：会话与存档](sessions-and-saves.md)：结束和开始会话、会话历史和检查点。
 - [Game Mode：地图、时间与天气](map-time-weather.md)：地图视图、时钟、天气和士气。
@@ -32,18 +33,18 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 - **Sidecar 提供的场景效果。** Sidecar 是内置模型，在运行 Marinara 的电脑上免费挑选背景和音乐。下载之后，它就成为默认的 **场景效果连接**。在那之前，默认是 **跳过，使用 GM 的行内标签**。见 [Sidecar 设置](../connections/local-model.md)。
 - **分镜。** 下载 Storyboard 智能体，然后为这局游戏开启它。见 [Storyboard 智能体指南](storyboard.md)。
 - **视频。** 只有场景视频或动态分镜才需要视频连接。
-- **音乐。** **Music DJ** 智能体会播放来自 Spotify 或本地音乐文件夹的音乐。
+- **音乐。** **Music DJ** 智能体会播放来自 Spotify、YouTube 或本地音乐文件夹的音乐。
 
 ## 开始一局游戏
 
-1. 在主屏幕上点击 **游戏**。也可以打开聊天列表（右上角的 **资料库**，再点侧边栏顶部的 **聊天**），选择 **游戏** 选项卡并点击 **新建**。**新建游戏** 页会在独立标签页中打开。**新建游戏** 页面会在自己的标签页里打开。见[管理聊天](../chats/managing-chats.md)。
+1. 在主屏幕上点击 **游戏**。也可以打开聊天列表（右上角的 **资料库**，再点侧边栏顶部的 **聊天**），选择 **游戏** 选项卡并点击 **新建**。**新建游戏** 页会在独立标签页中打开。见[管理聊天](../chats/managing-chats.md)。
 2. 在 **参与者** 下选择 **队伍成员**，确认 **你的人设**（和新建 Conversation 或 Roleplay 一样，默认使用上次的用户角色），填写 **你的目标**。
 3. 在同一区域末尾确认运行游戏主持人的 **模型**。选一个之前添加过的连接。列表为空的话，先添加一个。世界生成建议选一个能力强的付费模型（见[怎么选模型](#choosing-a-model)）。
 4. 其余设置都在 **更多选项** 下，且都有默认值，可以保持原样。点击顶部标题，为冒险命名。
 5. 点击底部的 **开始**（经典布局中是 **创建世界**）。Marinara 构建世界时，按钮会显示 **正在生成世界…**。这是发给模型的一次大请求，所以要等它完成。
 6. 世界准备好后，游戏会自动使用选定的模型开始：世界概览逐字显示，同时 GM 写出第一条消息。点击 **继续** 开始游玩。
 
-如果世界已准备好但游戏尚未开始（例如重新加载后，或在另一台设备上完成了设置），则会显示 **Start Game**(开始游戏)。点击即可开始。只有游戏尚未选择模型时，才会要求选择 **游戏主持人模型**。如果开着自定义 HUD 小组件（默认开启），**Start Game** 下方会有一个 **Review Starting Widgets**(检查初始小组件) 按钮。可以跳过它，也可以先用它修改初始小组件。见 [Game Mode：HUD 小组件](hud-widgets.md)。
+如果世界已准备好但游戏尚未开始（例如重新加载后，或在另一台设备上完成了设置），则会显示 **开始游戏**。点击即可开始。只有游戏尚未选择模型时，才会要求选择 **游戏主持人模型**。如果开着自定义 HUD 小组件（默认开启），**开始游戏** 下方会有一个 **审阅初始小组件** 按钮。可以跳过它，也可以先用它修改初始小组件。见 [Game Mode：HUD 小组件](hud-widgets.md)。
 
 如果还没点击 **开始** 就关掉页面，这个游戏会以 **设置未完成** 的状态留在聊天列表里。打开它就能继续设置。
 
@@ -57,11 +58,11 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 
 | 区域 | 设置内容 |
 | --- | --- |
-| **参与者** | **队伍成员**、**你的人设**（你扮演的角色）、冒险中 **你的目标**，以及 运行游戏主持人的 **模型**。每位成员的 MRPG 起始树来自其卡片的 **Game Mode** 区块（见[选择角色的树](mrpg-classes.md#choose-a-characters-trees)）。 |
-| **更多选项：游戏** | 可选的 **场景效果连接**、**自定义参数** 和 **游戏模式**（目前只有 **视觉小说**，显示为文字，不能选择）。**游戏体验** 通过下载的游戏体验来运行游戏。 |
-| **更多选项：世界** | **题材**、**背景设定**、**基调**、**难度**、**战斗**（**回合制**、**战术** 或 **叙事**，见[战斗](combat.md)）、Boss 和同伴选项、**内容分级**、**故事风格**、**暴力程度**、**内容边界** 和 **语言**。所有新游戏都采用 **MRPG**(Marinara RPG) 职业（见 [MRPG 职业](mrpg-classes.md)）。安装了规则集时，会出现 **规则** 选项（见[选择规则](#choose-rules)）。 |
+| **参与者** | **队伍成员**、**你的人设**（你扮演的角色）、冒险中 **你的目标**，以及 运行游戏主持人的 **模型**。每位成员的 MRPG 起始树来自其卡片的 **游戏模式** 区块（见[选择角色的树](mrpg-classes.md#choose-a-characters-trees)）。 |
+| **更多选项：游戏** | 可选的 **场景效果模型**、**自定义参数** 和 **游戏模式**（目前只有 **视觉小说**，显示为文字，不能选择）。**游戏体验** 通过下载的游戏体验来运行游戏。 |
+| **更多选项：世界** | **题材**、**背景设定**、**基调**、**难度**、**战斗**（**回合制**、**战术**、**选择你的行动** 或 **叙事**，见[战斗](combat.md)）、Boss 和同伴选项、**内容分级**、**故事风格**、**暴力程度**、**内容边界** 和 **语言**。所有新游戏都采用 **MRPG**(Marinara RPG) 职业（见 [MRPG 职业](mrpg-classes.md)）。安装了规则集时，会出现 **规则** 选项（见[选择规则](#choose-rules)）。 |
 | **更多选项：游戏主持人** | **游戏主持人**（**独立 GM** 或一张角色卡）、**GM 开场消息**（见 [GM 开场消息](#the-gm-intro-message)），以及可选的 **偏好**。 |
-| **更多选项：其余部分** | GM 会当作正典的 **世界书**（世界书就是一组世界背景设定，见[世界书](../lorebooks/overview.md)）。**功能**：**快速反应事件**、**启用智能体** 及各个已下载智能体的卡片（**插画师**、**Music DJ**、**世界书管理员**）、**游戏音频**、**自定义 HUD 小组件**、**启动时静音** 和 **调整本游戏使用的游戏资源**。**GM 指令**：**游戏呈现** 和 **GM 提示词**。 |
+| **更多选项：其余部分** | GM 会当作正典的 **世界书**（世界书就是一组世界背景设定，见[世界书](../lorebooks/overview.md)）。**功能**：**快速反应事件**、**启用智能体** 及各个已下载智能体的卡片（**插画师**、**Music DJ**、**世界书管理员**）、**游戏音频**、**自定义 HUD 小组件**、**启动时静音** 和 **调整本游戏使用的游戏素材**。**GM 指令**：**游戏呈现** 和 **GM 提示词**。 |
 
 如果还没下载智能体，**功能** 会显示 **还没有下载智能体。**，代替 **启用智能体**，旁边有 **Browse agents**(浏览智能体) 按钮可以打开 **智能体** 页面，在那里下载智能体。
 
@@ -80,6 +81,8 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 
 下载了 **Hierarchical Maps** 智能体（现在叫 World Maps，见 [World Maps](../agents/hierarchical-maps.md)）并开启 **启用智能体** 后，**Features**还可以起草一份 **Hierarchical world map**(分层世界地图)、使用已保存的地图模板，或者关联一个共享世界。
 
+<a id="defaults-worth-knowing"></a>
+
 ### 值得先了解的默认值
 
 | 设置项 | 默认值 | 说明 |
@@ -96,10 +99,10 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 | Scene effects model | Built-in model | 下载之后才是。在那之前，默认是 **Skip - use inline tags from GM**。 |
 | 启用智能体 | Off | 下载智能体后才显示。开启后才能看到智能体卡片。 |
 | Illustrator | Off | 需要 Illustrator 智能体和一个图像连接。 |
-| Music DJ | Off | 需要 Spotify 或本地音乐文件夹。 |
-| Custom HUD Widgets | On | 模型会为新世界设计状态小组件。 |
-| Quick Time Events | On | 使用屏幕阅读器或不想限时游玩时关闭。 |
-| Start Muted | Off | 开局时所有音频静音。 |
+| Music DJ | Off | 需要 Spotify、YouTube API 密钥或本地音乐文件夹。 |
+| Custom HUD widgets | On | 模型会为新世界设计状态小组件。 |
+| Quick time events | On | 使用屏幕阅读器或不想限时游玩时关闭。 |
+| Start muted | Off | 开局时所有音频静音。 |
 | Game presentation | Standard | 见下文。 |
 
 <a id="the-gentle-story-style"></a><a id="change-them-during-a-game"></a>
@@ -108,7 +111,7 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 
 ### 故事风格、暴力程度与内容边界
 
-**世界** 步骤有四项设置，决定故事可以包含什么内容，以及可以有多严酷：**内容分级（性内容）**、**故事风格**（**标准** 或压力较小的 **温和**）、**暴力程度** 和 **内容边界**（GM 不会写进故事的主题）。游戏开始后，除了内容分级，其余都可以在 **Chat settings → Prompt preset**(聊天设置 → 提示词预设) 中修改。见 [Game Mode：故事设置](story-settings.md)，其中包括[内容边界](story-settings.md#content-boundaries)和[编辑分级指南](story-settings.md#edit-the-rating-guidelines)。
+**世界** 步骤有四项设置，决定故事可以包含什么内容，以及可以有多严酷：**内容分级（性内容）**、**故事风格**（**标准** 或压力较小的 **温和**）、**暴力程度** 和 **内容边界**（GM 不会写进故事的主题）。游戏开始后，除了内容分级，其余都可以在 **聊天设置 → 提示词预设** 中修改。见 [Game Mode：故事设置](story-settings.md)，其中包括[内容边界](story-settings.md#content-boundaries)和[编辑分级指南](story-settings.md#edit-the-rating-guidelines)。
 
 <a id="choose-rules"></a>
 
@@ -128,13 +131,13 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 
 文字最多 8,000 个字符。其中不能包含双花括号，**Guided** 的文字也不能包含方括号。文字无法使用时，输入框会告诉你。有些游戏的创作者已经设置好了开场。这时输入框会显示为锁定，你无法更改。
 
-### Storyboard Optimized 呈现方式
+### Storyboard optimized 呈现方式
 
-在 **更多选项 → GM 指令** 下，**游戏呈现** 可以是 **Standard**(标准) 或 **Storyboard Optimized**(分镜优化)。**Storyboard Optimized** 使用 Storyboard Game Prompt，把 GM 的回合塑造成可拍摄的视觉段落。它不会下载或开启 Storyboard 智能体，不会打开图像或视频生成，也不会改动你的账号。游戏创建后，到 **Chat settings → Agents → Storyboards**(聊天设置 → 智能体 → 分镜) 里设置这些。
+在 **更多选项 → GM 指令** 下，**游戏呈现** 可以是 **标准** 或 **分镜优化**。**分镜优化** 使用 Storyboard Game Prompt，把 GM 的回合塑造成可拍摄的视觉段落。它不会下载或开启 Storyboard 智能体，不会打开图像或视频生成，也不会改动你的账号。游戏创建后，到 **聊天设置 → 智能体 → 分镜** 里设置这些。
 
-**GM Prompt** 编辑器会预览所选呈现方式的提示词。不改动这段文字，内置预设就保持选中。一旦编辑，你的文字就会覆盖预设。
+**GM 提示词** 编辑器会预览所选呈现方式的提示词。不改动这段文字，内置预设就保持选中。一旦编辑，你的文字就会覆盖预设。
 
-设置完成后，另一套单镜动画组合仍然可用：Animation Planner 选 **Anime Episode Director**，分镜视频提示词选 **Anime Game Video**。
+设置完成后，另一套单镜动画组合仍然可用：**动画规划器** 选 **Anime episode director**，分镜视频提示词选 **Anime Game video**。
 
 ## 玩第一个回合
 
@@ -145,7 +148,7 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 | 模式 | 效果 |
 | --- | --- |
 | 默认 | 消息作为一次行动或一句台词进入场景。GM 和队伍会在故事里回应。 |
-| **Talk to Party**(对队伍说) | 加上 `[To the party]` 标记，对同伴说话。只有队伍非空时才显示。 |
+| **对队伍说** | 加上 `[To the party]` 标记，对同伴说话。只有队伍非空时才显示。 |
 | **Talk to GM**(对 GM 说) | 加上 `[To the GM]` 标记，以戏外身份向 GM 提问，例如“我的角色知道那座神庙吗？” |
 
 当前生效的模式会在菜单里显示 **On**。再点一次同一个菜单项就能关掉它。
@@ -156,11 +159,11 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 
 GM 正在写作时，可以用 **Interrupt**(打断) 按钮插话。输入的内容只有发送后才会提交。
 
-1. 点击 **Interrupt**。会打开一个标题为 **Attempt to Interrupt?** 的窗口。
+1. 点击 **打断**。会打开一个标题为 **要尝试打断吗？** 的窗口。
 2. 选择一项：
-   - **No**(否) 会取消，让 GM 继续写。
+   - **取消** 会让 GM 继续写。
    - **Force interrupt**(强制打断) 立即停止叙述，不会告诉 GM 你打断了它。输入框会出现绿色边框。
-   - **Yes**(是) 会尝试在剧情内打断，GM 可能会抵抗。输入框变红，应用会提示“using dice recommended”，同时骰子按钮开始闪动。掷骰会有帮助。
+   - **尝试中断** 会尝试在剧情内打断，GM 可能会抵抗。输入框变红，应用会提示“using dice recommended”，同时骰子按钮开始闪动。掷骰会有帮助。
 3. 写好消息并发送。
 
 改变主意时，按 **Resume**(继续)。这会取消尚未提交的打断，让叙述继续。
@@ -199,15 +202,15 @@ GM 正在写作时，可以用 **Interrupt**(打断) 按钮插话。输入的内
 | --- | --- |
 | **Game controls**(游戏控制)（游戏手柄） | **Retry turn**、**Retry scene analysis**、Music DJ 负责播放音乐时的 **Retry Music DJ**，以及 **重试资源图片生成**。分镜作为背景时，还有重播、播放/暂停和静音。**Edit game data**(编辑游戏数据) 可以手动修正保存的数据（见[手动编辑游戏数据](sessions-and-saves.md#editing-game-data-by-hand)）。**Checkpoints**(检查点) 可以回到更早的某个时刻（见[游戏如何保存](sessions-and-saves.md#how-your-game-saves)）。 |
 | **Session**(会话)（羽毛） | 会话历史、日志和会话控制。见 [Game Mode：会话与存档](sessions-and-saves.md)。 |
-| **Volume**(音量)（扬声器） | **Master**、**Music**、**Sound Effects**、**TTS** 和 **Ambient** 的音量。 |
-| **Game Assets**(游戏素材)（文件夹） | 场景媒体和 Asset Browser。见[游戏素材](game-assets.md)。 |
-| **Connected chat**(所连聊天) | 游戏关联到 Conversation 时显示。见[所连聊天](../chats/connected-chats.md#switching-between-connected-chats)。 |
+| **音量**（扬声器） | **主音量**、**音乐**、**音效**、**语音朗读** 和 **环境音** 的音量。 |
+| **游戏素材**（文件夹） | 场景媒体和 Asset Browser。见[游戏素材](game-assets.md)。 |
+| **关联聊天** | 游戏关联到 Conversation 时显示。见[所连聊天](../chats/connected-chats.md#switching-between-connected-chats)。 |
 
 选择一个工具，电脑上会在可移动窗口中打开它，手机上则打开全宽面板。在电脑上，拖动工具的按钮即可移动它。在手机上，可以移动三点菜单，或者解锁后重新排列里面的工具。见[控制窗口及其按钮](../chats/windows-and-layouts.md#control-windows-and-their-buttons)。
 
 也可以把某个控件留在 **Chat settings** 里。打开控件的窗口，选择 **Put back in Chat settings**(放回聊天设置)。它会作为可展开区域出现在那里，用它的弹出按钮可以再变回窗口。每局游戏都会保存你的选择。**Reset view**(重置视图) 会恢复初始布局。
 
-**Character Profiles**(角色资料) 在电脑和手机上都留在 Chat tools 之外。把它的头像按钮拖到你想要的位置，然后打开它，选择一位队伍成员，查看或编辑其人物卡。在手机上，**Map**(地图) 也有自己的可移动按钮。两者都跟随你的聊天小组件样式，为这局游戏保存位置，并且可以在打开的窗口里锁定。
+**角色资料** 在电脑和手机上都留在 Chat tools 之外。把它的头像按钮拖到你想要的位置，然后打开它，选择一位队伍成员，查看或编辑其人物卡。在手机上，**地图** 也有自己的可移动按钮。两者都跟随你的聊天小组件样式，为这局游戏保存位置，并且可以在打开的窗口里锁定。
 
 <a id="choosing-a-model"></a>
 
@@ -246,9 +249,9 @@ Claude 和 Grok 订阅连接不支持原生工具调用。相关控件会说明�
 
 ## 开启智能体
 
-智能体是可选的 AI 帮手，和 GM 并行运行。它们会额外发起请求，所以会增加费用。要使用它们，游戏中打开 **Chat settings → Agents** 并开启 **Enable agents**。Game Mode 里有两个比较有用：
+智能体是可选的 AI 帮手，和 GM 并行运行。它们会额外发起请求，所以会增加费用。要使用它们，游戏中打开 **聊天设置 → 智能体** 并开启 **启用智能体**。Game Mode 里有两个比较有用：
 
-- **Game Session Keeper** 帮忙维持各个会话之间的连贯性。
+- **游戏会话管家** 帮忙维持各个会话之间的连贯性。
 - **Music DJ** 负责挑选背景音乐。
 
 **Review agent outputs**(审核智能体输出) 让你检查智能体产出了什么。见[智能体：聊天里的 AI 帮手](../agents/agents-overview.md)。
@@ -265,7 +268,7 @@ Claude 和 Grok 订阅连接不支持原生工具调用。相关控件会说明�
 2. 再试一次。有些失败只是偶发。
 3. 把过长的背景设定或偏好内容缩短。输入太长，留给 JSON 的余地就少了。
 
-如果一次调用几乎成功，Marinara 会提供 **Repair JSON** 窗口。设置世界和结束会话时，窗口会先提供 **重试**；点击 **手动修复回复** 才会在带行号的编辑器中打开模型的原始输出。状态栏会说明 JSON 是否有效，或者显示解析错误。设置世界时，还会在应用前列出游戏仍缺少的字段（比如 `storyArc` 或 `worldOverview`）。点击 **格式化** 整理能解析的 JSON，再点击 **应用修复后的 JSON** 使用修正结果，不必付费重试。**Repair JSON** 也会出现在会话摘要和其他结构化调用中。更多修复办法见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
+如果一次调用几乎成功，Marinara 会提供 **Repair game setup JSON** 窗口。设置世界和结束会话时，窗口会先提供 **重试**；点击 **手动修复回复** 才会在带行号的编辑器中打开模型的原始输出。状态栏会说明 JSON 是否有效，或者显示解析错误。设置世界时，还会在应用前列出游戏仍缺少的字段（比如 `storyArc` 或 `worldOverview`）。点击 **格式化** 整理能解析的 JSON，再点击 **应用修复后的 JSON** 使用修正结果，不必付费重试。**Repair game setup JSON** 也会出现在会话摘要和其他结构化调用中。更多修复办法见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
 
 ### 明明选了黑暗基调，GM 却讲得很欢快
 

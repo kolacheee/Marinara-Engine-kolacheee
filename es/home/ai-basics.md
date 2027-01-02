@@ -28,7 +28,7 @@ Los modelos leen y escriben en tokens, pequeños fragmentos de texto. Un token e
 
 Un modelo solo puede leer una cantidad limitada de tokens a la vez. Ese límite es su ventana de contexto. En cada respuesta, Marinara le envía al modelo las instrucciones, la tarjeta de personaje, tu persona (la tarjeta que te representa), el trasfondo que corresponda y todo lo que quepa del chat. La respuesta debe caber en la misma ventana, así que Marinara le reserva espacio.
 
-En un chat largo, los mensajes más antiguos dejan de caber, así que el modelo los olvida. Marinara puede recuperar las partes importantes con resúmenes y Memory Recall. Consulta [Memory Recall y resúmenes del chat](../agents/memory.md).
+En un chat largo, los mensajes más antiguos dejan de caber, así que el modelo los olvida. Marinara puede recuperar las partes importantes con resúmenes y recuperación de memoria. Consulta [Memory Recall y resúmenes del chat](../agents/memory.md).
 
 ## Distintos modelos para distintas tareas
 

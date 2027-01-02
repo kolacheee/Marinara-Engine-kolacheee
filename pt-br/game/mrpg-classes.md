@@ -15,7 +15,7 @@ Para saber como uma luta funciona com classes MRPG, veja [Batalhas numa partida 
 
 - Cada personagem treina em duas **árvores** dentre oito: uma **árvore principal** que você escolhe e uma **árvore irmã** aberta pelo temperamento dele.
 - Ele começa a partida na classe básica da árvore principal, no nível 1.
-- Vencer lutas concede experiência. Os status de um personagem vêm da **classe ativa** e aumentam conforme essa classe ganha níveis.
+- Vencer lutas concede experiência. Os status de um personagem vêm da **Classe ativa** e aumentam conforme essa classe ganha níveis.
 - No nível de classe 10, uma classe pode ser promovida a uma classe avançada; no nível de classe 20, a uma classe mestre. Os níveis param no 30.
 - Fora da batalha, um personagem pode trocar para qualquer classe que tenha aberto e levar consigo até quatro habilidades de outras classes em que treinou.
 
@@ -59,7 +59,7 @@ A aba **Classes** da ficha do personagem descreve cada classe e lista as habilid
 
 ## Escolher as árvores de um personagem
 
-**Árvore principal.** Escolha-a antes da partida, no bloco **MRPG** da seção **Game stats** (status de jogo) do card de um personagem ou de uma persona da biblioteca (veja [Escolhas de MRPG em um card](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Se você deixar a opção em **Auto**, Marinara escolhe a árvore a partir da descrição do personagem e, dentro da partida, também da classe e das habilidades dele. Um personagem cujo card não menciona nenhuma árvore começa como Blade. Até o personagem ganhar a primeira experiência, você também pode mudar a árvore dentro da partida, na aba **Classes** da ficha, em **Main tree** (árvore principal).
+**Árvore principal.** Escolha-a antes da partida, no bloco **MRPG** da aba **Status** do card de um personagem ou de uma persona da biblioteca (veja [Escolhas de MRPG em um card](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Se você deixar a opção em **Auto**, Marinara escolhe a árvore a partir da descrição do personagem e, dentro da partida, também da classe e das habilidades dele. Um personagem cujo card não menciona nenhuma árvore começa como Blade. Até o personagem ganhar a primeira experiência, você também pode mudar a árvore dentro da partida, na aba **Classes** da ficha, em **Árvore principal**.
 
 **Status fortes e fracos.** A mesma seção do card permite escolher até dois status nos quais o personagem é **Strong in** (forte em) e um no qual ele é **Weak in** (fraco em). Cada partida rola de novo as taxas de crescimento ocultas de cada personagem, e essas escolhas fazem a rolagem favorecer ou desfavorecer esses status. Elas não definem os valores dos status.
 
@@ -128,7 +128,7 @@ A arma determina os status usados por um ataque: um cajado, uma varinha ou um fo
 
 **Companheiros domados.** Um Tracker pode domar uma fera selvagem enfraquecida numa luta. Ela entra para os companheiros dele, mostrados na aba **Status**, até o limite de oito. Enquanto uma classe Tracker ou Huntsmaster estiver ativa, o companheiro ativo aumenta o status do personagem que corresponde ao status mais forte do companheiro. Feras de nível mais alto e de elite dão um aumento maior. Se você já tiver oito companheiros, solte um para ficar com um novo. Você pode trocar o companheiro ativo fora da batalha.
 
-**Permadeath** (morte permanente). Com **Permadeath** ativada (uma opção da etapa **World** do assistente, desativada por padrão), um integrante da equipe que cair numa luta e não for salvo antes do fim da luta morre permanentemente. Com ela desativada, os integrantes caídos se levantam depois da luta.
+**Morte permanente**. Com **Morte permanente** ativada (uma opção em **Mundo** na página de configuração, desativada por padrão), um integrante da equipe que cair numa luta e não for salvo antes do fim da luta morre permanentemente. Com ela desativada, os integrantes caídos se levantam depois da luta.
 
 <a id="skill-checks"></a>
 

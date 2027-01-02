@@ -72,7 +72,7 @@ Docker 中的 **Access**(访问) 不会显示地址，因为 Marinara 无法看�
 2. 你 tailnet 里的 Tailscale 设备。Tailscale 是一款私有网络工具，地址落在 `100.64.0.0/10` 段。
 3. 同一台主机上的 Docker 客户端。Marinara 认得容器自身的网络，以及容器里检测到的具体默认网关，因此 Docker Desktop 和自定义地址池也都能覆盖，但仅在尚未设置登录、`IP_ALLOWLIST` 或 `TRUSTED_AUTH_PROXY` 时才会这样处理。设置 `BYPASS_AUTH_DOCKER=true` 后，它还会信任整个 `172.16.0.0/12` 桥接网段，即使已设置登录也一样；见[访问控制](CONFIGURATION.md#access-control)。
 
-其余一律拦截，包括连着同一个 Wi-Fi 的手机和公网客户端，直到你设置登录为止。被拦截的设备在浏览器里打开 Marinara 会看到一个深色的设置页面，标题写着 **This Marinara Engine install needs a login before remote devices can connect.**，页面上有一个填写服务器日志里一次性设置码的表单，这样你就能在那台设备上设置登录。
+其余一律拦截，包括连着同一个 Wi-Fi 的手机和公网客户端，直到你设置登录为止。被拦截的设备在浏览器里打开 Marinara 会看到一个设置页面，标题写着 **This Marinara Engine install needs a login before remote devices can connect.**，页面上有一个填写服务器日志里一次性设置码的表单，这样你就能在那台设备上设置登录。
 
 如果什么都不做、也从不设密码，Marinara 就一直只对上面三类来源开放。这是最安全的默认状态。
 
@@ -120,7 +120,7 @@ HOST=0.0.0.0
 登录就是每台远程设备都要输入的一个用户名和密码。有三种设置方式：
 
 - **在 Settings 里设置。** 在已经登录的浏览器里，或者在运行 Marinara 的那台电脑上（打开 `http://localhost:7860`），到 **Settings → Advanced → Access**(设置 → 高级 → 访问)。在 **Remote login** 下设置用户名和密码。还没有登录时，Marinara 拦下的设备，比如 Docker 主机上的浏览器，可以在同一个地方输入服务器日志里的设置码。
-- **用设置码，在任意设备上。** 在没有设置登录、且服务器监听范围超出环回地址时，服务器会在日志里打印一个一次性设置码。日志行以 `[login] One-time setup code:` 开头。在运行 Marinara 的终端里找它。在 Docker 里，运行 `docker logs <container> 2>&1 | grep "setup code"`。只要还没有设置登录，日志里的拒绝警告就会重复这个设置码。然后在任意设备上打开 Marinara。拦下该设备的页面有一个表单，填设置码、用户名和密码。设置码形如 `XXXX-XXXX-XXXX-XXXX`，大小写、空格和短横线都不影响。每个设置码只能用一次；重启或重置后会打印一个新的。在 Docker 里，这个页面还会显示怎样在数据文件夹（`/app/data/.env`）里的 `.env` 文件中，或 compose 文件的 `environment:` 列表中设置登录（然后运行 `docker compose up -d`）。主机上没有浏览器的 Docker 和 NAS 安装适合这样用。Marinara 会在屏幕底部以卡片形式，向本机访客和已登录的会话显示一条缺少登录的横幅。
+- **用设置码，在任意设备上。** 在没有设置登录、且服务器监听范围超出环回地址时，服务器会在日志里打印一个一次性设置码。日志行以 `[login] One-time setup code:` 开头。在运行 Marinara 的终端里找它。在 Docker 里，运行 `docker logs <container> 2>&1 | grep "setup code"`。只要还没有设置登录，日志里的拒绝警告就会重复这个设置码。然后在任意设备上打开 Marinara。拦下该设备的页面有一个表单，填设置码、用户名和密码。设置码形如 `XXXX-XXXX-XXXX-XXXX`，大小写、空格和短横线都不影响。每个设置码只能用一次；重启或重置后会打印一个新的。在 Docker 里，这个页面还会显示怎样在数据文件夹（`/app/data/.env`）里的 `.env` 文件中，或 compose 文件的 `environment:` 列表中设置登录（然后运行 `docker compose up -d`）。主机上没有浏览器的 Docker 和 NAS 安装适合这样用。Marinara 拒绝某台设备连接时，运行 Marinara 的电脑和已登录浏览器会在应用顶部显示 **有设备尝试连接** 横幅。
 - **在 `.env` 里设置。** 加两行：
 
 ```env
@@ -142,13 +142,13 @@ openssl rand -base64 24
 2. 在登录页输入你的用户名和密码。
 3. 应用应该正常加载。浏览器最多会保持登录一年，直到你退出登录。脚本和 API 客户端每次请求都要带上用户名和密码（Basic Auth）。
 
-不输密码也能在另一台设备上登录，用配对码。在已登录的设备上，打开 **Settings → Advanced → Access**，选择 **Add a device**。然后在新设备的登录页输入这个码。每个码只能用一次，有效几分钟。如果配对码已过期，页面会显示提示。重新生成一个就行。在 **Signed-in devices** 下，可以看到每台设备的登录方式和首次登录的日期。可以让任何设备退出登录，包括你正在用的这台。也可以修改或移除密码。这时 Marinara 会要求输入当前密码，除非你在运行 Marinara 的那台电脑上操作，或者设置了 `ADMIN_SECRET`。
+不输密码也能在另一台设备上登录，用配对码。在已登录的设备上，打开 **设置 → 高级 → 访问权限**，选择 **添加设备**。然后在新设备的登录页输入这个码。每个码只能用一次，有效几分钟。如果配对码已过期，页面会显示提示。重新生成一个就行。在 **已登录设备** 下，可以看到每台设备的登录方式和首次登录的日期。可以让任何设备退出登录，包括你正在用的这台。也可以修改或移除密码。这时 Marinara 会要求输入当前密码，除非你在运行 Marinara 的那台电脑上操作，或者使用已保存[管理员访问权限](#admin-access-and-privileged-actions)的浏览器。
 
 如果忘了密码，在运行 Marinara 的电脑上，到 Marinara 文件夹里运行 `node scripts/reset-login.mjs`。在 Docker 里，运行 `docker exec <container> node scripts/reset-login.mjs`。它会删除应用里设置的登录，并让每个浏览器退出登录。如果服务器监听范围超出环回地址，它随后会打印一个新的设置码。只有这条命令用不了时，才改为从数据文件夹里删除 `.remote-login.json` 和 `.remote-sessions.json`。用默认的 `/app/data` 时，运行 `docker exec <container> rm -f /app/data/.remote-login.json /app/data/.remote-sessions.json`；如果你改过 `DATA_DIR`，就用那个文件夹。你在 `.env` 里设置的登录要在 `.env` 里修改。
 
 **没有浏览器的无头服务器？** 这取决于启动 Marinara 的方式（见上方的**不同启动方式下的默认绑定地址**）。用 `start.sh`（或其他设置了 `HOST=0.0.0.0` 的启动脚本）启动时，它会监听所有网络接口，并在日志里打印设置码：从另一台设备打开 `http://<server-address>:7860`，输入这个码。用 `pnpm start` 启动时，它只在环回地址上监听，也不会打印设置码。这时，在自己的电脑上运行 `ssh -L 7860:127.0.0.1:7860 user@server`，然后在那里打开 `http://localhost:7860` 并使用 **Settings**。
 
-如果 15 分钟内输错了 10 个不同的密码或设置码，Marinara 会以 **429 Too Many Requests** 拒绝来自该地址的登录，直到这 15 分钟过去。在此之前输对一次密码就会清零计数。主机上的反向代理或隧道转发过来的访客共用一个计数，其中一人登录成功也不会清零。重启服务器同样会清零。之前登录过的浏览器只要输对密码仍然能进，所以别人输错密码不会把你挡在自己常用的设备之外。登录页会告诉你还要等几分钟。如果忘了密码，登录页有 **Forgot the password?** 提示。
+如果 15 分钟内输错了 10 个不同的密码或设置码，Marinara 会以 **429 Too Many Requests** 拒绝来自该地址的登录，直到这 15 分钟过去。在此之前输对一次密码就会清零计数。通过主机上的反向代理或隧道访问时，每个浏览器各自计数，所有访客合计输错 50 次后都会被拒绝登录。登录成功不会清零这个共享计数。重启服务器同样会清零。仍处于登录状态的浏览器可以继续使用，所以别人输错密码不会把你挡在自己常用的设备之外。登录页会告诉你还要等几分钟。如果忘了密码，登录页有 **忘记密码？** 提示。
 
 浏览器在 `/login` 页面登录。`BASIC_AUTH_REALM` 改的是面向脚本和 API 客户端的 Basic Auth 质询里的 realm，不会改登录页面。
 
@@ -214,6 +214,7 @@ SSL_KEY=/path/to/key.pem
 设置 `SSL_CERT` 和 `SSL_KEY` 之前得先有证书和私钥。本地使用可以用 `mkcert` 之类的工具生成，公网域名则可以用 `certbot`。文件缺失或者读不到时，服务器会在启动时停下，并把尝试过的确切路径打印出来。
 
 <a id="the-admin-secret-and-privileged-actions"></a>
+<a id="admin-access-and-privileged-actions"></a>
 
 ## 管理员密钥与高权限操作
 
@@ -263,7 +264,7 @@ ADMIN_SECRET=some-long-random-string
 
 ## 关于本地服务商被拦截
 
-假设把 Marinara 连到本地的 AI 服务商，比如跑在自己机器上的那种。请求可能被拒绝，提示里提到“private, loopback, metadata, or reserved IP range”。这是另一套安全检查，叫 SSRF 防护。SSRF 指服务器端请求伪造，作用是阻止服务器在未获许可的情况下访问私有地址。运行 Marinara 的电脑上的地址（`localhost`、`127.0.0.1`）和 `.local` 名称始终允许访问；本地网络上的其他地址则会被拒绝，直到设置 `PROVIDER_LOCAL_URLS_ENABLED=true`（图像服务用 `IMAGE_LOCAL_URLS_ENABLED`）。错误提示和连接编辑器中的地址检查都会写明变量名。完整清单见[连接本地或自托管模型](connections/local-self-hosted.md#reach-a-server-on-another-computer)和[服务器配置参考](CONFIGURATION.md)。
+假设把 Marinara 连到本地的 AI 服务商，比如跑在同一网络中另一台电脑上的那种。请求可能被拒绝，提示里提到“private, loopback, metadata, or reserved IP range”。这是另一套安全检查，叫 SSRF 防护。SSRF 指服务器端请求伪造，作用是阻止服务器在未获许可的情况下访问私有地址。运行 Marinara 的电脑上的地址（`localhost`、`127.0.0.1`）和 `.local` 名称始终允许访问；本地网络上的其他地址则会被拒绝，直到设置 `PROVIDER_LOCAL_URLS_ENABLED=true`（图像服务用 `IMAGE_LOCAL_URLS_ENABLED`）。错误提示和连接编辑器中的地址检查都会写明变量名。完整清单见[连接本地或自托管模型](connections/local-self-hosted.md#reach-a-server-on-another-computer)和[服务器配置参考](CONFIGURATION.md)。
 
 <a id="locked-out-after-updating"></a>
 
@@ -369,7 +370,7 @@ TRUSTED_AUTH_PROXY=192.168.1.5
 - **只列出代理自己的地址。** 范围必须限定在私有地址空间内；Marinara 会忽略其他范围。它会为每个范围记一条警告，因为范围内的每台设备都会跳过登录。
 - **像对待其他代理一样加上公网名称。** 把主机名放进 `TRUSTED_HOSTS`，把来源放进 `CSRF_TRUSTED_ORIGINS`（见[保存为什么被拦截（CSRF）](#why-is-my-save-blocked-csrf)）。
 
-设置了 `TRUSTED_AUTH_PROXY` 时，Marinara 也会让自动的 Docker 信任失效。不是代理的直连访客需要 Marinara 登录或 IP 允许列表。Marinara 随后也不会再显示“尚无登录”横幅。
+设置了 `TRUSTED_AUTH_PROXY` 时，Marinara 也会让自动的 Docker 信任失效。不是代理的直连访客需要 Marinara 登录或 IP 允许列表。
 
 如果代理和 Marinara 运行在同一台电脑上，请使用 `TRUSTED_AUTH_PROXY=127.0.0.1`，并让代理指向 `127.0.0.1:7860`，而不是 `localhost:7860`。拨号 `localhost` 的代理可能从 `::1` 连接，它和 `127.0.0.1` 不匹配。这样，这台电脑上的其他每个代理或隧道也都被信任，所以只有当登录代理是唯一的代理时才用它。这不会让被代理的访客获得本机的访问权限。
 

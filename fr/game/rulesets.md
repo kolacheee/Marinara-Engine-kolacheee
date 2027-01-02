@@ -22,7 +22,7 @@ Lance ensuite une nouvelle partie et choisis-le (voir ci-dessous). Les ensembles
 
 Chacun de ces ensembles fonctionne aussi dans un chat Roleplay. Voir [Roleplay : jouer avec un ensemble de règles](../roleplay/rulesets.md).
 
-L'import utilise le même interrupteur **Autoriser l'import d'agents personnalisés** que les agents importés (**Paramètres → Avancé → Sécurité**). Tant qu'il est désactivé, les ensembles de règles importés sont exclus des nouvelles parties, et les parties qui en utilisent déjà un continuent de fonctionner. Une partie sur un ensemble de règles importé se joue toujours sur la version exacte avec laquelle elle a été créée.
+L'import utilise le même interrupteur **Autoriser l'import d'agents personnalisés** que les agents importés (**Paramètres → Avancé → Sécurité**). Tant qu'il est désactivé, les ensembles de règles importés sont exclus des nouvelles parties, et les parties qui en utilisent déjà un continuent de fonctionner. Une partie sur un ensemble de règles importé reste sur la version avec laquelle elle a été créée. Quand une version plus récente est importée, le **Journal** affiche **Mettre à jour cette partie**, qui y fait passer la partie. Une partie ne peut pas revenir à une version plus ancienne.
 
 ### Importer un fichier d'ensemble de règles
 
@@ -74,7 +74,7 @@ Ce que fait un ensemble de règles dans un combat dépend de la façon dont il a
 | Utilise sa fiche de personnage dans les combats de Marinara | Combat propre à Marinara, avec la santé, les emplacements de sorts et les capacités de la fiche (voir ci-dessous). |
 | N'a pas de règles de combat | Combat propre à Marinara, exactement comme sans ensemble de règles. Voir [Combat](combat.md). |
 
-Quand **Combat Preference** (préférence de combat) est sur **Narrated** (raconté), rien de tout cela ne s'applique : le GM raconte les combats dans l'histoire. Voir [Batailles Narrated](combat.md#narrated-battles).
+Quand **Préférence de combat** est sur **Narrated** (raconté), rien de tout cela ne s'applique : le GM raconte les combats dans l'histoire. Si l'ensemble de règles comporte des règles de combat, Marinara lance quand même les attaques à partir des fiches de personnage. Voir [Batailles Narrated](combat.md#narrated-battles).
 
 Quand un ensemble de règles utilise sa fiche de personnage dans les combats de Marinara, le combat s'en sert ainsi :
 
@@ -147,14 +147,14 @@ Marinara lance toujours les dés, et la carte de dés suit l'ensemble de règles
 
 ## La fiche de l'ensemble de règles
 
-Dans une partie avec un ensemble de règles, chaque feuille de personnage commence par un bloc **Ruleset sheet**. Sa disposition vient de l'ensemble de règles : une fiche 5e et celle d'un autre système ne se ressemblent donc pas. Une partie sans ensemble de règles n'a pas ce bloc. Voir aussi [Character Profiles](party-and-npcs.md#character-profiles).
+Dans une partie avec un ensemble de règles, chaque feuille de personnage commence par un bloc **Fiche de l'ensemble de règles**. Sa disposition vient de l'ensemble de règles : une fiche 5e et celle d'un autre système ne se ressemblent donc pas. Une partie sans ensemble de règles n'a pas ce bloc. Voir aussi [Profils des personnages](party-and-npcs.md#character-profiles).
 
 | Partie | Fonctionnement |
 | --- | --- |
 | **Resources** (ressources) | Les points de vie, les emplacements de sorts ou une ressource de classe montrent ce qui reste du maximum. Utilise les boutons moins et plus, ou saisis un nombre. Une ressource avec une réserve temporaire affiche aussi **Temp**. |
 | **Tracks** (pistes) | Comme l'épuisement. Tu peux augmenter ou diminuer chaque piste dans les limites de sa plage. |
 | **Notes** | De courtes zones de texte, comme ce sur quoi un personnage se concentre. |
-| **Conditions** (états) | Des boutons que tu actives et désactives. |
+| **États** | Les états actuels du personnage. Trouve un autre état dans le champ de recherche pour l'ajouter, et sélectionne le X sur un état pour le retirer. |
 | **States** (états vivants) | Une forme ou une posture : une seule valeur à la fois parmi une liste. Un état vivant peut modifier les nombres qui en dépendent, comme les dés ajoutés aux jets, et un repos peut le réinitialiser. |
 | **Rest buttons** (boutons de repos) | Appliquent l'un des repos de l'ensemble de règles. L'ensemble de règles définit ce qu'un repos restaure. Un repos peut aussi rendre les charges d'objets, comme celles d'une baguette, et la ligne sous les boutons indique ce qui a été restauré. En 5e (SRD 5.1), un repos long restaure les points de vie et les emplacements de sorts, et rend la moitié des dés de vie, au moins un. |
 | Résumé de la construction | Les modificateurs de caractéristique, les compétences et sauvegardes maîtrisées, et les valeurs que choisit l'ensemble de règles, comme la classe d'armure. |
@@ -236,7 +236,7 @@ Si un ensemble de règles installé lance déjà les dés de la façon que tu as
 2. Dans **Réglages du chat → Ensemble de règles**, clique sur **Modifier l'ensemble de règles**.
 3. Fais tes changements et clique sur **Enregistrer une nouvelle version**.
 
-Le chat passe à la nouvelle version et garde chaque fiche. Renommer une caractéristique, une compétence, une réserve ou une colonne de liste conserve ce que chaque personnage y a inscrit. Un autre chat sur le même ensemble de règles passe à la nouvelle version quand tu cliques sur **Ajouter les fiches manquantes** dans ce chat. Une partie de Game Mode garde la version exacte sur laquelle elle a été créée.
+Le chat passe à la nouvelle version et garde chaque fiche. Renommer une caractéristique, une compétence, une réserve ou une colonne de liste conserve ce que chaque personnage y a inscrit. Un autre chat sur le même ensemble de règles passe à la nouvelle version quand tu cliques sur **Ajouter les fiches manquantes** dans ce chat. Une partie de Game Mode garde sa version jusqu'à ce que tu cliques sur **Mettre à jour cette partie** dans son **Journal**.
 
 Le bouton **Edit ruleset** apparaît pour un ensemble de règles que tu as créé ou importé depuis un fichier, quand le formulaire peut le contenir en entier : un ensemble créé par le constructeur, ou un fichier écrit à la main qui n'utilise que ce que montre le formulaire. Le bouton n'apparaît pas pour un ensemble de règles issu d'un package ou d'un dépôt. Le constructeur n'ouvre jamais un ensemble de règles contenant des éléments que le formulaire ne peut pas afficher, comme des règles de combat ou des commentaires : l'enregistrement ne peut donc pas supprimer ces parties. Le bouton n'apparaît par ailleurs que dans un chat qui joue la version la plus récente ; dans un chat sur une version plus ancienne, clique d'abord sur **Add missing sheets**.
 

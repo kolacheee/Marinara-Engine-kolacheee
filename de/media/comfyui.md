@@ -8,13 +8,13 @@ Das JSON, das du in Marinara einfügst, ist eine Momentaufnahme. Das gespeichert
 
 Installiere ComfyUI, ergänze die Checkpoints und Custom Nodes, die der Workflow braucht, und starte den Server. Die übliche lokale Adresse lautet `http://127.0.0.1:8188`.
 
-Läuft ComfyUI auf einem anderen Rechner im Heimnetzwerk, muss dessen Server auf einer Adresse lauschen, die Marinara erreichen kann. Klappt die Verbindung nicht, prüf die Firewall des anderen Rechners.
+Läuft ComfyUI auf einem anderen Rechner im Heimnetzwerk, muss dessen Server auf einer Adresse lauschen, die Marinara erreichen kann. Bildverbindungen brauchen außerdem `IMAGE_LOCAL_URLS_ENABLED=true` in Marinaras `.env`; siehe [Server-Konfiguration – Referenz](../CONFIGURATION.md). Klappt die Verbindung weiterhin nicht, prüf die Firewall des anderen Rechners.
 
 Ein lokales Sprachmodell und ein Bildmodell passen unter Umständen nicht gleichzeitig in den GPU-Speicher, vor allem auf einer 8-GB-Karte. Die Bild-Warteschlange von Marinara verhindert zwar, dass Bildaufträge gleichzeitig laufen, aber zwei geladene Modelle passen dadurch nicht in denselben VRAM. Wenn der Speicher knapp wird, nimm ein Sprachmodell aus der Cloud, betreib ComfyUI auf einem anderen Gerät oder entlade das eine Modell, bevor du das andere nutzt.
 
 ## Die Marinara-Verbindung anlegen
 
-1. Klick auf **Connections** (Verbindungen) und dann auf **Add** (Hinzufügen). Wähle im Fenster **Add account** (Konto hinzufügen) **ComfyUI** für einen lokalen Server oder **RunPod Serverless (ComfyUI)** für einen RunPod-Endpunkt.
+1. Öffne **Bibliothek → Verbindungen** und klick auf **Neue Verbindung**. Wähle im Tab **Bild** **ComfyUI** für einen lokalen Server oder **RunPod Serverless (ComfyUI)** für einen RunPod-Endpunkt.
 2. Für lokales ComfyUI trägst du seine Adresse ein (`http://127.0.0.1:8188`). Ein API-Key ist nicht nötig, es sei denn, ein Proxy vor ComfyUI verlangt einen (siehe [Proxy mit Authentifizierung nutzen](#use-an-authenticated-proxy)). Bleibt das Feld **ComfyUI workflow (optional)** leer, nutzt Marinara einen eingebauten Basis-Workflow für Text-zu-Bild.
 3. Für RunPod trägst du deinen API-Key und die **RunPod endpoint ID** ein. Ein eigener Workflow ist Pflicht.
 4. Richte am Bildmodell die **Local image defaults** (lokale Bild-Standardwerte) ein. Diese Werte ersetzen die passenden Platzhalter in deinem Workflow.
@@ -26,14 +26,14 @@ Wenn es nicht funktioniert hat, sieh unter [Fehlerbehebung](#troubleshooting) na
 
 ## Proxy mit Authentifizierung nutzen
 
-ComfyUI selbst hat keine Anmeldung. Verlangt ein vorgeschalteter Proxy ein Token oder zusätzliche Header, sendet Marinara sie bei jeder Anfrage an ComfyUI mit: beim Einreihen in die Warteschlange, beim Abfragen des Verlaufs, beim Herunterladen von Bildern, beim Hochladen von Referenzbildern und beim Auflisten der Modelle. Das Token wird am Konto gespeichert, die Header am Bild- oder Videomodell.
+ComfyUI selbst hat keine Anmeldung. Verlangt ein vorgeschalteter Proxy ein Token oder zusätzliche Header, sendet Marinara sie bei jeder Anfrage an ComfyUI mit: beim Einreihen in die Warteschlange, beim Abfragen des Verlaufs, beim Herunterladen von Bildern, beim Hochladen von Referenzbildern und beim Auflisten der Modelle. Das Token wird an der Verbindung gespeichert, die Header am Bild- oder Videomodell.
 
-1. Prüft der Proxy ein Token, öffne **Connections**, bearbeite das ComfyUI-Konto und trag das Token unter **API key** ein. Marinara sendet es als `Authorization: Bearer`-Header. Ein Wert, der schon ein Schema enthält, etwa `Basic ...`, wird unverändert gesendet.
-2. Speichere das Konto.
+1. Prüft der Proxy ein Token, öffne **Verbindungen**, bearbeite die ComfyUI-Verbindung und trag das Token unter **API-Key** ein. Marinara sendet es als `Authorization: Bearer`-Header. Ein Wert, der schon ein Schema enthält, etwa `Basic ...`, wird unverändert gesendet.
+2. Speichere die Verbindung.
 3. Braucht der Proxy zusätzliche Header, die keine Geheimwerte enthalten, öffne das Bild- oder Videomodell und klapp **Local image defaults** oder **Video defaults** (Video-Standardwerte) auf. Trag unter **Custom request headers** (eigene Anfrage-Header) ein JSON-Objekt ein.
 4. Speichere das Modell und klick auf **Test image** oder **Test video** (Video testen). Kommt ein 401 oder 403 zurück, hat der Proxy die Zugangsdaten abgelehnt.
 
-> **Warnung:** Füg niemals Geheimwerte in **Custom request headers** ein. Geheimwerte gehören in **API key**. Kontoexporte enthalten den Key nicht.
+> **Warnung:** Füg niemals Geheimwerte in **Eigene Anfrage-Header** ein. Geheimwerte gehören in **API-Key**. Verbindungsexporte enthalten den Key nicht.
 
 ## Workflow bauen und exportieren
 
@@ -49,7 +49,7 @@ Ein Workflow im API-Format unterscheidet sich vom normalen Workflow aus dem visu
 
 ## ComfyUI-Video-Workflows
 
-Füge ein Konto für **ComfyUI** hinzu und öffne sein Videomodell. Füge einen Workflow im API-Format in das Feld **ComfyUI-Workflow (erforderlich)** ein. WAN 2.2 und andere lokale Video-Graphen funktionieren, solange derselbe Workflow in ComfyUI durchläuft und über eine Ausgabe wie den Core-Node **SaveVideo** eine MP4-Datei speichert.
+Füge eine Verbindung für **ComfyUI** hinzu und öffne ihr Videomodell. Füge einen Workflow im API-Format in das Feld **ComfyUI-Workflow (erforderlich)** ein. WAN 2.2 und andere lokale Video-Graphen funktionieren, solange derselbe Workflow in ComfyUI durchläuft und über eine Ausgabe wie den Core-Node **SaveVideo** eine MP4-Datei speichert.
 
 Video-Workflows können diese Platzhalter nutzen, jeweils in Anführungszeichen:
 
@@ -67,7 +67,7 @@ Video-Workflows können diese Platzhalter nutzen, jeweils in Anführungszeichen:
 
 LTX-2.3-Storyboard-Workflows können auch `%global_prompt%`, `%local_prompts%` und `%segment_lengths%` nutzen. Siehe [LTX-2.3-Storyboards](ltx-2-3-storyboards.md#placeholders).
 
-Marinara stellt den Workflow in die Warteschlange, wartet, bis er fertig ist, und lädt die MP4-Datei herunter, die in einer `gifs`- oder `images`-Ausgabe steht. Bild-zu-Video-Aktionen liefern `%reference_image_name%`, reine Textverbindungstests dagegen nicht. Halt diesen Eingang deshalb optional, wenn derselbe Workflow beides können soll.
+Marinara stellt den Workflow über `/prompt` in die Warteschlange, fragt `/history` regelmäßig ab und lädt die MP4-Datei herunter, die in einer `gifs`- oder `images`-Ausgabe steht. Bild-zu-Video-Aktionen liefern `%reference_image_name%`, reine Textverbindungstests dagegen nicht. Halt diesen Eingang deshalb optional, wenn derselbe Workflow beides können soll.
 
 Lokale WAN-Renderings dauern auf Mittelklasse-GPUs schon mal länger als 30 Minuten. ComfyUI-Videoaufträge richten sich nach `VIDEO_GEN_TIMEOUT_MS`, nicht nach dem reinen Bild-Zeitlimit `COMFYUI_GEN_TIMEOUT`. Bricht ein gültiger Workflow zu früh ab, erhöh **Video generation** (Videogenerierung) unter **Settings → Advanced → Request timeouts** (Einstellungen → Erweitert → Zeitlimits für Anfragen) und starte Marinara neu.
 

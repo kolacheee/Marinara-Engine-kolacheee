@@ -1,6 +1,6 @@
 # World Maps: konfiguracja, tworzenie map i podróże
 
-World Maps daje fabule mapę miejsc, które mogą leżeć jedno w drugim, na przykład wybrzeże, miasto, dzielnicę i karczmę. Działa na czatach Roleplay i Game. Marinara zawsze wie, gdzie jest drużyna, a AI korzysta z tego, żeby zachować spójność. Żeby wypróbować pakiet: zainstaluj **World Maps** w **Agent organizer** (organizowanie agentów), uruchom aplikację ponownie, a potem wykonaj kroki z sekcji [Szybki start](#quick-start).
+World Maps daje fabule mapę miejsc, które mogą leżeć jedno w drugim, na przykład wybrzeże, miasto, dzielnicę i karczmę. Działa na czatach Roleplay i Game. Marinara zawsze wie, gdzie jest drużyna, a AI korzysta z tego, żeby zachować spójność. Żeby wypróbować pakiet: zainstaluj **World Maps** z **Biblioteka → Agenci**, uruchom aplikację ponownie, a potem wykonaj kroki z sekcji [Szybki start](#quick-start).
 
 Zamiast jednego pola tekstowego z miejscem akcji świat to zbiór zagnieżdżonych miejsc:
 
@@ -21,7 +21,7 @@ wiadomość użytkownika. Widoczna narracja AI może opisać wynik, ale sama nie
 przenosi mapy ani nie wymyśla lokalizacji.
 
 Mapy mogą działać osobno w każdym czacie albo być podpięte do jednego wspólnego
-świata zapisanego na koncie. Szablony tworzą niezależne kopie, które można
+świata zapisanego w połączeniu. Szablony tworzą niezależne kopie, które można
 zmieniać osobno. Wspólny świat działa inaczej: trzyma jedną wiążącą hierarchię i jeden
 zestaw grafik, a każdy podpięty czat zachowuje własną lokalizację bieżącą,
 historię podróży, migawki i powiązania z mapami Game.
@@ -34,7 +34,7 @@ World Maps daje:
 - widok listy, mapy z pozycjami i uporządkowanych warstw, podróż w górę i w dół hierarchii oraz bezpośrednie przejścia;
 - podróż do każdego połączonego miejsca, po jednym przystanku na turę albo całą trasą w jednej turze;
 - zweryfikowany ruch i odkrycia ustalane przez twoją ostatnią wiadomość;
-- szablony i wspólne światy zapisane na koncie, które da się podpiąć do czatów Roleplay i Game, ze sprawdzanymi szkicami osobnymi dla każdego czatu;
+- szablony i wspólne światy zapisane w połączeniu, które da się podpiąć do czatów Roleplay i Game, ze sprawdzanymi szkicami osobnymi dla każdego czatu;
 - szkice i rozbudowy map tworzone przez AI, jawne opisy, prywatną pamięć modelu oraz wiedzę o świecie przypisaną do dokładnego miejsca;
 - przenośny import i eksport z opcjonalną powiązaną wiedzą o świecie i grafikami;
 - obrazy referencyjne i tła lokalizacji, ze sprawdzanym zbiorczym generowaniem brakujących grafik;
@@ -44,7 +44,7 @@ Dostępne cele podróży trafiają do kontekstu modelu. Przy włączonych wybora
 
 ## Wybór właściwego powiązania mapy
 
-Biblioteka zawiera dwa zasoby wielokrotnego użytku zapisane na koncie, a każdy
+Biblioteka zawiera dwa zasoby wielokrotnego użytku zapisane w połączeniu, a każdy
 czat trzyma własną lokalizację bieżącą i własną historię. World Maps rozróżnia zasoby
 po wewnętrznym identyfikatorze, a nie po nazwie. Gdy nowo zapisany zasób
 miałby taką samą nazwę jak istniejący, World Maps dopisuje **(copy)** albo numer.
@@ -66,7 +66,7 @@ wiążącego wspólnego świata.
 
 ## Szybki start
 
-1. Otwórz sekcję **Agents** (agenci), kliknij **Agent organizer** i zainstaluj pakiet **World Maps**. Uruchom aplikację Marinara Engine ponownie, gdy pojawi się prośba, bo pakiet zawiera kod serwera.
+1. Otwórz **Biblioteka → Agenci**, znajdź **World Maps** w zakładce **Wszystkie** i kliknij **Pobierz**. Uruchom aplikację Marinara Engine ponownie, gdy pojawi się prośba, bo pakiet zawiera kod serwera.
 2. Otwórz czat Roleplay lub Game.
 3. Otwórz **Agents → World Maps** i włącz pakiet dla czatu. Da się go też włączyć w sekcji **Chat settings → Agents** (ustawienia czatu, agenci).
 4. Utwórz mapę przyciskiem **Use template**, **Create with AI** albo **Build manually**. Do istniejącego czatu można też zaimportować plik mapy.
@@ -80,13 +80,13 @@ Jeśli to nie zadziałało, zobacz sekcję [Brakuje pakietu World Maps w panelu 
 
 ## Instalacja i włączenie pakietu
 
-Strona World Maps pokazuje zainstalowaną wersję i gotowość pakietu, bibliotekę map świata przypisaną do konta, czat, na który jest nastawiona, oraz stan mapy w tym czacie. Instalacja pakietu tylko go udostępnia. Nie włącza go w każdym czacie.
+Strona World Maps pokazuje zainstalowaną wersję i gotowość pakietu, bibliotekę map świata przypisaną do połączenia, czat, na który jest nastawiona, oraz stan mapy w tym czacie. Instalacja pakietu tylko go udostępnia. Nie włącza go w każdym czacie.
 
 ### Roleplay
 
 1. Otwórz czat Roleplay i kliknij **Chat settings**.
 2. Włącz przełącznik **Enable agents** (włączenie agentów).
-3. W sekcji **Tracker agents** włącz pakiet **World Maps**.
+3. W sekcji **Narzędzia przygodowe** włącz pakiet **World Maps**.
 4. Otwórz edytor **Edit world map** albo bibliotekę **World map library**.
 
 Biblioteka działa tak samo, niezależnie od tego, gdzie ją otworzysz. Przycisk **Add to chat** tworzy niezależną kopię szablonu, a przycisk **Link to chat** podpina trwały wspólny świat.
@@ -103,11 +103,11 @@ z dróg konfiguracji:
 Po wybraniu opcji **Use template** okno wyboru pokazuje najpierw sekcję
 **Shared worlds**, a pod nią **Independent templates**:
 
-- **Use shared world** podpina nową grę do wiążącego świata zapisanego na
-  koncie. Gra i tak zachowuje własną lokalizację bieżącą, historię, migawki,
+- **Use shared world** podpina nową grę do wiążącego świata zapisanego w
+  połączeniu. Gra i tak zachowuje własną lokalizację bieżącą, historię, migawki,
   powiązania oraz nieopublikowane odkrycia.
 - **Use template** tworzy kopię roboczą należącą do gry i przeznaczoną do
-  sprawdzenia. Szablon na koncie nigdy nie jest zmieniany.
+  sprawdzenia. Szablon w połączeniu nigdy nie jest zmieniany.
 
 Lokalizacje z wybranego zasobu stają się hierarchicznym światem początkowym.
 Zwykła mapa Game nie jest używana w zastępstwie.
@@ -123,7 +123,7 @@ W bibliotece można utworzyć szablon ręcznie albo przyciskiem **Create with AI
 
 Każde użycie tworzy niezależną kopię roboczą. Późniejsze zmiany w szablonie nie zmieniają czatów, które go już skopiowały, a zmiany w czacie nie zmieniają szablonu.
 
-Szablony zachowują odwołania do grafik z Global gallery, wspólnej dla całego konta. Po użyciu przycisku **Save as template** w czacie World Maps przenosi wskazane grafiki czatu do Global gallery, a gdy identyczny wspólny obraz już tam jest, korzysta z niego ponownie. Wspólne są tylko grafiki. Każda zastosowana mapa nadal jest niezależną kopią.
+Szablony zachowują odwołania do grafik z Global gallery, wspólnej dla całego połączenia. Po użyciu przycisku **Zapisz jako szablon** w czacie World Maps przenosi wskazane grafiki czatu do Global gallery, a gdy identyczny wspólny obraz już tam jest, korzysta z niego ponownie. Wspólne są tylko grafiki. Każda zastosowana mapa nadal jest niezależną kopią.
 
 ## Podpięcie czatów do jednego wspólnego świata
 
@@ -515,7 +515,7 @@ negatywnego.
 
 ## Dostosowanie automatycznego promptu grafik
 
-Otwórz **Ustawienia → Obrazy i wideo → Nadpisania poleceń** i wybierz pozycję **Maps location artwork**. To globalny
+Otwórz **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Prompty** i wybierz pozycję **Maps location artwork**. To globalny
 szablon używany przy podglądzie i generowaniu automatycznych grafik lokalizacji.
 Zmienne mają składnię `${variableName}` i można je wstawiać z poziomu edytora.
 
@@ -673,7 +673,7 @@ dane. Nie edytuj wyeksportowanego pliku JSON, żeby obejść te zabezpieczenia.
 
 ### Brakuje pakietu World Maps w panelu Chat settings
 
-Zainstaluj pakiet i uruchom aplikację Marinara Engine ponownie. Czat musi być typu Roleplay albo Game. Włącz przełącznik **Enable agents**, a potem pakiet **World Maps** w sekcji **Tracker agents**.
+Zainstaluj pakiet i uruchom aplikację Marinara Engine ponownie. Czat musi być typu Roleplay albo Game. Włącz przełącznik **Włącz agentów**, a potem pakiet **World Maps** w sekcji **Narzędzia przygodowe**.
 
 ### Brakuje przycisku Add to chat albo Link to chat w bibliotece światów
 
@@ -724,7 +724,7 @@ Otwórz edytor i wybierz **Replace / start over**. W razie potrzeby najpierw zap
 
 ### Automatyczne prompty grafik zawierają niechciane treści
 
-- Zawsze pojawia się gatunek gry: otwórz **Ustawienia → Obrazy i wideo → Nadpisania poleceń → Maps location artwork**, usuń `${genreLine}` i zapisz.
+- Zawsze pojawia się gatunek gry: otwórz **Ustawienia → Media → Nadpisania promptów → Maps location artwork**, usuń `${genreLine}` i zapisz.
 - Styl kampanii pojawia się, choć ma być wyłączony: sprawdź opcję **Chat settings → Illustrator → Use campaign art style**. Przy wyłączonej opcji `${campaignArtStyle}` i `${campaignArtStyleLine}` są puste.
 - Punkt orientacyjny lokalizacji nadrzędnej pojawia się na każdym obrazie podrzędnym: unikaj `${parentLocationDescription}` i `${locationPath}` w szablonie, o ile nie są potrzebne.
 - Prompt negatywny zawiera nieoczekiwany tekst: popraw pole negatywne przed potwierdzeniem, a potem sprawdź globalne negatywne ustawienie obrazu. Szablon Maps buduje tylko prompt pozytywny.

@@ -23,7 +23,7 @@ Marinara는 모든 프롬프트에 페르소나를 담아 AI에 보냅니다. �
 
 ## Personas 페이지
 
-**Library → Personas**(라이브러리 → 페르소나)를 여세요. [Characters 페이지](library-organization.md#the-characters-page)와 같은 방식으로 동작합니다. 초상화 카드, **Import**, **New persona**(새 페르소나)(빈 상태나 템플릿으로 시작), 검색란, 정렬 메뉴(**A to Z**(오름차순), **Z to A**(내림차순), **Recent**(최근), **Newest**(최신순), **Oldest**(오래된순), **Most tokens**(토큰 많은 순), **Fewest tokens**(토큰 적은 순), **My order**(내 순서))와 카드 크기 옵션이 있습니다. Characters 페이지와 달리 **Tags** 버튼은 없습니다. 카드를 클릭하면 그 페르소나가 Persona Editor에서 열립니다.
+**Library → Personas**(라이브러리 → 페르소나)를 여세요. [Characters 페이지](library-organization.md#the-characters-page)와 같은 방식으로 동작합니다. 초상화 카드, **Import**, **New persona**(새 페르소나)(빈 상태나 템플릿으로 시작), 검색란, 정렬 메뉴(**A to Z**(오름차순), **Z to A**(내림차순), **Recent**(최근), **Newest**(최신순), **Oldest**(오래된순), **Most tokens**(토큰 많은 순), **Fewest tokens**(토큰 적은 순), **My order**(내 순서))와 카드 크기 옵션이 있습니다. Characters 페이지와 달리 **Tags** 버튼은 없습니다. **List view**(목록 보기)에서는 카드를 클릭하면 페르소나 편집기가 열립니다. **Grid view**(격자 보기)에서는 그림을 클릭해 페르소나를 크게 본 다음 **Edit persona**(페르소나 편집)를 클릭하면 편집기가 열립니다.
 
 Characters 페이지와 같은 도구를 쓸 수 있습니다. 카드의 **⋯** 메뉴(**Duplicate**, **Move to folder**(폴더로 이동), **Export**, **Select**, **Delete**), 카드를 끌어 **My order**로 정렬하기, **New folder**(새 폴더)(폴더 안에 폴더를 넣을 수 있습니다. [폴더 안의 폴더](library-organization.md#folders-inside-folders) 참고), **Select**로 여러 페르소나를 한 번에 `marinara-personas.zip`으로 내보내거나 삭제하기가 있습니다. [카드 작업](library-organization.md#a-cards-actions)을 참고하세요.
 
@@ -40,10 +40,10 @@ Characters 페이지와 같은 도구를 쓸 수 있습니다. 카드의 **⋯**
 | **Select**(선택) | 일괄 삭제와 내보내기를 위한 선택 모드를 켭니다. |
 | 검색 상자 | 플레이스홀더는 **Search personas/tags**(페르소나/태그 검색)입니다. 이름, 설명, 코멘트, 태그에서 찾습니다. 태그 검색은 [검색](library-organization.md#search)을 참고하세요. |
 | 정렬 드롭다운 | **Manual order**, **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens**(토큰 많은 순), **Fewest tokens**(토큰 적은 순)(예상 크기이며 각 행에도 표시됩니다). |
-| **New Folder**(새 폴더) | 폴더를 만듭니다. |
+| **New folder**(새 폴더) | 폴더를 만듭니다. |
 | **Tags**(태그) | 필터링할 태그 목록을 펼칩니다. |
 
-**Manual order**에서는 행을 끌거나, 포커스가 있는 행에서 <kbd>Alt</kbd>+<kbd>Up</kbd> 또는 <kbd>Alt</kbd>+<kbd>Down</kbd>을 누르세요. 터치스크린에서는 행을 길게 눌러 집어 드세요. 행에 마우스를 올리면 **Duplicate**(복제)와 **Delete**(삭제)가 나타납니다. 한 페이지에 다 담기지 않을 만큼 페르소나가 많으면 **Load more**(더 불러오기) 버튼이 나타납니다. 페르소나가 하나도 없으면 패널에 **No personas yet**(아직 페르소나가 없습니다)이라고 표시됩니다.
+**Manual order**에서는 행을 끌거나, 포커스가 있는 행에서 <kbd>Alt</kbd>+<kbd>Up</kbd> 또는 <kbd>Alt</kbd>+<kbd>Down</kbd>을 누르세요. 터치스크린에서는 행을 길게 눌러 집어 드세요. 행에 마우스를 올리면 **Duplicate**(복제)와 **Delete**(삭제)가 나타납니다. 페르소나가 많으면 스크롤할 때 더 불러옵니다. 페르소나가 하나도 없으면 패널에 **No personas yet**(아직 페르소나가 없습니다)이라고 표시됩니다.
 
 ## Persona Editor
 
@@ -51,13 +51,13 @@ Persona Editor는 자체 탭의 페이지로 열립니다. 위쪽 경로에는 *
 
 - **Save**. 저장할 내용이 없으면 **Saved**(저장됨)가 표시되고, 무언가를 바꾸면 **Unsaved changes**(저장하지 않은 변경 사항)와 **Save** 버튼이 표시됩니다. <kbd>Ctrl</kbd>+<kbd>S</kbd>(Mac에서는 <kbd>Cmd</kbd>+<kbd>S</kbd>)로도 저장할 수 있습니다. **Save**는 페르소나의 버전 번호를 유지합니다.
 - **Save version**(버전 저장). **Save** 옆의 화살표를 누르면 **Save**와 **Save version**이 표시됩니다. **Save version**은 [Character Editor](creating-and-editing-characters.md)에서처럼 버전 번호를 한 단계 올립니다(1.0 → 1.1). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>(Mac에서는 <kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd>)로도 같은 작업을 할 수 있습니다.
-- **⋯**(**More actions**(추가 작업)) 메뉴에는 **Ask Professor Mari**(Mari 교수님에게 묻기), **Export Persona**(페르소나 내보내기), **Move to Characters**(캐릭터로 이동), **Add persona as character**(페르소나를 캐릭터로 추가), **Duplicate persona**(페르소나 복제), **Delete persona**(페르소나 삭제)가 있습니다.
+- **⋯**(**More actions**(추가 작업)) 메뉴에는 **Ask Professor Mari**(Mari 교수님에게 묻기), **Export persona**(페르소나 내보내기), **Move to Characters**(캐릭터로 이동), **Add persona as character**(페르소나를 캐릭터로 추가), **Duplicate persona**(페르소나 복제), **Delete persona**(페르소나 삭제)가 있습니다.
 
 왼쪽에는 아바타(**Add a picture**(사진 추가)와 **Upload**(업로드). 이미지 생성 연결을 설정해 두었다면 마법봉 버튼으로 그림을 생성할 수도 있습니다), `Modern AU version` 같은 짧은 라벨을 쓰는 제목이나 코멘트 입력란, 태그, **Ask Professor Mari**, **Help me fill this**(채우는 것 도와주기)가 있습니다.
 
 자동으로 저장되는 내용은 없습니다. 저장하지 않은 변경 사항이 있는 상태로 편집기를 나가면 Marinara가 먼저 **Save**, **Don't save**(저장 안 함), **Keep editing**(계속 편집) 중 하나를 고르도록 묻습니다.
 
-**On this persona**(이 페르소나에 적용)에는 페르소나의 구성 요소인 **Card**(**Description** 포함), **Persona lorebook**(페르소나 로어북), **Details**(세부 정보)가 나열됩니다. 클릭하면 해당 부분으로 이동합니다. 나머지 요소에는 **+** 가 붙어 있습니다. **Images**(이미지), **Colors**(색상), **Conversation profile**(대화 프로필), **Roleplay stats**(롤플레이 스탯), **Game Mode**(게임 모드)를 클릭하면 페이지에 추가됩니다.
+**On this persona**(이 페르소나에 적용)에는 페르소나의 구성 요소인 **Card**(**Description** 포함), **Persona lorebook**(페르소나 로어북), **Details**(세부 정보)가 나열됩니다. 클릭하면 해당 부분으로 이동합니다. 나머지 요소에는 **+** 가 붙어 있습니다. **Images**(이미지), **Colors**(색상), **Conversation profile**(대화 프로필), **Roleplay stats**(롤플레이 스탯), **Game mode**(게임 모드)를 클릭하면 페이지에 추가됩니다.
 
 창이 매우 넓으면 페르소나 편집기에도 Character Editor와 같은 **Inspector**(검사기)가 필드 옆에 표시됩니다([매우 넓은 창의 Inspector](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window) 참고). **Preview**(미리보기)에는 페르소나의 **Description**, **Personality**(성격), **Appearance**(모양), **Backstory**(배경 이야기)가 표시되고 `{{user}}`는 페르소나 이름으로 표시됩니다. **Chats with this persona**(이 페르소나로 하는 채팅)도 있습니다.
 
@@ -69,9 +69,9 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 | **Card** | 아래 [Card](#card)을 참고하세요. |
 | **Conversation profile** | Conversation(대화) 모드에서만 쓰이는 필드. [Conversation Mode 프로필](../conversation/profiles.md)을 참고하세요. |
 | **Lorebook** | 이 페르소나가 채팅에 있을 때 작동하는 로어북 항목을 연결합니다. [로어북 개요](../lorebooks/overview.md)를 참고하세요. |
-| **Images** | **Character Sheet**(캐릭터 시트), **Sprites**(스프라이트)(Game과 Roleplay에서 쓰는 캐릭터 그림. **Facial Expressions**, **Full-body**, **Clips**, **Upload folder**(폴더 업로드) 포함), **Gallery**(갤러리)(참고 이미지와 동영상. **Upload persona images**(페르소나 이미지 업로드), **Upload persona videos**(페르소나 동영상 업로드) 포함)가 있습니다. [캐릭터 스프라이트](sprites.md)와 [캐릭터와 페르소나 갤러리](galleries.md)를 참고하세요. |
+| **Images** | **Character sheet**(캐릭터 시트), **Sprites**(스프라이트)(Game과 Roleplay에서 쓰는 캐릭터 그림. **Facial expressions**, **Full-body**, **Clips**, **Upload folder**(폴더 업로드) 포함), **Gallery**(갤러리)(참고 이미지와 동영상. **Upload persona images**(페르소나 이미지 업로드), **Upload persona videos**(페르소나 동영상 업로드) 포함)가 있습니다. [캐릭터 스프라이트](sprites.md)와 [캐릭터와 페르소나 갤러리](galleries.md)를 참고하세요. |
 | **Colors** | 이름, 대사, 메시지 말풍선 색상. [캐릭터 색상과 롤플레이 스탯](colors-and-stats.md)을 참고하세요. |
-| **Roleplay stats**와 **Game Mode** | 상태 막대, RPG 속성, Game Mode 블록. 아래 [Roleplay stats와 Game Mode](#roleplay-stats-and-game-mode)를 참고하세요. |
+| **Roleplay stats**와 **Game mode** | 상태 막대, RPG 속성, Game Mode 블록. 아래 [Roleplay stats와 Game Mode](#roleplay-stats-and-game-mode)를 참고하세요. |
 
 **Details**에는 다음이 표시됩니다.
 
@@ -120,17 +120,17 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 
 **Tracker custom fields**(트래커 사용자 지정 필드)는 부상처럼 트래커가 최신 상태로 유지하는 텍스트 필드입니다. [트래커 커스텀 필드](colors-and-stats.md#tracker-custom-fields)를 참고하세요.
 
-**Game Mode** 아래의 **Game Mode icon**(Game Mode 아이콘) 블록은 Game Mode 전투에서 내 토큰에 표시할 그림을 정합니다. [Game Mode 아이콘](colors-and-stats.md#game-mode-icon)을 참고하세요. Game Mode 규칙 집합(테이블톱 방식 게임용 규칙 모음)이 설치되어 있으면 **Ruleset sheets**(룰셋 시트) 블록에 그 규칙 집합에서 쓸 내 시작 빌드가 들어갑니다. [규칙 집합 시트](colors-and-stats.md#ruleset-sheets)를 참고하세요. 여기서 정한 값은 새 채팅을 시작할 때의 기본값입니다.
+**Game mode** 아래의 **Game mode icon**(Game Mode 아이콘) 블록은 Game Mode 전투에서 내 토큰에 표시할 그림을 정합니다. [Game Mode 아이콘](colors-and-stats.md#game-mode-icon)을 참고하세요. Game Mode 규칙 집합(테이블톱 방식 게임용 규칙 모음)이 설치되어 있으면 **Ruleset sheets**(룰셋 시트) 블록에 그 규칙 집합에서 쓸 내 시작 빌드가 들어갑니다. [규칙 집합 시트](colors-and-stats.md#ruleset-sheets)를 참고하세요. 여기서 정한 값은 새 채팅을 시작할 때의 기본값입니다.
 
 ## 페르소나 가져오기와 내보내기
 
 가져오려면 **Personas** 페이지에서 **Import**를 클릭하세요. **Import persona** 창은 `.marinara` 파일과 `.json` 파일을 받으며, 여러 파일을 한꺼번에 가져올 수도 있습니다. Marinara 파일은 페르소나 정보 전체와 스프라이트, 갤러리 구성까지 복원합니다. 다른 도구에서 만든 일반 JSON 파일은 필드를 하나씩 대응시켜 새 페르소나로 만듭니다. 이름은 반드시 있어야 합니다. 파일마다 성공 또는 실패 표시가 나타납니다.
 
-내보내려면 편집기에서 **⋯** 를 클릭한 다음 **Export Persona**를 클릭하거나, 선택 모드에서 **Export**(내보내기)를 사용하세요. **Export Persona** 창에서는 두 가지 형식을 고를 수 있습니다.
+내보내려면 편집기에서 **⋯** 를 클릭한 다음 **Export persona**를 클릭하거나, 선택 모드에서 **Export**(내보내기)를 사용하세요. **Export persona** 창에서는 두 가지 형식을 고를 수 있습니다.
 
 | 형식 | 결과 |
 | --- | --- |
-| **Marinara Native** | Marinara 페르소나 정보, 스프라이트, 연결된 로어북을 모두 담습니다. Marinara를 설치한 환경끼리 페르소나를 옮길 때 쓰세요. |
+| **Marinara native** | Marinara 페르소나 정보, 스프라이트, 연결된 로어북을 모두 담습니다. Marinara를 설치한 환경끼리 페르소나를 옮길 때 쓰세요. |
 | **Compatible JSON** | 다른 도구용으로 기본 페르소나 필드만 담습니다. |
 
 일괄 내보내기를 하면 페르소나마다 파일이 하나씩 든 zip 파일 하나를 다운로드합니다.
@@ -139,7 +139,7 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 
 복제하려면 행에서 **Duplicate**를 클릭하거나 편집기의 **⋯** 메뉴에서 **Duplicate persona**를 클릭하세요. 복사본의 이름은 "{original name} (Copy)"이며, 카드 필드, 색상, 스탯, Convo 필드가 모두 유지됩니다. 어느 채팅의 페르소나도 바뀌지 않습니다.
 
-삭제하려면 행이나 편집기의 **⋯** 메뉴에서 **Delete**를 클릭한 다음 확인하세요. 페르소나가 **Recently deleted**로 이동하며, 확인 메시지에 **Undo**(되돌리기)가 있습니다. 30일 동안 [최근 삭제한 항목](../chats/managing-chats.md#recently-deleted)에서 복원할 수 있습니다. 열려면 Chats 목록 위쪽의 **Recently deleted**(복원 화살표가 있는 휴지통)를 클릭하거나 **Settings → Data → Recently deleted**(설정 → 데이터 → 최근 삭제 항목)로 이동한 다음, **Show**(표시) 메뉴에서 **Personas**를 고르세요. 여러 개를 삭제하려면 **Select**를 클릭하고 페르소나를 체크한 다음 선택 막대에서 **Delete**를 사용하세요. 삭제에 실패하면 해당 페르소나가 선택된 채로 남으므로 다시 시도할 수 있습니다.
+삭제하려면 행이나 편집기의 **⋯** 메뉴에서 **Delete**를 클릭한 다음 확인하세요. 페르소나가 **Recently deleted**로 이동하며, 확인 메시지에 **Undo**(되돌리기)가 있습니다. 30일 동안 [최근 삭제한 항목](../chats/managing-chats.md#recently-deleted)에서 복원할 수 있습니다. 열려면 Chats 목록 위쪽의 **Recently deleted**(복원 화살표가 있는 휴지통)를 클릭하거나 **Settings → Data → Recently deleted**(설정 → 데이터 → 최근 삭제 항목)로 이동한 다음, **Show**(표시) 메뉴에서 **Personas**를 고르세요. 여러 개를 삭제하려면 **More actions**(**⋯**)를 클릭한 다음 **Select personas**(페르소나 선택)를 클릭하고 페르소나를 체크한 다음 선택 막대에서 **Delete**를 사용하세요. 삭제에 실패하면 해당 페르소나가 선택된 채로 남으므로 다시 시도할 수 있습니다.
 
 <a id="move-a-card-between-characters-and-personas"></a>
 
@@ -158,7 +158,7 @@ Persona Editor의 **…** 메뉴에 있는 **Move to Characters**와 Character E
 
 ## 페르소나를 캐릭터로 추가하기
 
-편집기의 **⋯** 메뉴에 있는 **Add persona as character**는 내 캐릭터에 새 카드를 만듭니다. 이름, 설명, 성격, 시나리오, 배경 이야기, 외모, 태그, 제작자, 버전, 아바타를 복사합니다. 페르소나는 그대로 남습니다. 새 카드를 편집하려면 [캐릭터 만들기와 편집](creating-and-editing-characters.md)을 참고하세요.
+편집기의 **⋯** 메뉴에 있는 **Add persona as character**는 내 캐릭터에 새 카드를 만듭니다. 카드의 필드와 아바타를 복사하지만 갤러리와 캐릭터 시트는 복사하지 않습니다. 새 카드에서는 아바타 자르기, 갤러리에서 가져온 **Game mode icon**(게임 모드 아이콘), 대체 필드를 사용하는 채팅의 세 가지를 다시 설정하세요. 페르소나는 그대로 남습니다. 새 카드를 편집하려면 [캐릭터 만들기와 편집](creating-and-editing-characters.md)을 참고하세요.
 
 ## 관련 가이드
 

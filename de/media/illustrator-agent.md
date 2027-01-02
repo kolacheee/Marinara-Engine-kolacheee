@@ -16,7 +16,7 @@ Den Prompt schreibt der Illustrator selbst, das Bild zeichnet aber ein separates
 
 Ein Bildmodell gibst du ihm auf einem dieser Wege.
 
-1. Leg im Panel **Connections** (Verbindungen) im Tab **Jobs** (Aufgaben) die Aufgabe **Images** (Bilder) fest.
+1. Leg auf dem Tab **Aufgaben** die Aufgabe **Bilder** fest (**Bibliothek → Verbindungen**, dann **Aufgaben ›** unter **Hauptmodell**).
 2. Oder gib dem Illustrator im Fenster **Open setup** (Einrichtung öffnen) ein eigenes Bildmodell.
 3. Oder wähle eines nur für diesen Chat in der Liste **Image model** (Bildmodell) auf der Illustrator-Karte in den **Chat settings**.
 
@@ -24,12 +24,12 @@ Findet die App kein Bildmodell, schlägt das Bild fehl, und du wirst aufgeforder
 
 ## Den Illustrator aktivieren
 
-Bevor du loslegst: Installiere **Illustrator** über **Agent organizer** (Agentenverwaltung). Siehe [Agenten im Überblick](../agents/agents-overview.md).
+Bevor du loslegst: Installiere **Illustrator** über **Bibliothek → Agenten**. Siehe [Agenten im Überblick](../agents/agents-overview.md).
 
 1. Öffne den Roleplay-Chat, den du illustrieren möchtest.
 2. Öffne die **Chat settings** (Chat-Einstellungen) und such **Agents**.
 3. Schalte **Enable agents** (Agenten aktivieren) ein.
-4. Such in der Gruppe **Misc agents** den **Illustrator** und füge ihn über die Plus-Schaltfläche hinzu.
+4. Such in der Gruppe **Bild & Ton** den **Illustrator** und füge ihn über die Plus-Schaltfläche hinzu.
 
 Eine **Illustrator**-Karte mit eigenen Optionen erscheint. Agenten verbrauchen zusätzliche Tokens und können pro Zug weitere Modellaufrufe auslösen. Die Token-Schätzungen beziehen sich nur auf die Agent-Anweisungen.
 
@@ -37,7 +37,20 @@ Eine **Illustrator**-Karte mit eigenen Optionen erscheint. Agenten verbrauchen z
 
 ### Game mode: der Schalter Game Illustrator
 
-Im Game mode gibt es keine Auswahl **Prompt mode**. Öffne die **Chat settings** des Spiels, such unter **Agents** (Agenten) den **Illustrator** und schalte **Game Illustrator** ein. Er erstellt beim Spielen Szenenillustrationen, Charakterporträts und Ortshintergründe. Darunter erscheinen dann seine weiteren Optionen, etwa **Automatic visuals** (automatische Bilder) und **Prompt model** (Prompt-Modell).
+Im Game Mode gibt es weder **Prompt-Modus** noch **Prompt-Modell**. Öffne die **Chat-Einstellungen** des Spiels, dann **Agenten**, und schalte auf der Karte **Illustrator** **Game Illustrator** ein („Während des Spiels automatisch Szenenillustrationen, NPC-Porträts und Ortshintergründe generieren“).
+
+Der Schalter ist auch da, wenn du noch keine Agenten heruntergeladen hast. Wähle dann auf derselben Karte ein **Bildmodell**. Bis beides eingestellt ist, bleibt **Hintergrund generieren** im Fenster **Spiel-Assets** des Spiels ausgegraut und nennt, was fehlt. Der Link **Illustrator-Einstellungen öffnen** führt dich zur Karte.
+
+## Sehen, was für das nächste Bild verwendet wird
+
+Oben auf der Karte **Illustrator** in einem Roleplay-Chat steht die Übersicht **Nächstes Bild in diesem Chat**. Sie beantwortet die Frage „Welches Modell zeichnet das?“, bevor du etwas ausgibst:
+
+- **Bildmodell** zeichnet das Bild. **Falls es fehlschlägt** ist das Modell, das einspringt.
+- **Modell für den Prompt** ist das Modell, das den Prompt schreibt.
+- **Stil** ist das Stilprofil.
+- **Referenzbilder** sagt, ob die Bilder der Charaktere ans Bildmodell, an den Prompt-Schreiber, an beide oder an keines gehen. Bei einem ComfyUI-Workflow steht dort auch, wie viele Bildplätze der Workflow hat.
+
+Neben jedem Wert steht, woher er kommt, etwa **Dieser Chat**, **Illustrator-Einrichtung** oder **Standard für „Bilder“**. Klick darauf, um die Einstellung zu öffnen. Conversation-Chats mit eingeschalteten Selfies zeigen dieselbe Übersicht als **Nächstes Selfie in diesem Chat**.
 
 ## Einen Kunststil wählen
 
@@ -64,7 +77,7 @@ Das Bild selbst zeichnet das Bildmodell, das du unter **Bevor du loslegst** fest
 
 ## Charaktere einheitlich halten
 
-Zwei Einstellungen auf der Karte sorgen dafür, dass Charaktere auf allen Bildern gleich aussehen. Beide sind anfangs aus.
+Zwei Einstellungen auf der Karte helfen, dass Charaktere auf verschiedenen Bildern gleich aussehen. **Aussehen aus der Karte anhängen** ist für Bilder standardmäßig an, weil es nur Text ergänzt und nichts zusätzlich kostet. **Avatar-Referenzen senden** ist standardmäßig aus. Bei bereits vor dieser Vorgabe eingerichteten Illustrators hat Marinara es einmal eingeschaltet, weil sich ein unverändertes Aus nicht von einem bewusst gewählten unterscheiden ließ. Wenn du es aus haben möchtest, schalte es am Agenten oder in einem Chat wieder aus; dann bleibt es aus.
 
 **Attach card appearance** (Aussehen der Karte anhängen) hängt den gespeicherten Aussehen-Text jedes sichtbaren Charakters an den Bild-Prompt an. In einem Roleplay-Chat ist es eine Liste mit vier Optionen.
 
@@ -121,7 +134,7 @@ Clips nutzen das Videomodell unter **Scene videos** (Szenenvideos), und jeder Cl
 - Mit **Clips only** ist jeder Lauf ein Clip, das **Video run interval** bestimmt, wie oft Illustrator läuft, und das **Image run interval** wird ausgeblendet.
 - Ein Chat ohne eigenen Wert nutzt das **Video run interval** aus dem Fenster **Open setup**, sonst 5.
 - **0**: Illustrator erstellt nicht automatisch Clips. Das gilt auch für `[illustrate]`-Anfragen, die stattdessen ein Bild bekommen.
-- Eine Antwort erhält höchstens **Max. Videos pro Antwort** Clips. Die Einstellung steht unter **Einstellungen → Bilder und Videos → Videogenerierung** (Einstellungen → Generierungen → Videogenerierung).
+- Eine Antwort erhält höchstens **Videos pro Antwort** Clips (**Einstellungen → Medien → Videogenerierung**).
 - Du kannst weiterhin ein Bild aus der Gallery animieren. Mit **Clips only** erzeugt die Schaltfläche **Illustrate** einer Nachricht einen Clip.
 - Ein Swipe einer Antwort mit Clip zählt als neue Antwort und kann einen eigenen Clip bekommen. Der frühere Swipe behält seinen Clip.
 
@@ -146,7 +159,7 @@ Illustrator zeichnet auch Hintergründe. Auf der Illustrator-Karte unter **Chat-
 - **Tageszeitversionen von Hintergründen** malt den aktuellen Hintergrund bei Morgengrauen, Tag, Sonnenuntergang oder Nacht neu, wenn sich die Tageszeit der Geschichte ändert.
 - **Prüfungen durch das Decision-Modell** lässt ein Decision-Modell jede Antwort auf neue Orte, neues Wetter oder eine neue Tageszeit prüfen, damit Hintergründe nicht auf das Ausführungsintervall warten müssen.
 
-Alle sind standardmäßig aus. Siehe [Wetterversionen von Hintergründen](../roleplay/backgrounds.md#weather-versions-of-backgrounds).
+Alle drei sind standardmäßig aus. Siehe [Vom Illustrator erstellte Hintergründe](scene-backgrounds.md).
 
 <a id="check-pictures-with-a-decision-model"></a>
 
@@ -157,7 +170,7 @@ Mit einem eingebauten [Decision-Modell, das Bilder liest](../connections/decisio
 - **Bildprüfung** sieht sich jedes neue Bild, jede Wetterversion und jedes Selfie an und prüft, ob es das Gewünschte zeigt. Ein Selfie wird auch mit dem Avatar des Charakters verglichen. **Bei Abweichung ein weiteres erstellen** zeichnet das Bild noch einmal, wenn es die Prüfung nicht besteht. **Immer zwei erstellen und das bessere behalten** zeichnet zwei Bilder und behält das bessere. Jedes zusätzliche Bild ist eine weitere Bildgenerierung.
 - **Zusätzlich prüfen** (unter **Bildprüfung**) ergänzt deine eigenen Prüfungen, eine pro Zeile, höchstens 6, etwa `Kaelen has short red hair`. Beginne eine Zeile mit `not:`, wenn das Bild etwas nicht zeigen soll, etwa `not: The picture has writing or a watermark`.
 - **Bild überspringen, wenn das Motiv schon im neuesten Bild zu sehen ist** vergleicht das neueste Bild im Chat mit dem geplanten Bild und erstellt das neue Bild nicht, wenn es das neueste wiederholen würde. Bilder, um die du bittest, werden immer erstellt.
-- **Einen zum Ort passenden Hintergrund aus der Bibliothek wiederverwenden** hilft bei **Szenenhintergründe generieren**: Ist kein Bibliothekshintergrund nach einem neuen Ort benannt, sieht sich das Decision-Modell bis zu 4 Bibliothekshintergründe an, deren Namen ein Wort mit dem Ort teilen. Es zeigt dann einen passenden Bibliothekshintergrund, statt einen neuen zu zeichnen. Wenn dein **Embeddings**-Modell Bilder liest, etwa das integrierte Nemotron-3.5-Embed-1B, prüft das Decision-Modell zuerst die 2 Hintergründe, die dem Ort optisch am ähnlichsten sind, auch wenn ihre Namen kein Wort mit ihm teilen (siehe [Integriertes Embedding-Modell](../connections/providers-reference.md#built-in-embedding-model)).
+- **Einen zum Ort passenden Hintergrund aus der Bibliothek wiederverwenden** zeigt einen Bibliothekshintergrund, der zum neuen Ort passt, statt einen zu zeichnen. Wenn dein **Embeddings**-Modell Bilder liest, etwa das eingebaute Nemotron-3.5-Embed-1B, kommen die 2 Hintergründe zuerst, die dem Ort optisch am ähnlichsten sind, auch wenn ihre Namen kein Wort mit ihm teilen. Siehe [Vorhandene Bilder wiederverwenden](scene-backgrounds.md#reusing-pictures-you-already-have).
 
 In einem Conversation-Chat findest du **Bildprüfung** für Selfies auf der Illustrator-Karte.
 
@@ -173,15 +186,15 @@ Feste Merkmale stammen aus dem Feld **Appearance**. Enthält es bereits Danbooru
 
 Ist **Attach card appearance** an, bekommt das Modell außerdem den vollständigen Appearance-Text jeder Karte und Persona im Chat, damit der Text langer Karten und von Ensemble-Karten (Karten, die mehrere Charaktere beschreiben) nicht abgeschnitten wird. Ensemble-Karten, die mehrere Charaktere als `[NAME] tags | [NAME] tags` beschreiben, werden nach Charakteren aufgeteilt. Das Modell kopiert feste Merkmale in die passende Figurenbeschreibung, behandelt die Kleidungs-Tags der Karte als Vorgabe, die der Tracker oder die Szene überschreibt, und ignoriert Charaktere, die nicht in der Szene vorkommen. Kommen Figurenbeschreibungen zurück, fügt Marinara dem Haupt-Prompt nur für einen sichtbaren Charakter eine Aussehenszeile hinzu, dem das Modell keine Figurenbeschreibung mitgegeben hat. Lässt das Modell die Figurenbeschreibungen ganz weg, fügt Marinara die Zeile nur für die Charaktere hinzu, die es als sichtbar aufgeführt hat, und lässt einen aus, dessen Tags schon im Haupt-Prompt stehen.
 
-Du musst nichts einstellen. Figurenbeschreibungen gibt es nur bei NovelAI auf dem eigenen Host des Anbieters; ein Proxy oder ein anderer Dienst ist nicht betroffen. Ist **Bild- und Video-Prompts prüfen** (Medien-Prompts vor dem Senden anzeigen) an, listet das Prüffenster die Figurenbeschreibungen schreibgeschützt unter dem Haupt-Prompt auf. Den Haupt-Prompt bearbeitest du wie gewohnt.
+Du musst nichts einstellen. Figurenbeschreibungen gibt es nur bei NovelAI auf dem eigenen Host des Anbieters; ein Proxy oder ein anderer Dienst ist nicht betroffen. Ist **Prompts vor dem Senden prüfen** an, listet das Prüffenster die Figurenbeschreibungen schreibgeschützt unter dem Haupt-Prompt auf. Den Haupt-Prompt bearbeitest du wie gewohnt.
 
 ## Galeriespeicherung und Prompt-Ansicht
 
-Unter **Settings → Images & video → Overall generations** (Einstellungen → Bilder und Videos → Allgemeine Generierungen) ist **Save generated images to character galleries** (Erzeugte Bilder in Charaktergalerien speichern) standardmäßig an. Schalte es aus, damit Chat-Illustrationen und Selfies nicht mehr in die Galerien der dargestellten Charaktere und Personas aufgenommen werden. Die Bilder erscheinen weiterhin im Gespräch und in der Gallery des Chats, und ausdrückliches Speichern in einer Galerie funktioniert weiterhin. Vorhandene Einträge bleiben unverändert. Galerien teilen sich die Bilddateien; diese Einstellung steuert also, welche Galerien ein Bild aufführen. Sie löscht keine Dateien.
+Unter **Bibliothek → Chat-Setups → Bildeinstellungen → Standardwerte** ist **Erzeugte Bilder automatisch in Charaktergalerien speichern** standardmäßig an. Schalte es aus, damit Chat-Illustrationen und Selfies nicht mehr in die Galerien der dargestellten Charaktere und Personas aufgenommen werden. Die Bilder erscheinen weiterhin im Gespräch und in der Gallery des Chats, und ausdrückliches Speichern in einer Galerie funktioniert weiterhin. Vorhandene Einträge bleiben unverändert. Galerien teilen sich die Bilddateien; diese Einstellung steuert also, welche Galerien ein Bild aufführen. Sie löscht keine Dateien.
 
 Bei neuen NovelAI-Illustrationen zeigt die Bildansicht den Szenen- und Stil-Prompt und danach die positiven Figurenbeschreibungen, getrennt durch ` | `. Der gespeicherte Galerie-Prompt ist derselbe.
 
-Um eine Illustration mit geändertem Prompt neu zu zeichnen, ohne die Antwort neu zu generieren, öffne sie und nutze **Regenerate image** (Bild neu generieren). Siehe [Ein Bild neu generieren](scene-backgrounds.md#regenerating-an-image).
+Um eine Illustration mit geändertem Prompt neu zu zeichnen, ohne die Antwort neu zu generieren, öffne sie und nutze **Bild neu generieren**. Siehe [Ein Bild neu generieren](../chats/chat-gallery.md#regenerating-an-image).
 
 Um eine frühere Roleplay-Nachricht oder einen Bereich zu illustrieren, nutze `/illustrate range=12` oder `/illustrate range=12-18`. Siehe [Slash-Befehle](../chats/slash-commands.md).
 
@@ -189,6 +202,7 @@ Um eine frühere Roleplay-Nachricht oder einen Bereich zu illustrieren, nutze `/
 
 - [Anbieter für Bildgenerierung und Einrichtung](image-providers.md)
 - [Bild-Stilprofile](style-profiles.md)
-- [Szenen-Hintergründe und die Gallery](scene-backgrounds.md)
+- [Vom Illustrator erstellte Hintergründe](scene-backgrounds.md)
+- [Die Chat-Galerie](../chats/chat-gallery.md)
 - [Agenten: KI-Helfer für deine Chats](../agents/agents-overview.md)
 - [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md)

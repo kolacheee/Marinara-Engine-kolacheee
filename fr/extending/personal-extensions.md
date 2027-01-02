@@ -6,7 +6,7 @@ Une Personal extension (extension personnelle) est un petit morceau de code qui 
 
 | Nom | Ce que c'est |
 | --- | --- |
-| Personal extension (extension personnelle) | Une extension que Professor Mari a écrite pour toi. Elle apparaît comme brouillon dans **Settings → Addons** (Paramètres → Modules complémentaires). |
+| Personal extension (extension personnelle) | Une extension que Professor Mari a écrite pour toi. Elle apparaît comme brouillon dans **Bibliothèque → Extensions**. |
 | External extension (extension externe) | Une extension écrite par quelqu'un d'autre, ou par toi. Elle demande les étapes supplémentaires décrites dans [Autoriser les imports tiers](#allow-third-party-imports). |
 | Browser extension (extension navigateur) | S'exécute dans ton navigateur, dans un bac à sable. Sûre par défaut. |
 | Server extension (extension serveur) | S'exécute sur l'ordinateur qui fait tourner Marinara, dans un bac à sable du système d'exploitation. Demande une plateforme prise en charge. |
@@ -14,22 +14,22 @@ Une Personal extension (extension personnelle) est un petit morceau de code qui 
 
 ## Installer une extension partagée par quelqu'un
 
-Avant de commencer, fais les deux étapes décrites dans [Autoriser les imports tiers](#allow-third-party-imports). Sans elles, les boutons d'import sont masqués.
+Avant de commencer, fais les deux étapes décrites dans [Autoriser les imports tiers](#allow-third-party-imports). Tant que les deux ne sont pas faites, **Importer** sur la page Extensions les explique au lieu d'ouvrir un sélecteur de fichier.
 
-1. Ouvre **Settings → Addons**. Sous **External extensions** (extensions externes), choisis **Import extension file** (importer un fichier d'extension) pour un fichier `.zip`, `.json`, `.css` ou `.js`, ou **Import extension folder** (importer un dossier d'extension) pour un dossier.
+1. Ouvre **Bibliothèque → Extensions**. Clique sur **Importer** pour un fichier `.zip`, `.json`, `.css` ou `.js`, ou sur **Importer un dossier** pour un dossier. Dans la disposition classique, ce sont **Importer un fichier d'extension** et **Importer un dossier d'extension** sous **Extensions externes**.
 2. Ouvre le nouveau brouillon. Il est désactivé et affiche son code ainsi qu'une empreinte (hash), une courte signature de ce code exact (Marinara utilise SHA-256).
 3. Lis le code et la liste **Requested access** (accès demandés).
-4. Choisis **Enable** (activer), puis **Run exact code** (exécuter ce code exact), seulement si tu acceptes cette version exacte. L'extension apparaît alors comme activée.
+4. Choisis **Examiner et exécuter** seulement si tu acceptes cette version exacte. L'extension apparaît alors comme activée.
 
-Si ça n'a pas marché : si les boutons d'import manquent, l'une des deux étapes n'est pas faite.
+Si ça n'a pas marché : si **Importer** ouvre **Les imports d'extensions tierces sont désactivés** au lieu d'un sélecteur de fichier, l'une des deux étapes n'est pas faite. Son bouton **Ouvrir les paramètres de Sécurité** t'amène à la seconde étape. Après avoir modifié `.env`, recharge la page. Voir [Interrupteurs de fonctionnalités](../settings/features.md#server-switches-in-env) pour savoir quand un redémarrage est nécessaire.
 
 ## Examiner une extension de Professor Mari
 
 Avant de commencer, demande à [Professor Mari](../home/professor-mari.md) de créer une extension. Elle peut enregistrer le code, mais elle ne peut ni l'approuver ni l'activer. Cette section n'a ni bouton New Draft, ni contrôle d'import.
 
-1. Ouvre **Settings → Addons → Personal extensions** (Paramètres → Modules complémentaires → Extensions personnelles). Sans brouillon, la section affiche : "Ask Professor Mari to create an extension."
-2. Ouvre le brouillon et lis le code. Vérifie l'empreinte et la liste **Requested access**.
-3. Choisis **Enable**, puis **Run exact code**, seulement si tu acceptes cette version exacte.
+1. Ouvre **Bibliothèque → Extensions**. Sans extension, la page indique : "Demande à Professor Mari d'en écrire une pour toi. Rien ne s'exécute tant que tu ne l'actives pas et n'approuves pas son code exact."
+2. Ouvre le brouillon et lis le code. Vérifie l'empreinte et la liste **Accès** (**Accès demandés** dans la disposition classique).
+3. Active **Activé** en haut de l'extension seulement si tu acceptes cette version exacte. Tu l'approuves dans la fenêtre de vérification qui s'ouvre. Dans la disposition classique, le bouton est **Examiner et exécuter**.
 
 Tout brouillon arrive désactivé. Toute modification du code, tout changement de permission ou toute révision restaurée désactive l'extension et demande une nouvelle approbation.
 
@@ -77,12 +77,12 @@ Sous Windows et Android, il n'existe aucun bac à sable de processus pris en cha
 
 Les imports tiers sont verrouillés et masqués par défaut, parce qu'ils exécutent du code écrit par d'autres personnes. Deux étapes les déverrouillent. La première est l'autorisation de la personne qui gère le serveur, la seconde est ton acceptation :
 
-1. Sur l'ordinateur qui exécute Marinara, définis `ENABLE_EXTERNAL_EXTENSIONS=true` dans le fichier `.env` et attends un instant. Pas besoin de redémarrer Marinara. Consulte la [référence de configuration du serveur](../CONFIGURATION.md).
-2. Ouvre **Settings → Advanced → Danger zone** (Paramètres → Avancé → Zone de danger), descends sous les contrôles de suppression des données, lis l'avertissement, puis active **Allow third-party extension imports** (autoriser les imports d'extensions tierces).
+1. Sur l'ordinateur qui exécute Marinara, définis `ENABLE_EXTERNAL_EXTENSIONS=true` dans le fichier `.env`. Marinara prend en compte le changement tout seul ; recharge la page. Voir [Interrupteurs de fonctionnalités](../settings/features.md#server-switches-in-env).
+2. Ouvre **Paramètres → Avancé → Sécurité**, lis l'avertissement et active **Autoriser les imports d'extensions tierces**.
 
-> **Remarque :** ces étapes ne fonctionnent pas quand Marinara tourne sur ton téléphone ou ta tablette dans l'[application Android](../installation/android-app.md) ou l'[application pour iPhone et iPad](../installation/iphone-app.md). L'interrupteur y reste désactivé. Pour utiliser les extensions d'autres personnes, connecte l'application à un Marinara sur un ordinateur : va dans **Settings → Advanced → Engine in this app** (Paramètres → Avancé → Engine dans cette application) et touche **Connect to another device** (se connecter à un autre appareil). Les Browser extensions que Professor Mari écrit pour toi sur le téléphone fonctionnent.
+> **Remarque :** ces étapes ne fonctionnent pas quand Marinara tourne sur ton téléphone ou ta tablette dans l'[application Android](../installation/android-app.md) ou l'[application pour iPhone et iPad](../installation/iphone-app.md). L'interrupteur n'y est pas. Pour utiliser les extensions d'autres personnes, connecte l'application à un Marinara sur un ordinateur : va dans **Paramètres → Avancé → Engine dans cette application** et touche **Se connecter à un autre appareil**. Les Browser extensions que Professor Mari écrit pour toi sur le téléphone fonctionnent.
 
-**Settings → Addons** affiche alors **External extensions** avec des contrôles d'import de fichier et de dossier. Formats pris en charge :
+**Importer** et **Importer un dossier** dans **Bibliothèque → Extensions** ouvrent alors un sélecteur de fichier ou de dossier. Formats pris en charge :
 
 - `.personal-extension.zip` et les packages `.zip` compatibles ;
 - les manifestes `.json` ;
@@ -104,7 +104,7 @@ Les enregistrements anciens, importés depuis un profil, stockés manuellement o
 
 Désactiver l'une ou l'autre étape désactive toutes les extensions importées. La réactiver ne les relance pas. Recharge la page si une extension pleine page a laissé des modifications derrière elle.
 
-Si ça n'a pas marché : si les contrôles d'import n'apparaissent pas, vérifie que les deux étapes sont faites et que tu es sur l'ordinateur serveur, ou que tu as enregistré le secret d'administration dans **Settings → Advanced → Server & updates → Admin access** (Paramètres → Avancé → Serveur et mises à jour → Accès administrateur).
+Si ça n'a pas marché : si **Importer** ouvre encore **Les imports d'extensions tierces sont désactivés**, vérifie que les deux étapes sont faites et que tu es sur l'ordinateur serveur, ou que tu as enregistré le secret d'administration dans **Paramètres → Avancé → Sécurité**.
 
 <a id="export-revisions-and-recovery"></a>
 
@@ -112,11 +112,9 @@ Si ça n'a pas marché : si les contrôles d'import n'apparaissent pas, vérifie
 
 Choisis **Exporter** sur une extension pour télécharger un package transportable. L'approbation n'est jamais exportée. Les packages exportés et restaurés restent désactivés. Restaurer une révision, importer un profil ou restaurer une sauvegarde ramène aussi l'extension à l'état de brouillon désactivé jusqu'à ce que tu l'examines à nouveau.
 
-**Supprimer** retire l'extension et son stockage privé, sans possibilité d'annulation. Exporte-la d'abord si tu risques d'avoir besoin du code plus tard.
+La page de chaque extension liste ses versions enregistrées sous **Révisions**, chacune avec **Restaurer**. Dans la disposition classique, **Paramètres → Modules complémentaires → Historique des révisions des extensions** détermine combien de versions précédentes du code sont conservées pour chaque extension personnelle et externe ; la nouvelle disposition n'a pas de contrôle pour cette limite, et celle définie à cet endroit (10 par défaut) s'applique toujours. La valeur par défaut est **10**. Choisis de **0** à **10**, **0** désactivant l'historique. Réduire la limite demande une confirmation avant de supprimer définitivement les anciennes révisions. Le code actuel, les approbations, l'état d'activation et les données enregistrées des extensions sont conservés. Les modifications faites par Professor Mari respectent la même limite.
 
-**Révisions précédentes à conserver**, sous **Paramètres → Modules complémentaires → Historique des révisions** détermine combien de versions précédentes du code sont conservées pour chaque Personal extension et chaque External extension. La valeur par défaut est **10**. Choisis de **0** à **10**, **0** désactivant l'historique. Réduire la limite demande une confirmation avant de supprimer définitivement les anciennes révisions. Le code actuel, les approbations, l'état d'activation et les données enregistrées des extensions sont conservés. Les modifications faites par Professor Mari respectent la même limite.
-
-Si une extension se comporte mal, choisis **Disable** (désactiver). Si l'interface est inaccessible, arrête Marinara et passe la valeur `enabled` de l'enregistrement `installed_extensions` correspondant à `"false"`. Ne définis jamais `approvedHash` à la main.
+Si une extension se comporte mal, désactive son interrupteur **Activé** (**Désactiver** dans la disposition classique). Si l'interface est inaccessible, arrête Marinara et passe la valeur `enabled` de l'enregistrement `installed_extensions` correspondant à `"false"`. Ne définis jamais `approvedHash` à la main.
 
 ## Guides associés
 

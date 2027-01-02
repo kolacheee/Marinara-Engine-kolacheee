@@ -71,19 +71,19 @@ Kaelen speaks normally.
 
 1. **Library → Connections**(라이브러리 → 연결)를 열고 **Main model**(메인 모델) 아래의 **Jobs ›**(작업 ›)를 클릭하세요.
 2. **Decision**(판단)을 클릭하세요. **Model for Decision**(판단용 모델)이 열립니다.
-3. 모델을 고르세요. 목록에는 3개 그룹이 있습니다.
-   - **None (decisions off)**(없음, 판단 끔)가 기본값입니다. 아무것도 묻지 않으며, 에이전트 편집기의 활성화 질문 필드는 비활성 상태로 남습니다.
-   - **Built-in model**(내장 모델) 그룹에는 Marinara가 내 컴퓨터에서 실행하는 모델이 있습니다. **Built-in model**, **Built-in model (utility)**(내장 모델, 보조), **Built-in model (decisions)**(결정 사이드카, 실험적)입니다. 정보가 컴퓨터 밖으로 나가지 않습니다.
-   - **Connections** 그룹에는 판정에 답할 수 있는 내 연결이 있습니다. 호스팅 서비스이거나, 이미 실행 중인 서버의 채팅 모델입니다.
+3. 모델을 고르세요.
+   - 아래쪽 버튼인 **None (decisions off)**(없음, 판단 끔)가 기본값입니다. 아무것도 묻지 않으며, 에이전트 편집기의 활성화 질문 필드는 비활성 상태로 남습니다.
+   - Marinara가 내 컴퓨터에서 실행하는 모델은 목록 위쪽에 있습니다. **Built-in model**(내장 모델), **Built-in model (utility)**(내장 모델, 보조), **Built-in model (decisions)**(내장 모델, 판단)입니다. 정보가 컴퓨터 밖으로 나가지 않습니다.
+   - 그 아래에는 내 연결이 있습니다. 호스팅 서비스이거나, 이미 실행 중인 서버의 채팅 모델입니다. 계정의 목록에서 모델을 고르면 Marinara가 테스트하고, 통과한 모델만 사용합니다.
 
    왼쪽에서 연결을 클릭하면 모델을 둘러볼 수 있습니다. NanoGPT, OpenRouter, Google Gemini 연결은 **Decision models**(결정 모델) 아래에 자체 Decision 모델을 먼저 나열하고, 그 아래 **Chat models**(채팅 모델)에 채팅 모델을 나열합니다. Google Gemini 연결은 채팅 모델이 판정에 답할 수 없으므로 Decision 모델만 나열합니다. 앞서 고른 Decision 모델은 **Starred**(별표) 위에 표시되며, 그 아래에 연결 이름이 나옵니다.
-4. 테스트하려면 행의 **Decision settings**(판단 설정) 톱니바퀴를 클릭한 다음 **Test**(테스트)를 클릭하세요. 이 버튼은 내장 모델 항목에 표시됩니다. TypeSafe, OpenRouter, NanoGPT, Google Gemini의 Decision 모델이라면 해당 모델의 **Edit model**(모델 편집)을 열고 **Test provider**(연결 테스트)를 클릭하세요. **Own decision server**(자체 판단 서버) 연결이라면 연결의 **⋯** 메뉴에 있는 **Test**를 사용하세요.
+4. 테스트하려면 행의 슬라이더 아이콘(**Decision settings**(판단 설정))를 클릭한 다음 **Test**(테스트)를 클릭하세요. 이 버튼은 내장 모델 항목에 표시됩니다. TypeSafe, OpenRouter, NanoGPT, Google Gemini의 Decision 모델이라면 해당 모델의 **Edit model**(모델 편집)을 열고 **Test provider**(제공자 테스트)를 클릭하세요. **Own decision server**(자체 판단 서버) 연결이라면 연결의 **⋯** 메뉴에 있는 **Test**를 사용하세요.
 
 테스트에 성공하면 "예"일 확률과 답하는 데 걸린 시간이 표시됩니다. 내 컴퓨터의 모델이라면 로그 확률을 사용할 수 있었는지, 모델이 바로 답하는지도 알려 줍니다. 로그 확률은 모델이 쓸 수 있는 각 단어에 대한 확신도 수치입니다. 테스트는 내 채팅이 아닌 고정된 샘플을 보냅니다.
 
 실패하면 메시지에 이유가 나옵니다. 흔한 원인은 키 거부, 서비스의 요청 제한, 내장 모델 미실행, 시간 제한 초과입니다. [문제 해결](#troubleshooting)을 참고하세요.
 
-지금 답할 수 없는 항목도 목록에 회색으로 남으며 이유가 함께 표시됩니다. **None**을 고르면 활성화 질문이나 판정문을 삭제하지 않고 판정을 끕니다.
+지금 답할 수 없는 모델은 목록에 표시되지 않습니다. **None**을 고르면 활성화 질문이나 판정문을 삭제하지 않고 판정을 끕니다.
 
 <a id="which-one-to-pick"></a>
 
@@ -108,7 +108,7 @@ Sidecar를 다운로드해 두었다면 계정도 비용도 없이 판정에 사
 
 1. **Jobs**(작업) 페이지(Connections 페이지의 **Jobs ›**)에서 **Decision**을 클릭하세요.
 2. **Built-in model**을 고르세요. **Built-in model (utility)** 가 있다면 그쪽을 골라도 됩니다.
-3. **Decision settings** 톱니바퀴를 클릭한 다음 **Test**를 클릭하세요.
+3. 슬라이더 아이콘(**Decision settings**)를 클릭한 다음 **Test**를 클릭하세요.
 
 Marinara는 모델에 예/아니요 질문 하나를 보내 토큰 하나를 쓰게 하고, 그 토큰의 확률에서 답을 읽습니다. 답글은 작성하지 않으므로 요청이 짧습니다. 여러 답 중 하나를 고르는 질문은 답마다 예/아니요 질문 하나로 묻습니다.
 
@@ -140,9 +140,9 @@ Marinara는 모델에 예/아니요 질문 하나를 보내 토큰 하나를 쓰
 
 <a id="set-up-a-decision-connection"></a>
 
-## Decision 연결 설정하기
+## decision 연결 설정하기
 
-호스팅된 Decision 연결은 선택한 최근 메시지와 판정문을 서비스로 보내며 비용이 발생할 수 있습니다. Smart 응답 순서는 [캐릭터 명단](#what-the-model-sees)도 보냅니다.
+호스팅된 decision 연결은 선택한 최근 메시지와 판정문을 서비스로 보내며 비용이 발생할 수 있습니다. Smart 응답 순서는 [캐릭터 명단](#what-the-model-sees)도 보냅니다.
 
 1. **Library → Connections**를 열고 **New connection**을 클릭하세요.
 2. **Decision** 탭에서 **TypeSafe**나 **Own decision server**를 클릭하세요. NanoGPT는 [NanoGPT를 통해 사용하기](#through-nanogpt)를 참고하세요. OpenRouter나 Google Gemini는 [OpenRouter나 Google Gemini를 통해 사용하기](#through-openrouter-or-google-gemini)를 참고하세요.
@@ -164,7 +164,7 @@ Decision 모델에는 다음 필드가 있습니다. 패널에서 모델을 클�
 | **Time limit (seconds)**(제한 시간, 초) | 채팅 중 판정문 하나마다 기다리는 시간입니다. 0.5부터 30까지입니다. 기본값은 1.5이며, NanoGPT와 OpenAI 호환 채팅 모델은 4입니다. [시간 제한](#time-limits)을 참고하세요. |
 | **Custom request headers**(사용자 지정 요청 헤더) | 모든 판정 요청과 함께 보내는 추가 헤더이며, `{"x-billing-mode": "paygo"}` 같은 JSON 객체입니다. 키를 넣는 용도가 아니며 인증 헤더는 거부됩니다. |
 
-TypeSafe는 `https://api.typesafe.ai`로 요청을 보냅니다. **Base URL**(기본 URL)을 TypeSafe의 API를 실행하는 다른 서버로 바꿀 수 있으며, 이때 `/v1/systemone`은 빼고 입력합니다. 이 경우에도 TypeSafe 키가 필요하며 키는 그 서버로 전송됩니다. **Custom System One endpoint**는 Open-Jev나 [Strands decider](#run-strands-decider-yourself)처럼 직접 실행하는 System One 서버를 받습니다. 주소는 `/v1/systemone` 없이 입력하세요. Ollama 같은 채팅 모델 서버는 System One을 사용하지 않습니다. 이런 서버에는 **OpenAI-compatible chat model**을 사용하세요.
+TypeSafe는 `https://api.typesafe.ai`로 요청을 보냅니다. **Base URL**(기본 URL)을 TypeSafe의 API를 실행하는 다른 서버로 바꿀 수 있으며, 이때 `/v1/systemone`은 빼고 입력합니다. 이 경우에도 TypeSafe 키가 필요하며 키는 그 서버로 전송됩니다. **Custom System One endpoint**는 Open-Jev나 [Strands decider](#run-strands-decider-yourself)처럼 직접 실행하는 System One 서버를 받습니다. 주소는 `/v1/systemone` 없이 입력하세요. Ollama 같은 채팅 모델 서버는 System One을 사용하지 않습니다. 이런 서버는 [이미 실행 중인 서버에서 사용하기](#on-a-server-you-already-run)를 참고하세요.
 
 <a id="through-nanogpt"></a>
 
@@ -198,19 +198,19 @@ OpenRouter 연결에서는 로그 확률을 반환하는 채팅 모델이 **Chat
 
 일부 호스팅 서비스는 가끔 1.5초보다 느리게 답하며, 그러면 판정이 무작위로 고장 난 것처럼 보입니다. 여러 번 테스트하고 가장 느린 답보다 제한을 높게 설정하세요. 프리셋의 판정이나 답글 전에 실행되는 에이전트의 활성화 질문처럼 답글 전에 묻는 판정문은 각각 최대 그 시간만큼 답글을 지연시킬 수 있습니다.
 
-판정에 키를 쓰는 연결을 삭제하면 경고가 표시됩니다. 그러면 Decision 연결을 다시 연결해야 하며, 그 전까지 판정은 답을 내지 않습니다. 가져온 연결 파일에는 API 키나 빌린 연결 링크가 들어 있지 않으므로 직접 복원하세요.
+판정에 키를 쓰는 연결을 삭제하면 경고가 표시됩니다. 그러면 decision 연결을 다시 연결해야 하며, 그 전까지 판정은 답을 내지 않습니다. 가져온 연결 파일에는 API 키나 빌린 연결 링크가 들어 있지 않으므로 직접 복원하세요.
 
 <a id="where-marinara-uses-it"></a>
 
 ## Marinara에서 사용하는 곳
 
-- [활성화 질문](../agents/custom-agents.md#activation-questions)은 사용자 지정 에이전트의 실행 여부를 정합니다. 답이 없으면 질문이 실행을 막지 않습니다. 키워드와 **Trigger Cadence**(실행 주기)는 계속 적용됩니다.
+- [활성화 질문](../agents/custom-agents.md#activation-questions)은 사용자 지정 에이전트의 실행 여부를 정합니다. 답이 없으면 질문이 실행을 막지 않습니다. 키워드와 **Trigger cadence**(트리거 빈도)는 계속 적용됩니다.
 - [프롬프트 판정문](../prompts/conditional-prompts.md#asking-the-decision-model)은 채팅이나 에이전트 프롬프트를 만들 때 텍스트를 고릅니다. 답이 없으면 판정을 아니요로 읽으므로, 판정 블록은 `{{else}}` 분기가 있으면 그 분기를 사용합니다.
 - [로어북 Decision 필드](../lorebooks/entries.md#decision-activation)는 로어북 스캔 중 Require나 Trigger를 확인합니다. 답이 없으면 Require 항목은 새로 활성화될 수 없고, Trigger 문도 항목을 활성화하지 않습니다. **Sticky**(유지)가 이미 활성 상태로 유지하는 항목은 그대로 유지되며, Trigger 항목은 여전히 키워드로 활성화될 수 있습니다.
 - [Smart 응답 순서](../chats/group-chats.md#response-order-individual-only)는 켜져 있으면 그룹 채팅에서 다음에 누가 말할지 점수를 매깁니다. 답이 없으면 Smart 순서가 평소의 AI 호출을 합니다.
 - [활성 캐릭터 자동화](../chats/group-chats.md#automate-active-characters-merged-only)는 **Decision model**(결정 모델)로 설정되어 있으면 Merged Roleplay 그룹에서 답글마다 그 전에 장면에 누가 있는지 묻습니다. 답이 없는 경우, 어떤 캐릭터도 답을 받지 못하면 Character Tracker의 마지막 장면을 쓰거나 목록을 그대로 둡니다.
 - [Illustrator Decision 모델 검사](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model)는 채팅의 Illustrator 설정에서 켜져 있으면 Roleplay 답글마다 새로운 장소나 날씨를 확인합니다. 답이 없으면 이전처럼 Illustrator나 World State가 요청할 때만 배경이 바뀝니다.
-- [Advanced Memory Recall](../agents/memory.md#optional-decision-model)은 Roleplay의 장면 경계와 기억 선택에 자체 Decision 모델을 쓸 수 있습니다. 해당 채팅의 Advanced Memory 설정에서 **Use Decision model**을 켜세요. 답이 없으면 실패한 판정은 일반 회상이나 장면 검사로 대체됩니다. 요약은 계속 보조 모델이 작성합니다.
+- [advanced memory Recall](../agents/memory.md#optional-decision-model)은 Roleplay의 장면 경계와 기억 선택에 자체 decision 모델을 쓸 수 있습니다. 해당 채팅의 advanced memory 설정에서 **Use decision model**을 켜세요. 답이 없으면 실패한 판정은 일반 회상이나 장면 검사로 대체됩니다. 요약은 계속 보조 모델이 작성합니다.
 
 - [그림을 살펴보는 기능](#features-that-look-at-pictures)은 켜져 있으면 새 그림을 검사하고, 중복을 건너뛰고, 배경을 재사용하며, 스프라이트의 얼굴에 표시를 붙입니다. 그림을 읽는 Decision 모델이 필요합니다.
 
@@ -228,7 +228,7 @@ OpenRouter 연결에서는 로그 확률을 반환하는 채팅 모델이 **Chat
 | **Also check**(추가 확인 사항) | **Picture check** 아래 | `Kaelen has short red hair`처럼 직접 정한 검사 조건을 한 줄에 하나씩 최대 6개까지 넣습니다. 그림에 나오면 안 되는 내용은 `not: The picture has writing or a watermark`처럼 줄 앞에 `not:`을 붙이세요. |
 | **Skip a picture the newest one already shows**(최신 이미지에 이미 나온 내용은 생성 건너뛰기) | Illustrator 카드 | 그리기 전에 채팅의 최신 그림과 곧 그릴 내용을 비교해 같은 장면을 다시 그리게 되면 건너뜁니다. 직접 요청한 그림은 항상 만듭니다. |
 | **Reuse a library background that looks like the place**(장소와 비슷한 라이브러리 배경 재사용) | Illustrator 카드 | 라이브러리에 새 장소의 이름과 같은 배경이 없으면, 같은 단어가 들어간 그림을 최대 4장까지 살펴보고 맞는 그림을 보여 주며 새로 그리지 않습니다. [이미 가진 그림 재사용하기](../media/scene-backgrounds.md#reusing-pictures-you-already-have)를 참고하세요. |
-| **Flag faces that don't match their expression**(지정한 표정과 다른 얼굴 표시) | **Generate Sprites**(스프라이트 생성) 창, 표정에만 적용 | 그려진 얼굴을 하나씩 살펴보고 해당 표정이 드러나지 않을 수 있는 얼굴에 표시를 붙이므로, 선택을 해제하거나 다시 그릴 수 있습니다. [AI로 스프라이트 생성하기](../characters/sprites.md#generate-sprites-with-ai)를 참고하세요. |
+| **Flag faces that don't match their expression**(지정한 표정과 다른 얼굴 표시) | **Generate sprites**(스프라이트 생성) 창, 표정에만 적용 | 그려진 얼굴을 하나씩 살펴보고 해당 표정이 드러나지 않을 수 있는 얼굴에 표시를 붙이므로, 선택을 해제하거나 다시 그릴 수 있습니다. [AI로 스프라이트 생성하기](../characters/sprites.md#generate-sprites-with-ai)를 참고하세요. |
 
 모델이 꺼져 있거나, 느리거나, 실패해 실행할 수 없는 검사는 통과로 처리합니다. 그림은 만들어진 그대로 유지됩니다.
 
@@ -239,19 +239,19 @@ OpenRouter 연결에서는 로그 확률을 반환하는 채팅 모델이 **Chat
 활성화 질문과 프롬프트 및 로어북 판정문의 경우, 모델은 판정문과 채팅에 저장된 최근 메시지를 받습니다. 프리셋, 캐릭터 카드, 페르소나, 로어북 항목(Constant 항목 포함), 요약, 에이전트 출력은 받지 않습니다. **@ Depth**로 설정한 항목처럼 메시지 사이에 배치한 텍스트도 제외됩니다. 이런 정보에 의존하는 판정문에는 그 사실 자체를 적어야 합니다.
 
 - 프롬프트와 로어북 판정문, Smart 응답 순서, 활성 캐릭터 자동화는 최근 메시지 5개를 읽습니다. 이 수는 고정입니다.
-- 활성화 질문은 에이전트의 **Scan Depth**(깊이 스캔)만큼 읽으며 기본값은 5입니다.
+- 활성화 질문은 에이전트의 **Scan depth**(깊이 스캔)만큼 읽으며 기본값은 5입니다.
 - 각 메시지에는 발언자의 이름이 붙습니다. AI에 숨긴 메시지는 제외됩니다.
 - 후처리 에이전트의 질문처럼 답글 뒤에 실행되는 확인은 작성된 답글도 봅니다.
 - 판정문의 매크로를 먼저 채우므로 `{{char}}`은 캐릭터 이름으로 전달됩니다.
 - 메시지가 모델의 예산에 들어가지 않으면 오래된 메시지부터 제외됩니다.
 
-**Smart 응답 순서**는 명단도 보냅니다. 각 후보의 이름과, 알려져 있으면 상태, 활동, 발언 빈도를 보내고, 성격을 최대 300자까지 보냅니다. 성격이 비어 있으면 설명을 보냅니다.
+**Smart 응답 순서**는 명단도 보냅니다. 각 후보의 이름과, 알려져 있으면 상태, 활동, 발언 빈도를 보내고, 성격을 보냅니다. 성격이 비어 있으면 설명을 보냅니다. 이 텍스트가 모델의 예산에 들어가지 않으면 모든 후보에게 공간을 똑같이 나눠 줍니다.
 
-**활성 캐릭터 자동화**도 명단을 보냅니다. 각 캐릭터의 이름과 설명을 최대 300자까지 보내며, 설명이 비어 있으면 성격을 보냅니다. 출연진이 많아 들어가지 않으면 100자로 줄이거나 이름만 보냅니다. 여기에 Character Tracker가 마지막으로 본 이름도 함께 보냅니다. 이름만으로도 메시지를 넣을 공간이 너무 부족하면 모델에 묻지 않고 Character Tracker가 대신합니다. Merged 그룹의 답글은 답글 하나가 모든 캐릭터의 목소리를 내므로 "the narrator"라는 라벨이 붙습니다.
+**활성 캐릭터 자동화**도 명단을 보냅니다. 각 캐릭터의 이름과 설명을 보내며, 설명이 비어 있으면 성격을 보냅니다. 여기에 Character Tracker가 마지막으로 본 이름도 함께 보냅니다. 모델의 입력 공간이 명단과 메시지를 담기에 너무 작으면 설명에 절반을 균등하게 나눠 주거나 이름만 보냅니다. 이름만으로도 메시지를 넣을 공간이 너무 부족하면 모델에 묻지 않고 Character Tracker가 대신합니다. Merged 그룹의 답글은 답글 하나가 모든 캐릭터의 목소리를 내므로 "the narrator"라는 라벨이 붙습니다.
 
 호스팅된 판정 서비스는 메시지와 함께 이 명단도 받습니다.
 
-**Advanced Memory**는 채팅별 전용 Decision 모델을 쓰며 최근 5개 규칙을 따르지 않습니다. 장면 검사는 관련 기록 범위를 읽습니다. 회상은 최근 대화 텍스트와 후보로 추린 보관 요약을 최대 24개까지 보냅니다. **Maximum recalled scenes**(최대 회상 장면 수)가 더 크면 더 많이 보냅니다. 그다음 캐릭터 접근 권한을 확인한 뒤 모델이 고른 장면의 원본 메시지를 보냅니다. 호스팅 서비스는 이 텍스트를 받으며, 때로는 여러 묶음으로 나누어 받습니다. 회상 단계마다 보통 모델 속도에 맞춰 10~25초가 주어집니다. 두 단계가 답글 하나당 40초를 함께 쓰므로 한 단계에 10초보다 짧은 시간이 주어질 수 있습니다. 시간 안에 답을 받지 못한 기억은 일반 회상으로 대체됩니다. [선택 사항인 Decision 모델](../agents/memory.md#optional-decision-model)을 참고하세요.
+**Advanced memory**는 채팅별 전용 Decision 모델을 쓰며 최근 5개 규칙을 따르지 않습니다. 장면 검사는 관련 기록 범위를 읽습니다. 회상은 최근 대화 텍스트와 후보로 추린 보관 요약을 최대 24개까지 보냅니다. **Maximum recalled scenes**(최대 회상 장면 수)가 더 크면 더 많이 보냅니다. 그다음 캐릭터 접근 권한을 확인한 뒤 모델이 고른 장면의 원본 메시지를 보냅니다. 호스팅 서비스는 이 텍스트를 받으며, 때로는 여러 묶음으로 나누어 받습니다. 회상 단계마다 보통 모델 속도에 맞춰 10~25초가 주어집니다. 두 단계가 답글 하나당 40초를 함께 쓰므로 한 단계에 10초보다 짧은 시간이 주어질 수 있습니다. 시간 안에 답을 받지 못한 기억은 일반 회상으로 대체됩니다. [선택 사항인 Decision 모델](../agents/memory.md#optional-decision-model)을 참고하세요.
 
 <a id="thresholds"></a>
 
@@ -285,7 +285,7 @@ Custom System One 연결 뒤에서 직접 호스팅하는 Open-Jev도 0.5를 사
 
 다음 설정은 **Decision settings** 톱니바퀴 안에 있습니다.
 
-- **Also use it to pick who speaks in Smart response order**(스마트 응답 순서에서 발언자를 정하는 데도 사용)는 기본적으로 꺼져 있습니다. [그룹 채팅](../chats/group-chats.md#response-order-individual-only)을 참고하세요.
+- **Also use it to pick who speaks in Smart response order**(응답 순서가 스마트일 때 누가 말할지 정하는 데도 사용)는 기본적으로 꺼져 있습니다. [그룹 채팅](../chats/group-chats.md#response-order-individual-only)을 참고하세요.
 - **Decision statements per turn**(턴당 판단문 수)은 프롬프트와 로어북 판정문 계획을 제한합니다. 기본값은 32, 최대 255입니다. 이 허용량은 여러 단계에 적용되며 한 턴의 모든 요청이나 지출에 대한 단일 한도가 아닙니다. 에이전트 활성화 질문과 Smart 응답 순서는 별개입니다. [제한과 비용](../prompts/conditional-prompts.md#limits-and-cost)을 참고하세요.
 - **Also gate agents that run before the reply**와 **Thinking**은 생각할 수 있는 내장 모델 항목에 표시됩니다. **Built-in decision model**은 추론하지 않으므로 둘 다 없습니다.
 
@@ -304,8 +304,8 @@ Custom System One 연결 뒤에서 직접 호스팅하는 Open-Jev도 0.5를 사
 ## 문제 해결
 
 - **테스트 실패.** 메시지에 이유가 나옵니다. 키 거부, 서비스의 요청 제한, 내장 모델 미실행, Decision 모델 미설치, 예/아니요로 답하지 않음, 시간 초과 중 하나입니다.
-- **선택 창에서 연결에 Decision models가 표시되지 않음.** 저장된 모델 목록이 Decision 모델이 나오기 전 것입니다. 선택 창에서 연결 이름 옆의 새로고침 버튼을 클릭하세요.
-- **서버에 해당 엔드포인트가 없음.** Decision 소스와 서버가 맞지 않습니다. Ollama, LM Studio 및 다른 채팅 모델 서버에는 **OpenAI-compatible chat model**이 필요합니다. **Custom System One endpoint**는 Open-Jev 같은 System One 서버 전용입니다.
+- **선택 창에서 연결에 decision models가 표시되지 않음.** 저장된 모델 목록이 decision 모델이 나오기 전 것입니다. 선택 창에서 연결 이름 옆의 새로고침 버튼을 클릭하세요.
+- **서버에 해당 엔드포인트가 없음.** Decision 소스와 서버가 맞지 않습니다. **Custom System One endpoint**는 Open-Jev 같은 System One 서버 전용입니다. Ollama, LM Studio 및 다른 채팅 모델 서버는 평소대로 연결한 다음 [이미 실행 중인 서버에서 사용하기](#on-a-server-you-already-run)를 참고하세요.
 - **답이 시간 제한을 넘기거나 판정이 가끔만 작동함.** 서비스가 때때로 **Time limit**보다 느립니다. 여러 번 테스트하고 가장 느린 답보다 제한을 높이세요.
 - **활성화 질문이 있는 에이전트가 매 턴 실행됨.** Decision 모델이 설정되지 않았거나 답하지 않아, 에이전트가 질문이 없는 것처럼 실행됩니다. 테스트를 실행하세요.
 - **프롬프트의 판정 분기가 나타나지 않음.** [판정 분기가 나타나지 않을 때](../prompts/conditional-prompts.md#when-a-decision-branch-never-appears)를 참고하세요.
@@ -315,7 +315,7 @@ Custom System One 연결 뒤에서 직접 호스팅하는 Open-Jev도 0.5를 사
 - **여기서 실행할 수 없다는 모델 메시지가 표시됨.** 목록 아래의 이유에 프로세서 기능, 그래픽 카드 세대, 라이브러리 등 무엇이 부족한지 나옵니다. 다른 모델을 고르세요. Liquid d1과 JevK5는 거의 모든 컴퓨터에서 실행됩니다.
 - **활성 캐릭터 자동화가 Character Tracker를 따라감.** 모델이 모든 캐릭터에 대해 답하지 않았거나, 먼저 생각하는 모델인데 **Also gate agents that run before the reply**가 꺼져 있거나, 출연진이 너무 많아 이름만으로도 모델 입력에 들어가지 않습니다.
 
-생성 중 판정 점수와 출력을 보려면 Debug Mode를 켜거나 로그 레벨을 debug로 설정하세요. [로그 레벨](../CONFIGURATION.md#logging-levels)을 참고하세요. 답글을 생성하지 않고 직접 쓴 판정문을 테스트하려면 **Peek Prompt → Decision diagnostics → Test decisions**(프롬프트 미리보기 → 결정 진단 → 결정 테스트)를 여세요. 명시적 테스트는 선택한 모델을 호출하므로 호스팅 서비스에서는 비용이 발생할 수 있습니다. [Decision 문 테스트](../chats/peek-prompt.md#testing-decision-statements)를 참고하세요.
+생성 중 판정 점수와 출력을 보려면 Debug mode를 켜거나 로그 레벨을 debug로 설정하세요. [로그 레벨](../CONFIGURATION.md#logging-levels)을 참고하세요. 답글을 생성하지 않고 직접 쓴 판정문을 테스트하려면 **Peek prompt → Decision diagnostics → Test decisions**(프롬프트 미리보기 → 결정 진단 → 결정 테스트)를 여세요. 명시적 테스트는 선택한 모델을 호출하므로 호스팅 서비스에서는 비용이 발생할 수 있습니다. [Decision 문 테스트](../chats/peek-prompt.md#testing-decision-statements)를 참고하세요.
 
 <a id="let-marinara-install-a-decision-model"></a>
 
@@ -367,7 +367,7 @@ Marinara는 다운로드 전에 시스템, 프로세서 기능, 그래픽 카드
 
 <a id="run-strands-decider-yourself"></a>
 
-### Strands decider 직접 실행하기
+### Strands Decider 직접 실행하기
 
 [Strands decider 2B](https://huggingface.co/StrandsAgents/strands-decider-2B-hobson-v19)는 System One을 지원하는 또 다른 공개 판정 모델(Apache-2.0)입니다. Marinara에서 설치할 수는 없지만, 직접 실행해 두는 동안 **Custom System One endpoint**로 사용할 수 있습니다.
 

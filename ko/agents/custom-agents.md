@@ -1,22 +1,22 @@
 # 사용자 지정 에이전트 만들기
 
-사용자 지정 에이전트는 직접 작성하는 도우미입니다. 지시 내용, 실행 시점, 바꿀 수 있는 대상을 모두 직접 정합니다. [다운로드 가능한 에이전트](built-in-agents.md) 중에 원하는 일을 하는 것이 없을 때 만드세요. 설치된 에이전트 중 비슷한 것이 있다면 **Agents**(에이전트) 패널에서 그 카드에 마우스를 올리고 **Copy agent**(에이전트 복사)를 클릭해 편집할 수 있는 사본을 만드세요.
+사용자 지정 에이전트는 직접 작성하는 도우미입니다. 지시 내용, 실행 시점, 바꿀 수 있는 대상을 모두 직접 정합니다. [다운로드 가능한 에이전트](built-in-agents.md) 중에 원하는 일을 하는 것이 없을 때 만드세요. 설치된 에이전트 중 비슷한 것이 있다면 **Agents**(에이전트) 페이지에서 그 카드에 마우스를 올리고 **Copy agent**(에이전트 복사)를 클릭해 편집할 수 있는 사본을 만드세요.
 
 시작하기 전에 [에이전트: 채팅을 도와주는 AI](agents-overview.md)를 읽어 보세요. 에이전트를 만들기만 해서는 실행되지 않습니다. 만든 뒤 채팅에 추가해야 합니다. 사용자 지정 에이전트는 모든 채팅 모드에서 동작합니다.
 
 ## 사용자 지정 에이전트 새로 만들기
 
-1. **Agents** 패널을 여세요.
-2. 위쪽에 있는 **Add**(추가) 버튼(더하기 아이콘)을 클릭하세요. 전체 화면 에이전트 편집기가 열립니다.
+1. **Library → Agents**(라이브러리 → 에이전트)를 여세요.
+2. 오른쪽 위의 **New agent**(새 에이전트)를 클릭하세요. 전체 화면 에이전트 편집기가 열립니다.
 3. 제목 입력란에 이름을 입력하세요. 예를 들면 `Weather Reporter`입니다.
 4. **Description**(설명)과 **Author**(작성자)를 채우세요.
 5. **Pipeline phase**(파이프라인 단계)를 고르세요([Pipeline phase](#pipeline-phase) 참고).
 6. **Custom agent abilities**(커스텀 에이전트 능력)에서 필요한 능력을 켜세요.
 7. 에이전트가 만들어 낼 결과에 맞는 **Result type**(결과 유형)을 고르세요. 잘 모르겠다면 **Context injection**을 고르세요. 능력도, 엄격한 출력 형식도 필요 없습니다.
 8. **Prompt template**(프롬프트 템플릿)에 에이전트 지시를 작성하세요.
-9. 위쪽 막대에서 **Save**(저장)를 클릭하세요. 초록색 **Saved**(저장됨) 배지가 나타납니다.
+9. 편집기 위쪽의 **Save**(저장)를 클릭하거나 <kbd>Ctrl</kbd>+<kbd>S</kbd>를 누르세요.
 
-이제 에이전트가 **Agents** 패널의 **Custom agents**(커스텀 에이전트) 섹션에 나타납니다. 사용하려면 채팅을 열고 **Chat settings**(채팅 설정)로 이동해 **Enable agents**(에이전트 활성화)를 켠 다음 **Custom agents**에서 에이전트를 추가하세요.
+이제 에이전트가 **Agents** 페이지의 **Your agents**(내 에이전트) 아래에 나타납니다. 사용하려면 채팅을 열고 **Chat settings**(채팅 설정)로 이동해 **Enable agents**(에이전트 활성화)를 켠 다음 **Custom agents**(커스텀 에이전트)에서 에이전트를 추가하세요.
 
 ## Pipeline phase
 
@@ -174,7 +174,7 @@ Post-processing 에이전트에는 **Turn data access**(턴 데이터 접근) �
 
 기본적으로 에이전트는 평소 주기(얼마나 자주 실행되는지)대로 실행됩니다. **Activation keywords**(활성화 키워드)를 쓰면 장면과 관련이 없을 때 에이전트를 건너뛰므로 토큰이 절약됩니다.
 
-1. **Activation keywords**에 키워드나 문구를 한 줄에 하나씩 입력하세요. 예를 들면 `tavern`이나 `secret door`입니다.
+1. **Activation keywords**에 `tavern, secret door`처럼 키워드나 문구를 쉼표로 구분해 입력하세요. 한 줄에 하나씩 입력해도 됩니다.
 2. **Scan depth**(깊이 스캔)에 검색할 최근 메시지 개수를 지정하세요. 기본값은 5이고 최대는 200입니다.
 
 그러면 해당 메시지에 키워드가 나타날 때만 에이전트가 실행됩니다. 입력란을 비우면 필터가 꺼집니다. 주기와 활성화 질문은 계속 적용됩니다.
@@ -186,7 +186,7 @@ Post-processing 에이전트에는 **Turn data access**(턴 데이터 접근) �
 에이전트는 도구를 호출할 수 있습니다. 도구는 AI가 무언가를 가져오거나 바꾸기 위해 실행한 뒤 그 결과를 다시 읽는 함수입니다. 이 방식을 function calling이라고도 합니다.
 
 1. 에이전트 편집기에서 **Tools / Function calling**(도구 / 기능 호출)을 열고 원하는 도구를 하나씩 켜세요. 목록에는 기본 제공 도구와 직접 만든 도구가 있습니다. 도구를 만드는 방법은 [사용자 지정 도구](../extending/custom-tools.md)를 참고하세요.
-2. **Chat settings**에서 **Function calling**(기능 호출)을 열고 **Enable tool use**(도구 사용 활성화)를 켜세요. 이 설정을 켜지 않으면 에이전트 도구는 꺼진 상태로 남습니다.
+2. **Chat settings**에서 **Function calling**(기능 호출)을 열고 **Let the model use tools**(모델의 도구 사용 허용)를 켜세요. 이 설정을 켜지 않으면 에이전트 도구는 꺼진 상태로 남습니다.
 
 가져온 에이전트는 도구 접근 권한을 받지 않습니다. 가져온 에이전트를 검토한 뒤 사용할 도구를 직접 선택하세요.
 
@@ -207,9 +207,9 @@ Post-processing 에이전트에는 **Turn data access**(턴 데이터 접근) �
 ## 그 밖의 설정
 
 - **Model override**(연결 재정의): 이 에이전트에 다른 모델을 씁니다. 예를 들어 더 저렴한 모델을 쓸 수 있습니다. 비워 두면 **Agents** 작업에 지정된 모델을 쓰고, 없으면 채팅의 모델을 씁니다. 에이전트는 해당 연결에 저장된 생성 파라미터를 전송합니다. [에이전트용 파라미터](../prompts/generation-parameters.md#parameters-for-agents)를 참고하세요.
-- **Agent budget**(에이전트 예산): **Context size**(컨텍스트 크기)는 에이전트가 읽는 최근 메시지 개수입니다(기본값 5). 에이전트는 각 메시지를 전부 읽습니다. 모든 메시지가 모델의 컨텍스트에 들어가지 않으면 가장 오래된 것부터 제외됩니다. **Max output tokens**(최대 출력 토큰)는 에이전트의 답변용으로 확보하는 토큰 수입니다(기본값 4096, 128에서 32768까지).
+- **Agent budget**(에이전트 예산): **Chat history**(채팅 기록)는 에이전트가 읽는 최근 메시지 개수입니다(기본값 5). 에이전트는 각 메시지를 전부 읽습니다. 모든 메시지가 모델의 컨텍스트에 들어가지 않으면 가장 오래된 것부터 제외됩니다. **Max output tokens**(최대 출력 토큰)는 에이전트의 답변용으로 확보하는 토큰 수입니다(기본값 4096, 128에서 32768까지).
 - **Add as prompt section**(프롬프트 섹션으로 추가): 에이전트의 최신 출력을 프롬프트 프리셋에 배치할 수 있는 섹션으로 제공합니다.
-- **Context sources**(컨텍스트 소스): 지침 외에 에이전트가 읽을 정보입니다. **Characters**(캐릭터)와 **Persona**(페르소나)에는 각각 **Off**(꺼짐), **Full card**, **Public face**의 세 가지 선택지가 있습니다. **Public face**는 이름과 카드의 **Public face** 필드만 보냅니다. 이 필드가 비어 있으면 이름만 보냅니다. 작성 방법은 [성격과 이야기](../characters/creating-and-editing-characters.md#personality--story)을 참고하세요. 여러 에이전트가 요청 하나를 공유하면 각 소스는 그중 가장 넓은 범위의 선택지를 사용합니다. **Full card**, **Public face**, **Off** 순입니다.
+- **Context sources**(컨텍스트 소스): 지침 외에 에이전트가 읽을 정보입니다. **Characters**(캐릭터)와 **Persona**(페르소나)에는 각각 **Off**(꺼짐), **Full card**, **Public summary**(공개 요약)의 세 가지 선택지가 있습니다. **Public summary**는 이름과 카드의 **Public summary** 필드만 보냅니다. 이 필드가 비어 있으면 이름만 보냅니다. 작성 방법은 [카드 탭](../characters/creating-and-editing-characters.md#card)을 참고하세요. 여러 에이전트가 요청 하나를 공유하면 각 소스는 그중 가장 넓은 범위의 선택지를 사용합니다. **Full card**, **Public summary**, **Off** 순입니다.
 - **Previous output**(이전 출력)(**Context sources** 아래): 에이전트가 마지막으로 성공한 자신의 출력을 읽습니다. **JSON context output**(JSON 컨텍스트 출력)을 사용하면 `{"text":"main prompt content","agent-context":"private continuation context"}`를 반환하세요. `text`만 메인 프롬프트에 들어갑니다. **Hide output as spoilers**(출력을 스포일러로 숨기기)는 저장된 출력을 접어 둡니다. 재생성할 때는 교체되는 턴을 제외하며, 삭제된 메시지나 비활성 스와이프는 컨텍스트를 제공할 수 없습니다.
 
 `{{user}}`, `{{char}}` 같은 매크로는 **Prompt template**에서 동작합니다. [매크로](../prompts/macros.md)를 참고하세요.
@@ -245,27 +245,27 @@ Marinara는 `editedText`를 답변에 갈아 끼웁니다. `changes`에 담긴 �
 
 ## 에이전트 가져오기와 내보내기
 
-에이전트 하나를 내보내려면 편집기 위쪽 막대에서 **Export agent**(에이전트 내보내기) 버튼(업로드 아이콘)을 클릭하세요. 파일에는 에이전트의 프롬프트와 설정이 들어 있으며, 사용자 지정 도구 정의는 절대 들어가지 않습니다. 여러 에이전트를 내보내려면 **Agents** 패널의 **⋯** 메뉴에서 **Select agents**(에이전트 선택)를 사용해 에이전트를 고른 다음 내보내세요.
+에이전트 하나를 내보내려면 편집기 위쪽의 **⋯** 메뉴에서 **Export**(내보내기)를 선택하거나, **Library → Agents**의 **Your agents** 아래에 있는 에이전트의 **⋯** 메뉴에서 **Export**를 선택하세요. 파일에는 에이전트의 프롬프트와 설정이 들어 있으며, 사용자 지정 도구 정의는 절대 들어가지 않습니다. 여러 에이전트를 한꺼번에 내보내려면 **Select**(선택, **Agents** 제목 옆의 체크 아이콘)를 클릭하고 **Your agents**에서 에이전트를 고른 다음 아래쪽 막대에서 **Export**를 클릭하세요. 같은 **⋯** 메뉴에는 **Duplicate**(복제)와 **Delete**(삭제)도 있습니다.
 
 외부 가져오기는 기본적으로 잠겨 있습니다.
 
-1. **Settings → Advanced → Danger zone**(설정 → 고급 → 위험 구역)을 열고 **Allow custom agent imports**(사용자 지정 에이전트 가져오기 허용)를 켜세요. `.env` 수정은 필요 없습니다.
-2. **Agents** 패널에서 **Import / Export**(가져오기 / 내보내기)를 클릭한 다음 **Import**(가져오기)를 클릭하고 에이전트 파일이나 폴더를 고르세요. 대신 저장소에서 에이전트를 동기화하려면 [사용자 지정 에이전트 저장소 추가하기](agent-repositories.md#add-a-custom-agent-repository)를 참고하세요.
+1. **Settings → Advanced → Security**(설정 → 고급 → 보안)을 열고 **Allow custom agent imports**(사용자 지정 에이전트 가져오기 허용)를 켜세요. `.env` 수정은 필요 없습니다.
+2. **Library → Agents**를 열고 **Import / Export**(가져오기 / 내보내기), **Import**(가져오기, **Starter kits**(시작 키트) 옆의 다운로드 아이콘)를 차례로 클릭한 다음 **Choose files**(파일 선택) 또는 **Choose folder**(폴더 선택…)를 선택하고 에이전트 파일을 고르세요.
 3. Marinara가 보여 주는 권한 목록을 검토하세요. 에이전트에 필요한 것만 승인하세요. 체크하지 않은 기능은 계속 차단됩니다.
 
-이 잠금은 파일, 폴더, 사용자 지정 저장소에서 들어온 에이전트에만 적용됩니다. 직접 만든 에이전트와 **Agent organizer**의 공식 에이전트는 평소대로 동작합니다. 가져온 파일마다 새로운 사용자 지정 식별자가 부여되므로 공식 에이전트를 대체할 수 없습니다.
+이 잠금은 파일, 폴더, 사용자 지정 저장소에서 들어온 에이전트에만 적용됩니다. 직접 만든 에이전트와 **Library → Agents**의 공식 에이전트는 평소대로 동작합니다. 가져온 파일마다 새로운 사용자 지정 식별자가 부여되므로 공식 에이전트를 대체할 수 없습니다.
 
-안전을 위해 Marinara는 패키지에 딸려 온 함수를 무시하고, 도구 선택을 지우고, 임시 CSS를 정리하며, 가져온 에이전트가 메시지, 트래커, 로어북, 배경, 스프라이트, 미디어, 햅틱, About me 데이터, 프롬프트, 이미지를 바꾸기 전에 승인된 기능인지 확인합니다. 믿을 수 있는 함수는 따로 가져와 검토한 뒤 직접 에이전트에 연결하세요. **Danger zone** 토글을 끄면 가져온 에이전트는 실행되지 않습니다.
+안전을 위해 Marinara는 패키지에 딸려 온 함수를 무시하고, 도구 선택을 지우고, 임시 CSS를 정리하며, 가져온 에이전트가 메시지, 트래커, 로어북, 배경, 스프라이트, 미디어, 햅틱, About me 데이터, 프롬프트, 이미지를 바꾸기 전에 승인된 기능인지 확인합니다. 믿을 수 있는 함수는 따로 가져와 검토한 뒤 직접 에이전트에 연결하세요. **Allow custom agent imports**을 끄면 가져온 에이전트는 실행되지 않습니다.
 
 <a id="activation-questions"></a>
 
 ## 활성화 질문
 
-활성화 질문은 최근 장면에 에이전트가 필요한지 묻습니다. 키워드가 놓치는 다른 표현도 잡아냅니다. 활성화 질문에는 **Decision model**(결정 모델)이 필요합니다. 예/아니요 질문에 답하는 작은 모델입니다. Connections 패널에서 고르세요. [Decision 모델](../connections/decision-models.md)을 참고하세요. **Decision model**이 기본값인 **None**(없음)으로 설정되어 있으면 질문 필드는 비활성 상태로 남고, 질문이 있는 에이전트도 질문이 없는 것처럼 실행됩니다.
+활성화 질문은 최근 장면에 에이전트가 필요한지 묻습니다. 키워드가 놓치는 다른 표현도 잡아냅니다. 활성화 질문에는 **Decision model**(결정 모델)이 필요합니다. 예/아니요 질문에 답하는 작은 모델입니다. **Jobs**(작업) 페이지(Connections 페이지의 **Jobs ›**(작업 ›))에서 **Decision**(판단) 작업에 쓸 모델을 고르세요. [Decision 모델](../connections/decision-models.md)을 참고하세요. **Decision model**이 기본값인 **None**(없음)으로 설정되어 있으면 질문 필드는 비활성 상태로 남고, 질문이 있는 에이전트도 질문이 없는 것처럼 실행됩니다.
 
 1. 사용자 지정 에이전트를 여세요.
 2. 최대 500자의 **Question**(질문)을 입력하세요. 여기에서도 `{{user}}`와 `{{char}}` 매크로를 쓸 수 있습니다.
-3. **Run when probability is at least**(실행할 최소 확률)를 이 에이전트의 임계값으로 설정하세요. "예"일 확률이 이 값 이상이면 에이전트가 실행되므로, 값이 높을수록 더 자주 건너뜁니다. 편집기는 모델에 맞는 권장값을 보여 줍니다. 로컬 채팅 모델과 Decision 계정은 0.5, 대부분의 내장 판단 모델은 0.3 또는 0.5, 내장 Open-Jev 모델은 0.1입니다. 모델을 바꾼 뒤에는 직접 쓰는 채팅으로 확인하세요. [임계값](../connections/decision-models.md#thresholds)을 참고하세요.
+3. **Run when probability is at least**(실행할 최소 확률)를 이 에이전트의 임계값으로 설정하세요. "예"일 확률이 이 값 이상이면 에이전트가 실행되므로, 값이 높을수록 더 자주 건너뜁니다. 편집기는 모델에 맞는 권장값을 보여 줍니다. 로컬 채팅 모델과 판단 연결은 0.5, 대부분의 내장 판단 모델은 0.3 또는 0.5, 내장 Open-Jev 모델은 0.1입니다. 모델을 바꾼 뒤에는 직접 쓰는 채팅으로 확인하세요. [임계값](../connections/decision-models.md#thresholds)을 참고하세요.
 4. 선택 사항: **Show the decision model**(결정 모델에 보여줄 항목)에서 질문에 사용할 **Pictures**(이미지)나 **Clips**(클립)를 고르고(이미지는 최신 1~3개), **Ask only when a picture or clip is in**(이미지나 클립이 있을 때만 질문할 메시지 범위)에서 최근 메시지 범위를 정하세요. 이를 읽는 내장 판단 모델(Liquid d1, Valen 또는 Winnow, 클립은 Valen 정식 릴리스)이 필요하며, 없으면 비활성화됩니다. 범위를 설정하면 그 안에 이미지나 클립이 없는 턴에는 에이전트를 건너뜁니다. 이미지나 클립마다 질문 처리 시간이 늘어납니다. [이미지와 클립](../connections/decision-models.md#pictures-and-clips)을 참고하세요.
 5. 선택 사항: **Bypass the question after this many messages without a successful run**(성공적인 실행 없이 이 수만큼 메시지가 지나면 질문 건너뛰기)을 설정하세요. 그만큼 메시지가 지나면 질문을 건너뛰므로, 계속 "아니요"라고 답하는 모델 때문에 에이전트가 영영 실행되지 않는 일을 막을 수 있습니다. 키워드와 주기는 계속 적용됩니다.
 
@@ -279,7 +279,7 @@ Marinara는 `editedText`를 답변에 갈아 끼웁니다. `changes`에 담긴 �
 - 시간 초과, 사용할 수 없는 모델, 잘못된 답이 있으면 에이전트는 평소대로 실행됩니다. 시간 제한은 모델 유형과 모델이 먼저 추론해야 하는지에 따라 다릅니다. [시간 제한](../connections/decision-models.md#time-limits)을 참고하세요.
 - 활성화 질문이나 판정문이 있는 에이전트를 가져오면 Decision 모델 가이드로 연결되는 알림이 표시됩니다. Decision 모델이 없으면 에이전트는 키워드와 **Trigger cadence**(실행 주기)가 허용할 때마다 실행되고, 프롬프트 판정문은 아니요로 읽힙니다.
 
-[Activation keywords와 활성화 질문](built-in-agents.md#activation-keywords-and-questions)에 나열된 예외를 제외하면, 다운로드 가능한 에이전트에도 활성화 질문이 같은 방식으로 적용됩니다.
+[Activation keywords와 활성화 질문](built-in-agents.md#activation-keywords-and-questions)에 나열된 예외를 제외하면, 다운로드 가능한 에이전트에도 활성화 질문이 같은 방식으로 적용됩니다. 내장 Illustrator에도 새 장소와 날씨를 확인하는 자체 고정 검사가 있습니다. [결정 모델 검사](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model)를 참고하세요.
 
 <a id="decision-statements-in-the-agents-prompt"></a>
 

@@ -6,25 +6,25 @@ Esses modelos de texto afetam só imagens e vídeo, exceto os dois modelos **Noo
 
 Um sprite é uma arte do personagem, como uma expressão ou uma pose. Um storyboard é um conjunto de quadros ilustrados de um turno do Game mode ou de um episódio de Roleplay concluído.
 
-Antes de começar: os Prompt overrides só importam para os recursos que geram imagens ou vídeos, e esses recursos precisam antes de uma conta de geração de imagens ou de vídeos. Sem ela, o modelo de prompt nunca é usado. Veja [Provedores de geração de imagens e configuração](image-providers.md) e [Geração de vídeo de cena](scene-video.md).
+Antes de começar: os Prompt overrides só importam para os recursos que geram imagens ou vídeos, e esses recursos precisam antes de uma conexão de geração de imagens ou de vídeos. Sem ela, o modelo de prompt nunca é usado. Veja [Provedores de geração de imagens e configuração](image-providers.md) e [Geração de vídeo de cena](scene-video.md).
 
 ## Encontrar os editores
 
-Abra **Settings → Images & video → Prompt overrides** (Configurações → Imagens e vídeo → Substituições de prompt). Clique no título de um editor para expandi-lo.
+Os modelos de imagem e vídeo ficam em dois lugares:
 
-| Editor | Modelos que ele cobre |
+| Onde | Modelos que cobre |
 | --- | --- |
-| **Video prompt templates** (modelos de prompt de vídeo) | Vídeos de cena do Game e da galeria, mensagens de vídeo do Conversation, clipes de personagem das chamadas do Conversation, retratos animados de expressão. |
-| **Image prompt templates** (modelos de prompt de imagem) | Selfies do Conversation, retratos de NPC do Game, arte de cena, prompts de storyboard, o modelo **Noodle post image**, as imagens dos botões **Generate with AI** (gerar com IA) dos editores e outros construtores de imagem. |
+| **Biblioteca → Configurações de chat → Configurações de imagem → Prompts** | Selfies do Conversation, retratos de NPC do Game, arte de cena, prompts de storyboard, arte de locais de Maps, o modelo **Noodle post image**, as imagens de **Gerar com IA** dos editores e outros construtores de imagem. |
+| **Configurações → Mídia → Substituições de prompt** (**Substituições de prompt de geração de vídeos**) | Vídeos de cena do Game e da galeria, mensagens de vídeo do Conversation, clipes de personagem das chamadas do Conversation, retratos animados de expressão. Até o agente Illustrator ser instalado, a aba **Mídia** só oferece o download dele. |
 
 ## Editar um modelo
 
 1. Abra um editor.
-2. Escolha um modelo em **Prompt to customize** (prompt a personalizar). A lista depende do editor.
+2. Escolha um modelo em **Prompt registrado**. A lista depende do editor.
 3. Confira a etiqueta de status ao lado e leia a descrição curta abaixo do menu suspenso.
 4. Em **Available variables** (variáveis disponíveis), clique em uma etiqueta de variável para inseri-la. As variáveis têm a forma `${charName}`.
 5. Edite o texto na caixa **Template** (modelo).
-6. Confira **Preview with example values** (pré-visualizar com valores de exemplo) para ver como Marinara preenche o modelo.
+6. Confira **Prévia renderizada**. Ela preenche seu modelo com valores de exemplo.
 7. Corrija qualquer aviso **Unknown variables** (variáveis desconhecidas). Um nome que não esteja na lista **Available variables** não é preenchido.
 8. Clique em **Save** (salvar).
 
@@ -38,7 +38,7 @@ Aparece "Prompt override saved", e a etiqueta muda para **Custom active**.
 
 ## Manter um modelo sem usá-lo
 
-Desative a opção **Use custom template** (usar modelo personalizado), abaixo da prévia, e clique em **Save**. Marinara usa o modelo embutido, mantém as suas alterações e mostra **Custom paused**.
+Desative **Aplicar esta substituição**, abaixo da prévia. A ajuda diz "Desative para manter o modelo salvo sem usá-lo." Marinara continua usando o modelo embutido, e o indicador mostra **Personalizado em pausa**.
 
 ## Voltar ao modelo embutido
 

@@ -30,7 +30,7 @@ Bevor du anfängst: Füge dem Chat den Agenten Illustrator hinzu und schalte **I
 
 Ein Charakter kann mit `[illustrate: subject="..." characters="..."]` ein Bild anfordern. Das Bild verwendet die Illustrator-Einstellungen des Chats und erscheint unter der Nachricht.
 
-Schalte **Im Text anzeigen** ein, damit jedes Bild innerhalb der Nachricht dort erscheint, wo der Charakter den Befehl geschrieben hat. Wähle ein Bild aus, um seinen Prompt zu sehen. Zum Entfernen klickst du mit der rechten Maustaste auf das Bild oder hältst es auf dem Smartphone gedrückt und wählst **Remove from message** (aus der Nachricht entfernen). Die Einstellung gilt nur für neue Bilder. Bilder, die der Agent Illustrator selbstständig erstellt, und das Visual-Novel-Layout bleiben unverändert.
+Schalte **Im Text anzeigen** ein, damit jedes Bild innerhalb der Nachricht dort erscheint, wo der Charakter den Befehl geschrieben hat. Wähle ein Bild aus, um seinen Prompt zu sehen, oder entferne es mit **X**. Die Einstellung gilt nur für neue Bilder. Bilder, die der Agent Illustrator selbstständig erstellt, und das Visual-Novel-Layout bleiben unverändert.
 
 Du kannst auch selbst mit `/illustrate` eine Illustration erstellen. In Roleplay brauchst du dafür den Agenten Illustrator.
 
@@ -53,7 +53,7 @@ Wenn es nicht klappt: Lade bei **Nur Bibliothek** einen Ton hoch, dessen Dateina
 
 Schalte **HTML-Artefakte** ein, damit der Erzähler ein einzelnes Objekt aus der Spielwelt erstellen kann, etwa eine Zauberbuchseite, ein Schild, eine Skizze auf einem Brief oder eine Terminalanzeige. Der Befehl lautet `[html: prompt="..."]`. Dafür ist kein Agent nötig. Du kannst auch selbst mit `/html <what you want>` eines anfordern.
 
-Das Artefakt erscheint nach Abschluss der Antwort dort, wo der Erzähler den Befehl platziert hat. Im Visual-Novel-Layout siehst du nur einen Marker. Eine Antwort kann höchstens 3 Artefakte erstellen, jedes davon mit einer eigenen Modellanfrage. Die Anfrage nutzt die Verbindung des Agenten **Immersive HTML**, falls vorhanden, sonst deine Standardverbindung für Agenten und danach die Verbindung des Chats. Die Einstellung **Parallele Anfragen** dieser Verbindung (im Konto-Editor) bestimmt, wie viele gleichzeitig laufen. Für eine einfache gestaltete Seite sind die eingebauten Arten unter **Dokumente** kostenlos und sofort verfügbar.
+Das Artefakt erscheint nach Abschluss der Antwort dort, wo der Erzähler den Befehl platziert hat. Im Visual-Novel-Layout siehst du nur einen Marker. Eine Antwort kann höchstens 3 Artefakte erstellen, jedes davon mit einer eigenen Modellanfrage. Die Anfrage nutzt die Verbindung des Agenten **Immersive HTML**, falls vorhanden, sonst deine Standardverbindung für Agenten und danach die Verbindung des Chats. Die Einstellung **Parallele Anfragen** dieser Verbindung (im Verbindungseditor) bestimmt, wie viele gleichzeitig laufen. Für eine einfache gestaltete Seite sind die eingebauten Arten unter **Dokumente** kostenlos und sofort verfügbar.
 
 Der Erzähler sieht das HTML des Artefakts nicht. In späteren Runden sieht der Erzähler eine kurze Textfassung: den lesbaren Text des Artefakts und eine Zeile zu seinem Aussehen. Öffne den Marker „hat den Befehl html verwendet“ unter der Nachricht, um diesen Text zu lesen oder zu bearbeiten oder das Artefakt zu löschen. Das entfernt es auch aus dem Gedächtnis des Erzählers. Schlägt das Erstellen des Artefakts fehl, nennt der Marker den Grund.
 
@@ -61,7 +61,7 @@ Der Erzähler sieht das HTML des Artefakts nicht. In späteren Runden sieht der 
 
 ## Charaktere einen Kampf beginnen lassen
 
-Bevor du anfängst: Installiere **Combat** über **Agenten → Agent organizer**, füge diesem Chat den Agenten **Combat** hinzu und schalte den Befehl **Kampf** ein.
+Bevor du anfängst: Installiere **Combat** über **Bibliothek → Agenten**, füge diesem Chat den Agenten **Combat** hinzu und schalte den Befehl **Kampf** ein.
 
 Ein Charakter kann dann mit `[combat]` einen Kampf beginnen, wenn die Szene in einen Kampf übergeht. Der Agent Combat beginnt dann, eine Begegnung anhand der aktuellen Szene zu verfolgen. Bei eingeschaltetem Befehl läuft der Agent Combat nicht nach jeder Antwort. Er läuft nur nach einem `[combat]`-Befehl oder während einer bereits laufenden Begegnung.
 
@@ -76,7 +76,7 @@ Schalte **Flüstern** für private Bemerkungen, Geheimnisse und Visionen innerha
 - **Ein Geheimnis aufdecken** zeigt Geflüster auf deinem Bildschirm. Das ändert nur, was du siehst, nicht das Wissen der Charaktere. Geflüster an deine Persona ist sofort sichtbar.
 - Liest eine Stimme die Antwort vor, flüstert sie das, was deiner Persona zugeflüstert wurde. Geflüster an einen Charakter wird nie vorgelesen. Siehe [Geflüster an deine Persona](../media/tts-setup.md#whispers-to-your-persona).
 - Mit **Geflüster bearbeiten** änderst du den Text und klickst dann auf **Speichern**. Um Geflüster zu entfernen, leere den Text und klick auf **Speichern**. **Abbrechen** lässt ihn unverändert.
-- Du kannst Geflüster in deine eigene Nachricht schreiben, um einem Charakter etwas zuzuflüstern. Derselbe Klammerbefehl funktioniert auch beim Bearbeiten einer Charakter- oder Erzählernachricht. Der Text darf mehrere Zeilen umfassen und Anführungszeichen behalten, etwa `text=""I love you.""`.
+- Du kannst Geflüster in deine eigene Nachricht schreiben, um einem Charakter etwas zuzuflüstern. Derselbe Klammerbefehl funktioniert auch beim Bearbeiten einer Charakter- oder Erzählernachricht. Der Text darf mehrere Zeilen umfassen, etwa `text="I love you."`.
 - Eine Nachricht, die nur Geflüster enthält, wird vor den Charakteren verborgen, die es nicht erhalten sollen.
 - Wenn du eine Nachricht mit **Vor KI verbergen** vor bestimmten Charakteren verbirgst, erhält der Empfänger des Geflüsters weiterhin das Geflüster, aber nichts vom übrigen Nachrichtentext.
 
@@ -133,9 +133,9 @@ Schalte **Persönliche Notizen** ein und schreibe dann `[notes: content="your pr
 
 Du kannst auch eine Notiz zu einer einzelnen Nachricht führen:
 
-1. Wähle unter der Nachricht **Lesezeichen, Anheften oder Notiz**.
+1. Klick bei der Nachricht auf **⋯** (**Weitere Aktionen**) und wähle **Lesezeichen, Anheften oder Notiz**. Auf einem Smartphone oder Tablet hältst du stattdessen die Nachricht gedrückt.
 2. Schreibe eine **Private Notiz**. Standardmäßig bleibt sie privat und wird nicht an das Modell gesendet.
-3. Um sie mit dem Modell zu teilen, schalte **Die Notiz dem Erzähler-Charakter zeigen** ein und wähle einen Charakter. Nur dieser Charakter erhält die Notiz neben der betreffenden Nachricht. Das Teilen braucht einen Einzelchat oder die Gruppengenerierung **Einzeln**.
+3. Um sie mit dem Modell zu teilen, schalte **Erzähler sieht die Notiz** ein. Wähle in einer Gruppe den Charakter aus der Liste darunter. Nur dieser Charakter erhält die Notiz neben der betreffenden Nachricht. Das Teilen braucht einen Einzelchat oder die Gruppengenerierung **Einzeln**.
 
 **Notiz entfernen** beendet auch das Teilen.
 
@@ -145,7 +145,7 @@ Du kannst auch eine Notiz zu einer einzelnen Nachricht führen:
 
 Bevor du anfängst: Füge dem Chat den Agenten Illustrator hinzu und wähle in seinen **Szenenvideos** eine Videoverbindung.
 
-Schalte **Videoclips** ein, damit Charaktere mit `[video: subject="the moment" motion="what moves and how the camera moves" characters="names"]` einen kurzen Clip eines Schlüsselmoments anfordern können. Das Modell wird angewiesen, diesen Befehl gegenüber `[illustrate]` zu bevorzugen, wenn es im Moment um Bewegung geht. Der Clip beginnt mit dem Bild, das in Illustrators Einstellung **Erster Frame** ausgewählt ist (ein neues Illustrator-Bild, der Avatar oder ein Sprite des Charakters oder keines). Sobald er fertig ist, wird er in der Antwort abgespielt. Charaktere können einen Clip nur anfordern, wenn das **Video-Ausführungsintervall** es zulässt. Jeder Clip zählt für **Max. Videos pro Antwort** (**Einstellungen → Bilder und Videos → Video-Generierung**).
+Schalte **Videoclips** ein, damit Charaktere mit `[video: subject="the moment" motion="what moves and how the camera moves" characters="names"]` einen kurzen Clip eines Schlüsselmoments anfordern können. Das Modell wird angewiesen, diesen Befehl gegenüber `[illustrate]` zu bevorzugen, wenn es im Moment um Bewegung geht. Der Clip beginnt mit dem Bild, das in Illustrators Einstellung **Erster Frame** ausgewählt ist (ein neues Illustrator-Bild, der Avatar oder ein Sprite des Charakters oder keines). Sobald er fertig ist, wird er in der Antwort abgespielt. Charaktere können einen Clip nur anfordern, wenn das **Video-Ausführungsintervall** es zulässt. Jeder Clip zählt für **Max. Videos pro Antwort** (**Einstellungen → Medien → Videogenerierung**).
 
 <a id="character-interruptions"></a>
 

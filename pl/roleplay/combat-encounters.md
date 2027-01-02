@@ -6,9 +6,9 @@ Starcie bojowe dodaje do sceny w trybie Roleplay ekran walki turowej z paskami z
 
 Agent to pomocnik, który działa obok odpowiedzi. Agent **Combat** dodaje funkcję walki. Domyślnie jest wyłączony, więc włączasz go osobno w każdym czacie.
 
-Zanim zaczniesz: zainstaluj **Combat** z **Agents → Agent organizer** (agenci, organizator agentów).
+Zanim zaczniesz: zainstaluj **Combat** z **Biblioteka → Agenci**.
 
-1. Otwórz czat. Otwórz **Chat settings** (ustawienia czatu) przyciskiem z suwakami w czacie.
+1. Otwórz czat. Otwórz **Ustawienia czatu** (w prawym górnym rogu).
 2. Przejdź do sekcji **Agents**.
 3. Włącz przełącznik **Enable agents**, jeśli jest wyłączony.
 4. Dodaj agenta **Combat** z list pod przełącznikiem.
@@ -54,7 +54,7 @@ Jeśli to nie zadziałało: gdy AI zwróci dane, których aplikacja nie potrafi 
 
 - Przycisk **Conclude** na górnym pasku kończy walkę wcześniej. Okno prosi o potwierdzenie, a potem aplikacja zapisuje w czacie podsumowanie walki.
 - Przycisk **X** na górnym pasku zamyka i porzuca walkę po potwierdzeniu w oknie o nazwie **End combat**. Podsumowanie nie powstaje.
-- Gdy jedna ze stron wygra, baner pokazuje **VICTORY**, **DEFEAT**, **FLED** albo **INTERRUPTED**. Aplikacja zapisuje w czacie podsumowanie w stylu wybranym w grupie **Summary narration**. Gdy jest gotowe, kliknij **Close combat window**.
+- Gdy jedna ze stron wygra, baner pokazuje **Zwycięstwo**, **Porażka**, **UCIECZKA** albo **PRZERWANO**. Aplikacja zapisuje w czacie podsumowanie w stylu wybranym w grupie **📜 Narracja podsumowania**. Gdy jest gotowe, kliknij **Zamknij okno walki**.
 
 Jeśli podsumowanie się nie uda, przycisk nosi nazwę **Close anyway**. Kliknij go, aby wrócić do sceny bez podsumowania.
 

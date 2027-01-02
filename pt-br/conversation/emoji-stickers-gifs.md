@@ -84,7 +84,7 @@ Os resultados de GIF usam a classificação adulta do Giphy. Você não pode mud
 Qualquer imagem em uma Character gallery ou Persona gallery pode virar um emoji ou sticker. Ela funciona só em chats que incluem esse personagem ou persona.
 
 1. Abra o **Character editor** ou o **Persona editor**.
-2. Abra a seção **Images**, vá para **Gallery** e depois abra **Images**.
+2. Abra a aba **Imagens**, depois **Galeria** e a subaba **Imagens** dela.
 3. Passe o mouse sobre uma imagem e clique no botão de tag no canto superior esquerdo.
 4. Escolha **Make emoji** ou **Make sticker**.
 5. Na janela **Custom emoji** ou **Custom sticker**, digite um nome.
@@ -97,7 +97,7 @@ Um emoji ou sticker da galeria é separado dos conjuntos globais da caixa de men
 
 O Marinara diz ao personagem que responde quais emojis e stickers personalizados ele pode usar. Para mudar como ele escolhe, clique na engrenagem **Selection preferences** no topo da aba **Custom emojis** ou **Stickers**. As duas abrem a mesma configuração, salva por chat.
 
-- **Semantic** (padrão): oferece os que melhor combinam com a conversa recente. Ela usa um modelo pequeno no seu próprio computador. Se isso não está disponível, escolhe ao acaso. Quando um personagem responde, os emojis e stickers dele são classificados junto com os compartilhados, e os dele têm preferência quando as pontuações ficam próximas.
+- **Semantic** (padrão): oferece os que melhor combinam com a conversa recente. Ela usa um modelo pequeno no seu próprio computador. Se isso não está disponível, escolhe ao acaso. Quando um personagem responde, os emojis e stickers dele são classificados junto com os compartilhados, e os dele têm preferência quando as pontuações ficam próximas. Quando o seu modelo de **Embeddings** lê imagens, como o Nemotron-3.5-Embed-1B embutido, ele também olha cada imagem junto com o nome e a descrição dela, então um emoji chamado `img_12` é oferecido quando mostra o assunto da conversa. Ele lê cada imagem uma vez, em segundo plano, levando cerca de 10 a 15 segundos por imagem em um processador. Até ser lida, a imagem é classificada pelo nome e pela descrição.
 - **Random**: oferece um conjunto aleatório a cada resposta.
 - **Tool-call**: um modelo escolhe os adequados a cada resposta. Escolha um modelo em **Selecione uma conexão…**. Se nenhum modelo estiver definido ou a chamada ao modelo falhar, Marinara usa **Semantic**. **Tool-call** também é ignorada quando vários personagens respondem em uma rodada de grupo.
 
@@ -114,7 +114,7 @@ Uma descrição diz o que um emoji ou sticker mostra e a sensação que transmit
 - Para escrever uma, clique em **Edit** na aba **Custom emojis** ou **Stickers** e depois no pequeno botão de descrição no canto de um bloco. Para um emoji ou sticker marcado na galeria, clique no botão de tag dele e escolha **Add description** (adicionar descrição).
 - Para a IA escrever as descrições, clique em **Edit** e depois em **Describe with AI** (descrever com IA). O modelo **Image reading** (leitura de imagens) examina cada imagem e escreve uma descrição curta. Se alguns já tiverem descrição, escolha **Describe only the … without** (descrever apenas os … sem descrição) ou **Describe all … again** (descrever todos os … novamente).
 
-Antes de começar: as descrições por IA precisam de um modelo que consiga ler imagens. Marinara usa o modelo **Image reading** se você definir um na aba **Jobs** (tarefas) de **Connections** (Conexões); caso contrário, usa o modelo dos seus agentes.
+Antes de começar: as descrições por IA precisam de um modelo que consiga ler imagens. Marinara usa o modelo **Leitura de imagens** se você definir um em **Nos bastidores** nas configurações da conexão; caso contrário, usa o modelo dos seus agentes.
 
 Duas configurações em **Selection preferences** usam as descrições:
 

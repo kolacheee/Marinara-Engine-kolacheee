@@ -22,7 +22,7 @@ kolacheのAIO Prompt Viewer and Editor拡張から始まり、現在は新レイ
 
 スマートフォンや縦向きタブレットでは**Sources / プロンプト / Editor**で切り替えます。ブロックを選ぶとEditorが開きます。
 
-## Inspect、Summaries、Settings
+## 確認、要約、設定
 
 ページ上部のボタンでページ内の各画面を開き、**戻る**で列に戻ります。
 

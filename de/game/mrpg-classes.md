@@ -15,7 +15,7 @@ Wie ein Kampf mit MRPG-Klassen abläuft, steht unter [Kämpfe in einem MRPG-Spie
 
 - Jeder Charakter trainiert in zwei von acht **Bäumen**: einem von dir gewählten **Hauptbaum** und einem **Schwesterbaum**, den sein Temperament freischaltet.
 - Er beginnt das Spiel auf Stufe 1 in der Basisklasse seines Hauptbaums.
-- Gewonnene Kämpfe bringen Erfahrung. Die Werte eines Charakters stammen aus seiner **aktiven Klasse** und steigen, wenn diese Klasse Stufen gewinnt.
+- Gewonnene Kämpfe bringen Erfahrung. Die Werte eines Charakters stammen aus der Klasse unter **Aktive Klasse** und steigen, wenn diese Klasse Stufen gewinnt.
 - Auf Klassenstufe 10 kann eine Klasse zu einer fortgeschrittenen Klasse befördert werden, auf Klassenstufe 20 zu einer Meisterklasse. Bei Stufe 30 ist Schluss.
 - Außerhalb eines Kampfes kann ein Charakter in jede freigeschaltete Klasse wechseln und bis zu vier Fertigkeiten aus anderen Klassen mitführen, in denen er trainiert hat.
 
@@ -59,7 +59,7 @@ Der Tab **Classes** des Charakterbogens beschreibt jede Klasse und führt ihre F
 
 ## Die Bäume eines Charakters wählen
 
-**Hauptbaum.** Wähle ihn vor dem Spiel im Block **MRPG** des Abschnitts **Game stats** einer Karte für einen Bibliothekscharakter oder eine Persona aus (siehe [MRPG-Auswahl auf einer Karte](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Lässt du ihn auf **Auto**, wählt Marinara den Baum anhand der Beschreibung des Charakters, im Spiel zusätzlich anhand seiner Klasse und seiner Fähigkeiten. Nennt die Karte keinen Baum, beginnt der Charakter als Blade. Solange ein Charakter noch keine Erfahrung erhalten hat, kannst du ihn auch im Spiel ändern: im Tab **Klassen** seines Bogens unter **Hauptbaum**.
+**Hauptbaum.** Wähle ihn vor dem Spiel im Block **MRPG** des Tabs **Statistik** einer Karte für einen Bibliothekscharakter oder eine Persona aus (siehe [MRPG-Auswahl auf einer Karte](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Lässt du ihn auf **Auto**, wählt Marinara den Baum anhand der Beschreibung des Charakters, im Spiel zusätzlich anhand seiner Klasse und seiner Fähigkeiten. Nennt die Karte keinen Baum, beginnt der Charakter als Blade. Solange ein Charakter noch keine Erfahrung erhalten hat, kannst du ihn auch im Spiel ändern: im Tab **Klassen** seines Bogens unter **Hauptbaum**.
 
 **Starke und schwache Werte.** Im selben Kartenabschnitt kannst du unter **Stark in** bis zu zwei Werte und unter **Schwach in** einen Wert für den Charakter auswählen. Jedes Spiel würfelt die verborgenen Wachstumsraten jedes Charakters neu aus. Deine Auswahl sorgt dafür, dass der Wurf diese Werte begünstigt oder benachteiligt. Sie legt keine konkreten Werte fest.
 
@@ -128,7 +128,7 @@ Die Waffe entscheidet, welche Werte ein Angriff nutzt: Ein Stab, Zauberstab oder
 
 **Gezähmte Gefährten.** Ein Tracker kann im Kampf ein geschwächtes wildes Tier zähmen. Es wird zu einem seiner Gefährten, die im Tab **Status** angezeigt werden, höchstens acht. Solange eine Tracker- oder Huntsmaster-Klasse aktiv ist, erhöht der aktive Gefährte den Wert des Charakters, der dem stärksten Wert des Gefährten entspricht. Höherstufige und Elite-Tiere erhöhen ihn stärker. Hast du schon acht Gefährten, lass einen frei, um einen neuen zu behalten. Den aktiven Gefährten kannst du außerhalb eines Kampfes wechseln.
 
-**Permadeath.** Ist **Permadeath** (dauerhafter Tod) eingeschaltet – eine bei der Einrichtung im Schritt **World** (Welt) des Assistenten standardmäßig ausgeschaltete Option –, ist ein Partymitglied dauerhaft tot, wenn es in einem Kampf zu Boden geht und nicht vor Kampfende gerettet wird. Ist die Option ausgeschaltet, stehen gefallene Partymitglieder nach dem Kampf wieder auf.
+**Permadeath.** Ist **Dauerhafter Tod** eingeschaltet – eine bei der Einrichtung unter **Welt** auf der Einrichtungsseite standardmäßig ausgeschaltete Option –, ist ein Partymitglied dauerhaft tot, wenn es in einem Kampf zu Boden geht und nicht vor Kampfende gerettet wird. Ist die Option ausgeschaltet, stehen gefallene Partymitglieder nach dem Kampf wieder auf.
 
 <a id="skill-checks"></a>
 

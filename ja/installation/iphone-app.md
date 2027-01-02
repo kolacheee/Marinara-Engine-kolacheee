@@ -78,7 +78,7 @@ iPhone自体でMarinaraを動かす場合、使えないものがあります。
 | --- | --- |
 | **Built-in model**(内蔵モデル)、ローカルの音声認識、内蔵の声 | サービスのアカウントを使います。 |
 | Claude、ChatGPT、Grokのサブスクリプション | APIキーを使います。サブスクリプションには、コンピューターで動くプログラムが必要です。 |
-| Calls、Noodle、Slurpなど、スマートフォン版のないエージェント | **Agent organizer**(エージェント管理)で確認します。スマートフォン版がないエージェントには**No phone version yet**と表示されます。 |
+| Calls、Noodle、Slurpなど、スマートフォン版のないエージェント | **ライブラリー → エージェント**で確認します。スマートフォン版がないエージェントには**スマホ版はまだありません**と表示されます。 |
 | Marinaraの中でのキャラクターカードやロアブックのダウンロード | Safariでファイルをダウンロードしてから、[インポート](../characters/import-export.md#importing-a-character)します。 |
 | スプライトの作成、背景の除去、画像の編集 | コンピューターで行います。 |
 | SillyTavernのフォルダー全体のインポート | キャラクター、チャット、プリセット、ロアブックを1つずつインポートします。 |
@@ -102,7 +102,7 @@ YouTubeのCookieはiPhoneに保存されません。音楽を止めたとき、�
 
 ### アプリのアイコンを変える
 
-この設定にはiOS 16.4またはiPadOS 16.4以降が必要です。**Settings → Appearance → App style**を開き、**App icon**(アプリのアイコン)で1つ選びます。ホーム画面のアイコンがすぐに変わり、変更したことを知らせるメッセージがiOSに表示されます。[App icon](../appearance/appearance-settings.md#app-icon)を参照してください。
+この設定にはiOS 16.4またはiPadOS 16.4以降が必要です。**設定 → 外観 → テーマ**を開き、**アプリのアイコン**で1つ選びます。ホーム画面のアイコンがすぐに変わり、変更したことを知らせるメッセージがiOSに表示されます。[App icon](../appearance/appearance-settings.md#app-icon)を参照してください。
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -139,7 +139,7 @@ iOSまたは自分がこの作業を止めると、返信も止まります。�
 
 ## プレリリース版を試す
 
-リリースチャンネルとは、アプリが動かすMarinaraのバージョンのことです。App Storeのアプリは、Appleの承認後、**Latest Stable**に従います。iPhoneでは、ほかのチャンネルはTestFlightのビルドとして配信されます。App Storeのアプリは、自分の新しいバージョンをダウンロードできないためです。TestFlightは、App Storeに出る前のアプリをテストするためのAppleのアプリです。
+リリースチャンネルとは、アプリが動かすMarinaraのバージョンのことです。App Storeのアプリは、Appleの承認後、**最新の安定版**に従います。iPhoneでは、ほかのチャンネルはTestFlightのビルドとして配信されます。App Storeのアプリは、自分の新しいバージョンをダウンロードできないためです。TestFlightは、App Storeに出る前のアプリをテストするためのAppleのアプリです。
 
 | チャンネル | 内容 | 参加 |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ iOSまたは自分がこの作業を止めると、返信も止まります。�
 2. iPhoneで使いたいチャンネルのリンクを開き、**Accept**(承認)をタップします。
 3. TestFlightで**Install**(インストール)をタップします。TestFlightのビルドが今のアプリと置き換わり、データはそのまま残ります。
 
-参加するチャンネルは1つだけにしてください。2つに参加すると、TestFlightはどちらか新しいほうのビルドをインストールします。使っているチャンネルを確認するには、**Settings → Advanced → App Version**(設定 → 詳細 → サーバーと更新)を開き、**Release Channel**(リリースチャンネル)を探します。**Latest Stable**に戻すには、App Storeに公開されたらそこからMarinara Engineをインストールしてください。
+参加するチャンネルは1つだけにしてください。2つに参加すると、TestFlightはどちらか新しいほうのビルドをインストールします。使っているチャンネルを確認するには、**設定 → 詳細設定 → アプリのバージョン**を開き、**リリースチャンネル**を探します。**最新の安定版**に戻すには、App Storeに公開されたらそこからMarinara Engineをインストールしてください。
 
 > **Warning:** チャンネルによっては、App Store版では開けない新しい保存形式でデータが保存されます。参加する前に[データのコピーを取っておいてください](#keep-a-copy-of-your-data)。
 
@@ -175,7 +175,7 @@ iPhone自体のバックアップには、iCloudでもコンピューターで�
 iPhoneからiPhoneへの転送と、iPhone全体のバックアップでも、データを移せます。先に**Download backup**でバックアップを作成し、新しいiPhoneでチャットを確認できるまで、古いiPhoneを残しておいてください。新しいiPhoneでは、次の2つに対応が必要になることがあります。
 
 - **APIキー。** iPhoneからiPhoneへの転送と、コンピューターに作成した暗号化バックアップでは一緒に移ります。iCloudバックアップの場合は、そのバックアップを作成したiPhoneにしか戻りません。別のiPhoneでは、Marinaraに**Some API keys are needed again**(もう一度必要なAPIキーがあります)とアカウントの名前が表示されます。
-- **エージェント。** **Agent organizer**(エージェント管理)に「Not downloaded on this device. Get it again to use it.」(このデバイスでダウンロードされていません。使うにはもう一度入手してください)と表示されます。もう一度ダウンロードしてください。エージェントのデータは残っています。
+- **エージェント。** **ライブラリー → エージェント**に「Not downloaded on this device. Get it again to use it.」(このデバイスでダウンロードされていません。使うにはもう一度入手してください)と表示されます。もう一度ダウンロードしてください。エージェントのデータは残っています。
 
 <a id="move-your-data-over-from-another-marinara"></a>
 

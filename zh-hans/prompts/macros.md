@@ -8,7 +8,7 @@ Marinara 组装要发给 AI 的文字时，会把每个 `{{tag}}` 换成它当�
 
 可以在以下这些地方写宏：
 
-- **Character editor**(角色编辑器) 里的角色字段：Description、Personality、Backstory、Appearance、Scenario、Public face(公开形象)、Example dialogue、System prompt、Post-history instructions，以及 **Depth prompt**。
+- **角色编辑器** 里的角色字段：Description、Personality、Backstory、Appearance、Scenario、公开摘要、Example dialogue、System prompt、Post-history instructions，以及 **深度提示词**。
 - **Persona editor**(用户角色编辑器) 里的用户角色字段（和角色卡上同名的那几个字段，但不包括用户角色没有的 System prompt、Post-history instructions 和 **Depth prompt**）。
 - 世界书条目的 Description 和 Content 输入框。
 - **Preset editor**(预设编辑器) 里的提示词预设小节。
@@ -37,14 +37,14 @@ Marinara 组装要发给 AI 的文字时，会把每个 `{{tag}}` 换成它当�
 | `{{charNamePhonetic}}` | 角色的 Phonetic 名称；留空时等同 `{{char}}`。 |
 | `{{characters}}` | 聊天里的所有角色，包括禁用的角色，用逗号连接。这个宏只添加名称，不会把禁用角色的角色卡加入提示词。 |
 | `{{group}}` | 群聊里除当前回复者之外的所有启用角色。用户角色不算在这份角色名单里。 |
-| `{{persona}}` | 用户角色的 Description、Personality、Backstory、Appearance、Scenario 和 Example dialogue，用换行连接。跳过空字段。不包含 Public face。 |
+| `{{persona}}` | 用户角色的 Description、Personality、Backstory、Appearance、Scenario 和 Example dialogue，用换行连接。跳过空字段。不包含 公开摘要。 |
 | `{{personaDescription}}` | 用户角色的 Description 字段。 |
 | `{{personaPersonality}}` | 用户角色的 Personality 字段。 |
 | `{{personaBackstory}}` | 用户角色的 Backstory 字段。 |
 | `{{personaAppearance}}` | 用户角色的 Appearance 字段。 |
 | `{{personaScenario}}` | 用户角色的 Scenario 字段。 |
 | `{{personaOutfit}}` | 用户角色在此聊天中穿的服装，来自聊天的 **Wardrobe**(衣橱)。未穿任何服装时为空。 |
-| `{{personaPublicFace}}` | 用户角色的 Public face 字段：别人可能知道的关于你的信息。 |
+| `{{personaPublicFace}}` | 用户角色的 公开摘要 字段：别人可能知道的关于你的信息。 |
 
 下面这组宏读取的是当前角色的角色卡：
 
@@ -56,7 +56,7 @@ Marinara 组装要发给 AI 的文字时，会把每个 `{{tag}}` 换成它当�
 | `{{appearance}}` | Appearance |
 | `{{outfit}}` | 角色在此聊天中穿的服装，来自聊天的 **Wardrobe**。见[在聊天中穿戴物品](../characters/wardrobe.md#wear-an-item-in-a-chat)。未穿任何服装时为空。 |
 | `{{scenario}}` | Scenario |
-| `{{publicFace}}` | Public face |
+| `{{publicFace}}` | 公开摘要 |
 | `{{example}}` | Example dialogue |
 | `{{charSysInfo}}` | System prompt |
 | `{{charPostHistory}}` | Post-history instructions |
@@ -78,7 +78,7 @@ Phonetic 名称字段有两个作用。一是决定语音合成怎么念这个�
 | `{{persona_about}}` | 用户角色当前的 About me。 |
 | `{{convo_behavior}}` | 角色的 **Convo behavior**(对话行为) 文本，仅当它的插入位置设置为放在这个宏处时才生效。 |
 
-在 **Character editor**(角色编辑器) 和 **Persona editor**(用户角色编辑器) 的 **Conversation** 区块里编辑这些字段。完整设置方法见 [Conversation 模式个人资料](../conversation/profiles.md)。
+在 **角色编辑器** 和 **人设编辑器** 的 **对话资料** 区块里编辑这些字段。完整设置方法见 [Conversation 模式个人资料](../conversation/profiles.md)。
 
 ## Conversation 的位置控制宏
 
@@ -110,7 +110,7 @@ Conversation 模式会自动往提示词里插入好几个内容块。这些宏�
 | `{{gameStoryboardKeyframeCount}}` | Game mode(游戏模式) 当前的 **Keyframes per turn**(每回合关键帧数) 目标值，范围 1 到 200，默认是 `3`。 |
 | `{{agent::TYPE}}` | 指定类型的智能体保存下来的输出。 |
 
-`{{reasoning}}` 给出的是发给模型的等级，即叠加了预设、模型和聊天设置之后的结果。**Maximum** 会显示为该模型接受的最高等级，所以可能读作 `max`、`xhigh` 或 `high`。因为 `off` 会被当作假值，所以 `{{#if reasoning}}` 只在模型思考时才保留其中的块。如果你的预设或聊天里已经有一个名为 `reasoning` 的变量，这个名字归那个变量所有。
+`{{reasoning}}` 给出的是发给模型的等级，即叠加了预设、连接和聊天设置之后的结果。**最高** 会显示为该模型接受的最高等级，所以可能读作 `max`、`xhigh` 或 `high`。因为 `off` 会被当作假值，所以 `{{#if reasoning}}` 只在模型思考时才保留其中的块。如果你的预设或聊天里已经有一个名为 `reasoning` 的变量，这个名字归那个变量所有。
 
 `{{lastGenerationType}}` 的值只是一个普通标签。应用里出现过的取值包括 `normal`、`continue`、`regenerate`、`impersonate`、`guided`、`autonomous`、`turn_game`、`preview`、`game_setup`、`lorebook_scan` 和 `retry_agents`。这份清单以后还会变长，所以只当举例看，不是固定集合。
 
@@ -190,6 +190,8 @@ Outlet 宏可以用在预设的提示词小节里，也可以用在 Conversation
 | `{{random:X:Y}}` | X 到 Y 之间的随机整数，两端都包含。 |
 | `{{random::A::B::C}}` | 随机挑一个选项，然后只解析被选中那个选项里的宏。 |
 | `{{random::A@2::B@0.5}}` | 带权重的随机选择，权重规则见下文。 |
+| `{{random:A,B,C}}` | SillyTavern 格式：从逗号分隔的选项中随机选择一个。选项内部的逗号写作 `\,`。 |
+| `{{pick::A::B}}` 或 `{{pick:A,B}}` | 类似随机选择，但整个聊天始终保持同一个选择。 |
 | `{{roll:XdY}}` | 掷骰的总点数。比如 `{{roll:2d6}}` 掷两个六面骰并求和。`{{roll:d20}}` 掷一颗骰子，`{{roll:1d8+3}}` 则在掷骰结果上加 3。 |
 
 下面这段随机选择可以直接复制：

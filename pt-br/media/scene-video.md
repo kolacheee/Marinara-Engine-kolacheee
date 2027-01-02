@@ -6,12 +6,12 @@ Os vídeos de cena funcionam nos chats de Roleplay e de Game mode. Já os chats 
 
 O Game mode e **Animate illustration** (animar a ilustração) sempre partem de uma imagem, então gere ou faça upload de uma antes. Em Roleplay, `/video` e o botão **Video** da galeria seguem a configuração **First frame** (primeiro quadro) do Illustrator. Sem um First frame escolhido, eles não precisam de imagem.
 
-Os vídeos de cena precisam de um modelo de vídeo, não de um modelo de imagem. Os clipes prontos são salvos com o chat e aparecem na galeria, onde você pode fixar, baixar ou assistir a cada um.
+Os vídeos de cena usam um tipo separado de conexão, **Geração de vídeos**, não a geração normal de imagens. Os clipes prontos são salvos com o chat e aparecem na Galeria, onde você pode fixar, baixar ou assistir a cada um.
 
 ## Configure um serviço de vídeo
 
-1. Clique em **Connections** (Conexões) na barra superior e depois em **Add** (adicionar). A janela **Add account** (adicionar conta) abre.
-2. Clique em **Video** nos chips de tipo e escolha um serviço. Os serviços estão listados abaixo.
+1. Abra **Biblioteca → Conexões** e clique em **Nova conexão**. A lista de serviços abre.
+2. Abra a aba **Vídeo** e escolha um serviço. Os serviços estão listados abaixo.
 3. Cole a chave de API de um serviço em nuvem. O ComfyUI local não precisa de chave. O SwarmUI só precisa de um Swarm Auth token se o seu servidor exigir uma conta.
 4. Clique em **Connect** (conectar). Em **Found in … — use it for:** (encontrado, usar para), marque **Video**. Se a linha tiver um campo vazio, digite o ID do modelo. Clique em **Done** (concluir). O NanoGPT não tem modelo padrão, então escolha um na lista dele. No ComfyUI e no SwarmUI, o campo pode ficar vazio. Digite um modelo ali só quando o fluxo de trabalho usa `%model%`.
 5. Abra o modelo de vídeo e clique em **Test video** (testar vídeo) para conferir.
@@ -40,7 +40,7 @@ No **SwarmUI**, Marinara preenche `http://127.0.0.1:7801`. Cole um fluxo de trab
 
 ### Defina como modelo de vídeo padrão
 
-Para usar um modelo de vídeo quando o chat não tem um próprio, ajuste a tarefa **Video** na aba **Jobs** (tarefas) do painel **Connections**. No Chat settings e no assistente de configuração de um jogo, ela aparece como **Default video provider** (provedor de vídeo padrão). Sem um modelo no chat e sem um padrão, as ações de vídeo avisam para você escolher um.
+Para usar um modelo de vídeo quando o chat não tem um próprio, defina a tarefa **Vídeo** na aba **Tarefas** (**Tarefas ›** abaixo de **Modelo principal** na página **Conexões**). As configurações do chat e a configuração do Game mostram essa tarefa como **Conexão de vídeo padrão**. Sem um modelo no chat e sem um padrão, as ações de vídeo avisam para você escolher um.
 
 ### Video prompting instructions
 
@@ -82,9 +82,9 @@ Os chats de Roleplay e de Game mode podem criar vídeos de cena pela galeria. Ab
 
 - **First frame**: segue a configuração **First frame** do Illustrator. Pode ser uma nova imagem do Illustrator da resposta mais recente (desenhada primeiro e depois animada), o avatar ou sprite do personagem, ou nenhuma imagem. Sem nenhuma escolhida, o clipe é criado só a partir da história.
 - **Avatar**: o clipe parte de quem a sua descrição mencionar primeiro, incluindo a sua persona. Você pode usar uma parte do nome que ninguém mais compartilhe, escrita com inicial maiúscula ("Lena" para "Dr. Lena Kowalski"). Se a descrição não mencionar ninguém, o clipe parte do personagem do chat.
-- **Revisão**: com **Review image and video prompts** (mostrar os prompts de mídia antes de enviar) ativado, você pode revisar e editar o prompt do clipe antes.
-- **Contexto**: a IA lê a mesma quantidade de mensagens recentes que o Illustrator lê para uma imagem (o **Context size** do Illustrator, em **Agent budget**, na tela de configuração dele).
-- **Sem imagem**: quando o clipe parte de nenhuma imagem ou de um avatar, a IA descreve a própria cena. As instruções dela são o **Roleplay clip director**, em **Settings → Images & video → Prompt overrides → Video prompt templates** (Configurações → Imagens e vídeo → Substituições de prompt → Substituições de prompt de geração de vídeos).
+- **Revisão**: com **Revisar prompts antes de enviar** ativado, você pode revisar e editar o prompt do clipe antes.
+- **Contexto**: a IA lê a mesma quantidade de mensagens recentes que o Illustrator lê para uma imagem (o **Histórico do chat** do Illustrator, em **Orçamento do agente**, na tela de configuração dele).
+- **Sem imagem**: quando o clipe parte de nenhuma imagem ou de um avatar, a IA descreve a própria cena. As instruções dela são o **Roleplay clip director**, em **Configurações → Mídia → Substituições de prompt**.
 
 O clipe pronto toca no próprio chat, abaixo da resposta mais recente, mesmo quando a imagem veio de uma resposta anterior. Os clipes não abrem sozinhos em uma janela flutuante. Para deixar um flutuando, use **Pin video to chat** (fixar o vídeo no chat) em **Videos**. Para tirar um clipe de uma mensagem, use o botão **X** dele. O clipe continua na galeria.
 
@@ -94,7 +94,7 @@ Antes de começar: ative **Enable scene videos** em **Chat settings → Agents �
 
 1. Verifique se o jogo tem uma ilustração de cena. Use **Illustrate** (ilustrar) para criar uma. O clipe começa pela mais recente.
 2. Clique em **Video** na linha de ações no topo da galeria.
-3. Se **Review image and video prompts** estiver ativado (**Settings → Images & video → Overall generations**), revise ou edite o prompt e clique em **Generate** (gerar). Cancelar não inicia nenhuma requisição.
+3. Se **Revisar prompts antes de enviar** estiver ativado (**Configurações → Mídia → Padrões de geração**), revise ou edite o prompt e clique em **Gerar**. Cancelar não inicia nenhuma requisição.
 4. O botão mostra **Generating...**, e uma faixa avisa que a geração de vídeo está em andamento.
 5. Quando terminar, o clipe aparece em **Videos**.
 
@@ -108,7 +108,7 @@ Se não houver ilustração, Marinara diz "Generate a scene illustration before 
 2. Passe o mouse sobre a imagem.
 3. Clique em **Animate illustration** (o ícone de filme).
 
-Com a revisão de prompt ativada, uma janela mostra o prompt exato compilado, a duração, a proporção e a resolução daquela imagem. A sua edição vale só para aquele clipe. Em Roleplay, a IA que planeja o movimento lê a mesma quantidade de mensagens recentes que o Illustrator, terminando na resposta à qual a imagem pertence. As instruções reaproveitáveis dela são o **Roleplay gallery animation director**, em **Settings → Images & video → Prompt overrides → Video prompt templates**.
+Com a revisão de prompt ativada, uma janela mostra o prompt exato compilado, a duração, a proporção e a resolução daquela imagem. A sua edição vale só para aquele clipe. Em Roleplay, a IA que planeja o movimento lê a mesma quantidade de mensagens recentes que o Illustrator, terminando na resposta à qual a imagem pertence. As instruções reaproveitáveis dela são o **Diretor de animações da Galeria do Roleplay**, em **Configurações → Mídia → Substituições de prompt**.
 
 Cada clipe em **Videos** toca ali mesmo, com a duração e o nome do modelo. Use **Pin video to chat** ou **Download scene video** (baixar o vídeo de cena). Sem clipes, a aba mostra **No videos yet** (ainda não há vídeos).
 
@@ -194,16 +194,16 @@ Ao criar um chat de Game mode, o assistente de configuração tem um seletor de 
 
 ## Configurações de geração de vídeo
 
-Alguns padrões de vídeo valem para o aplicativo inteiro. Abra **Settings → Images & video** e encontre **Video generation** ("Set default clip lengths for Game, Gallery, and Calls").
+Alguns padrões de vídeo valem para o aplicativo inteiro. Abra **Configurações → Mídia** e encontre **Geração de vídeos** ("Set default clip lengths for Game, Gallery, and Calls").
 
 - **Default scene video length** (duração padrão do vídeo de cena): usada só quando o modelo de vídeo selecionado não tem duração própria. O padrão é 10 segundos. A faixa vai de 1 a 60.
-- **Video prompt templates** (substituições de prompt de geração de vídeos), na seção **Prompt overrides** da mesma aba: edita os prompts de vídeo reaproveitáveis. **Roleplay gallery animation director** define as instruções enviadas ao Prompt model antes de um clipe da galeria no Roleplay. A variável `${durationSeconds}` dele vira a duração do clipe.
+- **Substituições de prompt de geração de vídeos**: edita os prompts de vídeo reaproveitáveis. **Diretor de animações da Galeria do Roleplay** define as instruções enviadas ao Prompt model antes de um clipe da galeria no Roleplay. A variável `${durationSeconds}` dele vira a duração do clipe.
 - **Max videos per reply** (vídeos por resposta): quantas mensagens de vídeo os personagens de Conversation podem enviar em uma resposta e quantos clipes o Illustrator acrescenta a uma resposta de Roleplay. O padrão é 3. A faixa vai de 1 a 10. Cada personagem de Conversation envia no máximo um. Esse limite importa em chats em grupo e quando você pede vários vídeos de uma vez. Aumente para deixar mais personagens enviarem um clipe. Diminua para economizar requisições. Os clipes acima do limite são ignorados. `/video` e o botão **Video** da galeria não entram nessa contagem.
 - **Animated expression length** pertence aos sprites animados de retrato. Veja [Expressões animadas](animated-expressions.md).
 
 ## Storyboards
 
-O Storyboard agent disponível para download transforma uma cena em imagens ordenadas de quadros-chave e pode animá-las com seu modelo de vídeo. Veja o [Guia do agente Storyboard](../game/storyboard.md). Para um fluxo de trabalho LTX 2.3 no ComfyUI, veja [Storyboards com LTX 2.3 no Game mode](ltx-2-3-storyboards.md).
+O agente Storyboard disponível para download cria imagens de quadros-chave e clipes em ordem no Roleplay e no modo Game. Quando as animações estão ativadas, Marinara anima cada quadro-chave criado com sucesso usando o modelo de vídeo selecionado e o **Prompt de vídeo do storyboard** do agente. Veja o [Guia do agente Storyboard](../game/storyboard.md).
 
 ## Solução de problemas
 
@@ -229,7 +229,7 @@ A mensagem geralmente começa com o motivo em palavras simples, seguido da mensa
 
 ### Uma requisição de vídeo falha sempre
 
-Confira se a conta tem uma chave de API válida e acesso a vídeo. Abra a conta em **Connections** e confirme a chave e o modelo. Para os tempos limite do servidor, veja a [Referência de configuração do servidor](../CONFIGURATION.md).
+Confira se a conexão tem uma chave de API válida e acesso a vídeo. Abra a conexão em **Conexões** e confirme a chave e o modelo. Para os tempos limite do servidor, veja a [Referência de configuração do servidor](../CONFIGURATION.md).
 
 ## Guias relacionados
 

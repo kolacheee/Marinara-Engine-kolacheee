@@ -1,11 +1,11 @@
 # Advanced memory recall
 
-Advanced memory recall est un mode facultatif qui gère ensemble la fenêtre d'historique actuel, les résumés de continuité et les anciens extraits. Il découpe le chat en scènes, résume chaque scène terminée et rappelle les scènes et les messages exacts qui comptent pour chaque réponse. Il fonctionne sans l'interrupteur Agents et ne nécessite aucun agent téléchargeable. Il fonctionne en Roleplay et en Game mode. Pour les fonctions de mémoire plus simples, voir [Memory recall et résumés de chat](memory.md).
+Advanced memory recall est un mode facultatif qui gère ensemble la fenêtre d'historique actuel, les résumés de continuité et les anciens extraits. Il s'agit du choix **Avancée** de **Mémoire**, à la place de **Simple** (Memory Recall). Il découpe le chat en scènes, résume chaque scène terminée et rappelle les scènes et les messages exacts qui comptent pour chaque réponse. Il fonctionne sans l'interrupteur Agents et ne nécessite aucun agent téléchargeable. Il fonctionne en Roleplay et en Game mode. Pour les fonctions de mémoire plus simples, voir [Memory recall et résumés de chat](memory.md).
 
 ## Activer Advanced memory recall
 
 1. Ouvre **Réglages du chat → Memory recall**.
-2. Active **Rappel avancé des souvenirs**. Tu peux aussi activer **Gestion automatique du contexte et de la mémoire**, sous Agents, dans l'assistant de configuration Roleplay.
+2. Règle **Mémoire** sur **Avancée**. Ses réglages s'affichent en dessous. Tu peux aussi définir **Mémoire** sur la page de configuration Roleplay, sous Agents.
 3. Règle **Contexte maximal autorisé avant compression (tokens)** dans les limites de la fenêtre de contexte de ton modèle.
 4. Règle **Budget des résumés et du rappel (tokens)** dans les limites de ce plafond.
 5. Facultatif : choisis un **Modèle auxiliaire**.
@@ -18,7 +18,7 @@ Pour un chat qui a déjà un historique, clique d'abord sur **Préparer l'histor
 | --- | --- | --- |
 | **Contexte maximal autorisé avant compression (tokens)** | 65 000 | Quand le prompt sortant atteint cette taille, le contexte le plus ancien est coupé et résumé pour le rappel. |
 | **Budget des résumés et du rappel (tokens)** | 6 500 | La part du contexte consacrée aux souvenirs. Au moins 10% du maximum est recommandé. |
-| **Modèle auxiliaire** | Compte des agents, puis compte du chat | Prend les décisions de scène, rédige les résumés et gère la continuité. |
+| **Modèle auxiliaire** | Connexion des agents, puis connexion du chat | Prend les décisions de scène, rédige les résumés et gère la continuité. |
 | **Maximum de scènes rappelées** | 3 | Plafond du nombre de scènes rappelées par réponse. 0 désactive le rappel facultatif des scènes. |
 | **Contexte mobile** | 3 à 5 messages | Messages de chaque extrait rappelé. 0 pour les deux donne des résumés sans extraits. |
 | **Intervalle de la vérification de scène autonome (messages)** | 5 | Nombre de nouveaux messages entre deux vérifications de scène. |
@@ -28,7 +28,7 @@ Pour un chat qui a déjà un historique, clique d'abord sur **Préparer l'histor
 
 La valeur par défaut du budget est 10% du maximum par défaut. Modifier le maximum ensuite ne la change pas. Le plafond couvre tout le prompt sortant estimé : instructions, messages, contexte rappelé, outils et pièces jointes. Les tokens de réponse et la marge de sécurité sont comptés à part. C'est une estimation, pas un décompte exact du tokenizer ni une limite de facturation.
 
-Tous les appels de résumé de la mémoire utilisent **Chat summary → Taille de sortie maximale**, avec au moins 8 196 tokens de sortie pour laisser de la place au raisonnement.
+Tous les appels de résumé de la mémoire utilisent **Résumés → Taille de sortie maximale** (Roleplay), avec au moins 8 196 tokens de sortie pour laisser de la place au raisonnement.
 
 <a id="prepare-existing-history"></a>
 
@@ -85,13 +85,13 @@ Advanced memory retrouve les changements de scène dans ces messages et résume 
 Un modèle de décision est un petit modèle qui répond à des questions par oui ou par non. Cette option est désactivée par défaut et enregistrée pour chaque chat.
 
 1. Active **Utiliser un modèle de décision** dans Advanced memory.
-2. Choisis un modèle dans **Modèle de décision pour la mémoire**. La liste propose les modèles de décision intégrés qui peuvent répondre et tes comptes de décision enregistrés. Un modèle intégré arrêté démarre quand il est sollicité. Voir [Modèles de décision](../connections/decision-models.md).
+2. Choisis un modèle dans **Modèle de décision pour la mémoire**. Sous **Modèle intégré**, la liste présente les mêmes modèles que le **Modèle de décision** global. Un modèle qui ne peut pas encore répondre est grisé avec la raison, et un modèle arrêté démarre au besoin. Sous **Connexions**, la liste présente tes connexions de décision enregistrées. Voir [Modèles de décision](../connections/decision-models.md).
 
 Ce choix est distinct du réglage global de décision par défaut.
 
 Le modèle identifie les limites de scène pendant la préparation de l'historique et la vérification des scènes en cours. Avant une nouvelle réponse, il choisit les souvenirs en deux passes. Voir [Fonctionnement du rappel par décision](#how-decision-recall-works) pour les détails.
 
-Les comptes de services hébergés reçoivent le texte récent de la conversation et les récapitulatifs ou messages présélectionnés à évaluer, et peuvent facturer plusieurs requêtes pour une réponse. Le rappel filtre les accès des personnages avant d'envoyer les candidats.
+Les connexions à des services hébergés reçoivent le texte récent de la conversation et les récapitulatifs ou messages présélectionnés à évaluer, et peuvent facturer plusieurs requêtes pour une réponse. Le rappel filtre les accès des personnages avant d'envoyer les candidats.
 
 <a id="deciding-who-sees-new-messages"></a>
 
@@ -151,7 +151,7 @@ Modifier et désactiver :
 
 ## En Game mode
 
-Les chats Game mode activent Advanced memory recall dans **Réglages du chat → Memory recall**, de la même façon. Sans cette option, une session Game envoie tout son historique à chaque tour jusqu'à la limite de contexte : une longue session coûte donc bien plus de tokens d'entrée par tour. Avec elle, le prompt reste sous **Contexte maximal autorisé avant compression**. La scène en cours est envoyée sous forme de messages actuels, et les scènes précédentes sous forme de récapitulatifs accompagnés des moments que le rappel choisit.
+Les chats Game mode activent le rappel avancé des souvenirs de la même façon : règle **Mémoire** sur **Avancée** dans **Réglages du chat → Memory Recall**. Sans cette option, une session Game envoie tout son historique à chaque tour jusqu'à la limite de contexte : une longue session coûte donc bien plus de tokens d'entrée par tour. Avec elle, le prompt reste sous **Contexte maximal autorisé avant compression**. La scène en cours est envoyée sous forme de messages actuels, et les scènes précédentes sous forme de récapitulatifs accompagnés des moments que le rappel choisit.
 
 - **Le Game Master (GM, le maître du jeu) lit tous les souvenirs.** Il n'y a ni choix de Narrator, ni plages de connaissance, ni visibilité automatique des messages, ni souvenirs personnels des personnages.
 - **Emplacement.** Les récapitulatifs et les scènes rappelées se placent après l'historique, juste avant les instructions du tour du GM. Les instructions et l'historique placés avant restent identiques d'un tour à l'autre : une connexion avec mise en cache des prompts peut donc les réutiliser. Quand une scène se termine, une requête ne profite pas du cache.
@@ -233,7 +233,7 @@ Pour exclure une scène du rappel, désactive son enregistrement de mémoire. Le
 - Quand une requête échoue, dépasse le délai ou est trop volumineuse, seuls ces souvenirs reviennent au rappel habituel, après les scènes choisies par le modèle, et le reçu le signale. Une connexion manquante ou une passe sans réponse fait revenir entièrement au classement de la présélection et à la recherche textuelle. Les décisions de scène indisponibles reviennent au vérificateur de scène standard.
 - Les embeddings sont aussi créés dans ce mode. Une scène qui vient d'être résumée les reçoit tout de suite. Les scènes plus anciennes et celles créées avec un autre modèle d'embeddings les reçoivent après les réponses, quelques-unes à la fois. **Réindexer** les crée toutes d'un coup.
 - **Aperçu du prompt → Diagnostic des décisions → Activité Advanced memory** affiche les résultats enregistrés du dernier rappel et de la dernière vérification de scène : modèle, durée, scores, souvenirs ou débuts de scène sélectionnés, état du repli et raison pour laquelle une scène n'a pas d'extrait. Il conserve jusqu'à 128 résultats. Ils décrivent une activité passée, pas des prévisions. L'ouvrir ne relance pas les décisions. Les swipes compatibles réutilisent les sélections enregistrées. Une continuation choisit de nouveau ses souvenirs.
-- Les comptes de décision hébergés reçoivent des lots limités par leur budget de contexte. Les modèles Open-Jev gérés utilisent leur temps mesuré par question, et un compte de décision répond à toutes les questions d'une même requête en une fois : le temps n'est donc compté qu'une fois par requête.
+- Les connexions de décision hébergées reçoivent des lots limités par leur budget de contexte. Les modèles Open-Jev gérés utilisent leur temps mesuré par question, et une connexion de décision répond à toutes les questions d'une même requête en une fois : le temps n'est donc compté qu'une fois par requête.
 
 <a id="preset-placement"></a>
 

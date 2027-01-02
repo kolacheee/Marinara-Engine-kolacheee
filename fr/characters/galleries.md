@@ -4,11 +4,11 @@ La **Galerie**, dans l'onglet **Images** des éditeurs de personnage et de perso
 
 ## Trouver la galerie
 
-Chaque personnage et chaque persona possède sa propre galerie. Ouvre le personnage dans le Character Editor (éditeur de personnage) ou le persona dans le Persona Editor (éditeur de persona), clique sur l'onglet **Images**, puis sur **Galerie** en haut de celui-ci. La galerie d'un personnage s'intitule **Galerie du personnage**, et celle d'un persona **Galerie du persona**. Les deux fonctionnent de la même façon.
+Chaque personnage et chaque persona possède sa propre galerie. Ouvre le personnage dans l'éditeur de personnage ou le persona dans l'éditeur de persona, clique sur l'onglet **Images**, puis sur **Galerie** en haut de celui-ci. La galerie d'un personnage s'intitule **Galerie du personnage**, et celle d'un persona **Galerie du persona**. Les deux fonctionnent de la même façon.
 
 La galerie compte deux sous-onglets :
 
-- **Images** contient les images que tu téléverses.
+- **Images** contient les images que tu téléverses ou crées avec l'IA.
 - **Vidéos** contient les vidéos que tu téléverses, ainsi que les vidéos de scène et les extraits d'appel vidéo liés à ce personnage.
 
 La galerie propre à un chat est différente. Elle contient les illustrations de scène et les pièces jointes générées pour ce seul chat. Garde-y les images de scène temporaires, et garde ici celles que tu veux conserver à long terme.
@@ -43,11 +43,13 @@ Les formats pris en charge sont MP4, WebM et MOV. Les vidéos les plus récentes
 Avant de commencer : ajoute une connexion de génération d'images.
 
 1. Ouvre **Images → Galerie** et clique sur **Générer avec l'IA**.
-2. Choisis un **Type**, et modifie le prompt si tu veux une autre apparence ou un autre lieu. La ligne **Style** sous le modèle d'image indique le style artistique de l'image. Sélectionne **Changer** pour utiliser un autre style uniquement pour cette image. Voir [Style pour une seule image](../media/style-profiles.md#style-for-one-picture). Quand le modèle peut travailler à partir d'images, **Références** contient les images qui lui sont envoyées. Voir [Choisir des images de référence](#choose-reference-pictures).
+2. Choisis un **Type**, et modifie le prompt si tu veux une autre apparence ou un autre lieu.
+   La ligne **Style** sous le modèle d'image indique le style artistique de l'image. Sélectionne **Changer** pour utiliser un autre style uniquement pour cette image. Voir [Style pour une seule image](../media/style-profiles.md#style-for-one-picture).
+   Quand le modèle peut travailler à partir d'images, **Références** contient les images qui lui sont envoyées. Voir [Choisir des images de référence](#choose-reference-pictures).
 3. Pour une planche de stickers ou d'emojis, liste les noms dans **Stickers à dessiner** ou **Emojis à dessiner**, séparés par des virgules. Une planche peut en contenir jusqu'à 16.
 4. Les stickers et les emojis peuvent être dessinés d'après l'avatar ou la [fiche de personnage](sprites.md#character-sheet) : coche la case de l'image voulue.
 5. Clique sur **Générer**.
-6. Clique sur **Save as Background** (enregistrer comme arrière-plan), **Save Stickers** (enregistrer les stickers) ou **Save Emoji** (enregistrer les emojis), ou sur **Enregistrer comme fiche de personnage**.
+6. Clique sur **Enregistrer comme arrière-plan**, **Enregistrer les stickers** ou **Enregistrer les emojis**, ou sur **Enregistrer comme fiche de personnage**.
 
 <a id="choose-reference-pictures"></a>
 
@@ -82,7 +84,7 @@ Un emoji personnalisé est une petite image insérée dans le texte, écrite `:n
 1. Ouvre **Images → Galerie** et sélectionne **Images**.
 2. Clique sur le petit bouton de marquage dans le coin supérieur gauche de l'image (infobulle **Tag as emoji or sticker**).
 3. Clique sur **Make emoji** (en faire un emoji) ou sur **Make sticker** (en faire un sticker).
-4. Dans la boîte de dialogue **Custom Emoji** ou **Custom Sticker**, saisis un nom et confirme.
+4. Dans la boîte de dialogue **Emoji personnalisé** ou **Sticker personnalisé**, saisis un nom et confirme.
 
 Un nom compte de 1 à 32 lettres minuscules, chiffres et tirets bas. Les autres caractères sont convertis à ta place : "Big Grin" devient ainsi `big_grin`.
 
@@ -110,13 +112,13 @@ Le bouton affiche alors **Background:** (arrière-plan) suivi des lieux. Clique 
 
 Les images peintes dans un chat peuvent être déplacées ici depuis la galerie du chat avec le bouton en forme de personne. Voir [La galerie du chat](../chats/chat-gallery.md#per-image-actions).
 
-L'export au format **Marinara Native** conserve chaque étiquette (emoji, sticker et arrière-plan) avec la galerie.
+L'export au format **Natif Marinara** conserve chaque étiquette (emoji, sticker et arrière-plan) avec la galerie.
 
 <a id="describe-pictures"></a>
 
 ## Décrire les images
 
-Toute image de galerie peut avoir une courte description de ce qu'elle montre. Les chats Conversation utilisent les descriptions des emojis et stickers marqués pour choisir lesquels proposer (voir [Décrire les emojis et les stickers](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). Une description est enregistrée avec l'image et est incluse dans un export **Marinara Native**.
+Toute image de galerie peut avoir une courte description de ce qu'elle montre. Les chats Conversation utilisent les descriptions des emojis et stickers marqués pour choisir lesquels proposer (voir [Décrire les emojis et les stickers](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). Une description est enregistrée avec l'image et est incluse dans un export **Natif Marinara**.
 
 - Pour en écrire une, clique sur le bouton de tag dans le coin supérieur gauche de l'image et choisis **Ajouter une description**, ou **Modifier la description** pour la changer.
 - Pour les faire écrire par l'IA, clique sur **Sélectionner des images**, choisis les images, puis clique sur **Décrire avec l'IA**. Le modèle **Lecture d'images** regarde chacune d'elles et rédige une courte description. Si certaines en ont déjà une, choisis de décrire seulement celles qui n'en ont pas, ou de toutes les décrire à nouveau.
@@ -139,23 +141,23 @@ Toute image de la galerie d'un personnage peut s'afficher dans le texte du chat 
 
 Cela fonctionne dans :
 
-- **First Message** (message d'accueil), **Salutations alternatives** et **Example Dialogue** (exemples de dialogue) sur la fiche de personnage. L'aperçu Markdown du champ affiche l'image pendant que tu modifies le texte.
+- **Premier message**, **Salutations alternatives** et **Exemple de dialogue** sur la fiche de personnage. L'aperçu Markdown du champ affiche l'image pendant que tu modifies le texte.
 - Tout message envoyé par un personnage, en mode Roleplay comme en mode Conversation.
 - Les chats de groupe. Dans une réponse à plusieurs intervenants, `self` est résolu pour chaque intervenant. Si la galerie de l'intervenant ne contient pas le fichier, Marinara le cherche chez les autres personnages du chat, dans l'ordre du chat. Si deux personnages ont le même nom de fichier, l'image propre à l'intervenant l'emporte.
 
 Cela ne fonctionne pas dans :
 
-- **Tes propres messages**. Ils n'ont pas de personnage qui parle : une référence `self` s'affiche donc comme une image cassée. Pour publier toi-même l'image d'un personnage, utilise l'insertion du navigateur de ressources du chat, qui écrit la forme complète `card://characters/<id>/...`.
+- **Tes propres messages**. Ils n'ont pas de personnage qui parle, donc une référence `self` s'affiche comme une image cassée. Pour publier toi-même l'image d'un personnage, saisis du texte dans le champ de recherche de la **Galerie** du chat et clique sur l'image. Cela écrit la forme complète `card://characters/<id>/...`.
 - **Les messages système**. Ils n'affichent pas les images Markdown : la référence s'affiche donc comme du texte.
 - **Les galeries de persona**. Tes messages n'ont pas d'intervenant : utilise donc la forme de persona `card://personas/<id>/gallery/<file>`.
 
-Un lien complet contient l'id interne du personnage, et les id sont régénérés à l'import d'un personnage : les liens complets se brisent donc pour toute personne avec qui tu partages le personnage. La forme `self` ne contient aucun id. Elle résiste à un export puis un import **Marinara Native**, car les images de la galerie voyagent dans l'export avec leur nom de fichier. Les exports **Compatible PNG Card** et **Compatible JSON** n'incluent pas la galerie : aucune référence de galerie ne peut donc fonctionner après un partage de ce type. Utilise **Marinara Native** quand un personnage utilise des images de galerie.
+Un lien complet contient l'id interne du personnage, et les id sont régénérés à l'import d'un personnage : les liens complets se brisent donc pour toute personne avec qui tu partages le personnage. La forme `self` ne contient aucun id. Elle résiste à un export puis un import **Natif Marinara**, car les images de la galerie voyagent dans l'export avec leur nom de fichier. Les exports **Fiche PNG compatible** et **JSON compatible** n'incluent pas la galerie : aucune référence de galerie ne peut donc fonctionner après un partage de ce type. Utilise **Natif Marinara** quand un personnage utilise des images de galerie.
 
 <a id="save-web-images-from-greetings"></a>
 
 ### Enregistrer les images web des salutations
 
-Beaucoup de fiches affichent dans leurs salutations des images venues d'autres sites web, et ces liens peuvent cesser de fonctionner. Quand **First Message** ou **Salutations alternatives** affichent des images web, **Dialogues et salutations** propose un bouton **Save images locally** (enregistrer les images localement).
+Beaucoup de fiches affichent dans leurs salutations des images venues d'autres sites web, et ces liens peuvent cesser de fonctionner. Quand **Premier message** ou **Salutations alternatives** affichent des images web, **Dialogues et salutations** propose un bouton **Enregistrer les images localement**.
 
 1. Ouvre l'onglet **Card** (fiche) et trouve **Dialogues et salutations**.
 2. Clique sur **Save images locally**. Marinara télécharge les images dans la galerie et remplace chaque lien par une référence `card://self/gallery/...`.

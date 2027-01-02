@@ -44,13 +44,13 @@ Settings tiene diez pestañas. En una tableta, **Gestos táctiles** está al fin
 | **Atajos** | **Atajos de teclado**, **Gestos táctiles**. Consulta [Atajos de teclado y gestos táctiles](../home/shortcuts-and-gestures.md). |
 | **Appearance** | **Theme**, **Temas CSS**, **Fuentes y tamaño del texto**, **Accessibility** (Accesibilidad), **Colores del texto**, **Layout** (Distribución), **Effects** (Efectos), **Backgrounds** (Fondos), **Botones y ventanas del chat**. Mira [Configuración de apariencia](../appearance/appearance-settings.md). |
 | **Conversation** | **Distribución de Conversation**, **Horarios y zona horaria** (la zona horaria que siguen los horarios de todos los personajes, y **Horarios de personajes**), **Fondo de Conversation**. Mira [Horarios](../conversation/schedules.md). |
-| **Roleplay** | **Panel de trackers**, **Mensajes de Roleplay**, **Avatars** (Avatares), **Visual Novel** |
+| **Roleplay** | **Panel de trackers**, **Mensajes de Roleplay**, **Avatares**, **Novela visual** |
 | **Game** | **Texto del juego**, **Arte del juego**, **Recursos del juego**. Mira [Recursos del juego](../game/game-assets.md). |
 | **Media** | **Valores predeterminados de generación**, **Generación de imágenes**, **Generación de video**, **Anulaciones de prompts**. Los tamaños de imagen (lienzos), los estilos y las plantillas de prompts de imagen están en **Biblioteca → Configuraciones de chat → Ajustes de imagen**; **Generación de imágenes** muestra aquí lo que está configurado y lo abre. Hasta que instales el agente Illustrator, esta pestaña solo muestra **Descargar el agente Illustrator**: sus otras secciones (valores predeterminados de generación, la cola de medios y anulaciones de prompts) aparecen una vez instalado el agente. Crear imágenes desde un chat o una galería funciona sin él. Mira [Perfiles de estilo](../media/style-profiles.md) y [Anulaciones de prompts](../media/prompt-overrides.md). |
 | **Data** | **Importación de SillyTavern**, **Copias de seguridad y restauración**, **Eliminados recientemente**, **Exportación de chats**, **Limpieza del almacenamiento**, **Eliminar datos**. Mira [Copia de seguridad y restauración](../data/backup-and-restore.md) y [Borrar o restablecer tus datos](../data/clearing-data.md). |
 | **Advanced** | **Updates**, **Server** (Servidor), **Tiempos de espera y reintentos**, **Parámetros de solicitud personalizados**, **Lorebooks**, **Security**, **Access**, **Multiplayer** (Multijugador), **Troubleshooting** (Solución de problemas). Mira [La pestaña Advanced](#the-advanced-tab). |
 
-Personal Extensions y External Extensions no están en Settings. Tienen su propia página, **Library → Extensions** (Biblioteca → Extensiones). Mira [Extensiones personales](../extending/personal-extensions.md).
+Personal Extensions y External Extensions no están en Settings. Tienen su propia página, **Biblioteca → Extensiones**. Mira [Extensiones personales](../extending/personal-extensions.md).
 
 ### En la distribución clásica
 
@@ -98,7 +98,7 @@ Para **Idioma de la documentación**, el inglés viene incluido. Elige otro idio
 | **Walkthroughs** | **Volver a mostrar el recorrido de bienvenida**, repetir el recorrido de este dispositivo, o **Reset chat tips** (Restablecer los consejos del chat). Mira [El tutorial inicial](../home/tutorial.md). |
 | **Achievements** | Hace el seguimiento de los logros y muestra los avisos de desbloqueo y el widget de logros. Mira [Logros](../home/achievements.md). Valor predeterminado: activado. |
 | **Seasonal themes** | Los aspectos de temporada de Marinara se activan solos en su época del año. Desactívalo para conservar tu propio aspecto. Valor predeterminado: activado. |
-| **Reproductor de música** | Muestra el Music Player compacto. Necesita el agente **Music DJ** de **Library → Agents** (Biblioteca → Agentes), y permanece atenuado hasta que lo instales. Mira [Música](../media/music.md). Valor predeterminado: activado. |
+| **Reproductor de música** | Muestra el Music Player compacto. Necesita el agente **Music DJ** de **Biblioteca → Agentes**, y permanece atenuado hasta que lo instales. Mira [Música](../media/music.md). Valor predeterminado: activado. |
 
 **Show Android status bar** (Mostrar la barra de estado de Android) y **Open Android launcher** (Abrir el lanzador de Android) están en **Settings → Appearance → Layout**, y solo aparecen en la app de Android.
 
@@ -115,7 +115,7 @@ Marinara reproduce un tono integrado para las notificaciones. Para usar tu propi
 
 El sonido se reproduce en todos los dispositivos conectados a este servidor. Puedes escucharlo, reemplazarlo o quitarlo. Si no se puede leer el archivo, Marinara reproduce el tono integrado. El archivo forma parte de las copias de seguridad y de las exportaciones de perfil.
 
-Las **Notificaciones en segundo plano** cubren los mensajes de Conversation que los personajes envían por su cuenta. Las **Notificaciones de generación completada** cubren las respuestas que inicias tú mismo en Conversation, Roleplay y Game Mode. Ambas funcionan mientras Marinara está abierto pero sin el foco. Nunca muestran el contenido de los mensajes. **Notification position** (Posición de las notificaciones) elige dónde aparecen los mensajes de error y otros avisos, tanto en computadoras como en tabletas y teléfonos. **Abajo** (la opción predeterminada) los muestra en la esquina inferior derecha en una computadora o una tableta en posición horizontal, y a lo largo del borde inferior en un teléfono o una tableta en posición vertical, siempre encima del cuadro de mensaje y de los botones de un diálogo. **Arriba** los muestra arriba, en el centro, justo debajo de la barra superior y de cualquier encabezado de página, barra de herramientas o botones del chat que estén debajo, para que no tapen esos controles. Cuando vas a otra página, desaparecen los avisos sobre la página que dejaste.
+Las **Notificaciones en segundo plano** cubren los mensajes de Conversation que los personajes envían por su cuenta. Las **Notificaciones de generación completada** cubren las respuestas que inicias tú mismo en Conversation, Roleplay y Game Mode. Ambas funcionan mientras Marinara está abierto pero sin el foco. Nunca muestran el contenido de los mensajes. **Posición de las notificaciones** elige dónde aparecen los mensajes de error y otros avisos, tanto en computadoras como en tabletas y teléfonos. **Abajo** (la opción predeterminada) los muestra en la esquina inferior derecha en una computadora o una tableta en posición horizontal, y a lo largo del borde inferior en un teléfono o una tableta en posición vertical, siempre encima del cuadro de mensaje y de los botones de un diálogo. **Arriba** los muestra arriba, en el centro, justo debajo de la barra superior y de cualquier encabezado de página, barra de herramientas o botones del chat que estén debajo, para que no tapen esos controles. Cuando vas a otra página, desaparecen los avisos sobre la página que dejaste.
 
 En la app Marinara Engine de tu teléfono, los dos tipos están en **This app** (Esta app). Solo aparecen mientras la app no está en pantalla. La primera vez que activas uno, el teléfono pregunta si la app puede enviarte notificaciones.
 
@@ -134,7 +134,7 @@ Instala primero ntfy. Debes abrir Marinara en su computadora o tener el secreto 
 Dos interruptores eligen qué avisa:
 
 - **Mensajes que los personajes envían por iniciativa propia**: mensajes autónomos de Conversation que el servidor escribe incluso sin dispositivos conectados.
-- **Respuestas que iniciaste, si cerraste Marinara antes de que terminaran**: solo si cerraste o saliste antes de guardarse. Con Marinara abierto se usan sus propias notificaciones.
+- **Respuestas que iniciaste, si cerraste Marinara antes de que terminaran**: una respuesta solo genera una notificación si cerraste Marinara o saliste de la página antes de que se guardara. Mientras Marinara está abierto, se usan sus propias notificaciones.
 
 El aviso indica autor y «Open Marinara to read it.». **Mostrar vista previa del mensaje** envía hasta 200 caracteres iniciales. Tocar abre el chat en **Dirección para abrir**, inicialmente la dirección usada al activar. Cámbiala si tu teléfono usa otra.
 
@@ -153,8 +153,8 @@ Si falla el test, Marinara explica por qué. Suele ser una dirección **Servidor
 | **Add CYOA choices to the message box instead of sending them** (Añadir las opciones CYOA al cuadro de mensaje en lugar de enviarlas) | Cuadro de mensaje | Pone en tu cuadro de mensaje la opción en la que haces clic, para que puedas editarla antes. |
 | **Quick replies** (Respuestas rápidas) | Cuadro de mensaje | Añade acciones de borrador junto al botón Send. Mira [Generación guiada e Impersonate](../chats/guided-and-impersonate.md). |
 | **Speech-to-text microphone** (Micrófono de voz a texto) | Cuadro de mensaje | Muestra un botón de micrófono en las entradas del chat. |
-| **Show characters in Persona pickers** (Mostrar personajes en los selectores de persona) | Cuadro de mensaje | Muestra tus personajes en los selectores de persona, para que puedas jugar como uno de ellos. |
-| **Up Arrow edits last message** | Edición y swipes | Pulsa la flecha arriba en una entrada vacía para editar el último mensaje (Ctrl+Arriba: tu propio último mensaje). |
+| **Mostrar personajes en los selectores de persona** | Cuadro de mensaje | Muestra tus personajes en los selectores de persona, para que puedas jugar como uno de ellos. |
+| **La flecha arriba edita el último mensaje** | Edición y swipes | Pulsa la flecha arriba en una entrada vacía para editar el último mensaje (Ctrl+Arriba: tu propio último mensaje). |
 | **Double-click edits messages** | Edición y swipes | Haz doble clic en un mensaje de Roleplay para editarlo. |
 | **Las flechas izquierda y derecha cambian entre swipes** | Edición y swipes | Te mueve entre swipes (varias respuestas guardadas en un mismo mensaje) con las teclas de flecha o con un swipe táctil. |
 | **Reroll past the newest swipe** | Edición y swipes | Crea una respuesta nueva cuando haces swipe más allá de la más reciente. |
@@ -173,7 +173,7 @@ Si falla el test, Marinara explica por qué. Suele ser una dirección **Servidor
 - **Mostrar todos** y **Solo ⋯** configuran todos los botones a la vez. **Valores predeterminados** vuelve al conjunto inicial.
 - Un mensaje de vista previa muestra el resultado. Debajo, los botones se agrupan en **Parte superior del mensaje** (gratis, no se envía nada a la IA, como **Editar**, **Copiar** y **Crear rama desde aquí**) y **Debajo del mensaje** (estos consultan a la IA o a un servicio de voz o traducción, así que pueden costar dinero, como **Regenerar** y **Traducir**).
 
-La sección **Responses** tiene **Type out replies as they arrive (streaming)** (Mostrar las respuestas a medida que llegan [streaming]), **Streaming speed**, **Trim incomplete sentences from the response**, **Añadir una línea nueva antes del texto de Seguir escribiendo** (activado de forma predeterminada) y **Messages per page**. Mira [Enviar y transmitir mensajes](../chats/sending-and-streaming.md). **Thinking** tiene **Mostrar el razonamiento en los mensajes** y **No contraer el razonamiento**. Para las acciones de mensaje, mira [Acciones de mensaje](../chats/messages.md).
+La sección **Respuestas** tiene **Mostrar las respuestas a medida que llegan (streaming)**, **Velocidad del streaming**, **Recortar las frases incompletas de la respuesta**, **Añadir una línea nueva antes del texto de Seguir escribiendo** (activado de forma predeterminada) y **Mensajes por página**. Mira [Enviar y transmitir mensajes](../chats/sending-and-streaming.md). **Razonamiento** tiene **Mostrar el razonamiento en los mensajes** y **Mantener el razonamiento desplegado**. Para las acciones de mensaje, mira [Acciones de mensaje](../chats/messages.md).
 
 ### Formato del texto
 
@@ -236,8 +236,8 @@ Consulta [Atajos de teclado y gestos táctiles](../home/shortcuts-and-gestures.m
 | **Server** | **Reiniciar el servidor** | |
 | **Tiempos de espera y reintentos** | Cuánto esperar a los backends lentos y **Retry failed provider calls** (Reintentar las llamadas fallidas al proveedor) | [Referencia de configuración del servidor](../CONFIGURATION.md) |
 | **Parámetros de solicitud personalizados** | Controles reutilizables para campos de solicitud específicos de cada proveedor | [Parámetros de generación](../prompts/generation-parameters.md) |
-| **Lorebooks** | **Stable lorebook picks** (Selecciones estables del lorebook) y **Lorebook activation stats** (Estadísticas de activación del lorebook) | [Interruptores de funciones](features.md) |
-| **Security** | El secreto de admin, **Allow custom Agent imports** (Permitir importaciones de agentes personalizados), **Allow third-party extension imports** (Permitir importaciones de extensiones de terceros) y **Load images from other websites in messages** | [Acceso remoto](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
+| **Lorebooks** | **Selecciones estables del lorebook** y **Estadísticas de lorebooks y herramientas** | [Interruptores de funciones](features.md) |
+| **Seguridad** | El secreto de admin, **Permitir importaciones de agentes personalizados**, **Permitir importaciones de extensiones de terceros** y **Cargar imágenes de otros sitios web en los mensajes** | [Acceso remoto](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
 | **Access** | El inicio de sesión remoto, **Abrir en un teléfono o una tableta** (la dirección y un código QR), **Añadir un dispositivo** y lo que este servidor deja entrar | [Remote Access](../REMOTE_ACCESS.md) |
 | **Multiplayer** | Jugar juntos en un chat desde varios dispositivos (en desarrollo) | [Referencia de configuración del servidor](../CONFIGURATION.md) |
 | **Troubleshooting** | **Copiar diagnóstico para soporte**, **Debug mode** (registra las cargas del modelo en la consola del servidor), **Abrir la consola** y **Show tap timings** | [Solución de problemas](../TROUBLESHOOTING.md#the-app-feels-slow-on-a-phone-or-tablet) |
@@ -260,7 +260,7 @@ Un ajuste con la indicación **Solo este dispositivo** junto a su nombre se guar
 
 | Ajuste                                                              | Dónde                                         |
 | --- | --- |
-| **Tamaño de visualización**, **Tamaño de letra del chat**              | **Configuración → Apariencia → Fuentes y tamaño del texto** |
+| **Tamaño de visualización**, **Tamaño de letra del chat**, **Tamaño de las imágenes del chat**              | **Configuración → Apariencia → Fuentes y tamaño del texto** |
 | **Ancho de las barras laterales en el escritorio** (también se ajusta arrastrando el borde de la barra lateral) | **Configuración → Apariencia → Distribución** |
 | **Nueva distribución**, **Pulso del acento**, **Modo RGB**             | **Configuración → Apariencia → Tema**          |
 | **Efectos de pintura reducidos**                                     | **Configuración → Apariencia → Efectos**       |

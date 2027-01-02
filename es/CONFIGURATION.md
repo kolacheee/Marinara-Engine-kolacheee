@@ -17,7 +17,7 @@ Marinara crea un `.env` vacío la primera vez que arranca. Cada línea es `KEY=v
 | Imagen oficial de Docker o Podman | `/app/data/.env`, en el mismo volumen que tus datos |
 | App de Android y app para iPhone y iPad | No hay. Un teléfono no tiene un archivo así que puedas editar. |
 
-1. Abre `.env.example` en la carpeta raíz del proyecto. Lista cada ajuste con su valor predeterminado. Con la app de escritorio o un contenedor, lee [`.env.example` en GitHub](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example).
+1. Abre `.env.example` en la carpeta raíz del proyecto. Lista la mayoría de los ajustes con sus valores predeterminados. Con la app de escritorio o un contenedor, lee [`.env.example` en GitHub](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example).
 2. Copia en `.env` la línea que quieras.
 3. Cambia el valor después de `=` y guarda el archivo.
 
@@ -37,7 +37,7 @@ La app de escritorio establece por sí misma su carpeta de datos y su archivo `.
 
 ## Reinicio o recarga en caliente
 
-Marinara vigila `.env` mientras se ejecuta. La mayoría de los ajustes se aplican casi de inmediato, sin reinicio. El registro muestra una línea `[env-watcher]` por cada cambio. Si la vigilancia no puede iniciarse, el servidor comprueba el archivo cada 30 segundos y lo indica en el registro.
+Marinara vigila `.env` mientras se ejecuta. La mayoría de los ajustes se aplican casi de inmediato, sin reinicio. Con `LOG_LEVEL=info` o `debug`, el registro muestra una línea `[env-watcher]` por cada cambio. Si la vigilancia no puede iniciarse, el servidor comprueba el archivo cada 30 segundos y lo indica en el registro.
 
 Si no se detectan tus cambios, por ejemplo cuando editas desde otra máquina o dentro del bind mount de un contenedor, establece `MARINARA_ENV_WATCH=poll`. Para desactivar la vigilancia, establece `MARINARA_ENV_WATCH=0`. Ambas son opciones avanzadas.
 
@@ -49,7 +49,7 @@ Estos ajustes solo se leen al arrancar. Cambiar uno necesita un reinicio, y el r
 - `AUTO_OPEN_BROWSER` y `AUTO_CREATE_DEFAULT_CONNECTION`
 - `LOG_DISABLE_REQUEST_LOGGING` y `LOG_FORMAT`
 - `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` y `SHUTDOWN_FORCE_EXIT_ON_REPEAT`
-- Los tiempos de espera y los ajustes de sondeo de imagen, video, sprite y ComfyUI: `IMAGE_GEN_TIMEOUT_MS`, `IMAGE_GEN_MAX_RESPONSE_BYTES`, `VIDEO_GEN_TIMEOUT_MS`, `VIDEO_GEN_MAX_RESPONSE_BYTES`, `SPRITE_GENERATION_TIMEOUT_MS`, `SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`, `COMFYUI_GEN_TIMEOUT` y los cuatro ajustes `*_VIDEO_POLL_INTERVAL_MS`
+- Los tiempos de espera y los ajustes de sondeo de imagen, video, sprite y ComfyUI: `IMAGE_GEN_TIMEOUT_MS`, `IMAGE_GEN_MAX_RESPONSE_BYTES`, `VIDEO_GEN_TIMEOUT_MS`, `VIDEO_GEN_MAX_RESPONSE_BYTES`, `SPRITE_GENERATION_TIMEOUT_MS`, `SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`, `COMFYUI_GEN_TIMEOUT` y los cinco ajustes `*_VIDEO_POLL_INTERVAL_MS`
 
 Los lanzadores leen `AUTO_UPDATE_ENABLED` antes de que arranque el servidor, así que un cambio se aplica a partir del próximo arranque y el registro no lo advierte.
 
@@ -201,7 +201,7 @@ De forma predeterminada, las solicitudes salientes a servicios de IA, servicios 
 | Variable | Predeterminado | Qué hace |
 | --- | --- | --- |
 | `PROVIDER_LOCAL_URLS_ENABLED` | `false` | Las URLs de servicios de IA pueden llegar a direcciones privadas o de LAN. Activado de forma predeterminada en Android. |
-| `IMAGE_LOCAL_URLS_ENABLED` | `false` | Las URLs de servicios de imagen pueden llegar a direcciones privadas o de LAN. Las URLs privadas de resultados aún deben coincidir con el origen exacto del servicio. |
+| `IMAGE_LOCAL_URLS_ENABLED` | `false` | Las URLs de servicios de imagen pueden llegar a direcciones privadas o de LAN. ComfyUI, SwarmUI, SD Web UI y Draw Things funcionan sin este ajuste. Las URLs privadas de resultados aún deben coincidir con el origen exacto del servicio. |
 | `TTS_LOCAL_URLS_ENABLED` | `false` | Las URLs de texto a voz pueden llegar a direcciones privadas o de LAN. Las direcciones de voz de PocketTTS y las compatibles con OpenAI funcionan sin esta opción. |
 | `STT_LOCAL_URLS_ENABLED` | `false` | La URL del servidor de Speech to text (voz a texto) puede llegar a direcciones privadas o de LAN. Un servidor en la misma máquina funciona sin esta variable. |
 | `DEEPLX_LOCAL_URLS_ENABLED` | `false` | Las URLs de traducción de DeepLX pueden llegar a direcciones privadas o de LAN. |
@@ -303,7 +303,7 @@ Las tablas de arriba cubren el control de acceso, el almacenamiento, el registro
 | `CORS_ORIGINS` | vacío | Orígenes de navegador en otra dirección con permiso para hacer solicitudes de origen cruzado. Las páginas propias de Marinara y el servidor de desarrollo de Vite no necesitan una entrada. En una instalación de Android gestionada por APK, nunca se permiten las páginas servidas en el propio teléfono. |
 | `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | Indicador heredado. Las compilaciones actuales no incluyen ninguna clave inicial, así que no crea nada. Añade tu propia conexión en la app. |
 
-**Schedule timezone** usa de forma predeterminada la zona horaria de tu dispositivo. Puedes cambiarla durante la configuración de Conversation, en Conversation Ajustes del chat o en el editor de horario del personaje. Es un único ajuste global que comparten todos los chats de Conversation y que se sincroniza con otros clientes del mismo servidor.
+**Zona horaria del horario** usa de forma predeterminada la zona horaria de tu dispositivo. Puedes cambiarla durante la configuración de Conversation, en los ajustes del chat de Conversation o en el editor de horario del personaje. Es un único ajuste global que comparten todos los chats de Conversation y que se sincroniza con otros clientes del mismo servidor.
 
 ### Herramientas de medios y sprite
 
@@ -323,10 +323,11 @@ Las conexiones de video se configuran en la app. Estos ajustes solo afinan los t
 
 | Variable | Predeterminado | Qué hace |
 | --- | --- | --- |
-| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | Con qué frecuencia el servidor comprueba un trabajo de Google Veo. |
+| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | Con qué frecuencia el servidor comprueba un trabajo de video de Google. |
 | `XAI_VIDEO_POLL_INTERVAL_MS` | `5000` | Con qué frecuencia comprueba un trabajo de xAI Imagine. |
 | `OPENROUTER_VIDEO_POLL_INTERVAL_MS` | `10000` | Con qué frecuencia comprueba un trabajo de video de OpenRouter. |
 | `SEEDANCE_VIDEO_POLL_INTERVAL_MS` | `10000` | Con qué frecuencia comprueba un trabajo de Seedance. |
+| `KLING_VIDEO_POLL_INTERVAL_MS` | `10000` | Con qué frecuencia comprueba un trabajo de Kling. |
 | `VIDEO_REFERENCE_PUBLIC_BASE_URL` | vacío | Dirección HTTPS pública de este servidor, para los servicios que deben obtener una imagen de referencia por URL. |
 
 ### Lorebooks
@@ -336,7 +337,7 @@ Todos están desactivados de forma predeterminada. `LOREBOOK_STABLE_GROUP_WINNER
 | Variable | Predeterminado | Qué hace |
 | --- | --- | --- |
 | `LOREBOOK_STABLE_GROUP_WINNERS` | `false` | Conserva el mismo ganador del grupo de inclusión por chat mientras los candidatos no cambien, en vez de sortearlo en cada generación. Mantiene estable el inicio del prompt para la caché de prompts del proveedor. |
-| `LOREBOOK_NEW_BOOK_VECTORS` | `false` | Inicia los lorebooks nuevos con **Vectors** (Vectores) activado, para que sus entradas puedan vectorizarse y encontrarse por su significado de inmediato. Se aplica a los lorebooks creados en la app, importados sin un ajuste propio o creados por Game Mode y el Lorebook Keeper. Los lorebooks que crea Professor Mari ya empiezan con **Vectors** activado. Los lorebooks existentes conservan su propio ajuste. |
+| `LOREBOOK_NEW_BOOK_VECTORS` | `false` | Inicia los lorebooks nuevos con **Vectores** activado, para que sus entradas puedan vectorizarse y encontrarse por su significado de inmediato. Se aplica a los lorebooks creados en la app, importados sin un ajuste propio o creados por Game Mode y el Lorebook Keeper. Los lorebooks que crea Professor Mari ya empiezan con **Vectores** activado. Los lorebooks existentes conservan su propio ajuste. |
 | `LOREBOOK_COMPACT_STORED_SCANS` | `false` | Guarda el texto completo de las entradas activadas solo en el mensaje de asistente o narrador más reciente. Los mensajes más antiguos conservan los ID, las claves y las puntuaciones de las entradas. Hace mucho más pequeños los chats con lorebooks grandes. Si se borran mensajes más recientes, Contexto activo y los reintentos de agentes muestran el texto actual de la entrada para el mensaje que vuelve a ser el más reciente. |
 
 `scripts/compact-lorebook-scans.mjs` aplica la misma regla a los chats más antiguos. Detén primero el servidor. Es una simulación a menos que pases `--apply`, y hace una copia de seguridad de ambas tablas de mensajes antes de escribir.
@@ -353,8 +354,8 @@ Todos están desactivados de forma predeterminada, salvo `STORAGE_YIELDING_SERIA
 | `STORAGE_CACHE_WINDOWS_BOOT_ID` | `false` | Solo Windows. Recuerda, hasta el siguiente reinicio del sistema, la comprobación de la hora de arranque que hace el bloqueo de almacenamiento en cada inicio (unos 1,5 a 2 s de PowerShell), en `.writer-boot-id.json` dentro de `DATA_DIR`. |
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | Solo Windows. <kbd>Ctrl</kbd>+<kbd>Break</kbd> y cerrar la consola también detienen el servidor limpiamente y escriben los guardados pendientes. Al cerrar la consola, los plazos son más breves para caber en los aproximadamente 5 s que permite Windows. |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | Pulsar <kbd>Ctrl</kbd>+<kbd>C</kbd> o <kbd>Ctrl</kbd>+<kbd>Break</kbd> otra vez más de 1,5 s después de la primera vez termina el servidor de inmediato. Pueden perderse los guardados no escritos. Sin este ajuste, las repeticiones se ignoran y se aplica el límite de cierre de 8 s. |
-| `SHUTDOWN_EARLY_FLUSH` | `false` | Empieza a escribir los guardados pendientes cuando llega una señal de parada, mientras las conexiones aún se cierran. El reinicio de Advanced Settings no lo usa. |
-| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | Cuánto espera una señal de parada a los runtimes en segundo plano (paquetes, extensiones, Sidecar) antes de cerrar el almacenamiento. `0` espera a todos. Como máximo `2500`, para que el almacenamiento se cierre dentro del límite de 8 s. El reinicio de Advanced Settings sigue esperando a todos. |
+| `SHUTDOWN_EARLY_FLUSH` | `false` | Empieza a escribir los guardados pendientes cuando llega una señal de parada, mientras las conexiones aún se cierran. El reinicio de los ajustes avanzados no lo usa. |
+| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | Cuánto espera una señal de parada a los runtimes en segundo plano (paquetes, extensiones, Sidecar) antes de cerrar el almacenamiento. `0` espera a todos. Como máximo `2500`, para que el almacenamiento se cierre dentro del límite de 8 s. El reinicio de los ajustes avanzados sigue esperando a todos. |
 
 <a id="integrations-and-extras"></a>
 

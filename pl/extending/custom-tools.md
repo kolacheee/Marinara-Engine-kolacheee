@@ -10,7 +10,7 @@ Wywoływanie funkcji oznacza, że AI prosi aplikację o wykonanie akcji, a potem
 
 Zanim zaczniesz: twoje narzędzia znajdują się na stronie **Własne narzędzia**. Otwórz **Biblioteka → Własne narzędzia**. Lista narzędzi jest po lewej, a edytor wybranego narzędzia po prawej. Możesz też zacząć tworzyć narzędzie z poziomu czatu przez **Ustawienia czatu → Wywoływanie funkcji → Dodaj funkcje → Nowa własna funkcja**. W klasycznym układzie narzędzia znajdują się w sekcji **Funkcje** panelu **Presety** (ikona klucza). Jeśli otwierasz aplikację Marinara z innego urządzenia, najpierw zapisz sekret administratora w **Ustawienia → Zaawansowane → Bezpieczeństwo**. Musi on być zgodny z `ADMIN_SECRET` serwera; zobacz przewodnik [Konfiguracja serwera](../CONFIGURATION.md).
 
-Na pierwszą próbę wybierz **Static Result** (stały wynik): nie potrzebuje niczego więcej.
+Na pierwszą próbę wybierz **Stały wynik** (stały wynik): nie potrzebuje niczego więcej.
 
 <a id="creating-a-tool"></a>
 
@@ -45,13 +45,18 @@ W klasycznym układzie nagłówek **Narzędzia** zawiera **Create tool** (utwór
 
 Parametry to dane wejściowe, które AI przesyła przy wywołaniu narzędzia. Każdy ma nazwę, typ, znacznik wymagalności i opis.
 
-1. W grupie **Parameters** (parametry) kliknij **Add Parameter** (dodanie parametru).
+1. W grupie **Parametry** (parametry) kliknij **Dodaj parametr** (dodanie parametru).
 2. Wpisz nazwę, np. `city`.
 3. Wybierz typ: `string`, `number`, `boolean`, `array` albo `object`.
 4. Włącz **Required** (wymagany), jeśli AI zawsze musi przesłać tę wartość.
 5. Napisz opis, który mówi AI, co ta wartość oznacza, np. `The city name to look up, such as Tokyo.`
+6. Opcjonalnie: dla parametru `string` lub `number` podaj w **Dozwolone wartości** wartości, które AI może wysłać. Wpisz je oddzielone przecinkami, na przykład `celsius, fahrenheit`, i naciśnij Enter. Zostaw pole puste, aby akceptować dowolną wartość.
 
-Kolejne wiersze dodaje przycisk **Add Parameter**, a wiersz usuwa jego przycisk z minusem. Wiersz z pustą nazwą znika przy zapisie.
+AI widzi tę listę przy wywoływaniu narzędzia. Jeśli wyśle inną wartość, Marinara odrzuca wywołanie i podaje AI dozwolone wartości, żeby mogło spróbować ponownie. Wielkość liter ma znaczenie: `Celsius` to nie `celsius`. Aby usunąć wartość, kliknij **×** obok niej. Zmiana typu czyści listę.
+
+> **Uwaga:** Modele Gemini nie potrafią odczytać listy liczb. Wpisz liczby także w opisie, żeby AI znało je przed pierwszym wywołaniem.
+
+Kolejne wiersze dodaje przycisk **Dodaj parametr**, a wiersz usuwa jego przycisk z minusem. Wiersz z pustą nazwą znika przy zapisie.
 
 Jeśli AI nigdy nie wywołuje zaimportowanego narzędzia, jego parametry mogą być niepoprawne, a wtedy aplikacja pomija narzędzie bez informowania cię o tym. Usuń parametry i dodaj je ponownie ręcznie.
 
@@ -59,13 +64,13 @@ Jeśli AI nigdy nie wywołuje zaimportowanego narzędzia, jego parametry mogą b
 
 ## Wybór typu wykonania
 
-### Static Result
+### Stały wynik
 
-Narzędzie typu **Static Result** za każdym razem zwraca ten sam tekst. Nie potrzebuje żadnej zewnętrznej usługi. Jego opis brzmi **Returns a fixed string when called.**
+Narzędzie typu **Stały wynik** za każdym razem zwraca ten sam tekst. Nie potrzebuje żadnej zewnętrznej usługi. Jego opis brzmi **Po wywołaniu zwraca stały tekst.**
 
-Jedyne pole to **Static Result**, wieloliniowe pole tekstowe. Jeśli zostawisz je puste, narzędzie zwraca `OK`.
+Jedyne pole to **Stały wynik**, wieloliniowe pole tekstowe. Jeśli zostawisz je puste, narzędzie zwraca `OK`.
 
-Przykład: narzędzie o nazwie `store_hours` bez parametrów, z takim polem **Static Result**:
+Przykład: narzędzie o nazwie `store_hours` bez parametrów, z takim polem **Stały wynik**:
 
 ```text
 We are open Monday to Friday, 9am to 5pm. We are closed on weekends.
@@ -116,9 +121,9 @@ CUSTOM_TOOL_SCRIPT_ENABLED=true
 
 Gdy Marinara działa w aplikacji mobilnej na samym telefonie, włącz zamiast tego **Run custom script tools** (uruchamianie własnych narzędzi skryptowych) w **Settings → Advanced → Custom script tools** (ustawienia, zaawansowane, własne narzędzia skryptowe). Zmiana działa od razu.
 
-Jedyne pole to **Script Body** (treść skryptu). Skrypt czyta `args` (wartości przesłane przez AI) i musi zwrócić wynik instrukcją `return`. Dostępne są `JSON`, `Math` i `Date`.
+Jedyne pole to **Treść skryptu** (treść skryptu). Skrypt czyta `args` (wartości przesłane przez AI) i musi zwrócić wynik instrukcją `return`. Dostępne są `JSON`, `Math` i `Date`.
 
-Przykład: narzędzie o nazwie `add_numbers` z dwoma wymaganymi parametrami liczbowymi `x` i `y` oraz takim polem **Script Body**:
+Przykład: narzędzie o nazwie `add_numbers` z dwoma wymaganymi parametrami liczbowymi `x` i `y` oraz takim polem **Treść skryptu**:
 
 ```js
 const result = args.x + args.y;
@@ -126,6 +131,19 @@ return { sum: result };
 ```
 
 Gdy AI wywoła je z `x` równym 2 i `y` równym 3, narzędzie zwraca sumę 5. Jeśli skrypt zgłosi błąd, AI otrzymuje wynik z błędem.
+
+Aby śledzić działanie skryptu, zapisuj informacje w jego konsoli za pomocą `console.log`, `console.info`, `console.debug`, `console.warn` lub `console.error`:
+
+```js
+console.log("Adding", args);
+```
+
+AI nigdy nie widzi tych danych. Znajdziesz je w dwóch miejscach:
+
+- W logu serwera, z nazwą narzędzia. `console.warn` i `console.error` tworzą ostrzeżenie, które log pokazuje domyślnie. Pozostałe trzy pojawiają się tylko na poziomie `debug`. Zobacz [Poziomy logowania](../CONFIGURATION.md#logging-levels).
+- Przy błędzie w sekcji **Ostatnie błędy** narzędzia, jeśli wywołanie się nie powiodło. Zobacz [Sprawdzanie, jak narzędzie działa w czatach](#see-how-a-tool-does-in-your-chats).
+
+Marinara zachowuje pierwsze 20 wpisów z każdego wywołania i do 512 znaków z każdego wpisu, także gdy skrypt zgłosi błąd lub przekroczy limit czasu. `args` i `context` mogą zawierać tekst z czatu, więc sprawdź log przed udostępnieniem.
 
 Skrypt uruchamia prawdziwy kod na twoim serwerze, wewnątrz piaskownicy (odgrodzonego obszaru, który ogranicza możliwości kodu):
 
@@ -178,10 +196,28 @@ Jeśli to nie zadziałało: upewnij się, że **Pozwól modelowi używać narzę
 Narzędzie można też dać agentowi zamiast czatowi.
 
 1. Otwórz **Biblioteka → Agenci** i otwórz agenta.
-2. Otwórz jego grupę **Tools / Function Calling** (narzędzia i wywoływanie funkcji).
+2. Otwórz jego grupę **Narzędzia / wywoływanie funkcji** (narzędzia i wywoływanie funkcji).
 3. Włącz narzędzia, z których ten agent może korzystać.
 
 Nadal trzeba włączyć **Pozwól modelowi używać narzędzi** w sekcji **Wywoływanie funkcji** czatu. Przypomina o tym stopka edytora agenta. Agentów ogólnie opisuje przewodnik [Tworzenie własnych agentów](../agents/custom-agents.md).
+
+<a id="see-how-a-tool-does-in-your-chats"></a>
+
+## Sprawdzanie, jak narzędzie działa w czatach
+
+Marinara może liczyć, jak często AI wywołuje każde własne narzędzie i jak często wywołanie się nie udaje. Dzięki temu sprawdzisz, czy AI wysyła błędne wartości, czy zawodzi samo narzędzie.
+
+1. Przejdź do **Ustawienia → Zaawansowane → Lorebooki** i włącz **Statystyki lorebooków i narzędzi**. Domyślnie ta opcja jest wyłączona. Zliczane są tylko wywołania wykonane, gdy jest włączona.
+2. Użyj narzędzia w czacie lub przez agenta.
+3. Otwórz **Biblioteka → Własne narzędzia** i kliknij narzędzie. Grupa **Użycie** na dole edytora pokazuje **Wywołania**, **Nieudane wywołania** i **Ostatnie wywołanie**.
+
+**Ostatnie błędy** pokazują pięć ostatnich błędów, od najnowszego. Każdy ma czas i argumenty, czyli wartości wysłane przez AI. Długie argumenty są skracane. Jeśli skrypt zapisał coś w konsoli przed błędem, kliknij **Dane wyjściowe konsoli**, aby to przeczytać. Na liście narzędzi każde narzędzie z nieudanymi wywołaniami informuje o nich na czerwono, na przykład **Nieudane wywołania: 2 z 9**.
+
+Błąd zaczynający się od `Invalid arguments` oznacza, że AI wysłało niewłaściwe wartości, więc narzędzie nie zostało uruchomione. Opisz parametry jaśniej albo wyłącz **Wymagane** dla wartości, bez której narzędzie może działać. Potem kliknij **Wyczyść statystyki**, aby zacząć liczenie od nowa.
+
+Usunięcie narzędzia usuwa jego statystyki. Eksport narzędzia ich nie zawiera.
+
+Log serwera otrzymuje też ostrzeżenie o każdym nieudanym wywołaniu, nawet przy wyłączonym przełączniku. Ostrzeżenie podaje nazwę narzędzia, jego typ i błąd, ale nigdy adres webhooka. Argumenty pojawiają się w logu tylko na poziomie `debug`. Zobacz [Poziomy logowania](../CONFIGURATION.md#logging-levels).
 
 ## Eksport i import narzędzi
 

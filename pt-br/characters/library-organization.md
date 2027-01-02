@@ -80,15 +80,12 @@ A ordenação **Favoritos primeiro** e a exclusão de uma tag de todos os person
 
 No topo do painel, você pode:
 
-- Clicar em **Download** (baixar) para abrir o [Card Browser](bot-browser.md) e encontrar personagens em sites públicos.
-- Clicar em **Open Library** (abrir a biblioteca) para abrir uma grade maior, em página inteira, com os mesmos personagens.
-- Clicar em **New** (o ícone de mais) para abrir a janela **Criar personagem**.
-- Clicar em **Import** (o ícone de download) para importar um arquivo de personagem. Veja [Importar e exportar cards de personagem](import-export.md).
-- Clicar em **Select** (o ícone de check) para ligar o modo de seleção e agir em lote.
+- Clique em **Baixar** para abrir o [Navegador de cards](bot-browser.md) e encontrar personagens em sites públicos.
+- Clique em **Adicionar** para abrir a janela **Criar personagem**.
+- Clique em **Importar / Exportar** para importar arquivos de personagem ou exportar vários personagens. Veja [Importar e exportar cards de personagem](import-export.md).
+- Clique em **Mais ações** (o botão **⋯** ao lado do menu de ordenação) e escolha **Selecionar personagens** para ligar o modo de seleção e agir em lote.
 
-A biblioteca completa preserva o card selecionado, a ordenação e a posição da rolagem quando você abre um personagem para editar e volta.
-
-Cada linha mostra o avatar, o nome, uma linha de título opcional, o criador e a versão, até 3 tags e uma estimativa aproximada de tokens. Um pequeno selo de estrela marca um favorito. Passe o mouse sobre uma linha para ver **Duplicate** (duplicar) e **Delete** (excluir). Se você tiver muitos personagens, clique em **Load more** (carregar mais), no rodapé, para carregar a próxima página.
+Cada linha mostra o avatar, o nome, uma linha de título opcional, o criador e a versão, até 3 tags e uma estimativa aproximada de tokens. Um pequeno selo de estrela marca um favorito. Passe o mouse sobre uma linha para ver **Duplicar** e **Excluir**.
 
 <a id="search"></a>
 
@@ -104,7 +101,7 @@ Digite na caixa de busca no topo. O texto de exemplo é **Buscar personagens ou 
 | `-vampire` | O mesmo, para uma tag de uma palavra só. As aspas podem ficar de fora. |
 | `mage -tag:"villain"` | Cards que correspondem a "mage", sem os que têm a tag "villain". |
 
-A busca comum por frases continua funcionando. A mesma busca funciona na Character Library em página inteira e para personas.
+A busca comum por frases continua funcionando. A mesma busca funciona para personas.
 
 ## Ordenação (layout clássico)
 
@@ -129,8 +126,8 @@ Para definir uma ordem manual, arraste uma linha para cima ou para baixo, ou pre
 
 As pastas agrupam personagens relacionados, por exemplo por história ou série, para facilitar a consulta de uma lista longa. Elas são opcionais, e o novo layout mostra as mesmas pastas.
 
-1. Clique em **New Folder** (nova pasta). Aparece uma pasta chamada **unnamed**.
-2. Renomeie a pasta: dê um duplo clique ou um toque duplo nela, ou selecione-a e pressione <kbd>F2</kbd>. Digite o novo nome e pressione <kbd>Enter</kbd>.
+1. Clique em **Nova pasta**, digite um nome e clique em **Criar**.
+2. Para renomeá-la depois, dê um duplo clique ou um toque duplo nela, ou selecione-a e pressione <kbd>F2</kbd>. Digite o novo nome e pressione <kbd>Enter</kbd>.
 3. Arraste a linha de um personagem para cima da pasta para colocá-lo dentro dela. Assim que existir uma pasta, uma linha de ajuda mostra **Drag and drop characters to folders, double-click or double-tap to rename**.
 
 Para tirar um personagem, passe o mouse sobre a linha dele dentro da pasta e clique no botão de remover da pasta, ou arraste-o para fora. Clique em uma pasta para expandir ou recolher. O número ao lado do nome indica quantos personagens ela tem.
@@ -159,7 +156,7 @@ Uma pasta não pode ficar dentro de si mesma ou de uma de suas próprias subpast
 
 ## Usar uma pasta como equipe de chat em grupo
 
-Cada pasta também é uma equipe salva para chats em grupo. Quando você monta um chat com mais de um personagem, **Add from Folder** (adicionar a partir de uma pasta) adiciona todos os personagens de uma pasta em uma única etapa. Veja [Chats em grupo e conversas em grupo](../chats/group-chats.md).
+Cada pasta também é uma equipe salva para chats em grupo. Quando você monta um chat com mais de um personagem, **Adicionar a partir de uma pasta** adiciona todos os personagens de uma pasta em uma única etapa. Veja [Chats em grupo e conversas em grupo](../chats/group-chats.md).
 
 ## Favoritos e tags
 
@@ -187,22 +184,25 @@ Quando uma busca não encontra nada enquanto há tags ou **Favoritos** seleciona
 
 As páginas **Personas** e **Lorebooks** têm o mesmo botão **Tags**, e **Presets** também tem um. Digitar `tag:name` na caixa de busca continua funcionando em todas elas.
 
-No painel clássico, quando os seus personagens têm tags, aparece um botão **Tags** com uma contagem, como **Tags (12)**. Clique nele para expandir a lista completa:
+No painel clássico, quando os seus personagens têm tags, aparece um botão **Tags** com uma contagem, como **Tags (12)**. Clique nele para abrir a lista completa:
 
-- Clique em uma tag para incluí-la como filtro. Com várias tags selecionadas, um personagem corresponde se tiver qualquer uma delas.
-- Clique no X de uma tag para excluí-la de todos os personagens que a têm. Marinara pede confirmação: **Remove tag "name" from all characters?**
+- Clique em uma tag para incluí-la como filtro. Clique de novo para excluí-la dos resultados e uma terceira vez para limpar o filtro.
+- Com várias tags incluídas, **Todas (E)** (o padrão) mostra personagens que têm todas elas. **Qualquer (OU)** mostra personagens que têm pelo menos uma.
+- Clique no botão da lixeira em uma tag para excluí-la de todos os personagens que a têm. Marinara pede confirmação: **Remover a tag "name" de todos os personagens?**
 - **Clear** (limpar) aparece assim que um filtro de tag está ativo. Clique nele para limpar os filtros de tag.
 
-Para esconder uma tag em vez disso, use `-tag:` na caixa de busca, como mostrado em [Busca](#search).
+Você também pode excluir uma tag dos resultados com `-tag:` na caixa de busca, como mostrado em [Busca](#search).
 
 ## Exportar ou excluir vários personagens (layout clássico)
 
-1. Clique em **Select** no topo do painel. Uma caixa de seleção aparece em cada linha.
+1. Clique em **Mais ações** (o botão **⋯** ao lado do menu de ordenação) e depois em **Selecionar personagens**. Uma caixa de seleção aparece em cada linha.
 2. Clique nos personagens que você quer. O cabeçalho do painel mostra quantos estão selecionados.
 3. Use a barra de ações no rodapé.
 
-A barra de ações tem dois botões:
+A barra de ações tem estes botões:
 
+- **Mover** coloca os personagens selecionados em uma pasta.
+- **Tags** adiciona, remove ou renomeia tags em todos eles.
 - **Export** (exportar) baixa os personagens selecionados em um único zip chamado `marinara-characters.zip`, no formato nativo do Marinara.
 - **Delete** remove os personagens selecionados. Marinara pede confirmação antes: **Delete N characters?**
 

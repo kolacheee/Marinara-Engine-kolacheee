@@ -50,14 +50,14 @@ Więcej szczegółów:
 - **Czaty i wiadomości** usuwa też swipe'y (kilka odpowiedzi zachowanych w jednej wiadomości), wspomnienia, wyniki agentów, stan gry i obrazy czatów.
 - **Characters** i **Personas** usuwają też modele awatarów 2D i 3D.
 - **Presety** usuwa też ich grupy, sekcje i zmienne. **Marinara's Universal Preset** zostaje i staje się domyślny, jeśli wcześniej domyślny był inny preset. Twoje zmiany w nim są zastępowane wbudowaną wersją.
-- **Connections** czyści też ustawienia zamiany tekstu na mowę i mowy na tekst, modele wybrane dla funkcji oraz klucz API Tripo zapisany na stronie **3D Avatars**.
+- **Połączenia** czyści też ustawienia zamiany tekstu na mowę i mowy na tekst oraz modele wybrane dla funkcji.
 - **Automatyzacja i dodatki** usuwa też wyniki agentów, pamięć agentów, foldery agentów i widgety agentów na ekranie głównym.
 - **Multimedia i zasoby** usuwa też listę zasobów i obrazy czatów.
 - Pliki źródeł wiedzy to pliki, które wgrano dla agentów wiedzy. Zsynchronizowane motywy to twoje własne motywy zapisane w aplikacji Marinara Engine, w tym pobrane motywy startowe. Motywy startowe możesz pobrać ponownie z galerii motywów.
 
 Niektóre kategorie usuwają pliki, których nie sugeruje ich nazwa. **Czaty i wiadomości** usuwa cały folder `gallery`, w tym obrazy z galerii postaci i person, nawet jeśli nie zaznaczono **Characters** ani **Personas**.
 
-Czyszczenie nie rusza innych ustawień, folderu `backups/` ani pliku `.encryption-key`. Zostawia też Personal Extensions, zasoby trybu Game Mode, własne emoji i naklejki, twój dźwięk powiadomień oraz obrazy lorebooków, presetów, agentów i połączeń, a także pliki pamięci długoterminowej. Zobacz [Gdzie Marinara przechowuje dane](where-data-is-stored.md).
+Czyszczenie nie rusza innych ustawień, folderu `backups/` ani pliku `.encryption-key`. Zostawia też Personal Extensions, zasoby trybu Game Mode, własne emoji i naklejki, twój dźwięk powiadomień oraz obrazy lorebooków, presetów, agentów i połączeń, a także pliki przechowywane przez zainstalowanych agentów, takie jak pamięć długoterminowa i klipy z rozmów. Zobacz [Gdzie Marinara przechowuje dane](where-data-is-stored.md).
 
 ## Professor Mari zostaje
 

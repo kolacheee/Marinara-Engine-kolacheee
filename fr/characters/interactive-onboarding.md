@@ -13,7 +13,7 @@ Une fiche peut aussi poser des questions sur le personnage. Les réponses à ces
 ## Le configurer en tant qu'auteur
 
 1. Ouvre le personnage dans le Character editor. Voir [Créer et modifier des personnages](creating-and-editing-characters.md).
-2. Ouvre la section **Player setup**, dans le groupe **How they talk** (façon de parler).
+2. Sous **Sur cette fiche**, clique sur **+ Configuration du joueur** (dans la disposition classique, ouvre l'onglet **Configuration du joueur** à côté de **Fiche**).
 3. Active **Ask players these questions** (poser ces questions aux joueurs). Un court guide **How player setup works** (fonctionnement de Player setup) apparaît sous l'interrupteur.
 
 Désactiver l'interrupteur masque les champs de Player setup, mais conserve ce que tu as écrit.
@@ -56,7 +56,7 @@ Utilise `{{#if}}` pour n'afficher du texte que pour certaines réponses :
 {{#if knowsHer == yes}}Grew up next door to {{char}}. {{relationToAna}}{{/if}}
 ```
 
-Une question qui n'apparaît qu'à l'intérieur d'un `{{#if}}` n'est posée que lorsque la condition est vraie. Ici, `relationToAna` est une question de suivi qui apparaît dès que le joueur répond **yes**. Les comparaisons ignorent la différence entre majuscules et minuscules.
+Une question qui n'apparaît qu'à l'intérieur d'un `{{#if}}` n'est posée que lorsque la condition est vraie. Ici, `relationToAna` est une question de suivi qui apparaît dès que le joueur répond **Yes**. Les comparaisons ignorent la différence entre majuscules et minuscules.
 
 `{{user}}` et `{{char}}` restent des macros dans le persona créé. Les autres macros (des espaces réservés que Marinara remplace par une valeur, comme `{{random}}` pour un nombre aléatoire ou `{{time}}` pour l'heure) sont remplacées une seule fois, à la création du persona, ou laissées vides si elles n'ont pas de valeur à ce moment-là.
 

@@ -22,14 +22,14 @@ Następnie rozpocznij nową grę i wybierz go (zobacz niżej). Zestawy zasad poc
 
 Każdy z tych zestawów działa też w czacie Roleplay. Zobacz [Roleplay: gra z zestawem zasad](../roleplay/rulesets.md).
 
-Import korzysta z tego samego przełącznika **Zezwalaj na import własnych agentów** co importowani agenci (**Ustawienia → Zaawansowane → Bezpieczeństwo**). Gdy jest wyłączone, importowane zestawy zasad są pomijane w nowych grach, a gry, które już ich używają, nadal działają. Gra na zaimportowanym zestawie zawsze korzysta z dokładnie tej wersji, z którą powstała.
+Import korzysta z tego samego przełącznika **Zezwalaj na import własnych agentów** co importowani agenci (**Ustawienia → Zaawansowane → Bezpieczeństwo**). Gdy jest wyłączone, importowane zestawy zasad są pomijane w nowych grach, a gry, które już ich używają, nadal działają. Gra na zaimportowanym zestawie pozostaje przy wersji, z którą powstała. Po zaimportowaniu nowszej wersji w **Dziennik** pojawia się **Zaktualizuj tę grę**, co przenosi grę na tę wersję. Gra nie może wrócić do starszej wersji.
 
 ### Import pliku zestawu zasad
 
-Zanim zaczniesz: włącz **Allow custom Agent imports**.
+Zanim zaczniesz: włącz **Zezwalaj na import własnych agentów**.
 
 1. Otwórz panel **Agents** i wybierz **Import agents** (Importuj agentów, ikona pobierania u góry panelu).
-2. Wybierz **Game Mode ruleset** (zestaw zasad Game Mode) i wskaż plik `.json` lub `.ruleset.json` zestawu zasad.
+2. Wybierz **Zestaw zasad trybu Game** (zestaw zasad Game Mode) i wskaż plik `.json` lub `.ruleset.json` zestawu zasad.
 3. Przeczytaj podsumowanie do sprawdzenia i wybierz **Import** (Importuj).
 
 Zestaw zasad pojawia się w sekcji **Rules** panelu i w wyborze **Rules** w kreatorze konfiguracji. Więcej informacji, na przykład o importowaniu zmienionej wersji, znajdziesz w sekcji [Wypróbuj swój zestaw zasad](../extending/writing-rulesets.md#try-your-ruleset). Aby napisać plik zestawu zasad ręcznie, zobacz [Pisanie zestawów zasad Game Mode](../extending/writing-rulesets.md).
@@ -74,7 +74,7 @@ To, co zestaw zasad robi w walce, zależy od tego, jak został napisany. Linia p
 | Używa swojego arkusza postaci w walkach aplikacji Marinara Engine | Własny system walki aplikacji Marinara Engine, korzystający ze zdrowia, komórek zaklęć i zdolności z arkusza (zobacz niżej). |
 | Nie zawiera zasad walki | Własny system walki aplikacji Marinara Engine, dokładnie jak w grze bez zestawu zasad. Zobacz [Game Mode: walka](combat.md). |
 
-Gdy **Combat Preference** (preferowany rodzaj walki) to **Narrated** (walka opowiadana), nic z tego nie ma zastosowania: GM opisuje przebieg walk w fabule. Zobacz [Walki Narrated](combat.md#narrated-battles).
+Gdy **Preferencja walki** (preferowany rodzaj walki) to **Narracyjna** (walka opowiadana), nic z tego nie ma zastosowania: GM opisuje przebieg walk w fabule. Jeśli zestaw zasad zawiera reguły walki, Marinara nadal wykonuje rzuty ataków z kart postaci. Zobacz [Walki Narrated](combat.md#narrated-battles).
 
 Gdy zestaw zasad używa swojego arkusza postaci w systemie walki aplikacji Marinara Engine, system korzysta z arkusza tak:
 
@@ -147,14 +147,14 @@ Kośćmi nadal rzuca Marinara, a karta rzutu dostosowuje się do zestawu:
 
 ## Arkusz zestawu zasad
 
-W grze z zestawem zasad każdy arkusz postaci zaczyna się od bloku **Ruleset sheet**. Jego układ pochodzi z zestawu, więc arkusz 5e i arkusz innego systemu wyglądają inaczej. Gra bez zestawu zasad nie ma tego bloku. Zobacz też [Okno Character Profiles](party-and-npcs.md#character-profiles).
+W grze z zestawem zasad każdy arkusz postaci zaczyna się od bloku **Karta zestawu zasad**. Jego układ pochodzi z zestawu, więc arkusz 5e i arkusz innego systemu wyglądają inaczej. Gra bez zestawu zasad nie ma tego bloku. Zobacz też [Okno Character Profiles](party-and-npcs.md#character-profiles).
 
 | Część | Jak działa |
 | --- | --- |
 | **Resources** (zasoby) | Punkty życia, komórki zaklęć albo zasób klasy pokazują, ile zostało z maksimum. Użyj przycisków minus i plus albo wpisz liczbę. Zasób z tymczasowym buforem pokazuje też pole **Temp**. |
 | **Tracks** (liczniki) | Na przykład wyczerpanie. Możesz zwiększać i zmniejszać wartość każdego licznika w jego zakresie. |
 | **Notes** (notatki) | Krótkie pola tekstowe, na przykład na to, na czym postać się koncentruje. |
-| **Conditions** (stany) | Przyciski, które włącza się i wyłącza. |
+| **Stany** | Bieżące stany postaci. Znajdź kolejny w polu wyszukiwania, żeby go dodać, i wybierz X przy stanie, żeby go usunąć. |
 | **States** (stany z listy) | Forma albo postawa: naraz jedna wartość z listy. Stan z listy może zmieniać liczby, które od niego zależą, na przykład kości dodawane do rzutów, a odpoczynek może przywrócić jego wartość początkową. |
 | **Przyciski odpoczynku** | Stosują jeden z odpoczynków zestawu. To, co przywraca odpoczynek, określa zestaw. Odpoczynek może też przywrócić ładunki przedmiotów, na przykład różdżki, a wiersz pod przyciskami podaje, co zostało przywrócone. W 5e (SRD 5.1) długi odpoczynek przywraca punkty życia i komórki zaklęć oraz połowę kości wytrzymałości, co najmniej jedną. |
 | Podsumowanie konfiguracji | Modyfikatory cech, wyszkolone umiejętności i rzuty obronne oraz wartości wybrane przez zestaw, na przykład klasa pancerza. |
@@ -202,7 +202,7 @@ Zestaw może też używać **Progress clocks** (zegary postępu): kół podzielo
 
 ## Tworzenie własnego zestawu zasad
 
-Kreator zestawów zasad tworzy z formularza niewielki zestaw zasad: jak rzuca się testy, co jest w arkuszu i jakie instrukcje otrzymuje narrator lub mistrz gry. Użyj go dla systemu, którego Marinara nie ma. Utworzony przez ciebie zestaw zasad działa jak zainstalowany, w trybie Roleplay i w trybie Game Mode: pojawia się w wyborze **Rules** kreatora konfiguracji nowych gier.
+Kreator zestawów zasad tworzy z formularza niewielki zestaw zasad: jak rzuca się testy, co jest w arkuszu i jakie instrukcje otrzymuje narrator lub mistrz gry. Użyj go dla systemu, którego Marinara nie ma. Utworzony przez ciebie zestaw zasad działa jak zainstalowany, w trybie Roleplay i w trybie Game Mode: pojawia się w wyborze **Zasady** kreatora konfiguracji nowych gier.
 
 Kreator otwiera się w sekcji **Chat settings → Ruleset** (ustawienia czatu, zestaw zasad) czatu Roleplay. Pokoje gry wieloosobowej nie mają tej sekcji.
 
@@ -236,7 +236,7 @@ Jeśli zainstalowany zestaw zasad już rzuca w wybrany przez ciebie sposób, sek
 2. W **Ustawienia czatu → Zestaw zasad** kliknij **Edytuj zestaw zasad**.
 3. Wprowadź zmiany i kliknij **Zapisz nową wersję**.
 
-Czat przechodzi na nową wersję i zachowuje wszystkie arkusze. Zmiana nazwy statystyki, umiejętności, puli albo kolumny listy zachowuje to, co każda postać w nich ma. Inny czat na tym samym zestawie zasad przechodzi na nową wersję, gdy klikniesz w nim **Add missing sheets**. Gra w trybie Game Mode zachowuje dokładnie tę wersję, na której powstała.
+Czat przechodzi na nową wersję i zachowuje wszystkie arkusze. Zmiana nazwy statystyki, umiejętności, puli albo kolumny listy zachowuje to, co każda postać w nich ma. Inny czat na tym samym zestawie zasad przechodzi na nową wersję, gdy klikniesz w nim **Dodaj brakujące arkusze**. Gra w trybie Game Mode zachowuje swoją wersję, dopóki nie klikniesz **Zaktualizuj tę grę** w jej sekcji **Dziennik**.
 
 Przycisk **Edit ruleset** pojawia się przy zestawie zasad utworzonym przez ciebie albo zaimportowanym z pliku, gdy formularz mieści go w całości: przy zestawie z kreatora albo przy ręcznie napisanym pliku, który korzysta tylko z tego, co pokazuje formularz. Nie pojawia się przy zestawie zasad z pakietu ani z repozytorium. Kreator nigdy nie otwiera zestawu zasad zawierającego coś, czego formularz nie może pokazać, na przykład zasady walki albo komentarze, więc zapis nie może usunąć tych części. Przycisk pojawia się też tylko w czacie korzystającym z najnowszej wersji; w czacie na starszej wersji najpierw kliknij **Add missing sheets**.
 
@@ -266,7 +266,7 @@ Sekcja **Prompts** (prompty) zawiera instrukcje dotyczące twojego zestawu zasad
 | **Testy** | Kiedy prosić o test i jak wybierać umiejętność oraz trudność. |
 | **Prowadzenie kart** | Jak arkusze zmieniają się podczas gry. |
 | **Opis zasad** | Zasady domowe i wszystko inne, co narrator powinien zawsze mieć przed sobą. |
-| **Świat (Game Mode)** | Odczytywane raz przy tworzeniu gry Game Mode z tym zestawem zasad, żeby świat pasował do reguł. |
+| **Świat (Game)** | Odczytywane raz przy tworzeniu gry Game Mode z tym zestawem zasad, żeby świat pasował do reguł. |
 
 ## Powiązane przewodniki
 

@@ -6,25 +6,25 @@ Diese Vorlagen wirken nur auf Bilder und Videos, mit Ausnahme der beiden Vorlage
 
 Ein Sprite ist ein Stück Charakterkunst, etwa ein Gesichtsausdruck oder eine Pose. Ein Storyboard ist eine Folge illustrierter Einzelbilder aus einem Zug im Game mode oder aus einer abgeschlossenen Roleplay-Episode.
 
-Bevor du anfängst: Prompt overrides spielen nur für Funktionen eine Rolle, die Bilder oder Videos generieren, und die brauchen zuerst ein Konto für die Bild- oder Videogenerierung. Ohne ein solches Konto kommt die Vorlage nie zum Einsatz. Siehe [Anbieter für Bildgenerierung und Einrichtung](image-providers.md) und [Szenenvideos generieren](scene-video.md).
+Bevor du anfängst: Prompt overrides spielen nur für Funktionen eine Rolle, die Bilder oder Videos generieren, und die brauchen zuerst eine Verbindung für die Bild- oder Videogenerierung. Ohne eine solche Verbindung kommt die Vorlage nie zum Einsatz. Siehe [Anbieter für Bildgenerierung und Einrichtung](image-providers.md) und [Szenenvideos generieren](scene-video.md).
 
 ## Die Editoren finden
 
-Öffne **Settings → Images & video → Prompt overrides** (Einstellungen → Bilder und Video → Prompt-Überschreibungen). Klick auf einen Editortitel, um ihn aufzuklappen.
+Bild- und Videovorlagen findest du an zwei Stellen:
 
-| Editor | Vorlagen, die er abdeckt |
+| Wo | Abgedeckte Vorlagen |
 | --- | --- |
-| **Video prompt templates** (Video-Prompt-Vorlagen) | Szenenvideos in Game und Galerie, Videonachrichten in Conversation, Charakter-Clips in Conversation-Anrufen, animierte Ausdrucksporträts. |
-| **Image prompt templates** (Bild-Prompt-Vorlagen) | Selfies in Conversation, NPC-Porträts im Game mode, Szenenkunst, Storyboard-Prompts, die Vorlage **Noodle post image**, die Bilder der Schaltflächen **Generate with AI** (Mit KI generieren) in den Editoren und weitere Bild-Builder. |
+| **Bibliothek → Chat-Setups → Bildeinstellungen → Prompts** | Conversation-Selfies, Game-NPC-Porträts, Szenenbilder, Storyboard-Prompts, Ortsbilder für Maps, die Vorlage **Noodle post image**, Bilder über **Mit KI generieren** in den Editoren und andere Bildgeneratoren. |
+| **Einstellungen → Medien → Prompt-Überschreibungen** (**Überschreibungen für Videogenerierungs-Prompts**) | Szenenvideos in Game und Galerie, Conversation-Videonachrichten, Charakterclips bei Conversation-Anrufen, animierte Ausdrucksporträts. Solange der Agent Illustrator nicht installiert ist, bietet der Tab **Medien** nur dessen Download an. |
 
 ## Eine Vorlage bearbeiten
 
 1. Öffne einen Editor.
-2. Wähle unter **Prompt to customize** (anzupassender Prompt) eine Vorlage aus. Die Liste hängt vom Editor ab.
+2. Wähle unter **Registrierter Prompt** eine Vorlage aus. Die Liste hängt vom Editor ab.
 3. Sieh dir die Status-Plakette daneben an und lies die kurze Beschreibung unter dem Dropdown-Menü.
 4. Klick unter **Available variables** (verfügbare Variablen) auf eine Variablen-Plakette, um die Variable einzufügen. Variablen sehen so aus: `${charName}`.
 5. Bearbeite den Text im Feld **Template** (Vorlage).
-6. Prüf unter **Preview with example values** (Vorschau mit Beispielwerten), wie Marinara die Vorlage ausfüllt.
+6. Prüfe die **Gerenderte Vorschau**. Sie füllt deine Vorlage mit Beispielwerten.
 7. Behebe jede Warnung **Unknown variables** (unbekannte Variablen). Ein Name, der nicht in der Liste **Available variables** steht, wird nicht gefüllt.
 8. Klick auf **Save** (Speichern).
 
@@ -38,7 +38,7 @@ Es erscheint „Prompt override saved“, und die Plakette wechselt zu **Custom 
 
 ## Eine Vorlage aufheben, ohne sie zu nutzen
 
-Schalte **Use custom template** (eigene Vorlage verwenden) unter der Vorschau aus und klick dann auf **Save**. Marinara verwendet die eingebaute Vorlage, behält deine Änderungen und zeigt **Custom paused**.
+Schalte unter der Vorschau **Diese Überschreibung anwenden** aus. Der Hilfetext lautet „Schalte dies aus, um die Vorlage gespeichert zu lassen, ohne sie zu verwenden.“ Marinara verwendet weiter die eingebaute Vorlage, und das Status-Badge zeigt **Eigene pausiert**.
 
 ## Zurück zur eingebauten Vorlage
 

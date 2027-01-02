@@ -10,7 +10,7 @@ Ein Theme besteht aus einem CSS-Block – also dem Code, mit dem Webseiten Farbe
 
 ## Wo du Themes findest
 
-Öffne **Library → Settings → Appearance** (Bibliothek → Einstellungen → Darstellung) und klick in der Reihe der Bereiche auf **CSS-Themes**. Im klassischen Layout findest du sie unter **Settings → Addons → Theme Library** (Einstellungen → Add-ons → Theme-Bibliothek).
+Öffne **Bibliothek → Einstellungen → Darstellung** und klick in der Reihe der Bereiche auf **CSS-Themes**. Im klassischen Layout findest du sie unter **Einstellungen → Add-ons → Design-Bibliothek**.
 
 Der Bereich enthält:
 
@@ -162,7 +162,7 @@ Diese Einstellungen kannst du einzeln ändern:
 - **Font** und **Shape** folgen dem Stil (**Preset font**, **Preset shape**), bis du etwas anderes wählst.
 - **Rahmen- und Schaltflächenfarbe** färbt Umrisse und Schaltflächensymbole. Symbole nutzen die erste Farbe eines Farbverlaufs.
 - **Hintergrundfarbe** füllt Schaltflächen, Fenster, aufklappbare Abschnitte und Eingabefelder.
-- **Text Color** (Textfarbe) färbt den Widget-Text. Farbverläufe erscheinen auf Überschriften und Beschriftungen, und Eingabefelder nutzen die erste Farbe.
+- **Textfarbe** färbt den Widget-Text. Farbverläufe erscheinen auf Überschriften und Beschriftungen, und Eingabefelder nutzen die erste Farbe.
 
 Jede Farbe hat einen Farbwähler für eine einheitliche Farbe und eine Option für einen Farbverlauf. **Reset color** (Farbe zurücksetzen) neben einer Einstellung folgt wieder den hellen oder dunklen Farben des Stils. Dekorative Embleme behalten ihre ursprünglichen Farben.
 
@@ -176,7 +176,7 @@ Drei Schalter unter den Farbwählern erweitern den Stil. Jeder ist anfangs aus u
 | **Preset-Form anwenden** | Die Rahmenform, für Roleplay-Nachrichten (klassisch und Visual Novel), das Game-Dialogfeld, Eingabefelder und Bedienelemente. Conversation-Nachrichten behalten ihre eigene Form. |
 | **Preset-Farben anwenden** | Die Rahmen-, Hintergrund- und Textfarben für diese Bereiche, einschließlich Conversation-Nachrichten. Auch deine eigenen Farben und Farbverläufe gelten dort. Wörtliche Rede behält die eigene Dialogue Highlight Color des jeweiligen Charakters oder der jeweiligen Persona. Eine Nachricht aus HTML, etwa die gestaltete Karte eines Agenten, behält die Textfarben, die sie selbst festlegt. |
 
-Die Verlaufsschaltflächen **Load More** (Mehr laden) und **Show older** (Ältere anzeigen) folgen den Schaltern wie andere Chat-Bedienelemente. Im Game Mode gelten die Schalter außerdem für Randbemerkungen, HUD-Widgets, das Kartenpanel, Charakterbögen, Protokolle, das Inventar, Kampfpanels und Dialogfenster. Professor Mari kann auch eigene Themes für diese Bereiche erstellen.
+Die Verlaufsschaltflächen (**Mehr laden**, **Ältere anzeigen**, **Neuere anzeigen**) folgen den Schaltern wie andere Chat-Bedienelemente. Im Game Mode gelten die Schalter außerdem für Randbemerkungen, HUD-Widgets, das Kartenpanel, Charakterbögen, Protokolle, das Inventar, Kampfpanels und Dialogfenster. Professor Mari kann auch eigene Themes für diese Bereiche erstellen.
 
 Ein eigenes Theme kann die Stile weiterhin überschreiben. Die Variablen für Fenster und Abschnitte unter [Chat-Fenster und aufklappbare Abschnitte gestalten](#styling-chat-windows-and-drawers) haben Vorrang vor den Farben des Stils. Nutze `--mari-window-font-family` für die Fensterschrift, `--mari-drawer-radius` für die Ecken der Abschnitte und `--mari-window-ornament: none`, um die Verzierung am Titel auszublenden. Um alle Verzierungen des Stils zu entfernen, wähle zuerst **Default**.
 
@@ -197,7 +197,7 @@ Ein Theme-Name darf bis zu 200 Zeichen lang sein. Das CSS darf bis zu 256 KiB um
 
 ## Die CSS-Variablen-Referenz
 
-Im Theme-Editor gibt es eine ausklappbare **CSS Variable Reference** (CSS-Variablen-Referenz). Ein Klick darauf zeigt die nützlichsten Variablen, die sich überschreiben lassen. Ein Theme verändert die App, indem es diese Variablen in einem `:root`-Block setzt. Die Referenz listet folgende Variablen:
+Im Theme-Editor gibt es eine ausklappbare **Referenz der CSS-Variablen**. Ein Klick darauf zeigt die nützlichsten Variablen, die sich überschreiben lassen. Ein Theme verändert die App, indem es diese Variablen in einem `:root`-Block setzt. Die Referenz listet folgende Variablen:
 
 | Variable | Wirkung |
 | --- | --- |
@@ -250,7 +250,7 @@ Manche Variablen färben mehr, als ihr Name in der Tabelle vermuten lässt, und 
 
 Am Computer öffnet sich **Chat-Einstellungen** als verschiebbares Fenster. Seine aufklappbaren Abschnitte heißen **drawers**. Ein Abschnitt lässt sich in ein eigenes Fenster herauslösen und anschließend zu einer kleinen verschiebbaren Schaltfläche minimieren, einer **bubble**.
 
-Auch andere Chat-Tools nutzen diese Fenster und Schaltflächen: Game controls, Session, Volume, Game Assets, verknüpfte Chats und Paket-Bedienelemente. Am Telefon öffnen sich die meisten Fenster als Panels über die ganze Breite; Echo Chamber bleibt ein kompaktes Fenster, das du verschieben und dessen Größe du ändern kannst. Aus Chat-Einstellungen herausgelöste Tools erscheinen im verschiebbaren Drei-Punkte-Menü **Chat tools** (Chat-Tools); Tracker-Schaltflächen bleiben separat.
+Auch andere Chat-Tools nutzen diese Fenster und Schaltflächen: Game controls, Session, Volume, Game Assets, verknüpfte Chats und Paket-Bedienelemente. Am Telefon öffnen sich die meisten Fenster als Panels über die ganze Breite; Echo Chamber bleibt ein kompaktes Fenster, das du verschieben und dessen Größe du ändern kannst. Aus Chat-Einstellungen herausgelöste Tools erscheinen im verschiebbaren Drei-Punkte-Menü **Chat-Tools**; Tracker-Schaltflächen bleiben separat.
 
 Mit den folgenden Klassen, Datenattributen und Variablen gestaltet ein Theme diese Teile gemeinsam. Deine Theme-Regeln überschreiben die Standardwerte ohne `!important`.
 
@@ -284,7 +284,7 @@ Mit den folgenden Klassen, Datenattributen und Variablen gestaltet ein Theme die
 - `data-drawer` benennt einen Abschnitt, etwa `chat-name`. Einige Namen beginnen mit dem Chat-Modus, zum Beispiel `roleplay-agents` oder `conversation-agents`. Tracker nutzen `tracker-world`, `tracker-persona`, `tracker-characters`, `tracker-quests`, `tracker-inventory`, `tracker-custom` und `agent-activity`.
 - `data-presentation` ist bei einem Computerfenster `"window"` und bei einem Telefon-Panel `"sheet"`.
 - `data-pinned` und `data-locked` sind `"true"`, solange das Fenster angeheftet oder gesperrt ist.
-- `data-window-control` benennt jede Schaltfläche der Titelleiste: `"pin"`, `"lock"`, `"close"` oder `"put-back"`. Eine aktivierte Anheft- oder Sperrschaltfläche hat außerdem `aria-pressed="true"`.
+- `data-window-control` benennt jede Schaltfläche der Titelleiste: `"pop-out"`, `"pin"`, `"lock"`, `"close"` oder `"put-back"`. Eine aktivierte Anheft- oder Sperrschaltfläche hat außerdem `aria-pressed="true"`.
 - `data-chat-settings-control` kennzeichnet die zusätzlichen Schaltflächen in der Titelleiste von Chat-Einstellungen: `"reset-view"`, `"favorite-layout"` und `"tracker-panel"`. Die Favoriten-Stecknadel hat `aria-pressed="true"` und ein ausgefülltes Symbol, wenn die aktuelle Anordnung zum gespeicherten Favoriten passt.
 - `data-edge` ist an den jeweiligen Größenänderungsgriffen `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"` oder `"sw"`.
 - Die Schaltfläche eines offenen Abschnitts innerhalb von `.mari-drawer__header` hat `aria-expanded="true"`.
@@ -295,8 +295,8 @@ Mit den folgenden Klassen, Datenattributen und Variablen gestaltet ein Theme die
 - `data-dragging` ist am Abschnitt `"true"`, während du seinen Titel ziehst. `data-drop-target` ist an einem Fenster `"true"`, während du einen herausgelösten Abschnitt darüber hältst, um ihn zurückzulegen.
 - Eine Fensterschaltfläche trägt das `data-window` ihres Fensters und `data-minimized="true"`, etwa `.mari-window-bubble[data-window="control:volume"]`. Steuerungsfenster heißen `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>` und `control:beholder:<package>`. Während du die Schaltfläche ziehst, ist ihr `data-dragging` gleich `"true"`. Eine Fensterschaltfläche, die statt ihres Symbols eine aktuelle Übersicht zeigt, etwa ein minimierter World-State-Tracker, hat `data-banner="true"` und wird so breit wie die Übersicht.
 - Eine gesperrte Fensterschaltfläche hat `data-locked="true"`, auch die Chat-Settings-Schaltfläche. Sie öffnet weiterhin das Fenster, lässt sich aber erst nach dem Entsperren bewegen. Mit `.mari-window-bubble[data-locked="true"]` kannst du diese Schaltflächen anders gestalten.
-- Am Telefon haben Fenster und ihre etwas größeren Schaltflächen `data-presentation="sheet"`. Die Schaltfläche des Tracker-Panel ist `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
-- Auch die Chat-Settings-Schaltfläche ist eine bubble: `.mari-window-bubble[data-chat-settings-button]`. Solange Chat-Einstellungen offen ist, hat sie `data-open="true"`.
+- Am Telefon haben Fenster und ihre etwas größeren Schaltflächen `data-presentation="sheet"`. Die Schaltfläche des Tracker-Panels ist `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
+- Auch die Schaltfläche für Chat-Einstellungen ist rund: `.mari-window-bubble[data-chat-settings-button]`. Solange die Chat-Einstellungen offen sind, hat sie `data-open="true"`. Ist **Chat settings in the top bar** eingeschaltet, erscheint sie auf dem Handy stattdessen als Schaltfläche in der oberen Leiste. Sie hat dieselben beiden Attribute, aber nicht die Klasse.
 - Ein herausgelöster Abschnitt verkleinert sich zu einer Schaltfläche mit `data-drawer-host` (dem Ursprungsfenster). Die **Put back**-Schaltfläche seines Fensters ist `[data-window-control="put-back"]`.
 
 ### Variablen
@@ -413,7 +413,7 @@ Mit den drei Schaltern **Use widget … in chat** kann auch ein eigenes Theme da
 | Conversation-Nachrichten (nur Schrift und Farben) | `.mari-chat-style-conversation` |
 | Conversation-Nachrichtentext ohne Rahmen | `.mari-chat-style-text` |
 | Chat-Bedienelemente, einschließlich Calls und Conversation-Gruppensteuerung | `.mari-chat-style-control` |
-| Verlaufsschaltflächen: **Load More**, **Show older**, **Show newer**, **Latest** sowie **Older**, **All** und **Show more older logs** in den Game-Protokollen. Sie haben zusätzlich `.mari-chat-style-control` | `.mari-chat-history-pager` |
+| Verlaufsschaltflächen: **Mehr laden**, **Ältere anzeigen** (im Chat von Professor Mari), **Neuere anzeigen**, **Neueste** sowie **Ältere**, **Alle** und **Weitere ältere Protokolle anzeigen** in den Game-Protokollen. Sie haben zusätzlich `.mari-chat-style-control` | `.mari-chat-history-pager` |
 | Eine Nachricht aus HTML, etwa die gestaltete Karte eines Agenten. Darin gesetzte Textfarben bleiben erhalten, wenn **Preset-Farben anwenden** an ist | `.mari-html-content` |
 
 | Variable | Wirkung |

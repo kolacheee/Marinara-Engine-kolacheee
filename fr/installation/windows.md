@@ -38,6 +38,8 @@ L'installateur crée une copie Git de la dernière version stable : Marinara peu
 
 Si Marinara tourne déjà, le raccourci le rouvre dans ton navigateur. Si la copie en cours d'exécution est d'une autre version que celle du dossier (par exemple après un changement de version), le lanceur affiche *"A different version of Marinara Engine is still running"* et te demande d'abord de fermer l'ancienne fenêtre de console, pour que tu n'atterrisses jamais sur la mauvaise version par erreur. Une branche de test comme `staging` ou `ui/...` se met à jour depuis sa propre copie sur GitHub.
 
+<a id="install-from-source"></a>
+
 ## Installer depuis les sources
 
 Utilise cette méthode si tu préfères lancer les commandes toi-même, ou si tu veux la version staging (de test).

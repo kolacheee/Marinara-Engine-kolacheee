@@ -42,7 +42,7 @@ No seletor do chat, tocar ou clicar em uma imagem a usa neste chat; não há um 
 
 ### Importar um plano de fundo
 
-1. Na janela **Background Library**, localize **Import Backgrounds** (importar planos de fundo) ao lado da caixa de busca.
+1. Na janela **Biblioteca de planos de fundo**, localize **Importar planos de fundo** ao lado da caixa de busca.
 2. Toque ou clique nele e escolha os arquivos de imagem. Você pode escolher vários de uma vez. No computador, também dá para soltar os arquivos sobre ele.
 3. Espere. Ele mostra **Importing…** enquanto trabalha.
 
@@ -55,7 +55,7 @@ Cada arquivo precisa ser JPG, PNG, GIF, WebP ou AVIF, com até 20 MB. Marinara v
 - **Search backgrounds** (buscar planos de fundo) filtra por nome, tag ou origem. Uma linha de contagem mostra quantas imagens correspondem, por exemplo "3 of 20 backgrounds". Clique no X dentro da caixa para limpá-la.
 - **Sort backgrounds** (ordenar planos de fundo) oferece **Manual order**, **A-Z**, **Z-A**, **Newest** e **Oldest**. Com **Manual order** (ordem manual), arraste para reordenar, ou pressione <kbd>Alt</kbd>+<kbd>Up</kbd> ou <kbd>Alt</kbd>+<kbd>Down</kbd> com uma imagem em foco.
 - Os chips de pasta **All folders**, **Favorites** e **Unfiled** (sem pasta), mais um chip para cada pasta, filtram por pasta.
-- Em tags, **All** limpa os filtros de tag. Abra **Tags** e escolha uma ou mais tags. Uma imagem corresponde se tiver qualquer uma das tags escolhidas.
+- Em tags, **Todas** limpa os filtros de tag. Abra **Tags** e escolha uma ou mais tags. Com **Todas (AND)**, o padrão, a imagem precisa ter todas as tags escolhidas. Com **Qualquer uma (OR)**, basta uma.
 
 - **Versões** (o botão de camadas) aparece quando a biblioteca tem versões de uma imagem por clima ou hora do dia. Desativado, essas versões ficam sob a imagem original. Ativado, cada uma é uma imagem própria na grade, com o próprio menu **⋯**. Veja [Planos de fundo criados pelo Illustrator](../media/scene-backgrounds.md).
 
@@ -84,7 +84,7 @@ Durante a leitura das imagens, a barra superior mostra **Trabalhando**. Clique p
 
 As pastas organizam a biblioteca sem mover nem esconder os arquivos de imagem.
 
-1. Clique em **New Folder** (nova pasta), digite um nome e clique em **Add** (adicionar).
+1. Clique em **Nova pasta**, digite um nome e clique em **Adicionar**.
 2. Toque no botão **Move to folder** (mover para a pasta) de uma imagem e escolha a pasta. Ou arraste a imagem para o chip de uma pasta. No celular ou tablet, mantenha a imagem pressionada e depois arraste.
 3. Para trazer uma imagem de volta, arraste-a para **Unfiled**.
 4. Selecione o chip de uma pasta para mostrar os botões de lápis (**Rename folder**) e de lixeira (**Delete folder**).
@@ -132,7 +132,7 @@ Se ela era o plano de fundo do chat atual ou o plano de fundo padrão do Rolepla
 
 O plano de fundo padrão do Roleplay é a imagem com que todo chat novo de Roleplay começa.
 
-1. Na janela **Background Library**, localize a imagem.
+1. Na janela **Biblioteca de planos de fundo**, localize a imagem.
 2. Clique no ícone de alfinete dela (**Set as default for new Roleplay chats**).
 
 A miniatura mostra a etiqueta **Default** (padrão). Para desfazer, clique de novo no alfinete dessa imagem, ou clique em **Reset Roleplay default** acima da grade. Esse botão só aparece quando o seu padrão é diferente do embutido.

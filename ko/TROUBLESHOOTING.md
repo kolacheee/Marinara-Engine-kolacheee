@@ -18,7 +18,7 @@
 
 다음을 순서대로 확인하세요.
 
-1. 토스트(화면 아래쪽에 표시되는 짧은 메시지)가 있는지 보세요. 대개 문제를 알려 줍니다. [연결과 생성 오류](#connection-and-generation-errors)를 참고하세요.
+1. 토스트(화면 위쪽에 표시되는 짧은 메시지)가 있는지 보세요. 대개 문제를 알려 줍니다. [연결과 생성 오류](#connection-and-generation-errors)를 참고하세요.
 2. 채팅에 연결과 모델이 있는지 확인하세요. **Chat settings**(채팅 설정)를 열고 연결을 확인하세요. 연결이 없다면 **Connections**(연결)에서 연결을 추가하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
 3. API 키가 올바른지, 연결에 크레딧이 남아 있는지 확인하세요. 잘못된 키나 바닥난 잔액이 흔한 원인입니다.
 4. 모델 이름을 확인하고, Ollama나 LM Studio 같은 로컬 서버라면 서버가 실행 중인지 확인하세요.
@@ -45,8 +45,8 @@
 - **Too many wrong passwords.** 15분 기다린 다음 로그인하세요. 비밀번호를 잊었나요? Marinara를 실행하는 컴퓨터의 Marinara 폴더에서 `node scripts/reset-login.mjs`를 실행하세요. Docker에서는 `docker exec <container> node scripts/reset-login.mjs`를 실행하세요. 서버를 다시 시작해도 다시 시도할 수 있습니다.
 - **Untrusted request host.** 공개 도메인이나 리버스 프록시 도메인이라면 `.env`의 `TRUSTED_HOSTS`에 정확한 호스트 이름을 추가하세요. 직접 IP 주소는 계속 허용됩니다.
 - **로컬 이름으로 접속할 때 로그인 요청.** `IP_ALLOWLIST`에 있거나 Tailscale을 사용하는 기기는 IP 주소, 이 컴퓨터 자체의 이름 또는 `TRUSTED_HOSTS`에 있는 이름으로 Marinara를 열 때만 비밀번호를 건너뜁니다. 그 밖의 `.local`, `.home.arpa`와 단일 레이블 이름은 로그인이 필요합니다. IP 주소로 Marinara를 열거나 `.env`의 `TRUSTED_HOSTS`에 이름을 추가하세요. Docker에서는 사용하는 LAN 이름을 추가하세요. 서버 로그에 기기와 이름이 표시됩니다.
-- **Too many wrong admin secrets.** 15분 동안 서로 다른 잘못된 관리자 시크릿을 10번 입력하면 해당 기기의 위험한 작업이 **429 Too Many Requests**로 실패합니다. 15분 기다리거나 서버를 다시 시작한 다음 **Admin Access**에 올바른 시크릿을 입력하세요.
-- **위험한 작업 차단.** 그 기기에서 백업, 데이터 삭제, 업데이트 같은 위험한 작업이 막힌다면 서버가 실행 중인 컴퓨터에서 **Settings → Advanced → Security**(설정 → 고급 → 보안)를 열고 **Make admin secret**(관리자 시크릿 만들기)을 클릭하거나, 서버 `.env`에 `ADMIN_SECRET`을 설정하세요. 다른 기기의 **Admin Access**에 시크릿을 입력하고 **Save**(저장)를 클릭하세요.
+- **Too many wrong admin secrets.** 15분 동안 서로 다른 잘못된 관리자 시크릿을 10번 입력하면 해당 기기의 위험한 작업이 **429 Too Many Requests**로 실패합니다. 15분 기다리거나 서버를 다시 시작한 다음 **Admin access**에 올바른 시크릿을 입력하세요.
+- **위험한 작업 차단.** 그 기기에서 백업, 데이터 삭제, 업데이트 같은 위험한 작업이 막힌다면 서버가 실행 중인 컴퓨터에서 **Settings → Advanced → Security**(설정 → 고급 → 보안)를 열고 **Make admin secret**(관리자 시크릿 만들기)을 클릭하거나, 서버 `.env`에 `ADMIN_SECRET`을 설정하세요. 다른 기기의 **Admin access**에 시크릿을 입력하고 **Save**(저장)를 클릭하세요.
 
 [원격 접근](REMOTE_ACCESS.md)과 [자주 묻는 질문](FAQ.md)을 참고하세요. 업데이트 후 접속이 막혔다면 [업데이트 후 접속이 막혔을 때](REMOTE_ACCESS.md#locked-out-after-updating)를 참고하세요.
 
@@ -89,7 +89,7 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 
 ## 연결과 생성 오류
 
-생성 오류는 화면 아래쪽에 토스트로 표시됩니다. 토스트는 원인을 알려 주며, 복사할 수 있을 만큼 오래 떠 있습니다.
+생성 오류는 화면 위쪽에 토스트로 표시됩니다. 토스트는 원인을 알려 주며, 복사할 수 있을 만큼 오래 떠 있습니다.
 
 | 메시지 또는 증상 | 해결 방법 |
 | --- | --- |
@@ -184,7 +184,7 @@ docker compose run --rm marinara node scripts/protect-launcher-data.mjs unshard
 
 ### Restart Server 후 서버가 돌아오지 않음
 
-`start.bat`, `start-local.bat`, `start.sh`, `start-termux.sh` 또는 `pnpm start`로 Marinara를 시작하세요. 이 방식은 서버를 런처에 연결해 두고, 이전 프로세스가 끝나면 대체 프로세스를 시작합니다. 앱 내 재시작은 4초 후 남아 있는 연결을 닫고, 8초 후 강제로 종료합니다. 강제 종료는 대기 중인 쓰기 작업을 중단할 수 있습니다. 직접 `node`로 실행한 프로세스와 개발용 감시 프로세스는 교체되지 않으므로 직접 중지했다가 다시 시작하세요. Docker는 컨테이너 재시작 정책을 따릅니다. Windows에서는 런처 콘솔에서 <kbd>Ctrl</kbd>+<kbd>C</kbd>를 누르고 **Shutdown complete**가 표시될 때까지 기다린 다음 콘솔을 닫으세요.
+`start.bat`, `start-local.bat`, `start.sh`, `start-termux.sh` 또는 `pnpm start`로 Marinara를 시작하세요. 이 방식은 서버를 런처에 연결해 두고, 이전 프로세스가 끝나면 대체 프로세스를 시작합니다. 앱 내 재시작은 4초 후 남아 있는 연결을 닫고, 8초 후 강제로 종료합니다. 강제 종료는 대기 중인 쓰기 작업을 중단할 수 있습니다. 직접 `node`로 실행한 프로세스와 개발용 감시 프로세스는 교체되지 않으므로 직접 중지했다가 다시 시작하세요. Docker 공식 이미지에서는 같은 컨테이너 안에서 새 서버를 시작합니다. Windows에서는 런처 콘솔에서 <kbd>Ctrl</kbd>+<kbd>C</kbd>를 누르고 **Shutdown complete**가 표시될 때까지 기다린 다음 콘솔을 닫으세요.
 
 첫 번째 서버가 실행 중일 때 같은 데이터 폴더로 두 번째 서버를 시작하지 마세요. 남아 있는 프로세스를 먼저 중지하세요.
 
@@ -218,18 +218,6 @@ rm -rf node_modules .pnpm .pnpm-store
 
 그런 다음 `./start.sh`를 다시 실행하세요. 직접 설치했다면 `pnpm install`을 실행하세요.
 
-### 설치 중 "Ignored build scripts: @google/genai" 알림이 나올 때
-
-이 알림은 무해합니다. `pnpm approve-builds`는 Marinara가 추적하는 파일을 바꾸므로 실행하지 마세요. 업데이트 후에도 알림이 계속 나오면 Marinara 폴더의 `node_modules/.modules.yaml`을 삭제하고 런처를 다시 실행하세요.
-
-### 설치 중 ERR_PNPM_TRUST_DOWNGRADE
-
-거의 대부분 설치가 중간에 끝난 상태입니다. 런처를 다시 실행하세요. 직접 설치했다면 Marinara 폴더에서 다음을 실행하세요.
-
-```bash
-pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --frozen-lockfile
-```
-
 ## Sidecar 문제
 
 **Sidecar**는 내장 모델입니다. API 키 없이 Marinara를 실행하는 컴퓨터에서 돌아갑니다. 설정 방법은 [Sidecar 설정](connections/local-model.md)을 참고하세요.
@@ -242,10 +230,10 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 ### Memory Recall이 아무것도 기억하지 못할 때
 
-**Memory Recall**은 프롬프트에 더 이상 들어가지 않는 이전 메시지를 검색하여 가장 관련 있는 메시지를 다시 추가합니다. 전체 채팅이 컨텍스트 창에 들어가는 동안에는 아무것도 추가하지 않습니다. [Memory Recall이 추가하는 내용](agents/memory.md#what-memory-recall-adds)을 참고하세요.
+**Memory recall**은 프롬프트에 더 이상 들어가지 않는 이전 메시지를 검색하여 가장 관련 있는 메시지를 다시 추가합니다. 전체 채팅이 컨텍스트 창에 들어가는 동안에는 아무것도 추가하지 않습니다. [Memory Recall이 추가하는 내용](agents/memory.md#what-memory-recall-adds)을 참고하세요.
 
-1. **Chat settings → Memory Recall**(채팅 설정 → 기억 회상)을 열고 **Memory**(기억)가 **Simple**(단순)로 설정되어 있는지 확인하세요.
-2. **Access memories for this chat**(이 채팅의 기억에 접근)을 여세요. **Memories for This Chat**(이 채팅의 기억)에서 각 조각의 상태를 확인하세요.
+1. **Chat settings → Memory recall**(채팅 설정 → 기억 회상)을 열고 **memory**(기억)가 **Simple**(단순)로 설정되어 있는지 확인하세요.
+2. **Access memories for this chat**(이 채팅의 기억에 접근)을 여세요. **Memories for this chat**(이 채팅의 기억)에서 각 조각의 상태를 확인하세요.
 3. **Waiting for vector**는 기억을 아직 처리하는 중이라는 뜻입니다. 기다렸다가 다시 채팅하세요.
 4. **Embedding unavailable**은 동작하는 임베딩 소스가 없다는 뜻입니다. 임베딩 연결을 설정하거나 내장 임베딩 모델이 로드되게 두세요. 모든 채팅에 한 가지 소스를 쓰려면 **Connections**(연결)의 **Jobs**(작업) 탭에서 **Embeddings**(임베딩) 작업에 지정하세요(**Main model**(메인 모델) 아래의 **Jobs ›**(작업 ›)).
 
@@ -255,7 +243,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 **Chat settings** 버튼에 깜박이지 않는 점이 계속 표시되거나 Advanced Memory가 문제를 찾았다는 알림이 나타나면, 일부 장면 기억이 불분명하거나 오래되었거나 빠져 있다는 뜻입니다.
 
-1. **Chat settings → Memory Recall**을 열거나 알림에서 **Fix**(수정)를 클릭하세요.
+1. **Chat settings → Memory recall**을 열거나 알림에서 **Fix**(수정)를 클릭하세요.
 2. **Fix**를 클릭하세요. Helper model(보조 모델)로 고칠 수 있는 장면을 모두 고치며, 직접 편집한 요약은 절대 바꾸지 않습니다.
 3. **need your review**(검토 필요) 아래의 각 장면 번호를 선택하고, **Access memories for this chat**에서 텍스트와 캐릭터를 확인한 다음 **Save correction**(수정사항 저장)을 클릭하세요.
 
@@ -297,7 +285,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 pnpm backgroundremover:install
 ```
 
-그런 다음 Marinara를 다시 시작하고 스프라이트 생성 창에서 **Reapply Cleanup**(정리 다시 적용)을 클릭하세요. Marinara는 내장 정리를 먼저 시도하고, 가장자리가 고르지 않아 보일 때만 AI 모델을 씁니다. 설치가 실패하면 다음을 확인하세요.
+그런 다음 Marinara를 다시 시작하고 스프라이트 생성 창에서 **Reapply cleanup**(정리 다시 적용)을 클릭하세요. Marinara는 내장 정리를 먼저 시도하고, 가장자리가 고르지 않아 보일 때만 AI 모델을 씁니다. 설치가 실패하면 다음을 확인하세요.
 
 - Python 3.9에서 3.11까지의 버전이 설치되어 있는지 확인하세요. 더 최신 버전에서는 느린 네이티브 빌드를 거쳐야 할 수 있습니다.
 - `pnpm backgroundremover:reinstall`을 실행하세요.
@@ -310,7 +298,7 @@ pnpm backgroundremover:install
 - **Library → Agents**에서 **Storyboard**(스토리보드)를 설치한 다음, 채팅에서 **Enable agents**(에이전트 활성화)와 **Enable storyboards**(스토리보드 활성화)를 켜세요.
 - 키프레임에는 이미지 연결이 필요합니다. 클립에는 동영상 연결도 필요합니다.
 - Game 자동 생성: **Chat settings → Agents → Storyboards**(채팅 설정 → 에이전트 → 스토리보드)를 열고 **Automatic storyboard illustrations**(자동 스토리보드 일러스트)가 켜져 있는지 확인하세요. 클립을 원하면 **Automatic storyboard animations**(자동 스토리보드 애니메이션)를 켜세요.
-- 장면 동영상 수동 생성: **Chat settings → Gallery**(채팅 설정 → 갤러리)를 열고 이미지를 생성하거나 업로드한 다음 **Video**(비디오)나 **Animate**를 쓰세요. **Videos**(동영상) 탭을 확인하세요.
+- 장면 동영상 수동 생성: **Chat settings → Gallery**(채팅 설정 → 갤러리)를 열고 이미지를 생성하거나 업로드한 다음 **Video**(비디오)나 **Animate illustration**(삽화 애니메이션 만들기)를 쓰세요. **Videos**(동영상) 탭을 확인하세요.
 - Roleplay: 채팅에 **Storyboard** 에이전트를 추가하세요. **Still images**(정지 이미지)나 **Animations**(애니메이션)를 고르고 **Messages per episode**(에피소드당 어시스턴트 메시지 수)를 설정한 다음 이미지 연결을 고르세요. **Manual only**(수동 전용)는 **Chat settings**의 **Gallery** 섹션에 있는 **Create storyboard**(스토리보드 만들기)에서 실행합니다.
 - 모든 캐릭터를 한데 묶은 사용자 지정 프롬프트가 더 잘 맞는다면 **Use NovelAI character prompts**(NovelAI 캐릭터 프롬프트 사용)를 끄세요.
 - 느린 서비스에서는 시간 초과가 날 수 있습니다. `.env`의 `IMAGE_GEN_TIMEOUT_MS`나 `VIDEO_GEN_TIMEOUT_MS` 값을 늘린 다음 Marinara를 다시 시작하세요.
@@ -318,18 +306,18 @@ pnpm backgroundremover:install
 
 ### Game Mode 세계 생성에서 JSON 오류가 날 때
 
-모델이 잘못된 JSON(구조화된 텍스트)을 돌려주면 Marinara는 턴을 버리지 않고 **Repair JSON** 창을 엽니다.
+모델이 잘못된 JSON(구조화된 텍스트)을 돌려주면 Marinara는 턴을 버리지 않고 **Repair game setup JSON** 같은 창을 엽니다.
 
 세계 설정이나 세션 종료 중에는 먼저 **Try again**(다시 시도)이 표시되며, 모델에 다시 요청합니다. 일부 모델은 게임 데이터 대신 일반 텍스트로 답합니다. 계속 발생하면 Game Master에 다른 모델을 고르세요. 직접 답변을 고치려면 **Fix the reply by hand**(응답 직접 수정)를 클릭하세요:
 
 1. 편집기에서 괄호, 쉼표, 필드를 고치세요. 텍스트가 제대로 해석되면 배너에 **JSON is valid.** 라고 표시됩니다.
 2. **Format**(형식 정리)을 클릭해 형태를 보기 좋게 정리하세요.
-3. **Apply Repaired JSON**(수정한 JSON 적용)을 클릭하면 응답을 다시 생성하지 않고 그대로 사용합니다.
+3. **Apply repaired JSON**(수정한 JSON 적용)을 클릭하면 응답을 다시 생성하지 않고 그대로 사용합니다.
 
 ## 음성, 통화, TTS
 
-- **통화 중에 캐릭터가 말하지 않음.** Text to Speech(음성 합성)가 설정되지 않은 것입니다. **Connections → Text to Speech**(연결 → TTS)를 열어 켜고, 소스를 고르고, 키를 입력하고, 음성을 고른 다음 저장하세요. 음성이 없는 캐릭터는 텍스트로만 표시됩니다.
-- **음성이 "No audio after N s"와 함께 멈춤.** 음성 서버가 Marinara가 기다리는 시간보다 느린 것입니다. 노트북에서 돌리는 로컬 서버라면 흔한 일입니다. `N`은 현재 타임아웃 값입니다. **Connections → Text to Speech**에서, 또는 메시지에 나온 오디오 연결에서 **Request timeout (seconds)**(요청 제한 시간, 초)를 늘리세요. [요청 타임아웃](media/tts-setup.md#request-timeout)을 참고하세요.
+- **통화 중에 캐릭터가 말하지 않음.** Text to Speech(음성 합성)가 설정되지 않은 것입니다. **Connections → Text to speech**(연결 → TTS)를 열어 켜고, 소스를 고르고, 키를 입력하고, 음성을 고른 다음 저장하세요. 음성이 없는 캐릭터는 텍스트로만 표시됩니다.
+- **음성이 "No audio after N s"와 함께 멈춤.** 음성 서버가 Marinara가 기다리는 시간보다 느린 것입니다. 노트북에서 돌리는 로컬 서버라면 흔한 일입니다. `N`은 현재 타임아웃 값입니다. **Connections → Text to speech**에서, 또는 메시지에 나온 오디오 연결에서 **Request timeout (seconds)**(요청 제한 시간, 초)를 늘리세요. [요청 타임아웃](media/tts-setup.md#request-timeout)을 참고하세요.
 - **마이크가 동작하지 않음.** **Library → Agents**에서 **Calls**를 설치하세요. 그런 다음 **Connections → Speech to text**(연결 → 음성 인식)를 열고 **On this device**(이 기기) 아래에서 **Local speech model**(로컬 음성 모델)을 찾아 Whisper 모델을 고른 다음 **Download Whisper**(Whisper 다운로드)를 클릭하세요. Firefox는 브라우저 음성 인식이 없어서 이 과정이 필요합니다. Calls를 제거하면 Whisper 모델도 삭제됩니다. 직접 운영하는 서버를 쓸 수도 있습니다. [직접 운영하는 음성 인식 서버 사용하기](conversation/calls.md#use-your-own-speech-to-text-server)를 참고하세요.
 - **"This device can't run the local model for this."**(이 기기에서는 이 작업에 쓰는 로컬 모델을 실행할 수 없습니다.) Android와 Intel 프로세서를 쓰는 Mac에서는 Marinara의 작은 모델인 자체 검색, 내장 음성, 로컬 음성 모델, 아바타의 감정 판독기를 실행할 수 없습니다. [직접 운영하는 음성 인식 서버](conversation/calls.md#use-your-own-speech-to-text-server)처럼 대신 쓸 수 있는 것을 메시지에서 알려 줍니다. Lite 빌드에는 이 모델들이 들어 있지 않으므로 일반 설치가 필요하다는 메시지가 나옵니다.
 
@@ -379,7 +367,7 @@ Marinara는 데이터 폴더 안에만 데이터를 보관하며, SillyTavern �
 
 ### 백업이나 내보내기에서 403이 반환될 때
 
-같은 컴퓨터의 세션은 관리자 시크릿 없이 백업할 수 있습니다. 다른 기기, 네트워크 주소, Docker, 같은 컴퓨터의 프록시나 터널에서 오는 요청에는 시크릿이 필요합니다. 서버가 실행 중인 컴퓨터의 **Settings → Advanced → Security**에서 시크릿을 만들거나 서버에 `ADMIN_SECRET`을 설정한 다음, 다른 기기의 **Admin Access**에 같은 값을 저장하세요. 루프백에서도 시크릿을 요구하려면 `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`를 설정하세요. `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false`이면 전달된 방문자도 로컬 면제를 받습니다. 공개 프록시나 터널을 쓴다면 이 보호를 켜 두세요.
+같은 컴퓨터의 세션은 관리자 시크릿 없이 백업할 수 있습니다. 다른 기기, 네트워크 주소, Docker, 같은 컴퓨터의 프록시나 터널에서 오는 요청에는 시크릿이 필요합니다. 서버가 실행 중인 컴퓨터의 **Settings → Advanced → Security**에서 시크릿을 만들거나 서버에 `ADMIN_SECRET`을 설정한 다음, 다른 기기의 **Admin access**에 같은 값을 저장하세요. 루프백에서도 시크릿을 요구하려면 `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`를 설정하세요. `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false`이면 전달된 방문자도 로컬 면제를 받습니다. 공개 프록시나 터널을 쓴다면 이 보호를 켜 두세요.
 
 ### 가져오기에서 파일이 읽을 수 있는 ZIP 아카이브가 아니라고 나올 때
 
@@ -601,7 +589,7 @@ Raspberry Pi 4나 비슷한 ARM 기기에서 AI 요청을 보낼 때마다 lite 
 
 ### 가져온 브라우저 확장이 나타나지만 동작하지 않을 때
 
-**Library → Extensions → External Extensions**(라이브러리 → 확장 → 외부 확장)에서 확장을 열고 **Requested access**(요청된 접근 권한)를 확인하세요. 기능 선언이 없는 예전 `marinara.extension` v1 패키지는 **Full page access**(전체 페이지 접근)로 표시됩니다. 직접 확인하고 신뢰하는 정확한 해시만 승인하세요.
+**Library → Extensions → External extensions**(라이브러리 → 확장 → 외부 확장)에서 확장을 열고 **Requested access**(요청된 접근 권한)를 확인하세요. 기능 선언이 없는 예전 `marinara.extension` v1 패키지는 **Full page access**(전체 페이지 접근)로 표시됩니다. 직접 확인하고 신뢰하는 정확한 해시만 승인하세요.
 
 기능 목록이 비어 있는 상태로 다시 내보낸 패키지는 안전한 샌드박스 확장으로 취급되며, 페이지의 DOM이 필요한 코드는 동작하지 않습니다. 그 코드가 페이지 전체, 브라우저 저장소, 네트워크 API, 세션에 접근하게 된다는 점을 받아들일 때만 매니페스트에 `full_page_access`를 추가하세요.
 
@@ -638,7 +626,7 @@ Windows, Android를 비롯해 지원되지 않는 호스트에서는 Server Exte
 
 | 증상 | 해결 방법 |
 | --- | --- |
-| 컨트롤 사용 불가 | 각 플레이어의 `.env`에 `MULTIPLAYER_ENABLED=true`를 설정하고 Marinara를 다시 시작한 다음 **Enable multiplayer**(멀티플레이어 켜기)를 선택하세요. Android 네이티브 앱은 게스트로 참여할 수 없습니다. |
+| 컨트롤 사용 불가 | 각 플레이어의 `.env`에 `MULTIPLAYER_ENABLED=true`를 설정하고 Marinara를 다시 시작한 다음 **Enable multiplayer**(멀티플레이어 켜기)를 선택하세요. Termux APK는 게스트로 참여할 수 없으며, 휴대폰 자체에서 실행하는 Marinara에는 멀티플레이어가 없습니다. |
 | 호스팅을 시작할 수 없음 | 호스트의 `.env`에서 인증서와 개인 키 경로를 모두 확인하세요. `7861`처럼 비어 있는 포트를 방에 사용하세요. [호스트의 HTTPS 주소 준비](settings/multiplayer.md#prepare-the-hosts-https-address)를 참고하세요. |
 | 초대 실패 | 게스트의 Engine이 방 포트에 접근할 수 있고 정확히 그 호스트 이름의 인증서를 신뢰하는지 확인하세요. Tailscale에서는 두 Engine을 같은 네트워크에 연결하고 전체 `.ts.net` 이름을 쓰세요. 인증서 검사는 켜 두고 일반 Marinara 포트는 비공개로 유지하세요. |
 | 인증서 변경 | 새 코드를 요청하세요. 비밀번호를 입력하기 전에 **Host fingerprint**(호스트 지문)를 호스트와 비교하세요. |
@@ -657,11 +645,30 @@ Windows, Android를 비롯해 지원되지 않는 호스트에서는 Server Exte
 
 ## 도움 더 받기
 
+<a id="report-a-problem-in-the-app"></a>
+
+### 앱에서 문제 신고하기
+
+이 양식에는 GitHub나 Discord 계정이 필요 없지만, 신고에 답변을 받을 수는 없습니다.
+
+1. **Settings**(설정)를 열고 맨 아래의 **Report a problem**(문제 신고)을 클릭하세요. Home에서는 **FAQ** 옆의 북마크에도 있습니다.
+2. 문제 종류를 고르고 무슨 일이 있었는지 적으세요. 비밀번호, 키, 개인정보는 넣지 마세요.
+3. **Check before sending**(보내기 전에 확인)을 클릭하세요. 신고에 담긴 모든 내용을 볼 수 있습니다. 바꾸려면 **Go back**(돌아가기)을 클릭하세요.
+4. **Send**(보내기)를 클릭하세요.
+
+작동하지 않으면 양식에 이유가 표시되며 작성한 내용은 유지됩니다. **Try again**(다시 시도)을 클릭하세요.
+
+신고는 Discord의 Marinara 팀에 전달되며 90일 후 삭제됩니다. 다른 웹사이트를 열 때와 마찬가지로 요청에는 인터넷 주소와 Marinara를 열 때 사용하는 주소도 나타납니다.
+
+### 커뮤니티에 문의하기
+
+GitHub와 Discord에서는 답변을 받을 수 있습니다. 먼저 질문을 준비하세요.
+
 1. **Settings → Advanced → Troubleshooting**을 열고 **Debug mode**를 켜세요. 프롬프트와 응답이 서버 콘솔에 기록됩니다.
 2. 운영 체제, Node.js 버전, 콘솔의 오류 전문을 적어 두세요.
 3. 무엇이든 공유하기 전에 API 키, 접근 토큰, 관리자 시크릿, 비공개 채팅 내용을 지우세요.
 
-그런 다음 커뮤니티에 문의하세요.
+그런 다음 문의할 곳을 고르세요.
 
 - [열려 있는 이슈](https://github.com/Pasta-Devs/Marinara-Engine/issues)를 읽어 보세요.
 - [Discord](https://discord.com/invite/KdAkTg94ME)에 참여하세요.

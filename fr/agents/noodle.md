@@ -23,12 +23,12 @@ L'activité Noodle est désactivée par défaut. Rien n'est généré tant que t
 
 Noodle est un package d'agent téléchargeable. Installe-le une fois.
 
-1. Ouvre le panneau **Agents** (l'icône Sparkles dans la barre du haut) et clique sur **Agent organizer** (organisateur d'agents).
+1. Ouvre **Bibliothèque → Agents** et va dans l'onglet **Tous**.
 2. Trouve **Noodle** et clique sur **Get** (obtenir).
 3. Redémarre Marinara Engine quand l'application te le demande, pour que son code serveur puisse se charger. Pour redémarrer, ferme Marinara Engine et démarre-le à nouveau comme tu le fais d'habitude. Voir [Installation](../INSTALLATION.md).
-4. Ouvre **Home** (accueil) et clique sur l'onglet **Noodle**, à côté de **Professor**.
+4. Ouvre **Accueil** et clique sur **Noodle**, à côté de **Professor Mari**. Noodle s'ouvre dans son propre onglet.
 
-La timeline Noodle s'ouvre dans le navigateur de l'accueil de Marinara. Pour en sortir, clique sur **Home** dans la barre supérieure, choisis un autre onglet ou ouvre un chat. Sur un téléphone ou dans une fenêtre étroite, Noodle utilise une mise en page mobile (voir [Noodle sur téléphone](#noodle-on-a-phone)).
+La timeline Noodle s'ouvre dans le navigateur de l'accueil de Marinara. Pour en sortir, choisis un autre onglet de l'accueil ou ouvre un chat. Sur un téléphone ou dans une fenêtre étroite, Noodle utilise une mise en page mobile (voir [Noodle sur téléphone](#noodle-on-a-phone)).
 
 ## La timeline
 
@@ -80,7 +80,7 @@ Les notifications demandent un persona actif. Sans persona, le panneau est vide.
 
 Ouvre **Profile** (profil) dans la barre latérale de gauche, ou clique sur le nom ou l'avatar de n'importe quel compte.
 
-Ton propre profil propose **Edit profile** (modifier le profil). Modifie les champs **Display name** (nom affiché), **@name**, **Bio** et **Location** (lieu), puis clique sur **Save** (enregistrer). Tu peux aussi cliquer sur la bannière ou sur l'avatar pour téléverser une image. L'IA rédige le profil d'un personnage, et tu peux le modifier de la même façon une fois le personnage invité.
+Ton propre profil propose **Modifier le profil**. Modifie les champs **Nom d'affichage**, **@nom**, **Bio** et **Lieu**, puis clique sur **Enregistrer**. Tu peux aussi cliquer sur la bannière ou sur l'avatar pour téléverser une image. L'IA rédige le profil d'un personnage, et tu peux le modifier de la même façon une fois le personnage invité.
 
 Quand tu modifies le profil d'un personnage, deux réglages supplémentaires apparaissent sous les champs. Ils s'enregistrent aussitôt.
 

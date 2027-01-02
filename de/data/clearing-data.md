@@ -42,7 +42,7 @@ Jede Kategorie löscht nur, was in ihrer Zeile steht, mit Ausnahme des Galerieor
 | **Lorebooks** | Alle Lorebooks, Einträge und Ordner. |
 | **Presets** | Alle Prompt-Presets und Preset-Ordner, außer **Marinara's Universal Preset**, das auf seine eingebaute Version zurückgesetzt wird. |
 | **Connections** | Alle gespeicherten Verbindungen sowie die damit verbundenen Modellauswahlen und Spracheinstellungen. |
-| **Automation & add-ons** | Alle Agenten-Einstellungen, eigene Tools, Regex-Skripte samt ihren Ordnern und synchronisierte Themes. Nicht Personal Extensions oder External Extensions. |
+| **Automatisierung & Erweiterungen** | Alle Agenten-Einstellungen, eigene Tools, Regex-Skripte samt ihren Ordnern und synchronisierte Themes. Nicht Personal Extensions oder External Extensions. |
 | **Media & assets** | Hintergründe, Avatare, Sprites, Galerie, Szenenvideos, Schriftarten und Dateien von Wissensquellen. |
 
 Mehr Details:
@@ -50,14 +50,14 @@ Mehr Details:
 - **Chats & messages** löscht auch Swipes (mehrere Antworten, die in einer Nachricht gespeichert sind), Erinnerungen, Agenten-Ergebnisse, Spielstände von Game Mode und Chat-Bilder.
 - **Characters** und **Personas** löschen auch 2D- und 3D-Avatarmodelle.
 - **Voreinstellungen** löscht auch ihre Gruppen, Abschnitte und Variablen. **Marinara's Universal Preset** bleibt erhalten und wird zum Standard, falls es zuvor ein anderes Preset war. Deine Änderungen daran werden durch seine eingebaute Version ersetzt.
-- **Connections** leert auch die Einstellungen für Text-to-Speech und Speech-to-Text, die Modelle für Funktionen und einen Tripo-API-Key, der auf der Seite **3D Avatars** gespeichert war.
+- **Verbindungen** leert auch die Einstellungen für Text-to-Speech und Speech-to-Text sowie die Modelle, die du für Funktionen gewählt hast.
 - **Automation & add-ons** löscht auch Agenten-Ergebnisse, Agenten-Gedächtnis, Agenten-Ordner und Agenten-Widgets auf dem Home-Bildschirm.
 - **Media & assets** löscht auch die Asset-Liste und Chat-Bilder.
 - Dateien von Wissensquellen sind Dateien, die du für Wissens-Agenten hochgeladen hast. Synchronisierte Themes sind deine eigenen Themes, die in Marinara gespeichert sind, einschließlich heruntergeladener Starter-Themes. Du kannst Starter-Themes erneut aus der Theme-Galerie herunterladen.
 
 Manche Kategorien löschen Dateien, die du ihrem Namen nach nicht erwarten würdest. **Chats & messages** löscht den ganzen Ordner `gallery`, auch die Galeriebilder von Charakteren und Personas, selbst wenn du **Characters** oder **Personas** nicht angekreuzt hast.
 
-Das Löschen berührt deine übrigen Einstellungen nicht, den Ordner `backups/` und die Datei `.encryption-key`. Es lässt außerdem Personal Extensions, Assets von Game Mode, eigene Emojis und Sticker, deinen Benachrichtigungston, Bilder von Lorebooks, Presets, Agenten und Verbindungen sowie Daten des Langzeitgedächtnisses unberührt. Siehe [Wo Marinara deine Daten speichert](where-data-is-stored.md).
+Das Löschen berührt deine übrigen Einstellungen nicht, den Ordner `backups/` und die Datei `.encryption-key`. Es lässt außerdem Personal Extensions, Assets von Game Mode, eigene Emojis und Sticker, deinen Benachrichtigungston, Bilder von Lorebooks, Presets, Agenten und Verbindungen sowie Dateien installierter Agenten wie Langzeitgedächtnis und Anruf-Clips unberührt. Siehe [Wo Marinara deine Daten speichert](where-data-is-stored.md).
 
 ## Professor Mari bleibt erhalten
 

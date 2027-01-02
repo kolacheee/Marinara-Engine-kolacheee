@@ -16,7 +16,7 @@ El Illustrator escribe el prompt, pero un modelo de imagen aparte dibuja la imag
 
 Dale un modelo de imagen de una de estas maneras.
 
-1. Establece la tarea **Images** (Imágenes) en la pestaña **Jobs** (Tareas) del panel **Connections** (Conexiones).
+1. Establece la tarea **Imágenes** en la pestaña **Tareas** (**Biblioteca → Conexiones** y luego **Tareas ›** bajo **Modelo principal**).
 2. O dale al Illustrator su propio modelo de imagen en su pantalla **Open setup** (Abrir la configuración).
 3. O elige uno solo para este chat en la lista **Image model** (Modelo de imagen) de la tarjeta de Illustrator, en **Chat settings**.
 
@@ -24,12 +24,12 @@ Si no se encuentra ningún modelo de imagen, la imagen falla y la app te pide qu
 
 ## Activar el Illustrator
 
-Antes de empezar: instala **Illustrator** desde **Agent organizer** (Organizador de agentes). Consulta [Descripción general de los agentes](../agents/agents-overview.md).
+Antes de empezar: instala **Illustrator** desde **Biblioteca → Agentes**. Consulta [Descripción general de los agentes](../agents/agents-overview.md).
 
 1. Abre el chat de Roleplay que quieres ilustrar.
 2. Abre **Chat settings** (Ajustes del chat) y busca **Agents** (Agentes).
 3. Activa **Enable agents** (Activar agentes).
-4. En el grupo **Misc agents**, busca **Illustrator** y agrégalo con el botón del signo más.
+4. En el grupo **Imágenes y sonido**, busca **Illustrator** y agrégalo con el botón del signo más.
 
 Aparece una tarjeta **Illustrator** con sus propias opciones. Los agentes usan tokens (fragmentos de texto) adicionales y pueden añadir llamadas al modelo por turno. Las estimaciones de tokens solo incluyen las instrucciones de los agentes.
 
@@ -37,7 +37,20 @@ Aparece una tarjeta **Illustrator** con sus propias opciones. Los agentes usan t
 
 ### Game mode: el interruptor Game Illustrator
 
-Game mode no tiene el selector **Prompt mode**. Abre los **Chat settings** del juego, busca **Illustrator** en **Agents** (Agentes) y activa **Game Illustrator**. Crea ilustraciones de escena, retratos de personajes y fondos de ubicaciones mientras juegas. Debajo aparecen entonces sus demás opciones, como **Automatic visuals** (Visuales automáticos) y **Prompt model** (Modelo de prompts).
+El modo Game no tiene las opciones **Modo de prompt** ni **Modelo de prompts**. Abre los **Ajustes del chat** de la partida, abre **Agentes** y, en la tarjeta **Illustrator**, activa **Ilustrador del juego** ("Genera automáticamente ilustraciones de escenas, retratos de NPC y fondos de ubicaciones durante la partida").
+
+El interruptor aparece incluso si no has descargado ningún agente. Luego elige un **Modelo de imágenes** en la misma tarjeta. Hasta que configures ambos, **Generar fondo** en la ventana **Recursos del juego** de la partida permanece desactivado e indica qué falta; su enlace **Abrir los ajustes de Illustrator** te lleva a la tarjeta.
+
+## Ver qué usa la próxima imagen
+
+La parte superior de la tarjeta **Illustrator** en un chat de Roleplay tiene un resumen, **Próxima imagen en este chat**. Responde a "¿qué modelo dibuja esto?" antes de que gastes nada:
+
+- **Modelo de imagen** dibuja la imagen. **Si falla** es el modelo que lo sustituye.
+- **Redactor del prompt** es el modelo que escribe el prompt.
+- **Estilo** es el perfil de estilo.
+- **Referencias** indica si las imágenes de los personajes se envían al modelo de imagen, al redactor del prompt, a ambos o a ninguno. En un flujo de trabajo de ComfyUI también indica cuántos espacios para imágenes tiene el flujo.
+
+Junto a cada valor aparece su origen, como **Este chat**, **Configuración de Illustrator** o **Predeterminado de Imágenes**. Haz clic para abrir ese ajuste. Los chats de Conversation con selfies activados muestran el mismo resumen como **Próxima selfie en este chat**.
 
 ## Elegir un estilo de arte
 
@@ -64,7 +77,7 @@ El modelo de imagen que dibuja la imagen es el que estableciste en **Antes de em
 
 ## Mantener la coherencia de los personajes
 
-Dos ajustes de la tarjeta ayudan a que los personajes se vean iguales en todas las imágenes. Ambos empiezan desactivados.
+Dos ajustes de la tarjeta ayudan a que los personajes se vean iguales en todas las imágenes. **Adjuntar la apariencia de la tarjeta** empieza activado para las imágenes, porque solo añade texto y no tiene costo adicional. **Enviar referencias de avatar** empieza desactivado. Marinara lo activó una vez en los Illustrators configurados antes de este valor predeterminado, porque no se podía distinguir un ajuste desactivado sin tocar de uno que hubieras elegido. Si quieres desactivarlo, vuelve a hacerlo en el agente o en un chat y permanecerá desactivado.
 
 **Attach card appearance** (Adjuntar la apariencia de la tarjeta) añade al prompt de imagen el texto de apariencia guardado de cada personaje visible. En un chat de Roleplay es una lista con cuatro opciones.
 
@@ -121,7 +134,7 @@ Los clips usan el modelo de video de **Scene videos** (Videos de escena), y cada
 - Con **Clips only**, cada ejecución es un clip, **Video run interval** establece con qué frecuencia se ejecuta Illustrator e **Image run interval** se oculta.
 - Un chat sin valor propio usa el **Video run interval** de la pantalla **Open setup**, o 5.
 - **0**: Illustrator no crea clips automáticamente. Esto incluye las solicitudes `[illustrate]`, que reciben una imagen en su lugar.
-- Una respuesta recibe como máximo **Max videos per reply** (Videos por respuesta) clips (**Settings → Images & video → Video generation**, Configuración → Imágenes y video → Generación de video).
+- Una respuesta recibe como máximo **Videos por respuesta** clips (**Configuración → Medios → Generación de video**).
 - Puedes seguir animando una imagen desde la Gallery. Con **Clips only**, el botón **Illustrate** de un mensaje crea un clip.
 - Un swipe de una respuesta que recibió un clip cuenta como una respuesta nueva y puede recibir su propio clip. El swipe anterior conserva el suyo.
 
@@ -146,7 +159,7 @@ Illustrator también pinta fondos. En la tarjeta de Illustrator en **Chat settin
 - **Versiones de fondos por hora del día** repinta el fondo al amanecer, de día, al atardecer o de noche cuando cambia la hora de la historia.
 - **Comprobaciones del modelo de decisión** hace que un modelo de decisión compruebe cada respuesta por si cambia el lugar, el clima o la hora del día, para que los fondos no esperen al intervalo de ejecución.
 
-Todas están desactivadas por defecto. Consulta [Versiones de fondos según el clima](../roleplay/backgrounds.md#weather-versions-of-backgrounds).
+Los tres están desactivados de forma predeterminada. Consulta [Fondos creados por Illustrator](scene-backgrounds.md).
 
 <a id="check-pictures-with-a-decision-model"></a>
 
@@ -157,7 +170,7 @@ Con un [modelo de decisión integrado que lee imágenes](../connections/decision
 - **Comprobación de imágenes** examina cada imagen nueva, versión del clima y selfie, y comprueba que muestre lo que se pidió. Una selfie también se compara con el avatar del personaje. **Crear otra si no coincide** dibuja la imagen una vez más si no pasa la comprobación. **Crear siempre dos y conservar la mejor** dibuja dos y conserva la mejor. Cada imagen adicional es otra generación de imágenes.
 - **Also check** (Comprobar también, en **Picture check**) agrega tus propias comprobaciones, una por línea, hasta 6, como `Kaelen has short red hair`. Empieza una línea con `not:` para algo que la imagen no deba mostrar, como `not: The picture has writing or a watermark`.
 - **Skip a picture the newest one already shows** (Omitir una imagen si la más reciente ya muestra lo mismo) compara la imagen más reciente del chat con lo que se va a dibujar y no dibuja la imagen nueva si repetiría la más reciente. Las imágenes que pides siempre se crean.
-- **Reuse a library background that looks like the place** (Reutilizar un fondo de la biblioteca que se parezca al lugar) ayuda a **Generate scene backgrounds** (Generar fondos de escena): cuando ningún fondo de la biblioteca tiene el nombre de un lugar nuevo, el modelo de decisión examina hasta 4 fondos de la biblioteca que comparten una palabra con el lugar y muestra un fondo de la biblioteca que coincida en lugar de pintar uno nuevo. Cuando tu modelo de **Embeddings** lee imágenes, como el Nemotron-3.5-Embed-1B integrado, el modelo de decisión examina primero los 2 fondos que más se parecen al lugar, aunque no compartan ninguna palabra con él (consulta [Modelo de embeddings integrado](../connections/providers-reference.md#built-in-embedding-model)).
+- **Reutilizar un fondo de la biblioteca que se parezca al lugar** muestra un fondo de la biblioteca que coincide con un lugar nuevo en vez de dibujar uno. Cuando tu modelo de **Embeddings** lee imágenes, como el Nemotron-3.5-Embed-1B integrado, primero se consideran los 2 fondos que más se parecen al lugar, aunque no compartan ninguna palabra con él. Consulta [Reutilizar imágenes que ya tienes](scene-backgrounds.md#reusing-pictures-you-already-have).
 
 En un chat de Conversation, **Picture check** está en la tarjeta del Illustrator para las selfies.
 
@@ -173,15 +186,15 @@ Los rasgos fijos provienen del campo **Appearance**. Si ya contiene etiquetas Da
 
 Con **Attach card appearance** activado, el modelo también recibe el texto completo de Appearance de todas las tarjetas y personas del chat, para que no se corte el texto de las tarjetas largas ni de las tarjetas de varios personajes (tarjetas que describen a varios personajes). Las tarjetas de varios personajes que los describen con el formato `[NAME] tags | [NAME] tags` se desglosan por personaje. El modelo copia los rasgos fijos en la descripción correspondiente, trata las etiquetas de ropa de la tarjeta como un valor predeterminado sobre el que tienen prioridad el tracker o la escena, e ignora a los personajes que no están en la escena. Cuando vuelven descripciones, Marinara añade una línea de apariencia al prompt principal solo para un personaje visible al que el modelo dejó sin descripción. Cuando el modelo omite las descripciones por completo, Marinara añade la línea solo para los personajes que enumeró como visibles, y omite a uno cuyas etiquetas ya están en el prompt principal.
 
-No hace falta ningún ajuste. Las descripciones solo aparecen con NovelAI en su propio servidor, así que un proxy u otro servicio no se ven afectados. Con **Review image and video prompts** (Mostrar los prompts de medios antes de enviar) activado, la ventana de revisión lista las descripciones debajo del prompt principal, en solo lectura. Edita el prompt principal como siempre.
+No hace falta ningún ajuste. Las descripciones solo aparecen con NovelAI en su propio servidor, así que un proxy u otro servicio no se ven afectados. Con **Revisar los prompts antes de enviarlos** activado, la ventana de revisión lista las descripciones debajo del prompt principal, en solo lectura. Edita el prompt principal como siempre.
 
 ## Guardado en galerías e inspección del prompt
 
-En **Settings → Images & video → Overall generations** (Configuración → Imágenes y video → Generaciones generales), **Save generated images to character galleries** (Guardar las imágenes generadas en las galerías de personajes) está activado de forma predeterminada. Desactívalo para dejar de añadir ilustraciones y selfies del chat a las galerías de los personajes y personas representados. Las imágenes siguen apareciendo en la conversación y en la Gallery del chat, y el guardado explícito en galerías sigue funcionando. Las entradas existentes no cambian. Las galerías comparten los archivos de imagen, así que este ajuste controla en qué galerías aparece una imagen. No elimina ningún archivo.
+En **Biblioteca → Configuraciones de chat → Ajustes de imagen → Valores predeterminados**, **Guardar automáticamente las imágenes generadas en las galerías de personajes** está activado de forma predeterminada. Desactívalo para dejar de añadir ilustraciones y selfies del chat a las galerías de los personajes y personas representados. Las imágenes siguen apareciendo en la conversación y en la Gallery del chat, y el guardado explícito en galerías sigue funcionando. Las entradas existentes no cambian. Las galerías comparten los archivos de imagen, así que este ajuste controla en qué galerías aparece una imagen. No elimina ningún archivo.
 
 En las nuevas ilustraciones de NovelAI, el inspector de imágenes muestra el prompt de escena y estilo seguido de las descripciones positivas de los personajes, separados por ` | `. El prompt guardado en la galería es el mismo.
 
-Para volver a dibujar una ilustración con un prompt cambiado, sin regenerar la respuesta, ábrela y usa **Regenerate image** (Regenerar imagen). Consulta [Regenerar una imagen](scene-backgrounds.md#regenerating-an-image).
+Para volver a dibujar una ilustración con un prompt cambiado, sin regenerar la respuesta, ábrela y usa **Regenerar imagen**. Consulta [Regenerar una imagen](../chats/chat-gallery.md#regenerating-an-image).
 
 Para ilustrar un mensaje anterior de Roleplay o un rango, usa `/illustrate range=12` o `/illustrate range=12-18`. Consulta [Comandos de barra](../chats/slash-commands.md).
 
@@ -189,6 +202,7 @@ Para ilustrar un mensaje anterior de Roleplay o un rango, usa `/illustrate range
 
 - [Proveedores de generación de imágenes y configuración](image-providers.md)
 - [Perfiles de estilo de imagen](style-profiles.md)
-- [Fondos de escena y la galería](scene-backgrounds.md)
+- [Fondos creados por Illustrator](scene-backgrounds.md)
+- [La galería del chat](../chats/chat-gallery.md)
 - [Agentes: ayudantes de IA para tus chats](../agents/agents-overview.md)
 - [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md)

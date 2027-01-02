@@ -97,6 +97,7 @@
 实时状态、`enumTable` 以及指定 `state` 的休息步骤，对打包规则集要求 Capability API 1.42。
 
 <a id="wound-tracks-health-that-is-a-track-not-a-number"></a>
+
 ## 伤势轨道：用轨道而非数字表示生命
 
 许多系统根本不计生命点，而是有一列每格比前一格更严重的格子，受伤时标一格。给 `live.tracks` 条目添加 `kinds`，再加上命名的 `levels` 或编号的 `boxes`(见下文) 之一，它就从刻度数字变为这种轨道：
@@ -184,6 +185,7 @@
 `boxes`、`fill`、`onFull`、`extra` 以及休息步骤的 `kind`，对打包规则集要求 Capability API 1.40。
 
 <a id="a-track-that-does-something-at-its-end"></a>
+
 ## 到达端点时触发效果的轨道
 
 普通轨道（不是伤势轨道）可以声明到达最大值（`atMax`）或最小值（`atMin`）时会发生什么。Capability API 1.880。
@@ -233,6 +235,7 @@
 休息是恢复步骤和清除内容的列表。每步指定一个目标(`pool`、`poolGroup`、`listPools`、`track` 或 `state`)，并设置为某值(`"to": "max"`、`"to": "min"` 或数字)，或改变它(`"by": { "const": 1 }` 或 `"by": { "fractionOfMax": 0.5 }`)。指定伤势轨道的步骤只能治疗，因此其 `by` 为负数，见上文。指定实时状态的步骤只能设置它，取 `"default"` 或其某个值。带 `fractionOfMax` 的 `poolGroup` 步骤按各池自己的比例改变组内每个池；加上 `"shared": true`(Capability API 1.77) 则改为按整组的最大值计算这个比例，再按人物卡列出池的顺序分给组内各池，每个池最多补到其所缺的量。5e 的长休息恢复“角色总生命骰数的一半”，生命骰按骰子种类各存一个池，写作 `{ "poolGroup": "hit_dice", "by": { "fractionOfMax": 0.5, "round": "down", "min": 1 }, "shared": true }`。
 
 <a id="game-master-text"></a>
+
 ## Game Master 文本
 
 - `checkGuidance` 替换内置的检定请求说明段落。请说明是什么系统、何时掷骰。Game Master 仅指定技能和难度，Engine 依据人物卡计算并掷骰，所以不要要求模型做算术。

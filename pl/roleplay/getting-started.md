@@ -9,7 +9,7 @@ Wybierz tryb Roleplay do sceny z opowieści. Do zwykłego pisania wiadomości wy
 Zanim zaczniesz: dodaj połączenie w **Połączenia**. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 1. Kliknij **Roleplay** na ekranie głównym. Możesz też otworzyć czaty (**Biblioteka** w prawym górnym rogu, a potem **Czaty** u góry paska bocznego), wybrać zakładkę **Roleplay** i kliknąć **Nowy**.
-2. Strona **Nowy roleplay** otwiera się we własnej karcie. Kliknij tytuł u góry, aby nadać nazwę historii (opcjonalnie).
+2. Strona **Rozpocznij nowy roleplay** otwiera się we własnej karcie. Kliknij tytuł u góry, aby nadać nazwę historii (opcjonalnie).
 3. W sekcji **Kto** wybierz **Postacie** i **Twoja persona**. **Dodaj losową postać** dodaje postać wybraną rzutem kością spośród tych, których jeszcze nie ma w tej historii. Postacie są opcjonalne: gdy żadna nie jest wybrana, strona pokazuje `No characters: the AI narrates.` i nadal możesz zacząć.
 4. W sekcji **Sposób narracji** sprawdź **Model** i **Preset**. Domyślny preset sprawdza się w większości czatów.
 5. Odpowiedz na pytania presetu dotyczące historii poniżej pola **Preset**. Za pierwszym razem **Klasyfikacja treści** nie ma wartości domyślnej, więc przed rozpoczęciem musisz wybrać **NSFW** lub **SFW**. Potem nowa historia na tym urządzeniu zaczyna się z klasyfikacją wybraną ostatnio dla tego presetu; nadal możesz ją zmienić.
@@ -64,13 +64,13 @@ Otwórz **Ustawienia czatu** (w prawym górnym rogu), przejdź do **Agents** i z
 | **Domyślna strona** (domyślna strona) | **Left** (lewa) lub **Right** (prawa): strona, po której pojawiają się nowe sprite'y. |
 | **Awatary ekspresji** | Gdy jest włączone, awatary przy wiadomościach pokazują aktualny sprite z wyrazem twarzy postaci. |
 
-Cztery suwaki rozmiaru i krycia zapisują się tylko w tej przeglądarce. Nie synchronizują się z innymi urządzeniami.
+Rozmiar, krycie, strona i położenie sprite'ów zapisują się tylko w tej przeglądarce. Nie synchronizują się z innymi urządzeniami.
 
 Aby przesunąć sprite'y ręcznie:
 
-1. Kliknij **Arrange** (rozmieszczanie), przycisk na obszarze sceny. Zmienia się on w **Done** (gotowe).
-2. Przeciągnij sprite'a, a potem kliknij mały ptaszek nad nim, żeby potwierdzić.
-3. Kliknij **Done**, aby zakończyć. **Reset** (przywrócenie) usuwa wszystkie własne ustawienia położenia.
+1. Kliknij **Rozmieść** na karcie **Expression Engine**. Przycisk zmienia się w **Gotowe**.
+2. Przeciągnij sprite'y w wybrane miejsca. Każdy zapisuje się po puszczeniu.
+3. Kliknij **Gotowe** albo mały ptaszek nad sprite'em, aby zakończyć. **Resetuj** usuwa wszystkie własne ustawienia położenia.
 
 Aby ustawić wyraz twarzy wpisaną komendą, wyślij `/emote happy` dla całej sceny albo `/emote "Aria" angry` dla jednej postaci. Wyślij samo `/emote`, żeby wyświetlić listę wyrazów twarzy każdej postaci.
 
@@ -78,11 +78,13 @@ Jeśli to nie zadziałało: sprite'y wymagają wgranej biblioteki sprite'ów na 
 
 ## Narzędzia czatu
 
-Narzędzia czatu (wyszukiwanie, gałęzie, podsumowanie, aktywny kontekst, aktywność agentów, notatki autora, galeria) to sekcje panelu **Ustawienia czatu**. Otwórz go przyciskiem **Ustawienia czatu** w prawym górnym rogu (na telefonie ikoną suwaków). Co robi każda z nich, opisuje przewodnik [Panel **Chat Settings** – przegląd](../chats/chat-settings.md). Zobacz też [Wydzielanie sekcji do osobnego okna](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window).
+Narzędzia czatu (wyszukiwanie, gałęzie, podsumowanie, aktywny kontekst, aktywność agentów, notatki autora, galeria) to sekcje panelu **Ustawienia czatu**. Otwórz go przyciskiem **Ustawienia czatu** w prawym górnym rogu (na telefonie ikoną suwaków). Co robi każda z nich, opisuje przewodnik [Panel **Ustawienia czatu** – przegląd](../chats/chat-settings.md). Zobacz też [Wydzielanie sekcji do osobnego okna](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window).
 
-### Author's Notes
+<a id="authors-notes"></a>
 
-**Author's Notes** (notatki autora) to notatka, którą AI czyta przy każdej odpowiedzi lub co kilka odpowiedzi. Służy do stałych przypomnień, takich jak zasada tonu albo ukryty fakt.
+### Notatki autora
+
+**Notatki autora** to notatka, którą AI czyta przy każdej odpowiedzi lub co kilka odpowiedzi. Służy do stałych przypomnień, takich jak zasada tonu albo ukryty fakt.
 
 1. Otwórz **Ustawienia czatu** i **Notatki autora**. Na telefonie lub tablecie trzymanym pionowo znajdziesz je w sekcji **Pisanie** w **Wszystkie ustawienia**. Na komputerze są za sekcją **Galeria**.
 2. Wpisz notatkę, na przykład: "Utrzymuj mroczny, pełen napięcia ton."
@@ -99,16 +101,16 @@ Obok **Głębokość wstawienia** są jeszcze dwa ustawienia:
 
 Notatkę możesz też ustawić z pola wiadomości: wpisz `/note` i tekst. Zobacz [Komendy slash](../chats/slash-commands.md).
 
-Przy dłuższej notatce przeciągnij na komputerze dolny róg pola. Author's Notes działa tak samo w trybie Game Mode i w trybie Conversation Mode.
+Przy dłuższej notatce przeciągnij na komputerze dolny róg pola. Notatki autora działa tak samo w trybie Game Mode i w trybie Conversation Mode.
 
 ## Agent activity
 
-**Agent activity** (aktywność agentów) pokazuje, co zrobili agenci czatu. Pojawia się, gdy czat korzysta z agentów albo z Advanced Memory. Znajdziesz ją jako osobną sekcję tuż pod **Agents** w **Ustawienia czatu**, na dole panelu trackerów, a na komputerze także na dole okna Trackers.
+**Aktywność agentów** pokazuje, co zrobili agenci czatu. Pojawia się, gdy czat korzysta z agentów albo z zaawansowanego przywoływania pamięci. Znajdziesz ją jako osobną sekcję tuż pod **Agenci** w **Ustawienia czatu**, na dole panelu trackerów, a na komputerze także na dole okna Trackers.
 
 - Zakładka **Activity** (aktywność): wyniki zapisane przez agentów, zwane dymkami myśli. Możesz odrzucić pojedynczy wynik albo użyć **Clear all** (wyczyszczenie wszystkich). Pojawiają się tu też wyniki własnych agentów.
 - Gdy agenci pracują, ikona sekcji zmienia się w kręcący się kołowrotek. Jeśli agent zawiedzie, na ikonie pojawia się kropka, która zostaje, dopóki nie otworzysz sekcji.
-- Agenci, którzy zawiedli, są wymienieni z przyciskiem ponowienia. Możesz też zatrzymać działających agentów, ponownie uruchomić trackery i użyć **Clear Trackers** (wyczyszczenie trackerów).
-- Zakładka **Injections** (wstawienia do promptu): widoczna tylko wtedy, gdy włączony jest **Debug mode** (tryb diagnostyczny) w **Ustawienia → Zaawansowane → Rozwiązywanie problemów**. Wymienia fragmenty promptu, które agenci piszący zapisali przed ostatnią odpowiedzią. Do tych agentów należą **Prose Guardian**, który przepisuje odpowiedzi zgodnie z twoimi zasadami stylu, oraz **Narrative Director**, który steruje fabułą. Fragment można obejrzeć, edytować i uruchomić ponownie. Edycja zmienia tylko to, co zostaje użyte przy ponownym generowaniu tej samej odpowiedzi, więc ponowne generowanie pozostaje powtarzalne. Nie zmienia odpowiedzi widocznej na ekranie.
+- Agenci, którzy zawiedli, są wymienieni z przyciskiem ponowienia. Możesz też zatrzymać działających agentów, ponownie uruchomić trackery i użyć **Wyczyść trackery** (wyczyszczenie trackerów).
+- Zakładka **Wstawki**: widoczna tylko wtedy, gdy włączony jest **Tryb debugowania** (**Ustawienia → Zaawansowane → Rozwiązywanie problemów**). Wymienia tekst, który agenci, na przykład **Knowledge Retrieval**, **Knowledge Router** albo własny agent, dodali do promptu ostatniej odpowiedzi. Fragment można obejrzeć i edytować, a także uruchomić ponownie, chyba że pochodzi od jednego z tych dwóch agentów Knowledge. Edycja zmienia tylko to, co zostaje użyte przy ponownym generowaniu tej samej odpowiedzi, więc ponowne generowanie pozostaje powtarzalne. Nie zmienia odpowiedzi widocznej na ekranie.
 
 Wszystkich agentów opisuje przewodnik [Agenci: pomocnicy AI w czatach](../agents/agents-overview.md). Agenta, który steruje fabułą, opisuje przewodnik [Narrative Director i Secret Plot](narrative-director.md).
 

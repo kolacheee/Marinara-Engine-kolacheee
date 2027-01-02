@@ -23,7 +23,7 @@ Das Makro `{{user}}` ist ein Platzhalter. Marinara ersetzt es durch den Namen de
 
 ## Die Seite „Personas“
 
-Öffne **Bibliothek → Personas**. Die Seite funktioniert wie die [Characters-Seite](library-organization.md#the-characters-page): Porträtkarten, **Importieren**, **Neue Persona** (leer oder mit einer Vorlage), ein Suchfeld, das Sortiermenü (**A bis Z**, **Z bis A**, **Kürzlich**, **Neueste**, **Älteste**, **Meiste Tokens**, **Wenigste Tokens**, **Meine Reihenfolge**) und die Kartengrößen. Anders als die Characters-Seite hat sie keine Schaltfläche **Tags**. Klick auf eine Karte, um die Persona im Persona-Editor zu öffnen.
+Öffne **Bibliothek → Personas**. Die Seite funktioniert wie die [Characters-Seite](library-organization.md#the-characters-page): Porträtkarten, **Importieren**, **Neue Persona** (leer oder mit einer Vorlage), ein Suchfeld, das Sortiermenü (**A bis Z**, **Z bis A**, **Kürzlich**, **Neueste**, **Älteste**, **Meiste Tokens**, **Wenigste Tokens**, **Meine Reihenfolge**) und die Kartengrößen. Anders als die Characters-Seite hat sie keine Schaltfläche **Tags**. Klick in der **Listenansicht** auf eine Karte, um die Persona im Persona-Editor zu öffnen. Klick in der **Rasteransicht** auf ein Bild, um die Persona größer zu sehen, und dann auf **Persona bearbeiten**, um den Editor zu öffnen.
 
 Hier funktionieren dieselben Tools wie auf der Characters-Seite: **⋯** auf einer Karte mit **Duplicate** (Duplizieren), **Move to folder** (In Ordner verschieben), **Export** (Exportieren), **Select** (Auswählen) und **Delete** (Löschen), Karten durch Ziehen in **My order** anordnen, **Neuer Ordner** (Ordner können weitere Ordner enthalten: siehe [Ordner in Ordnern](library-organization.md#folders-inside-folders)) und mit **Select** mehrere Personas auf einmal als `marinara-personas.zip` exportieren oder löschen. Siehe [Aktionen einer Karte](library-organization.md#a-cards-actions).
 
@@ -33,17 +33,17 @@ Das klassische Panel **Personas** zeigt dieselben Ordner und dieselbe Reihenfolg
 
 | Bedienelement | Funktion |
 | --- | --- |
-| **Download** (Herunterladen) | Öffnet den [Card Browser](bot-browser.md), in dem du auf PlotLight auch Personas findest. |
-| **Open Library** (Bibliothek öffnen) | Öffnet die ganzseitige Persona-Bibliothek mit demselben Raster und derselben Vorschau wie die Charakter-Bibliothek. |
+| **Herunterladen** | Öffnet den [Card Browser](bot-browser.md), in dem du auf PlotLight auch Personas findest. |
+| **Bibliothek öffnen** | Öffnet die ganzseitige Persona-Bibliothek mit demselben Raster und derselben Vorschau wie die Charakter-Bibliothek. |
 | **New** | Erstellt eine Persona. |
 | **Import** | Öffnet das Fenster **Persona importieren**. |
 | **Select** | Schaltet den Auswahlmodus ein, um mehrere Personas auf einmal zu löschen oder zu exportieren. |
 | Suchfeld | Platzhaltertext **Search personas/tags** (Personas/Tags durchsuchen). Es durchsucht Name, Beschreibung, Kommentar und Tags. Zur Suche nach Tags siehe [Suche](library-organization.md#search). |
 | Sortier-Dropdown | **Manual order** (manuelle Reihenfolge), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Meiste Tokens** oder **Wenigste Tokens** (geschätzte Größe, die auch in jeder Zeile steht). |
-| **New Folder** (Neuer Ordner) | Legt einen Ordner an. |
+| **Neuer Ordner** | Legt einen Ordner an. |
 | **Tags** | Klappt die Tag-Liste zum Filtern auf. |
 
-In **Manual order** ziehst du eine Zeile oder drückst auf einer fokussierten Zeile <kbd>Alt</kbd>+<kbd>Up</kbd> oder <kbd>Alt</kbd>+<kbd>Down</kbd>. Auf einem Touchscreen hältst du eine Zeile gedrückt, um sie aufzunehmen. Zeigst du auf eine Zeile, erscheinen **Duplicate** und **Delete**. Gibt es mehr Personas, als eine Seite zeigt, erscheint die Schaltfläche **Load more** (Mehr laden). Ohne Personas zeigt das Panel **No personas yet**.
+In **Manuelle Reihenfolge** ziehst du eine Zeile oder drückst auf einer fokussierten Zeile <kbd>Alt</kbd>+<kbd>Up</kbd> oder <kbd>Alt</kbd>+<kbd>Down</kbd>. Auf einem Touchscreen hältst du eine Zeile gedrückt, um sie aufzunehmen. Zeigst du auf eine Zeile, erscheinen **Duplizieren** und **Löschen**. Bei vielen Personas lädt das Panel beim Scrollen weitere nach. Ohne Personas zeigt das Panel **Noch keine Personas.**.
 
 ## Der Persona-Editor
 
@@ -51,7 +51,7 @@ Der Persona-Editor öffnet sich als Seite in einem eigenen Tab. Der Pfad oben ze
 
 - **Speichern**. Wenn nichts zu speichern ist, steht dort **Gespeichert**. Nach einer Änderung siehst du **Ungespeicherte Änderungen** mit einer Schaltfläche **Speichern**. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> auf einem Mac) speichert ebenfalls. **Speichern** behält die Versionsnummer der Persona bei.
 - **Version speichern**. Der Pfeil neben **Speichern** öffnet **Speichern** und **Version speichern**. Letzteres erhöht die Versionsnummer um einen Schritt (1.0 → 1.1), wie im [Charakter-Editor](creating-and-editing-characters.md). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> auf einem Mac) tut dasselbe.
-- Das Menü **⋯** (**Weitere Aktionen**) mit **Professor Mari fragen**, **Persona exportieren**, **Zu Charakteren verschieben**, **Persona als Charakter hinzufügen**, **Persona duplizieren** und **Persona löschen**.
+- Das Menü **⋯** (**Weitere Aktionen**) mit **Professor Mari fragen**, **Persona exportieren**, **Zu Charakteren verschieben**, **Persona als Charakter hinzufügen**, **Duplizieren** und **Persona löschen**.
 
 Links findest du den Avatar (**Bild hinzufügen** und **Hochladen**; ist eine Verbindung für die Bildgenerierung eingerichtet, erzeugt eine Zauberstab-Schaltfläche auch einen), ein Titel- oder Kommentarfeld für eine kurze Bezeichnung wie `Modern AU version`, Tags, **Professor Mari fragen** und **Hilf mir, das auszufüllen**.
 
@@ -122,7 +122,7 @@ Diese Funktionen arbeiten wie bei Charakteren, nur mit der Persona als Gegenstan
 
 **Eigene Tracker-Felder** sind Textfelder, die die Tracker aktuell halten, zum Beispiel Verletzungen. Siehe [Eigene Tracker-Felder](colors-and-stats.md#tracker-custom-fields).
 
-Unter **Game Mode** legt der Block **Game-Mode-Symbol** das Bild auf deinem Token bei einem Kampf in Game Mode fest. Siehe [Symbol für Game Mode](colors-and-stats.md#game-mode-icon). Ist ein Game-Mode-Regelsatz (ein Regelwerk für Spiele im Tabletop-Stil) installiert, enthält der Block **Ruleset sheets** (Regelsatzbögen) deine Startkonfiguration dafür. Siehe [Regelsatzbögen](colors-and-stats.md#ruleset-sheets). Die Werte, die du hier setzt, sind die Startvorgaben für neue Chats.
+Unter **Game Mode** legt der Block **Game-Mode-Symbol** das Bild auf deinem Token bei einem Kampf in Game Mode fest. Siehe [Symbol für Game Mode](colors-and-stats.md#game-mode-icon). Ist ein Game-Mode-Regelsatz (ein Regelwerk für Spiele im Tabletop-Stil) installiert, enthält der Block **Regelsatz-Bögen** deine Startkonfiguration dafür. Siehe [Regelsatz-Bögen](colors-and-stats.md#ruleset-sheets). Die Werte, die du hier setzt, sind die Startvorgaben für neue Chats.
 
 ## Personas importieren und exportieren
 
@@ -132,22 +132,22 @@ Zum Exportieren klick im Editor auf **⋯** und dann auf **Persona exportieren**
 
 | Format | Was du bekommst |
 | --- | --- |
-| **Marinara Native** | Alle Marinara-Persona-Details, Sprites und angehängten Lorebooks. Nimm dieses Format, um eine Persona zwischen Marinara-Installationen umzuziehen. |
+| **Marinara-Format** | Alle Marinara-Persona-Details, Sprites und angehängten Lorebooks. Nimm dieses Format, um eine Persona zwischen Marinara-Installationen umzuziehen. |
 | **Compatible JSON** | Nur die einfachen Persona-Felder, für andere Werkzeuge. |
 
 Ein Sammelexport lädt eine ZIP-Datei mit je einer Datei pro Persona herunter.
 
 ## Eine Persona duplizieren oder löschen
 
-Zum Duplizieren klick in einer Zeile auf **Duplizieren** oder im Menü **⋯** des Editors auf **Persona duplizieren**. Die Kopie heißt „{original name} (Copy)“ und behält alle Kartenfelder, Farben, Werte und Convo-Felder. Kein Chat wechselt dadurch seine Persona.
+Zum Duplizieren klick in einer Zeile auf **Duplizieren** oder im Menü **⋯** des Editors auf **Duplizieren**. Die Kopie heißt „{original name} (copy)“ und behält alle Kartenfelder, Farben, Werte und Convo-Felder. Kein Chat wechselt dadurch seine Persona.
 
-Zum Löschen klick in einer Zeile oder im **⋯**-Menü des Editors auf **Löschen** und bestätige. Die Persona wandert nach **Recently deleted**, und die Bestätigungsmeldung bietet **Rückgängig** an. Du kannst sie 30 Tage lang unter [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted) wiederherstellen. Zum Öffnen klick oben in der Chatliste auf **Kürzlich gelöscht** (den Papierkorb mit Wiederherstellungspfeil) oder geh zu **Einstellungen → Daten → Kürzlich gelöscht** und wähl im Menü **Anzeigen** den Eintrag **Personas**. Um mehrere zu löschen, klick auf **Auswählen**, hak die Personas ab und nutze **Löschen** in der Auswahlleiste. Schlägt eine Löschung fehl, bleiben diese Personas ausgewählt, damit du es erneut versuchen kannst.
+Zum Löschen klick in einer Zeile oder im **⋯**-Menü des Editors auf **Löschen** und bestätige. Die Persona wandert nach **Kürzlich gelöscht**, und die Bestätigungsmeldung bietet **Rückgängig**. Unter [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted) kannst du sie 30 Tage lang wiederherstellen. Öffne es mit **Kürzlich gelöscht** (dem Papierkorb mit Wiederherstellungspfeil) oben in der Chat-Liste oder unter **Einstellungen → Daten → Kürzlich gelöscht** und wähle im Menü **Anzeigen** die Option **Personas**. Um mehrere zu löschen, klick auf **Weitere Aktionen** (**⋯**), dann auf **Personas auswählen**, hake die Personas an und nutze **Löschen** in der Auswahlleiste. Schlägt eine Löschung fehl, bleiben diese Personas ausgewählt, damit du es erneut versuchen kannst.
 
 <a id="move-a-card-between-characters-and-personas"></a>
 
 ## Eine Karte zwischen Characters und Personas verschieben
 
-**Zu Charakteren verschieben** im Menü **…** des Persona-Editors und **Zu Personas verschieben** im Character Editor verschieben dieselbe Karte in die andere Bibliothek. Nichts wird kopiert. Die Karte behält ihre Chats, Galerie, Versionen, Lorebooks und Stimme, und der Editor bleibt mit ihr geöffnet.
+**Zu Charakteren verschieben** im Menü **…** des Persona-Editors und **Zu Personas verschieben** im Charakter-Editor verschieben dieselbe Karte in die andere Bibliothek. Nichts wird kopiert. Die Karte behält ihre Chats, Galerie, Versionen, Lorebooks und Stimme, und der Editor bleibt mit ihr geöffnet.
 
 - Ungespeicherte Änderungen werden zuerst gespeichert. Schlägt das Speichern fehl, bleibt die Karte, wo sie ist.
 - Jede Bibliothek hat eigene Ordner, deshalb wird die Karte aus ihren bisherigen Ordnern entfernt.
@@ -160,7 +160,7 @@ Um die Karte zu behalten und stattdessen eine unabhängige Kopie in der anderen 
 
 ## Eine Persona als Charakter hinzufügen
 
-**Persona als Charakter hinzufügen** im Menü **⋯** des Editors legt eine neue Karte bei deinen Charakteren an. Sie übernimmt Name, Beschreibung, Persönlichkeit, Szenario, Vorgeschichte, Aussehen, Tags, Ersteller, Version und Avatar. Die Persona bleibt, wie sie war. Wie du die neue Karte bearbeitest, steht unter [Charaktere anlegen und bearbeiten](creating-and-editing-characters.md).
+**Persona als Charakter hinzufügen** im Menü **⋯** des Editors legt eine neue Karte bei deinen Charakteren an. Sie übernimmt die Kartenfelder und den Avatar, aber nicht die Galerie oder den Charakterbogen. Stell auf der neuen Karte drei Dinge erneut ein: den Zuschnitt des Avatars, ein aus der Galerie gewähltes **Game-Mode-Symbol** und die Chats, die ein alternatives Feld verwenden. Die Persona bleibt, wie sie war. Wie du die neue Karte bearbeitest, steht unter [Charaktere anlegen und bearbeiten](creating-and-editing-characters.md).
 
 ## Verwandte Anleitungen
 

@@ -2,7 +2,7 @@
 
 Alguns comportamentos do servidor são opcionais. Todas as chaves começam desligadas, exceto **Recuperar mensagens de chat excluídas**, que começa ligada para que uma mensagem excluída possa ser recuperada com **Desfazer**. Elas ficam em lugares diferentes nas **Configurações**:
 
-- **Seleções estáveis de lorebook**, **Estatísticas de ativação de lorebook** e **Vetores ativados para novos lorebooks**: **Configurações → Avançado → Lorebooks**.
+- **Seleções estáveis de lorebook**, **Estatísticas de lorebooks e ferramentas** e **Vetores ativados para novos lorebooks**: **Configurações → Avançado → Lorebooks**.
 - **Repetir chamadas de provedor que falharam** e **Shuffle com pesos**: **Configurações → Avançado → Tempos limite e novas tentativas**.
 - **Recuperar mensagens de chat excluídas**: **Configurações → Dados → Excluídos recentemente**.
 
@@ -11,7 +11,6 @@ Ou busque o nome da chave nas Configurações: cada chave tem seu próprio resul
 As alterações valem imediatamente, sem reiniciar o servidor nem recarregar a página.
 
 <a id="overview"></a>
-
 <a id="switches-at-a-glance"></a>
 
 ## Visão geral dos botões liga/desliga
@@ -22,7 +21,7 @@ Esta é a lista única de chaves. Os outros guias apontam para ela.
 | --- | --- | --- | --- | --- |
 | **Seleções estáveis de lorebook** | Desligada | **Configurações → Avançado → Lorebooks** | `LOREBOOK_STABLE_GROUP_WINNERS` | Não |
 | **Repetir chamadas de provedor que falharam** | Desligada | **Configurações → Avançado → Tempos limite e novas tentativas** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | Não |
-| **Estatísticas de ativação de lorebook** | Desligada | **Configurações → Avançado → Lorebooks** | nenhuma | Não |
+| **Estatísticas de lorebooks e ferramentas** | Desligada | **Configurações → Avançado → Lorebooks** | nenhuma | Não |
 | **Recuperar mensagens de chat excluídas** | Ligada | **Configurações → Dados → Excluídos recentemente** | nenhuma | Não |
 | **Vetores ativados para novos lorebooks** | Desligada | **Configurações → Avançado → Lorebooks** | `LOREBOOK_NEW_BOOK_VECTORS` | Não |
 | **Shuffle com pesos** | Desligada | **Configurações → Avançado → Tempos limite e novas tentativas** | nenhuma | Não |
@@ -68,13 +67,15 @@ Ligada: conexão recusada ou inacessível, ou erro de gateway 502/503, é repeti
 
 Desligada: apenas limites de taxa são repetidos.
 
-### Estatísticas de ativação de lorebook
+### Estatísticas de lorebooks e ferramentas
 
 Identificador: `usageAndActivationStats`. Sem variável de ambiente.
 
 Ligada: depois que uma resposta é salva com sucesso, Marinara registra quais entradas de lorebook foram ativadas, para você poder ordenar e filtrar as entradas pelo uso no editor de lorebooks. O texto adicionado com **Continuar** não acrescenta registros de ativação.
 
-Desligada: nada é registrado, e o editor de lorebooks esconde as estatísticas de ativação.
+Marinara também conta quantas vezes cada ferramenta personalizada é chamada e quantas chamadas falham. O editor de ferramentas mostra as contagens e os últimos cinco erros. Veja [Ver o desempenho de uma ferramenta nos seus chats](../extending/custom-tools.md#see-how-a-tool-does-in-your-chats).
+
+Desligada: nada é registrado, e os editores de lorebooks e de ferramentas escondem as estatísticas.
 
 <a id="keep-deleted-conversation-messages"></a>
 
@@ -124,7 +125,7 @@ As variáveis são lidas em cada verificação, portanto mudanças no `.env` nã
 
 As chaves são salvas juntas na configuração de aplicativo `features`, um objeto JSON de booleanos. Só valores diferentes do padrão são armazenados. Uma chave ausente, um objeto vazio ou um valor ilegível significam o padrão: tudo desligado, exceto **Recuperar mensagens de chat excluídas**. O servidor mantém uma cópia em memória, e qualquer gravação na linha `features` atualiza essa cópia na hora. A API é `GET` e `PUT /api/app-settings/features`. `PUT` substitui o objeto inteiro e recusa chaves desconhecidas ou valores que não sejam booleanos.
 
-O registro é `packages/shared/src/schemas/feature-settings.schema.ts`: nomes e padrões. Adicione a chave em `FEATURE_SWITCH_NAMES`, `FEATURE_SWITCH_DEFAULTS` e `featureSettingsSchema`, forneça rótulo e ajuda em `settings.features.<key>` no catálogo inglês e inclua em `SERVER_SWITCHES` de `packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx` para aparecer em Settings. No servidor, verifique com `isFeatureEnabled("<key>")` de `packages/server/src/services/features/feature-settings.ts`. No cliente, use `useFeatureEnabled("<key>")` de `packages/client/src/hooks/use-feature-settings.ts`.
+O registro é `packages/shared/src/schemas/feature-settings.schema.ts`: nomes e padrões. Adicione a chave em `FEATURE_SWITCH_NAMES`, `FEATURE_SWITCH_DEFAULTS` e `featureSettingsSchema`, forneça rótulo e ajuda em `settings.features.<key>` no catálogo inglês (ou em outro nome listado em `TEXT_KEYS` de `FeatureSwitchesSettings.tsx`) e inclua em `SERVER_SWITCHES` de `packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx` para aparecer em Settings. No servidor, verifique com `isFeatureEnabled("<key>")` de `packages/server/src/services/features/feature-settings.ts`. No cliente, use `useFeatureEnabled("<key>")` de `packages/client/src/hooks/use-feature-settings.ts`.
 
 ## Guias relacionados
 

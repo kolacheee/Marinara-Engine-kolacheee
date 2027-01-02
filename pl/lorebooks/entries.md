@@ -38,11 +38,19 @@ W klasycznym układzie wpisy są wierszami na zakładce **Wpisy**. Kliknij **Dod
 | **Klucze główne** | Słowa, które wyzwalają wpis. Wpisz słowo kluczowe i naciśnij <kbd>Enter</kbd>, żeby je dodać. Wpis typu **Normal** aktywuje się po dopasowaniu dowolnego z nich. |
 | **Content** | Tekst wysyłany do AI. Zapisz zwykły fakt. Może zawierać [makra](../prompts/macros.md), a pod polem widać szacowaną liczbę tokenów. |
 | **Secondary keys** | Dodatkowe słowa kluczowe, używane tylko przez wpisy typu **Selective**. |
-| **Description** | Krótkie streszczenie, które czyta tylko agent **Knowledge Router**. Nigdy nie trafia do głównego modelu. Zobacz [Źródła wiedzy](../agents/knowledge-sources.md). |
+| **Opis** | Krótkie streszczenie, które czyta tylko agent **Knowledge Router**. Nigdy nie trafia do głównego modelu. Zobacz [Źródła wiedzy](../agents/knowledge-sources.md). |
 
 Lista z więcej niż 10 słowami kluczowymi pokazuje pierwsze 10. Kliknij **Show N more** (pokaż N więcej), żeby zobaczyć resztę, i **Collapse** (zwiń), żeby ją ukryć. Ukryte słowa kluczowe nadal są dopasowywane.
 
 Na przykład wpis o nazwie `Silverhaven` ze słowami kluczowymi `Silverhaven` i `the capital` oraz treścią `Silverhaven is the mountain capital. Its people mine blue crystal and distrust outsiders.` trafia do AI zawsze, gdy w niedawnej części czatu pojawi się którekolwiek z tych słów kluczowych.
+
+### Pisanie treści różdżką
+
+Przycisk różdżki nad polem **Treść** pisze tekst za ciebie. Najpierw nadaj wpisowi nazwę i dodaj notatki, z których AI ma korzystać, na przykład kilka słów w polu **Treść** lub **Opis**. Marinara prosi o 50-200 słów albo mniej więcej tyle, ile jest teraz w polu **Treść**, jeśli jest ich więcej. Jeśli wpis nie ma głównych słów kluczowych i nie jest typu **Stały** (zobacz [Wybór typu wpisu](#choose-an-entry-type)), różdżka proponuje też słowa kluczowe.
+
+AI czyta też nazwę i opis lorebooka oraz jego pozostałe wpisy. Wpisy, które aktywowałby tekst twojego szkicu, oraz wpisy typu **Stały** są wysyłane z treścią, o ile się mieszczą i pozwalają na to ich własne filtry. Pozostałe są wysyłane tylko z nazwą, a wyłączone wpisy nie są wysyłane.
+
+Wynik zapisuje się sam, tak jak tekst wpisywany ręcznie. Jeśli edytujesz pole **Treść**, gdy różdżka pracuje, twój tekst zostaje. Różdżka korzysta z tego samego modelu co różdżka na karcie. Zobacz [Pisanie pola karty różdżką](../characters/creating-and-editing-characters.md#write-a-card-field-with-the-wand).
 
 ### Reguły dopasowania
 
@@ -55,6 +63,8 @@ Domyślnie słowo kluczowe pasuje, gdy pojawia się gdziekolwiek w niedawnej cz�
 W klasycznym układzie **Całe słowa** i **Rozróżniaj wielkość liter** znajdują się w rozwiniętym wpisie, a regex to ikona w wierszu (z podpowiedzią **Włącz dopasowywanie kluczy regex**), która po włączeniu robi się pomarańczowa.
 
 Używaj opcji **Słowa kluczowe regex** tylko wtedy, gdy znasz wyrażenia regularne. Każdy wzorzec działa z krótkim limitem czasu, a wzorzec, który działa zbyt długo, nie pasuje, więc buduj proste wzorce. Na przykład `\bVlad(?:'s)?\b` pasuje do "Vlad" i "Vlad's".
+
+<a id="choose-an-entry-type"></a>
 
 ## Wybór typu wpisu
 
@@ -70,12 +80,12 @@ We wpisie typu **Selektywny** dodaj **Klucze dodatkowe** i wybierz opcję **Logi
 
 | Logika | Wpis uruchamia się, gdy |
 | --- | --- |
-| **AND Any** | Pojawia się też co najmniej jedno dodatkowe słowo kluczowe. |
-| **AND All** | Pojawiają się też wszystkie dodatkowe słowa kluczowe. |
-| **NOT Any** | Nie pojawia się żadne dodatkowe słowo kluczowe. |
-| **NOT All** | Nie pojawiają się razem wszystkie dodatkowe słowa kluczowe. |
+| **AND dowolny** | Pojawia się też co najmniej jedno dodatkowe słowo kluczowe. |
+| **AND wszystkie** | Pojawiają się też wszystkie dodatkowe słowa kluczowe. |
+| **NOT dowolny** | Nie pojawia się żadne dodatkowe słowo kluczowe. |
+| **NOT wszystkie** | Nie pojawiają się razem wszystkie dodatkowe słowa kluczowe. |
 
-Na przykład główne słowo kluczowe `king` z dodatkowym słowem kluczowym `Silverhaven` i logiką **AND Any** uruchamia wpis tylko wtedy, gdy czat wspomina o obu.
+Na przykład główne słowo kluczowe `king` z dodatkowym słowem kluczowym `Silverhaven` i logiką **AND dowolny** uruchamia wpis tylko wtedy, gdy czat wspomina o obu.
 
 Jeśli to nie zadziałało: wpis typu **Normal** bez słów kluczowych nie ma czego dopasować. Dodaj słowa kluczowe albo ustaw typ **Constant**. Wpis bez słów kluczowych nadal da się znaleźć po znaczeniu, ale tylko wtedy, gdy [wyszukiwanie semantyczne](semantic-search.md) jest w pełni skonfigurowane.
 
@@ -93,7 +103,7 @@ Te kontrolki decydują o tym, w którym miejscu promptu znajdzie się aktywowany
 | **Depth** | Widoczne tylko przy **@ Depth**. Ile wiadomości wstecz od najnowszej znajduje się wpis. Domyślnie 4. |
 | **Order** | Kolejność, gdy aktywuje się kilka wpisów. Wpis z niższą liczbą trafia wcześniej i zostaje zachowany, gdy limit nie wystarcza na wszystkie wpisy. Domyślnie 100. |
 
-Wpisy z pozycją **Przed definicjami postaci** i **Po definicjach postaci** trafiają tam, gdzie preset umieszcza swoje znaczniki lorebooka. Znacznik **Lorebook Marker (All)** dodaje wpisy z tych pozycji, których nie dodał żaden wcześniejszy znacznik. Jeśli jest jedynym znacznikiem, dodaje obie grupy razem. Wbudowany preset **Marinara's Universal Preset** ma taki znacznik przed historią czatu. Zobacz [Sekcje i znaczniki](../prompts/presets.md#sections-and-markers).
+Wpisy z pozycją **Przed definicjami postaci** i **Po definicjach postaci** trafiają tam, gdzie preset umieszcza swoje znaczniki lorebooka. Znacznik **Znacznik lorebooka (wszystkie)** dodaje wpisy z tych pozycji, których nie dodał żaden wcześniejszy znacznik. Jeśli jest jedynym znacznikiem, dodaje obie grupy razem. Wbudowany preset **Marinara's Universal Preset** ma taki znacznik przed historią czatu. Zobacz [Sekcje i znaczniki](../prompts/presets.md#sections-and-markers).
 
 Pole **Rola** znajduje się pod polem **Pozycja**. Oznacza wstawiony tekst jako **System**, **Użytkownik** albo **Asystent**, ma znaczenie tylko przy **@ Głębokość**, a domyślnie ma wartość **System**.
 
@@ -128,7 +138,7 @@ Pola **Timing** (czas działania) sterują zachowaniem wpisu na przestrzeni kilk
 
 ## Aktywacja przez decyzję
 
-Pole **Decision** (decyzja) pozwala twojemu modelowi decyzyjnemu, czyli małemu modelowi odpowiadającemu na pytania typu tak lub nie, zdecydować, czy wpis pasuje. Napisz stwierdzenie o niedawnej części czatu, na przykład `In the latest message, a dragon is physically present`, i wybierz tryb.
+Pole **Decyzje** pozwala twojemu modelowi decyzyjnemu, czyli małemu modelowi odpowiadającemu na pytania typu tak lub nie, zdecydować, czy wpis pasuje. Napisz stwierdzenie o niedawnej części czatu, na przykład `In the latest message, a dragon is physically present`, i wybierz tryb.
 
 | Tryb | Efekt |
 | --- | --- |
@@ -138,7 +148,7 @@ Pole **Decision** (decyzja) pozwala twojemu modelowi decyzyjnemu, czyli małemu 
 
 W stwierdzeniu można używać makr, takich jak `{{user}}` i `{{char}}`.
 
-Zanim zaczniesz: wybierz model decyzyjny w sekcji **Decision model** (model decyzyjny) panelu **Connections** (Połączenia). Bez modelu decyzyjnego albo bez odpowiedzi stwierdzenie liczy się jako nie. Edytor ostrzega, gdy żaden model nie jest ustawiony.
+Zanim zaczniesz: kliknij **Decyzje** w zakładce **Zadania** panelu **Połączenia** i wybierz model. Bez modelu decyzyjnego albo bez odpowiedzi stwierdzenie liczy się jako nie. Edytor ostrzega, gdy żaden model nie jest ustawiony.
 
 - Wpis z opcją **Require** nie aktywuje się wtedy na nowo, choć wpis nadal objęty działaniem **Sticky** pozostaje aktywny.
 - Stwierdzenie **Trigger** nie aktywuje wtedy wpisu, ale jego słowa kluczowe nadal mogą go aktywować.
@@ -185,7 +195,7 @@ Panel wpisu zawiera więcej pól. **Grupa**, **Waga** i **Tag** znajdują się w
 
 Te trzy przełączniki rekurencji mają znaczenie tylko przy włączonym ustawieniu **Rekurencyjny** lorebooka. Zobacz [Skanowanie rekurencyjne](token-budgets.md#recursive-scanning). W klasycznym układzie zamiast nich jest jeden przełącznik **Rekurencja**, domyślnie wyłączony, który działa odwrotnie niż **Zapobiegaj rekursji**.
 
-Sekcja **Context filters & matching sources** (filtry kontekstu i źródła dopasowania) ogranicza wpis do wybranych postaci, tagów postaci lub typów generowania. Pozwala też przeszukiwać pod kątem słów kluczowych wpisu dodatkowe pola karty, na przykład opis postaci. W czacie grupowym w trybie **Individual** (osobno) każda odpowiedź uwzględnia tylko postać, która ją pisze, więc filtr postaci trzyma wpis z dala od odpowiedzi innych postaci. W odpowiedzi **Merged (Narrator)** (odpowiedź scalona z narracją) liczy się każda postać w czacie, więc wpis zostaje, jeśli w czacie jest którakolwiek z filtrowanych postaci. Używaj tego filtra do sekretów, które zna tylko jedna postać.
+Sekcja **Filtry kontekstu i źródła dopasowania** ogranicza wpis do wybranych postaci, tagów postaci lub typów generowania. Pozwala też przeszukiwać pod kątem słów kluczowych wpisu dodatkowe pola karty, na przykład opis postaci. W czacie grupowym w trybie **Indywidualnie** każda odpowiedź uwzględnia tylko postać, która ją pisze, więc filtr postaci trzyma wpis z dala od odpowiedzi innych postaci. W odpowiedzi **Scalone (narrator)** liczy się każda postać w czacie, więc wpis zostaje, jeśli w czacie jest którakolwiek z filtrowanych postaci. Używaj tego filtra do sekretów, które zna tylko jedna postać.
 
 ## Wybór ustawień dla faktu
 
@@ -207,7 +217,7 @@ Nawyki, dzięki którym lorebook pozostaje niewielki:
 - Buduj duże światy jak drzewo. Obok wpisu dla każdego członka grupy dodaj wpis zbiorczy dla całej grupy, na przykład wpis o Cesarstwie, który wymienia jego członków.
 - We wpisach zbiorczych zostaw **Zapobiegaj rekursji** włączone. Inaczej samo wymienienie grupy wciąga do promptu naraz pełne wpisy wszystkich członków.
 
-Weźmy na przykład regułę mówiącą, jak można zabić złoczyńcę – fakt, o którym AI ma skłonność zapominać. Ustaw typ **Selective** z logiką **AND Any**, włącz **Całe słowa** i ustaw **Order** na 10. Użyj głównych słów kluczowych `weakness`, `kill`, `destroy`, `stake` i dodatkowych słów kluczowych `Vlad`, `the count`. Dzięki dodatkowym słowom kluczowym wpis milczy, gdy drużyna zabija wilka. **Całe słowa** nie pozwala, żeby `stake` pasowało do "mistake". Niska wartość ustawienia **Kolejność** chroni wpis przed pominięciem, gdy aktywuje się wiele wpisów.
+Weźmy na przykład regułę mówiącą, jak można zabić złoczyńcę – fakt, o którym AI ma skłonność zapominać. Ustaw typ **Selektywny** z logiką **AND dowolny**, włącz **Całe słowa** i ustaw **Kolejność** na 10. Użyj głównych słów kluczowych `weakness`, `kill`, `destroy`, `stake` i dodatkowych słów kluczowych `Vlad`, `the count`. Dzięki dodatkowym słowom kluczowym wpis milczy, gdy drużyna zabija wilka. **Całe słowa** nie pozwala, żeby `stake` pasowało do "mistake". Niska wartość ustawienia **Kolejność** chroni wpis przed pominięciem, gdy aktywuje się wiele wpisów.
 
 Sposób skonfigurowania lorebooka (globalny, powiązany lub osadzony) decyduje o tym, które czaty go używają. Szczegóły opisują przewodniki [Lorebooki – przegląd](overview.md) i [Podpinanie lorebooków do postaci i person](linking-to-characters.md).
 
@@ -292,7 +302,7 @@ Foldery wyświetlają się jako grupy tylko wtedy, gdy lista jest sortowana wed�
 | Objaw | Rozwiązanie |
 | --- | --- |
 | Wpis nigdy się nie uruchamia. | Daj mu słowa kluczowe albo ustaw typ **Constant**. Sprawdź, czy lorebook jest włączony i aktywny w czacie. |
-| Słowo kluczowe działało, a potem przestało. | Marinara skanuje tylko kilka ostatnich wiadomości – tyle, ile wskazuje **Scan Depth** (głębokość skanowania), domyślnie 2. Podnieś **Scan Depth**, dodaj **Sticky** albo ustaw typ **Constant**. |
+| Słowo kluczowe działało, a potem przestało. | Marinara skanuje tylko kilka ostatnich wiadomości – tyle, ile wskazuje **Głębokość skanowania**, domyślnie 2. Podnieś **Głębokość skanowania**, dodaj **Przyklejony** albo ustaw typ **Stały**. |
 | Wpis uruchamia się w niewłaściwych scenach. | Użyj **Całe słowa**, dodatkowych słów kluczowych typu **Selective** albo filtra postaci. |
 | Ważna wiedza wypada. | Ustaw jej niższe **Kolejność** albo podnieś **Budżet tokenów**. Sekcja **Aktywny kontekst** (aktywny kontekst) w **Ustawienia czatu** (ustawienia czatu) pokazuje, co zostało pominięte i dlaczego. Zobacz [Limity tokenów i rekurencja w lorebookach](token-budgets.md). |
 | AI ignoruje wpis. | Sprawdź w **Aktywny kontekst**, czy wpis się aktywował. Fakt umieszczony daleko od najnowszej wiadomości ma mniejszy wpływ niż fakt umieszczony blisko niej za pomocą **@ Depth**. |

@@ -134,7 +134,7 @@ Najpierw zainstaluj ntfy. Otwórz Marinara na serwerze lub miej sekret administr
 Dwa przełączniki wybierają zdarzenia:
 
 - **Wiadomości wysyłane samodzielnie przez postacie**: spontaniczne wiadomości Conversation, pisane przez serwer także bez otwartych urządzeń.
-- **Rozpoczęte odpowiedzi niedokończone przed zamknięciem Marinara**: tylko po zamknięciu lub opuszczeniu strony przed zapisem. Przy otwartej aplikacji działają własne powiadomienia.
+- **Rozpoczęte odpowiedzi niedokończone przed zamknięciem Marinara**: odpowiedź wywołuje powiadomienie tylko wtedy, gdy zamkniesz aplikację Marinara lub opuścisz stronę przed jej zapisaniem. Gdy Marinara jest otwarta, obsługują to jej własne powiadomienia.
 
 Powiadomienie podaje autora i „Open Marinara to read it.”. **Pokaż podgląd wiadomości** wysyła zamiast tego początek, do 200 znaków. Dotknięcie otwiera czat pod **Adres do otwarcia**, początkowo adresem użytym przy włączeniu. Zmień, jeśli telefon używa innego.
 
@@ -153,7 +153,7 @@ Błąd testu ma wyjaśnienie. Najczęściej serwer Marinara nie może połączy�
 | **Add CYOA choices to the message box instead of sending them** (dodawaj wybory CYOA do pola wiadomości zamiast je wysyłać) | Pole wiadomości | Wstawia kliknięty wybór do pola wiadomości, aby można go było najpierw zmienić. |
 | **Quick replies** (szybkie odpowiedzi) | Pole wiadomości | Dodaje działania z gotowym szkicem obok przycisku wysyłania. Zobacz [Sterowane generowanie i Impersonate](../chats/guided-and-impersonate.md). |
 | **Speech-to-text microphone** (mikrofon mowy na tekst) | Pole wiadomości | Pokazuje przycisk mikrofonu w polach wpisywania czatu. |
-| **Show characters in Persona pickers** (pokaż postacie w wyborze persony) | Pole wiadomości | Wypisuje twoje postacie w oknach wyboru persony, aby można było grać jedną z nich. |
+| **Pokazuj postacie w wyborze persony** | Pole wiadomości | Wypisuje twoje postacie w oknach wyboru persony, aby można było grać jedną z nich. |
 | **Strzałka w górę edytuje ostatnią wiadomość** | Edycja i swipe'y | Naciśnij strzałkę w górę w pustym polu wiadomości, aby edytować ostatnią wiadomość (Ctrl+strzałka w górę: twoją ostatnią wiadomość). |
 | **Double-click edits messages** (dwuklik edytuje wiadomości) | Edycja i swipe'y | Kliknij dwukrotnie wiadomość w trybie Roleplay, aby ją edytować. |
 | **Strzałki lewo/prawo przełączają swipe'y** | Edycja i swipe'y | Przechodzi między swipe'ami (kilkoma odpowiedziami zachowanymi przy jednej wiadomości) za pomocą klawiszy strzałek lub gestu dotykowego. |
@@ -173,7 +173,7 @@ Błąd testu ma wyjaśnienie. Najczęściej serwer Marinara nie może połączy�
 - **Pokaż wszystkie** i **Tylko ⋯** ustawiają wszystkie przyciski naraz. **Domyślne** przywraca początkowy zestaw.
 - Przykładowa wiadomość pokazuje efekt. Pod nią przyciski są pogrupowane: **U góry wiadomości** (bezpłatne, nic nie jest wysyłane do AI, na przykład **Edytuj**, **Kopiuj** i **Utwórz gałąź stąd**) i **Pod wiadomością** (wysyłają żądania do AI albo usługi głosowej lub tłumaczeniowej, więc mogą kosztować, na przykład **Wygeneruj ponownie** i **Przetłumacz**).
 
-Sekcja **Odpowiedzi** zawiera **Wyświetlaj odpowiedzi w miarę ich napływania (strumieniowanie)**, **Szybkość strumieniowania**, **Przycinaj niedokończone zakończenia modelu**, **Dodawaj nowy wiersz przed tekstem Pisz dalej** (domyślnie włączone) i **Wiadomości na stronę**. Zobacz [Wysyłanie wiadomości i streaming](../chats/sending-and-streaming.md). Sekcja **Myślenie** zawiera **Pokazuj myślenie w wiadomościach** i **Nie zwijaj myślenia**. O działaniach na wiadomościach przeczytasz w [Działania na wiadomości: edycja, usuwanie, swipe'y, ponowne generowanie](../chats/messages.md).
+Sekcja **Odpowiedzi** zawiera **Wyświetlaj odpowiedzi w miarę ich napływania (strumieniowanie)**, **Szybkość strumieniowania**, **Przycinaj niedokończone zakończenia modelu**, **Dodawaj nowy wiersz przed tekstem Pisz dalej** (domyślnie włączone) i **Wiadomości na stronę**. Zobacz [Wysyłanie wiadomości i streaming](../chats/sending-and-streaming.md). Sekcja **Myślenie** zawiera **Pokazuj myślenie w wiadomościach** i **Zachowuj rozwinięte myślenie**. O działaniach na wiadomościach przeczytasz w [Działania na wiadomości: edycja, usuwanie, swipe'y, ponowne generowanie](../chats/messages.md).
 
 ### Formatowanie tekstu
 
@@ -236,7 +236,7 @@ Zobacz [Skróty klawiszowe i gesty dotykowe](../home/shortcuts-and-gestures.md) 
 | **Serwer** | **Uruchom ponownie serwer** | |
 | **Limity czasu i ponawianie** | Czas oczekiwania na powolne backendy i **Ponawiaj nieudane wywołania dostawcy** | [Konfiguracja serwera](../CONFIGURATION.md) |
 | **Własne parametry żądań** | Opcje wielokrotnego użytku dla pól żądań specyficznych dla dostawcy | [Parametry generowania](../prompts/generation-parameters.md) |
-| **Lorebooki** | **Stabilne wybory lorebooka** i **Statystyki aktywacji lorebooka** | [Przełączniki funkcji](features.md) |
+| **Lorebooki** | **Stabilne wybory lorebooka** i **Statystyki lorebooków i narzędzi** | [Przełączniki funkcji](features.md) |
 | **Bezpieczeństwo** | Sekret administratora, **Zezwalaj na import własnych agentów**, **Zezwalaj na import rozszerzeń innych firm** i **Wczytuj w wiadomościach obrazy z innych stron** | [Dostęp zdalny](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
 | **Dostęp** | Zdalne logowanie, **Otwórz na telefonie lub tablecie** (adres i kod QR), **Dodaj urządzenie** oraz to, co ten serwer wpuszcza | [Dostęp zdalny](../REMOTE_ACCESS.md) |
 | **Multiplayer** | Wspólna gra na jednym czacie z różnych urządzeń (funkcja w trakcie tworzenia) | [Konfiguracja serwera](../CONFIGURATION.md) |
@@ -260,7 +260,7 @@ Ustawienie z oznaczeniem **Tylko na tym urządzeniu** obok nazwy jest zapisywane
 
 | Ustawienie                                                          | Gdzie                                         |
 | --- | --- |
-| **Rozmiar wyświetlania**, **Rozmiar czcionki czatu**                  | **Ustawienia → Wygląd → Czcionki i rozmiar tekstu** |
+| **Rozmiar wyświetlania**, **Rozmiar czcionki czatu**, **Rozmiar obrazów w czacie**                  | **Ustawienia → Wygląd → Czcionki i rozmiar tekstu** |
 | **Szerokość paska bocznego na komputerze** (ustawiana też przez przeciąganie krawędzi paska bocznego) | **Ustawienia → Wygląd → Układ** |
 | **Nowy układ**, **Pulsowanie akcentu**, **Tryb RGB**                  | **Ustawienia → Wygląd → Motyw**                |
 | **Ograniczone efekty renderowania**                                  | **Ustawienia → Wygląd → Efekty**               |

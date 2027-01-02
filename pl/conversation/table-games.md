@@ -2,7 +2,7 @@
 
 Zagraj w Last Card, szachy, pokera, bilard 8-Ball Pool, kółko i krzyżyk oraz papier-kamień-nożyce z postaciami z czatu Conversation. Aplikacja rozdaje karty lub ustawia planszę, pilnuje każdej reguły i sprawia, że każda zasiadająca postać opisuje swoje ruchy w swojej roli. Podczas gry nad polem wiadomości pojawia się plansza na żywo.
 
-Każda gra to opcjonalny pakiet. Zainstaluj te, które chcesz mieć, w **Agents → Agent organizer** (organizator agentów) i uruchom aplikację Marinara Engine ponownie, jeśli katalog o to poprosi. Gra, której nie zainstalowano, nie ma komendy slash, nie pojawia się w wyborze gier, a jej przełącznik **Commands** pozostaje ukryty.
+Każda gra to opcjonalny pakiet. Zainstaluj te, które chcesz mieć, w **Biblioteka → Agenci** i uruchom aplikację Marinara Engine ponownie, jeśli katalog o to poprosi. Gra, której nie zainstalowano, nie ma komendy slash, nie pojawia się w wyborze gier, a jej przełącznik **Komendy** pozostaje ukryty.
 
 Reguły dla każdej gry:
 
@@ -92,9 +92,9 @@ Kliknij **Start game**. W twojej kolejce wybierz jedno z proponowanych uderzeń,
 
 ## Tic-Tac-Toe i Rock-Paper-Scissors
 
-W grze **Tic-Tac-Toe** wybierz przeciwnika i to, czy grasz **X**, **O**, czy losowym znakiem. X rusza pierwszy. W swojej kolejce kliknij puste pole. Niedozwolone ruchy są blokowane, a wygrane i remisy są wykrywane.
+W grze **Kółko i krzyżyk** wybierz przeciwnika i to, czy grasz **X**, **O**, czy losowym znakiem. X rusza pierwszy. W swojej kolejce kliknij puste pole. Niedozwolone ruchy są blokowane, a wygrane i remisy są wykrywane.
 
-W grze **Rock-Paper-Scissors** wybierz przeciwnika i mecz do dwóch wygranych z trzech, pięciu lub siedmiu partii. W każdej rundzie wybierz **Rock**, **Paper** albo **Scissors**. Wybory pozostają ukryte, dopóki obie strony ich nie złożą, a potem aktualizują się wynik i licznik.
+W grze **Kamień, papier, nożyce** wybierz przeciwnika i mecz do dwóch wygranych z trzech, pięciu lub siedmiu partii. W każdej rundzie wybierz **Kamień**, **Papier** albo **Nożyce**. Wybory pozostają ukryte, dopóki obie strony ich nie złożą, a potem aktualizują się wynik i licznik.
 
 ## Blackjack, Five Letters i inne pakiety gier
 
@@ -111,7 +111,7 @@ Każda plansza ma przycisk X.
 - **Chess**: **Resign**. Najpierw pyta "Resign and end this game?".
 - **Poker**: **End game**. Najpierw pyta "End this poker game?". Po zakończeniu sesji przycisk nazywa się **Close**.
 - **8-Ball Pool**: **End game**. Najpierw pyta "End this pool game?". Po zakończeniu meczu przycisk nazywa się **Close**.
-- **Tic-Tac-Toe** i **Rock-Paper-Scissors**: użyj przycisku zamknięcia lub zakończenia planszy, aby wyczyścić mecz.
+- **Kółko i krzyżyk** i **Kamień, papier, nożyce**: użyj przycisku zamknięcia lub zakończenia planszy, aby wyczyścić mecz.
 
 Przedwczesne zakończenie gry usuwa jej stan i nie zapisuje zwycięzcy.
 

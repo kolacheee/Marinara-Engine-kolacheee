@@ -17,7 +17,7 @@ Der Charakter wird gespeichert, und an seiner Stelle öffnet sich der vollständ
 
 Verlässt du den neuen Charakter vor dem **Speichern**, fragt die App, ob du ihn speichern möchtest. Im klassischen Layout öffnet **Neuer Charakter** stattdessen das Fenster **Charakter erstellen**.
 
-Wenn du schon eine Kartendatei hast, klick stattdessen auf **Importieren**. Siehe [Charakterkarten importieren und exportieren](import-export.md). Um Charaktere anderer Leute zu finden, klick auf **Online suchen**. Siehe [Card Browser](bot-browser.md).
+Wenn du schon eine Kartendatei hast, klick stattdessen auf **Import / Export**. Siehe [Charakterkarten importieren und exportieren](import-export.md). Um Charaktere anderer Leute zu finden, klick auf **Online suchen**. Siehe [Card Browser](bot-browser.md).
 
 <a id="start-a-chat-with-your-character"></a>
 
@@ -50,7 +50,7 @@ Oben auf der Seite findest du die Bedienelemente, die du am meisten brauchst:
 
 Links stehen der Avatar (**Bild hinzufügen** und **Hochladen**), ein Feld für Titel oder Kommentar mit einer kurzen Kennzeichnung wie `Modern AU version`, eine Zeile mit Ersteller und Version, Tags und **Professor Mari fragen**. Daneben steht ein Vorschlag für das Feld, an dem du gerade arbeitest. Er ändert sich mit dem Feld: etwa **Hilf mir, das auszufüllen**, wenn es leer ist, oder **Das straffen**, wenn es lang ist.
 
-Darunter listet **Auf dieser Karte** die Teile auf, die die Karte verwendet: immer **Karte** (mit **Beschreibung** und **Dialog & Begrüßungen**), **Charakter-Lorebook** und **Details**, dazu alle weiteren Teile mit Inhalt, etwa **Bilder**. Klick auf einen Eintrag, um dorthin zu springen. Die leeren Teile haben ein **+**, in dieser Reihenfolge: **Spielervorbereitung**, **Bilder**, **Farben**, **Stimme**, **Conversation-Profil**, **Roleplay-Werte**, **Game Mode** und **Erweitert**. Klick auf einen, um ihn zur Seite hinzuzufügen.
+Darunter listet **Auf dieser Karte** die Teile auf, die die Karte verwendet: immer **Karte** (mit **Beschreibung** und **Dialog & Begrüßungen**), **Charakter-Lorebook** und **Details**, dazu alle weiteren Teile mit Inhalt, etwa **Bilder**. Klick auf einen Eintrag, um dorthin zu springen. Die leeren Teile haben ein **+**, in dieser Reihenfolge: **Spieler-Einrichtung**, **Bilder**, **Farben**, **Stimme**, **Conversation-Profil**, **Roleplay-Werte**, **Game Mode** und **Erweitert**. Klick auf einen, um ihn zur Seite hinzuzufügen.
 
 Während du unter **+ tag** ein Tag eingibst, erscheinen darunter passende Tags, die deine Bibliothek bereits verwendet. Klick auf eines (oder drück <kbd>↓</kbd> und <kbd>Enter</kbd>), um es in seiner vorhandenen Schreibweise hinzuzufügen. Unterscheidet sich dein eingegebenes Tag nur in der Groß- und Kleinschreibung von einem vorhandenen, übernimmt es dessen Schreibweise.
 
@@ -89,12 +89,13 @@ Die Abschnitte unten behandeln **Details**, **Karte**, **Bilder**, **Stimme** un
 
 **Bilder** bündelt alles rund um das Aussehen eines Charakters auf Bildern. Über die Schaltflächen oben springst du zum jeweiligen Bereich:
 
-- **Charakterbogen**: ein Referenzbild des Charakters. Klick auf **Verwalten**, um eines zu erstellen, hochzuladen oder auszuwählen, und aktiviere **Als Referenzbild verwenden**, damit es bei der Bildgenerierung dem Avatar vorgezogen wird. Siehe [Charakterbogen](sprites.md#character-sheet).
+- **Charakterbogen**: ein Referenzbild des Charakters. Klick auf **Verwalten**, um eines zu erstellen, hochzuladen oder auszuwählen, und aktiviere **Als Referenz für Illustrationen verwenden**, damit es bei der Bildgenerierung dem Avatar vorgezogen wird. Siehe [Charakterbogen](sprites.md#character-sheet).
 - **Selfie instructions**: optionale Vorgaben für die Conversation-Selfies dieses Charakters, etwa zum Kamerastil oder zu Gesichtsausdrücken. Auch Noodle und Slurp können sie verwenden, wenn du das in ihren Einstellungen einschaltest. Siehe [Selfies](../conversation/selfies.md).
 - **Sprites**: Gesichtsausdrücke, Ganzkörper-Sprites und Anruf-Clips. Siehe [Charakter-Sprites](sprites.md).
 - **Galerie**: Bilder und Videos, die beim Charakter gespeichert sind. Siehe [Galerien für Charaktere und Personas](galleries.md).
 
 **Bilder** einer Persona hat dieselben Bereiche, außer **Selfie-Anweisungen**.
+
 
 <a id="metadata-tab"></a>
 <a id="basics"></a>
@@ -116,10 +117,10 @@ Die Abschnitte unten behandeln **Details**, **Karte**, **Bilder**, **Stimme** un
 
 Das Panel **Versionsverlauf** liegt ebenfalls hier. Siehe [Versionsverlauf](#version-history).
 
+
 <a id="card-tab"></a>
 <a id="personality--story"></a>
 <a id="appearance"></a>
-
 <a id="card"></a>
 
 ## Karte
@@ -167,18 +168,28 @@ Begrüßungen und Beispielnachrichten können Bilder aus der Galerie des Charakt
 
 ### Ein Kartenfeld mit dem Zauberstab schreiben
 
-Über **Zusammenfassung**, **Beschreibung**, **Persönlichkeit**, **Hintergrundgeschichte**, **Aussehen** (beide Tabs), **Szenario**, **Öffentliche Zusammenfassung**, **Beispieldialog**, **Erste Nachricht** und jedem **Alternate Greeting** sitzt eine Zauberstab-Schaltfläche, die nur ein Symbol zeigt. Ihr Tooltip nennt das Feld, das sie schreibt.
+Über **Zusammenfassung**, **Beschreibung**, **Persönlichkeit**, **Hintergrundgeschichte**, **Aussehen** (beide Tabs), **Szenario**, **Öffentliche Zusammenfassung**, **Beispieldialog**, **Erste Nachricht** und jeder **Alternative Begrüßung** sitzt eine Zauberstab-Schaltfläche, die nur ein Symbol zeigt. Ihr Tooltip nennt das Feld, das sie schreibt.
 
 Bevor du anfängst: Richte eine funktionierende Textverbindung ein. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 1. Schreib Ideen, die erhalten bleiben sollen, in das Feld, etwa `smart, scientist, handsome`, oder lass es leer.
 2. Füll andere Kartenfelder aus, die die KI als Referenz nutzen soll. Du musst vorher nicht speichern.
-3. Klick auf den Zauberstab des Felds. Marinara fordert 100–300 Wörter für dieses Feld an (40–150 für **Persönlichkeit**, die eine knappe Zusammenfassung ist) und nimmt deinen Text als Ausgangsdetails. Der Tooltip des Zauberstabs zeigt den Umfang an. Beispieldialog fordert Beispielwechsel an. **Erste Nachricht** und jede **Alternative Begrüßung** fordern eine Eröffnungsnachricht an, die deine Antwort offenlässt. Für **Öffentliche Zusammenfassung** gibt es keine Wortvorgabe: Der Zauberstab formuliert den Rest der Karte ohne die privaten Teile neu. Die Länge richtet sich deshalb nach deiner Karte. Im Tab **Bild-Tags** unter **Aussehen** verwandelt der Zauberstab das Aussehen der Karte stattdessen in eine Zeile Bild-Tags. Siehe [Bild-Tags mit dem Zauberstab](#image-tags-from-the-wand).
-4. Bearbeite das Ergebnis und klick dann auf **Save**.
+3. Klick auf den Zauberstab des Felds. Marinara schreibt dieses Feld und nimmt deinen Text als Ausgangsdetails. Die Länge richtet sich danach, wie viel dein Text und die Karte hergeben. Hat das Feld ein Format, etwa Stichpunkte oder beschriftete Zeilen, oder fordert sein Text eines an, hält sich der Zauberstab daran.
+4. Bearbeite das Ergebnis und klick dann auf **Speichern**. Um den früheren Text zurückzuholen, klick auf **Rückgängig** in der Meldung, die erscheint, wenn der Zauberstab fertig ist.
 
-Der Zauberstab verwendet deine Standard-Textverbindung für Agenten oder, falls es keine gibt, deine Standard-Textverbindung. Eine eingerichtete Ausweichverbindung für Agenten gilt weiterhin.
+Einige Zauberstäbe schreiben etwas anderes:
 
-Der Zauberstab ersetzt nur das gewählte Feld in deinem ungespeicherten Entwurf. Schlägt die Generierung fehl, bleibt dein Text erhalten. Bearbeitest du das Feld während des Wartens oder wechselst zu einer anderen Karte, überschreibt ein verspätetes Ergebnis deine Arbeit nicht. Für den Zauberstab brauchst du Professor Mari nicht.
+| Feld | Was der Zauberstab schreibt |
+| --- | --- |
+| **Zusammenfassung** | Ein oder zwei Sätze aus dem Namen der Karte, **Beschreibung**, **Persönlichkeit**, **Hintergrundgeschichte** und **Szenario**. Sie ersetzen den Text im Feld. |
+| **Beispieldialog** | Zwei oder drei kurze Beispieldialoge. |
+| **Erste Nachricht** und **Alternative Begrüßung** | Eine Eröffnungsnachricht von ein bis drei Absätzen, die deine Antwort offenlässt. In einer leeren **Alternative Begrüßung** beginnt sie mit einer anderen Situation als deine übrigen Begrüßungen. |
+| **Öffentliche Zusammenfassung** | Der Rest der Karte ohne die privaten Teile. |
+| **Bild-Tags** unter **Aussehen** | Eine Zeile Bild-Tags. Siehe [Bild-Tags mit dem Zauberstab](#image-tags-from-the-wand). |
+
+Der Zauberstab nutzt das Modell mit der Aufgabe **Agenten** unter **Verbindungen** oder, falls es keines gibt, das Modell für **Main**. Schlägt dieses Modell fehl, übernimmt das unter **Falls es fehlschlägt** festgelegte Modell.
+
+Der Zauberstab ersetzt nur das gewählte Feld in deinem ungespeicherten Entwurf. Schlägt die Generierung fehl, bleibt dein Text erhalten. Bearbeitest du das Feld während des Wartens oder wechselst zu einer anderen Karte, überschreibt ein verspätetes Ergebnis deine Arbeit nicht. Auch **Rückgängig** lässt ein Feld in Ruhe, wenn du es nach dem Zauberstab geändert hast. Für den Zauberstab brauchst du Professor Mari nicht.
 
 <a id="image-tags-from-the-wand"></a>
 
@@ -208,12 +219,12 @@ Sobald ein Charakter einen Avatar hat, erscheint unter **Details** ein Werkzeug 
 
 Bevor du anfängst: Füg eine Verbindung zur Bildgenerierung hinzu. Die Schaltfläche für den KI-Avatar erscheint nur, wenn du eine hast. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
-1. Zeig mit der Maus auf die Avatar-Kachel und klick auf die Zauberstab-Schaltfläche. Das Fenster **Generate Character avatar** öffnet sich.
-2. Wähl eine **Image Generation Connection** (Verbindung zur Bildgenerierung).
+1. Zeig mit der Maus auf die Avatar-Kachel und klick auf die Zauberstab-Schaltfläche. Das Fenster **Charakter-Avatar generieren** öffnet sich.
+2. Wähl eine **Verbindung für Bildgenerierung**.
 3. Prüfe oder bearbeite den **Avatar-Prompt**. Er startet mit den **Bild-Tags** unter **Aussehen**, wenn **Für Bild-Prompts verwenden** angehakt ist und sie ausgefüllt sind. Andernfalls nutzt er **Aussehen**, dann **Beschreibung**, dann **Persönlichkeit** – das erste Feld, das Text enthält.
-4. Hat die Karte bereits einen Avatar, kannst du **Use current avatar as a reference** ankreuzen. Hat die Karte einen [Charakterbogen](sprites.md#character-sheet), kannst du **Charakterbogen als Referenz verwenden** ankreuzen und den Prompt leer lassen.
+4. Hat die Karte bereits einen Avatar, kannst du **Aktuellen Avatar als Referenz verwenden** ankreuzen. Hat die Karte einen [Charakterbogen](sprites.md#character-sheet), kannst du **Charakterbogen als Referenz verwenden** ankreuzen und den Prompt leer lassen.
 5. Klick auf **Generate**. Für einen weiteren Versuch klick auf **Regenerate**.
-6. Gefällt dir das Ergebnis, klick auf **Use Avatar**.
+6. Gefällt dir das Ergebnis, klick auf **Avatar verwenden**.
 
 Die Bildgröße stammt aus der Leinwand **Porträts** unter **Bibliothek → Chat-Setups → Bildeinstellungen → Leinwände**. Standardmäßig sind das 1024 mal 1024. Ist **Prompts vor dem Senden prüfen** an, erscheint vor jeder Anfrage ein Prüfschritt für den Prompt.
 
@@ -225,14 +236,14 @@ Die Bildgröße stammt aus der Leinwand **Porträts** unter **Bibliothek → Cha
 - **Preview** (Vorschau). Spielt eine kurze Zeile mit dieser Stimme ab. Die Zeile nennt den Namen des Charakters oder, falls einer eingetragen ist, den **Phonetic name**.
 - **Phonetic name**. Eine optionale Schreibweise, die nur die Aussprache korrigiert. Sie gehört zur Karte, klick also auf **Save**, um sie zu behalten.
 
-Ist Text to Speech aus oder teilen sich alle Charaktere eine Stimme, ersetzt ein kurzer Hinweis das Feld **Voice**. Bei einer gemeinsamen Stimme bietet der Hinweis **Use a voice per character** (eigene Stimme pro Charakter verwenden) an. **Open Text to Speech settings** (Text-to-Speech-Einstellungen öffnen) öffnet die Einstellungen der Aufgabe **Stimme** unter **Verbindungen**. Siehe [Text to Speech (TTS) einrichten](../media/tts-setup.md).
+Ist Text to Speech aus oder teilen sich alle Charaktere eine Stimme, ersetzt ein kurzer Hinweis das Feld **Stimme**. Bei einer gemeinsamen Stimme bietet der Hinweis **Eigene Stimme pro Charakter verwenden** an. **Einstellungen für Sprachausgabe öffnen** öffnet die Einstellungen der Aufgabe **Stimme** unter **Verbindungen**. Siehe [Text to Speech (TTS) einrichten](../media/tts-setup.md).
 
 ## Erweitert
 
 **Erweitert** enthält Prompt-Einstellungen. Lass sie bei einem normalen Charakter leer. Sie gelten in Conversation, Roleplay und Game Mode. In Conversation und Game liefert das Preset nur den Modus-Prompt (seinen Conversation- oder Game-Prompt). Es schaltet die Anweisungen nach dem Verlauf oder den Tiefen-Prompt des Charakters nicht aus.
 
 - **System-Prompt**. Charakterspezifische Anweisungen, die über den Charakterblock des aktiven Presets, den Conversation-Charakterkontext oder die Game-Charakterkarte hinzugefügt werden. Er ersetzt den Haupt-System-Prompt des Chats nicht, außer wie in SillyTavern: In einem Roleplay-Chat mit einem Charakter ersetzt ein System-Prompt mit `{{original}}` den **Main Prompt** des Presets. Dabei steht `{{original}}` für dessen Text.
-- **Post-History Instructions**. Text, der nach dem Chatverlauf steht, direkt bevor die KI schreibt, etwa „Stay in character“.
+- **Anweisungen nach dem Verlauf**. Text, der nach dem Chatverlauf steht, direkt bevor die KI schreibt, etwa „Stay in character“.
 - **Tiefen-Prompt**. Text, der in den Chatverlauf eingefügt wird. **Tiefe** gibt an, wie viele Nachrichten zurück: 0 ist direkt nach der neuesten Nachricht. Der Standard ist 4. **Rolle** ist **System**, **Nutzer** oder **Assistent**, standardmäßig System. Steht **Nachbearbeitung der Nachrichten** auf **Nachrichten derselben Rolle zusammenführen** (Standard), wird ein System-Tiefen-Prompt innerhalb der Nachricht gesendet, nach der er landet – deiner oder der KI-Nachricht. Siehe [Blick in den Prompt](../chats/peek-prompt.md).
 
 Der Abschnitt **Regex-Skripte** enthält Suchen-und-Ersetzen-Skripte für genau diesen einen Charakter. Siehe [Regex-Skripte](../extending/regex-scripts.md).
@@ -241,11 +252,11 @@ Der Abschnitt **Regex-Skripte** enthält Suchen-und-Ersetzen-Skripte für genau 
 
 ## Ein alternatives Feld in ausgewählten Chats verwenden
 
-Ein alternatives Feld gibt demselben Charakter in ausgewählten Chats eine andere Beschreibung, ein anderes Aussehen, eine andere Vorgeschichte oder ein anderes Detail. Alle anderen Chats behalten das Original. Unter jedem der acht Kartenfelder steht **Alternatives Feld hinzufügen**. Bei einem noch nicht hinzugefügten Feld fehlt diese Schaltfläche: Klick zuerst auf seine **+**-Schaltfläche am Ende des Abschnitts **Karte** (zum Beispiel **+ Hintergrundgeschichte**).
+Ein alternatives Feld gibt demselben Charakter in ausgewählten Chats eine andere Beschreibung, ein anderes Aussehen, eine andere Vorgeschichte oder ein anderes Detail. Alle anderen Chats behalten das Original. Unter **Beschreibung**, **Persönlichkeit**, **Hintergrundgeschichte**, **Szenario**, **Öffentliche Zusammenfassung**, **Aussehen** und **Beispieldialog** steht jeweils **Alternatives Feld hinzufügen**. Bei einem noch nicht hinzugefügten Feld fehlt diese Schaltfläche: Klick zuerst auf seine **+**-Schaltfläche am Ende des Abschnitts **Karte** (zum Beispiel **+ Hintergrundgeschichte**).
 
 1. Klick unter dem Feld, das du variieren möchtest, auf **Alternatives Feld hinzufügen**. Marinara kopiert den Text des Felds in eine neue Alternative.
 2. Optional: Klick auf ihren Titel, etwa **Hintergrundgeschichte – Alternative 1**, und gib einen Namen wie `Young` ein. Namen dürfen bis zu 60 Zeichen lang sein. Lässt du den Namen leer, bleibt der nummerierte Titel.
-3. Bearbeite die Alternative. Sie hat einen eigenen Zauberstab, der den Text der Alternative als Ausgangsdetails nimmt und das Originalfeld nicht ändert.
+3. Bearbeite die Alternative. Sie hat einen eigenen Zauberstab, der den Text und Namen der Alternative als Ausgangsdetails nimmt und das Originalfeld nicht ändert. Ohne Text und Namen schreibt er eine Version, die sich vom Original und deinen anderen Alternativen unterscheidet.
 4. Öffne **Active in 0 chats** (in 0 Chats aktiv) und kreuz die Chats an, die sie verwenden sollen. Aufgelistet werden nur Chats, in denen dieser Charakter vorkommt.
 5. Klick auf **Save**.
 
@@ -258,7 +269,7 @@ Regeln:
 - Eine leere Alternative leert das Feld in ihren Chats.
 - Eine Alternative für **Aussehen** hat eigene Tabs für **Prosa** und **Bild-Tags** mit einem eigenen Feld **Negative Tags**. In ihren Chats ersetzen ihre Tags und negativen Tags die der Karte. Sind ihre Tags leer oder nicht angehakt, verwenden Bild-Prompts die Prosa der Alternative, nie die Tags der Karte. Eine neue Alternative kopiert auch die Tags der Karte. Ihr Tab **Bild-Tags** hat einen eigenen Zauberstab, der Prosa und Tags der Alternative liest.
 - Chatspezifische Überschreibungen für Szenario und Bildaussehen haben weiterhin Vorrang.
-- Alternativen für **Summary** bleiben Metadaten und gehen nicht an die KI.
+- **Zusammenfassung** hat keine Alternativen. In früheren Versionen erstellte bleiben in der Karte und ihren Exporten erhalten, werden aber nicht verwendet.
 - Verlässt der Charakter einen Chat, pausiert die Zuordnung und wird wieder aktiv, wenn du den Charakter erneut hinzufügst.
 - Kartenexport, Import, Duplizieren und die Umwandlung zwischen Charakteren und Personas behalten den alternativen Text, entfernen aber die Häkchen bei den Chats. Backups des gesamten Profils behalten die Häkchen.
 
@@ -296,7 +307,7 @@ Weitere Steuerelemente im Panel:
 
 ## Von Agenten vorgeschlagene Kartenänderungen prüfen
 
-In einem Roleplay-Chat kann ein optionaler Agent anhand der Szene kleine Änderungen an Kartenfeldern vorschlagen. Dann öffnet sich das Fenster **Review Character Card Updates** (Kartenänderungen prüfen), und du entscheidest, was du behältst. Für jede vorgeschlagene Änderung gilt:
+In einem Roleplay-Chat kann ein optionaler Agent anhand der Szene kleine Änderungen an Kartenfeldern vorschlagen. Dann öffnet sich das Fenster **Änderungen an der Charakterkarte prüfen** (Kartenänderungen prüfen), und du entscheidest, was du behältst. Für jede vorgeschlagene Änderung gilt:
 
 - **Freigeben** übernimmt sie und fügt einen Eintrag im Versionsverlauf hinzu. Die Versionsnummer bleibt unverändert.
 - **Regenerate** lässt den Agenten einen neuen Versuch machen.

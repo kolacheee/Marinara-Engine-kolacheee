@@ -50,13 +50,13 @@ Wybór dotyczy tego agenta w tym czacie. Pasujące wpisy podlegają zwykłym reg
 
 ## Kiedy działają agenci
 
-Każdy agent działa w jednym punkcie wokół odpowiedzi, nazywanym jego **Pipeline Phase** (faza w potoku przetwarzania). Każdy wbudowany agent ma wartość domyślną. Można ją zmienić w edytorze agenta.
+Każdy agent działa w jednym punkcie wokół odpowiedzi, nazywanym jego **Faza potoku**. Każdy wbudowany agent ma wartość domyślną. Można ją zmienić w edytorze agenta.
 
 | Faza | Kiedy działa | Przykłady |
 | --- | --- | --- |
 | **Pre-generation** | Przed odpowiedzią. Może dodać kontekst do promptu. | Wyszukiwanie wiedzy |
 | **Parallel** | Równocześnie z odpowiedzią. Nie może jej zmienić. | Reakcje publiczności na żywo |
-| **Post-Processing** | Po odpowiedzi. Może ją odczytać, a agenci przepisujący mogą ją zmienić. | Większość trackerów, czyszczenie tekstu, obrazy |
+| **Przetwarzanie końcowe** | Po odpowiedzi. Może ją odczytać, a agenci przepisujący mogą ją zmienić. | Większość trackerów, czyszczenie tekstu, obrazy |
 
 Gdy ponawiasz uruchomienie agenta dla wcześniejszej odpowiedzi, silnik odtwarza wcześniejszy stan zapisanych [zmiennych czatu](../prompts/macros.md#chat-variables), korzystając ze zmian zapisanych przy każdej odpowiedzi. Ręczne zmiany w ustawieniach czatu nie są przypisane do żadnej odpowiedzi, więc agent może je nadal widzieć.
 
@@ -78,7 +78,7 @@ Niektóre modele myślą, zanim odpowiedzą. Ich myśli pokazują, dlaczego agen
 3. Otwórz zakładkę **Injections** w sekcji **Agent activity**.
 4. W części **Agent thoughts** (myśli agentów) kliknij agenta. Jeśli wykonał kilka wywołań, każde ma własną etykietę.
 
-Jeśli na liście widać, że agent nie wysłał myśli, jego model nie myślał albo ich nie udostępnił. Większość agentów myśli tylko wtedy, gdy konto, z którego korzystają, ma ustawiony poziom **Reasoning Effort** (poziom rozumowania). Zobacz [Parametry agentów](../prompts/generation-parameters.md#parameters-for-agents).
+Jeśli na liście widać, że agent nie wysłał myśli, jego model nie myślał albo ich nie udostępnił. Większość agentów myśli tylko wtedy, gdy konto, z którego korzystają, ma ustawiony poziom **Wysiłek rozumowania**. Zobacz [Parametry agentów](../prompts/generation-parameters.md#parameters-for-agents).
 
 Marinara pokazuje ostatnie 20 000 znaków myśli z każdego wywołania i nie zapisuje ich razem z czatem. Znikają, gdy zaczyna się następna odpowiedź, gdy użyjesz **Clear all** (wyczyszczenie wszystkich), gdy otworzysz inny czat i gdy odświeżysz stronę. Widać je też w konsoli serwera.
 
@@ -114,12 +114,12 @@ Otwórz **Biblioteka → Agenci**. Działa na komputerze i na telefonie.
 - **Wszystkie sekcje** zawęża listę do jednej sekcji, takiej jak **Aplikacje**, **Gry na czacie**, **Pomoc w pisaniu** albo **Trackery**, a **Wszystkie tryby** do jednego trybu czatu. **Szukaj agentów**, menu sortowania oraz **Lista** / **Galeria** działają na każdej liście.
 - **Zestawy startowe** instaluje gotowy zestaw agentów naraz. **Nowy agent** rozpoczyna tworzenie [własnego agenta](custom-agents.md).
 - Wybierz agenta, żeby zobaczyć jego opis, rozmiar pliku do pobrania, uprawnienia, zgodność i **Version history** (historia wersji). Kliknij **Get**, aby go zainstalować. Menu **⋯** zawiera opcję **Uninstall** (odinstalowanie).
-- Agent przeznaczony dla nowszej wersji aplikacji Marinara pokazuje **Needs app update** (wymaga aktualizacji aplikacji) zamiast **Pobierz**. Zaktualizuj aplikację, a potem go pobierz. **Zainstaluj wszystkie** pomija takiego agenta.
-- Menu **⋯** obok tytułu zawiera opcje **Update all** (aktualizacja wszystkich, gdy są dostępne aktualizacje), **Install All** (instalacja wszystkich), **Własne źródła** (gdy serwer na nie pozwala, zobacz [Repozytoria agentów i rozszerzenia zewnętrzne](agent-repositories.md)), **Refresh catalog** (odświeżenie katalogu) i **Odinstaluj wszystkie**.
+- Agent przeznaczony dla nowszej wersji aplikacji Marinara pokazuje **Wymaga aktualizacji aplikacji** zamiast **Pobierz**. Zaktualizuj aplikację, a potem go pobierz. **Zainstaluj wszystkie** pomija takiego agenta.
+- Menu **⋯** obok tytułu zawiera opcje **Zaktualizuj wszystko**, **Zainstaluj wszystkie**, **Własne źródła** (gdy serwer na nie pozwala, zobacz [Repozytoria agentów i rozszerzenia zewnętrzne](agent-repositories.md)), **Odśwież katalog** i **Odinstaluj wszystkie**.
 
-Formularz nowego czatu i **Ustawienia czatu → Agenci** grupują zainstalowanych agentów w tych samych sekcjach, a dodatkowo w sekcji **Własni agenci** na agentów, których tworzysz. **Apps** to pakiety z własną zakładką Home, takie jak Noodle i Slurp. Używa się ich osobno, zamiast dodawać je do czatu.
+Formularz nowego czatu i **Ustawienia czatu → Agenci** grupują zainstalowanych agentów w tych samych sekcjach, a dodatkowo w sekcji **Własni agenci** na agentów, których tworzysz. **Aplikacje** to pakiety z własną zakładką Home, takie jak Noodle i Slurp. Używa się ich osobno, zamiast dodawać je do czatu.
 
-Pakiet oznaczony **Rules** (zasady) nie jest agentem. Dodaje zestaw zasad trybu Game Mode, na przykład 5e (SRD 5.1), który wybiera się w **Rules** podczas tworzenia gry. Zobacz [Gra z zestawem zasad](../game/rulesets.md). Pakiet 5e jest wersją podglądową, więc katalog pokazuje go tylko w aplikacji Engine na gałęzi `staging`.
+Pakiet oznaczony **Zasady** nie jest agentem. Dodaje zestaw zasad trybu Game Mode, na przykład 5e (SRD 5.1), który wybiera się w **Zasady** podczas tworzenia gry. Zobacz [Gra z zestawem zasad](../game/rulesets.md). Pakiet 5e jest wersją podglądową, więc katalog pokazuje go tylko w aplikacji Engine na gałęzi `staging`.
 
 Odinstalowanie pakietu usuwa jego kod i ustawienia, ale zachowuje wiadomości i historię czatów. Usunięcie własnego agenta jest nieodwracalne.
 

@@ -49,7 +49,7 @@
 - **Chat name**(チャット名):チャット一覧に表示される名前です。クリックすると名前を変更できます。モデルには一切送られません。
 - **チャットの分岐**: 分岐の切り替え、名前変更、エクスポート、インポートができます。[チャットの分岐](branches.md)を参照してください。
 - **Connection**(接続): このチャットで返信するモデルです。下記を参照してください。
-- **Card Field Alternatives**(カード項目の代替):このチャットで使うカード項目の代替版を選びます。[選んだチャットで代替項目を使う](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats)を参照してください。
+- **カード項目の代替**:このチャットで使うカード項目の代替版を選びます。[選んだチャットで代替項目を使う](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats)を参照してください。
 - **プロンプトプリセット**:このチャットで使う、保存済みのプロンプト構成です。ゲームでは、物語のスタイル、暴力表現、コンテンツの境界線、レーティングのガイドラインも含まれます。[ゲーム中の変更](../game/story-settings.md#change-them-during-a-game)を参照してください。
 - **プリセットの変数**:このチャットのプロンプトプリセットの変数を選びます。[プリセットの変数](../prompts/preset-variables.md)を参照してください。(プリセットに変数があるRoleplay。)
 - **詳細パラメーター**: temperatureなどの生成設定を、このチャットだけ上書きします。[生成パラメーター](../prompts/generation-parameters.md)を参照してください。
@@ -59,15 +59,16 @@
 - **Ruleset**(ルールセット): 卓上ルールセットでチャットを遊びます。ダイス判定とキャラクターシートを使います。[Roleplay: ルールセットで遊ぶ](../roleplay/rulesets.md)を参照してください。(Roleplay)
 - **Party**(パーティー): **Persona**と**Characters**の代わりに、両方を1か所にまとめたものです。(Game)
 - **グループチャット**: グループで誰が発言するかを決めます。[グループチャット](group-chats.md)を参照してください。(キャラクターが2人以上いるチャット)
+- **シナリオの上書き**: キャラクターのシナリオの代わりに、このチャット専用のシナリオを使います。[シナリオの上書き](group-chats.md#scenario-override-roleplay)を参照してください。(キャラクターが1人のRoleplay。グループでは**グループチャット**にあります)
 - **範囲限定の正規表現スクリプト**: キャラクターに属する正規表現スクリプトを、チャットごとに制御します。[正規表現スクリプト](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting)を参照してください。(チャットのキャラクターが範囲限定のスクリプトを持つ場合にだけ表示)
 - **チャット変数**: `{{name}}`で再利用する、名前付きのテキストです。下記を参照してください。
 - **接続済みチャット**: チャットを別のチャットにつなぎます。[接続チャット](connected-chats.md)を参照してください。
 - **Lorebooks**(ロアブック): 世界の設定を結び付けます。[ロアブックの概要](../lorebooks/overview.md)を参照してください。
 - **Summaries**(チャットの要約): 要約を確認、作成します。[Memory Recallとチャットの要約](../agents/memory.md#summaries-in-roleplay)を参照してください。(要約を使える場合)
-- **Active context**(アクティブコンテキスト): このチャットで有効なロアブック、Chat Summaryのエントリー、その他のコンテキストを表示します。[トークン予算と再帰](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context)と[返信に使われた要約の確認](../agents/memory.md#see-which-summaries-a-reply-used)を参照してください。
+- **アクティブなコンテキスト**: このチャットで有効なロアブック、Chat Summaryのエントリー、その他のコンテキストを表示します。[トークン予算と再帰](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context)と[返信に使われた要約の確認](../agents/memory.md#see-which-summaries-a-reply-used)を参照してください。
 - **Agents**(エージェント): 補助機能をオンにします。[エージェント: チャットを支えるAIヘルパー](../agents/agents-overview.md)を参照してください。
-- **Agent activity**(エージェントの動作): エージェントが行ったことを表示します。トラッカーの再実行、エージェントの再試行や停止、トラッカーの消去ができます。[エージェントの動作](../roleplay/getting-started.md#agent-activity)を参照してください。(Roleplayで、エージェントまたはAdvanced Memoryがオンの場合)
-- **Author's Notes**(作者ノート): モデルが毎ターン読むメモです。[Author's Notes](../roleplay/getting-started.md#authors-notes)を参照してください。(Roleplay)
+- **エージェントの動作状況**: エージェントが行ったことを表示します。トラッカーの再実行、エージェントの再試行や停止、トラッカーの消去ができます。[エージェントの動作](../roleplay/getting-started.md#agent-activity)を参照してください。(Roleplayで、エージェントまたはAdvanced Memoryがオンの場合)
+- **作者の注記**: モデルが毎ターン読むメモです。[Author's Notes](../roleplay/getting-started.md#authors-notes)を参照してください。(Roleplay)
 - **Background**(背景):チャットの背景画像です。Roleplayには、雨や雪などの天候を手動で始める**天候のエフェクト**もあります。(Roleplay、Game)
 - **Gallery**: チャットの画像と動画です。[チャットのギャラリー](chat-gallery.md)を参照してください。
 - **Widgets**(ウィジェット): ゲームに表示するHUDウィジェットを選びます。(Game)
@@ -79,7 +80,7 @@
 - **Translation**(翻訳): メッセージの自動翻訳です。[メッセージの翻訳](../integrations/message-translation.md)を参照してください。
 - **使用量**: このチャットで使ったトークン数と、サービスが報告する場合は費用を表示します。[チャットの使用量を確認する](#see-what-a-chat-used)を参照してください。
 
-Conversationのチャットには、Autonomous Messaging(キャラクターから先にメッセージを送る機能)、Commands(キャラクターが自分から行う操作)、**Automatic Summarization**(自動要約)、メモのセクションもあります。これらは[Conversationモード:はじめに](../conversation/getting-started.md)を参照してください。
+Conversationのチャットには、Autonomous Messaging(キャラクターから先にメッセージを送る機能)、Commands(キャラクターが自分から行う操作)、**要約**もあります。これらは[Conversationモード:はじめに](../conversation/getting-started.md)を参照してください。
 
 ## チャットのモデルを選ぶ
 
@@ -121,13 +122,13 @@ Conversationのチャットには、Autonomous Messaging(キャラクターか�
 
 メッセージには入力したタグがそのまま表示され、モデルだけが値を見ます。名前のルールや`{{setvar}}`との関係については、[チャット変数](../prompts/macros.md#chat-variables)を参照してください。
 
-変数が多いときは、**Search and edit all in the State Editor**(State Editorですべて検索・編集)をクリックします。すべての変数が一覧で表示され、検索、編集、JSONでのまとめて貼り付け、保存前の変更の確認ができます。[State Editor](../roleplay/hud-and-trackers.md#the-state-editor)を参照してください。
+変数が多いときは、**状態エディターですべて検索・編集**をクリックします。すべての変数が一覧で表示され、検索、編集、JSONでのまとめて貼り付け、保存前の変更の確認ができます。[State Editor](../roleplay/hud-and-trackers.md#the-state-editor)を参照してください。
 
 ## チャットセットアップ
 
 チャットセットアップとは、チャットの設定をまとめて保存し、ほかのチャットに適用できるようにしたものです。コンピューターでは、チャットセットアップのバーはパネル上部の**編集**の中にあります。Gameでは表示されません。保存、適用、インポート、エクスポート、デフォルトの選択については、[チャットセットアップ](settings-profiles.md)で説明しています。
 
-## Help、トラッカー、Reset View
+## ヘルプ、トラッカー、表示のリセット
 
 これらのボタンはタイトルバーにあります。
 
@@ -136,7 +137,7 @@ Conversationのチャットには、Autonomous Messaging(キャラクターか�
 - **Favorite layout**(お気に入りレイアウト、ピン)は、この配置を新しいチャット用に保存します。[新しいチャットのレイアウトを選ぶ](windows-and-layouts.md#choose-a-layout-for-new-chats)を参照してください。
 - **トラッカーパネル**(サイコロ)は、エージェントまたはAdvanced Memoryを使うRoleplayチャットで、パネルのオンとオフを切り替えます。チャット設定がドッキングでもフローティングでも、タイトルバーにあります。**クイック設定**表示の**トラッカーパネル**スイッチ(**エージェント**と**翻訳**の隣)と、**エージェント → トラッカーの制御**の**トラッカーパネル**行は同じスイッチです。**設定を検索**や**Ctrl+K**で「トラッカー」と検索しても見つかります。コンピューターでは、パネルはチャットの横に開きます(横向きのiPadではチャットの端に重なります)。スマートフォンや、縦向き・横向きどちらのタブレットでも、上部バーの下のシーンバーから開けます。**設定 → Roleplay → トラッカーパネル**の設定も変わります。
 
-トラッカーパネルを表示していない場合、コンピューターのトラッカーは[Trackersウィンドウ](../roleplay/hud-and-trackers.md#the-trackers-window)を使います。メッセージの横に十分な空きがなければ、小さな**Trackers**ボタンとして始まります。トラッカーパネルを再び表示するには、サイコロを使ってください。
+トラッカーパネルを表示していない場合、コンピューターのトラッカーは[Trackersウィンドウ](../roleplay/hud-and-trackers.md#the-trackers-window)を使います。メッセージの横に十分な空きがなければ、小さな**トラッカー**ボタンとして始まります。トラッカーパネルを再び表示するには、サイコロを使ってください。
 
 ## ウィンドウとレイアウト
 
@@ -148,7 +149,7 @@ Conversationのチャットには、Autonomous Messaging(キャラクターか�
 <a id="the-phones-chat-tools-menu"></a>
 <a id="changing-how-chat-windows-look"></a>
 
-コンピューターでは、Chat Settingsは[移動、サイズ変更、ピン留め、ロック](windows-and-layouts.md#move-pin-and-lock-a-chat-window)ができるウィンドウで、[どのセクションも独立したウィンドウに切り離せます](windows-and-layouts.md#pop-a-section-out-into-its-own-window)。[チャットごとにレイアウトを記憶し](windows-and-layouts.md#each-chat-keeps-its-own-layout)、**Reset view**の隣の星で、[新しいチャット用のお気に入りレイアウト](windows-and-layouts.md#choose-a-layout-for-new-chats)を保存できます。[ウィンドウ、パネル、レイアウト](windows-and-layouts.md)の[スマートフォンのチャットツールメニュー](windows-and-layouts.md#the-phones-chat-tools-menu)と[チャットウィンドウの外観を変える](windows-and-layouts.md#change-how-chat-windows-look)も参照してください。
+コンピューターでは、Chat Settingsは[移動、サイズ変更、ピン留め、ロック](windows-and-layouts.md#move-pin-and-lock-a-chat-window)ができるウィンドウで、[どのセクションも独立したウィンドウに切り離せます](windows-and-layouts.md#pop-a-section-out-into-its-own-window)。[チャットごとにレイアウトを記憶し](windows-and-layouts.md#each-chat-keeps-its-own-layout)、**表示をリセット**の隣の星で、[新しいチャット用のお気に入りレイアウト](windows-and-layouts.md#choose-a-layout-for-new-chats)を保存できます。[ウィンドウ、パネル、レイアウト](windows-and-layouts.md)の[スマートフォンのチャットツールメニュー](windows-and-layouts.md#the-phones-chat-tools-menu)と[チャットウィンドウの外観を変える](windows-and-layouts.md#change-how-chat-windows-look)も参照してください。
 
 ## 関連ガイド
 

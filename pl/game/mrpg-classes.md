@@ -15,7 +15,7 @@ Przebieg walki z klasami MRPG opisuje część [Walki w grze MRPG](combat.md#bat
 
 - Każda postać szkoli się w dwóch z ośmiu **drzewek**: wybranym przez ciebie **głównym drzewku** i **siostrzanym drzewku**, które otwiera jej temperament.
 - Rozpoczyna grę w podstawowej klasie swojego głównego drzewka, na poziomie 1.
-- Wygrywanie walk daje doświadczenie. Statystyki postaci wynikają z jej **aktywnej klasy** i rosną, gdy ta klasa zdobywa poziomy.
+- Wygrywanie walk daje doświadczenie. Statystyki postaci wynikają z jej **Aktywna klasa** i rosną, gdy ta klasa zdobywa poziomy.
 - Na poziomie klasy 10 klasę można awansować do klasy zaawansowanej, a na poziomie 20 do klasy mistrzowskiej. Najwyższy poziom to 30.
 - Poza walką postać może przełączyć się na dowolną odblokowaną klasę i przenieść maksymalnie cztery umiejętności z innych klas, w których się szkoliła.
 
@@ -59,7 +59,7 @@ Zakładka **Classes** (klasy) arkusza postaci opisuje każdą klasę i wymienia 
 
 ## Wybieranie drzewek postaci
 
-**Główne drzewko.** Wybierz je przed grą w bloku **MRPG** sekcji **Game stats** (statystyki gry) na karcie postaci z biblioteki albo persony (zobacz [Wybory MRPG na karcie](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Jeśli pozostawisz opcję **Auto**, Marinara wybiera drzewko na podstawie opisu postaci, a w grze również jej klasy i zdolności. Postać, której karta nie wskazuje żadnego drzewka, zaczyna jako Blade. Dopóki postać nie zdobędzie pierwszego punktu doświadczenia, drzewko można też zmienić w grze na zakładce **Classes** jej arkusza, w polu **Main tree** (główne drzewko).
+**Główne drzewko.** Wybierz je przed grą w bloku **MRPG** zakładki **Statystyki** na karcie postaci z biblioteki albo persony (zobacz [Wybory MRPG na karcie](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Jeśli pozostawisz opcję **Auto**, Marinara wybiera drzewko na podstawie opisu postaci, a w grze również jej klasy i zdolności. Postać, której karta nie wskazuje żadnego drzewka, zaczyna jako Blade. Dopóki postać nie zdobędzie pierwszego punktu doświadczenia, drzewko można też zmienić w grze na zakładce **Klasy** jej arkusza, w polu **Główne drzewko**.
 
 **Mocne i słabe statystyki.** Ta sama sekcja karty pozwala wybrać maksymalnie dwie statystyki, w których postać jest **Strong in** (mocna), i jedną, w której jest **Weak in** (słaba). Każda gra od nowa losuje ukryte tempo rozwoju każdej postaci. Te wybory zwiększają lub zmniejszają szanse rozwoju wybranych statystyk podczas losowania. Nie ustawiają wartości statystyk.
 
@@ -128,7 +128,7 @@ Broń decyduje o statystykach ataku: kostur, różdżka albo magiczny katalizato
 
 **Oswojeni towarzysze.** Tracker może oswoić w walce osłabioną dziką bestię. Trafia ona do jego towarzyszy widocznych na zakładce **Status**, których może być maksymalnie osiem. Gdy aktywna jest klasa Tracker albo Huntsmaster, aktywny towarzysz podnosi tę statystykę postaci, która odpowiada jego najsilniejszej statystyce. Bestie na wyższym poziomie i bestie elitarne dają większą premię. Jeśli masz już ośmiu towarzyszy, wypuść jednego, żeby zatrzymać nowego. Aktywnego towarzysza możesz zmienić poza walką.
 
-**Trwała śmierć.** Gdy opcja **Permadeath** (trwała śmierć; opcja konfiguracji w kroku **World** kreatora, domyślnie wyłączona) jest włączona, członek drużyny, który padnie w walce i nie zostanie uratowany przed jej końcem, umiera na stałe. Gdy jest wyłączona, powaleni członkowie drużyny wstają po walce.
+**Trwała śmierć.** Gdy opcja **Trwała śmierć** (opcja konfiguracji w sekcji **Świat** na stronie konfiguracji, domyślnie wyłączona) jest włączona, członek drużyny, który padnie w walce i nie zostanie uratowany przed jej końcem, umiera na stałe. Gdy jest wyłączona, powaleni członkowie drużyny wstają po walce.
 
 <a id="skill-checks"></a>
 

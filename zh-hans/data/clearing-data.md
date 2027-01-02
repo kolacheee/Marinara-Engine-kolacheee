@@ -42,7 +42,7 @@
 | **Lorebooks**(世界书) | 所有世界书、条目和文件夹。 |
 | **Presets**(预设) | 所有提示词预设和预设文件夹，**Marinara's Universal Preset**(Marinara 通用预设) 除外，它会恢复为内置版本。 |
 | **Connections**(连接) | 所有已保存的连接，以及与之关联的模型选择和语音设置。 |
-| **Automation & add-ons**(自动化与插件) | 所有智能体设置、自定义工具、正则脚本及其文件夹，以及已同步的主题。不包括 Personal Extensions(个人扩展) 或 External Extensions。 |
+| **自动化与附加功能** | 所有智能体设置、自定义工具、正则脚本及其文件夹，以及已同步的主题。不包括 Personal Extensions(个人扩展) 或 External Extensions。 |
 | **Media & assets**(媒体与素材) | 背景、头像、立绘、图库、场景视频、字体和知识源文件。 |
 
 更多细节：
@@ -50,14 +50,14 @@
 - **Chats & messages** 还会删除备选回复（同一条消息上保留的多个回答）、记忆、智能体结果、游戏状态和聊天图片。
 - **Characters** 和 **Personas** 还会删除 2D 和 3D 虚拟形象模型。
 - **Presets** 还会删除它们的分组、分区和变量。**Marinara's Universal Preset** 会保留；如果另一个预设是默认预设，它会成为默认预设。对它的修改会被内置版本替换。
-- **Connections** 还会清除语音合成和语音识别设置、你为各项功能选择的模型，以及在 **3D Avatars** 页面保存的 Tripo API 密钥。
+- **连接** 还会清除语音合成和语音识别设置，以及你为各项功能选择的模型。
 - **Automation & add-ons** 还会删除智能体结果、智能体记忆、智能体文件夹和智能体首页小组件。
 - **Media & assets** 还会删除素材列表和聊天图片。
 - 知识源文件是你为知识智能体上传的文件。已同步的主题是你在 Marinara 中保存的自定义主题，包括下载的入门主题。入门主题可以从主题图库重新下载。
 
 有些类别还会删除从类别名称看不出来的文件。即使你没有勾选 **Characters** 或 **Personas**，**Chats & messages** 也会删除整个 `gallery` 文件夹，包括角色和用户角色的图库图片。
 
-清除操作不会影响你的其他设置、`backups/` 文件夹或 `.encryption-key` 文件。Personal Extensions、Game Mode 素材、自定义 emoji 和贴纸、通知音、世界书、预设、智能体和连接的图片，以及长期记忆文件也会保留。参见[Marinara 的数据保存在哪里](where-data-is-stored.md)。
+清除操作不会影响你的其他设置、`backups/` 文件夹或 `.encryption-key` 文件。Personal Extensions、Game Mode 素材、自定义 emoji 和贴纸、通知音、世界书、预设、智能体和连接的图片，以及已安装智能体保存的文件，例如长期记忆和通话片段也会保留。参见[Marinara 的数据保存在哪里](where-data-is-stored.md)。
 
 ## Professor Mari 始终保留
 

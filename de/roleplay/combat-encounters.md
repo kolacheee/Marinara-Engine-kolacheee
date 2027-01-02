@@ -6,9 +6,9 @@ Eine Kampfbegegnung gibt einer Roleplay-Szene einen zugbasierten Kampfbildschirm
 
 Ein Agent ist ein Helfer, der neben den Antworten mitläuft. Der Agent **Combat** (Kampf) bringt die Kampffunktion mit. Standardmäßig ist er aus, du schaltest ihn also pro Chat ein.
 
-Bevor du anfängst: Installiere **Combat** über **Agenten → Agentenverwaltung**.
+Bevor du anfängst: Installiere **Combat** über **Bibliothek → Agenten**.
 
-1. Öffne den Chat. Öffne **Chat settings** (Chat-Einstellungen) über die Schieberegler-Schaltfläche im Chat.
+1. Öffne den Chat. Öffne **Chat-Einstellungen** (oben rechts).
 2. Wechsle zu **Agents** (Agenten).
 3. Schalte **Enable agents** (Agenten aktivieren) ein, falls es aus ist.
 4. Füge den Agenten **Combat** aus den Listen unter dem Schalter hinzu.
@@ -54,7 +54,7 @@ Wenn es nicht funktioniert hat: Liefert die KI Daten, die die App nicht lesen ka
 
 - **Conclude** (abschließen) in der Kopfleiste beendet den Kampf vorzeitig. Ein Fenster fragt nach einer Bestätigung, danach wird eine Kampfzusammenfassung in den Chat geschrieben.
 - Das **X** in der Kopfleiste schließt und verwirft den Kampf, nach einer Rückfrage im Fenster **End combat**. Eine Zusammenfassung wird nicht geschrieben.
-- Gewinnt eine Seite, zeigt ein Banner **VICTORY**, **DEFEAT**, **FLED** oder **INTERRUPTED**. Eine Zusammenfassung wird in deinem Stil aus **Summary narration** in den Chat geschrieben. Sobald sie fertig ist, klick auf **Close combat window** (Kampffenster schließen).
+- Gewinnt eine Seite, zeigt ein Banner **Sieg**, **Niederlage**, **GEFLOHEN** oder **UNTERBROCHEN**. Eine Zusammenfassung wird in deinem Stil aus **📜 Zusammenfassende Erzählung** in den Chat geschrieben. Sobald sie fertig ist, klick auf **Kampffenster schließen**.
 
 Schlägt die Zusammenfassung fehl, heißt die Schaltfläche **Close anyway**. Klick darauf, um ohne Zusammenfassung in die Szene zurückzukehren.
 

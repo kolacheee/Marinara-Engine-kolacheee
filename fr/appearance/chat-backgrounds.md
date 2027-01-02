@@ -42,7 +42,7 @@ Dans le sélecteur du chat, toucher une image ou cliquer dessus l'utilise dans c
 
 ### Importer un arrière-plan
 
-1. Dans la fenêtre **Background Library**, repère **Import Backgrounds** (importer des arrière-plans) à côté du champ de recherche.
+1. Dans la fenêtre **Bibliothèque de fonds**, repère **Importer des fonds** à côté du champ de recherche.
 2. Touche-le ou clique dessus, puis choisis des fichiers image. Tu peux en choisir plusieurs d'un coup. Sur ordinateur, tu peux aussi y déposer des fichiers.
 3. Attends. **Importing…** s'affiche pendant l'opération.
 
@@ -55,7 +55,7 @@ Chaque fichier doit être au format JPG, PNG, GIF, WebP ou AVIF et peser au plus
 - **Search backgrounds** (chercher des arrière-plans) filtre par nom, par tag ou par source. Une ligne de comptage indique combien d'images correspondent, par exemple "3 of 20 backgrounds". Clique sur la croix dans le champ pour l'effacer.
 - **Sort backgrounds** (trier les arrière-plans) propose **Manual order** (ordre manuel), **A-Z**, **Z-A**, **Newest** et **Oldest**. Avec **Manual order**, fais glisser les images pour les réordonner, ou appuie sur <kbd>Alt</kbd>+<kbd>Up</kbd> ou <kbd>Alt</kbd>+<kbd>Down</kbd> sur une image qui a le focus.
 - Les pastilles de dossier **All folders** (tous les dossiers), **Favorites** (favoris) et **Unfiled** (sans dossier), plus une pastille par dossier, filtrent par dossier.
-- Côté tags, **All** efface les filtres de tags. Déplie **Tags** et choisis un ou plusieurs tags. Une image correspond dès qu'elle porte l'un des tags choisis.
+- Côté tags, **Tous** efface les filtres de tags. Déplie **Tags** et choisis un ou plusieurs tags. Avec **Tous (ET)**, le choix par défaut, une image doit porter tous les tags choisis. Avec **Au moins un (OU)**, un seul suffit.
 
 - **Versions** (le bouton avec les calques) apparaît dès que la bibliothèque contient des versions d'une image selon la météo ou l'heure. Désactivé, ces versions restent sous leur image d'origine. Activé, chacune est une image à part entière dans la grille, avec son propre menu **⋯**. Voir [Arrière-plans créés par Illustrator](../media/scene-backgrounds.md).
 
@@ -84,7 +84,7 @@ Pendant la lecture des images, la barre supérieure affiche **Au travail**. Cliq
 
 Les dossiers organisent la bibliothèque sans déplacer ni masquer les fichiers image.
 
-1. Clique sur **New Folder** (nouveau dossier), saisis un nom et clique sur **Add** (ajouter).
+1. Clique sur **Nouveau dossier**, saisis un nom et clique sur **Ajouter**.
 2. Touche le bouton **Move to folder** (déplacer vers un dossier) d'une image et choisis le dossier. Tu peux aussi faire glisser l'image sur une pastille de dossier. Sur téléphone ou tablette, appuie longuement sur l'image, puis fais-la glisser.
 3. Pour sortir une image de son dossier, fais-la glisser sur **Unfiled**.
 4. Sélectionne une pastille de dossier pour afficher les boutons crayon (**Rename folder**, renommer le dossier) et corbeille (**Delete folder**, supprimer le dossier).
@@ -132,12 +132,12 @@ Si c'était l'arrière-plan du chat en cours ou l'arrière-plan Roleplay par dé
 
 L'arrière-plan Roleplay par défaut est l'image avec laquelle démarre chaque nouveau chat Roleplay.
 
-1. Dans la fenêtre **Background Library**, repère l'image.
+1. Dans la fenêtre **Bibliothèque de fonds**, repère l'image.
 2. Clique sur son icône d'épingle (**Set as default for new Roleplay chats**, définir par défaut pour les nouveaux chats Roleplay).
 
 La miniature affiche l'étiquette **Default** (par défaut). Pour annuler, clique de nouveau sur l'épingle de cette image, ou clique sur **Reset Roleplay default** (réinitialiser l'arrière-plan Roleplay par défaut) au-dessus de la grille. Ce bouton n'apparaît que si ton arrière-plan par défaut diffère de celui intégré.
 
-## Background Blur
+## Flou de l'arrière-plan
 
 Le réglage **Flou de l'arrière-plan** adoucit l'arrière-plan derrière le chat pour rendre le texte plus lisible. Il s'applique aux arrière-plans de tous les modes de chat.
 

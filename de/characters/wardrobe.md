@@ -108,10 +108,10 @@ Tags, die keine Schlüsselwörter sind, kennzeichnen Einträge nur für dich und
 
 ## Eine Garderobe importieren oder exportieren
 
-Klick in der **Garderobe** auf **Import / Export** (Importieren / Exportieren), um **Import / Export wardrobe** (Garderobe importieren / exportieren) zu öffnen.
+Öffne das Menü **⋯** neben der Überschrift **Garderobe**.
 
-- **Export JSON** (JSON exportieren) lädt die Outfits und Verwandlungen der Karte als eine JSON-Datei herunter. Kreuze **Include N pictures** (N Bilder einschließen) an (N steht für die Anzahl der Bilder), um die Referenz- und Avatarbilder in die Datei aufzunehmen. Dadurch wird sie größer.
-- **Import JSON** (JSON importieren) lädt Einträge aus einem Marinara-Garderobenexport, einer Slurp-Garderobe, einer Charakterkarten-JSON-Datei oder einer Liste von Outfits. Zieh Dateien auf das Feld oder füge JSON ein und klick dann auf **Preview items** (Einträge in der Vorschau ansehen). Kreuze die gewünschten Einträge an und klick auf **Import N items** (N Einträge importieren). Schalte **Replace current wardrobe** (aktuelle Garderobe ersetzen) ein, um deine Einträge zu ersetzen, statt die neuen dahinter anzufügen.
+- **JSON exportieren** lädt die Outfits und Verwandlungen der Karte als eine JSON-Datei herunter. **JSON mit N Bildern exportieren** (N steht für die Anzahl der Bilder) nimmt auch die Referenz- und Avatarbilder in die Datei auf. Dadurch wird sie größer.
+- **JSON-Datei importieren…** lädt Einträge aus einem Marinara-Garderobenexport, einer Slurp-Garderobe, einer Charakterkarten-JSON-Datei oder einer Liste von Outfits. **JSON einfügen…** übernimmt denselben Text aus deiner Zwischenablage. In beiden Fällen öffnet sich direkt im Abschnitt **Garderobe** eine Liste: Hake die gewünschten Einträge an und füge sie hinzu.
 
 Einträge über der Grenze von 100 werden ausgelassen. Klick auf **Speichern**, um die importierten Einträge zu behalten.
 

@@ -13,7 +13,7 @@ Karta może też zadawać pytania o postać. Odpowiedzi na nie zapisują się w 
 ## Konfiguracja po stronie autora
 
 1. Otwórz postać w edytorze **Character editor**. Zobacz [Tworzenie i edycja postaci](creating-and-editing-characters.md).
-2. Otwórz sekcję **Player setup** w grupie **How they talk** (jak rozmawiają).
+2. W sekcji **Na tej karcie** kliknij **+ Konfiguracja gracza** (w układzie klasycznym otwórz zakładkę **Konfiguracja gracza** obok **Karta**).
 3. Włącz przełącznik **Ask players these questions** (zadawaj graczom te pytania). Pod przełącznikiem pojawia się krótki poradnik **How player setup works** (jak działa Player setup).
 
 Wyłączenie przełącznika ukrywa pola funkcji Player setup, ale zachowuje ich treść.
@@ -54,7 +54,7 @@ Użyj `{{#if}}`, żeby pokazać tekst tylko przy niektórych odpowiedziach:
 {{#if knowsHer == yes}}Grew up next door to {{char}}. {{relationToAna}}{{/if}}
 ```
 
-Pytanie, które występuje tylko wewnątrz `{{#if}}`, pada tylko wtedy, gdy warunek jest spełniony. Tutaj `relationToAna` to pytanie uzupełniające, które pojawia się, gdy gracz odpowie **yes**. Porównania nie rozróżniają wielkich i małych liter.
+Pytanie, które występuje tylko wewnątrz `{{#if}}`, pada tylko wtedy, gdy warunek jest spełniony. Tutaj `relationToAna` to pytanie uzupełniające, które pojawia się, gdy gracz odpowie **Tak**. Porównania nie rozróżniają wielkich i małych liter.
 
 `{{user}}` i `{{char}}` zostają w utworzonej personie jako makra. Inne makra (symbole zastępcze, które wypełnia Marinara, takie jak `{{random}}` dla losowej liczby albo `{{time}}` dla godziny) wypełniają się jeden raz przy tworzeniu persony albo zostają puste, jeśli nie mają wtedy wartości.
 

@@ -35,7 +35,7 @@ Jeśli to nie zadziałało, sprawdź, czy kwadrat sąsiaduje z drużyną i jest 
 ### Przybliżanie, przełączanie i generowanie map
 
 - **Przybliżanie.** Użyj przycisków **Zoom in** (plus) i **Zoom out** (minus) w prawym górnym rogu. Powiększenie mieści się w zakresie od 50% do 180%, ze skokiem co 25%.
-- **Przełączanie map.** Gdy gra ma więcej niż jedną mapę albo region, lista rozwijana u góry panelu pozwala obejrzeć inną. Mapa, na której jesteś, ma dopisek **(Current)**.
+- **Przełączanie map.** Gdy gra ma więcej niż jedną mapę albo region, lista rozwijana u góry panelu pozwala obejrzeć inną. Mapa, na której jesteś, ma dopisek **(Bieżąca)**.
 - **Generowanie mapy.** Kliknij przycisk z różdżką **Generate another map** (wygenerowanie kolejnej mapy) w lewym górnym rogu, żeby zastąpić bieżącą mapę nową. Gra bez mapy pokazuje napis **No map yet** i przycisk **Generate**, który robi to samo.
 
 ## Ręczne ustawianie dnia i godziny
@@ -49,24 +49,17 @@ Sterowanie dniem i godziną znajduje się u góry panelu mapy. Widać tam napis 
 
 To ustawienie ręczne, niezależne od automatycznego zegara. Zegar potrafi też sam pokazać **Noon**, ale tej pory nie da się wybrać ręcznie.
 
+<a id="how-time-passes"></a>
+
 ## Jak płynie czas
 
-Zegar gry opiera się na sztywnych obliczeniach, a nie na AI. Każda nowa gra zaczyna się w dniu 1 o godzinie 08:00. Każde działanie przesuwa zegar do przodu:
+Każda nowa gra zaczyna się w dniu 1 o 08:00. Po każdej turze analiza sceny sprawdza narrację i przesuwa zegar, gdy historia dociera do innej pory dnia, na przykład zmroku lub poranka po przespanej nocy. Sama rozmowa lub eksploracja nie przesuwa czasu. Gdy czas przesuwa się na wcześniejszą porę dnia, na przykład z nocy na rano, numer dnia rośnie o jeden.
 
-| Działanie | Doliczany czas |
-| --- | --- |
-| Rozmowa | 15 minut |
-| Eksploracja | 30 minut |
-| Runda walki | 5 minut |
-| Krótki odpoczynek | 1 godzina |
-| Długi odpoczynek | 8 godzin |
-| Podróż | 2 godziny |
-
-Kiedy zegar minie północ, numer dnia rośnie o jeden.
+Analiza sceny wymaga włączonej opcji **Włącz agentów** w grze oraz ustawienia **Połączenie efektów scen** (zobacz [Ustawienia domyślne, które warto znać](getting-started.md#defaults-worth-knowing)). Gra utworzona z Experience nie wymaga opcji **Włącz agentów**. Bez analizy sceny ustawiaj dzień i czas ręcznie.
 
 ## Pogoda
 
-Gra prowadzi pogodę na sztywnych obliczeniach, a nie przez AI. Przykłady to bezchmurne niebo, zachmurzenie, deszcz, burza, śnieg, zamieć, mgła, fala upałów i burza piaskowa. Pogoda nadaje koloryt opisom scen tworzonym przez GM.
+Gra prowadzi pogodę na sztywnych obliczeniach, a nie przez AI. Przy włączonej analizie sceny (zobacz [Jak płynie czas](#how-time-passes)) pogoda opisana w narracji ją zastępuje. Przykłady to bezchmurne niebo, zachmurzenie, deszcz, burza, śnieg, zamieć, mgła, fala upałów i burza piaskowa. Pogoda nadaje koloryt opisom scen tworzonym przez GM.
 
 Gdy historia lub GM wymaga pogody niemożliwej w danym miejscu i czasie, na przykład śniegu na gorącej pustyni latem, gra używa najbliższej pasującej pogody (w tym przypadku zimnego, silnego wiatru). GM otrzymuje informacje o klimacie i o tym, co nie może się tam wydarzyć.
 
@@ -88,7 +81,7 @@ Blokada obejmuje miejsce i wszystko w jego obrębie, więc blokada regionu obejm
 
 Gra prowadzi ukryty wskaźnik morale drużyny w skali od 0 do 100. Ma on pięć poziomów, od najniższego do najwyższego: Broken, Low, Steady, High i Inspired.
 
-Morale rośnie, gdy drużyna wygrywa walkę, kończy zadanie albo znajduje skarb. Spada, gdy drużyna przegrywa walkę, nie wykonuje zadania albo traci sojusznika. Z czasem morale wraca w okolice środka skali. Gra nie pokazuje go jako liczby. Morale wpływa na to, jak GM opisuje nastrój drużyny. Nie zmienia twoich rzutów kośćmi.
+Zaczyna się od 50, czyli stabilnego morale. Gdy kończysz sesję, AI piszące podsumowanie ustawia je ponownie na podstawie wydarzeń. Liczba jest widoczna w danych gry w sekcji **Czas, pogoda i morale** (zobacz [Ręczna edycja danych gry](sessions-and-saves.md#editing-game-data-by-hand)). Morale wpływa na to, jak GM opisuje nastrój drużyny. Nie zmienia twoich rzutów kośćmi.
 
 ## Powiązane przewodniki
 

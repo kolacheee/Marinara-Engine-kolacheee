@@ -22,7 +22,7 @@ Er öffnet sich in einem eigenen Tab. Ist dabei ein Chat geöffnet, übernimmt e
 
 Auf Handys und hochkant gehaltenen Tablets liegen die Spalten hinter dem Schalter **Sources / Prompt / Editor**. Ein Klick auf einen Block führt zum Editor.
 
-## Inspect, Summaries und Settings
+## Prüfen, Zusammenfassungen und Einstellungen
 
 Die Buttons oben öffnen diese Ansichten innerhalb der Seite. **Zurück** führt zu den Spalten zurück.
 

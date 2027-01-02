@@ -20,6 +20,7 @@ Secciones de esta página:
 - [Elecciones contadas y posiciones de elección](#counted-choices-and-choice-slots)
 
 <a id="how-a-builder-is-declared"></a>
+
 ## Cómo se declara un creador
 
 Una ficha puede declarar `sheet.builder` (Capability API 1.86). El editor de fichas, en los editores de personajes y de personas y en **Edit ruleset sheet** (Editar ficha) de una partida, se abre entonces en una vista **Guided** (Guiado) junto al formulario completo (**All fields**, Todos los campos): los pasos en la parte superior, cada uno con una insignia que cuenta las elecciones que faltan por hacer. **Back** (Atrás) y **Next** (Siguiente) nunca impiden avanzar o retroceder, así que un jugador puede dejar elecciones para más tarde. Junto a los pasos se muestra el personaje tal como está: lo que escribieron los pasos, las puntuaciones, los valores que nombra `gm.sheetSummary` (clase de armadura, bonificación de competencia) y las salvaciones y habilidades entrenadas.
@@ -45,6 +46,7 @@ Una ficha puede declarar `sheet.builder` (Capability API 1.86). El editor de fic
 ```
 
 <a id="step-kinds"></a>
+
 ## Tipos de pasos
 
 Hasta 32 pasos, cada uno `{ id, label, kind, ... }`; un paquete con más de 16 declara Capability API 1.112, y uno con más de 24, Capability API 1.768:
@@ -72,6 +74,7 @@ Hasta 32 pasos, cada uno `{ id, label, kind, ... }`; un paquete con más de 16 d
 Un paso de equipo inicial puede llevar `"strict": true` (Capability API 1.109). En el modo de solo lo válido, el predeterminado, solo ofrece el equipo cuyo `fits` sea verdadero en la ficha actual, sin estado vivo, más el equipo sin `fits`; no hay lista de otro equipo. Para 5e, pon `fits: { "value": { "field": "wizard_level" }, "atLeast": 1 }` en el kit de mago y el campo de nivel de clase correspondiente en cada kit de las demás clases; deja el kit de acólito sin `fits` para que le sirva a todos. La edición libre vuelve a ofrecer todos los kits. El selector del inventario borra una selección que deja de encajar tras un cambio de clase o al salir de la edición libre e indica el motivo. También comprueba que encaje antes de tomar el equipo. Sin equipo que encaje, el paso muestra su estado vacío y Next sigue disponible. Los pasos sin `strict` siguen ofreciendo todos los kits. El modo es local a cada pantalla; no se registra con una creación guardada ni se envía al servidor.
 
 <a id="what-a-pick-gives"></a>
+
 ## Lo que da una selección
 
 Una selección da al personaje las `grants` de su entrada, que solo lee el creador:
@@ -100,6 +103,7 @@ Una selección da al personaje las `grants` de su entrada, que solo lee el cread
 Deseleccionar retira lo que dio una selección, y solo eso: sus aumentos (hasta donde los límites de una puntuación les dejaron subir), su entrenamiento, sus valores de campo y sus filas. Lo que la ficha ya tenía del propio jugador (una habilidad entrenada a mano, una fila añadida desde el selector de catálogo) sigue siendo suyo, y una edición hecha en **All fields** se mantiene hasta que cambie el valor del creador para ese campo. Una entrada seleccionada en dos pasos sobre un mismo catálogo concede una sola vez, y una que ocultan las capas de una partida sigue contando por lo que dio. Un campo que fija (`sets`) una selección solo se escribe mientras siga en blanco, o mientras el creador ya lo controle, así que un nivel escrito a mano nunca se sobrescribe. Si el creador controla un valor y el jugador lo cambia en el paso de campos de ese valor, el creador sigue controlándolo y lo retira cuando una selección posterior ya no lo pide. Las elecciones del jugador se guardan junto a la ficha, de modo que un paso puede reabrirse más tarde.
 
 <a id="staged-rating-allocation"></a>
+
 ## Asignación de valores por etapas
 
 **Asignación de valores por etapas (Capability API 1.152).** Un paso `allocate` compra un círculo por punto, con su propio presupuesto y sus propios topes de creación. No cambia el método ni las respuestas guardadas del único paso `abilities`. Usa pasos separados para los atributos, las Virtudes y los puntos gratuitos posteriores:
@@ -171,6 +175,7 @@ La interfaz muestra el valor base o anterior, el gratuito, el comprado y el tota
 El `builder.allocations[stepId]` guardado contiene los índices de posición de prioridad por ID de grupo, los incrementos `bought` pagados y `notes` opcionales por claves de objetivo estables `kind/id` (por ejemplo `ability/strength`). `annotations: true` ofrece hasta 1.000 caracteres por objetivo para explicaciones de herencia o especialidades; el creador no juzga ese texto. Los incrementos aplicados pertenecen por separado a cada etapa. Reabrir nunca vuelve a conceder concesiones ni rellena recursos, y describir una ficha existente registra las elecciones sin reescribirla, también cuando termina la descripción. Deseleccionar recalcula los valores gratuitos y las etapas de pago, conservando las diferencias manuales.
 
 <a id="shared-budgets-and-priced-purchases"></a>
+
 ## Presupuestos compartidos y compras con precio
 
 **Presupuestos compartidos y compras con precio (Capability API 1.153).** Declara hasta 12 reservas de creación en `sheet.builder.pools`. Varios pasos `spend` pueden usar una misma reserva; las reservas separadas mantienen independientes los puntos de ocupación y los de interés personal. Los presupuestos son referencias de valor no vivas, incluidos los cálculos existentes `sum`, `scale`, `multiply`, `min`, `max`, `stepTable`, `enumTable` y `listSum`. Su valor resuelto debe ser finito y estar entre 0 y 100.000. Una fuente que falta se muestra como "sin configurar".
@@ -234,6 +239,7 @@ con una regla cuyo `value` lee `tier2` y cuyo `max` lee el recuento del nivel 1 
 **Ofertas sin precio (Capability API 1.207).** El `cost` de una oferta de gasto (o el de una sustitución) puede ser `{ "unpriced": true }` mientras la fuente no haya aportado el precio: la oferta se muestra con una nota, bloquea la reserva sin nada a cambio y nunca se compra. Una compra guardada con un precio que después pasa a estar sin precio queda inactiva y se conserva para repararla.
 
 <a id="more-sheet-roll-and-catalog-options"></a>
+
 ## Más opciones de ficha, tiradas y catálogos
 
 **Más campos (Capability API 1.876).** Una ficha puede declarar hasta 320 campos. El techo es 240 desde 1.208 y 160 antes. Los rangos de habilidad, los rangos de categoría, los potenciales y los totales de Rolemaster necesitan ese espacio.
@@ -263,6 +269,7 @@ con una regla cuyo `value` lee `tier2` y cuyo `max` lee el recuento del nivel 1 
 **Listas de avance más largas (Capability API 1.219).** `sheet.advancement.fields` admite hasta 64 campos (antes, 24), así que una partida en la que un nivel sube muchos campos, como los espacios de cada nivel de conjuro y las listas de competencias, puede dejar que el GM los suba todos. Una lista de más de 24 campos necesita 1.219.
 
 <a id="two-way-owned-and-traded-purchases"></a>
+
 ## Compras en dos sentidos, de propiedad e intercambios
 
 **Compras en dos sentidos, de propiedad e intercambios (Capability API 1.164).** `"direction": "both"` permite que una misma oferta suba y baje su valor desde donde empieza (su `baseline`, cuando se declara, debe coincidir con la ficha): cada paso hacia arriba cuesta el precio de la curva y cada paso hacia abajo por debajo del inicio lo devuelve como crédito, limitado por el `creditLimit` y los topes de la reserva. Las compras se deshacen antes de registrar otras nuevas en el sentido opuesto: bajar un valor comprado reembolsa la última compra al precio pagado, y subir un valor que se había bajado devuelve su crédito. Por eso, comprar y luego bajar nunca genera crédito. Un objetivo así tiene una sola oferta en todo el creador. La ST de GURPS es `{ "target": { "ability": "st" }, "direction": "both", "baseline": 10, "min": 7, "max": 14, "cost": { "flat": 10 } }`; un coste de tabla pone precio a pasos fraccionarios como Basic Speed. `"direction": "increase"` y `"decrease"` nombran directamente una oferta en un solo sentido (`"decrease"` es la reducción descrita arriba, con su línea base y su crédito).
@@ -287,6 +294,7 @@ El creador guarda los deltas pagados con signo y sus precios originales bajo IDs
 Cambiar la carrera, las concesiones gratuitas o las fuentes de presupuesto conserva el libro de cuentas. Las compras no válidas quedan inactivas; la reserva muestra su gasto original, puntos restantes negativos cuando se ha gastado de más, y el nuevo precio propuesto. Los objetivos compartidos también suspenden las compras dependientes de otras reservas. **Reprice saved purchases** (Volver a poner precio a las compras guardadas) acepta de forma explícita un precio nuevo válido para la reserva; si no, reembolsa líneas para repararla. Ninguna compra se elimina ni se vende en silencio. Los puntos sin gastar son informativos. Back y Next siguen disponibles, y **All fields** conserva las sustituciones manuales visibles dentro de los límites del esquema. Describir un personaje existente y reabrir las elecciones guardadas nunca vuelve a conceder círculos.
 
 <a id="named-rows"></a>
+
 ## Filas con nombre
 
 **Filas con nombre (Capability API 1.154).** Un paso `rows` permite al jugador añadir, editar y quitar sus propias filas en una de las listas de la ficha durante la creación: criados, contactos, rituales y sus ingredientes, o cualquier otra cosa que no enumere un catálogo.
@@ -323,6 +331,7 @@ Un paso de filas puede indicar cuántas filas quiere con `countFrom` (Capability
 ```
 
 <a id="conditional-offers-and-creation-rules"></a>
+
 ## Ofertas condicionales y reglas de creación
 
 **Ofertas condicionales, límites leídos de la ficha y reglas de creación (Capability API 1.155).** Una oferta de gasto también puede llevar:
@@ -357,6 +366,7 @@ Igual que los presupuestos y las sustituciones, estos no pueden leer un objetivo
 Una regla incumplida nunca bloquea Back, Next ni **All fields**.
 
 <a id="worked-out-scores-and-effects-on-one-roll"></a>
+
 ## Puntuaciones calculadas y efectos en una tirada
 
 **Puntuaciones calculadas y efectos aplicados a una tirada (Capability API 1.156).** Un atributo puede llevar `value: Ref[]` (de 1 a 8): su puntuación es la suma de esas referencias, limitada a su `min` y su `max`, y se muestra de solo lectura. Un atributo de Blades es la suma de sus acciones marcadas; la Perception de GURPS es `[{ "abilityScore": "iq" }, { "field": "perception_bought" }]`, y las habilidades que tiran con ella siguen lo que se compró. Los valores derivados, los topes y las habilidades pueden leer una puntuación calculada, pero ninguna puede leer otra, ni siquiera mediante un valor derivado. El creador nunca fija una, y se ignora todo lo que se guarde para ella.
@@ -382,6 +392,7 @@ Una lista puede declarar `contextual` para que sus filas se apliquen a una tirad
 Una entrada de catálogo puede llevar `mechanics.contextual` con `effects` (`own-checks-advantage` y los demás efectos de prueba y salvación), `modifiers` a `checks` o `saves`, `skills` y `saves` que lo restringen, un efecto `check` de reserva y `cost: [{ "pool": "...", "amount": 1 }]`, que se paga una vez en la tirada a la que se aplica. El Game Master escribe `apply="Strong Back; Quick Eye"` (hasta cuatro nombres) en una prueba. Solo cambian la prueba los nombres que se aplican a ella. Una fila de otra habilidad, un nombre que comparten dos filas o un coste que la reserva no puede cubrir no cambian nada. Tener una fila nunca cambia una tirada por sí solo. El registro enumera lo que se aplicó en `from`.
 
 <a id="starting-coins-and-starting-values"></a>
+
 ## Monedas iniciales y valores iniciales
 
 **Monedas iniciales tiradas y leídas de la ficha (Capability API 1.157).** Una línea de monedas del equipo inicial puede llevar `roll` (dados como `"2d6"`) o `countFrom` (una Ref que se lee de la ficha del portador) en lugar de `count`, nunca ambos, y `times` (de 1 a 10000) multiplica cualquiera de los dos:
@@ -411,6 +422,7 @@ Cada escritura nombra un campo de la ficha y un `value` (un valor fijo, o una Re
 Una reserva viva puede declarar `startFrom: Ref` para empezar en un valor que se lee de la ficha en lugar de llena o vacía, limitado a 0 y a su máximo, y un contador simple puede declarar `startFrom` en lugar de `default`. Si apunta a un campo que escribió un paso de inicialización, SAN empieza en el POW a partir del que se fijó y conserva el valor que le dé el juego, porque un valor vivo guardado siempre tiene prioridad sobre el valor inicial de la reserva.
 
 <a id="priced-picks-profiles-and-earlier-phases"></a>
+
 ## Selecciones con precio, perfiles y fases anteriores
 
 **Selecciones y filas con precio (Capability API 1.159).** Un paso de catálogo o un paso de filas puede nombrar un `pool` del creador y un `cost`, de modo que lo que el jugador selecciona o escribe se paga con la misma reserva que los pasos de gasto. El coste de un paso de catálogo es un número o `{ "filter": "tier" }`, el propio filtro numérico de la entrada. El coste de un paso de filas es un número o `{ "column": "cost" }`, que se lee de cada fila; un precio negativo es un crédito, limitado al `creditLimit` de la reserva, así que un defecto financia rasgos. Un paso de filas también puede nombrar `from`, un catálogo de filas que alimenta su lista: el jugador añade una copia de la fila de una entrada tantas veces como quiera, y cada copia es una fila propia, con su precio y que se quita por separado:
@@ -445,6 +457,7 @@ El primer perfil cuyo `when` lee más de 0 es el del personaje, y el creador ind
 Un paso de catálogo o un paso de inicialización puede declarar `reads: { "before": "step_id" }`. Entonces el `offeredWhen` de sus entradas y su `upTo` (o los valores del paso de inicialización) leen la ficha tal como quedó tras los pasos anteriores a ese paso: se omite todo lo que seleccionaron, concedieron o compraron los pasos posteriores, y se conserva lo que escribió el jugador. Un paso de multiclase lee las puntuaciones de atributo antes de la mejora de este nivel; una instantánea de Humanity lee las Virtudes antes de los puntos gratuitos, por mucho que el jugador haya ido y venido entre los pasos.
 
 <a id="rows-as-checks-and-creation-rolls"></a>
+
 ## Filas como pruebas y tiradas de creación
 
 **Filas que son pruebas por sí mismas (Capability API 1.161).** Una lista puede declarar hasta cuatro `checks`, de modo que cada fila que escribe el jugador es una prueba que el Game Master puede pedir por su nombre:
@@ -469,6 +482,7 @@ El `methods.rolls` de un paso de atributos tira todas las puntuaciones en orden,
 Un paso de `kind: "roll"` enumera hasta 12 `rolls`, cada una escrita en un `field` numérico (o, con Capability API 1.209, en una `ability`): Luck, puntos de golpe, dinero inicial. `best` (2 o 3) tira esa cantidad de veces y conserva la mejor; `floor` (un número o una Ref) es el mínimo que puede tener el resultado, como 1 punto de golpe o un potencial que nunca baja de su estadística; `gain` lo convierte en cambio en una prueba de mejora, tirada contra el campo y que solo suma `gain` cuando la tirada lo supera, como hace la mejora de EDU de CoC. Cada tirada se conserva con sus caras y se muestra con ellas. Una tirada ya hecha se conserva. Reabrir el creador nunca vuelve a tirar, y solo un paso con `retry: true` ofrece repetir la tirada. Nunca se tira para un personaje que se describe.
 
 <a id="counted-choices-and-choice-slots"></a>
+
 ## Elecciones contadas y posiciones de elección
 
 **Elecciones contadas y restricciones de creación (Capability API 1.151).** Cualquier paso puede llevar `when: Ref` (mostrarlo y aplicarlo solo mientras el valor no vivo de la ficha sea mayor que cero) y `requiredWhen: Ref` (contar las elecciones sin terminar en su insignia solo mientras sea mayor que cero). Los pasos ocultos conservan sus respuestas guardadas. Next y Back siguen disponibles incluso con elecciones incompletas o no válidas; All fields sigue siendo la edición libre.

@@ -33,7 +33,7 @@ Damit ist der Mirror für diesen Chat an. Eine gespeicherte URL erscheint nicht 
 
 Wenn es nicht funktioniert hat: Ist die URL kein gültiger Discord-Webhook, erscheint unter dem Feld der rote Text „Invalid webhook URL format“. Korrigiere die URL, dann wird der Mirror gespeichert. Marinara prüft die URL beim Speichern noch einmal auf dem Server.
 
-Die Webhook-URL bleibt in dieser Marinara-Installation. Chat-Exporte, exportierte Einstellungsprofile und Dateien aus **Export profile** (Profil exportieren) lassen sie weg, und der Import dieser Dateien schaltet nie einen Mirror ein. Um einen Chat zu spiegeln, den du in eine andere Installation umgezogen hast, füge die URL dort erneut ein. Ein Einstellungsprofil, das du in dieser Installation gespeichert hast, setzt deinen Mirror beim Anwenden weiterhin.
+Die Webhook-URL bleibt in dieser Marinara-Installation. Chat-Exporte, exportierte Chat-Setups und Dateien aus **Profil exportieren** lassen sie weg, und der Import dieser Dateien schaltet nie einen Mirror ein. Um einen Chat zu spiegeln, den du in eine andere Installation umgezogen hast, füge die URL dort erneut ein. Ein Chat-Setup, das du in dieser Installation gespeichert hast, setzt deinen Mirror beim Anwenden weiterhin.
 
 ## Was gesendet wird
 

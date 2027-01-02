@@ -2,13 +2,23 @@
 
 Una llamada es una pantalla en vivo, como una app de chat de voz, donde hablas con uno o más personajes por micrófono o escribiendo. La pantalla de llamada aparece sobre el chat de Conversation normal mientras la llamada está activa. Las llamadas existen solo en Conversation mode (modo Conversación).
 
-Calls es un paquete opcional. Instala **Calls** desde **Agents → Agent organizer** (Organizador de agentes). Si el catálogo te pide reiniciar, detén Marinara y vuelve a iniciarla de la forma en que la inicias normalmente (consulta [Instalación](../INSTALLATION.md)).
+Calls es un paquete opcional. Instala **Calls** desde **Biblioteca → Agentes**. Si el catálogo te pide reiniciar, detén Marinara y vuelve a iniciarla de la forma en que la inicias normalmente (consulta [Instalación](../INSTALLATION.md)).
 
 Durante una llamada, los personajes con una voz de Text to speech (TTS, texto convertido en audio hablado) que funcione hablan en voz alta. Los personajes sin voz responden con mensajes escritos en el chat de la llamada. También puedes mostrar clips de video en bucle hechos con IA de un personaje en lugar de un avatar fijo.
 
 Marinara graba tu micrófono o tu cámara en tu navegador. Según el modo de entrada (abajo), tu voz se convierte en texto en tu propia computadora o se envía al modelo que elegiste para el chat. Las respuestas se hablan mediante tu servicio de TTS. Cuando termina la llamada, un resumen corto vuelve a la Conversation. La transcripción completa se queda en un almacenamiento de llamadas aparte.
 
+## Qué necesitas
+
+- **Calls** instalado.
+- Un chat de Conversation con al menos un personaje y una conexión para el modelo que escribe las respuestas.
+- **Audio/video calls** y **Call audio pipeline** activados en los ajustes del chat.
+- Opcional: una conexión de Text to Speech para que los personajes hablen. Sin ella, responden con texto.
+- Opcional: el modo de micrófono predeterminado necesita una descarga de Local Whisper una sola vez (consulta [Descargar Local Whisper](#download-local-whisper)). También puedes escribir en el chat de la llamada.
+
 ## Configurar tu primera llamada
+
+Antes de empezar: necesitas un chat de Conversation con al menos un personaje y una conexión para el modelo que escribe las respuestas (consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md)).
 
 <a id="what-you-need"></a>
 
@@ -23,7 +33,7 @@ Antes de empezar: instala **Calls** y abre un chat de Conversation con al menos 
 
 Si no funcionó: cuando veas "Conversation call audio is not enabled in Chat settings", **Call audio pipeline** está desactivado. Es un ajuste global, así que activarlo en un chat lo activa para todas las llamadas de Conversation.
 
-Para un chat nuevo, termina primero el asistente de configuración y luego abre los **Chat settings** de ese chat. Los ajustes de Calls solo se muestran cuando Calls está instalado.
+Para un chat nuevo, termina primero la página de configuración y luego abre los **Ajustes del chat** de ese chat. Los ajustes de Calls solo se muestran cuando Calls está instalado.
 
 Dos interruptores se parecen pero hacen cosas distintas:
 
@@ -38,8 +48,8 @@ El interruptor general **Commands** de la misma sección debe estar activado par
 
 Text to speech decide qué personajes pueden hablar y con qué voz. Lee [Configuración de Text to speech (TTS)](../media/tts-setup.md) para ver el recorrido completo. En resumen:
 
-1. Abre **Connections** y haz clic en **Voice** (Voz) en la pestaña **Jobs** (Tareas).
-2. Elige un modelo o un servicio de voz. Al elegirlo se activa Text to speech. La cuenta del modelo proporciona la clave y la dirección.
+1. Abre **Conexiones** y haz clic en **Voz** en la pestaña **Tareas**.
+2. Elige un modelo o un servicio de voz. Al elegirlo se activa Text to speech. La conexión del modelo proporciona la clave y la dirección.
 3. Haz clic en el icono de controles deslizantes de la fila **Voice** para abrir **Voice settings** (Ajustes de voz).
 4. En **Who speaks** (Quién habla), elige una **Shared voice** (Voz compartida) o asigna voces en **Character and persona voices**. Las voces por personaje hacen que las llamadas grupales sean más fáciles de seguir.
 5. Haz clic en **Preview** (Vista previa) para confirmar que oyes el audio.
@@ -106,7 +116,7 @@ El soundboard tiene cuatro sonidos integrados que no puedes borrar: **Soft Chime
 
 Esta parte es opcional y avanzada. **Character video presence** reemplaza el mosaico de un avatar fijo por un clip en bucle hecho con IA del personaje. Está desactivado de forma predeterminada. El interruptor está en **Chat settings → Agents → Calls**.
 
-Antes de empezar: añade una cuenta de generación de video en **Connections** y asígnala a la tarea **Video** en la pestaña **Jobs**, o elige una cada vez.
+Antes de empezar: añade una conexión de generación de video en **Conexiones** y asígnala a la tarea **Video** en la pestaña **Tareas**, o elige una cada vez.
 
 1. Abre el editor de un personaje o de una persona.
 2. Abre la sección **Images** (Imágenes), ve a **Sprites** y luego abre **Clips**. **Clips** solo aparece cuando Calls está instalado.
@@ -145,7 +155,7 @@ Antes de empezar: instala Calls. La sección está oculta sin él.
 
 Un icono de papelera, **Delete Local Whisper**, quita el modelo. Desinstalar Calls también borra los modelos de Whisper descargados; reinstalarlo no descarga uno de nuevo hasta que lo elijas.
 
-Si no funcionó: "This device can't run the local model for this." (Este dispositivo no puede ejecutar el modelo local para esto.) significa que no hay motor de voz para tu dispositivo, como pasa en Android o en una Mac con procesador Intel. [Usa tu propio servidor de speech-to-text](#use-your-own-speech-to-text-server) en su lugar. Una compilación Lite no incluye el motor de voz, así que su mensaje dice que necesitas una instalación completa. Si el mensaje dice que a tu instalación le falta una parte, reinstala las dependencias con la misma compilación de Node con la que ejecutas Marinara y luego reinicia.
+Si no funcionó: "This device can't run the local model for this." (Este dispositivo no puede ejecutar el modelo local para esto.) significa que no hay motor de voz para tu dispositivo, como pasa en Android o en una Mac con procesador Intel. [Usa tu propio servidor de voz a texto](#use-your-own-speech-to-text-server) en su lugar. Una compilación Lite no incluye el motor de voz, así que su mensaje dice que necesitas una instalación completa. Si el mensaje dice que a tu instalación le falta una parte, reinstala las dependencias con la misma compilación de Node con la que ejecutas Marinara y luego reinicia.
 
 <a id="use-your-own-speech-to-text-server"></a>
 
@@ -153,7 +163,7 @@ Si no funcionó: "This device can't run the local model for this." (Este disposi
 
 Si Local Whisper tiene problemas con tu idioma o tu acento, envía tu voz a otro servidor de speech-to-text. Sirve cualquier servidor que acepte el formato de speech-to-text de OpenAI (la dirección `/audio/transcriptions`), ya sea uno que ejecutes tú o un servicio como OpenAI o Groq.
 
-1. Abre **Connections** y haz clic en el icono de controles deslizantes junto a **Dictation** (Dictado) en la pestaña **Jobs**. Ahí están los ajustes del servidor **Speech to text**. Se ocultan mientras Calls no está instalado.
+1. Abre **Conexiones** y haz clic en el icono de controles deslizantes junto a **Dictado** en la pestaña **Tareas**. Ahí están los ajustes del servidor **Voz a texto**. Se ocultan mientras Calls no está instalado.
 2. Escribe la **Server URL**, por ejemplo `http://localhost:8000/v1`.
 3. Escribe una **API key** si el servidor la necesita. Se guarda cifrada y se muestra enmascarada.
 4. Escribe el nombre del **Model** que usa tu servidor. Déjalo vacío para enviar `gpt-transcribe` a OpenAI y `whisper-1` a cualquier otro servidor. OpenAI retira su propio `whisper-1` el 26 de febrero de 2027.
@@ -164,7 +174,7 @@ Mientras haya una **Server URL** escrita, **Mic recording + Local Whisper** env�
 
 Un servidor en la misma computadora funciona tal cual. Un servidor en otra computadora de tu red se rechaza a menos que definas `STT_LOCAL_URLS_ENABLED=true` en `.env` (consulta la [Referencia de configuración del servidor](../CONFIGURATION.md)).
 
-Si no funcionó: lee el mensaje debajo de **Test**. "Could not reach the speech-to-text server" significa que la dirección es incorrecta o que el servidor está apagado. Un mensaje que nombra `STT_LOCAL_URLS_ENABLED` significa que el servidor está en otra computadora. Un número viene de tu servidor: 401 normalmente significa una API key incorrecta, 404 una dirección o un nombre de modelo incorrectos. Si ves "Calls use Local Whisper, not this server." debajo de **Server URL**, haz clic en **Use this server**: una dirección guardada en una versión anterior puede seguir desactivada. Si las llamadas siguen usando Local Whisper, actualiza Calls desde **Agents → Agent organizer**.
+Si no funcionó: lee el mensaje debajo de **Probar**. "Could not reach the speech-to-text server" significa que la dirección es incorrecta o que el servidor está apagado. Un mensaje que nombra `STT_LOCAL_URLS_ENABLED` significa que el servidor está en otra computadora. Un número viene de tu servidor: 401 normalmente significa una API key incorrecta, 404 una dirección o un nombre de modelo incorrectos. Si ves "Calls use Local Whisper, not this server." debajo de **URL del servidor**, haz clic en **Usar este servidor**: una dirección guardada en una versión anterior puede seguir desactivada. Si las llamadas siguen usando Local Whisper, actualiza Calls desde **Biblioteca → Agentes**.
 
 ## Ajustes y valores predeterminados
 
@@ -203,12 +213,12 @@ Cuando termina una llamada, aparece una tarjeta en la Conversation. Su título e
 | Un personaje escribe en lugar de hablar | Revisa tus ajustes de Text to speech y las asignaciones de voz. Consulta [Configuración de Text to speech (TTS)](../media/tts-setup.md). |
 | El modelo entiende mal mi voz | Prueba **Whisper Base (Multilingual)**, reduce el ruido, o usa **Provider-native audio/video** si tu modelo lo admite. Para un idioma que Whisper maneja mal, [usa tu propio servidor de speech-to-text](#use-your-own-speech-to-text-server) y define su **Language**. |
 | El botón de cámara o de pantalla está desactivado | Usa el modo **Provider-native audio/video** y activa **Camera and screen input**. Tu modelo también debe aceptar entrada de cámara o de pantalla. |
-| Un personaje deja de responder a mitad de la llamada | Revisa la cuenta del modelo del chat y luego envía un mensaje en el chat de la llamada de nuevo. |
+| Un personaje deja de responder a mitad de la llamada | Revisa la conexión del modelo del chat y luego envía un mensaje en el chat de la llamada de nuevo. |
 | La llamada no funciona en mi teléfono | El chat de la llamada se abre con **Open call chat**. Para la voz, confirma que el TTS está configurado. Para el micrófono, se aplican los mismos pasos de Local Whisper y de permisos. |
 
 ## Guías relacionadas
 
 - [Configuración de Text to speech (TTS)](../media/tts-setup.md)
-- [Configuración del modelo integrado](../connections/local-model.md)
+- [Configuración de Sidecar](../connections/local-model.md)
 - [Sprites de personajes (expresiones y cuerpo completo)](../characters/sprites.md)
 - [Conversation mode: primeros pasos](getting-started.md)

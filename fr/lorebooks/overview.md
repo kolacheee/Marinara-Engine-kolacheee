@@ -38,7 +38,7 @@ L'IA ne reçoit les entrées d'un lorebook que si celui-ci est actif dans le cha
 | --- | --- | --- |
 | Global | L'interrupteur **Actif dans tous les chats (global)** dans **Réglages du lorebook**, activé | Tous les chats |
 | Lié | **Personnages liés** et **Personas liés** dans **Réglages du lorebook**, ou l'éditeur de personnage ou de persona | Les chats avec ce personnage ou ce persona |
-| Ajouté à un seul chat | **Réglages du chat → Lorebooks** | Ce chat uniquement |
+| Ajouté à un seul chat | **Réglages du chat → Lorebooks**, ou le bouton de chat sur une ligne du panneau **Lorebooks** | Ce chat uniquement |
 
 Un lorebook ne peut pas être à la fois global et lié. Quand l'interrupteur est désactivé (**Désactivé : uniquement là où il est lié ci-dessous**), le texte à côté indique où il est actif, par exemple **Pas encore actif dans un chat**. L'activer efface ses liens vers des personnages et des personas au moment de l'enregistrement.
 
@@ -103,22 +103,22 @@ Dans une fenêtre très large (environ 2 560 pixels ou plus), un panneau latéra
 
 ## Dans la disposition classique : le panneau Lorebooks
 
-Le panneau classique affiche les mêmes dossiers et le même ordre sous forme de liste. En haut du panneau, **Télécharger** ouvre le Card Browser sur les lorebooks à télécharger, et **Ouvrir la bibliothèque** ouvre la bibliothèque de lorebooks, une vue pleine page de tes lorebooks avec leurs images, leurs descriptions et leur nombre d'entrées. Clique sur un lorebook pour le voir en plus grand ; **Modifier le lorebook** ouvre l'éditeur, et **Actif** active ou désactive le lorebook pour tous les chats.
+Le panneau classique affiche les mêmes dossiers et le même ordre sous forme de liste. En haut du panneau, **Télécharger** ouvre le navigateur de fiches sur les lorebooks à télécharger, et **Ouvrir la bibliothèque** ouvre la bibliothèque de lorebooks, une vue pleine page de tes lorebooks avec leurs images, leurs descriptions et leur nombre d'entrées. Clique sur un lorebook pour le voir en plus grand ; **Modifier le lorebook** ouvre l'éditeur, et **Actif** active ou désactive le lorebook pour tous les chats.
 
-En dessous, trois boutons-icônes affichent leur nom quand tu passes le pointeur dessus.
+En dessous se trouvent deux boutons.
 
-- **New** ouvre la fenêtre **Créer un lorebook**.
+- **Ajouter** ouvre la fenêtre **Créer un lorebook**.
 - **Importer** ouvre le bandeau **Importer le lorebook** en haut de la page, avec les options d'import et un bouton **Parcourir…**. Voir [Importer et exporter des lorebooks](import-export.md).
-- **Select** active la sélection multiple pour **Activer**, **Désactiver**, exporter ou supprimer plusieurs lorebooks à la fois.
 
 Sous les boutons :
 
 - **Rechercher des lorebooks** filtre par nom, description, nom du personnage ou du persona lié, et tags. `tag:name` fonctionne ici aussi.
 - **Tags**, à côté du champ de recherche, affiche uniquement les lorebooks avec tous les tags que tu choisis, ou **Sans tag**. Voir [Tags](../characters/library-organization.md#tags).
 - **Sort order** (ordre de tri) propose **Manual order** (ordre manuel), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Le plus de tokens** et **Le moins de tokens**. Les tris par taille utilisent la taille estimée de toutes les entrées d'un lorebook, y compris celles désactivées, qui s'affiche aussi sur chaque ligne. Avec **Manual order**, fais glisser les lorebooks à leur place, ou utilise <kbd>Alt</kbd>+<kbd>Up</kbd> et <kbd>Alt</kbd>+<kbd>Down</kbd>.
+- **Plus d'actions** (les trois points) propose **Sélectionner des lorebooks**, qui active la sélection multiple pour **Activer**, **Désactiver**, **Déplacer**, **Exporter** ou **Supprimer** plusieurs lorebooks à la fois.
 - **New folder** (nouveau dossier) crée un dossier de bibliothèque. Fais glisser un lorebook dessus. Sur téléphone, maintiens le lorebook appuyé, puis fais-le glisser. Ces dossiers sont distincts des dossiers d'entrées à l'intérieur d'un lorebook. Les dossiers peuvent contenir des dossiers : voir [Dossiers dans des dossiers](../characters/library-organization.md#folders-inside-folders).
 
-Chaque ligne comporte les boutons **Copy** (copier, duplique le lorebook) et **Delete** (supprimer). Ils apparaissent quand tu passes le pointeur sur la ligne, et restent toujours visibles sur mobile. Un lorebook désactivé affiche un badge **OFF**. Clique sur l'image pour la téléverser ou la remplacer.
+Chaque ligne comporte un bouton qui ajoute le lorebook au chat ouvert, **Copier** (duplique le lorebook) et **Supprimer**. Ils apparaissent quand tu passes le pointeur sur la ligne, et restent toujours visibles sur mobile. Un lorebook désactivé affiche un badge **DÉSACTIVÉ**. Clique sur l'image pour la téléverser ou la remplacer.
 
 ### Les catégories
 

@@ -14,9 +14,9 @@
 - **Selfie**(셀카): Conversation 모드에서 캐릭터 셀카를 생성합니다.
 - **Background**(배경): 현재 장면의 배경을 생성하고 적용합니다. [Illustrator가 만든 배경](../media/scene-backgrounds.md#paint-a-background-now)을 참고하세요.
 - **Video**(비디오): 가장 최근 일러스트로 장면 동영상을 만듭니다. Conversation 모드에서는 대신 캐릭터의 동영상 메시지를 보냅니다. [동영상 메시지](../conversation/selfies.md#video-messages)를 참고하세요.
-- **Create storyboard**(스토리보드 만들기): Storyboard가 활성화되어 있으면 가장 최근 Game Mode 턴이나 완료된 Roleplay 에피소드의 키프레임을 생성합니다.
+- **Create storyboard**(스토리보드 만들기): Storyboard가 활성화되어 있으면 가장 최근 Game mode 턴이나 완료된 Roleplay 에피소드의 키프레임을 생성합니다.
 - **Browse Images**: 저장된 이미지 중 삽입할 이미지를 찾아보는 창을 엽니다.
-- **View storyboard**(스토리보드 보기): 가장 최근 Game Mode 스토리보드를 엽니다.
+- **View storyboard**(스토리보드 보기): 가장 최근 Game mode 스토리보드를 엽니다.
 
 버튼 아래에는 **Upload images**(이미지 업로드) 영역이 있습니다. 이 영역에 이미지를 끌어다 놓으면 직접 준비한 그림을 이 채팅의 Gallery에 추가할 수 있습니다.
 

@@ -78,7 +78,7 @@ Algumas coisas não funcionam quando Marinara roda no próprio iPhone.
 | --- | --- |
 | O Built-in model (modelo embutido), a conversão local de fala em texto e as vozes embutidas | Use a conta de um serviço. |
 | As assinaturas do Claude, do ChatGPT e do Grok | Use uma chave de API. As assinaturas precisam de um programa em um computador. |
-| Agentes sem versão para celular, como Calls, Noodle e Slurp | Veja em **Agent organizer** (organizador de agentes). Ele mostra **No phone version yet** (ainda sem versão para celular) neles. |
+| Agentes sem versão para celular, como Calls, Noodle e Slurp | Veja em **Biblioteca → Agentes**. Ele mostra **Ainda sem versão para telefone** neles. |
 | Baixar cards de personagem e lorebooks dentro do Marinara | Baixe o arquivo no Safari e depois [importe-o](../characters/import-export.md#importing-a-character). |
 | Criar sprites (imagens do personagem), remover planos de fundo e editar imagens | Faça isso em um computador. |
 | Importar uma pasta inteira do SillyTavern | Importe os personagens, chats, presets (configurações salvas) e lorebooks (conjuntos de fatos do mundo) um por um. |
@@ -102,7 +102,7 @@ Os cookies do YouTube não ficam salvos no iPhone. Eles somem quando você para 
 
 ### Mudar o ícone do aplicativo
 
-Esta configuração precisa do iOS 16.4 ou iPadOS 16.4, ou de uma versão mais recente. Abra **Settings → Appearance → App style** e escolha um em **App icon** (ícone do aplicativo). A Tela de Início mostra o novo ícone na hora, e o iOS avisa sobre a troca em uma mensagem. Veja [App icon](../appearance/appearance-settings.md#app-icon).
+Esta configuração precisa do iOS 16.4 ou iPadOS 16.4, ou de uma versão mais recente. Abra **Configurações → Aparência → Tema** e escolha um em **Ícone do aplicativo**. A Tela de Início mostra o novo ícone na hora, e o iOS avisa sobre a troca em uma mensagem. Veja [App icon](../appearance/appearance-settings.md#app-icon).
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -139,7 +139,7 @@ Se o aplicativo mostra um Marinara de outro dispositivo, atualize Marinara lá t
 
 ## Experimentar uma versão de pré-lançamento
 
-Um canal de versão é a versão do Marinara que o app executa. O app da App Store, quando a Apple o aprovar, segue a **Latest Stable**. No iPhone, os outros canais chegam como builds do TestFlight, porque um app da App Store não pode baixar uma nova versão de si mesmo. O TestFlight é o app da Apple para testar apps antes de eles estarem na App Store.
+Um canal de versão é a versão do Marinara que o app executa. O app da App Store, quando a Apple o aprovar, segue a **Última versão estável**. No iPhone, os outros canais chegam como builds do TestFlight, porque um app da App Store não pode baixar uma nova versão de si mesmo. O TestFlight é o app da Apple para testar apps antes de eles estarem na App Store.
 
 | Canal | O que é | Entrar |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ Um canal de versão é a versão do Marinara que o app executa. O app da App Sto
 2. Abra no iPhone o link do canal que você quer e toque em **Accept** (Aceitar).
 3. Toque em **Install** (Instalar) no TestFlight. O build do TestFlight substitui o app que você tem, e seus dados continuam.
 
-Entre em um canal só. Com dois, o TestFlight instala o build mais novo. Para ver qual canal você usa, abra **Settings → Advanced → App Version** (Configurações → Avançado → Servidor e atualizações) e encontre **Release Channel** (canal de versão). Para voltar para a **Latest Stable**, instale o Marinara Engine pela App Store quando ele estiver lá.
+Entre em um canal só. Com dois, o TestFlight instala o build mais novo. Para ver qual canal você usa, abra **Configurações → Avançado → Versão do aplicativo** e encontre **Canal de versões**. Para voltar para a **Última versão estável**, instale o Marinara Engine pela App Store quando ele estiver lá.
 
 > **Aviso:** Um canal pode salvar seus dados em um formato de armazenamento mais novo, que a versão da App Store não consegue abrir. [Guarde uma cópia dos seus dados](#keep-a-copy-of-your-data) antes de entrar.
 
@@ -175,7 +175,7 @@ O backup também contém as suas chaves de API, mas criptografadas e sem a chave
 A transferência de iPhone para iPhone e um backup do iPhone inteiro também levam os seus dados. Antes, faça um backup com **Download backup** e guarde o iPhone antigo até ver os seus chats no novo. Duas coisas podem precisar de você no iPhone novo:
 
 - **Chaves de API.** Elas vão junto na transferência de iPhone para iPhone e em um backup criptografado em um computador. Um backup do iCloud só as traz de volta no iPhone em que foi feito. Em outro, Marinara mostra **Some API keys are needed again** (algumas chaves de API são necessárias de novo) com os nomes das contas.
-- **Agentes.** O **Agent organizer** (organizador de agentes) mostra "Not downloaded on this device. Get it again to use it." (não baixado neste dispositivo). Baixe-os de novo. Os dados deles continuam lá.
+- **Agentes.** O **Biblioteca → Agentes** mostra "Not downloaded on this device. Get it again to use it." (não baixado neste dispositivo). Baixe-os de novo. Os dados deles continuam lá.
 
 <a id="move-your-data-over-from-another-marinara"></a>
 

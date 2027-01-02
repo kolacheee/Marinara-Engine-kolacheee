@@ -70,7 +70,7 @@ W zarządzaniu profilami pomagają dwa przyciski:
 - **Hybrid**: mieszanka zdań i tagów. Bezpieczny wybór ogólny.
 - **Danbooru tags**: krótkie tagi w stylu Danbooru, rozdzielone przecinkami. Najlepsze do checkpointów anime SDXL, takich jak Illustrious, Pony i NovelAI.
 - **Tags**: krótkie słowa kluczowe rozdzielone przecinkami, bez konwencji Danbooru.
-- **Natural language**: zwykłe zdania. Najlepsze do modeli, które czytają prozę, na przykład DALL-E i modeli Z-Image Turbo.
+- **Język naturalny**: zwykłe zdania. Najlepsze do modeli, które czytają prozę, na przykład GPT Image i modeli Z-Image Turbo.
 - **Wyłączone**: zachowuje złożony tekst promptu w pierwotnej kolejności, także powtórzone tagi. Wybierz tę opcję, gdy model obrazów wymaga dokładnej kolejności tagów.
 
 ### Gramatyka promptu: Wyłączone
@@ -89,9 +89,9 @@ Przy opcji **Wyłączone** agent Illustrator zachowuje skonfigurowane tagi **Ilu
 
 Możesz wybrać gramatykę **Wyłączone** w profilu, który dodaje tagi stylu. Wbudowany profil **Wyłączone** pozostawia też puste pola stylu. Zapisane profile zachowują dotychczasową gramatykę, dopóki jej nie zmienisz.
 
-## Sekcja Test bench
+## Stół testowy
 
-Sekcja **Test bench** (stół testowy) w edytorze Style Profiles pokazuje dokładnie to, co wysłałaby Marinara, bez tworzenia prawdziwego obrazu.
+Sekcja **Stół testowy** w edytorze profili stylu pokazuje dokładnie to, co wysłałaby Marinara, bez tworzenia prawdziwego obrazu.
 
 1. Wybierz opcję w polu **Image kind** (na przykład portret albo tło).
 2. Wpisz zgrubny prompt w polu **Sample input**.
@@ -105,7 +105,7 @@ Zanim jakiekolwiek żądanie obrazu opuści aplikację, Marinara składa prompt 
 
 - usuwa tagi bliskie duplikatom, na przykład powtórzony tag jakości;
 - przenosi proste zwroty przeczące, takie jak "avoid text" czy "no watermark", do promptu negatywnego;
-- zachowuje twoje własne sformułowania w obrazach typu tło, ilustracja i selfie, ale w portretach, awatarach i sprite'ach skraca twoje słowa do krótkich tagów wizualnych, które rozpoznaje;
+- zachowuje twoje własne sformułowania, z wyjątkiem awatarów: tam zostawia tylko krótkie tagi wizualne, które rozpoznaje, chyba że gramatyka to **Język naturalny**;
 - oraz dokłada tagi profilu przypisane do rodzaju tworzonego obrazu.
 
 ## Przykład przed i po
@@ -119,16 +119,16 @@ masterpiece, masterpiece, red-haired knight, no watermark
 Sekcja Test bench pokazuje wtedy takie pole **Final positive prompt**:
 
 ```
-detailed eyes, solo, upper body, portrait, looking at viewer, anime screencap, masterpiece, best quality, absurdres
+masterpiece, best quality, absurdres, anime screencap, detailed eyes, solo, portrait, upper body, looking at viewer, red-haired knight
 ```
 
 Stały się trzy rzeczy:
 
 - Fragment "no watermark" wyszedł z promptu pozytywnego i trafił do pola **Final negative prompt**. Notatka o czyszczeniu wlicza tę zmianę.
-- Profil dołożył własne tagi stylu, tagi portretowe przypisane do rodzaju obrazu oraz tagi jakości. Słowo "masterpiece" w wyniku pochodzi z tagów samego profilu, a nie z wpisanego tekstu.
-- Wpisane słowa zostały skrócone. W portretach kompilator zostawia tylko fragmenty, które rozpoznaje jako czytelne wskazówki wizualne. "red-haired knight" do nich nie należy, więc wypadł.
+- Profil dołożył własne tagi jakości i stylu, a potem tagi portretowe przypisane do rodzaju obrazu. Słowo "masterpiece" w wyniku pochodzi z tagów samego profilu. Dwa wpisane przez ciebie powtórzenia usunięto jako duplikaty.
+- Twoje własne słowa, "red-haired knight", pozostały w zapisanej postaci.
 
-Jeśli w portretach, awatarach albo sprite'ach znikają słowa opisujące temat obrazu, spróbuj rodzaju obrazu **illustration**. Ten rodzaj zachowuje twoje własne sformułowania.
+Jeśli w awatarze znikają słowa opisujące temat obrazu, spróbuj profilu z gramatyką **Język naturalny**. Ta gramatyka zachowuje twoje własne sformułowania.
 
 ## Kolejność ważności: czat, połączenie, potem ustawienie globalne
 

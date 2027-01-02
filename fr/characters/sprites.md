@@ -6,7 +6,7 @@ Avant de commencer : nomme chaque fichier d'après l'humeur, par exemple `happy.
 
 Il existe deux types de sprite :
 
-- **Facial Expressions** (expressions du visage) : des portraits pour des humeurs comme joyeux, triste ou en colère.
+- **Expressions faciales** : des portraits pour des humeurs comme joyeux, triste ou en colère.
 - **Full-body** (corps entier) : des images en pied pour des poses comme au repos, en marche ou en position de combat.
 
 Les sprites s'affichent à l'écran en mode Roleplay et en Game Mode, pas dans les chats Conversation. Tu peux les téléverser depuis n'importe quel mode, car les sprites d'un personnage sont disponibles dans tous les chats. Un persona possède la même section **Sprites**.
@@ -15,9 +15,9 @@ Les sprites s'affichent à l'écran en mode Roleplay et en Game Mode, pas dans l
 
 1. Ouvre un personnage (ou un persona) dans son éditeur.
 2. Clique sur l'onglet **Images**, puis sur **Sprites** en haut de celui-ci.
-3. En haut, choisis une catégorie : **Facial Expressions**, **Full-body** ou **Clips**.
+3. En haut, choisis une catégorie : **Expressions faciales**, **En pied** ou **Clips**.
 
-Les sections ci-dessous traitent de **Facial Expressions** et de **Full-body**. **Clips** relève de la fonctionnalité d'appel. Voir [Appels audio et vidéo en Conversation](../conversation/calls.md).
+Les sections ci-dessous traitent des catégories **Expressions faciales** et **En pied**. **Clips** relève de la fonctionnalité d'appel et apparaît une fois celle-ci installée. Voir [Appels audio et vidéo en Conversation](../conversation/calls.md).
 
 <a id="upload-your-own-sprites"></a>
 
@@ -27,7 +27,7 @@ Tu peux téléverser des images PNG, JPEG, GIF, WebP, AVIF et SVG. Les fichiers 
 
 ### Téléverser un ou plusieurs sprites
 
-1. Ouvre **Images → Sprites** et choisis **Facial Expressions** ou **Full-body**.
+1. Ouvre **Images → Sprites** et choisis **Expressions faciales** ou **En pied**.
 2. Clique sur **Add sprites** (ajouter des sprites).
 3. Clique sur **Upload images** (téléverser des images), ouvre ton dossier et sélectionne ses images. Tu peux en sélectionner plusieurs à la fois.
 4. Dans la boîte de dialogue **Import images** (importer des images), clique sur **Import** (importer). **Cancel** (annuler) n'ajoute rien.
@@ -112,10 +112,10 @@ Quatre curseurs règlent la taille et la transparence. **Taille des expressions*
 
 Avant de commencer : ajoute une connexion de génération d'images. Pour les sprites animés, il te faut aussi une connexion vidéo. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
-1. Ouvre **Add sprites** et clique sur **Générer un sprite**. Dans l'éditeur de persona, le bouton se trouve dans **Ajouter un sprite**. La fenêtre **Generate Sprites** s'ouvre.
-2. En haut, choisis une source : **Expressions (Portrait)** ou **Full-body**.
-3. Choisis une connexion dans **Image Generation Connection** (connexion de génération d'images).
-4. Tu peux ajouter des **Images de référence**, ou cocher une case pour utiliser l'avatar actuel ou la [fiche de personnage](#character-sheet) comme référence. Jusqu'à quatre images sont envoyées, et chaque case cochée compte pour une. Quand le personnage a déjà des sprites, **Use a saved sprite as a reference image** (utiliser un sprite enregistré comme image de référence) est activé : son visage au repos (neutre s'il en existe un) accompagne la requête, pour que les nouveaux sprites ressemblent à ceux que tu as.
+1. Ouvre **Ajouter des sprites** et clique sur **Générer un sprite**. Dans l'éditeur de persona, le bouton se trouve dans **Ajouter un sprite**. La fenêtre **Générer les sprites** s'ouvre.
+2. En haut, choisis une source : **Expressions (portrait)** ou **En pied**.
+3. Choisis une connexion dans **Connexion de génération d'images**.
+4. Tu peux ajouter des **Images de référence**, ou cocher une case pour utiliser l'avatar actuel ou la [fiche de personnage](#character-sheet) comme référence. Jusqu'à quatre images sont envoyées, et chaque case cochée compte pour une. Quand le personnage a déjà des sprites, **Utiliser un sprite enregistré comme image de référence** est activé : son visage au repos (neutre s'il en existe un) accompagne la requête, pour que les nouveaux sprites ressemblent à ceux que tu as.
 5. Vérifie la **Description de l'apparence**. Elle reprend au départ la même apparence que le générateur d'avatar : l'apparence pour les images si elle est activée, sinon l'apparence ou la description de la fiche. Elle est obligatoire, sauf si **Use the character sheet as a reference** (utiliser la fiche de personnage comme référence) est coché.
 6. Si tu le souhaites, active **Transparent sprite background** (fond de sprite transparent). Marinara rend l'arrière-plan transparent. Un modèle qui dessine des images transparentes reçoit cette demande, et ses contours sont conservés exactement tels qu'ils ont été dessinés. Tout autre modèle dessine un fond uni vert, magenta ou cyan, différent des couleurs du champ **Description de l'apparence**, et Marinara le retire. La ligne sous la case indique quel comportement s'applique. Les modèles qui dessinent des images transparentes sont définis sur la connexion : voir [Arrière-plans transparents](../media/image-providers.md#transparent-backgrounds).
 7. Règle **Nombre d'expressions**, ou **Nombre de poses** pour le corps entier, et choisis les expressions ou les poses à créer.
@@ -130,7 +130,7 @@ La génération peut prendre quelques minutes, davantage sur les services lents.
 
 ### Portraits animés
 
-Dans la source **Expressions (Portrait)**, **Generate animated portraits** (générer des portraits animés) crée de courts clips animés et transforme chacun en sprite GIF qui tourne en boucle. Un GIF est un fichier image qui joue une courte animation. Cette option utilise une connexion vidéo au lieu d'une connexion d'images. Voir [Expressions animées](../media/animated-expressions.md).
+Dans la source **Expressions (portrait)**, **Générer des portraits animés** crée de courts clips animés et transforme chacun en sprite GIF qui tourne en boucle. Un GIF est un fichier image qui joue une courte animation. Cette option utilise une connexion vidéo au lieu d'une connexion d'images. Voir [Expressions animées](../media/animated-expressions.md).
 
 ## Nettoyer l'arrière-plan des sprites
 
@@ -176,7 +176,9 @@ Glisse des sprites dans un dossier, ou glisse un sprite rangé vers la zone hors
 
 Clique sur **Select** pour afficher les cases à cocher et **Select all sprites** (sélectionner tous les sprites), puis glisse ensemble les sprites sélectionnés ou utilise le nettoyage et la suppression. **Cancel** quitte le mode sélection. La recherche filtre les sprites visibles. Une recherche sans résultat ne signifie pas que la bibliothèque est vide.
 
-### Character Sheet
+<a id="character-sheet"></a>
+
+### Fiche de personnage
 
 La **Fiche de personnage** se trouve en haut de l'onglet **Images**, au-dessus des sprites. C'est une image qui montre aux modèles d'image à quoi ressemble le personnage, souvent sous plusieurs angles. Clique sur **Gérer** pour en créer, téléverser ou choisir une.
 
@@ -209,6 +211,6 @@ Tu obtiens un zip avec les fichiers des sprites et un `catalog.json` pour les li
 
 `GET /api/sprites/:ownerId` renvoie tous les sprites, rangés ou non. `GET /api/sprites/:ownerId/catalog` ajoute les dossiers et l'appartenance, pour les outils qui importent un dossier à la fois. Chaque sprite a un identifiant stable `expression`, un `label` modifiable, un `folderId` et une URL. Utilise les identifiants de dossier pour l'appartenance. Le tableau `folders` suit l'ordre enregistré, que l'éditeur affiche à l'envers pour que les nouveaux dossiers apparaissent en premier. L'ordre des dossiers ne fixe ni la priorité ni la disponibilité pour les agents.
 
-Le navigateur de ressources du chat affiche les libellés modifiés, mais insère des liens concrets `card://sprites/<ownerId>/<filename>`, qui fonctionnent toujours après un renommage. Les liens propres au chat comme `card://sprites/facial/joy.png` peuvent aussi résoudre le libellé modifié. Un nom de fichier correspondant existant est prioritaire.
+Le champ de recherche de la **Galerie** du chat affiche les libellés modifiés, mais insère des liens concrets `card://sprites/<ownerId>/<filename>`, qui fonctionnent toujours après un renommage. Les liens propres au chat comme `card://sprites/facial/joy.png` peuvent aussi résoudre le libellé modifié. Un nom de fichier correspondant existant est prioritaire.
 
 Des métadonnées facultatives absentes ou illisibles ne masquent pas les images utilisables. Les modifications refusent les métadonnées endommagées au lieu de les remplacer. Les listes en lecture seule ignorent les bibliothèques inaccessibles, et l'export et les écritures refusent les dossiers de propriétaire liés.

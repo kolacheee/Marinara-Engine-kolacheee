@@ -85,7 +85,7 @@
 
 - `kind`는 기술 유형이 됩니다. `utility`와 `rider` 항목, `reaction`으로 표시한 항목은 Marinara 전투에서 지원하지 않으므로 제외합니다.
 - `amount`는 기술의 위력을 정하되, 피해 수치 대신 전투원 자체 공격력에 대한 배율로 사용합니다. 더 큰 주사위가 더 약한 기술을 만드는 일은 없으며, 배율은 생성된 기술이 이미 쓰는 범위 안에 머뭅니다.
-- `range`와 `area.size`를 카탈로그의 `units.distance.perCell`로 나누어 격자 칸으로 바꾸며, 내림으로 0이 되는 일은 없습니다. 폭발은 반경, 원뿔과 `box`는 크기의 절반, 직선과 `wall`은 한 칸이 됩니다. 범위가 있는 `attack`이나 `debuff`는 그 안의 모든 적을 대상으로 하고, 범위가 있는 `heal`이나 `buff`의 대상은 여전히 하나이며, `friendlyFire`도 지킵니다.
+- `range`와 `area.size`를 카탈로그의 `units.distance.perCell`로 나누어 격자 칸으로 바꾸며, 내림으로 0이 되는 일은 없습니다. 폭발은 반경, 원뿔과 상자는 크기의 절반, 직선과 벽은 한 칸이 됩니다. 범위가 있는 `attack`이나 `debuff`는 그 안의 모든 적을 대상으로 하고, 범위가 있는 `heal`이나 `buff`의 대상은 여전히 하나이며, `friendlyFire`도 지킵니다.
 - `damageType`은 기술의 속성이 됩니다. `targets`는 가져오지 않습니다. Marinara 전투가 기술 유형에 따라 회복, 강화, 공격을 누구에게 겨눌 수 있는지 결정합니다.
 - 에너지 풀의 `cost`는 MP 비용이 되며 여러 에너지 비용은 합산합니다. 슬롯 정확히 하나의 `cost`는 해당 레벨 슬롯 하나를 소모합니다. Marinara 전투는 한 종류의 에너지 수치 또는 슬롯 하나만 청구하고 둘을 함께 청구하지 않습니다. 따라서 슬롯 두 개, 서로 다른 두 레벨의 슬롯, 또는 슬롯과 에너지를 함께 쓰는 항목은 전투에서 제외합니다. 체력이나 클래스 자원 같은 다른 풀의 비용도 제외합니다. 그렇지 않으면 Engine이 캐릭터에게 무료로 사용하게 하기 때문입니다.
 - `buff`와 `debuff`는 Marinara 자체 강화와 약화가 됩니다. 시트의 상태 해제처럼 항목 설명이 그 밖에 약속하는 효과는 전투에서 적용되지 않습니다. 전투 밖에서만 의미가 있는 효과의 항목에는 `mechanics`를 넣지 마세요.
@@ -268,6 +268,7 @@
 Divine Favor와 Rage는 시전자에게, Ray of Enfeeblement와 Hunter's Mark는 대상에게 걸립니다. Hex는 `attacks: "any"`와 `damageType: "necrotic"`이 있는 표식의 `damage-taken` 항목을 씁니다. 단계와 아이템의 `worn`, `carried`, 요구 조건 `otherwise` 효과도 이 수정치를 공유합니다. 공격 메뉴는 보유자 자신의 추가량과 배수만 계산합니다. 대상의 표식에 따라 달라지는 피해는 포함하지 않습니다. 시트와 프롬프트 요약은 보유자 자신의 피해 수정치를 설명하고, 전투 보기는 들어오는 것도 설명합니다. 어느 대상이든 쓰는 패키지는 아이템이 별도 카탈로그 파일에 있는 경우를 포함해 schemaVersion 2와 capabilityApi 1.133 이상이 필요합니다.
 
 **상태가 바꾸는 숫자.** `modifiers`의 각 항목은 바꾸는 대상(`to`)과 그 양을 지정합니다.
+
 - `defense`: 보유자를 상대로 한 공격이 도달해야 하는 숫자입니다. 고정 숫자, 또는 하한을 정하는 `atLeast`입니다([판정, 방어와 엄폐 변경](ruleset-mechanics.md#changes-to-checks-defense-and-cover) 참고).
 - `attacks`, `saves`, `checks`: 보유자 자신의 공격 굴림, 내성, 겨루기 판정입니다. 고정 숫자이거나 굴림마다 굴리는 `dice`(`"1d4"`)이며, `minus: true`는 주사위를 더하는 대신 뺍니다.
 - `speed`: 보유자가 걷는 거리로 자체 거리 단위(`flat`)이거나, 절반이나 두 배를 뜻하는 `times` 0.5 또는 2이며 모든 고정 변경 뒤에 적용합니다. `speed-zero`와 마찬가지로 보드에서만 읽습니다.
@@ -1222,7 +1223,7 @@ DC는 10에 그 내성에 대한 대상의 보너스를 더한 값입니다. Ath
 - `traits`: Game Master에게 보여 주는 짧은 이름과 설명의 쌍입니다. 자동 해결하지 않으므로 숫자가 들어가는 내용은 행동에 넣어야 합니다.
 - `signaturePoints`: 자신의 턴 시작에 돌려받는 점수로, `signature` 행동에 사용합니다.
 - `riders`: 최대 네 개입니다. 카탈로그 항목의 `rider`와 같은 것을 블록에 작성합니다. 각 항목은 `{ "id": "pack", "name": "Pack", "on": "hit", "oncePer": "turn" | "round" | "own-turn", "amount": { "dice": "1d6" } }` 형태이며, 선택적 `type`, 선택적 `when`과 이 블록 자체의 어느 행동에서 발동할지 지정하는 선택적 `actions`를 가질 수 있습니다. 블록의 부가 효과는 시트 목록을 읽지 않으므로 `sources`와 `requires`는 갖지 않습니다. 시트로 작성한 생물은 캐릭터와 똑같이 목록이 지닌 부가 효과를 얻습니다.
-- `actions`: 최대 열여섯 개(Capability API 1.754 이전에는 열두 개)이며 각자 고유 `id`가 있습니다. 행동은 손으로 쓴 능력치 블록의 내용(`toHit`, `autoHit`, `damage`, `save`, `applies`, `targetCount`, `reach`, `range`, `area`)에 더해 아래 키들을 담습니다. `reach`는 타격이 닿는 거리, `range`는 투척 또는 사격 거리, `area`는 적용 형태이며 모두 자체 거리 단위를 씁니다. `range`는 단순 숫자 또는 불이익을 받고 더 멀리 닿는 경우 `{ "normal": 30, "long": 120 }`일 수 있습니다. `area`는 `{ "shape": "burst" | "cone" | "line" | "box" | "wall", "size": n, "friendlyFire": false }`입니다('위치' 참고. `wall`에는 `zone`이 필요합니다).
+- `actions`: 최대 열여섯 개(Capability API 1.754 이전에는 열두 개)이며 각자 고유 `id`가 있습니다. 행동은 손으로 쓴 능력치 블록의 내용(`toHit`, `autoHit`, `damage`, `save`, `applies`, `targetCount`, `reach`, `range`, `area`)에 더해 아래 키들을 담습니다. `reach`는 타격이 닿는 거리, `range`는 투척 또는 사격 거리, `area`는 적용 형태이며 모두 자체 거리 단위를 씁니다. `range`는 단순 숫자 또는 불이익을 받고 더 멀리 닿는 경우 `{ "normal": 30, "long": 120 }`일 수 있습니다. `area`는 `{ "shape": "burst" | "cone" | "line" | "box" | "wall", "size": n, "friendlyFire": false }`입니다('위치' 참고. 벽에는 `zone`이 필요합니다).
   - `uses`: `{ "per": "encounter" | "day", "count": n }`. 다 쓰면 행동이 메뉴에서 사라집니다.
   - `recharge`: `{ "dice": { "count": 1, "sides": 6 }, "from": 5 }`. 전투 시작 시 사용 가능하고, 사용하면 소모되며, 생물 자신의 턴 시작에 굴려 `from` 이상이면 다시 돌아옵니다. 어느 결과든 주사위를 로그에 남깁니다.
   - `damage.alternatives`(Capability API 1.102): 첫 양 대신 주는 양 최대 네 개이며, 각각 `{ "when": ..., "dice": "1d10", "flat": 3 }`이고 처음으로 성립하는 것이 이깁니다. 유형, 절, 성질은 행동 자체의 것을 유지합니다. `"when": "twoHanded"`는 생물이 `"shield": true`를 가지지 않는 한 성립하며, 5e의 "양손으로 사용하면 참격 피해 8 (1d10 + 3)"입니다. `"when": { "selfHealthAtMost": 0.5 }`는 체력이 최대치의 그 비율 이하인 동안 성립하며, 무리의 "무리의 체력이 절반 이하이면 관통 피해 5 (2d4)"입니다. 메뉴의 예측과 타격 모두 현재 상태 그대로 읽습니다.
@@ -1372,7 +1373,7 @@ Ember Roads는 그중 한 줄만 선언합니다. 나머지는 필수가 아니�
 
 **칸.** `distance.perCell`은 한 칸이 자체 단위로 얼마인지이며, `label`은 그 단위의 이름입니다. `combat` 블록의 모든 거리, 즉 `economy.movement`, 생물의 `speed`, 무기의 `reach`와 `range`, 생물 행동의 `reach`와 `range`가 이 단위를 씁니다. 자체 `units.distance`를 선언한 카탈로그는 자체 `perCell`로 `mechanics.range`와 `area.size`를 변환하며, 선언하지 않은 카탈로그는 이 설정을 씁니다. 0보다 큰 거리는 가장 가까운 칸으로 반올림하되 0으로 만들지 않으므로 숫자를 준 것은 최소 한 칸에 닿습니다. 0은 짧은 거리가 아니라 자체 의미를 유지합니다. `mechanics.range`의 0은 자신 또는 접촉이며, 다른 이에게 접촉하면 옆 칸에 닿습니다. 무기 행의 `reach` 또는 `range` 열이 0이면 해당 종류의 거리가 없는 행입니다.
 
-**보드 위 전투 여부.** 두 조건을 모두 만족해야 합니다. 블록이 `distance`를 선언하고 플레이어의 게임이 Tactical 전투 스타일로 설정되어 있어야 합니다. Turn-based 스타일이거나 규칙 집합에 `distance`가 없으면 전투는 머릿속 장면으로 진행됩니다. 누구든 누구에게든 겨눌 수 있으며 Engine은 이 섹션의 규칙을 무시합니다. Narrated 스타일에서는 규칙 집합의 전투가 시작되지 않습니다. Game Master가 이야기 속에서 전투를 서술하고, `combat` 블록은 아무것도 판정하지 않습니다.
+**보드 위 전투 여부.** 두 조건을 모두 만족해야 합니다. 블록이 `distance`를 선언하고 플레이어의 게임이 Tactical 전투 스타일로 설정되어 있어야 합니다. Turn-based 스타일이거나 규칙 집합에 `distance`가 없으면 전투는 머릿속 장면으로 진행됩니다. 누구든 누구에게든 겨눌 수 있으며 Engine은 이 섹션의 규칙을 무시합니다. Narrated 스타일에서는 규칙 집합의 전투가 시작되지 않습니다. Game Master가 이야기 속에서 전투를 서술합니다. Marinara는 여전히 `combat` 블록으로 파티의 공격을 판정하고 적마다 행동을 고르며 시트에 피해를 기록합니다.
 
 **게임에서 사용할 수 있는 스타일.** 규칙에 맞는 스타일을 정하려면 [규칙 집합의 전투 유형 고르기](ruleset-design-guide.md#choose-the-combat-types-for-your-ruleset)를 참고하세요. `combat.styles`는 규칙 집합을 쓰는 게임이 사용할 전투 스타일을 ID로 지정합니다. `classic`, `tactical`, `cya`(**Choose Your Action**), `narrated` 또는 클라이언트가 등록한 스타일이며, 최대 8개를 각각 한 번씩 나열하고 네 가지 내장 스타일 중 하나 이상이 있어야 합니다. 생략하면 규칙으로 플레이할 수 있는 모든 스타일을 제공합니다. `cya`는 `cya` 블록이 있는 규칙 집합에서만 유효합니다([Capability API 1.882](../development/optional-agent-packages.md#capability-api-1882-a-rulesets-choose-your-action-fights) 참고). 이 블록이 있으면 `styles`에 나열했는지와 관계없이 항상 제공하며, 이 블록이 있고 `combat` 블록이 없으면 `cya`와 `narrated`를 제공합니다. `classic` 스타일은 앱에서 **Turn-based**라고 부르는 스타일입니다. 규칙상 보드가 필요한 규칙 집합(범위, 근접 거리, 엄폐, 협공)은 `"styles": ["tactical"]`이라고 씁니다. 그러면 New game 마법사와 게임 설정은 Tactical만 제공하므로 전투에 항상 위치가 있습니다. 목록에 없는 스타일로 이미 저장한 게임은 목록에서 클라이언트가 그릴 수 있는 첫 스타일로 플레이합니다(등록 스타일을 지원하지 않는 클라이언트에서는 나열한 첫 내장 스타일). 제외한 스타일로 게임을 만들거나 설정에서 전환할 수 없습니다. 이미 진행 중인 전투는 시작할 때의 스타일을 유지합니다. 목록은 전투 디렉터를 켰는지와 관계없이 적용되므로 규칙 집합을 쓰는 Marinara 자체의 Turn-based와 Tactical 전투도 제한합니다. `styles`를 사용하는 규칙 집합은 Capability API 1.379가 필요하고, 내장 스타일 중 `narrated`만 나열하면 1.878이, `cya`를 나열하면 1.882가 필요합니다. 플레이어에게 이 선택지를 남기려면 `narrated`를 나열하세요.
 

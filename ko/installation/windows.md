@@ -38,6 +38,8 @@ Windows 10 또는 Windows 11(64비트), 몇 기가바이트의 여유 디스크 
 
 Marinara가 이미 실행 중이라면 바로 가기는 브라우저에서 Marinara를 다시 엽니다. 실행 중인 사본이 폴더에 있는 버전과 다르면(예를 들어 버전을 전환한 뒤), 런처에 *"A different version of Marinara Engine is still running"*이 표시되고 먼저 이전 콘솔 창을 닫으라는 안내가 나옵니다. 실수로 다른 버전을 열지 않도록 하기 위한 것입니다. `staging`이나 `ui/...` 같은 테스트 브랜치는 GitHub에 있는 해당 브랜치의 사본에서 업데이트합니다.
 
+<a id="install-from-source"></a>
+
 ## 소스에서 설치하기
 
 명령을 직접 실행하고 싶거나 staging(테스터용) 버전을 쓰고 싶다면 이 방법을 사용하세요.

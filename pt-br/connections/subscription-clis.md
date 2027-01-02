@@ -10,7 +10,7 @@ O plano de que você precisa:
 
 ## Como adicionar uma conexão por assinatura
 
-Antes de começar, saiba que o CLI precisa estar instalado e com login feito no computador que roda o servidor do Marinara. Não é o celular nem o navegador em que você abre o Marinara. Se Marinara roda em outro computador ou no Docker, faça os passos 1 e 2 lá. Os comandos `npm` precisam do Node.js, que você já tem se instalou Marinara a partir do código-fonte. Veja [Instalação](../INSTALLATION.md).
+Antes de começar, saiba que o CLI precisa estar instalado e com login feito no computador que roda o servidor do Marinara. Não é o celular nem o navegador em que você abre o Marinara. Se Marinara roda em outro computador ou no Docker, faça os passos 1 e 2 lá. No aplicativo para computador, você pode pular os dois passos para o Claude: clique em **Entrar** no passo 5. Os comandos `npm` precisam do Node.js, que você já tem se instalou Marinara a partir do código-fonte. Veja [Instalação](../INSTALLATION.md).
 
 1. Abra um terminal no computador que roda Marinara. O terminal é a janela em que você digita comandos. No Windows, abra o PowerShell. No macOS, abra o Terminal.
 2. Execute o comando de instalação do seu serviço e depois o comando de login dele. A ferramenta mostra as próprias etapas de login, em geral uma página da web em que você entra na sua conta.
@@ -30,7 +30,7 @@ curl -fsSL https://x.ai/cli/install.sh | bash
 3. No Marinara, abra **Biblioteca → Conexões** e clique em **Nova conexão**.
 4. Na aba **Texto**, em **Assinaturas**, clique no seu serviço. Esses serviços têm a etiqueta **Entrar**.
 5. A janela diz **Sign in first** (faça login primeiro) e mostra o comando. Não existe campo de chave. Clique em **Connect** (conectar). Marinara testa o login. **Connected** quer dizer que funciona.
-6. Escolha um modelo da lista e clique em **Done** (concluir). No Grok CLI você também pode deixar o modelo vazio, o que usa o padrão do próprio CLI (veja [Grok CLI (Subscription)](#grok-cli-subscription)).
+6. Em **Encontrado em … – usar para:**, marque **Principal** para que o modelo encontrado pelo Marinara escreva as respostas dos seus chats e clique em **Concluir**. Ou clique em **Pular** para manter a conta sem atribuir uma tarefa a ela. Para adicionar outro modelo, clique em **⋯** na conta e escolha **Adicionar modelo**. No Grok CLI, a lista ali começa com **Padrão**, que usa o modelo padrão do próprio CLI (veja [Grok CLI (Subscription)](#grok-cli-subscription)).
 
 Envie uma mensagem em um chat para confirmar. Uma resposta quer dizer que funciona.
 
@@ -55,7 +55,7 @@ Marinara instalado a partir do código-fonte em um computador, ou no Docker, inc
 - O download tem cerca de 190 MB e ocupa cerca de 400 MB de disco na pasta de dados.
 - Ele vem do registro do npm, pelo seu [proxy de saída](../CONFIGURATION.md#outbound-http-proxy), se você configurou um. Marinara confere o arquivo antes de usá-lo.
 - Até lá, a janela em que você adiciona a conta e **Provider tests** (Testes de conexão) no editor do modelo avisam que Marinara vai baixar o Claude Code e qual é o tamanho. Durante o download, mostram o progresso. Uma mensagem que você enviar espera até o download terminar.
-- Você ainda precisa fazer login uma vez com `claude login`, como no passo 2 ao adicionar a conta.
+- Você ainda precisa fazer login uma vez: pelo botão **Entrar** na janela em que adiciona a conta ou com `claude login`, como no passo 2 ao adicionar a conta. O botão só aparece na janela do próprio aplicativo para computador, não em um navegador.
 
 Se o download falhar, o editor do modelo mostra o que deu errado. Clique em **Try again** (Tentar novamente), ou instale o Claude Code você mesmo com `npm i -g @anthropic-ai/claude-code` e teste a conta de novo. Marinara usa essa instalação, a menos que `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` seja `false`. Para desligar o download, defina `CLAUDE_SUBSCRIPTION_DOWNLOAD_CLI=false` (veja [Integrações e extras](../CONFIGURATION.md#integrations-and-extras)).
 
@@ -67,7 +67,7 @@ Quando a opção está desligada, o Claude usa o próprio padrão para a sua con
 
 ### Fast mode
 
-**Fast mode → Use Claude Code fast-mode routing** (modo rápido → usar o roteamento de modo rápido do Claude Code) vem desativado por padrão. Deixe desativado. Ele pede ao Claude Code um nível de modelo mais rápido, mas o aplicativo diz que os modelos atuais não oferecem mais isso, então ativar não traz nenhum ganho e pode gerar processamento extra. Se você tentar ativar, aparece uma caixa de diálogo com o título **Turn on fast mode?** (ativar o modo rápido?). Clique em **Keep it off** (manter desativado).
+**Modo rápido → Usar o roteamento do modo rápido do Claude Code** vem desativado por padrão. Deixe desativado. Ele pede ao Claude Code respostas mais rápidas do mesmo modelo. Nem todo modelo tem um modo rápido, e ele pode custar um valor extra além do seu plano. As respostas não ficam melhores. Se você tentar ativar, aparece uma caixa de diálogo com o título **Turn on fast mode?**. Clique em **Manter desativado**.
 
 ### Diagnose model routing
 
@@ -83,14 +83,14 @@ Este serviço usa a sua conta do ChatGPT por meio do CLI do Codex. Marinara lê 
 
 Ao contrário das assinaturas do Claude e do Grok, um login do ChatGPT aceita chamadas de ferramenta, então Professor Mari, as ferramentas personalizadas e os dados e ferramentas do Game Mode funcionam com ele.
 
-Para definir quanto tempo o Codex pensa antes de responder, abra **Edit model**, ative **Use custom defaults for this model** (usar padrões personalizados para este modelo), ative o botão liga/desliga Enviar de **Esforço de raciocínio** e escolha um nível. O ajuste começa em **Default**, que mantém o nível próprio do Codex para o modelo. Um chat pode escolher o próprio nível em **Parâmetros avançados**. O nível definido em um preset não muda isso. Um modelo Codex usado como reserva segue apenas o próprio nível, e os agentes que usam o modelo seguem o nível do modelo. Os níveis que você vê correspondem aos disponíveis para o modelo escolhido.
+Para definir quanto tempo o Codex pensa antes de responder, abra **Editar modelo**, ative **Usar padrões personalizados nesta conexão**, ative o botão liga/desliga Enviar de **Esforço de raciocínio** e escolha um nível. O ajuste começa em **Padrão**, que mantém o nível próprio do Codex para o modelo. Um chat pode escolher o próprio nível em **Parâmetros avançados**. O nível definido em um preset não muda isso. Um modelo Codex usado como reserva segue apenas o próprio nível, e os agentes que usam o modelo seguem o nível do modelo. Os níveis que você vê correspondem aos disponíveis para o modelo escolhido.
 
 ## Grok CLI (Subscription)
 
 Este serviço roda o Grok CLI no computador do Marinara. Duas coisas são diferentes dos outros serviços:
 
 - Ele não faz streaming. A resposta aparece de uma vez só, e não palavra por palavra.
-- A janela de contexto dele vem com 32.000 tokens por padrão. Os tokens são pedacinhos de texto que os modelos contam. Prompts grandes podem estourar o limite de turno do próprio CLI, por isso o padrão fica baixo. Você pode definir um **Max Context Window** (janela de contexto máxima) maior no modelo.
+- A janela de contexto dele vem com 32.000 tokens por padrão. Os tokens são pedacinhos de texto que os modelos contam. Prompts grandes podem estourar o limite de turno do próprio CLI, por isso o padrão fica baixo. Você pode definir uma **Janela de contexto máxima** maior no modelo.
 
 No editor do modelo, **Use the Grok CLI default** (usar o padrão do Grok CLI) deixa o modelo vazio para que o CLI escolha o próprio. O editor indica `grok-composer-2.5-fast` como, em geral, o modelo mais seguro para roleplay, porque Marinara roda o CLI sem interface, com as ferramentas, a memória, a busca na web, os planos e os subagentes do próprio Grok desativados.
 

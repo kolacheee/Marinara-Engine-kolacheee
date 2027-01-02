@@ -84,7 +84,7 @@ Wyniki GIF-ów używają dojrzałej klasyfikacji Giphy. Nie możesz jej zmienić
 Każdy obraz w galerii postaci lub galerii persony może stać się emoji albo naklejką. Działa to w czatach, które obejmują tę postać lub personę.
 
 1. Otwórz **Character editor** (edytor postaci) albo **Persona editor** (edytor persony).
-2. Otwórz sekcję **Obrazy**, przejdź do **Galeria**, a potem otwórz **Obrazy**.
+2. Otwórz zakładkę **Obrazy**, potem **Galeria** i jej zakładkę **Obrazy**.
 3. Najedź na obraz i kliknij przycisk tagu w jego lewym górnym rogu.
 4. Wybierz **Make emoji** lub **Make sticker**.
 5. W oknie **Custom emoji** lub **Custom sticker** wpisz nazwę.
@@ -97,7 +97,7 @@ Emoji lub naklejka z galerii są niezależne od globalnych pul w polu wiadomośc
 
 Aplikacja informuje odpowiadającą postać, których własnych emoji i naklejek może używać. Aby zmienić sposób ich wyboru, kliknij ikonę koła zębatego **Selection preferences** na górze zakładki **Custom emojis** lub **Stickers**. Obie otwierają to samo ustawienie, zapisywane dla każdego czatu osobno.
 
-- **Semantic** (domyślnie): oferuje te, które najlepiej pasują do ostatniej rozmowy. Używa małego modelu na twoim komputerze. Jeśli nie jest dostępny, wybiera losowo. Gdy odpowiada jedna postać, jej własne emoji i naklejki są oceniane razem ze wspólnymi, a przy zbliżonej ocenie pierwszeństwo mają jej własne.
+- **semantyczny**: oferuje te, które najlepiej pasują do ostatniej rozmowy. Używa małego modelu na twoim komputerze. Jeśli nie jest dostępny, wybiera losowo. Gdy odpowiada jedna postać, jej własne emoji i naklejki są oceniane razem ze wspólnymi, a przy zbliżonej ocenie pierwszeństwo mają jej własne. Jeśli model **Embeddingi** odczytuje obrazy, jak wbudowany Nemotron-3.5-Embed-1B, bierze też pod uwagę każdy obraz wraz z jego nazwą i opisem. Dzięki temu emoji o nazwie `img_12` zostaje zaproponowane, gdy przedstawia temat rozmowy. Każdy obraz jest odczytywany raz, w tle, co na procesorze zajmuje około 10-15 sekund na obraz. Dopóki obraz nie zostanie odczytany, jest oceniany na podstawie nazwy i opisu.
 - **Random**: oferuje losowy zestaw przy każdej odpowiedzi.
 - **Tool-call**: model wybiera pasujące przy każdej odpowiedzi. Wybierz model w polu **Wybierz połączenie…**. Jeśli nie ustawiono modelu albo jego wywołanie się nie uda, Marinara używa trybu **Semantic**. Tryb **Tool-call** jest też pomijany, gdy w jednej grupowej turze odpowiada kilka postaci.
 
@@ -114,7 +114,7 @@ Opis mówi, co przedstawia emoji lub naklejka i jakie emocje wyraża, na przykł
 - Aby napisać opis, kliknij **Edit** na zakładce **Custom emojis** lub **Stickers**, a potem mały przycisk opisu w rogu kafelka. W przypadku emoji lub naklejki oznaczonej w galerii kliknij przycisk tagu i wybierz **Add description** (dodanie opisu).
 - Aby opisy napisała AI, kliknij **Edit**, a potem **Describe with AI** (opisanie za pomocą AI). Model **Image reading** (odczytywanie obrazów) ogląda każdy obrazek i pisze krótki opis. Jeśli niektóre już go mają, wybierz **Describe only the … without** (opisanie tylko tych bez opisu) lub **Describe all … again** (ponowne opisanie wszystkich).
 
-Zanim zaczniesz: opisy AI wymagają modelu, który potrafi odczytywać obrazy. Marinara używa modelu **Image reading**, jeśli ustawisz go na zakładce **Jobs** (zadania) panelu **Connections** (Połączenia), a w przeciwnym razie używa modelu agentów.
+Zanim zaczniesz: opisy AI wymagają modelu, który potrafi odczytywać obrazy. Marinara używa modelu **Odczytywanie obrazów**, jeśli ustawisz go w sekcji **Za kulisami** w ustawieniach połączenia, a w przeciwnym razie używa modelu agentów.
 
 Korzystają z nich dwa ustawienia w panelu **Selection preferences**:
 

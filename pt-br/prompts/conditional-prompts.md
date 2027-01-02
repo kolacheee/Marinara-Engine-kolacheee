@@ -311,7 +311,9 @@ Só entram no plano de uma etapa as declarações que ela pode usar: seções e 
 
 #### Solicitações e tempo
 
-Em uma conta Decision hospedada, um turno pode fazer várias solicitações cobradas. As declarações podem ser agrupadas, mas a ativação de lorebooks, o conteúdo de entradas recém-ativadas, as correspondências recursivas e as fases de agentes podem exigir mais lotes. Um modelo de chat local acrescenta tempo de processamento em vez de cobranças e responde a um `decision_choice:` com uma pergunta de sim ou não por opção. Cada declaração tem um tempo limite que depende do modelo de decisão. Veja [Tempos limite](../connections/decision-models.md#time-limits).
+Em uma conexão de decisão hospedada, um turno pode fazer várias solicitações cobradas. As declarações podem ser agrupadas, mas a ativação de lorebooks, o conteúdo de entradas recém-ativadas, as correspondências recursivas e as fases de agentes podem exigir mais lotes. Um modelo de chat local acrescenta tempo de processamento em vez de cobranças e responde a um `decision_choice:` com uma pergunta de sim ou não por opção.
+
+Cada requisição tem um tempo limite, 1,5 segundo por padrão para uma conexão de decisão hospedada, ou 4 segundos para uma conexão de modelo de chat compatível com OpenAI ou um modelo local. Veja [Tempos limite](../connections/decision-models.md#time-limits). Um modelo de raciocínio local não atua antes da resposta, a menos que você ative **Also gate agents that run before the reply**.
 
 <a id="answer-reuse"></a>
 
@@ -320,6 +322,8 @@ Em uma conta Decision hospedada, um turno pode fazer várias solicitações cobr
 Marinara normalmente reutiliza as respostas bem-sucedidas para o mesmo turno e o mesmo modelo de decisão, então regenerar costuma enviar os mesmos ramos sem uma nova solicitação. O cache vive no servidor em execução e guarda até 200 turnos. Um reinício, um descarte do cache, uma mensagem mais recente nova ou editada, outro modelo, ou uma declaração ou um conjunto de opções modificado podem exigir uma nova resposta.
 
 As respostas ausentes ou que falharam não vão para o cache, então uma nova tentativa pode perguntar de novo e seguir outro ramo. As declarações dos prompts de agentes seguem as mesmas regras. Rodar um agente de novo manualmente reutiliza as respostas ainda em cache para as entradas dele. Veja [Declarações de decisão no prompt do agente](../agents/custom-agents.md#decision-statements-in-the-agents-prompt).
+
+<a id="prompt-caching"></a>
 
 #### Cache de prompts
 
@@ -332,7 +336,7 @@ O cache de prompt do provedor, que reaproveita um início de prompt sem mudança
 Causas prováveis, em ordem:
 
 1. Nenhum modelo de decisão foi definido. Toda condição de decisão é falsa. O editor mostra um aviso sob qualquer campo que use uma.
-2. O modelo de decisão não está respondendo: chave errada, falta de créditos ou limite de solicitações em uma conta hospedada, um modelo local parado ou lento demais, ou um modelo de decisão instalado que não iniciou. Veja a [solução de problemas de modelos de decisão](../connections/decision-models.md#troubleshooting).
+2. O modelo de decisão não está respondendo: chave errada, falta de créditos ou limite de solicitações em uma conexão hospedada, um modelo local parado ou lento demais, ou um modelo de decisão instalado que não iniciou. Veja a [solução de problemas de modelos de decisão](../connections/decision-models.md#troubleshooting).
 3. É um modelo de raciocínio, que por padrão não responde às verificações executadas antes da resposta.
 4. Há declarações demais na etapa de planejamento, acima do orçamento.
 5. Ele responde, mas abaixo do limiar. Geralmente é a redação.

@@ -45,7 +45,7 @@ Card CSS는 캐릭터 카드나 페르소나 카드에 채팅 안에서 보이�
 
 캐릭터의 메시지가 곧바로 바뀝니다.
 
-작동하지 않는 경우: **Disabled**, **Exclusive**, **Chat** 버튼은 채팅에 참여 중인 캐릭터의 **Creator notes**에 CSS가 있을 때만 나타납니다. 페르소나의 CSS만으로는 버튼이 나타나지 않으므로, 페르소나의 테마를 쓰려면 채팅에 `<style>` 블록이 있는 캐릭터도 하나 있어야 합니다. `<style>` 블록이 저장됐는지 확인하세요.
+작동하지 않는 경우: **Disabled**, **Exclusive**, **Chat** 버튼은 채팅에 참여 중인 캐릭터의 **Creator notes**에 CSS가 있을 때만 나타납니다. 페르소나의 CSS만으로는 버튼이 나타나지 않으므로, 페르소나의 테마를 쓰려면 채팅에 `<style>` 블록이 있는 캐릭터도 하나 있어야 합니다. `<style>` 블록이 저장됐는지 확인하세요. Roleplay 채팅의 **Color character names in text**(본문의 캐릭터 이름에 색상 적용)는 **Characters**에서 **Add character**(캐릭터 추가) 아래에 있습니다.
 
 어느 레이아웃에서든 이름이 분홍빛으로 빛나고 본문이 연분홍이 됩니다. 말풍선 규칙은 보라색 그라데이션과 분홍 테두리를 더합니다. `.mari-message-bubble`은 **Bubbles** 레이아웃과 롤플레이에만 있으므로, 기본 Conversation 레이아웃인 **Linear**에서는 말풍선 규칙이 아무 효과도 내지 않습니다.
 
@@ -140,7 +140,7 @@ Roleplay와 Conversation은 같은 구조를 씁니다. 아래의 `mari-*` 클�
 | `[data-card-css] p`, `[data-card-css] span` | 본문 안의 문단과 인라인 span. |
 | `[data-grouped]` | 같은 캐릭터가 이어서 보낸 메시지. Conversation 전용입니다. 묶음의 첫 메시지에는 `[data-card-css]:not([data-grouped])`를 쓰세요. |
 
-레이아웃을 바꾸려면 **Settings → Appearance → Conversation presentation → Chat layout**(설정 → 모양 → 대화 표시 → 채팅 레이아웃)을 여세요. **Linear**에는 말풍선이 없으므로 `.mari-message-content`(본문)와 `[data-card-css]`(행)에 스타일을 주세요.
+레이아웃을 바꾸려면 **Settings → Conversation → Conversation layout → Chat layout**(설정 → 대화 → 대화 레이아웃 → 채팅 레이아웃)을 여세요. **Linear**에는 말풍선이 없으므로 `.mari-message-content`(본문)와 `[data-card-css]`(행)에 스타일을 주세요.
 
 말풍선을 꾸민 예입니다.
 
@@ -209,7 +209,7 @@ Conversation 모드에서 아바타를 클릭하면 "about me"가 담긴 프로�
 | `[data-card-css] .mari-about-me-avatar` | 확대된 아바타를 감싸는 요소. 원형에는 `... > div`를 쓰세요. |
 | `[data-card-css] .mari-about-me-status` | 접속 상태 점(캐릭터 전용). |
 | `[data-card-css] .mari-about-me-name` | 표시 이름 제목. |
-| `[data-card-css] .mari-about-me-handle` | 보조 @이름 줄. Convo 표시 이름이 다를 때 나타납니다. |
+| `[data-card-css] .mari-about-me-handle` | 보조 @이름 줄. Conversation 표시 이름이 다를 때 나타납니다. |
 | `[data-card-css] .mari-about-me-presence` | 상태나 활동 줄(캐릭터 전용). |
 | `[data-card-css] .mari-about-me-box` | About me 내용 상자. |
 | `[data-card-css] .mari-about-me-label` | "ABOUT ME" 문구. |
@@ -426,5 +426,5 @@ Output a single <style> block I can paste into Creator Notes.
 ## 관련 가이드
 
 - [모양 설정](appearance-settings.md)
-- [사용자 지정 CSS 테마(Theme library)](custom-css-themes.md)
+- [사용자 지정 CSS 테마](custom-css-themes.md)
 - [캐릭터 만들기와 편집](../characters/creating-and-editing-characters.md)

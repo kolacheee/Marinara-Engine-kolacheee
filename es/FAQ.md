@@ -55,9 +55,9 @@ Para recibir respuestas instantáneas en un chat, desactiva **Horarios** en **Aj
 
 ## ¿Necesito una API key para usar Marinara?
 
-Sí, para los servicios de IA en línea. Una **API key** (clave de API) es un código secreto de un servicio de IA que permite a Marinara usar tu cuenta en ese servicio. Necesitas al menos una conexión antes de poder empezar un chat. Abre **Biblioteca → Conexiones**, haz clic en **Nueva conexión**, elige un servicio, pega tu clave y haz clic en **Connect** (Conectar). Consulta [Conectarse a un proveedor de IA](connections/connecting-to-a-provider.md).
+Sí, para la mayoría de los servicios de IA en línea. Una **API key** (clave de API) es un código secreto de un servicio de IA que permite a Marinara usar tu cuenta en ese servicio. Necesitas al menos una conexión antes de poder empezar un chat. Abre **Biblioteca → Conexiones**, haz clic en **Nueva conexión**, elige un servicio, pega tu clave y haz clic en **Conectar**. Consulta [Conectarse a un proveedor de IA](connections/connecting-to-a-provider.md).
 
-Algunas opciones no necesitan clave. **AI Horde** funciona sin cuenta: Marinara introduce su clave anónima. Las opciones de suscripción (Claude, ChatGPT y Grok) inician sesión mediante una herramienta de línea de comandos. **Sidecar**, el modelo integrado, se ejecuta en la computadora donde se ejecuta Marinara, pero está pensado para tareas auxiliares, no para tus chats. Consulta [Configuración de Sidecar](connections/local-model.md).
+Algunas opciones no necesitan una clave propia. **AI Horde** es gratis y funciona sin tener una cuenta allí. **AI Horde** funciona sin cuenta: Marinara introduce su clave anónima. Las opciones de suscripción (Claude, ChatGPT y Grok) inician sesión mediante una herramienta de línea de comandos. **Sidecar**, el modelo integrado, se ejecuta en la computadora donde se ejecuta Marinara, pero está pensado para tareas auxiliares, no para tus chats. Consulta [Configuración de Sidecar](connections/local-model.md).
 
 ## ¿Qué proveedores de IA son compatibles?
 
@@ -79,13 +79,13 @@ Sí. Cada API key se cifra con AES-256 antes de guardarse. Las exportaciones de 
 
 ## ¿Qué es una tarjeta de personaje?
 
-Una tarjeta de personaje (character card) es el perfil guardado de un personaje de IA: nombre, avatar, personalidad, trasfondo y saludo. Creas tarjetas en el **Character Editor** (Editor de personajes) o las importas de otras apps. Consulta [Crear y editar personajes](characters/creating-and-editing-characters.md).
+Una tarjeta de personaje (character card) es el perfil guardado de un personaje de IA: nombre, avatar, personalidad, trasfondo y saludo. Creas tarjetas en el **Editor de personajes** o las importas de otras apps. Consulta [Crear y editar personajes](characters/creating-and-editing-characters.md).
 
 ## ¿Qué es un lorebook, y cómo uso uno con varios personajes?
 
 Un lorebook (libro de trasfondo) es un conjunto de datos del mundo. Cada entrada se añade al prompt (las instrucciones enviadas a la IA) solo cuando sus palabras disparadoras aparecen en el chat. Puedes:
 
-1. Completar **Linked Characters** (Personajes vinculados) o **Linked Personas** (Personas vinculadas) en el editor de lorebook. Entonces funciona en cualquier chat con ellos.
+1. Completar **Personajes vinculados** o **Personas vinculadas** en el editor de lorebook. Entonces funciona en cualquier chat con ellos.
 2. Abrir **Ajustes del chat → Lorebooks → Agregar lorebook** para adjuntarlo a un solo chat.
 3. Limitar entradas individuales a ciertos personajes.
 
@@ -113,7 +113,7 @@ Abre **Configuración → Datos → Copias de seguridad y restauración** y haz 
 
 ## ¿Cómo funcionan las extensiones, y puedo importar código de terceros?
 
-De forma predeterminada, solo Professor Mari crea borradores de Personal Extension (Extensión personal). Un borrador empieza desactivado, y apruebas su código exacto antes de que se ejecute. Las importaciones de terceros están ocultas hasta que el operador del anfitrión establece `ENABLE_EXTERNAL_EXTENSIONS=true` en `.env` y tú aceptas la advertencia en **Settings → Advanced → Security** (Configuración → Avanzado → Seguridad). Cuando Marinara se ejecuta en tu teléfono o tableta con la app de Android o la app para iPhone y iPad, las extensiones de otras personas no funcionan. Para usarlas, conecta la app a un Marinara en una computadora. Consulta [Extensiones personales](extending/personal-extensions.md).
+De forma predeterminada, solo Professor Mari crea borradores de extensiones personales. Un borrador empieza desactivado, y apruebas su código exacto antes de que se ejecute. Las importaciones de terceros están ocultas hasta que el operador del anfitrión establece `ENABLE_EXTERNAL_EXTENSIONS=true` en `.env` y tú aceptas la advertencia en **Configuración → Avanzado → Seguridad**. Cuando Marinara se ejecuta en tu teléfono o tableta con la app de Android o la app para iPhone y iPad, las extensiones de otras personas no funcionan. Para usarlas, conecta la app a un Marinara en una computadora. Consulta [Extensiones personales](extending/personal-extensions.md).
 
 ## ¿Dónde se almacenan mis datos?
 
@@ -127,13 +127,13 @@ No. Actualizar conserva tus personajes, chats y ajustes. Aun así, haz antes una
 
 Professor Mari es el asistente integrado en la pantalla de inicio. Explica la app y crea o edita personajes, personas, lorebooks y presets (ajustes guardados) cuando se lo pides. Cada cambio muestra una tarjeta con **Undo** (Deshacer). Consulta [Professor Mari](home/professor-mari.md).
 
-## ¿Qué es el agente Storyboard y cómo lo uso en Game Mode?
+## ¿Qué es el agente Storyboard y cómo lo uso en el modo Game?
 
 Convierte texto de historia ya terminado en imágenes. Instala **Storyboard** desde **Library → Agents** y luego actívalo en el chat. Consulta la [Guía del agente Storyboard](game/storyboard.md).
 
 ## ¿Los personajes pueden hablar en voz alta en una llamada?
 
-Sí, en el modo Conversation. Necesitas un modelo en la tarea **Voice** (Voz: texto a voz) de **Connections**. Consulta [Llamadas](conversation/calls.md) para ver los pasos, incluido el reconocimiento de voz para tu micrófono.
+Sí, en el modo Conversation. Instala **Calls** desde **Agentes → Agent Organizer**. También necesitas un modelo en la tarea **Voz** de **Conexiones**. Consulta [Llamadas](conversation/calls.md) para ver los pasos, incluido el reconocimiento de voz para tu micrófono.
 
 ## ¿Puede Marinara generar imágenes?
 
@@ -141,7 +141,7 @@ Sí. Añade una conexión de generación de imágenes, como **Pollinations** (no
 
 ## ¿Cómo leo la documentación dentro de la app?
 
-Haz clic en **Docs** (Documentación) en la barra superior. En un teléfono, la documentación está al final de la página de la Biblioteca (el botón de la pila en la parte superior derecha). En el diseño clásico, haz clic en **Documentation** en los marcadores de Home. En la FAQ de la pantalla de inicio, también puedes hacer clic en **Open Documentation** (Abrir documentación).
+Haz clic en **Documentación** en la barra superior. En un teléfono, la documentación está al final de la página de la Biblioteca (el botón de la pila en la parte superior derecha). En el diseño clásico, haz clic en **Documentación** en los marcadores de Home. En la FAQ de la pantalla de inicio, también puedes hacer clic en **Abrir documentación**.
 
 - **Search all guides** (Buscar en todas las guías), en la parte superior de la página de documentación, busca en todas las guías y muestra la línea que coincide en cada una. En la guía que abres, cada coincidencia queda resaltada: pulsa <kbd>Enter</kbd> o las flechas para pasar de una a otra.
 - **On this page** (En esta página) muestra las secciones de la guía abierta. Haz clic en una para ir allí.
@@ -163,7 +163,7 @@ Al mantener pulsado un mensaje se abre su menú, así que no se selecciona texto
 
 ## ¿Dónde consigo ayuda o reporto un error?
 
-Empieza con [Solución de problemas](TROUBLESHOOTING.md). En la pantalla de inicio, **Discord** abre el chat de la comunidad y **Support** (Soporte) abre la página de soporte del proyecto. Reporta errores y solicitudes de funciones en la página de GitHub del proyecto. En la [app de Android](installation/android-app.md#report-a-problem) y la [app para iPhone y iPad](installation/iphone-app.md#report-a-problem) también puedes informar de un problema sin una cuenta de GitHub.
+Empieza con [Solución de problemas](TROUBLESHOOTING.md). En la pantalla de inicio, **Discord** abre el chat de la comunidad y **Soporte** abre la página de soporte del proyecto. Reporta errores y solicitudes de funciones en la página de GitHub del proyecto. También puedes [informar de un problema en la app](TROUBLESHOOTING.md#report-a-problem-in-the-app) sin una cuenta de GitHub, pero nadie puede responder a ese informe.
 
 ## Guías relacionadas
 

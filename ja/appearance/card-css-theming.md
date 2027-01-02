@@ -10,7 +10,7 @@
 - **カードCSS**は、カードに埋め込むCSSです。そのカードのメッセージにテーマを適用します。
 - **Card theming**(カードテーマ)は、カードCSSをオンにするチャットごとのコントロールです。**Chat settings → Characters**(チャット設定 → キャラクター)にあります(Gameでは**Party**(パーティー))。
 - **セレクター**は、CSSルールのうち、どの要素にスタイルを当てるかを選ぶ部分です。2つのセレクターの間の空白は「内側にある」ことを表すので、`.a .b`は`.a`の内側にある`.b`に一致します。
-- **レイアウト**は、メッセージの並べ方です。Conversationには、行形式の**Linear**と**Bubbles**があります。
+- **レイアウト**は、メッセージの並べ方です。Conversationには、行形式の**直線的な行**と**吹き出し**があります。
 
 ## クイックスタート
 
@@ -45,7 +45,7 @@
 
 キャラクターのメッセージがすぐに変わります。
 
-うまくいかなかった場合: **Disabled**、**Exclusive**、**Chat**のボタンが現れるのは、チャットで有効なキャラクターの**Creator notes**にCSSが入っているときだけです。ペルソナのCSSだけではボタンは現れません。そのため、ペルソナのテーマを効かせるにも、チャット内の1人のキャラクターが`<style>`ブロックを持っている必要があります。`<style>`ブロックが保存されているか確かめてください。
+うまくいかなかった場合: **無効**、**排他**、**チャット**のボタンが現れるのは、チャットで有効なキャラクターの**作成者のメモ**にCSSが入っているときだけです。ペルソナのCSSだけではボタンは現れません。そのため、ペルソナのテーマを効かせるにも、チャット内の1人のキャラクターが`<style>`ブロックを持っている必要があります。`<style>`ブロックが保存されているか確かめてください。Roleplayチャットでは、**本文中のキャラクター名に色を付ける**は**キャラクター**の**キャラクターを追加**の下にあります。
 
 どのレイアウトでも、名前がピンクに光り、本文が淡いピンクになります。バブルのルールは、紫のグラデーションとピンクの枠線を加えます。`.mari-message-bubble`は**Bubbles**レイアウトとroleplayにしか存在しないため、Conversationのデフォルトの**Linear**レイアウトでは、バブルのルールは何も起こしません。
 
@@ -140,7 +140,7 @@ RoleplayとConversationは同じ構造を共有しています。下に挙げる
 | `[data-card-css] p`, `[data-card-css] span` | 本文の中の段落と、インラインのspan。 |
 | `[data-grouped]` | 同じキャラクターからの続きのメッセージ。Conversationのみ。グループの最初のメッセージには`[data-card-css]:not([data-grouped])`を使います。 |
 
-レイアウトを変えるには、**Settings → Appearance → Conversation presentation → Chat layout**(設定 → 外観 → Conversationの表示 → チャットのレイアウト)を開きます。**Linear**にはバブルがないため、`.mari-message-content`(本文)と`[data-card-css]`(行)にスタイルを当てます。
+レイアウトを変えるには、**設定 → Conversation → 会話のレイアウト → チャットのレイアウト**を開きます。**直線的な行**にはバブルがないため、`.mari-message-content`(本文)と`[data-card-css]`(行)にスタイルを当てます。
 
 バブルにスタイルを当てた例です。
 
@@ -209,7 +209,7 @@ Conversationモードでアバターをクリックすると、「about me」を
 | `[data-card-css] .mari-about-me-avatar` | 拡大表示したアバターのラッパー。円形の部分には`... > div`を使います。 |
 | `[data-card-css] .mari-about-me-status` | 在席状態を示す点(キャラクターのみ)。 |
 | `[data-card-css] .mari-about-me-name` | 表示名の見出し。 |
-| `[data-card-css] .mari-about-me-handle` | 補助的な@nameの行。Convoの表示名が異なるときに表示されます。 |
+| `[data-card-css] .mari-about-me-handle` | 補助的な@nameの行。Conversationの表示名が異なるときに表示されます。 |
 | `[data-card-css] .mari-about-me-presence` | 状態やアクティビティーの行(キャラクターのみ)。 |
 | `[data-card-css] .mari-about-me-box` | About meを囲むボックス。 |
 | `[data-card-css] .mari-about-me-label` | 「ABOUT ME」のキャプション。 |
@@ -426,5 +426,5 @@ Output a single <style> block I can paste into Creator Notes.
 ## 関連ガイド
 
 - [外観の設定](appearance-settings.md)
-- [カスタムCSSテーマ(Theme library)](custom-css-themes.md)
+- [カスタムCSSテーマ](custom-css-themes.md)
 - [キャラクターの作成と編集](../characters/creating-and-editing-characters.md)

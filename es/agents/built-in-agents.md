@@ -1,10 +1,10 @@
 # Referencia de agentes descargables
 
-Esta guía enumera los agentes oficiales propios que hay en **Agents → Agent organizer** (Agentes → Organizador de agentes), por el grupo en el que aparecen en **Chat settings → Agents** (Ajustes del chat → Agentes). **Agent organizer** organiza los mismos agentes en sus propias secciones, como **Chat games** (Juegos de chat) y **Adventure tools** (Herramientas de aventura). Los agentes no vienen incluidos en una instalación nueva. Sus fuentes y su catálogo son públicos en [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Cada entrada indica qué hace el agente, cuándo se ejecuta, dónde funciona y sus ajustes principales. Para instalar y activar agentes, lee primero la [descripción general de los agentes](agents-overview.md).
+Esta guía enumera los agentes oficiales propios que hay en **Biblioteca → Agentes**, por el grupo en el que aparecen en **Ajustes del chat → Agentes**. La página Biblioteca organiza los mismos agentes en sus propias secciones, como **Juegos de chat** y **Herramientas de aventura**. Los agentes no vienen incluidos en una instalación nueva. Sus fuentes y su catálogo son públicos en [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Cada entrada indica qué hace el agente, cuándo se ejecuta, dónde funciona y sus ajustes principales. Para instalar y activar agentes, lee primero la [descripción general de los agentes](agents-overview.md).
 
 ## Cómo leer esta referencia
 
-Instala un agente desde **Agent organizer** y luego añádelo a cada chat en el que lo quieras. Los agentes se configuran por chat, no por tarjeta de personaje. La [descripción general de los agentes](agents-overview.md) explica la instalación, las actualizaciones, la configuración por chat y el costo.
+Instala un agente desde **Biblioteca → Agentes** y luego añádelo a cada chat en el que lo quieras. Los agentes se configuran por chat, no por tarjeta de personaje. La [descripción general de los agentes](agents-overview.md) explica la instalación, las actualizaciones, la configuración por chat y el costo.
 
 Cada entrada muestra los mismos datos rápidos.
 
@@ -12,7 +12,9 @@ Cada entrada muestra los mismos datos rápidos.
 - **Dónde funciona**: los modos de chat que admiten el agente. La mayoría de los agentes funcionan en Roleplay.
 - **Ajustes clave**: los ajustes que es más probable que cambies, en la tarjeta del agente dentro de **Chat settings** (Ajustes del chat).
 
-Un intervalo de ejecución hace que un agente se ejecute una vez cada varios mensajes del usuario y del asistente en lugar de después de cada mensaje. Puedes establecerlo hasta 100. Illustrator define su intervalo por chat; consulta [Controlar con qué frecuencia dibuja](../media/illustrator-agent.md#control-how-often-it-draws).
+Un intervalo de ejecución hace que un agente se ejecute una vez cada varios mensajes del usuario y del asistente en lugar de después de cada mensaje. Puedes establecerlo hasta 100.
+
+En Roleplay, el intervalo de ejecución de Illustrator se establece por chat, en su tarjeta en **Ajustes del chat**. El valor de su configuración es el predeterminado para los chats que no tienen uno propio. Illustrator también acepta **0**: nunca se ejecuta automáticamente y sigue disponible para las acciones de Galería.
 
 <a id="activation-keywords-and-questions"></a>
 
@@ -32,7 +34,7 @@ Añade la línea de tiempo pública, local y opcional de Noodle en su propia pes
 
 - **Integración**: paquete de funciones con rutas locales, flujos de generación y multimedia y planificadores en segundo plano.
 - **Dónde funciona**: Home, con contexto opcional traído de chats de Conversation, Roleplay y Game.
-- **Ajustes clave**: instálalo desde **Agents → Agent organizer** y reinicia cuando se te pida. Dentro de Noodle configuras las cuentas invitadas, las conexiones de texto e imagen, las actualizaciones de la línea de tiempo, los usuarios aleatorios y la transferencia de contexto del chat.
+- **Ajustes clave**: instálalo desde **Biblioteca → Agentes** y reinicia cuando se te pida. Dentro de Noodle configuras las cuentas invitadas, las conexiones de texto e imagen, las actualizaciones de la línea de tiempo, los usuarios aleatorios y la transferencia de contexto del chat.
 - **Datos**: al desinstalarlo, se quita la pestaña y se detienen los planificadores después de reiniciar. Tus datos de Noodle se conservan para una reinstalación posterior.
 - **Guía completa**: [Noodle: la línea de tiempo social dentro de la app](noodle.md).
 
@@ -123,6 +125,7 @@ Observa cómo cambia un personaje durante el juego y sugiere ediciones a la tarj
 - **Fase**: Post-processing.
 - **Dónde funciona**: Roleplay.
 - **Ajustes clave**: se ejecuta una vez cada 8 mensajes del usuario y del asistente de forma predeterminada. Consulta [Aprobaciones de agentes y el Agent suite](approvals-and-agent-suite.md).
+- **Ejecutar con resúmenes** (Roleplay, en la tarjeta de Card Evolution Auditor del chat): con los resúmenes automáticos activados, se ejecuta en la misma respuesta que cada resumen en lugar de usar su propio contador. Si apruebas sus ediciones antes de tu próximo mensaje, la tarjeta cambia en el turno del resumen. Si las apruebas después, esperan en el chat hasta el siguiente turno de resumen, y la tarjeta muestra cuántas están pendientes. Así la tarjeta cambia en el turno en el que el prompt cambia de todos modos, por lo que la caché del prompt se rompe una vez en lugar de dos. Con los resúmenes automáticos desactivados, usa su propio contador y las ediciones aprobadas se aplican de inmediato.
 
 ### Narrative Director
 
@@ -202,7 +205,7 @@ Registra la ropa de cada personaje por zona del cuerpo, los objetos que lleva en
 
 - **Fase**: Post-processing.
 - **Dónde funciona**: solo Roleplay.
-- **Ajustes clave**: añádelo en **Chat settings → Agents → Tracker agents** (Ajustes del chat → Agentes → Agentes de seguimiento) y luego abre **Configure Beholder** para elegir su conexión, modelo, prompt, contexto y límites de salida. **Add as prompt section** está activado de forma predeterminada.
+- **Ajustes clave**: añádelo en **Ajustes del chat → Agentes → Trackers** y luego abre **Configurar Beholder** para elegir su conexión, modelo, prompt, contexto y límites de salida. **Añadir como sección del prompt** está activado de forma predeterminada.
 - **Plantilla de prompt**: elige la plantilla que corresponda al modelo de la conexión de Beholder. Marinara no puede detectar el modelo, así que la elección es manual. Una elección equivocada no es fatal, pero da peores resultados.
   - **SOTA model — one prompt** (modelo SOTA — un prompt, predeterminado): una llamada que cubre todos los campos registrados. Usa un modelo general potente.
   - **Beholder local model — five passes** (modelo local Beholder — cinco pasadas): cinco llamadas acotadas, una por categoría registrada, para el extractor [Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF) entrenado específicamente para esta tarea y servido en tu computadora (por ejemplo, `Beholder-Q8_0.gguf` mediante koboldcpp o llama.cpp). Ese modelo responde una categoría a la vez, por lo que la plantilla de un solo prompt devuelve un estado parcial. Funciona sin conexión y sin costo.
@@ -239,7 +242,7 @@ Gestiona el inventario de la persona activa, los espacios de equipo, las cantida
 - **Fase**: Post-processing, con contexto del inventario para las respuestas posteriores.
 - **Dónde funciona**: Roleplay. Sigue a la persona activa, no a los miembros del grupo ni a los NPC (personajes no jugadores).
 - **Disponibilidad**: requiere Engine **2.5.3+**.
-- **Configuración**: instálalo y reinicia cuando se te pida. En cada chat de Roleplay, activa los agentes en **Chat settings → Agents**, añade Quartermaster en **Tracker agents** y elige su conexión al modelo. Abre el panel flotante desde el botón situado encima del Tracker panel.
+- **Configuración**: instálalo y reinicia cuando se te pida. En cada chat de Roleplay, activa los agentes en **Ajustes del chat → Agentes**, añade Quartermaster en **Trackers** y elige su conexión al modelo. Abre el panel flotante desde el botón situado encima del Tracker panel.
 - **Controles principales**: equipar y almacenar objetos, guardar atuendos, restaurar el inventario o deshacer cambios recientes del tracker, y exportar o importar la configuración de un chat. La generación de imágenes usa su propia conexión de imágenes. Consulta la [guía del paquete Quartermaster](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md) antes de activar la macro de apariencia o el reemplazo del avatar.
 
 ### Relationship Tracker
@@ -249,8 +252,8 @@ Mantiene una red editable de relaciones entre las tarjetas de personaje de un ch
 - **Fase**: Post-processing, con contexto de relaciones para las respuestas posteriores.
 - **Dónde funciona**: chats de grupo de Roleplay.
 - **Disponibilidad**: requiere Engine **2.4.4+** (< 4.0.0).
-- **Configuración**: instálalo y reinicia cuando se te pida. En cada chat de Roleplay, activa los agentes en **Chat settings → Agents**, añádelo en **Tracker agents** y elige su conexión al modelo. La red aparece en el Tracker panel. Selecciona allí **All relationships** (Todas las relaciones) o **Scene-only relationships** (Solo relaciones de la escena) una vez para iniciar el chat.
-- **Controles principales**: **All relationships** o **Scene-only relationships** para el contexto del prompt, **Update from history** (Actualizar desde el historial) para analizar los mensajes recientes, edición y bloqueo manuales, y **Resume automatic updates** (Reanudar actualizaciones automáticas). **Context size** (Tamaño del contexto; 5 mensajes de forma predeterminada), **Presence lookback** (Historial de presencia; 15 de forma predeterminada) y el número de mensajes del análisis del historial son controles separados. Consulta la [guía del paquete Relationship Tracker](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md).
+- **Configuración**: instálalo y reinicia cuando se te pida. En cada chat de Roleplay, activa los agentes en **Ajustes del chat → Agentes**, añádelo en **Trackers** y elige su conexión al modelo. La red aparece en el Tracker panel. Selecciona allí **All relationships** (Todas las relaciones) o **Scene-only relationships** (Solo relaciones de la escena) una vez para iniciar el chat.
+- **Controles principales**: **All relationships** o **Scene-only relationships** para el contexto del prompt, **Update from history** (Actualizar desde el historial) para analizar los mensajes recientes, edición y bloqueo manuales, y **Resume automatic updates** (Reanudar actualizaciones automáticas). **Historial del chat** (5 mensajes de forma predeterminada), **Presence lookback** (Historial de presencia; 15 de forma predeterminada) y el número de mensajes del análisis del historial son controles separados. Consulta la [guía del paquete Relationship Tracker](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md).
 
 ### Memory Nag
 
@@ -260,7 +263,7 @@ Después de cada respuesta, Marinara usa coincidencias de palabras para entregar
 
 - **Fase**: Post-processing.
 - **Dónde funciona**: solo Roleplay.
-- **Ajustes clave**: **Vault scan connection** (de forma predeterminada, la conexión del Agent), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) y **Maximum memories injected** (3). Usa **Create memories** (Crear recuerdos) para el primer escaneo del historial y **Open vault** para buscar, añadir, editar, resolver, restaurar o eliminar recuerdos.
+- **Ajustes clave**: **Vault sca connection** (de forma predeterminada, la conexión del Agent), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) y **Maximum memories injected** (3). Usa **Create memories** (Crear recuerdos) para el primer escaneo del historial y **Open vault** para buscar, añadir, editar, resolver, restaurar o eliminar recuerdos.
 - **Colocación en el prompt**: sin un marcador del preset, los recordatorios elegidos se añaden al prompt de la siguiente respuesta dentro de `<context><memory_nags>…</memory_nags></context>`. Añade una sección Memory Nag Agent para colocarlos tú.
 - **Datos**: el almacén pertenece a un solo chat y se conserva si el paquete se desactiva o se desinstala. Eliminar un recuerdo es permanente y siempre pide confirmación antes.
 
@@ -275,7 +278,7 @@ Añade a una historia ubicaciones anidadas y vínculos espaciales. Creas regione
 
 ## Misc agents
 
-Los Misc agents añaden extras como imágenes, música, reacciones del público y actualizaciones de tarjetas. Este grupo también incluye paquetes de funciones como Calls, Storyboard y 2D y 3D Avatars, y los juegos de chat de Conversation (de Last Card a Five Letters), que **Agent organizer** enumera en **Chat games**.
+Los Misc agents añaden extras como imágenes, música, reacciones del público y actualizaciones de tarjetas. Este grupo también incluye paquetes de funciones como Calls, Storyboard y 2D y 3D Avatars, y los juegos de chat de Conversation (de Last Card a Five Letters), que **Biblioteca → Agentes** enumera en **Juegos de chat**.
 
 ### Echo Chamber
 
@@ -294,6 +297,7 @@ Extrae recuerdos duraderos de los mensajes del chat, los resúmenes del chat, lo
 - **Ajustes clave**: presupuesto de tokens de recuperación (128–16.384), umbral de puntuación, contexto de mensajes recientes (1–20), estilo de recuperación, pesos de búsqueda, inclusión de recuerdos resueltos, preámbulo de recuperación, ajustes de extracción, límites de fuentes, plantillas de prompt, extracción de palabras clave mediante IA y extracción en Game mode.
 - **Datos**: usa **Back up** (hacer copia de seguridad) y **Restore a backup** (restaurar una copia) en el menú **⋯** de Memory vault para exportar o sustituir el almacén, los borradores y los ajustes. **Delete all data** (Borrar todos los datos) elimina de forma permanente los recuerdos, los borradores, la actividad y los índices, pero conserva los ajustes. Al desinstalarlo se conserva el almacén para una reinstalación posterior. Instalarlo, actualizarlo o quitarlo requiere reiniciar.
 - **Compatibilidad**: Engine `2.5.3` hasta antes de `4.0.0`. Permisos: `agent-runtime`, `chat-read`, `chat-write`, `routes`, `storage`, `ui`.
+- **Excluir mensajes almacenados del historial del chat** (Roleplay, en la tarjeta de Long-Term Memory del chat): una vez que el paquete guarda los mensajes, estos salen del historial del chat y solo quedan los más recientes (10 de forma predeterminada). Permanecen en el chat y en la bóveda. Esto necesita una versión del paquete que indique hasta dónde ha guardado; con versiones anteriores, el interruptor no tiene efecto.
 
 ### Illustrator
 
@@ -310,6 +314,8 @@ Crea y actualiza entradas de lorebook a partir de datos importantes de tu chat, 
 - **Fase**: Post-processing.
 - **Dónde funciona**: Roleplay. En Game mode, una variante de fin de sesión llamada **Game session keeper** hace el mismo trabajo.
 - **Ajustes clave**: se ejecuta una vez cada 8 mensajes del usuario y del asistente de forma predeterminada. **Target lorebook** (lorebook de destino) elige a dónde van las entradas, con una opción de selección automática. Los prompts avanzados pueden devolver el nombre de un lorebook editable o un alias como `world`, `npc`, `scene` o `player`. Los destinos de alias que faltan se crean y se vinculan al chat. Si no se indica un destino, Lorebook Keeper escribe en un solo lorebook como antes.
+- **Excluir mensajes almacenados del historial del chat** (en la tarjeta de Lorebook Keeper del chat): los mensajes hasta la última ejecución correcta de Keeper salen del historial del chat y se conservan los más recientes (10 de forma predeterminada). Permanecen en el chat, y sus datos llegan al prompt a través del lorebook. Con **Descartar mensajes antiguos por bloques** activado, se excluyen por bloques completos.
+- **Ejecutar con resúmenes** (en la tarjeta de Lorebook Keeper del chat): con los resúmenes automáticos activados, Keeper se ejecuta en la misma respuesta que cada resumen en lugar de usar su propio contador. Sus entradas nuevas y los mensajes que excluye del historial del chat cambian entonces el prompt en el turno del resumen, por lo que la caché del prompt se rompe una vez en lugar de dos. Con los resúmenes automáticos desactivados, usa su propio contador.
 
 ### Combat
 
@@ -349,7 +355,7 @@ Añade botones de elección "What will you do?" (¿qué harás?) en los que pued
 
 - **Fase**: Post-processing.
 - **Dónde funciona**: Roleplay.
-- **Ajustes clave**: **Edit** (editar) para reescribir las elecciones y **Re-roll** (volver a generar) para generar unas nuevas. **Guided** (Guiado) abre una ventana en la que escribes qué deben hacer las nuevas elecciones y luego las vuelve a generar siguiendo lo que escribiste. Activa **Add CYOA choices to draft** (Añadir las opciones CYOA al cuadro de mensaje en lugar de enviarlas) en **Settings → General → Input & editing** (Configuración → General → Entrada y edición) para que las elecciones en las que hagas clic vayan a tu cuadro de mensaje.
+- **Ajustes clave**: **Editar** para reescribir las elecciones y **Re-roll** (volver a generar) para generar unas nuevas. **Guiado** abre una ventana en la que escribes qué deben hacer las nuevas elecciones y luego las vuelve a generar siguiendo lo que escribiste. Activa **Añadir las opciones CYOA al cuadro de mensaje en lugar de enviarlas** en **Configuración → Chateando → Cuadro de mensaje** para que las elecciones en las que hagas clic vayan a tu cuadro de mensaje.
 
 ### Storyboard
 
@@ -367,7 +373,7 @@ Muestra personajes y personas como avatares 2D animados que parpadean, hablan y 
 
 - **Integración**: paquete de agente. El Engine dibuja los avatares. No envía solicitudes adicionales a tus conexiones de IA mientras chateas.
 - **Dónde funciona**: Roleplay y Game, para personajes y personas.
-- **Disponibilidad**: en **Agent organizer** para todas las instalaciones. Necesita Marinara Engine 2.5.1 o posterior.
+- **Disponibilidad**: en **Biblioteca → Agentes** para todas las instalaciones. Necesita Marinara Engine 2.5.1 o posterior.
 - **Ajustes clave**: configura cada avatar en la página del agente en **Agents**. El agente también incluye los prompts que crean imágenes de parpadeo y de habla, y un avatar de malla, a partir de un sprite.
 - **Compatibilidad**: Engine `2.5.1` hasta antes de `4.0.0`, Capability API 1.73. Permisos: `agent-runtime`, `chat-read`, `storage`, `ui`. No requiere reiniciar.
 - **Guía completa**: [Avatares 2D y 3D](avatars.md).
@@ -378,7 +384,7 @@ Muestra personajes y personas como modelos 3D animados que parpadean, hablan y c
 
 - **Integración**: paquete de agente. El Engine dibuja los avatares. No envía solicitudes adicionales a tus conexiones de IA mientras chateas.
 - **Dónde funciona**: Roleplay y Game, para personajes y personas.
-- **Disponibilidad**: en **Agent organizer** para todas las instalaciones. Necesita Marinara Engine 2.5.1 o posterior.
+- **Disponibilidad**: en **Biblioteca → Agentes** para todas las instalaciones. Necesita Marinara Engine 2.5.1 o posterior.
 - **Ajustes clave**: configura cada avatar en la página del agente en **Agents**.
 - **Compatibilidad**: la misma que 2D Avatars.
 - **Guía completa**: [Avatares 2D y 3D](avatars.md).

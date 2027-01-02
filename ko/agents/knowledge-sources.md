@@ -24,11 +24,11 @@
 
 ## 채팅에 Knowledge 에이전트 추가하기
 
-시작하기 전에: **Agent organizer**에서 에이전트를 설치하세요. [에이전트: 채팅을 도와주는 AI](agents-overview.md)를 참고하세요.
+시작하기 전에: **Library → Agents**(라이브러리 → 에이전트)에서 에이전트를 설치하세요. [에이전트: 채팅을 도와주는 AI](agents-overview.md)를 참고하세요.
 
 1. Roleplay 채팅에서 **Chat settings**(채팅 설정)를 여세요.
 2. **Agents**(에이전트) 섹션을 찾아 **Enable agents**(에이전트 활성화)를 켜세요.
-3. **Writer agents**(작성 에이전트) 그룹을 열고 **Knowledge Retrieval** 또는 **Knowledge Router**를 클릭하세요.
+3. **Memory & lore**(기억 및 설정) 그룹을 열고 **Knowledge Retrieval** 또는 **Knowledge Router**를 클릭하세요.
 4. 설정 창에서 소스를 고른 다음(아래 참고) **Add agent**(에이전트 추가)를 클릭하세요.
 
 그러면 **Agents**에 에이전트의 설정 카드가 나타나고, 새 턴마다 에이전트가 실행됩니다. Knowledge Retrieval이 작업하는 동안 진행 표시에 **Retrieving knowledge…**가 나타날 수 있습니다.
@@ -87,9 +87,9 @@
 
 Knowledge Router는 키워드뿐 아니라 의미로도 후보 항목을 찾을 수 있습니다. 여기에는 임베더가 쓰입니다. 임베더는 글을 숫자로 바꿔 Marinara가 의미를 비교할 수 있게 하는 작은 모델입니다. 임베더가 없어도 라우터는 작동합니다.
 
-1. 로어북 편집기를 열고 **Semantic search (embeddings)**(시맨틱 검색)를 찾으세요.
-2. 임베딩 모델이 있는 계정을 고르세요. **Connections**의 **Jobs**(작업) 탭에서 **Embeddings** 작업을 설정했다면, 이전에 다른 소스를 고른 경우를 제외하고 해당 설정이 자동으로 선택됩니다.
-3. 채팅 계정과 같은 임베딩 소스를 쓰세요. 크기가 다른 벡터는 건너뜁니다.
+1. 로어북 편집기를 열고 **Semantic search (embeddings)**(시맨틱 검색(임베딩))를 찾으세요.
+2. 임베딩 모델이 있는 연결을 고르세요. **Connections**의 **Jobs**(작업) 탭에서 **Embeddings** 작업을 설정했다면, 이전에 다른 소스를 고른 경우를 제외하고 해당 설정이 자동으로 선택됩니다.
+3. 채팅 연결과 같은 임베딩 소스를 쓰세요. 크기가 다른 벡터는 건너뜁니다.
 4. 벡터화 버튼을 클릭하세요. 버튼에는 아직 벡터가 필요한 항목 수가 표시됩니다. **Re-vectorize all**(모두 재벡터화)은 모든 항목을 다시 처리합니다.
 
 로어북에 벡터가 없거나 쓸 수 있는 임베더가 없으면, 라우터는 키워드만으로 후보 목록을 만듭니다. 문제가 생기지는 않습니다. [로어북 시맨틱 검색](../lorebooks/semantic-search.md)을 참고하세요.

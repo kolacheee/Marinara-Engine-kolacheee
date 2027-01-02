@@ -22,7 +22,7 @@ Abre em uma aba própria. Se você abrir o AIO com um chat aberto, ele começa c
 
 No celular ou tablet na vertical, use **Sources / Prompt / Editor** para trocar de coluna. Clicar num bloco abre Editor.
 
-## Inspect, Summaries e Settings
+## Inspecionar, resumos e configurações
 
 Os botões superiores abrem essas telas na página; **Voltar** retorna às colunas.
 

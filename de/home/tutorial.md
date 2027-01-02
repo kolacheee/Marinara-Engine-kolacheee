@@ -67,6 +67,8 @@ Steht auf der Karte **This step is on another screen.** (Dieser Schritt ist auf 
 
 ## Referenz: die Schritte
 
+Das ist die Version für Computer. Die Version für Smartphones und Tablets lässt Schritt 7 aus und hat deshalb 18 Schritte.
+
 | # | Kartentitel | Worum es geht |
 | --- | --- | --- |
 | 1 | **Welcome to Marinara Engine!** | Professor Mari bietet dir eine kleine Führung an. |

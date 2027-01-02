@@ -2,14 +2,14 @@
 
 本指南介绍如何把本地的 LTX 2.3 ComfyUI 图生视频工作流接到 Game mode(游戏模式) 的分镜上，让每一帧分镜都变成一段短视频片段。这是一套进阶配置，面向有本地 GPU 和 ComfyUI 的玩家，以 [ComfyUI 视频工作流](comfyui.md#comfyui-video-workflows)为基础。有些玩家把它叫作 Story Mode。在 Marinara 里，相关控件的名称是 **Game mode** 和 **Storyboards**(分镜)。
 
-这套配置是配合 **Krea 2** 生成的首帧图像和 **Z-Image Turbo Narrative** 这个 Image style(图像风格) 调出来的。只要图像账号能接受描述性的自然语言场景提示词，别的图像账号应该也能用。LTX 视频在本地的 ComfyUI 里渲染。首帧图像是在本地生成还是走托管服务，取决于你选的图像账号。
+这套配置是配合 **Krea 2** 生成的首帧图像和 **Z-Image Turbo Narrative** 这个 Image style(图像风格) 调出来的。只要图像连接能接受描述性的自然语言场景提示词，别的图像连接应该也能用。LTX 视频在本地的 ComfyUI 里渲染。首帧图像是在本地生成还是走托管服务，取决于你选的图像连接。
 
 完整链路分这几步：
 
 1. 游戏主持人（GM）写出一个叙述回合。
 2. Animation planner(动画规划器) 返回一个 `imagePrompt` 和一个 `narrationBeat`。
-3. `imagePrompt` 发给图像账号，生成首帧插图。
-4. 开启 **Image-aware shot planning**(图像感知镜头规划，默认开启) 时，智能体会先按成品图像调整 `narrationBeat`。然后 `narrationBeat` 经过 **Narration passthrough**，成为 `%prompt%`。
+3. `imagePrompt` 发给图像连接，生成首帧插图。
+4. 开启 **Image-aware shot planning**(图像感知镜头规划，默认开启) 时，智能体会先按成品图像调整 `narrationBeat`。然后它经过 **Narration passthrough**，成为 `%prompt%`。
 5. 首帧和提示词一起发给 ComfyUI 的 LTX 2.3 工作流，由它生成一段 MP4 片段。
 
 生成的插图就是片段的第一帧。这样 LTX 既拿到了画面的起点，也拿到了一段描述接下来怎么动的提示词。如果一切顺利，片段会出现在 Gallery(图库) 的 **Videos**(视频) 选项卡里。
@@ -21,10 +21,10 @@
 1. 一套能正常工作、并且 Marinara 访问得到的本地 ComfyUI。见 [ComfyUI 工作流设置](comfyui.md)。
 2. 一块显存够用的 GPU(显存就是显卡上的内存)。8 GB 显存的显卡可以做第一次测试，用 480p 和 1 个关键帧。
 3. 可编辑的 `ltx-director-simple` 工作流（或者任何一张能在 ComfyUI 里完整跑通的等价 LTX 2.3 图生视频流程图），以及它的 API 格式导出文件 `ltx-director-simple-api`。
-4. Marinara 里一个用来生成首帧插图的图像账号。
-5. **Storyboard** 智能体：从 **Agents → Agent organizer**(智能体 → 智能体管理器) 下载，并在 **Chat settings → Agents**(聊天设置 → 智能体) 里为这局游戏开启。见 [Storyboard 智能体指南](../game/storyboard.md)。
+4. Marinara 里一个用来生成首帧插图的图像连接。
+5. **分镜** 智能体：从 **资料库 → 智能体** 下载，并在 **聊天设置 → 智能体** 里为这局游戏开启。见 [Storyboard 智能体指南](../game/storyboard.md)。
 
-可编辑的工作流和它的 API 导出是两个不同的文件。先在 ComfyUI 里打开 `ltx-director-simple`，把 ComfyUI Manager 报告缺失的自定义节点全部装上，并在 ComfyUI 里测通这张流程图。然后把 `ltx-director-simple-api` 导入 Marinara。之后每改一次节点或模型，都要重新按 API 格式导出流程图，并替换 Marinara 视频模型里保存的 JSON。不要把普通的可视化编辑器工作流粘贴进 Marinara。
+可编辑的工作流和它的 API 导出是两个不同的文件。先在 ComfyUI 里打开 `ltx-director-simple`，把 ComfyUI Manager 报告缺失的自定义节点全部装上，并在 ComfyUI 里测通这张流程图。然后把 `ltx-director-simple-api` 导入 Marinara。之后每改一次节点或模型，都要重新按 API 格式导出流程图，并替换 Marinara 连接里保存的 JSON。不要把普通的可视化编辑器工作流粘贴进 Marinara。
 
 ## 准备 ComfyUI 的 API 工作流
 
@@ -55,13 +55,13 @@ LTX Director 节点照样可以处理图像条件、引导数据、音频和两�
 | `%duration_seconds%` | 片段时长，单位为秒 |
 | `%length%` | 以帧数表示的时长，按 Marinara 默认的 16 FPS 计算 |
 | `%fps%` | Marinara 使用的帧率 |
-| `%width%`、`%height%` | 根据视频账号的分辨率和画面比例得出的尺寸 |
+| `%width%`、`%height%` | 根据视频连接的分辨率和画面比例得出的尺寸 |
 | `%seed%` | 每次请求新生成的随机种子 |
-| `%model%` | 工作流没有写死加载器模型时，从账号取的可选模型值 |
+| `%model%` | 工作流没有写死加载器模型时，从连接取的可选模型值 |
 
 Marinara 还可以填 `%length_s%`、`%global_prompt%`、`%local_prompts%` 和 `%segment_lengths%`。这四个都是可选的。简化路径用不到它们，提示词走的是 `%prompt%`。
 
-参考图要放在 LTX Director 的 `timeline_data` 里的 `segments` 数组内；在 API 工作流中，`timeline_data` 是一段序列化的 JSON 字符串。`%length%` 通过 `normalDurationFrames` 让片段长度保持动态。第 0 帧的参考图片段则保留它自己固定的 `"length":16`。
+参考图要放在 LTX Director 的 `timeline_data` 里的 `segments` 数组内；在 API 工作流中，它是一段序列化的 JSON 字符串。`%length%` 通过 `normalDurationFrames` 让片段长度保持动态。第 0 帧的参考图片段则保留它自己固定的 `"length":16`。
 
 ```json
 {
@@ -79,25 +79,25 @@ Marinara 还可以填 `%length_s%`、`%global_prompt%`、`%local_prompts%` 和 `
 1. 在 ComfyUI 里把可编辑工作流排队跑一次，确认它能出可播放的 MP4。
 2. 根据你的 ComfyUI 版本，选择 **Save (API Format)**、**Export (API)** 或 **Export to API**。
 3. 在新的 API JSON 里补上或核对占位符。
-4. 替换 Marinara 视频模型里保存的工作流。
+4. 替换 Marinara 连接里保存的工作流。
 
 删掉一个节点却继续用旧的导出，里面就会留着指向已不存在节点的引用。ComfyUI 随后会拒绝这个请求。
 
-## 创建视频账号
+## 创建视频连接
 
-1. 点击顶栏的 **Connections**(连接)，再点击 **Add**(添加)。
-2. 在类型按钮中点击 **Video**(视频)，选择 **ComfyUI**。
+1. 打开 **资料库 → 连接**。
+2. 点击 **新建连接**，选择 **视频生成** 连接。
 3. 填入 **Address**(地址)。ComfyUI 跑在同一台电脑上时，通常是 `http://127.0.0.1:8188`。点击 **Connect**(连接)。
 4. 勾选 **Video**，再点击 **Done**(完成)。模型输入框可以留空。只有工作流用到 `%model%` 时，才需要在那里填名称。
 5. 打开账号的视频模型，把完整的 API 格式工作流粘贴到 **ComfyUI workflow (required)**(ComfyUI 工作流，必填) 里。
 6. 第一次做低显存测试时，在 **Video defaults**(视频默认值) 里把默认时长选 6 秒，比例选 **16:9**，分辨率选 480p。
-7. 点击 **Save**(保存)。
+7. 保存连接。
 
 纯文本的连接测试验证不了 `%reference_image_name%`。保存之后，用 Gallery 里的一张图或者一次分镜来测试图生视频。
 
 ## 配置 Game mode 聊天
 
-打开 Game mode 聊天，然后打开 **Chat settings → Agents**。先开启 **Enable agents**(启用智能体)、**Enable storyboards**(启用分镜)，以及 **Illustrator** 卡片上的 **Enable scene videos**(启用场景视频)。设置向导里的 Storyboard optimized 呈现方式不会开启这个智能体。
+打开 Game mode 聊天，然后打开 **聊天设置 → 智能体**。先开启 **启用智能体** 和 **启用分镜**。设置页面里的 Storyboard optimized 呈现方式不会开启这个智能体。
 
 ### Illustrator
 
@@ -112,7 +112,7 @@ Marinara 还可以填 `%length_s%`、`%global_prompt%`、`%local_prompts%` 和 `
 
 Animation planner 已经拿到了本回合的角色外观上下文，所以 **Attach card appearance** 保持关闭，免得同样的信息加两遍。**Storyboard first frame** 同样不会在规划器写好的首帧场景外面再重复战役的美术方向。
 
-**Send avatar references** 控制的是发给首帧图像服务的参考图，管不到 LTX 的首帧输入：LTX 拿到的成品插图是通过 `%reference_image_name%` 传过去的。先确认你的图像账号支持头像参考、而且用了确实有帮助，再把它开启。
+**发送头像参考图** 控制的是发给首帧图像服务的参考图，管不到 LTX 的首帧输入：LTX 拿到的成品插图是通过 `%reference_image_name%` 传过去的。先确认你的图像连接支持头像参考、而且用了确实有帮助，再把它开启。
 
 首帧对动画质量影响很大。它应该正好停在计划中的动作发生之前的那一瞬间，主体、路线、手、门、道具或目标都要清晰可见。
 
@@ -120,7 +120,7 @@ Animation planner 已经拿到了本回合的角色外观上下文，所以 **At
 
 | 设置项 | 建议值 |
 | --- | --- |
-| **Video model** | 你创建的那个 LTX 2.3 ComfyUI 账号 |
+| **视频模型** | 你创建的那个 LTX 2.3 ComfyUI 连接 |
 | **Game video prompt** | **Narration passthrough** |
 
 **Game video prompt** 管的是 Gallery 和 Game assets 里手动触发的动画。分镜片段可以用自己的提示词，不会改动这些。
@@ -197,7 +197,7 @@ API 工作流和已安装的流程图对不上。检查是不是删了某个节�
 
 ### 图像生成了，视频没有
 
-检查 **Automatic storyboard animations** 和 Game mode 的 **Video model**。动画既需要首帧插图，也需要选好的视频账号，缺一不可。
+检查 **自动分镜动画** 和 Game mode 的 **视频模型**。动画既需要首帧插图，也需要选好的视频连接，缺一不可。
 
 ### LTX 收不到起始图像
 
@@ -221,7 +221,7 @@ API 工作流和已安装的流程图对不上。检查是不是删了某个节�
 
 ### 工作流在 ComfyUI 里能跑，从 Marinara 发起就失败
 
-把账号里保存的 JSON 和你最新的 API 导出对比一下。核对基础 URL、占位符拼写、自定义节点、模型路径、输出节点、尺寸和时长字段。可编辑流程图能跑，Marinara 手里存的却可能还是一份更旧的导出快照。
+把连接里保存的 JSON 和你最新的 API 导出对比一下。核对基础 URL、占位符拼写、自定义节点、模型路径、输出节点、尺寸和时长字段。可编辑流程图能跑，Marinara 手里存的却可能还是一份更旧的导出快照。
 
 想看服务器端的追踪，就开启 debug 日志，找 `[debug/game/storyboard-video]` 和 `[video-gen/comfyui]`。一次正常的请求会显示填好的全局提示词、上传的参考图文件名、时长、帧数，以及排队的 ComfyUI prompt ID。
 

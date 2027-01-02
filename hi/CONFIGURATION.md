@@ -17,7 +17,7 @@
 | आधिकारिक Docker या Podman इमेज | `/app/data/.env`, आपके डेटा वाले उसी वॉल्यूम में |
 | Android ऐप, iPhone और iPad का ऐप | कहीं नहीं। फ़ोन पर एडिट करने के लिए ऐसी कोई फ़ाइल नहीं होती। |
 
-1. प्रोजेक्ट के रूट फ़ोल्डर में `.env.example` खोलें। उसमें हर सेटिंग उसकी डिफ़ॉल्ट वैल्यू के साथ दी गई है। डेस्कटॉप ऐप या कंटेनर के साथ [GitHub पर `.env.example`](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example) पढ़ें।
+1. प्रोजेक्ट के रूट फ़ोल्डर में `.env.example` खोलें। उसमें ज़्यादातर सेटिंग्स उनकी डिफ़ॉल्ट वैल्यू के साथ दी गई हैं। डेस्कटॉप ऐप या कंटेनर के साथ [GitHub पर `.env.example`](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example) पढ़ें।
 2. जो पंक्ति चाहिए, उसे `.env` में कॉपी करें।
 3. `=` के बाद वाली वैल्यू बदलें और फ़ाइल सेव करें।
 
@@ -37,7 +37,7 @@ BASIC_AUTH_PASS=correct-horse-battery-staple
 
 ## रीस्टार्ट या हॉट रीलोड
 
-चलते समय Marinara `.env` पर नज़र रखता है। ज़्यादातर सेटिंग्स लगभग तुरंत लागू हो जाती हैं, रीस्टार्ट की ज़रूरत नहीं पड़ती। हर बदलाव पर लॉग में `[env-watcher]` वाली एक पंक्ति दिखती है। अगर नज़र रखना शुरू न हो पाए, तो सर्वर हर 30 सेकंड में फ़ाइल जाँचता है और लॉग में यह बता देता है।
+चलते समय Marinara `.env` पर नज़र रखता है। ज़्यादातर सेटिंग्स लगभग तुरंत लागू हो जाती हैं, रीस्टार्ट की ज़रूरत नहीं पड़ती। `LOG_LEVEL=info` या `debug` होने पर हर बदलाव के लिए लॉग में `[env-watcher]` वाली एक पंक्ति दिखती है। अगर नज़र रखना शुरू न हो पाए, तो सर्वर हर 30 सेकंड में फ़ाइल जाँचता है और लॉग में यह बता देता है।
 
 अगर आपके बदलाव पकड़े नहीं जा रहे, जैसे जब आप किसी दूसरी मशीन से या किसी कंटेनर के बाइंड माउंट में फ़ाइल बदलते हैं, तो `MARINARA_ENV_WATCH=poll` सेट करें। नज़र रखना बंद करने के लिए `MARINARA_ENV_WATCH=0` सेट करें। ये दोनों एडवांस्ड विकल्प हैं।
 
@@ -49,7 +49,7 @@ BASIC_AUTH_PASS=correct-horse-battery-staple
 - `AUTO_OPEN_BROWSER` और `AUTO_CREATE_DEFAULT_CONNECTION`
 - `LOG_DISABLE_REQUEST_LOGGING` और `LOG_FORMAT`
 - `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` और `SHUTDOWN_FORCE_EXIT_ON_REPEAT`
-- इमेज, वीडियो, स्प्राइट और ComfyUI के टाइमआउट और पोल वाली सेटिंग्स: `IMAGE_GEN_TIMEOUT_MS`, `IMAGE_GEN_MAX_RESPONSE_BYTES`, `VIDEO_GEN_TIMEOUT_MS`, `VIDEO_GEN_MAX_RESPONSE_BYTES`, `SPRITE_GENERATION_TIMEOUT_MS`, `SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`, `COMFYUI_GEN_TIMEOUT` और चारों `*_VIDEO_POLL_INTERVAL_MS` सेटिंग्स
+- इमेज, वीडियो, स्प्राइट और ComfyUI के टाइमआउट और पोल वाली सेटिंग्स: `IMAGE_GEN_TIMEOUT_MS`, `IMAGE_GEN_MAX_RESPONSE_BYTES`, `VIDEO_GEN_TIMEOUT_MS`, `VIDEO_GEN_MAX_RESPONSE_BYTES`, `SPRITE_GENERATION_TIMEOUT_MS`, `SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`, `COMFYUI_GEN_TIMEOUT` और पाँचों `*_VIDEO_POLL_INTERVAL_MS` सेटिंग्स
 
 लॉन्चर सर्वर शुरू होने से पहले `AUTO_UPDATE_ENABLED` पढ़ते हैं, इसलिए बदलाव अगली बार शुरू करने पर लागू होता है और लॉग में इसकी चेतावनी नहीं आती।
 
@@ -201,7 +201,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | वेरिएबल | डिफ़ॉल्ट | यह क्या करता है |
 | --- | --- | --- |
 | `PROVIDER_LOCAL_URLS_ENABLED` | `false` | AI सेवा के URL निजी या LAN पतों तक पहुँच सकते हैं। Android पर यह डिफ़ॉल्ट रूप से चालू रहता है। |
-| `IMAGE_LOCAL_URLS_ENABLED` | `false` | इमेज सेवा के URL निजी या LAN पतों तक पहुँच सकते हैं। निजी नतीजा-URL फिर भी सेवा के ठीक उसी ऑरिजिन से मेल खाने चाहिए। |
+| `IMAGE_LOCAL_URLS_ENABLED` | `false` | इमेज सेवा के URL निजी या LAN पतों तक पहुँच सकते हैं। ComfyUI, SwarmUI, SD Web UI और Draw Things इसके बिना काम करते हैं। निजी नतीजा-URL फिर भी सेवा के ठीक उसी ऑरिजिन से मेल खाने चाहिए। |
 | `TTS_LOCAL_URLS_ENABLED` | `false` | टेक्स्ट टू स्पीच के URL निजी या LAN पतों तक पहुँच सकते हैं। PocketTTS और OpenAI के साथ काम करने वाले वॉइस पते इसके बिना काम करते हैं। |
 | `STT_LOCAL_URLS_ENABLED` | `false` | Speech to text सर्वर का URL निजी या LAN पतों तक पहुँच सकता है। उसी मशीन पर चल रहा सर्वर इसके बिना भी काम करता है। |
 | `DEEPLX_LOCAL_URLS_ENABLED` | `false` | DeepLX अनुवाद के URL निजी या LAN पतों तक पहुँच सकते हैं। |
@@ -303,7 +303,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | `CORS_ORIGINS` | खाली | दूसरे पते के वे ब्राउज़र ऑरिजिन, जिन्हें क्रॉस-ऑरिजिन रिक्वेस्ट भेजने की इजाज़त है। Marinara के अपने पेज और Vite डेवलपमेंट सर्वर को एंट्री नहीं चाहिए। APK से मैनेज होने वाले Android इंस्टॉल पर फ़ोन से ही सर्व किए गए पेज को कभी इजाज़त नहीं मिलती। |
 | `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | पुराना फ़्लैग। मौजूदा बिल्ड के साथ कोई शुरुआती कुंजी नहीं आती, इसलिए इससे कुछ नहीं बनता। अपना कनेक्शन ऐप में खुद जोड़ें। |
 
-**Schedule timezone** डिफ़ॉल्ट रूप से आपके डिवाइस का टाइमज़ोन लेता है। आप इसे Conversation के सेटअप के दौरान, Conversation की Chat Settings (चैट सेटिंग्स) में, या कैरेक्टर के शेड्यूल एडिटर में बदल सकते हैं। यह एक ग्लोबल सेटिंग है, जो हर Conversation चैट में साझा होती है और उसी सर्वर के दूसरे क्लाइंट के साथ सिंक होती है।
+**शेड्यूल का टाइमज़ोन** डिफ़ॉल्ट रूप से आपके डिवाइस का टाइमज़ोन लेता है। आप इसे Conversation के सेटअप के दौरान, Conversation की Chat Settings (चैट सेटिंग्स) में, या कैरेक्टर के शेड्यूल एडिटर में बदल सकते हैं। यह एक ग्लोबल सेटिंग है, जो हर Conversation चैट में साझा होती है और उसी सर्वर के दूसरे क्लाइंट के साथ सिंक होती है।
 
 ### मीडिया और स्प्राइट टूल
 
@@ -323,10 +323,11 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 | वेरिएबल | डिफ़ॉल्ट | यह क्या करता है |
 | --- | --- | --- |
-| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | सर्वर Google Veo के काम की जाँच कितनी-कितनी देर में करता है। |
+| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | सर्वर Google वीडियो के काम की जाँच कितनी-कितनी देर में करता है। |
 | `XAI_VIDEO_POLL_INTERVAL_MS` | `5000` | सर्वर xAI Imagine के काम की जाँच कितनी-कितनी देर में करता है। |
 | `OPENROUTER_VIDEO_POLL_INTERVAL_MS` | `10000` | सर्वर OpenRouter के वीडियो काम की जाँच कितनी-कितनी देर में करता है। |
 | `SEEDANCE_VIDEO_POLL_INTERVAL_MS` | `10000` | सर्वर Seedance के काम की जाँच कितनी-कितनी देर में करता है। |
+| `KLING_VIDEO_POLL_INTERVAL_MS` | `10000` | यह Kling के काम की जाँच कितनी-कितनी देर में करता है। |
 | `VIDEO_REFERENCE_PUBLIC_BASE_URL` | खाली | इस सर्वर का सार्वजनिक HTTPS पता, उन सेवाओं के लिए जिन्हें रेफ़रेंस इमेज URL से लेनी होती है। |
 
 ### लोरबुक
@@ -336,7 +337,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | वेरिएबल | डिफ़ॉल्ट | यह क्या करता है |
 | --- | --- | --- |
 | `LOREBOOK_STABLE_GROUP_WINNERS` | `false` | जब तक उम्मीदवार वही रहें, हर चैट में समावेशन समूह का वही विजेता बनाए रखता है, हर जेनरेशन पर दोबारा चुनने के बजाय। इससे प्रोवाइडर की प्रॉम्प्ट कैशिंग के लिए प्रॉम्प्ट की शुरुआत एक जैसी रहती है। |
-| `LOREBOOK_NEW_BOOK_VECTORS` | `false` | नई लोरबुक में **Vectors** (वेक्टर) शुरू से चालू रखता है, ताकि उनकी एंट्री तुरंत वेक्टराइज़ की जा सकें और मतलब के आधार पर मिल सकें। ऐप में बनाई गई, अपनी सेटिंग के बिना इंपोर्ट की गई, या Game Mode और Lorebook Keeper की बनाई लोरबुक पर लागू होता है। Professor Mari की बनाई लोरबुक में **Vectors** पहले से चालू रहता है। मौजूदा लोरबुक की अपनी सेटिंग बनी रहती है। |
+| `LOREBOOK_NEW_BOOK_VECTORS` | `false` | नई लोरबुक में **वेक्टर** शुरू से चालू रखता है, ताकि उनकी एंट्री तुरंत वेक्टराइज़ की जा सकें और मतलब के आधार पर मिल सकें। ऐप में बनाई गई, अपनी सेटिंग के बिना इंपोर्ट की गई, या Game Mode और Lorebook Keeper की बनाई लोरबुक पर लागू होता है। Professor Mari की बनाई लोरबुक में **वेक्टर** पहले से चालू रहता है। मौजूदा लोरबुक की अपनी सेटिंग बनी रहती है। |
 | `LOREBOOK_COMPACT_STORED_SCANS` | `false` | चालू हुई एंट्री का पूरा टेक्स्ट सिर्फ़ सबसे नए असिस्टेंट या नैरेटर संदेश पर सेव करता है। पुराने संदेशों में एंट्री ID, कीवर्ड और स्कोर रहते हैं। इससे बड़ी लोरबुक वाली चैट काफ़ी छोटी हो जाती हैं। नए संदेश डिलीट हो जाएँ, तो जो संदेश फिर से सबसे नया बनता है, उसके लिए सक्रिय कॉन्टेक्स्ट और एजेंट की दोबारा कोशिश एंट्री का मौजूदा टेक्स्ट दिखाते हैं। |
 
 `scripts/compact-lorebook-scans.mjs` यही नियम पुरानी चैट पर लागू करती है। पहले सर्वर रोकें। जब तक आप `--apply` न दें, यह सिर्फ़ ड्राई रन होता है, और लिखने से पहले यह दोनों संदेश टेबल का बैकअप बनाती है।

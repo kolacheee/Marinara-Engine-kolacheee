@@ -10,7 +10,7 @@ Términos que se usan en esta guía:
 - **Card CSS** es el CSS insertado en una tarjeta. Da estilo a los mensajes de esa tarjeta.
 - **Card theming** es el control por chat que activa Card CSS. Está en **Chat settings → Characters** (Ajustes del chat → Personajes), o en **Party** (Grupo) en Game.
 - Un **selector** es la parte de una regla CSS que elige a qué elementos dar estilo. Un espacio entre dos selectores significa "dentro de", así que `.a .b` coincide con un `.b` que está dentro de un `.a`.
-- Una **disposición** (layout) es cómo se ordenan los mensajes. Conversation tiene una disposición en filas **Linear** y una disposición **Bubbles**.
+- Una **disposición** (layout) es cómo se ordenan los mensajes. Conversation tiene una disposición en filas **Lineal** y una disposición **Burbujas**.
 
 ## Inicio rápido
 
@@ -45,7 +45,7 @@ Añades CSS a la tarjeta y luego lo activas en el chat.
 
 Los mensajes del personaje cambian de inmediato.
 
-Si no funcionó: los botones **Disabled**, **Exclusive** y **Chat** solo aparecen cuando un personaje activo del chat tiene CSS en sus **Creator notes**. El CSS de una persona por sí solo no los muestra, así que el tema de una persona también necesita un personaje en el chat con un bloque `<style>`. Comprueba que tu bloque `<style>` se guardó.
+Si no funcionó: los botones **Desactivado**, **Exclusivo** y **Chat** solo aparecen cuando un personaje activo del chat tiene CSS en sus **Notas del creador**. El CSS de una persona por sí solo no los muestra, así que el tema de una persona también necesita un personaje en el chat con un bloque `<style>`. Comprueba que tu bloque `<style>` se guardó. En los chats de Roleplay, **Colorear los nombres de personajes en el texto** está en **Personajes**, debajo de **Añadir personaje**.
 
 El nombre brilla en rosa y el texto se vuelve rosa suave en todas las disposiciones. La regla de la burbuja añade un degradado morado con un borde rosa. `.mari-message-bubble` solo existe en la disposición **Bubbles** y en roleplay, así que en la disposición predeterminada **Linear** de Conversation la regla de la burbuja no hace nada.
 
@@ -140,7 +140,7 @@ Roleplay y Conversation comparten la misma estructura. Quédate con las clases `
 | `[data-card-css] p`, `[data-card-css] span` | Párrafos y spans en línea dentro del texto. |
 | `[data-grouped]` | Mensajes de continuación del mismo personaje. Solo en Conversation. Usa `[data-card-css]:not([data-grouped])` para el primer mensaje de un grupo. |
 
-Para cambiar la disposición, abre **Settings → Appearance → Conversation presentation → Chat layout** (Configuración → Apariencia → Presentación de Conversation → Distribución del chat). En **Linear**, da estilo a `.mari-message-content` (el texto) y a `[data-card-css]` (la fila), ya que no hay burbuja.
+Para cambiar la disposición, abre **Configuración → Conversation → Distribución de Conversation → Distribución del chat**. En **Lineal**, da estilo a `.mari-message-content` (el texto) y a `[data-card-css]` (la fila), ya que no hay burbuja.
 
 Una burbuja con estilo:
 
@@ -209,7 +209,7 @@ La tarjeta del panel emergente es el elemento de alcance. Apunta a ella con `[da
 | `[data-card-css] .mari-about-me-avatar` | El envoltorio del avatar ampliado. Usa `... > div` para el círculo. |
 | `[data-card-css] .mari-about-me-status` | El punto de estado de presencia (solo personajes). |
 | `[data-card-css] .mari-about-me-name` | El encabezado del nombre visible. |
-| `[data-card-css] .mari-about-me-handle` | La línea secundaria @name, que se muestra cuando un nombre visible de Convo es distinto. |
+| `[data-card-css] .mari-about-me-handle` | La línea secundaria @name, que se muestra cuando un nombre visible de Conversation es distinto. |
 | `[data-card-css] .mari-about-me-presence` | La línea de estado o actividad (solo personajes). |
 | `[data-card-css] .mari-about-me-box` | La caja contenedora de About me. |
 | `[data-card-css] .mari-about-me-label` | El texto "ABOUT ME". |
@@ -426,5 +426,5 @@ Output a single <style> block I can paste into Creator Notes.
 ## Guías relacionadas
 
 - [Configuración de apariencia](appearance-settings.md)
-- [Temas CSS personalizados (Biblioteca de temas)](custom-css-themes.md)
+- [Temas CSS personalizados](custom-css-themes.md)
 - [Crear y editar personajes](../characters/creating-and-editing-characters.md)

@@ -30,7 +30,7 @@ Antes de começar: adicione o agente Illustrator ao chat e ative **Illustrations
 
 Um personagem pode pedir uma imagem com `[illustrate: subject="..." characters="..."]`. A imagem usa as configurações do Illustrator do chat e aparece abaixo da mensagem.
 
-Ative **Render in-line** (exibir no meio do texto) para mostrar cada imagem dentro da mensagem, onde o personagem escreveu o comando. Selecione uma imagem para ver o prompt dela. Para remover uma imagem, clique nela com o botão direito, ou mantenha-a pressionada no celular, e selecione **Remove from message** (remover da mensagem). A configuração só vale para imagens novas. As imagens que o agente Illustrator faz por conta própria e o layout Visual novel não mudam.
+Ative **Exibir no meio do texto** para mostrar cada imagem dentro da mensagem, onde o personagem escreveu o comando. Selecione uma imagem para ver o prompt dela ou use **X** para removê-la. A configuração só vale para imagens novas. As imagens que o agente Illustrator faz por conta própria e o layout Visual novel não mudam.
 
 Você também pode criar uma ilustração por conta própria com `/illustrate`. No Roleplay, ele precisa do agente Illustrator.
 
@@ -45,7 +45,7 @@ Ative **Sound cues** para deixar um personagem tocar um som curto com `[sound: d
 | Opção | Quando nenhum efeito sonoro corresponde |
 | --- | --- |
 | **Library, then generate** (biblioteca, depois gerar; padrão) | Marinara gera um som novo com a **Sound effects account** (conta de efeitos sonoros) e o salva em Game assets, onde deixas futuras podem encontrá-lo. |
-| **Library only** (somente biblioteca) | Nenhum som toca. Marinara não gera nada, então você não precisa de uma conta. |
+| **Somente biblioteca** | Nenhum som toca. Marinara não gera nada, então você não precisa de uma conta. |
 
 Se não funcionou: com **Library only**, envie um som cujo nome de arquivo diga o que ele é, ou ative **Match assets by meaning** (encontrar recursos pelo significado).
 
@@ -55,7 +55,7 @@ Se não funcionou: com **Library only**, envie um som cujo nome de arquivo diga 
 
 Ative **HTML artifacts** para deixar o narrador criar um objeto do mundo da história, como uma página de um livro de feitiços, uma placa, um esboço em uma carta ou o texto de um terminal. O comando é `[html: prompt="..."]`. Ele não precisa de agente. Você também pode pedir um por conta própria com `/html <what you want>`.
 
-O artefato aparece onde o narrador colocou o comando, depois que a resposta termina. No layout Visual novel, você vê só um marcador. Uma resposta pode criar no máximo 3 artefatos, e cada um é uma requisição separada ao modelo. A requisição usa a conexão do agente **Immersive HTML**, se ele tiver uma, depois a conexão padrão de agentes e depois a conexão do chat. A configuração **Parallel requests** (requisições paralelas) dessa conexão, no editor de conta, define quantas rodam ao mesmo tempo. Para uma página simples com estilo, os tipos embutidos de **Documents** são gratuitos e instantâneos.
+O artefato aparece onde o narrador colocou o comando, depois que a resposta termina. No layout Visual novel, você vê só um marcador. Uma resposta pode criar no máximo 3 artefatos, e cada um é uma requisição separada ao modelo. A requisição usa a conexão do agente **Immersive HTML**, se ele tiver uma, depois a conexão padrão de agentes e depois a conexão do chat. A configuração **Requisições paralelas** dessa conexão, no editor de conexão, define quantas rodam ao mesmo tempo. Para uma página simples com estilo, os tipos embutidos de **Documentos** são gratuitos e instantâneos.
 
 O narrador não vê o HTML do artefato. Nos turnos seguintes, o narrador vê uma versão curta em texto simples: o texto legível do artefato e uma linha sobre a aparência dele. Abra o marcador "used html command" abaixo da mensagem para ler ou editar esse texto, ou para excluir o artefato, o que também o remove da memória do narrador. Se a criação do artefato falhar, o marcador informa o motivo.
 
@@ -63,7 +63,7 @@ O narrador não vê o HTML do artefato. Nos turnos seguintes, o narrador vê uma
 
 ## Deixar os personagens começarem uma luta
 
-Antes de começar: instale **Combat** em **Agents → Agent organizer** (agentes → Organizador de agentes), adicione o agente **Combat** a este chat e ative o comando **Combat**.
+Antes de começar: instale **Combat** em **Biblioteca → Agentes**, adicione o agente **Combat** a este chat e ative o comando **Combate**.
 
 Um personagem pode então começar uma luta com `[combat]` quando a cena entra em combate. O agente Combat então começa a acompanhar um encontro com base na cena atual. Com esse comando ativado, o agente Combat não roda a cada resposta. Ele só roda depois de um comando `[combat]` ou enquanto um encontro já está em andamento.
 
@@ -78,7 +78,7 @@ Ative **Whisper** para apartes privados, segredos e visões dentro de uma respos
 - **Reveal a secret** (revelar um segredo) mostra um sussurro na tela. Isso muda só o que você vê, não o que os personagens sabem. Sussurros para a sua persona ficam visíveis na hora.
 - Quando uma voz lê a resposta, ela sussurra o que foi sussurrado para a sua persona. Sussurros para um personagem nunca são lidos em voz alta. Veja [Sussurros para a sua persona](../media/tts-setup.md#whispers-to-your-persona).
 - **Edit whisper** (editar o sussurro) permite mudar o texto e depois usar **Save** (salvar). Para remover um sussurro, limpe o texto e use **Save**. **Cancel** deixa tudo como estava.
-- Você pode escrever um sussurro na própria mensagem para sussurrar para um personagem. O mesmo comando entre colchetes funciona quando você edita a mensagem de um personagem ou do narrador. O texto pode ocupar várias linhas e manter aspas, como `text=""I love you.""`.
+- Você pode escrever um sussurro na própria mensagem para sussurrar para um personagem. O mesmo comando entre colchetes funciona quando você edita a mensagem de um personagem ou do narrador. O texto pode ocupar várias linhas, como `text="I love you."`.
 - Uma mensagem que só contém um sussurro fica oculta dos personagens que não devem recebê-lo.
 - Se você usar **Hide from AI** (ocultar da IA) em uma mensagem para alguns personagens, o destinatário do sussurro ainda recebe o sussurro, mas nada do restante da mensagem.
 
@@ -135,9 +135,9 @@ Ative **Personal notes** (notas pessoais) e escreva `[notes: content="your priva
 
 Você também pode guardar uma nota em uma mensagem:
 
-1. Escolha **Bookmark, pin or note** (marcar, fixar ou adicionar nota) abaixo da mensagem.
+1. Clique em **⋯** (**Mais ações**) na mensagem e escolha **Marcar, fixar ou anotar**. No celular ou tablet, mantenha a mensagem pressionada.
 2. Escreva uma **Private note** (nota privada). Por padrão, ela fica privada e não é enviada ao modelo.
-3. Para compartilhá-la com o modelo, ative **Show the note to the narrator character** (mostrar a nota ao personagem narrador) e escolha um personagem. Só esse personagem recebe a nota, ao lado dessa mensagem. O compartilhamento precisa de um chat individual ou de geração de grupo **Individual**.
+3. Para compartilhá-la com o modelo, ative **O narrador vê a nota**. Em um grupo, escolha o personagem na lista abaixo. Só esse personagem recebe a nota, ao lado dessa mensagem. O compartilhamento precisa de um chat individual ou de geração de grupo **Individual**.
 
 **Remove note** (remover nota) também interrompe o compartilhamento.
 
@@ -147,7 +147,7 @@ Você também pode guardar uma nota em uma mensagem:
 
 Antes de começar: adicione o agente Illustrator ao chat e escolha uma conexão de vídeo em **Scene videos** (vídeos de cena) do Illustrator.
 
-Ative **Video clips** para deixar os personagens pedirem um clipe curto de um momento importante com `[video: subject="the moment" motion="what moves and how the camera moves" characters="names"]`. O modelo recebe a instrução de preferi-lo a `[illustrate]` quando o momento envolve movimento. O clipe começa pela imagem escolhida na configuração **First frame** (primeiro quadro) do Illustrator: uma nova imagem do Illustrator, o avatar ou sprite do personagem, ou nenhuma. O clipe é reproduzido na resposta quando fica pronto. Os personagens só podem pedir um clipe quando **Video run interval** permite, e cada clipe conta para **Max videos per reply** (**Settings → Images & video → Video generation**).
+Ative **Clipes de vídeo** para deixar os personagens pedirem um clipe curto de um momento importante com `[video: subject="the moment" motion="what moves and how the camera moves" characters="names"]`. O modelo recebe a instrução de preferi-lo a `[illustrate]` quando o momento envolve movimento. O clipe começa pela imagem escolhida na configuração **Primeiro quadro** do Illustrator: uma nova imagem do Illustrator, o avatar ou sprite do personagem, ou nenhuma. O clipe é reproduzido na resposta quando fica pronto. Os personagens só podem pedir um clipe quando **Intervalo de execução de vídeo** permite, e cada clipe conta para **Máximo de vídeos por resposta** (**Configurações → Mídia → Geração de vídeos**).
 
 <a id="character-interruptions"></a>
 

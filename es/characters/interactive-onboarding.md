@@ -13,7 +13,7 @@ Una tarjeta también puede hacer preguntas de personaje, y las respuestas a esas
 ## Configurarlo en tu tarjeta
 
 1. Abre el personaje en el Character editor. Consulta [Crear y editar personajes](creating-and-editing-characters.md).
-2. Abre la sección **Player setup**, en el grupo **How they talk** (Cómo hablan).
+2. En **En esta tarjeta**, haz clic en **+ Configuración del jugador** (en el diseño clásico, abre la pestaña **Configuración del jugador** junto a **Tarjeta**).
 3. Activa **Ask players these questions** (Hacer estas preguntas a los jugadores). Debajo del interruptor aparece una breve guía, **How player setup works** (Cómo funciona Player setup).
 
 Desactivar el interruptor oculta los campos de Player setup, pero conserva lo que escribiste.
@@ -54,7 +54,7 @@ Usa `{{#if}}` para mostrar texto solo con algunas respuestas:
 {{#if knowsHer == yes}}Grew up next door to {{char}}. {{relationToAna}}{{/if}}
 ```
 
-Una pregunta que solo aparece dentro de un `{{#if}}` solo se hace cuando la condición se cumple. Aquí, `relationToAna` es una pregunta de seguimiento que aparece cuando el jugador responde **yes** (sí). Las comparaciones no distinguen mayúsculas de minúsculas.
+Una pregunta que solo aparece dentro de un `{{#if}}` solo se hace cuando la condición se cumple. Aquí, `relationToAna` es una pregunta de seguimiento que aparece cuando el jugador responde **Sí**. Las comparaciones no distinguen mayúsculas de minúsculas.
 
 `{{user}}` y `{{char}}` se mantienen como macros en la persona creada. Otras macros (marcadores de posición que Marinara rellena, como `{{random}}` para un número aleatorio o `{{time}}` para la hora) se rellenan una sola vez al crear la persona, o quedan vacías si en ese momento no tienen valor.
 

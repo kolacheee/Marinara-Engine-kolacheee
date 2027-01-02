@@ -13,7 +13,7 @@
 1. 使うシステムのダイスの振り方に合うサンプルファイルをコピーします。
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json)は、三つの能力値を持つ小規模な2d6システムです。この形式がd20や六つの能力値を前提にしていないことを示します。
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json)は、三つの評価値と六つの専門技能を持つ、小規模な十面ダイスプールです。
-   - 公式の[5e (SRD 5.1)パッケージ](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014)は、大規模な例です。その`ruleset.json`と`catalogs/`が、Agent organizerによってインストールされるものです。
+   - 公式の[5e (SRD 5.1)パッケージ](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014)は、大規模な例です。その`ruleset.json`と`catalogs/`が、エージェントページによってインストールされるものです。
 2. `id`を自分のものに変えます。IDは`ember-roads`のように、小文字、数字、単独のハイフンで構成します。
 3. コピーしたファイルをメモ帳やVS Codeなどのテキストエディターで開き、`.json`の拡張子で保存します。まず`name`を変え、次に`sheet`の能力値の名前、それから`rests`と`gm`の文章を変えます。[ファイルの構成](#parts-of-the-file)に各キーの一覧があり、[リファレンスページ](#reference-pages)にはそれらを説明するページへのリンクがあります。
 4. インポートします([ルールセットを試す](#try-your-ruleset)を参照)。インポートは何かを保存する前にファイル全体を検査し、最初の3つの問題をファイル内の位置とともに示します。
@@ -47,7 +47,7 @@
 
 判定、シート、アイテム、戦闘など、ルールセットを動かすために必要な機能がEngineに足りない場合も同じです。ルールを曲げて合わせるのではなく、Engineリポジトリーに[Issueを開き](https://github.com/Pasta-Devs/Marinara-Engine/issues/new?template=feature_request.md)、ルールに何が必要かを伝えてください。
 
-Game modeは、Marinara独自の戦闘か、ルールセットの規則のどちらかで戦闘を解決します。任意の`battle`ブロックは、キャラクターシートの数値をMarinaraの戦闘で使えるようにします。[戦闘への橋渡し](ruleset-combat.md#battles-lending-the-sheet-to-marinaras-combat)を参照してください。任意の`combat`ブロックは、ルールセットが戦闘そのものを解決する方法を定義します。[独自ルールの戦闘](ruleset-combat.md#combat-a-fight-your-own-rules-resolve)を参照してください。任意の`cya`ブロックは、少数の重要な選択で進む戦闘を定義します。[Capability API 1.882](../development/optional-agent-packages.md#capability-api-1882-a-rulesets-choose-your-action-fights)を参照してください。ゲームの**Combat preference**(戦闘の好み)は、**Turn-based**表示、ルールセットが距離を定義する場合は**Tactical**の戦場、`cya`ブロックがある場合は**Choose Your Action**、または**Narrated**(語りによる戦闘)を選びます。Narratedでは、Game Masterが物語の中で戦闘を語り、規則による解決は行いません。ルールセットは`combat.styles`で、そのルールセットを使うゲームがこれらのどれを使えるかを制限できます。ここで`classic`は**Turn-based**のIDです([位置: 盤面上の戦闘](ruleset-combat.md#positions-a-fight-on-a-board)を参照してください)。どの方式がルールに合うかを知るには、[ルールセットの戦闘方式を選ぶ](ruleset-design-guide.md#choose-the-combat-types-for-your-ruleset)を参照してください。ルールセットが戦闘をどこまで詳しく扱うべきかは、ルールセット設計ガイドの[戦闘](ruleset-design-guide.md#combat)を参照してください。
+Game modeは、Marinara独自の戦闘か、ルールセットの規則のどちらかで戦闘を解決します。任意の`battle`ブロックは、キャラクターシートの数値をMarinaraの戦闘で使えるようにします。[戦闘への橋渡し](ruleset-combat.md#battles-lending-the-sheet-to-marinaras-combat)を参照してください。任意の`combat`ブロックは、ルールセットが戦闘そのものを解決する方法を定義します。[独自ルールの戦闘](ruleset-combat.md#combat-a-fight-your-own-rules-resolve)を参照してください。任意の`cya`ブロックは、少数の重要な選択で進む戦闘を定義します。[Capability API 1.882](../development/optional-agent-packages.md#capability-api-1882-a-rulesets-choose-your-action-fights)を参照してください。ゲームの**戦闘の好み**は、**ターン制**表示、ルールセットが距離を定義する場合は**タクティカル**の戦場、`cya`ブロックがある場合は**行動を選択**、または**ナレーション**を選びます。Narratedでは、Game Masterが物語の中で戦闘を語り、Marinaraがキャラクターシートを使って攻撃のロールを行います。ルールセットは`combat.styles`で、そのルールセットを使うゲームがこれらのどれを使えるかを制限できます。ここで`classic`は**ターン制**のIDです([位置: 盤面上の戦闘](ruleset-combat.md#positions-a-fight-on-a-board)を参照してください)。どの方式がルールに合うかを知るには、[ルールセットの戦闘方式を選ぶ](ruleset-design-guide.md#choose-the-combat-types-for-your-ruleset)を参照してください。ルールセットが戦闘をどこまで詳しく扱うべきかは、ルールセット設計ガイドの[戦闘](ruleset-design-guide.md#combat)を参照してください。
 
 <a id="parts-of-the-file"></a>
 
@@ -107,13 +107,13 @@ Game modeは、Marinara独自の戦闘か、ルールセットの規則のどち
 
 ## ルールセットを試す
 
-始める前に、**Settings → Advanced → Danger zone**(設定 → 詳細設定 → 危険な操作)で**Allow custom agent imports**(カスタムエージェントのインポートを許可)をオンにしてください。インポートしたルールセットは、インポートしたエージェントと同じ安全用のスイッチを使うため、自分でオンにするまではオフのままです。インポートには、localhostからのアクセスか、**Settings → Advanced → Server & updates → Admin access**(設定 → 詳細設定 → サーバーとアップデート → 管理者アクセス)で設定する管理者用のシークレットも必要です。
+始める前に、**設定 → 詳細設定 → セキュリティ**で**カスタムエージェントのインポートを許可**をオンにしてください。インポートしたルールセットは、インポートしたエージェントと同じ安全用のスイッチを使うため、自分でオンにするまではオフのままです。インポートには、localhostからのアクセスか、**設定 → 詳細設定 → セキュリティ**で設定する管理者用のシークレットも必要です。
 
-1. **Agents**(エージェント)パネルを開き、**Import agents**(エージェントをインポート)ボタン(パネル上部のボタン列のダウンロードアイコン)を選びます。
+1. **ライブラリー → エージェント**を開き、**エージェントをインポート**(**スターターキット**横のダウンロードアイコン)をクリックします。クラシックレイアウトでは、**エージェント**パネル上部のダウンロードアイコンです。
 2. **Game mode ruleset**(Game modeのルールセット)を選び、JSONファイルか、`.ruleset.json`で終わるルールセットのパッケージファイルを指定します([ルールセットの共有](#sharing-your-ruleset)を参照)。
 3. 確認画面を読みます。名前、バージョン、ライセンス、対応範囲、Game Master向けの文章が表示されます。**Import**(インポート)を選びます。
 
-ルールセットは、パネルの**Rules**(ルール)セクションと、新しいゲームの設定ウィザードの**Rules**の選択肢に表示されます。ファイルからインポートしたルールセットは`local/<your id>`として登録されるため、公式のルールセットや他の人のものと混同されることはありません。
+ルールセットは、クラシックレイアウトの**エージェント**パネルの**ルール**セクションと、新しいゲームの設定ウィザードの**ルール**の選択肢に表示されます。ファイルからインポートしたルールセットは`local/<your id>`として登録されるため、公式のルールセットや他の人のものと混同されることはありません。
 
 <a id="change-a-ruleset-you-already-imported"></a>
 
@@ -183,13 +183,13 @@ your-repository/
     another-system.json
 ```
 
-ユーザーはリポジトリーを一度追加し、内容を確認して、後から同期して新しいバージョンを受け取ります。カスタムリポジトリーの一覧は詳細機能です。サーバーの運用者が`ENABLE_CUSTOM_AGENT_REPOS=true`で有効にしてから、**Agents → Agent organizer → Custom sources**(エージェント → エージェント管理 → カスタムソース)を開きます。リポジトリー由来のルールセットは`alice/ember-roads`のようにリポジトリー所有者の名前の下に登録されるため、2人の作者がどちらも`v20`という名前のルールセットを公開しても競合しません。
+ユーザーはリポジトリーを一度追加し、内容を確認して、後から同期して新しいバージョンを受け取ります。カスタムリポジトリーの一覧は詳細機能です。サーバーの運用者が`ENABLE_CUSTOM_AGENT_REPOS=true`で有効にしてから、**ライブラリー → エージェント → カスタムソース**を開きます。リポジトリー由来のルールセットは`alice/ember-roads`のようにリポジトリー所有者の名前の下に登録されるため、2人の作者がどちらも`v20`という名前のルールセットを公開しても競合しません。
 
 制限は2つあります。リポジトリーの`rulesets`直下に置けるJSONファイルは最大32個で、それを超えるリポジトリーは拒否されます。`local/`はファイルからインポートしたルールセット用に予約されているため、`local`という名前のアカウントはルールセットを公開できません。
 
 ### 公式カタログで
 
-広く遊ばれていて、ライセンスが明確なシステムは、**Agent organizer**(エージェント管理)を通じて全員に提供できます。提案するには、[Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents)リポジトリーへプルリクエストを開いてください。構成は、そこにある`ruleset-5e-2014`パッケージを参考にしてください。
+広く遊ばれていて、ライセンスが明確なシステムは、**ライブラリー → エージェント**を通じて全員に提供できます。提案するには、[Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents)リポジトリーへプルリクエストを開いてください。構成は、そこにある`ruleset-5e-2014`パッケージを参考にしてください。
 
 <a id="through-the-official-agents-catalog"></a>
 

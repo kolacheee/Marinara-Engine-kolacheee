@@ -4,9 +4,9 @@ Narrative Directorは、Roleplayチャットの話の流れを導くエージェ
 
 ## チャットにNarrative Directorを追加する
 
-始める前に、**Agents → Agent organizer**(エージェント → エージェント整理)から**Narrative Director**をインストールしてください。
+始める前に、**ライブラリー → エージェント**から**Narrative Director**をインストールしてください。
 
-1. チャット内のスライダーボタンで**Chat settings**(チャット設定)を開き、**Agents**に進みます。
+1. **チャット設定**(右上)を開き、**エージェント**に移動します。
 2. **Enable agents**(エージェントを有効にする)をオンにしてから、**Narrative Director**エージェントを追加します。
 
 これでメッセージ入力欄の上に**Push story**ボタンが現れ、**Agents**に**Narrative Director**カードが表示されます。**Push story**を使うか、**Secret plot**をオンにするまで、このエージェントは何もしません。

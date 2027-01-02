@@ -1,6 +1,6 @@
 # Tworzenie i edycja postaci
 
-Karta postaci to plik, który definiuje postać AI: kim jest, jak mówi, jak wygląda i od czego zaczyna się czat z nią. Pisze się ją w edytorze **Character Editor** (edytor postaci). AI czyta pola karty przy każdej odpowiedzi, więc im jaśniej i konkretniej piszesz, tym spójniejsza jest postać.
+Karta postaci to plik, który definiuje postać AI: kim jest, jak mówi, jak wygląda i od czego zaczyna się czat z nią. Pisze się ją w edytorze postaci. AI czyta pola karty przy każdej odpowiedzi, więc im jaśniej i konkretniej piszesz, tym spójniejsza jest postać.
 
 <a id="create-a-character"></a>
 
@@ -17,7 +17,7 @@ Postać zostaje zapisana, a w tym samym miejscu otwiera się pełny edytor posta
 
 Jeśli opuścisz nową postać przed kliknięciem **Zapisz**, aplikacja zapyta, czy ją zapisać. W klasycznym układzie **Nowa postać** otwiera zamiast tego okno **Utwórz postać**.
 
-Jeśli masz już plik karty, kliknij zamiast tego **Importuj**. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md). Żeby znaleźć postacie stworzone przez inne osoby, kliknij **Przeglądaj online**. Zobacz [Przeglądarka kart](bot-browser.md).
+Jeśli masz już plik karty, kliknij zamiast tego **Import / Eksport**. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md). Żeby znaleźć postacie stworzone przez inne osoby, kliknij **Przeglądaj online**. Zobacz [Przeglądarka kart](bot-browser.md).
 
 <a id="start-a-chat-with-your-character"></a>
 
@@ -89,7 +89,7 @@ Poniższe sekcje omawiają **Szczegóły**, **Karta**, **Obrazy**, **Głos** i *
 
 Sekcja **Obrazy** zbiera wszystko, co dotyczy wyglądu postaci na obrazach. Przyciski u góry przenoszą do poszczególnych części:
 
-- **Arkusz postaci**: obraz referencyjny postaci. Kliknij **Zarządzaj**, żeby go utworzyć, wgrać lub wybrać, i włącz **Użyj jako obrazu referencyjnego**, żeby miał pierwszeństwo przed awatarem podczas generowania obrazów. Zobacz [Arkusz postaci](sprites.md#character-sheet).
+- **Arkusz postaci**: obraz referencyjny postaci. Kliknij **Zarządzaj**, żeby go utworzyć, wgrać lub wybrać, i włącz **Używaj arkusza postaci jako referencji**, żeby miał pierwszeństwo przed awatarem podczas generowania obrazów. Zobacz [Arkusz postaci](sprites.md#character-sheet).
 - **Instrukcje selfie**: opcjonalne wskazówki dla selfie tej postaci w trybie Conversation, takie jak styl zdjęć lub miny. Noodle i Slurp też mogą ich używać, jeśli włączysz to w ich ustawieniach. Zobacz [Selfie](../conversation/selfies.md).
 - **Sprite'y**: wyrazy twarzy, sprite'y całej sylwetki i klipy do rozmów. Zobacz [Sprite'y postaci](sprites.md).
 - **Galeria**: obrazy i filmy przechowywane z postacią. Zobacz [Galerie postaci i person](galleries.md).
@@ -175,12 +175,22 @@ Zanim zaczniesz: skonfiguruj działające połączenie tekstowe. Zobacz [Łącze
 
 1. Wpisz w polu pomysły, które chcesz zachować, na przykład `smart, scientist, handsome`, albo zostaw je puste.
 2. Uzupełnij inne pola karty, które AI ma wykorzystać jako punkt odniesienia. Nie musisz najpierw zapisywać.
-3. Kliknij różdżkę pola. Marinara prosi o 100-300 słów dla tego pola (40-150 dla pola **Osobowość**, które jest zwięzłym podsumowaniem), używając twojego tekstu jako punktu wyjścia. Podpowiedź różdżki pokazuje zakres. Przykładowy dialog prosi o przykładowe wymiany zdań. **Pierwsza wiadomość** i każde **Alternatywne powitanie** proszą o jedną wiadomość otwierającą, która pozostawia ci swobodę odpowiedzi. **Publiczne podsumowanie** nie ma zakresu liczby słów: jego różdżka przepisuje resztę karty bez prywatnych części, więc długość zależy od karty. W zakładce **Tagi obrazów** pola **Wygląd** różdżka zamiast tego zamienia opis wyglądu z karty w jeden wiersz tagów obrazów. Zobacz [Tagi obrazów z różdżki](#image-tags-from-the-wand).
-4. Popraw wynik, a potem kliknij **Save**.
+3. Kliknij różdżkę pola. Marinara wypełnia to pole, używając twojego tekstu jako punktu wyjścia. Długość zależy od ilości informacji w tekście i na karcie. Jeśli pole ma określony format, na przykład listę punktowaną lub wiersze z etykietami, albo jego tekst prosi o taki format, różdżka się go trzyma.
+4. Popraw wynik, a potem kliknij **Zapisz**. Aby odzyskać wcześniejszy tekst, kliknij **Cofnij** w komunikacie, który pojawia się po zakończeniu pracy różdżki.
 
-Różdżka używa domyślnego połączenia tekstowego agentów, a jeśli go nie ma, domyślnego połączenia tekstowego. Skonfigurowane zapasowe połączenie agentów nadal obowiązuje.
+Niektóre różdżki piszą coś innego:
 
-Różdżka zastępuje tylko wybrane pole w niezapisanej wersji roboczej. Jeśli generowanie się nie powiedzie, twój tekst zostaje. Jeśli podczas oczekiwania edytujesz to pole albo przełączysz się na inną kartę, spóźniony wynik nie nadpisze twojej pracy. Do używania różdżki nie potrzebujesz asystentki Professor Mari.
+| Pole | Co pisze różdżka |
+| --- | --- |
+| **Podsumowanie** | Jedno lub dwa zdania na podstawie imienia z karty oraz pól **Opis**, **Osobowość**, **Historia postaci** i **Scenariusz**. Zastępują tekst w polu. |
+| **Przykładowy dialog** | Dwie lub trzy krótkie przykładowe wymiany zdań. |
+| **Pierwsza wiadomość** i **Alternatywne powitanie** | Jedną wiadomość otwierającą o długości od jednego do trzech akapitów, która pozostawia ci swobodę odpowiedzi. W pustym polu **Alternatywne powitanie** zaczyna od innej sytuacji niż pozostałe powitania. |
+| **Publiczne podsumowanie** | Resztę karty bez prywatnych części. |
+| **Tagi obrazów** w sekcji **Wygląd** | Jeden wiersz tagów obrazów. Zobacz [Tagi obrazów z różdżki](#image-tags-from-the-wand). |
+
+Różdżka używa modelu z zadaniem **Agenci** w **Połączenia**, a jeśli go nie ma, modelu **Main**. Jeśli ten model zawiedzie, zastępuje go model ustawiony w **Jeśli zawiedzie**.
+
+Różdżka zastępuje tylko wybrane pole w niezapisanej wersji roboczej. Jeśli generowanie się nie powiedzie, twój tekst zostaje. Jeśli podczas oczekiwania edytujesz to pole albo przełączysz się na inną kartę, spóźniony wynik nie nadpisze twojej pracy. **Cofnij** też pozostawia pole bez zmian, jeśli zmienisz je po użyciu różdżki. Do używania różdżki nie potrzebujesz asystentki Professor Mari.
 
 <a id="image-tags-from-the-wand"></a>
 
@@ -210,31 +220,31 @@ Gdy postać ma awatar, w sekcji **Szczegóły** pojawia się narzędzie kadrowan
 
 Zanim zaczniesz: dodaj połączenie do generowania obrazów. Przycisk awatara AI pojawia się dopiero wtedy, gdy takie połączenie istnieje. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
-1. Najedź na kafelek awatara i kliknij przycisk różdżki. Otwiera się okno **Generate Character avatar** (generowanie awatara postaci).
-2. Wybierz połączenie w polu **Image Generation Connection** (połączenie do generowania obrazów).
+1. Najedź na kafelek awatara i kliknij przycisk różdżki. Otwiera się okno **Wygeneruj awatar postaci** (generowanie awatara postaci).
+2. Wybierz połączenie w polu **Połączenie do generowania obrazów**.
 3. Przejrzyj lub popraw pole **Prompt awatara**. Prompt zaczyna się od tagów z zakładki **Tagi obrazów** w sekcji **Wygląd**, gdy zaznaczono **Używaj do promptów obrazów** i wpisano tagi. W przeciwnym razie korzysta z pola **Wygląd**, potem **Opis**, a potem **Osobowość**, zależnie od tego, które pierwsze zawiera tekst.
-4. Jeśli karta ma już awatar, można zaznaczyć pole wyboru **Use current avatar as a reference** (użycie bieżącego awatara jako referencji). Jeśli karta ma [arkusz postaci](sprites.md#character-sheet), możesz zaznaczyć **Użyj arkusza postaci jako referencji** i zostawić prompt pusty.
+4. Jeśli karta ma już awatar, można zaznaczyć pole wyboru **Użyj bieżącego awatara jako referencji** (użycie bieżącego awatara jako referencji). Jeśli karta ma [arkusz postaci](sprites.md#character-sheet), możesz zaznaczyć **Użyj arkusza postaci jako referencji** i zostawić prompt pusty.
 5. Kliknij **Generate** (generuj). Żeby spróbować ponownie, kliknij **Regenerate**.
-6. Kiedy wynik ci się podoba, kliknij **Use Avatar** (użycie awatara).
+6. Kiedy wynik ci się podoba, kliknij **Użyj awatara** (użycie awatara).
 
 Rozmiar obrazka pochodzi z kanwy **Portrety** w **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Kanwy**. Domyślnie wynosi 1024 na 1024. Jeśli opcja **Przeglądaj prompty przed wysłaniem** jest włączona, przed każdym żądaniem pojawia się krok przeglądu promptu.
 
 ## Głos
 
-**Głos** określa, jak brzmi postać, gdy Text to Speech (zamiana tekstu na mowę) czyta jej wiadomości na głos.
+**Głos** określa, jak brzmi postać, gdy zamiana tekstu na mowę czyta jej wiadomości na głos.
 
 - **Voice**. Głos tej postaci. Zmiana zapisuje się od razu, bez klikania **Save**. To samo ustawienie co wiersz tej postaci w ustawieniach zadania **Voice** w panelu **Connections**. Puste pole oznacza głos domyślny. Jeśli inna karta o pasującej nazwie ma głos (na przykład ta karta jest jej kopią z alternatywnego uniwersum, czyli AU), puste pole pokazuje nazwę tego głosu, bo ta karta również z niego korzysta.
 - **Preview** (Odsłuchaj). Odtwarza krótką kwestię tym głosem. Pada w niej nazwa postaci albo, jeśli jest ustawiona, nazwa z pola **Phonetic name** (nazwa fonetyczna).
 - **Phonetic name**. Opcjonalny zapis, który służy wyłącznie do poprawienia wymowy. Należy do karty, więc kliknij **Save**, żeby go zachować.
 
-Kiedy funkcja Text to Speech jest wyłączona albo wszystkie postacie mają jeden wspólny głos, w miejscu pola **Voice** pojawia się krótka uwaga. Przy jednym wspólnym głosie uwaga proponuje przycisk **Use a voice per character** (osobny głos dla każdej postaci). Przycisk **Open Text to Speech settings** (otwarcie ustawień syntezy mowy) otwiera ustawienia zadania **Głos** w panelu **Połączenia**. Zobacz [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md).
+Kiedy zamiana tekstu na mowę jest wyłączona albo wszystkie postacie mają jeden wspólny głos, w miejscu pola **Głos:** pojawia się krótka uwaga. Przy jednym wspólnym głosie uwaga proponuje przycisk **Używaj osobnego głosu dla każdej postaci** (osobny głos dla każdej postaci). Przycisk **Otwórz ustawienia zamiany tekstu na mowę** (otwarcie ustawień syntezy mowy) otwiera ustawienia zadania **Głos** w panelu **Połączenia**. Zobacz [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md).
 
 ## Zaawansowane
 
 Sekcja **Zaawansowane** zawiera ustawienia promptu. Dla zwykłej postaci zostaw je puste. Działają w trybach Conversation, Roleplay i Game. W trybach Conversation i Game preset dostarcza tylko prompt trybu (swój prompt Conversation albo Game). Nie wyłącza instrukcji po historii ani promptu na głębokości danej postaci.
 
-- **Prompt systemowy**. Instrukcje konkretnej postaci dodawane przez blok postaci aktywnego presetu, kontekst postaci w trybie Conversation albo kartę postaci w trybie Game. Nie zastępuje głównego promptu systemowego czatu, z wyjątkiem działania znanego z SillyTavern: w czacie Roleplay z jedną postacią prompt systemowy zawierający `{{original}}` zastępuje **Main Prompt** presetu, a `{{original}}` oznacza tekst Main Prompt.
-- **Post-History Instructions**. Tekst umieszczany po historii czatu, tuż przed tym, jak AI zacznie pisać, na przykład "Stay in character".
+- **Prompt systemowy**. Instrukcje konkretnej postaci dodawane przez blok postaci aktywnego presetu, kontekst postaci w trybie Conversation albo kartę postaci w trybie Game. Nie zastępuje głównego promptu systemowego czatu, z wyjątkiem działania znanego z SillyTavern: w czacie Roleplay z jedną postacią prompt systemowy zawierający `{{original}}` zastępuje **Główny prompt** presetu, a `{{original}}` oznacza tekst Main Prompt.
+- **Instrukcje po historii**. Tekst umieszczany po historii czatu, tuż przed tym, jak AI zacznie pisać, na przykład "Stay in character".
 - **Prompt na głębokości**. Tekst wstawiany do historii czatu. **Głębokość** określa, ile wiadomości wstecz: 0 oznacza miejsce tuż po najnowszej wiadomości. Domyślna wartość to 4. **Rola** to **System**, **Użytkownik** albo **Asystent**. Domyślnie System. Gdy opcja **Przetwarzanie końcowe wiadomości** ma wartość **Łącz wiadomości o tej samej roli** (domyślną), prompt na głębokości z rolą System jest wysyłany wewnątrz wiadomości, za którą wypada – twojej albo AI; zobacz [Podgląd promptu](../chats/peek-prompt.md).
 
 Sekcja **Regex scripts** zbiera skrypty typu znajdź i zamień, działające tylko dla tej jednej postaci. Zobacz [Skrypty regex](../extending/regex-scripts.md).
@@ -243,11 +253,11 @@ Sekcja **Regex scripts** zbiera skrypty typu znajdź i zamień, działające tyl
 
 ## Alternatywne pola w wybranych czatach
 
-Wariant pola daje tej samej postaci inny opis, wygląd, historię lub inny szczegół w wybranych czatach, podczas gdy pozostałe zachowują oryginał. Każde z ośmiu pól karty ma pod sobą przycisk **Dodaj alternatywne pole**. Pole, którego jeszcze nie dodano, nie ma tego przycisku: najpierw kliknij jego przycisk **+** na końcu sekcji **Karta** (na przykład **+ Historia postaci**).
+Wariant pola daje tej samej postaci inny opis, wygląd, historię lub inny szczegół w wybranych czatach, podczas gdy pozostałe zachowują oryginał. Pola **Opis**, **Osobowość**, **Historia postaci**, **Scenariusz**, **Publiczne podsumowanie**, **Wygląd** i **Przykładowy dialog** mają pod sobą przycisk **Dodaj alternatywne pole**. Pole, którego jeszcze nie dodano, nie ma tego przycisku: najpierw kliknij jego przycisk **+** na końcu sekcji **Karta** (na przykład **+ Historia postaci**).
 
 1. Kliknij **Dodaj alternatywne pole** pod polem, dla którego chcesz utworzyć wariant. Marinara kopiuje tekst pola do nowego wariantu.
 2. Opcjonalnie: kliknij jego tytuł, na przykład **Historia postaci – alternatywa 1**, i wpisz nazwę, na przykład `Young`. Nazwa może mieć najwyżej 60 znaków. Zostaw nazwę pustą, żeby zachować numerowany tytuł.
-3. Edytuj wariant. Ma własną różdżkę, która traktuje tekst wariantu jako punkt wyjścia i nie zmienia oryginalnego pola.
+3. Edytuj wariant. Ma własną różdżkę, która traktuje tekst i nazwę wariantu jako punkt wyjścia i nie zmienia oryginalnego pola. Bez tekstu i nazwy pisze wersję, która różni się od oryginału i pozostałych wariantów.
 4. Otwórz **Active in 0 chats** (aktywne w 0 czatach) i zaznacz czaty, które mają go używać. Lista zawiera tylko czaty z tą postacią.
 5. Kliknij **Save**.
 
@@ -260,7 +270,7 @@ Zasady:
 - Pusty wariant czyści to pole w swoich czatach.
 - Wariant pola **Wygląd** ma własne zakładki **Proza** i **Tagi obrazów**, z własnym polem **Tagi negatywne**. W jego czatach jego tagi i tagi negatywne zastępują tagi karty. Gdy tagi są puste lub odznaczone, prompty obrazów używają prozy wariantu, nigdy tagów karty. Nowy wariant kopiuje też tagi karty. Jego zakładka **Tagi obrazów** ma własną różdżkę, która czyta prozę i tagi wariantu.
 - Nadpisania scenariusza i wyglądu do obrazów ustawione dla konkretnego czatu nadal mają pierwszeństwo.
-- Warianty pola **Summary** pozostają metadanymi i nie trafiają do AI.
+- **Podsumowanie** nie ma wariantów. Warianty utworzone we wcześniejszej wersji pozostają na karcie i w jej eksportach, ale nic z nich nie korzysta.
 - Jeśli postać opuści czat, jej przypisanie zostaje wstrzymane i wznawia się po ponownym dodaniu postaci.
 - Eksport, import i duplikowanie karty oraz konwersja między postaciami a personami zachowują tekst wariantów, ale czyszczą zaznaczenia czatów. Kopie zapasowe całego profilu zachowują zaznaczenia.
 
@@ -298,7 +308,7 @@ Inne kontrolki w panelu:
 
 ## Przeglądanie zmian w karcie proponowanych przez agenta
 
-Na czacie w trybie Roleplay opcjonalny agent może zaproponować drobne poprawki w polach karty na podstawie sceny. Otwiera się wtedy okno **Review Character Card Updates** (przegląd zmian w karcie postaci), w którym decydujesz, co zostaje. Przy każdej proponowanej zmianie:
+Na czacie w trybie Roleplay opcjonalny agent może zaproponować drobne poprawki w polach karty na podstawie sceny. Otwiera się wtedy okno **Przejrzyj aktualizacje karty postaci** (przegląd zmian w karcie postaci), w którym decydujesz, co zostaje. Przy każdej proponowanej zmianie:
 
 - **Zatwierdź** stosuje zmianę i dodaje wpis w historii wersji. Numer wersji pozostaje bez zmian.
 - **Regenerate** prosi agenta o kolejną próbę.

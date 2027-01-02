@@ -60,7 +60,7 @@ Der Graph aktualisiert sich, wenn du einen Chat verzweigst, umbenennst oder lös
 ### Eine Verzweigung umbenennen
 
 1. Klick in **Chat-Verzweigungen** in der Zeile der Verzweigung auf die Stift-Schaltfläche.
-2. Gib im Dialogfenster **Rename Branch** („Set a display name for this chat branch.“) einen neuen Namen ein.
+2. Gib im Dialogfenster **Verzweigung umbenennen** („Set a display name for this chat branch.“) einen neuen Namen ein.
 3. Klick auf **Rename** (Umbenennen).
 
 Ein leerer oder unveränderter Name wird ignoriert.
@@ -72,7 +72,7 @@ Ein leerer oder unveränderter Name wird ignoriert.
 
 Das entfernt nur diese Verzweigung und ihre Nachrichten. Die anderen Verzweigungen bleiben erhalten.
 
-Ab zwei Verzweigungen erscheint unten im Abschnitt **Delete All Branches** (Alle Verzweigungen löschen). Es fragt „Alle N Verzweigungen löschen? Sie landen unter ‚Kürzlich gelöscht‘, wo du sie 30 Tage lang wiederherstellen kannst.“ Bestätige mit **Alle löschen**. Du kannst auch in der Chatliste beginnen: Löschst du dort einen Chat mit Verzweigungen, bietet das Dialogfenster **Delete This Branch Only** (Nur diese Verzweigung löschen) und **Delete All N branches** (Alle N Verzweigungen löschen) an. Siehe [Die Chatliste verwalten](managing-chats.md#delete-a-chat).
+Ab zwei Verzweigungen erscheint unten im Abschnitt **Alle Verzweigungen löschen**. Es fragt „Alle N Verzweigungen löschen? Sie landen unter ‚Kürzlich gelöscht‘, wo du sie 30 Tage lang wiederherstellen kannst.“ Bestätige mit **Alle löschen**. Du kannst auch in der Chatliste beginnen: Löschst du dort einen Chat mit Verzweigungen, bietet das Dialogfenster **Nur diese Verzweigung löschen** und **Alle N Verzweigungen löschen** an. Siehe [Die Chatliste verwalten](managing-chats.md#delete-a-chat).
 
 ### Eine Datei als neue Verzweigung importieren
 

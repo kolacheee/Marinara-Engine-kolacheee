@@ -72,7 +72,7 @@ Marinara를 휴대폰 자체에서 실행하면 일부 기능은 작동하지 �
 | --- | --- |
 | **Built-in model**(내장 모델), 로컬 음성 인식, 내장 음성 | 서비스 계정을 쓰세요. |
 | Claude, ChatGPT, Grok 구독 | API 키를 쓰세요. 구독을 쓰려면 컴퓨터에서 실행되는 프로그램이 필요합니다. |
-| Calls, Noodle, Slurp처럼 휴대폰 버전이 없는 에이전트 | **Agent organizer**에서 확인하세요. 이런 에이전트에는 **No phone version yet**이 표시됩니다. |
+| Calls, Noodle, Slurp처럼 휴대폰 버전이 없는 에이전트 | **Library → Agents**(라이브러리 → 에이전트)에서 확인하세요. 이런 에이전트에는 **No phone version yet**이 표시됩니다. |
 | Marinara 안에서 캐릭터 카드와 로어북 다운로드 | 브라우저에서 파일을 다운로드한 다음 [가져오세요](../characters/import-export.md#importing-a-character). |
 | 스프라이트 만들기, 배경 제거, 그림 편집 | 컴퓨터에서 하세요. |
 | SillyTavern 폴더 전체 가져오기 | 캐릭터, 채팅, 프리셋, 로어북을 하나씩 가져오세요. |
@@ -90,7 +90,7 @@ Marinara를 휴대폰 자체에서 실행할 때는 채팅을 AI 서비스로 �
 
 ### 앱 아이콘 바꾸기
 
-**Settings → Appearance → App style**을 열고 **App icon**(앱 아이콘)에서 하나를 고르세요. 앱에서 나가고 몇 초 뒤에 홈 화면에 표시됩니다. 이때 앱이 닫히므로 다음에 열면 새로 시작합니다. [App icon](../appearance/appearance-settings.md#app-icon)을 참고하세요.
+**Settings → Appearance → Theme**을 열고 **App icon**(앱 아이콘)에서 하나를 고르세요. 앱에서 나가고 몇 초 뒤에 홈 화면에 표시됩니다. 이때 앱이 닫히므로 다음에 열면 새로 시작합니다. [App icon](../appearance/appearance-settings.md#app-icon)을 참고하세요.
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -131,18 +131,18 @@ Google Play에서 앱을 설치했다면 Google Play가 앱을 업데이트합�
 
 ## 사전 출시 채널로 전환하기
 
-릴리스 채널은 앱이 실행하는 Marinara의 버전입니다. **Latest Stable**은 앱에 포함되어 있습니다. **Staging/UAT** 같은 다른 채널은 아직 테스트 중인 버전입니다. 새 기능을 먼저 받지만 버그가 있을 수 있습니다.
+릴리스 채널은 앱이 실행하는 Marinara의 버전입니다. **Latest stable**은 앱에 포함되어 있습니다. **Staging/UAT** 같은 다른 채널은 아직 테스트 중인 버전입니다. 새 기능을 먼저 받지만 버그가 있을 수 있습니다.
 
-릴리스 채널은 GitHub에서 받은 앱에만 있습니다. Google Play에서 설치한 앱은 Google Play에서 버전을 받으며 **Release Channel**이 없습니다.
+릴리스 채널은 GitHub에서 받은 앱에만 있습니다. Google Play에서 설치한 앱은 Google Play에서 버전을 받으며 **Release channel**이 없습니다.
 
-1. **Settings → Advanced → App Version**(설정 → 고급 → 서버 및 업데이트)를 열고 **Release Channel**(릴리스 채널)을 찾습니다.
+1. **Settings → Advanced → App version**(설정 → 고급 → 서버 및 업데이트)를 열고 **Release channel**(릴리스 채널)을 찾습니다.
 2. 채널을 선택합니다. 아래 줄에 어떤 채널인지 표시됩니다.
 3. **Switch channel**(채널 전환)을 탭합니다. 앱이 채널을 다운로드하고 진행 상황을 보여줍니다.
 4. **Restart now**(지금 다시 시작)를 탭합니다. Marinara가 새 채널로 다시 시작됩니다.
 
-다운로드에는 인터넷 연결과 여유 저장 공간이 필요합니다. 앱은 다운로드한 것을 사용하기 전에 매번 확인합니다. 채널이 시작 중에 두 번 멈추면 앱은 **Latest Stable**로 돌아가고 **Release Channel**에 이유를 표시합니다. 데이터가 이미 **Latest Stable**이 열 수 없는 형식이라면 앱은 채널에 그대로 남습니다.
+다운로드에는 인터넷 연결과 여유 저장 공간이 필요합니다. 앱은 다운로드한 것을 사용하기 전에 매번 확인합니다. 채널이 시작 중에 두 번 멈추면 앱은 **Latest stable**로 돌아가고 **Release channel**에 이유를 표시합니다. 데이터가 이미 **Latest stable**이 열 수 없는 형식이라면 앱은 채널에 그대로 남습니다.
 
-채널이 데이터를 현재보다 새로운 저장 형식으로 저장하는 경우, 앱은 먼저 데이터를 앱 전용 저장 공간에 백업합니다. 앱의 **Latest Stable**은 새로운 형식의 데이터를 열지 못할 수 있습니다. 어디서든 복원할 수 있는 사본을 남기려면 전환하기 전에 [백업을 다운로드](#keep-a-copy-of-your-data)하세요.
+채널이 데이터를 현재보다 새로운 저장 형식으로 저장하는 경우, 앱은 먼저 데이터를 앱 전용 저장 공간에 백업합니다. 앱의 **Latest stable**은 새로운 형식의 데이터를 열지 못할 수 있습니다. 어디서든 복원할 수 있는 사본을 남기려면 전환하기 전에 [백업을 다운로드](#keep-a-copy-of-your-data)하세요.
 
 <a id="update-a-pre-release-channel"></a>
 
@@ -150,13 +150,13 @@ Google Play에서 앱을 설치했다면 Google Play가 앱을 업데이트합�
 
 채널에 새 버전이 있으면 Marinara가 시작할 때 물어봅니다. **Download update**(업데이트 다운로드)를 탭하고, 준비되면 **Restart now**를 탭합니다. **Later**(나중에)를 선택하면 다음에 다시 물어봅니다.
 
-채널의 일부 버전은 더 새로운 버전의 앱 자체가 필요합니다. 그러면 **Release Channel**에 먼저 앱을 업데이트하라고 표시됩니다. [앱 업데이트하기](#update-the-app)를 참고하세요.
+채널의 일부 버전은 더 새로운 버전의 앱 자체가 필요합니다. 그러면 **Release channel**에 먼저 앱을 업데이트하라고 표시됩니다. [앱 업데이트하기](#update-the-app)를 참고하세요.
 
 <a id="go-back-to-latest-stable"></a>
 
 ### Latest Stable로 돌아가기
 
-**Release Channel**에서 **Latest Stable**을 선택하고 **Switch channel**, 이어서 **Restart now**를 탭합니다. 데이터의 저장 형식이 앱의 **Latest Stable**이 열 수 있는 형식보다 새롭다면 앱은 되돌리기를 거부합니다. 그 형식을 여는 **Latest Stable**이 앱 업데이트로 나올 때까지 채널에 머무르거나, 전환하기 전의 백업을 복원하세요.
+**Release channel**에서 **Latest stable**을 선택하고 **Switch channel**, 이어서 **Restart now**를 탭합니다. 데이터의 저장 형식이 앱의 **Latest stable**이 열 수 있는 형식보다 새롭다면 앱은 되돌리기를 거부합니다. 그 형식을 여는 **Latest stable**이 앱 업데이트로 나올 때까지 채널에 머무르거나, 전환하기 전의 백업을 복원하세요.
 
 <a id="keep-a-copy-of-your-data"></a>
 

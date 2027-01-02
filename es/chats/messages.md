@@ -24,17 +24,18 @@ Los botones son iconos. Sus etiquetas están abajo. Algunos solo aparecen en cie
 | **Delete** | Borra el mensaje. |
 | **Translate** (Traducir) / **Hide translation** (Ocultar traducción) | Traduce el mensaje a tu idioma y luego oculta la traducción. |
 | **Add reaction** (Añadir reacción) | Abre un selector de emojis. Solo en Conversation. |
-| **Change speaker** (Cambiar hablante) | Solo en chats grupales. Asigna un mensaje de la IA a otro personaje o, en Roleplay, al narrador. Consulta [Cambiar quién dijo un mensaje](#change-who-said-a-message). |
+| **Cambiar hablante** | Solo en chats grupales. Asigna un mensaje de la IA a otro personaje o, en Roleplay, al narrador. Consulta [Cambiar quién dijo un mensaje](#change-who-said-a-message). |
 | **Hide from AI** (Ocultar a la IA) / **Unhide from AI** (Mostrar a la IA) | Deja de enviar o vuelve a enviar este mensaje al modelo. En un chat grupal de Roleplay, dice **Elige a quién ocultarle esto** y abre un selector de personajes. |
 | **Bookmark, pin or note** (Marcar, fijar o añadir una nota) | Añade el mensaje a los marcadores, lo fija para que se quede en el prompt (las instrucciones enviadas a la IA) más allá del límite del historial (hasta 10 por chat) o añade una **Private note** (Nota privada). El modelo nunca ve una nota a menos que actives **El narrador ve la nota**, que funciona en los chats de un solo personaje y en los chats grupales con respuestas individuales. |
+| **Máscaras** | Solo en Roleplay, mientras el comando **Máscaras** está activado. Muestra la verdad detrás de las frases enmascaradas del mensaje, para que puedas leerla, cambiarla o quitarla. Consulta [Ocultar una verdad detrás de una frase](../roleplay/commands.md#hide-a-truth-behind-a-phrase). |
 | **Branch from here** (Ramificar desde aquí) | Copia el chat hasta este mensaje en una nueva rama. No está en los chats de escena. |
 | **Clone from here** (Clonar desde aquí) | Copia un chat de escena hasta este mensaje en un nuevo Roleplay. Solo en los chats de escena. |
 | **Peek prompt** (Ver el prompt) | Muestra el prompt exacto de esta respuesta. Solo en el mensaje más reciente de la IA. |
 | **Stored guidance** (Guía guardada) | Muestra la dirección que orientó esta respuesta. Solo en las respuestas hechas con una dirección guiada o con Impersonate. |
 | **View model thoughts** (Ver los pensamientos del modelo) | Abre el razonamiento oculto del modelo. Solo si el modelo devolvió razonamiento. |
 | **Show original before rewrite** (Mostrar original antes de la reescritura) / **Show rewritten version** (Mostrar versión reescrita) | Alterna entre el texto original y el reescrito cuando un agente (un ayudante que se ejecuta junto a las respuestas) reescribió el mensaje. |
-| **Mark as new start** (Marcar como nuevo inicio) | Solo en Roleplay. Hace que la memoria que el modelo tiene del chat empiece en este mensaje, cuando Advanced Memory (la función de memoria a largo plazo de Marinara) está activado. Consulta [Advanced Memory](../agents/memory.md). |
-| **Pause speaking** (Pausar la voz) / **Resume speaking** (Reanudar la voz) / **Restart speaking** (Reiniciar la voz) | Controla el audio hablado cuando Text to Speech (una voz lee los mensajes en voz alta) está activado y hablando. |
+| **Marcar como nuevo inicio** | Solo en Roleplay. Hace que la memoria que el modelo tiene del chat empiece en este mensaje, cuando Advanced Memory (la función de memoria a largo plazo de Marinara) está activado. Consulta [Advanced Memory](../agents/memory.md). |
+| **Pausar la voz** / **Reanudar la voz** / **Reiniciar la voz** | Controla el audio hablado cuando Text to Speech (una voz lee los mensajes en voz alta) está activado y hablando. |
 
 Más: [Peek Prompt](peek-prompt.md), [Ramas de chat](branches.md), [Escenas](../roleplay/scenes.md) (un chat de escena es un Roleplay corto que se ramifica de un chat), [Traducción de mensajes](../integrations/message-translation.md), [Configuración de Text to Speech (TTS)](../media/tts-setup.md), [Generación guiada e Impersonate](guided-and-impersonate.md), [notas privadas](../roleplay/commands.md#your-private-notes).
 
@@ -68,15 +69,13 @@ Dos ajustes de **Configuración → Chateando → Edición y swipes** te permite
 | **Delete more** | Selecciona este mensaje y todos los mensajes de abajo, y abre la barra de selección. |
 | **Cancel** | Cierra el cuadro de diálogo. |
 
-En la barra de selección, haz clic en los mensajes para añadirlos. **Select all messages above** (Seleccionar todos los mensajes de arriba) y **Select all messages below** (Seleccionar todos los mensajes de abajo) amplían la selección, **Unselect all** (Deseleccionar todo) la vacía y **Delete selected** (Borrar seleccionados) quita el resto. La barra muestra cuántos hay seleccionados.
-
-Los mensajes del sistema, como una línea de "joined the chat", se borran con un clic y sin cuadro de diálogo.
+En la barra de selección, haz clic en los mensajes para añadirlos. **Seleccionar todos los mensajes de arriba** y **Seleccionar todos los mensajes de abajo** amplían la selección, **Deseleccionar todo** la vacía y **Eliminar seleccionados** elimina los mensajes seleccionados. La barra muestra cuántos hay seleccionados.
 
 Los mensajes eliminados van a la Papelera del chat. Para recuperar uno, haz clic en **Deshacer** en el aviso o usa **Restaurar** en la pestaña **Papelera** de la búsqueda de mensajes del chat dentro de un plazo de 30 días.
 
 ## Swipes: respuestas alternativas
 
-Un swipe es una versión de una respuesta de la IA. Un mensaje puede contener varios, así que puedes comparar respuestas y quedarte con la que te guste. Un control de swipe aparece cuando un mensaje tiene dos o más. Muestra el swipe activo y el total, por ejemplo "2/4".
+Un swipe es una versión de una respuesta de la IA. Un mensaje puede contener varios, así que puedes comparar respuestas y quedarte con la que te guste. En Conversation y Roleplay, las respuestas de la IA tienen un control de swipe que muestra el swipe activo y el total, por ejemplo "2/4". Para mostrarlo solo cuando un mensaje tenga dos o más swipes, desactiva **Mostrar siempre el menú de swipes** en **Configuración → Apariencia**.
 
 - **Previous swipe** (Swipe anterior) y **Next swipe** (Swipe siguiente) recorren los swipes.
 - La caja de número salta a un swipe. Escribe un número y pulsa <kbd>Enter</kbd>. Su etiqueta es **Jump to swipe 1-N**.
@@ -99,6 +98,12 @@ En la nueva distribución de un teléfono o una tableta, los swipes y las pulsac
 Desactiva los swipes con **Gestos de swipe en pantallas táctiles** en **Configuración › Gestos táctiles** en un teléfono, o al final de **Configuración › General** en una tableta. La pulsación larga sigue funcionando en cualquier caso. Consulta [Atajos y gestos](../home/shortcuts-and-gestures.md#turning-swipes-off).
 
 La primera vez que Marinara se abre en un teléfono, una tableta o una computadora, un breve recorrido muestra dónde están las cosas en ese tipo de dispositivo, incluidos estos gestos en las pantallas táctiles. Después de la primera respuesta de un chat, puede aparecer un pequeño consejo; un chat muestra como máximo uno por visita. La ayuda de cada modo de chat se abre desde **What's on this screen?** (¿Qué hay en esta pantalla?) en Ajustes del chat (consulta [Ayuda para cada modo de chat](../home/tutorial.md#help-for-each-chat-mode)). Repite el recorrido o restablece los consejos desde **Configuración › General › Confirmaciones y ayuda › Recorridos**.
+
+## Leer mensajes antiguos
+
+Un chat se abre en sus mensajes más recientes. En Conversation y Roleplay, desplázate hasta arriba y los siguientes mensajes antiguos se cargan solos, dos veces. Después, sigue desplazándote hacia arriba más allá del borde superior, o tira hacia abajo con un dedo. Se llena un anillo junto a **Sigue tirando** y, cuando dice **Suelta para cargar**, suelta. También puedes hacer clic en **Cargar más** arriba. Tu posición se mantiene.
+
+En un chat largo, Marinara solo dibuja una parte a la vez. Cuando hayas retrocedido mucho, **Mostrar más recientes** y **Más reciente**, abajo, te llevan de nuevo hacia adelante. Cambia cuántos mensajes se cargan a la vez con **Mensajes por página** en **Configuración → Chateando**.
 
 <a id="regenerate-continue-and-retry"></a>
 
@@ -140,7 +145,7 @@ Si ocultas un mensaje a un personaje y el mensaje contiene un susurro dirigido a
 
 Para ocultar un rango, usa `/hide` y `/unhide`. Consulta [Referencia de comandos slash](slash-commands.md). Los números de mensaje empiezan en 1 en el primer mensaje.
 
-Cuando **Decide who sees new messages** (Decidir quién ve los mensajes nuevos) de Advanced Memory está activado, los mensajes nuevos de un chat grupal en el que los personajes responden de uno en uno se ocultan automáticamente a los personajes ausentes. Tu propia elección siempre tiene prioridad. Consulta [Decidir quién ve los mensajes nuevos](../agents/advanced-memory.md#deciding-who-sees-new-messages).
+Cuando **Decidir quién ve los mensajes nuevos** de Advanced Memory está activado, los mensajes nuevos de un chat grupal en el que los personajes responden de uno en uno se ocultan automáticamente a los personajes ausentes. Tu propia elección siempre tiene prioridad. Consulta [Decidir quién ve los mensajes nuevos](../agents/advanced-memory.md#deciding-who-sees-new-messages).
 
 <a id="change-who-said-a-message"></a>
 

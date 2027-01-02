@@ -60,7 +60,7 @@ Marinaraは、そのメッセージまでを含むチャットを新しい分岐
 ### 分岐の名前を変更する
 
 1. **チャットの分岐**で、分岐の行にある鉛筆のボタンをクリックします。
-2. **Rename Branch**(分岐の名前を変更)ダイアログ(「Set a display name for this chat branch.」)で、新しい名前を入力します。
+2. **分岐の名前を変更**ダイアログ(「Set a display name for this chat branch.」)で、新しい名前を入力します。
 3. **Rename**(名前の変更)をクリックします。
 
 名前が空の場合や、変わっていない場合は無視されます。
@@ -68,11 +68,11 @@ Marinaraは、そのメッセージまでを含むチャットを新しい分岐
 ### 分岐を削除する
 
 1. **チャットの分岐**で、分岐の行にあるゴミ箱のボタンをクリックします。
-2. **Delete Branch**(分岐の削除)ダイアログ(「Delete this branch? It goes to Recently deleted, where you can restore it for 30 days.」)で、**Delete**(削除)をクリックします。
+2. **分岐を削除**ダイアログ(「Delete this branch? It goes to Recently deleted, where you can restore it for 30 days.」)で、**削除**をクリックします。
 
 削除されるのは、その分岐とそのメッセージだけです。ほかの分岐は残ります。
 
-分岐が2つ以上あるときは、セクションの下部に**Delete All Branches**(すべての分岐を削除)が表示されます。「Delete all N branches? They go to Recently deleted, where you can restore them for 30 days.」と確認されるので、**すべて削除**で確定します。チャット一覧から始めることもできます。分岐のあるチャットを削除しようとすると、**Delete This Branch Only**と**Delete All N branches**の選択肢が表示されます。[チャット一覧の管理](managing-chats.md#delete-a-chat)を参照してください。
+分岐が2つ以上あるときは、セクションの下部に**すべての分岐を削除**が表示されます。「Delete all N branches? They go to Recently deleted, where you can restore them for 30 days.」と確認されるので、**すべて削除**で確定します。チャット一覧から始めることもできます。分岐のあるチャットを削除しようとすると、**この分岐のみ削除**と**すべての分岐を削除(N個)**の選択肢が表示されます。[チャット一覧の管理](managing-chats.md#delete-a-chat)を参照してください。
 
 ### ファイルを新しい分岐としてインポートする
 

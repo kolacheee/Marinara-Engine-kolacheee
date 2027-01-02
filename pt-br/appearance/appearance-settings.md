@@ -85,6 +85,7 @@ O aplicativo guarda essa escolha no dispositivo em que você a fez. Ela não vai
 No celular, com os tamanhos maiores, as telas abrem espaço para o texto maior. Os botões da barra superior param de crescer, e o título do chat mostra o símbolo do modo sem a sigla (**CO**, **RP** ou **GM**). Os botões **Conversation**, **Roleplay** e **Game** da Home passam a ocupar mais linhas em vez de cortar os nomes. **Chats recentes** mostra o modo de cada chat pelo símbolo, deixando espaço para o nome do chat em até duas linhas.
 
 - **Tamanho da fonte do chat** é um controle deslizante para o texto das mensagens do chat, de 12 px a 72 px. O padrão é 16 px. O tamanho mostrado é o do tamanho de exibição Padrão; um **Tamanho de exibição** maior ou menor redimensiona o texto do chat junto com o restante do aplicativo.
+- **Tamanho das imagens do chat** define o tamanho das imagens nas mensagens de Conversation e Roleplay: **Pequeno**, **Médio**, **Grande** (o padrão) ou **Total**, sem limite de altura. Em **Total**, as imagens no texto também preenchem a largura da mensagem. Para ajustar um chat separadamente, aponte para uma imagem (no celular, toque na mensagem), selecione o botão **Tamanho das imagens** no canto dela e escolha um tamanho. Esse chat passa a manter seu próprio tamanho. Uma imagem cujo estilo é definido pelo próprio card continua como o card determinou.
 
 ## Acessibilidade
 
@@ -182,7 +183,7 @@ Os botões liga/desliga do menu de swipe ficam em **Configurações → Conversa
 | **Largura personalizada do chat** | Define uma largura própria para a coluna de mensagens. | Desativado |
 | **Opacidade do fundo das mensagens do Roleplay** | Diminua para deixar o plano de fundo aparecer através dos balões de mensagem. Substitui as cores transparentes dos cards e presets. | 90% |
 | **Expandir mensagens** | Cada mensagem ocupa a linha inteira, para as mensagens curtas se alinharem às longas. | Desativado |
-| **Ocultar linha sob os nomes** | Remove a linha fina sob os nomes. | Desativado |
+| **Linha sob os nomes** | Mostra a linha fina sob os nomes. Ativado por padrão. | Desativado |
 
 **Avatares**
 
@@ -198,7 +199,7 @@ Os botões liga/desliga do menu de swipe ficam em **Configurações → Conversa
 
 **Exibição de Visual Novel** mostra um parágrafo terminado por vez, com um retrato de diálogo e os seus sprites. Define a exibição dos novos Roleplays e dos que não têm uma escolha própria. **Reproduzir os parágrafos da VN automaticamente**, com **Intervalo entre parágrafos**, **Escala do retrato de diálogo** e **Escala dos sprites de corpo inteiro**, define como a reprodução funciona.
 
-**Mostrar o raciocínio nas mensagens** e **Não recolher o raciocínio** ficam em **Configurações → Conversando → Raciocínio**.
+**Mostrar o raciocínio nas mensagens** e **Manter o raciocínio expandido** ficam em **Configurações → Conversando → Raciocínio**.
 
 ## Aba Game
 

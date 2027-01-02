@@ -49,7 +49,7 @@ El Game Master cambia una ficha con `[sheet: who="Name" op="…"]`. Las operacio
 
 ## Una pelea, de principio a fin
 
-Con **Combat preference** (Preferencia de combate) en **Narrated** (Narradas), el Game Master cuenta la pelea en la historia y no se ejecuta nada del código que sigue. Cualquier otra pelea se juega en uno de los estilos siguientes, elegidos por el conjunto de reglas y la **Combat preference** de la partida:
+Con **Preferencia de combate** en **Narrado**, el Game Master cuenta la pelea en la historia y no se ejecuta nada del código que sigue. Con un conjunto de reglas que tenga un bloque `combat`, `narrated-round.service.ts` hace primero las tiradas de cada ronda y escribe el daño en las fichas. Cualquier otra pelea se juega en uno de los estilos siguientes, elegidos por el conjunto de reglas y la **Preferencia de combate** de la partida:
 
 | Conjunto de reglas | Estilo | Servidor |
 | --- | --- | --- |

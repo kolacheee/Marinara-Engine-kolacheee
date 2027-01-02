@@ -4,7 +4,12 @@ Autonome Nachrichten sind Nachrichten, die ein Charakter dir zuerst schickt, nac
 
 Zeitpläne sind optional. Ohne Zeitpläne melden sich Charaktere trotzdem, je nach ihrer Gesprächigkeit (wie oft ein Charakter ein Gespräch beginnt) und deinem Status.
 
-Wenn du nur einen Zeitplan möchtest, geh zu [Zeitpläne einschalten](#turn-on-schedules).
+Wie lange „eine Weile“ dauert:
+
+- **Mit Zeitplan:** die im Zeitplan des Charakters festgelegte Wartezeit, sonst 2 Stunden (dreimal so lange, während der Charakter beschäftigt ist).
+- **Ohne Zeitplan:** von etwa 30 Minuten bei einem sehr gesprächigen Charakter bis zu 6 Stunden bei einem ruhigen (bei Gesprächigkeit 50 etwa 3 Stunden). Mit deinem Status **Abwesend** ist die Wartezeit kürzer: 10 Minuten bis 3 Stunden.
+
+Direkt zu: [Zeitpläne einschalten](#turn-on-schedules), wenn du nur einen Zeitplan möchtest.
 
 ## Autonome Nachrichten aktivieren
 
@@ -41,7 +46,9 @@ Ein Charakter kann auch ein eigenes **Daily safety limit** haben (in seinem Zeit
 
 ## Zeitpläne aktivieren
 
-1. Schalte unter **Chat-Einstellungen → Autonome Nachrichten** **Zeitpläne** an. (Im Einrichtungsassistenten für neue Chats heißt dieselbe Option **Zeitpläne generieren**.) Bereits vorhandene Zeitpläne erscheinen sofort.
+Bevor du anfängst: Schalte **Autonome Nachrichten** ein.
+
+1. Schalte unter **Chat-Einstellungen → Autonome Nachrichten** **Zeitpläne** an. Bereits vorhandene Zeitpläne erscheinen sofort.
 2. Wähle im Feld darunter deine Zeitzone.
 3. Klicke auf **Generate**, um Zeitpläne für Charaktere ohne Zeitplan zu erstellen. Die Schaltfläche heißt **Regenerate**, sobald Zeitpläne vorliegen.
 4. Warte, bis es fertig ist. Dann erscheint die Liste **Edit schedules** mit einer Zeile pro Charakter. Eine Zeile nennt, wie viele Tage gefüllt sind (zum Beispiel **3 days scheduled**), oder **Create schedule**. Die Liste erscheint nur, sobald Zeitpläne vorliegen.
@@ -51,7 +58,7 @@ Ein Zeitplan gehört dem Charakter und wird in jedem Conversation-Chat wiederver
 
 Jede Zeitplan-Anfrage nutzt das Modell der Aufgabe **Schedules** unter **Connections → Jobs**. Hat diese Aufgabe kein Modell, nutzt sie das Modell des Chats oder Main, wenn kein Chat geöffnet ist. Das **If it fails**-Modell der Aufgabe antwortet einmal, wenn das erste Modell einen Fehler zurückgibt. Der **Character schedule manager** (Zeitplan-Manager für Charaktere) und der Zeitplan-Editor haben jeweils eine Liste **Generation model**, die die Aufgabe nur für dieses Fenster überschreibt; diese Auswahl wird nicht gespeichert. Erneuerungen und die anderen Stellen, die Zeitpläne generieren, nutzen die Aufgabe.
 
-Die automatische wöchentliche Erneuerung ist aus, solange du nicht **Renew weekly** (wöchentlich erneuern) für diesen Charakter im **Character schedule manager** einschaltest. Öffne ihn über die Kalenderschaltfläche unten in **Chats** im Tab **CONVO**, neben dem Statusfeld.
+Die automatische wöchentliche Erneuerung ist aus, solange du nicht **Wöchentlich erneuern** für diesen Charakter im **Zeitplan-Manager für Charaktere** einschaltest. Öffne ihn über die Kalenderschaltfläche unten in der Chatliste, neben dem Statusfeld.
 
 Marinara versucht bei jedem Laden der App einmal pro Chat eine Erneuerung. Schlägt sie fehl, versucht es Marinara erst nach einem Neuladen der Seite wieder. Klicke auf **Generate**, um es erneut zu versuchen.
 
@@ -151,22 +158,24 @@ Wenn du einen geänderten Zeitplan speicherst, nach dem sich andere Charaktere r
 
 Wenn es nicht funktioniert hat: Dein Entwurf bleibt erhalten. Schlägt der Aufruf auch nach dem **Falls es fehlschlägt**-Modell noch fehl, klick erneut auf die Schaltfläche. Eine Antwort, die das Modell im falschen Format geschrieben hat, geht nicht an das **Falls es fehlschlägt**-Modell. Klick auf **Stopp** oder schließe den Editor, um eine laufende Anfrage abzubrechen. Zeigt der Editor **Generiertes Zeitplan-JSON bearbeiten**, hat das Modell Text zurückgegeben, den Marinara nicht lesen konnte. Korrigiere den Text dort und klick auf **Auf Entwurf anwenden**.
 
-### Tagesblöcke
+### Tagesaktivitäten
 
-Jeder Tag von Montag bis Sonntag hat eine eigene Zeile. Ein leerer Tag zeigt **No blocks scheduled for this day**. Jeder Block hat einen Status, eine Zeitspanne wie `09:00-11:30` und eine kurze Tätigkeit wie `at work`.
+Jeder Tag von Montag bis Sonntag hat eine eigene Zeile. Ein leerer Tag zeigt **Für diesen Tag sind keine Aktivitäten geplant.** Jede Aktivität hat einen Status, eine Zeitspanne wie `09:00-11:30` und eine kurze Tätigkeit wie `at work`.
 
-1. Klicke unter einem Tag auf **Add block**.
+1. Wähle den Tag (auf dem Handy tippst du oberhalb der Tagesansicht auf seine Schaltfläche) und klick oben bei den Aktivitäten des Tages auf **Aktivität hinzufügen**. Die Zeitplanseite öffnet sich beim heutigen Tag, sodass du dessen Aktivitäten sofort bearbeiten kannst. Die neue Aktivität wird am Ende der Tagesliste hinzugefügt und hervorgehoben. Sie beginnt mit `09:00-10:00`, **Online**, `free`. Auf dem Handy steht **Aktivität hinzufügen** auch neben dem Tagesnamen oberhalb der Tagesansicht. Du kannst dort außerdem auf eine freie Stunde tippen: So wird eine einstündige Aktivität `free` hinzugefügt, die zu dieser Stunde beginnt. Die Zeile mit **Zeitplan speichern** bleibt beim Scrollen oben auf dem Bildschirm.
 2. Wähle einen Status: **Online**, **Away**, **Busy** oder **Offline**.
 3. Tippe die Zeitspanne und die Tätigkeit ein.
 4. Klicke auf **Save schedule**. **Cancel** schließt den Editor ohne Speichern.
 
-Nutze das Papierkorbsymbol, um einen Block zu entfernen. Um einen Tag neu zu entwerfen, tippe einen Hinweis in **Guide Monday** (oder den Tag deiner Wahl) und klicke auf **Regenerate Monday**.
+Nutze das Papierkorbsymbol, um eine Aktivität zu entfernen. Um einen Tag neu zu entwerfen, tippe einen Hinweis in **Guide Monday** (oder den Tag deiner Wahl) und klick auf **Regenerate Monday**.
 
-Während eines **Offline**-Blocks schreibt der Charakter nie zuerst und lässt deine Nachrichten unbeantwortet. Während eines **Beschäftigt**-Blocks wartet er dreimal so lange wie sonst.
+Während einer **Offline**-Aktivität schreibt der Charakter nie zuerst und lässt deine Nachrichten unbeantwortet. Während einer **Beschäftigt**-Aktivität wartet er dreimal so lange wie sonst.
+
+Wenn zur aktuellen Zeit keine Aktivität eingetragen ist, ist der Charakter **Online** mit der Aktivität `free`, und der **Zeitplan-Manager für Charaktere** zeigt **Frei**.
 
 ### Einen Zeitplan zwischen Charakteren verschieben
 
-Klicke auf **Export schedule**, um den Entwurf als JSON-Datei herunterzuladen (Blöcke der Woche, Zusammenfassung, Gesprächigkeit, Check-in-Momente und Timing). Klicke im Editor eines anderen Charakters auf **Import schedule**, um sie zu laden. Marinara prüft die Datei und verschiebt den Zeitplan auf die aktuelle Woche. Nichts wird gespeichert, bis du auf **Save schedule** klickst.
+Klick auf **Zeitplan exportieren**, um den Entwurf als JSON-Datei herunterzuladen (Aktivitäten der Woche, Zusammenfassung, Gesprächigkeit, Check-in-Momente und Timing). Klick im Editor eines anderen Charakters auf **Zeitplan importieren**, um sie zu laden. Marinara prüft die Datei und verschiebt den Zeitplan auf die aktuelle Woche. Nichts wird gespeichert, bis du auf **Zeitplan speichern** klickst.
 
 ## Eine Antwort bekommen, wenn ein Charakter offline ist
 

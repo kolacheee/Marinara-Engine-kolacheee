@@ -72,7 +72,7 @@ Certaines choses ne fonctionnent pas quand Marinara tourne sur le téléphone lu
 | --- | --- |
 | Le modèle intégré, la reconnaissance vocale locale et les voix intégrées | Utilise un compte auprès d'un service. |
 | Les abonnements Claude, ChatGPT et Grok | Utilise une clé API. Les abonnements ont besoin d'un programme sur un ordinateur. |
-| Les agents sans version pour téléphone, comme Calls, Noodle et Slurp | Regarde dans **Agent organizer** (organisateur d'agents). Il affiche **No phone version yet** pour ces agents. |
+| Les agents sans version pour téléphone, comme Calls, Noodle et Slurp | Regarde dans **Bibliothèque → Agents**. Cette page affiche **Pas encore de version pour téléphone** pour ces agents. |
 | Télécharger des cartes de personnage et des lorebooks dans Marinara | Télécharge le fichier dans ton navigateur, puis [importe-le](../characters/import-export.md#importing-a-character). |
 | Créer des sprites, supprimer des arrière-plans et retoucher des images | Fais-le sur un ordinateur. |
 | Importer un dossier SillyTavern entier | Importe les personnages, les chats, les presets et les lorebooks un par un. |
@@ -90,7 +90,7 @@ Quand Marinara tourne sur le téléphone lui-même, il pose une question une seu
 
 ### Changer l'icône de l'application
 
-Ouvre **Settings → Appearance → App style** et choisis-en une sous **App icon** (icône de l'application). L'écran d'accueil l'affiche quelques secondes après que tu as quitté l'application. Le changement ferme l'application, qui redémarre donc à la prochaine ouverture. Voir [App icon](../appearance/appearance-settings.md#app-icon).
+Ouvre **Paramètres → Apparence → Thème** et choisis-en une sous **Icône de l'application**. L'écran d'accueil l'affiche quelques secondes après que tu as quitté l'application. Le changement ferme l'application, qui redémarre donc à la prochaine ouverture. Voir [Icône de l'application](../appearance/appearance-settings.md#app-icon).
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -131,18 +131,18 @@ Si l'application affiche un Marinara qui tourne sur un autre appareil, mets auss
 
 ## Passer à un canal de préversion
 
-Un canal de publication est la version de Marinara que l'app fait tourner. **Latest Stable** est fournie avec l'app. Les autres canaux, comme **Staging/UAT**, sont des versions encore en test : elles reçoivent les nouveautés en premier et peuvent avoir des bugs.
+Un canal de publication est la version de Marinara que l'application fait tourner. **Dernière version stable** est fournie avec l'application. Les autres canaux, comme **Staging/UAT**, sont des versions encore en test : elles reçoivent les nouveautés en premier et peuvent avoir des bugs.
 
-Les canaux de publication n'existent que dans l'app de GitHub. Une copie installée depuis Google Play reçoit ses versions de Google Play et n'a pas de **Release Channel**.
+Les canaux de publication n'existent que dans l'application de GitHub. Une copie installée depuis Google Play reçoit ses versions de Google Play et n'a pas de **Canal de publication**.
 
-1. Ouvre **Settings → Advanced → App Version** (paramètres → avancé → serveur et mises à jour) et trouve **Release Channel** (canal de publication).
+1. Ouvre **Paramètres → Avancé → Version de l'application** et trouve **Canal de publication**.
 2. Choisis un canal. La ligne en dessous dit ce qu'est ce canal.
 3. Touche **Switch channel** (changer de canal). L'app télécharge le canal et montre où elle en est.
 4. Touche **Restart now** (redémarrer maintenant). Marinara redémarre sur le nouveau canal.
 
-Le téléchargement demande une connexion Internet et un peu d'espace libre. L'app vérifie chaque téléchargement avant de l'utiliser. Si un canal s'arrête deux fois au démarrage, l'app revient à **Latest Stable** et dit pourquoi sous **Release Channel**. Si tes données sont déjà dans un format que **Latest Stable** ne peut pas ouvrir, l'app reste sur le canal.
+Le téléchargement demande une connexion Internet et un peu d'espace libre. L'application vérifie chaque téléchargement avant de l'utiliser. Si un canal s'arrête deux fois au démarrage, l'application revient à **Dernière version stable** et dit pourquoi sous **Canal de publication**. Si tes données sont déjà dans un format que **Dernière version stable** ne peut pas ouvrir, l'application reste sur le canal.
 
-Quand un canal enregistre tes données dans un format de stockage plus récent que le leur, l'app copie d'abord tes données dans une sauvegarde de son stockage privé. La **Latest Stable** de ton app ne peut peut-être pas ouvrir les données au format plus récent. Pour garder une copie que tu peux restaurer n'importe où, [télécharge une sauvegarde](#keep-a-copy-of-your-data) avant de changer.
+Quand un canal enregistre tes données dans un format de stockage plus récent que le leur, l'application copie d'abord tes données dans une sauvegarde de son stockage privé. La **Dernière version stable** de ton application ne peut peut-être pas ouvrir les données au format plus récent. Pour garder une copie que tu peux restaurer n'importe où, [télécharge une sauvegarde](#keep-a-copy-of-your-data) avant de changer.
 
 <a id="update-a-pre-release-channel"></a>
 
@@ -150,13 +150,13 @@ Quand un canal enregistre tes données dans un format de stockage plus récent q
 
 Quand le canal a une version plus récente, Marinara le demande au démarrage. Touche **Download update** (télécharger la mise à jour), puis **Restart now** une fois qu'elle est prête. Avec **Later** (plus tard), Marinara redemande la fois suivante.
 
-Certaines versions d'un canal demandent une version plus récente de l'app elle-même. **Release Channel** dit alors de mettre l'app à jour d'abord : voir [Mettre à jour l'app](#update-the-app).
+Certaines versions d'un canal demandent une version plus récente de l'application elle-même. **Canal de publication** dit alors de mettre l'application à jour d'abord : voir [Mettre à jour l'application](#update-the-app).
 
 <a id="go-back-to-latest-stable"></a>
 
 ### Revenir à Latest Stable
 
-Choisis **Latest Stable** sous **Release Channel**, touche **Switch channel**, puis **Restart now**. Si tes données sont dans un format de stockage plus récent que ce que la **Latest Stable** de l'app peut ouvrir, l'app refuse de revenir en arrière. Reste sur le canal jusqu'à ce qu'une mise à jour de l'app apporte une **Latest Stable** qui l'ouvre, ou restaure une sauvegarde d'avant le changement.
+Choisis **Dernière version stable** sous **Canal de publication**, touche **Changer de canal**, puis **Redémarrer maintenant**. Si tes données sont dans un format de stockage plus récent que ce que la **Dernière version stable** de l'application peut ouvrir, l'application refuse de revenir en arrière. Reste sur le canal jusqu'à ce qu'une mise à jour de l'application apporte une **Dernière version stable** qui l'ouvre, ou restaure une sauvegarde d'avant le changement.
 
 <a id="keep-a-copy-of-your-data"></a>
 

@@ -27,16 +27,17 @@
 | **Change speaker**(발언자 변경) | 그룹 채팅에서만 표시됩니다. AI 메시지를 다른 캐릭터의 메시지로 바꿉니다. Roleplay에서는 내레이터의 메시지로도 바꿀 수 있습니다. [메시지의 발언자 바꾸기](#change-who-said-a-message)를 참고하세요. |
 | **Hide from AI**(AI에게서 숨기기) / **Unhide from AI**(AI에게 다시 표시) | 이 메시지를 모델에 보내지 않거나 다시 보냅니다. Roleplay 그룹 채팅에서는 **Choose who to hide this from**(숨길 대상 선택)으로 표시되며 캐릭터 선택기가 열립니다. |
 | **Bookmark, pin or note**(북마크, 핀 또는 메모) | 메시지를 북마크하거나, 기록 한도를 넘어서도 프롬프트에 남도록 고정하거나(채팅당 최대 10개), **Private note**(비공개 메모)를 추가합니다. **Narrator sees the note**(서술자에게 메모 표시)를 켜지 않으면 모델은 메모를 절대 보지 않습니다. 이 설정은 캐릭터가 하나인 채팅과 개별 답변을 쓰는 그룹 채팅에서 작동합니다. |
+| **Masks**(가면) | **Masks** 명령이 켜진 Roleplay에서만 표시됩니다. 메시지의 가려진 문구 뒤에 있는 진실을 보여 주며, 읽거나 바꾸거나 삭제할 수 있습니다. [문구 뒤에 진실 숨기기](../roleplay/commands.md#hide-a-truth-behind-a-phrase)를 참고하세요. |
 | **Branch from here**(여기서 분기 생성) | 이 메시지까지의 채팅을 새 분기로 복사합니다. 장면 채팅에는 없습니다. |
 | **Clone from here**(여기서 복제) | 이 메시지까지의 장면 채팅을 새 Roleplay로 복사합니다. 장면 채팅에만 있습니다. |
 | **Peek prompt**(프롬프트 미리보기) | 이 답변에 쓰인 프롬프트를 그대로 보여 줍니다. 가장 최근 AI 메시지에만 표시됩니다. |
 | **Stored guidance**(저장된 지침) | 이 답변을 이끈 방향을 보여 줍니다. 지침이나 Impersonate로 만든 답변에만 표시됩니다. |
 | **View model thoughts**(모델의 생각 보기) | 모델이 감춰 둔 추론을 엽니다. 모델이 추론을 돌려준 경우에만 표시됩니다. |
 | **Show original before rewrite**(재작성 전 원문 보기) / **Show rewritten version**(재작성된 버전 보기) | 에이전트(답변과 함께 실행되는 보조 기능)가 메시지를 재작성했을 때 원문과 재작성된 텍스트를 오갑니다. |
-| **Mark as new start**(새 시작점으로 표시) | Roleplay에서만 표시됩니다. Advanced Memory(Marinara의 장기 기억 기능)가 켜져 있을 때 채팅에 대한 모델의 기억을 이 메시지부터 시작합니다. [Advanced Memory](../agents/memory.md)를 참고하세요. |
-| **Pause speaking**(말하기 일시 중지) / **Resume speaking**(말하기 재개) / **Restart speaking**(말하기 다시 시작) | Text to Speech(음성 합성, 메시지를 소리 내어 읽어 주는 기능)가 켜져 있고 읽는 중일 때 음성을 제어합니다. |
+| **Mark as new start**(새 시작점으로 표시) | Roleplay에서만 표시됩니다. advanced memory(Marinara의 장기 기억 기능)가 켜져 있을 때 채팅에 대한 모델의 기억을 이 메시지부터 시작합니다. [advanced memory](../agents/memory.md)를 참고하세요. |
+| **Pause speaking**(말하기 일시 중지) / **Resume speaking**(말하기 재개) / **Restart speaking**(말하기 다시 시작) | text to speech(음성 합성, 메시지를 소리 내어 읽어 주는 기능)가 켜져 있고 읽는 중일 때 음성을 제어합니다. |
 
-더 알아보기: [Peek Prompt](peek-prompt.md), [채팅 분기](branches.md), [장면](../roleplay/scenes.md)(장면 채팅은 채팅에서 갈라져 나온 짧은 Roleplay입니다), [메시지 번역](../integrations/message-translation.md), [Text to Speech(TTS) 설정](../media/tts-setup.md), [지침 기반 생성과 Impersonate](guided-and-impersonate.md), [비공개 메모](../roleplay/commands.md#your-private-notes).
+더 알아보기: [Peek prompt](peek-prompt.md), [채팅 분기](branches.md), [장면](../roleplay/scenes.md)(장면 채팅은 채팅에서 갈라져 나온 짧은 Roleplay입니다), [메시지 번역](../integrations/message-translation.md), [Text to Speech(TTS) 설정](../media/tts-setup.md), [지침 기반 생성과 Impersonate](guided-and-impersonate.md), [비공개 메모](../roleplay/commands.md#your-private-notes).
 
 ## 메시지 편집
 
@@ -68,15 +69,13 @@
 | **Delete more**(추가 삭제) | 이 메시지와 그 아래의 모든 메시지를 선택하고 선택 막대를 엽니다. |
 | **Cancel** | 창을 닫습니다. |
 
-선택 막대에서 메시지를 클릭하면 선택에 추가됩니다. **Select all messages above**(위의 모든 메시지 선택)와 **Select all messages below**(아래의 모든 메시지 선택)는 선택 범위를 넓히고, **Unselect all**(모두 선택 취소)은 선택을 비우고, **Delete selected**(선택된 메시지 삭제)는 선택에 남은 메시지를 지웁니다. 막대에는 선택한 메시지 수가 표시됩니다.
-
-"joined the chat" 줄 같은 시스템 메시지는 창 없이 한 번의 클릭으로 삭제됩니다.
+선택 막대에서 메시지를 클릭하면 선택에 추가됩니다. **Select all messages above**(위의 모든 메시지 선택)와 **Select all messages below**(아래의 모든 메시지 선택)는 선택 범위를 넓히고, **Unselect all**(모두 선택 취소)은 선택을 비우고, **Delete selected**(선택 삭제)는 선택한 메시지를 지웁니다. 막대에는 선택한 메시지 수가 표시됩니다.
 
 삭제한 메시지는 채팅의 휴지통으로 갑니다. 되살리려면 알림의 **Undo**(되돌리기)를 클릭하거나, 30일 안에 채팅 메시지 검색의 **Trash**(휴지통) 탭에서 **Restore**(복원)를 사용하세요.
 
 ## 스와이프: 같은 답변의 다른 안
 
-스와이프는 AI 답변의 한 가지 버전입니다. 메시지 하나가 스와이프를 여러 개 담을 수 있어서, 답변을 비교하고 마음에 드는 것을 남길 수 있습니다. 메시지에 스와이프가 둘 이상 생기면 스와이프 컨트롤이 나타납니다. 컨트롤에는 "2/4"처럼 활성 스와이프와 전체 개수가 표시됩니다.
+스와이프는 AI 답변의 한 가지 버전입니다. 메시지 하나가 스와이프를 여러 개 담을 수 있어서, 답변을 비교하고 마음에 드는 것을 남길 수 있습니다. Conversation과 Roleplay의 AI 답변에는 "2/4"처럼 활성 스와이프와 전체 개수를 보여 주는 스와이프 컨트롤이 있습니다. 메시지에 스와이프가 둘 이상 있을 때만 표시하려면 **Settings → Appearance**(설정 → 모양)에서 **Always show swipe controls**(항상 스와이프 메뉴 표시)를 끄세요.
 
 - **Previous swipe**(이전 스와이프)와 **Next swipe**(다음 스와이프)로 스와이프를 차례로 넘깁니다.
 - 숫자 입력란으로 원하는 스와이프로 바로 이동합니다. 번호를 입력하고 <kbd>Enter</kbd>를 누르세요. 입력란의 라벨은 **Jump to swipe 1-N**(1~N번 스와이프로 이동)입니다.
@@ -99,6 +98,12 @@
 휴대폰에서는 **Settings › Touch gestures**(설정 › 터치 동작), 태블릿에서는 **Settings › General**(설정 › 일반) 맨 아래의 **Swipe gestures on touch screens**(터치 화면 스와이프 제스처)로 스와이프를 끌 수 있습니다. 길게 누르기는 이 설정과 관계없이 계속 작동합니다. [단축키와 제스처](../home/shortcuts-and-gestures.md#turning-swipes-off)를 참고하세요.
 
 Marinara를 휴대폰, 태블릿, 컴퓨터에서 처음 열면 해당 기기에서 기능이 어디에 있는지 짧은 안내가 표시되며, 터치 화면에서는 이 제스처도 안내합니다. 채팅의 첫 답변 뒤에 작은 팁이 하나 표시될 수 있습니다. 채팅에 방문할 때마다 최대 하나만 표시됩니다. 각 채팅 모드의 도움말은 Chat settings의 **What's on this screen?** 에서 엽니다([채팅 모드별 도움말](../home/tutorial.md#help-for-each-chat-mode) 참고). **Settings › General › Confirmations & help › Walkthroughs**(설정 › 일반 › 확인 및 도움말 › 안내)에서 안내를 다시 보거나 팁을 초기화할 수 있습니다.
+
+## 이전 메시지 읽기
+
+채팅을 열면 가장 최근 메시지가 표시됩니다. Conversation과 Roleplay에서는 맨 위로 스크롤하면 그보다 이전 메시지가 자동으로 불러와지며, 이 동작은 두 번 반복됩니다. 그다음부터는 맨 위를 지나 계속 위로 스크롤하거나 손가락으로 아래로 당기세요. **Keep pulling**(계속 당기세요) 옆의 고리가 채워지고 **Release to load**(놓으면 불러옵니다)로 바뀌면 놓으세요. 위쪽의 **Load more**(더 불러오기)를 클릭해도 됩니다. 읽던 위치는 그대로 유지됩니다.
+
+긴 채팅에서는 Marinara가 한 번에 일부만 화면에 그립니다. 한참 이전으로 이동했다면 아래쪽의 **Show newer**와 **Latest**(최신)로 다시 앞으로 이동할 수 있습니다. 한 번에 불러올 메시지 수는 **Settings → Chatting**(설정 → 채팅)의 **Messages per page**(한 번에 표시할 메시지 수)에서 바꾸세요.
 
 <a id="regenerate-continue-and-retry"></a>
 
@@ -140,7 +145,7 @@ Roleplay 그룹 채팅에서는 **Choose who to hide this from**(이미 숨긴 �
 
 여러 메시지를 범위로 숨기려면 `/hide`와 `/unhide`를 쓰세요. [슬래시 명령어 참조](slash-commands.md)를 참고하세요. 메시지 번호는 첫 메시지를 1로 삼아 셉니다.
 
-Advanced Memory의 **Decide who sees new messages**(새 메시지를 볼 대상 결정)가 켜져 있으면, 캐릭터가 한 명씩 답하는 그룹 채팅에서 새 메시지가 자리에 없는 캐릭터에게서 자동으로 숨겨집니다. 직접 정한 선택이 항상 우선합니다. [새 메시지를 볼 대상 정하기](../agents/advanced-memory.md#deciding-who-sees-new-messages)를 참고하세요.
+Advanced Memory의 **Decide who sees new messages**(새 메시지를 볼 대상 자동 결정)가 켜져 있으면, 캐릭터가 한 명씩 답하는 그룹 채팅에서 새 메시지가 자리에 없는 캐릭터에게서 자동으로 숨겨집니다. 직접 정한 선택이 항상 우선합니다. [새 메시지를 볼 대상 정하기](../agents/advanced-memory.md#deciding-who-sees-new-messages)를 참고하세요.
 
 <a id="change-who-said-a-message"></a>
 

@@ -16,14 +16,14 @@ Sem o Intiface Central aberto e com o servidor iniciado, Marinara não consegue 
 
 1. Abra um chat de Conversation, Roleplay ou Game.
 2. Abra **Configurações do chat** e vá até **Agents**.
-3. Adicione o agente **Haptic Feedback**. Um cartão **Haptic Feedback** aparece na lista **Agents**.
+3. Adicione o agente **Haptic Feedback**. Um cartão **Haptic Feedback** aparece na lista **Agentes**.
 4. Ative o botão liga/desliga **Haptic Feedback** no topo do cartão.
 
-Por padrão, o botão vem desativado. Quando o botão está desativado, a descrição diz "Allow this agent to send touch cues during the chat." Quando ele está ativado, a descrição diz "Touch cues are enabled for this chat." Com o botão ativado, a IA envia estímulos de toque ocultos enquanto escreve. Eles não aparecem como texto no chat. Marinara envia esses estímulos a todos os dispositivos conectados.
+Por padrão, o botão vem desativado. Quando o botão está desativado, a descrição diz "Allow this agent to send touch cues during the chat." Quando ele está ativado, a descrição diz "Touch cues are enabled for this chat." Com o botão ativado, a IA envia estímulos de toque ocultos. Eles não aparecem como texto no chat. O agente escolhe o dispositivo para cada estímulo. Um estímulo que um personagem escreve em uma mensagem de Conversation vai para todos os dispositivos conectados.
 
 ## Conecte e procure dispositivos
 
-Ao abrir o cartão, Marinara tenta se conectar ao Intiface Central usando o endereço salvo. A linha de status mostra um ponto verde quando está conectado e um ponto vermelho quando não está. Ao lado fica **Connect** (conectar) quando você está desconectado e **Disconnect** (desconectar) quando está conectado.
+Ao abrir o cartão, Marinara tenta se conectar ao Intiface Central usando o endereço salvo. A linha de status mostra **Conectado** com o endereço do servidor, ou **Não conectado**. Ao lado fica **Conectar** quando você está desconectado e **Desconectar** quando está conectado.
 
 1. Clique em **Connect**. Se der certo, a linha mostra "Connected" com o endereço do servidor.
 2. Clique em **Scan for devices** (procurar dispositivos) para buscar de novo. Durante a busca, o botão diz "Scanning...".
@@ -84,7 +84,7 @@ Se a IA nunca aciona o dispositivo, confira nesta ordem:
 
 1. O Intiface Central está aberto e com o servidor iniciado.
 2. O dispositivo está pareado e aparece na lista depois de **Scan for devices**.
-3. O ponto de status está verde e o botão liga/desliga **Haptic Feedback** está ativado.
+3. A linha de status mostra **Conectado** e o botão liga/desliga **Haptic Feedback** está ativado.
 4. Se você estiver no celular ou em um dispositivo remoto, veja [Usar de outro dispositivo](#use-it-from-another-device).
 
 Quando o Intiface Central não está conectado, ou nenhum dispositivo está ligado, Marinara pula o estímulo e não mostra nenhum erro no chat.

@@ -14,9 +14,9 @@
 - **Selfie**(自拍)：在 Conversation 模式里生成角色自拍。
 - **Background**(背景)：为当前场景绘制并应用背景。见[插画师生成的背景](../media/scene-backgrounds.md#paint-a-background-now)。
 - **Video**(视频)：用最新的插图制作场景视频。在 Conversation 模式里，这个按钮会改为发送角色的视频消息；见[视频消息](../conversation/selfies.md#video-messages)。
-- **Create storyboard**(创建分镜)：启用 Storyboard(分镜) 时，为最新的 Game Mode 回合或已完成的 Roleplay 剧集生成关键帧。
+- **创建分镜**：启用 Storyboard(分镜) 时，为最新的 Game Mode 回合或已完成的 Roleplay 剧集生成关键帧。
 - **Browse Images**(浏览图片)：打开已保存图片的浏览窗口，从中选择图片插入。
-- **View storyboard**(查看分镜)：打开最新的 Game Mode 分镜。
+- **查看分镜**：打开最新的 Game Mode 分镜。
 
 按钮下方是 **上传图像** 拖放区。把图片拖到这里，就能将自己的图片加入当前聊天的图库。
 

@@ -38,6 +38,8 @@ El instalador crea una copia de Git de la versión estable más reciente, así q
 
 Si Marinara ya se está ejecutando, el acceso directo la vuelve a abrir en tu navegador. Si la copia en ejecución tiene una versión distinta de la que hay en la carpeta (por ejemplo, después de cambiar de versión), el lanzador dice *"A different version of Marinara Engine is still running"* y te pide que cierres primero la ventana de consola anterior, para que nunca termines por error en la versión equivocada. Una rama de prueba como `staging` o `ui/...` se actualiza desde su propia copia en GitHub.
 
+<a id="install-from-source"></a>
+
 ## Instalar desde el código fuente
 
 Usa este método si prefieres ejecutar los comandos tú mismo, o si quieres la versión staging (de pruebas).

@@ -49,7 +49,7 @@
 - **Chat name**(聊天名称)：聊天列表里显示的名字。点击即可改名。这个名字永远不会发给模型。
 - **聊天分支**：切换、改名、导出和导入分支。见[聊天分支](branches.md)。
 - **Connection**(连接)：这个聊天由哪个模型回复。见下文。
-- **Card Field Alternatives**(卡片字段替代版本)：为此聊天选择卡片字段的替代版本。见[在指定聊天中使用字段替代版本](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats)。
+- **卡片字段替代版本**：为此聊天选择卡片字段的替代版本。见[在指定聊天中使用字段替代版本](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats)。
 - **提示词预设**：这个聊天保存的提示词结构。在游戏中，这里还包含故事风格、暴力程度、内容边界和分级准则。见[在游戏中修改这些设置](../game/story-settings.md#change-them-during-a-game)。
 - **Preset variables**(预设变量)：此聊天中提示词预设变量的选项。见[预设变量](../prompts/preset-variables.md)。（Roleplay，预设包含变量时。）
 - **高级参数**：为这个聊天覆盖温度之类的生成设置。见[生成参数](../prompts/generation-parameters.md)。
@@ -59,6 +59,7 @@
 - **Ruleset**(规则集)：按桌面规则集游玩聊天，带掷骰检定和人物卡。见[Roleplay：按规则集游玩](../roleplay/rulesets.md)。（Roleplay）
 - **Party**(队伍)：取代 **Persona** 和 **Characters**，把两者合并在一处。（Game）
 - **群聊**：群聊里谁来发言。见[群聊](group-chats.md)。（有多个角色的聊天）
+- **场景覆盖设置**：用此聊天专用的情景替代角色的情景。见[场景覆盖设置](group-chats.md#scenario-override-roleplay)。（单角色 Roleplay 聊天。在群聊里，输入框位于 **群聊** 中。）
 - **限定范围的正则脚本**：按聊天控制属于某个角色的正则脚本。见[正则脚本](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting)。（只有聊天中的角色带有限定脚本时才显示）
 - **聊天变量**：用 `{{name}}` 重复使用的命名文本。见下文。
 - **关联聊天**：把一个聊天和另一个聊天关联起来。见[关联聊天](connected-chats.md)。
@@ -66,20 +67,20 @@
 - **Summaries**(摘要)：查看和生成摘要。见[记忆功能与聊天摘要](../agents/memory.md#summaries-in-roleplay)。（适用摘要的聊天）
 - **当前上下文**：显示这个聊天里启用的世界书、Chat Summary 条目和其他上下文。见 [Token 预算与递归](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context) 和[查看回复使用了哪些摘要](../agents/memory.md#see-which-summaries-a-reply-used)。
 - **Agents**(智能体)：开启帮手。见[智能体：聊天里的 AI 帮手](../agents/agents-overview.md)。
-- **Agent activity**(智能体活动)：显示智能体做了什么。可以重新运行追踪器、重试或停止智能体，以及清空追踪器。见[智能体活动](../roleplay/getting-started.md#agent-activity)。（Roleplay，开启了智能体或 Advanced Memory 时）
-- **Author's Notes**(作者注释)：模型每轮都会读取的一段笔记。见 [Author's Notes](../roleplay/getting-started.md#authors-notes)。（Roleplay）
+- **智能体动态**：显示智能体做了什么。可以重新运行追踪器、重试或停止智能体，以及清空追踪器。见[智能体活动](../roleplay/getting-started.md#agent-activity)。（roleplay，开启了智能体或 Advanced Memory 时）
+- **作者注释**：模型每轮都会读取的一段笔记。见 [Author's notes](../roleplay/getting-started.md#authors-notes)。（roleplay）
 - **Background**(背景)：聊天的背景图片。在 Roleplay 里还有 **天气效果**，可以手动开启雨、雪等天气。（Roleplay 和 Game）
 - **Gallery**(图库)：聊天的图片和视频。见[聊天图库](chat-gallery.md)。
 - **Widgets**(小组件)：游戏中显示哪些 HUD 小组件。（Game）
 - **Combat style**(战斗风格) 和 **Icon packs**(图标包)：战斗的进行方式，以及本局游戏图标使用的图像。（Game）
 - **Scene instructions**(场景指令)：场景聊天的指令。见[场景：为 Roleplay 开分支](../roleplay/scenes.md)。（场景聊天。）
 - **Impersonate**：`/impersonate` 命令的设置。（Roleplay）
-- **Memory Recall**(记忆功能)：记住聊天中较早的内容。见[记忆功能与聊天摘要](../agents/memory.md)。（Lite 版没有）
+- **记忆召回**：记住聊天中较早的内容。见[记忆功能与聊天摘要](../agents/memory.md)。（Lite 版没有）
 - **函数调用**：让模型在这个聊天里使用工具（函数）。
 - **Translation**(翻译)：消息自动翻译。见[消息翻译](../integrations/message-translation.md)。
 - **用量**：此聊天使用的 Token 数，以及服务返回的费用（若有）。见[查看聊天用量](#see-what-a-chat-used)。
 
-Conversation 聊天还有自主消息（角色主动给你发消息）、命令（角色自行采取的操作）、**自动摘要** 和注释分区。相关内容见 [Conversation 模式：入门](../conversation/getting-started.md)。
+Conversation 聊天还有自主消息（角色主动给你发消息）、命令（角色自行采取的操作）、**自动摘要**。相关内容见 [Conversation 模式：入门](../conversation/getting-started.md)。
 
 ## 为聊天选择模型
 
@@ -121,7 +122,7 @@ Conversation 聊天还有自主消息（角色主动给你发消息）、命令�
 
 消息里仍然显示输入的标签，只有模型看到的是值。命名规则及变量如何与 `{{setvar}}` 配合使用，见[聊天变量](../prompts/macros.md#chat-variables)。
 
-变量很多时，点击 **Search and edit all in the State Editor**(在 State Editor 中搜索并编辑全部)。它会列出所有变量，你可以搜索、编辑、以 JSON 一次粘贴许多变量，并在保存前查看改动。见 [State Editor](../roleplay/hud-and-trackers.md#the-state-editor)。
+变量很多时，点击 **在状态编辑器中搜索和编辑全部**(在 State Editor 中搜索并编辑全部)。它会列出所有变量，你可以搜索、编辑、以 JSON 一次粘贴许多变量，并在保存前查看改动。见 [State Editor](../roleplay/hud-and-trackers.md#the-state-editor)。
 
 ## 聊天方案
 
@@ -136,7 +137,7 @@ Conversation 聊天还有自主消息（角色主动给你发消息）、命令�
 - **Favorite layout**(收藏布局，图钉) 把这套排列保存给新聊天使用。见[为新聊天选择布局](windows-and-layouts.md#choose-a-layout-for-new-chats)。
 - **追踪器面板**（骰子）在使用智能体或高级记忆的 Roleplay 聊天中开关这个面板。无论聊天设置处于停靠还是悬浮状态，它都在标题栏里。**快捷** 视图里的 **追踪器面板** 开关（位于 **智能体** 和 **翻译** 旁）与 **智能体 → 追踪器控制** 中的 **追踪器面板** 是同一个开关；在 **查找设置** 或 **Ctrl+K** 中搜索“追踪器”也能找到。电脑上，面板显示在聊天旁边（横屏 iPad 上会覆盖聊天边缘）。手机或任意屏幕方向的平板上，通过顶栏下方的场景栏打开。它也会改变 **设置 → 角色扮演 → 追踪器面板** 里的追踪器面板偏好。
 
-追踪器面板 没有显示时，电脑上的追踪器改用 [Trackers 窗口](../roleplay/hud-and-trackers.md#the-trackers-window)。消息旁空间不足时，它最初会显示为一个小小的 **Trackers**(追踪器) 按钮。用骰子按钮可以重新显示 追踪器面板。
+追踪器面板 没有显示时，电脑上的追踪器改用 [trackers 窗口](../roleplay/hud-and-trackers.md#the-trackers-window)。消息旁空间不足时，它最初会显示为一个小小的 **追踪器** 按钮。用骰子按钮可以重新显示 追踪器面板。
 
 ## 窗口与布局
 
@@ -148,7 +149,7 @@ Conversation 聊天还有自主消息（角色主动给你发消息）、命令�
 <a id="the-phones-chat-tools-menu"></a>
 <a id="changing-how-chat-windows-look"></a>
 
-在电脑上，Chat Settings 是一个可以[移动、调整大小、固定和锁定](windows-and-layouts.md#move-pin-and-lock-a-chat-window)的窗口，也可以把[任意分区弹出](windows-and-layouts.md#pop-a-section-out-into-its-own-window)为独立窗口。[每个聊天会记住自己的布局](windows-and-layouts.md#each-chat-keeps-its-own-layout)，**Reset view** 旁的星标可以保存[收藏布局，供新聊天使用](windows-and-layouts.md#choose-a-layout-for-new-chats)。见[窗口、面板与布局](windows-and-layouts.md)，其中也介绍了[手机上的聊天工具菜单](windows-and-layouts.md#the-phones-chat-tools-menu)和[更改聊天窗口的外观](windows-and-layouts.md#change-how-chat-windows-look)。
+在电脑上，Chat Settings 是一个可以[移动、调整大小、固定和锁定](windows-and-layouts.md#move-pin-and-lock-a-chat-window)的窗口，也可以把[任意分区弹出](windows-and-layouts.md#pop-a-section-out-into-its-own-window)为独立窗口。[每个聊天会记住自己的布局](windows-and-layouts.md#each-chat-keeps-its-own-layout)，**重置视图** 旁的星标可以保存[收藏布局，供新聊天使用](windows-and-layouts.md#choose-a-layout-for-new-chats)。见[窗口、面板与布局](windows-and-layouts.md)，其中也介绍了[手机上的聊天工具菜单](windows-and-layouts.md#the-phones-chat-tools-menu)和[更改聊天窗口的外观](windows-and-layouts.md#change-how-chat-windows-look)。
 
 ## 相关指南
 

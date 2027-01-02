@@ -18,7 +18,7 @@ Zestaw zasad, który używa swojego arkusza postaci we własnych bitwach aplikac
 
 ## Wybór systemu walki
 
-Między Turn-based, Tactical, Choose Your Action i Narrated wybierasz w polu **Combat preference** (preferowany rodzaj walki) w kroku **World** (świat) kreatora konfiguracji. Aby zmienić wybór później, otwórz **Chat settings** (ustawienia czatu), rozwiń sekcję **Combat style** (styl walki) i wybierz **Battle system** (system walki). Zestaw zasad, który prowadzi własne walki, może ograniczyć dostępne opcje. Opcja Choose Your Action jest dostępna w grze na klasach MRPG bez zestawu zasad oraz w grze, której zestaw zasad zawiera reguły dla tego rodzaju walki. W walce Narrated piszesz, co robi twoja postać, a GM opowiada przebieg walki. Zobacz [Walki Wybierz akcję](#choose-your-action-battles) i [Walki Narrated](#narrated-battles).
+Między Turn-based, Tactical, Choose Your Action i Narrated wybierasz w polu **Walka** w sekcji **Świat** na stronie konfiguracji **Nowa gra**. Aby zmienić wybór później, otwórz **Ustawienia czatu**, rozwiń sekcję **Styl walki** i wybierz **System walki**. Zestaw zasad, który prowadzi własne walki, może ograniczyć dostępne opcje. Opcja Choose Your Action jest dostępna w grze na klasach MRPG bez zestawu zasad oraz w grze, której zestaw zasad zawiera reguły dla tego rodzaju walki. W walce Narrated piszesz, co robi twoja postać, a GM opowiada przebieg walki. Zobacz [Walki Wybierz akcję](#choose-your-action-battles) i [Walki Narrated](#narrated-battles).
 
 ## Początek starcia
 
@@ -59,7 +59,7 @@ W walce Turn-based **Dziennik walki** opisuje każdy atak krótkim zdaniem, na p
 
 Najpierw pojawia się prosty wpis, który po chwili zastępuje opis. Marinara prosi o całą rundę w jednym żądaniu, a nie o każdy atak osobno. Wpisy pochodzą z pierwszego dostępnego źródła:
 
-1. Wbudowanego modelu, który działa bezpłatnie na twoim komputerze. Zobacz [Konfiguracja wbudowanego modelu](../connections/local-model.md).
+1. Sidecar, wbudowanego modelu, który działa bezpłatnie na komputerze, na którym uruchomiona jest Marinara. Zobacz [Konfiguracja Sidecar](../connections/local-model.md).
 2. Modelu gry wybranego w polu **Połączenie efektów scen**.
 3. Tekstów tworzonych bezpłatnie przez Marinara.
 
@@ -94,7 +94,7 @@ To, kto i kiedy działa, zależy od ustawienia **Turn order** (kolejność tur).
 
 Walka Choose Your Action ma ekran bitwy, ale nie ma planszy. W turze postaci wybierasz jedną akcję i jej cel, a przed decyzją widzisz szanse powodzenia. Gra rzuca kośćmi i mówi, co się dzieje. Ten rodzaj walki pasuje do historii, w których starcie to kilka ważnych decyzji, a rozmowa jest równie dobrym wyjściem jak zwycięstwo.
 
-- **W nowej grze** wybierz **Choose Your Action** w polu **Preferencja walki** w kroku **Świat** kreatora.
+- **W nowej grze** wybierz **Wybierz działanie** w sekcji **Świat** → **Walka** na stronie konfiguracji **Nowa gra**.
 - **W grze, w którą już grasz**, otwórz **Ustawienia czatu**, rozwiń sekcję **Styl walki** i ustaw **System walki** na **Choose Your Action: pick each action, and the rules roll the dice** (wybierasz każdą akcję, a zasady rozstrzygają rzuty kośćmi). Zmiana obowiązuje od następnej bitwy.
 
 W grze bez zestawu zasad twoja drużyna walczy z tymi samymi klasami, umiejętnościami, statystykami i wyposażeniem co w każdej innej [walce MRPG](#battles-in-an-mrpg-game). Te elementy są inne:
@@ -130,13 +130,13 @@ W pokoju wieloosobowym gra ustawiona na Choose Your Action rozgrywa walki jako w
 
 Wybierz **Narrated** (walka opowiadana), aby przejść przez walkę, pisząc, zamiast rozgrywać ją na ekranie bitwy. GM zaczyna i kończy walkę w fabule. Piszesz dalej w tym samym polu tekstowym: powiedz, co robi twoja postać, a GM opisze, co się dzieje, i zdecyduje o wyniku. Jeśli gra ma muzykę, podczas walki słychać muzykę bitewną.
 
-- **W nowej grze** wybierz **Narrated** w polu **Combat preference** w kroku **World** kreatora.
+- **W nowej grze** wybierz **Narracyjna** w polu **Walka** w sekcji **Świat** na stronie konfiguracji **Nowa gra**.
 - **W grze, w którą już grasz**, otwórz **Chat settings**, rozwiń sekcję **Combat style** i ustaw **Battle system** na **Narrated: no battle screen, the Game Master narrates fights** (bez ekranu walki, mistrz gry opisuje starcia). Zmiana obowiązuje od następnej bitwy.
 
 Walka Narrated pomija wszystko, co należy do ekranu bitwy:
 
 - **Ekran.** Nie ma pasków zdrowia, menu akcji, planszy ani dziennika walki.
-- **Battle narration** (narracja bitwy) i **Turn order** (kolejność tur). Oba ustawienia są ukryte, gdy wybrany jest styl Narrated.
+- **Narracja bitwy** i **Kolejność tur**. Oba ustawienia są ukryte, gdy wybrany jest styl Narrated, podobnie jak opcje bossów i towarzyszy na stronie **Nowa gra**.
 - **Nagrody.** Marinara nie daje łupów ani doświadczenia, więc postacie z klasami MRPG nie zdobywają w tych walkach poziomów. GM nadal może dawać przedmioty w fabule.
 
 Jeśli muzyka bitewna gra dalej po walce, GM jeszcze nie zakończył walki. Napisz, co kończy walkę, na przykład: "Ostatni bandyta ucieka, a my łapiemy oddech".
@@ -205,6 +205,8 @@ Silni przeciwnicy mogą mieć mechaniki bossa, czyli zasady specjalne, które GM
 
 W grze MRPG każdy boss zmienia się też raz w trakcie walki. Gdy jego HP spadnie poniżej połowy, usuwa swoje efekty statusu i zmienia sposób walki. Szybki boss staje się jeszcze szybszy, ale ma mniejszą obronę, a opancerzony zrzuca pancerz, by zyskać szybkość. Boss używający ataków dystansowych lub zaklęć przez jedną turę przygotowuje atak na całą drużynę, więc możesz się bronić albo wcześniej pokonać bossa. Boss uzdrowiciel wznosi tarczę.
 
+Gdy wygrywasz, wrogowie zostawiają łupy, które trafiają prosto do toreb drużyny. Przedmioty mają poziom rzadkości: pospolity, niepospolity, rzadki, epicki lub legendarny. Wyższy poziom trudności zwiększa szansę na rzadsze przedmioty i daje ich nieco więcej. Powiadomienie informuje, co wypadło, a GM dowiaduje się, że łupy są już w torbach.
+
 Po wygranej przeciwnicy zostawiają łupy, które trafiają prosto do toreb drużyny. Przedmioty mają rzadkość: od common przez uncommon, rare i epic po legendary. Wyższa trudność przesuwa łupy w stronę rzadszych przedmiotów i daje ich nieco więcej. Powiadomienie podaje, co wypadło, a GM dowiaduje się, że łup jest już w twoich torbach.
 
 To, jakie przedmioty wypadają, zależy od twojej gry. W grze, której zestaw zasad ma własne tabele łupów, przeciwnicy zostawiają zamiast tego przedmioty zestawu zasad, a zestaw zasad, który wyłącza własne przedmioty trybu Game mode, daje tylko przedmioty zestawu zasad.
@@ -213,7 +215,7 @@ To, jakie przedmioty wypadają, zależy od twojej gry. W grze, której zestaw za
 
 GM może wywołać Quick-time event (QTE) przy szybkich momentach akcji, takich jak unik czy pościg. Nad ekranem pojawia się panel, który pokazuje kurczący się pasek odliczania, komunikat **React quickly!** (reaguj szybko) i po jednym ponumerowanym przycisku na każdą opcję. Kliknij wybraną akcję, zanim skończy się czas, żeby zdobyć premię. Im szybciej zareagujesz, tym większa premia. Jeśli czas się skończy, zamiast premii dostajesz karę. QTE nie korzysta z kości.
 
-Aby wyłączyć QTE, na przykład do gry z czytnikiem ekranu albo bez limitów czasu, wyłącz **Quick time events** w kroku **Features** (funkcje) kreatora.
+Aby wyłączyć QTE, na przykład do gry z czytnikiem ekranu albo bez limitów czasu, wyłącz **Szybkie zdarzenia** na stronie konfiguracji, w sekcji **Więcej opcji → Funkcje**.
 
 ## Walka na telefonie
 
@@ -246,7 +248,7 @@ O każdej rundzie decyduje stała matematyka rzutów kośćmi, a nie AI. Dzięki
 
 #### Skalowanie trudności
 
-W grze Legacy obrażenia są następnie skalowane według poziomu **Difficulty** (trudność) ustawionego w kreatorze konfiguracji. Po nim działają modyfikatory pogody i efektów statusu. Mnożnik dotyczy tylko ataków wrogów, więc w trudniejszej grze wrogowie biją mocniej, a obrażenia twojej drużyny pozostają takie same.
+W grze Legacy obrażenia są następnie skalowane według poziomu **Poziom trudności** ustawionego na stronie konfiguracji. Po nim działają modyfikatory pogody i efektów statusu. Mnożnik dotyczy tylko ataków wrogów, więc w trudniejszej grze wrogowie biją mocniej, a obrażenia twojej drużyny pozostają takie same.
 
 | Trudność | Mnożnik obrażeń wrogów |
 | --- | --- |

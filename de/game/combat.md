@@ -18,7 +18,7 @@ Ein Regelsatz, der seinen Charakterbogen in Marinaras eigenen Kämpfen verwendet
 
 ## Ein Kampfsystem wählen
 
-Du wählst zwischen Turn-based, Tactical, Choose Your Action und Narrated unter **Kampfpräferenz** im Schritt **Welt** des Einrichtungsassistenten. Um das später zu ändern, öffne **Chat-Einstellungen**, klappe **Kampfstil** auf und wähle ein **Kampfsystem**. Ein Regelsatz, der seine Kämpfe selbst auswertet, kann die Auswahl einschränken. Choose Your Action steht in einem Spiel mit MRPG-Klassen ohne Regelsatz zur Auswahl und in einem Spiel, dessen Regelsatz Regeln dafür enthält. Bei einem Narrated-Kampf schreibst du, was dein Charakter tut, und der GM erzählt den Kampf. Siehe [Choose-Your-Action-Kämpfe](#choose-your-action-battles) und [Narrated-Kämpfe](#narrated-battles).
+Du wählst zwischen Turn-based, Tactical, Choose Your Action und Narrated mit **Kampf** unter **Welt** auf der Einrichtungsseite **Neues Spiel**. Um das später zu ändern, öffne **Chat-Einstellungen**, klappe **Kampfstil** auf und wähle ein **Kampfsystem**. Ein Regelsatz, der seine Kämpfe selbst auswertet, kann die Auswahl einschränken. Choose Your Action steht in einem Spiel mit MRPG-Klassen ohne Regelsatz zur Auswahl und in einem Spiel, dessen Regelsatz Regeln dafür enthält. Bei einem Narrated-Kampf schreibst du, was dein Charakter tut, und der GM erzählt den Kampf. Siehe [Choose-Your-Action-Kämpfe](#choose-your-action-battles) und [Narrated-Kämpfe](#narrated-battles).
 
 ## Eine Kampfbegegnung beginnt
 
@@ -57,7 +57,7 @@ In einem Turn-based-Kampf beschreibt **Kampfprotokoll** jeden Angriff mit einem 
 
 Zuerst erscheint die einfache Zeile, kurz darauf ersetzt sie der erzählende Text. Marinara fragt die gesamte Runde in einer Anfrage ab, nicht jeden Angriff einzeln. Die Zeilen stammen aus der ersten verfügbaren Quelle:
 
-1. Dem eingebauten Modell, das kostenlos auf deinem eigenen Computer läuft. Siehe [Das eingebaute Modell einrichten](../connections/local-model.md).
+1. Sidecar, dem eingebauten Modell, das kostenlos auf dem Computer läuft, auf dem Marinara läuft. Siehe [Das eingebaute Modell einrichten](../connections/local-model.md).
 2. Dem Modell, das im Spiel unter **Verbindung für Szeneneffekte** eingestellt ist.
 3. Zeilen, die Marinara selbst kostenlos schreibt.
 
@@ -92,7 +92,7 @@ Wer wann handelt, hängt von **Turn order** (Zugreihenfolge) ab. Siehe [Zugreihe
 
 Ein Choose-Your-Action-Kampf hat einen Kampfbildschirm, aber kein Spielfeld. Ist ein Charakter am Zug, wählst du eine Aktion und ihr Ziel. Die Erfolgschancen siehst du, bevor du dich entscheidest. Das Spiel würfelt und sagt, was passiert. Das passt zu Geschichten, in denen ein Kampf aus wenigen großen Entscheidungen besteht und Reden ein ebenso guter Ausweg ist wie Siegen.
 
-- **In einem neuen Spiel** wählst du **Choose Your Action** unter **Kampfpräferenz** im Schritt **Welt** des Einrichtungsassistenten.
+- **In einem neuen Spiel** wählst du **Wähle deine Aktion** unter **Welt** → **Kampf** auf der Einrichtungsseite **Neues Spiel**.
 - **In einem laufenden Spiel** öffnest du **Chat-Einstellungen**, klappst **Kampfstil** auf und stellst **Kampfsystem** auf **Choose Your Action: pick each action, and the rules roll the dice**. Die Änderung gilt ab dem nächsten Kampf.
 
 In einem Spiel ohne Regelsatz kämpft deine Party mit denselben Klassen, Fertigkeiten, Attributen und derselben Ausrüstung wie in jedem anderen [MRPG-Kampf](#battles-in-an-mrpg-game). Diese Dinge sind anders:
@@ -128,13 +128,13 @@ In einem Mehrspielerraum werden die Kämpfe eines Spiels mit Choose Your Action 
 
 Wähle **Narrated** (erzählt), wenn du dich durch einen Kampf schreiben willst, statt ihn auf einem Kampfbildschirm auszutragen. Der GM beginnt und beendet den Kampf in der Geschichte. Du schreibst weiter im selben Eingabefeld: Sag, was dein Charakter tut, und der GM erzählt, was passiert, und entscheidet, wie es ausgeht. Hat dein Spiel Musik, läuft während des Kampfes Kampfmusik.
 
-- **In einem neuen Spiel** wählst du **Narrated** unter **Combat preference** im Schritt **World** des Einrichtungsassistenten.
+- **In einem neuen Spiel** wählst du **Erzählt** unter **Kampf** unter **Welt** auf der Einrichtungsseite **Neues Spiel**.
 - **In einem laufenden Spiel** öffnest du **Chat settings**, klappst **Combat style** auf und stellst **Battle system** auf **Narrated: no battle screen, the Game Master narrates fights** (kein Kampfbildschirm, der Game Master erzählt die Kämpfe). Die Änderung gilt ab dem nächsten Kampf.
 
 Ein Narrated-Kampf lässt alles weg, was zum Kampfbildschirm gehört:
 
 - **Der Bildschirm.** Es gibt keine Lebensleisten, kein Aktionsmenü, kein Spielfeld und kein Kampfprotokoll.
-- **Battle narration** (Kampferzählung) und **Turn order** (Zugreihenfolge). Beide Einstellungen sind ausgeblendet, solange Narrated gewählt ist.
+- **Kampferzählung** und **Zugreihenfolge**. Beide Einstellungen sind ausgeblendet, solange Narrated gewählt ist. Dasselbe gilt für die Boss- und Begleiteroptionen auf der Seite **Neues Spiel**.
 - **Belohnungen.** Marinara lässt keine Beute fallen und vergibt keine Erfahrung. Charaktere mit MRPG-Klassen steigen durch diese Kämpfe also keine Stufen auf. Der GM kann in der Geschichte weiterhin Gegenstände geben.
 
 Läuft die Kampfmusik nach einem Kampf weiter, hat der GM ihn noch nicht beendet. Schreib, was ihn beendet, zum Beispiel „Der letzte Bandit flieht, und wir kommen wieder zu Atem.“
@@ -197,6 +197,8 @@ Starke Gegner können Boss-Mechaniken haben, Sonderregeln, die der GM für genau
 
 In einem MRPG-Spiel verändert sich außerdem jeder Boss einmal im Laufe des Kampfes. Fallen seine HP unter die Hälfte, entfernt er seine Statusleiden und ändert seine Kampfweise. Ein schneller Boss wird schneller, hat aber weniger Verteidigung, und ein gepanzerter Boss legt seine Rüstung ab, um schneller zu werden. Ein Boss, der Fernangriffe oder Zauber einsetzt, bereitet einen Zug lang einen Angriff auf die ganze Party vor, sodass du dich verteidigen oder den Boss vorher besiegen kannst. Ein Heiler-Boss errichtet einen Schild.
 
+Wenn du gewinnst, lassen die Gegner Beute fallen, die direkt in die Taschen der Party wandert. Gegenstände haben eine Seltenheit: gewöhnlich, ungewöhnlich, selten, episch oder legendär. Ein höherer Schwierigkeitsgrad begünstigt seltenere Gegenstände und erhöht ihre Anzahl etwas. Eine Benachrichtigung zeigt, was erbeutet wurde, und der GM erfährt, dass es bereits in euren Taschen liegt.
+
 Gewinnst du, lassen die Gegner Beute fallen, die direkt in den Taschen der Party landet. Gegenstände haben eine Seltenheit, von common über uncommon, rare und epic bis legendary. Höhere Schwierigkeit verschiebt die Beute zu selteneren Gegenständen und wirft etwas mehr davon ab. Eine Benachrichtigung nennt, was gefallen ist, und der GM erfährt, dass die Beute schon in deinen Taschen ist.
 
 Welche Gegenstände fallen, hängt von deinem Spiel ab. In einem Spiel, dessen Regelsatz eigene Beutetabellen hat, werfen die Gegner stattdessen die Gegenstände des Regelsatzes ab, und ein Regelsatz, der die eigenen Gegenstände von Game mode abschaltet, wirft nur die Gegenstände des Regelsatzes ab.
@@ -205,7 +207,7 @@ Welche Gegenstände fallen, hängt von deinem Spiel ab. In einem Spiel, dessen R
 
 Für schnelle Momente wie Ausweichen oder Verfolgen kann der GM ein Quick-Time-Event (QTE) auslösen. Ein Panel erscheint über dem Bildschirm mit einer schrumpfenden Countdown-Leiste, der Aufforderung **React quickly!** (schnell reagieren) und je einer nummerierten Schaltfläche pro Möglichkeit. Klick auf die gewünschte Aktion, bevor die Zeit abläuft, dann bekommst du einen Bonus. Je schneller du reagierst, desto größer der Bonus. Läuft die Zeit ab, kassierst du stattdessen einen Malus. Ein QTE kommt ohne Würfel aus.
 
-Willst du QTEs ausschalten, etwa für Screenreader oder für Spiel ohne Zeitdruck, schalte im Schritt **Features** des Assistenten **Quick time events** aus.
+Willst du QTEs ausschalten, etwa für Screenreader oder für Spiel ohne Zeitdruck, schalte auf der Einrichtungsseite unter **Weitere Optionen → Funktionen** die Option **Quick-Time-Events** aus.
 
 ## Kampf auf dem Handy
 
@@ -238,7 +240,7 @@ Jede Runde entscheidet feste Würfelmathematik, nicht die KI. So bleibt der Kamp
 
 #### Skalierung nach Schwierigkeit
 
-In einem Legacy-Spiel wird der Schaden als Nächstes mit der **Difficulty** skaliert, die du im Einrichtungsassistenten festlegst. Modifikatoren durch Wetter und Statuseffekte wirken erst danach. Der Multiplikator gilt nur für Angriffe von Gegnern: Ein schwierigeres Spiel lässt die Gegner härter zuschlagen, während der Schaden deiner Party gleich bleibt.
+In einem Legacy-Spiel wird der Schaden als Nächstes mit der **Schwierigkeit** skaliert, die du auf der Einrichtungsseite festlegst. Modifikatoren durch Wetter und Statuseffekte wirken erst danach. Der Multiplikator gilt nur für Angriffe von Gegnern: Ein schwierigeres Spiel lässt die Gegner härter zuschlagen, während der Schaden deiner Party gleich bleibt.
 
 | Schwierigkeit | Schadensmultiplikator der Gegner |
 | --- | --- |

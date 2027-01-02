@@ -1,6 +1,6 @@
 # 可选智能体包与能力包
 
-状态：已在 v2.3.0 开发周期内实现，对应 issue #3612。当前 Capability API 是 `packages/shared/src/schemas/capability-package.schema.ts` 中的 `supportedCapabilityApi` 常量（核对此行时为 1.883）。以下版本章节不按数字顺序排列。
+状态：已在 v2.3.0 开发周期内实现，对应 issue #3612。当前 Capability API 是 `packages/shared/src/schemas/capability-package.schema.ts` 中的 `supportedCapabilityApi` 常量（核对此行时为 1.882）。以下版本章节不按数字顺序排列。
 
 ## 目标
 
@@ -273,7 +273,7 @@ Capability API 1.16 允许 Experience 包声明一份简短且封闭的具名 Ga
 
 包声明的模型命令只会在包已声明 `chat-write`、完成安装且准备就绪时运行。该权限也控制通过包持久化 API 执行的写入，包括消息、聊天元数据、roleplay 事件和空间快照。`chat-read` 控制聊天、消息、游戏状态和空间快照的读取。持久化事务和聊天锁内部也会执行相同检查；写入权限不会隐式授予读取权限。引擎自身的持久化调用仍受信任。
 
-安装后，Agent organizer(智能体管理器) 详情页会显示已安装版本声明的权限。如果目录中的版本请求了不同权限，页面会将它们分开显示。安装或更新代码仍需获得现有的批准，且批准与确切的版本和校验和绑定；模型命令不会在每个回合另行请求批准。
+安装后，智能体页面的详情视图会显示已安装版本声明的权限。如果目录中的版本请求了不同权限，页面会将它们分开显示。安装或更新代码仍需获得现有的批准，且批准与确切的版本和校验和绑定；模型命令不会在每个回合另行请求批准。
 
 这些是 API 检查，并不是 JavaScript 沙箱。网络、存储和 UI 权限只是访问声明。包的浏览器端和服务器端代码仍是受信任代码，可以访问宿主环境；请只安装你信任的包。系统检查的是就绪状态，而不是能否提供文件，因此更新后若包处于 `restart-required` 状态，其命令会停止解析，直到引擎重启。
 
@@ -391,7 +391,7 @@ Engine 战斗自行决定普通敌人的行为。GM 方的每个非首领敌人�
 
 官方目录是一份带版本号、经过结构校验的 JSON 文档，通过 HTTPS 获取。每个发布条目都包含不可变的产物 URL、SHA-256 摘要、字节大小、引擎兼容性、权限，以及该包的运行时是否需要重启。 规则集条目还可以列出 `locales`，即按语言列出的语言包（Capability API 1.811），每个语言包都有自己的 URL、SHA-256 摘要和字节大小，以及翻译后的商店卡片名称和描述。Engine 在安装规则集后只获取当前语言的语言包，并在语言更改时再次获取（`POST /api/capability-packages/rulesets/language`，由页面在打开时及每次语言更改时发送），将其与已安装的版本保存在一起，并移除其他语言包；见[编写规则集](../extending/writing-rulesets.md)。
 
-更新需要用户同意：除了为升级上来的安装保留原有内置功能的一次性迁移（见[兼容性迁移](#compatibility-migration)）之外，启动时绝不会下载或安装任何包。`GET /api/capability-packages/updates/pending` 会列出每个已安装、目录版本更新且与当前 Engine 和能力 API 兼容的官方包，用户已经拒绝过的版本不在其中。客户端会在一个 **Agent updates available**(有智能体更新可用) 提示里一并显示它们。提示窗口会通过常规安装流程逐个安装选中的更新，并固定为所提供的版本和产物 SHA-256。用户未勾选的更新会像选择 **Not now**(暂不更新) 一样被拒绝。**Not now** 会把被拒绝的版本记录到 `DATA_DIR/capability-packages/update-decisions-v1.json`(`POST /api/capability-packages/updates/decline`)，这样该版本不会再被提供，更新的版本则仍会提供。无论哪种情况，**Agent organizer(智能体管理器)** 里的 **Update**(更新) 都一直可用。失败按包隔离，互不影响。目录离线或校验失败时，已有的文件和注册表状态照常可用；服务器运行时就绪失败则走回退到上一版本的路径。
+更新需要用户同意：除了为升级上来的安装保留原有内置功能的一次性迁移（见[兼容性迁移](#compatibility-migration)）之外，启动时绝不会下载或安装任何包。`GET /api/capability-packages/updates/pending` 会列出每个已安装、目录版本更新且与当前 Engine 和能力 API 兼容的官方包，用户已经拒绝过的版本不在其中。客户端会在一个 **有智能体更新可用** 提示里一并显示它们。提示窗口会通过常规安装流程逐个安装选中的更新，并固定为所提供的版本和产物 SHA-256。用户未勾选的更新会像选择 **暂不** 一样被拒绝。**暂不** 会把被拒绝的版本记录到 `DATA_DIR/capability-packages/update-decisions-v1.json`(`POST /api/capability-packages/updates/decline`)，这样该版本不会再被提供，更新的版本则仍会提供。无论哪种情况，**智能体** 页面上的 **更新** 都一直可用。失败按包隔离，互不影响。目录离线或校验失败时，已有的文件和注册表状态照常可用；服务器运行时就绪失败则走回退到上一版本的路径。
 
 发行说明以 `notes.json` 的形式发布在它所描述的 `catalog.json` 旁边，绝不放进目录条目或清单：旧版 Engine 会丢弃带有未知键的目录条目。每个待处理的更新都带有 `releaseNotes`，内容是已安装版本之后、直到所提供版本为止每个版本的说明，最新的在前；只要其中任何一条被标记为用户会注意到的变化，`releaseHighlight` 就为 true。说明是纯文本，绝不会按 Markdown 或 HTML 渲染。
 
@@ -424,8 +424,6 @@ Engine 通过 `GET /api/capability-packages/:id/documentation?guide=overview` �
 
 回合制游戏包支持热重载：安装时会立刻注册它的服务器引擎和手动斜杠命令启动方式，卸载时无需重启 Engine 就能卸下运行时。每个聊天里的 Conversation commands 设置只决定角色能不能发出该包的隐藏命令，不会限制你自己用斜杠命令启动。目前官方的回合制游戏清单出于保守考虑仍保留旧版的重启标记，以兼容 2.3.2 之前的 Engine 版本；自 2.3.2 起，Engine 能识别 `turn-game` 这个类型，会执行安全的热激活，并把包直接标记为已激活、可使用。
 
-在电脑上，服务器会先开始监听，然后逐个激活已安装的包，拥有 `agent-runtime` 权限的包最先激活。当某个包用时超过三秒时，下一个包会与它并行启动。在某个包就绪或失败之前，对拥有 `routes` 权限的包的 `/api/<package id>` 下的请求会返回 503 和代码 `CAPABILITY_PACKAGE_STARTING`，使用该包的聊天中的消息会等待它。从检查文件到 `selfCheck` 结束，激活最多可以用15分钟。超过之后，该包在下次启动前都视为失败，它的版本仍保持安装状态。长时间的同步工作会让整个 Engine 无法应答，所以要把它拆成几部分，并在各部分之间 await。
-
 ### 磁盘占用：运行时副本与保留的版本
 
 包的服务器端并不直接从 `DATA_DIR/capability-packages/versions/<id>/<version>` 运行。每次激活都会校验已安装的文件，把它们复制到 `DATA_DIR/capability-runtime-snapshots` 下的一个新文件夹，然后导入这份副本。该运行时停止时，副本就会被删除。
@@ -439,7 +437,7 @@ Engine 通过 `GET /api/capability-packages/:id/documentation?guide=overview` �
 
 ### Capability API 1.866：包文件和 Web 路由
 
-包的服务端部分会收到 `activate(context)`。上下文中有三个成员为包提供一个 Fastify 服务器和数据文件夹：`context.app` 是包自己的 Fastify 实例，它的路由由 Engine 提供服务，`context.dataDir` 是数据文件夹的路径，`context.api.registerPrivilegedRoutes(plugin, { prefix })` 接收一个 Fastify 插件。它们仍然可用，旧包也可以继续使用。但它们把包绑定在 Node 和 Fastify 上，而手机应用没有这两者（#11270），所以新代码使用两个只接收和返回 Web 标准值的成员：
+包的服务端部分会收到 `activate(context)`。上下文中有三个成员把 Engine 自己的服务器和数据文件夹交给包：`context.app` 是 Fastify 实例，`context.dataDir` 是数据文件夹的路径，`context.api.registerPrivilegedRoutes(plugin, { prefix })` 接收一个 Fastify 插件。它们仍然可用，旧包也可以继续使用。但它们把包绑定在 Node 和 Fastify 上，而手机应用没有这两者（#11270），所以新代码使用两个只接收和返回 Web 标准值的成员：
 
 - `api.files`：访问包自己的文件夹，`DATA_DIR/package-data/<package id>`。
 - `api.registerRoutes(routes, { prefix })`：基于标准 `Request` 和 `Response` 的路由。
@@ -672,12 +670,6 @@ await api.registerRoutes(
 - 包无需声明 1.869。1.869 之前的 Engine 会忽略 `media` 并保留管理员检查，所以文件只在包的其他路由能用的地方加载。
 
 <a id="capability-api-1882-a-rulesets-choose-your-action-fights"></a>
-### Capability API 1.883：把包数据表存放在固定数量的文件中
-
-`context.app.db._fileStore.registerTables(tables, { groupRows: true })` 把所列每张表的数据行存放在 32 个文件里，而不是每个数据行一个文件，大表这样打开要快得多。旧版 Engine 会忽略第二个参数，仍然每个数据行一个文件，所以包无需声明版本。使用 `groupRows` 的包必须始终用 `await` 等待 `registerTables`，因为在电脑上它同样返回一个 Promise。这时 Engine 会分成多个小步读取数据行，期间照常响应请求。
-
-Engine 在带着该选项注册表时，会在后台转换已有的表，并保留旧数据行的归档。在 Engine 运行期间更新的包，会在下一次启动 Engine 时转换。即使包的后续版本去掉了该选项，已转换的表仍保持转换后的状态。早于存储格式 14 的 Engine 会拒绝在转换后的数据上启动。参见 `docs/development/file-storage.md`。
-
 ### Capability API 1.882：规则集的 Choose Your Action 战斗
 
 规则集定义可以包含 `cya`，说明如何进行 Choose Your Action 战斗，也就是没有棋盘的回合制战斗。一个角色选择行动，目标可以应对，再掷规则集自己的骰子，由文件规定结果。包含 `cya` 而没有 `combat` 的规则集采用这种样式；与 `combat` 并用时，它就是另一种可选样式。只有 `actions`、`health` 和 `foes` 是必需的，所有部分都不专属于某个系统。
@@ -767,9 +759,9 @@ const { text } = await buildPackagePhoneServer({ entry: "src/server.ts" });
 - 服务器为一次调用保留的内容，例如聊天锁或 `AsyncLocalStorage` 的值，在经过 `await`、Promise 和定时器后仍然有效。由网页视图自己调用的回调得不到它，例如 `ReadableStream` 的 `pull` 或事件监听器。不要在那里等待对同一次调用已锁定的聊天所做的工作：两者会互相等待。
 - 用 `node:fs/promises` 或 `api.files` 读取文件。`readFileSync` 会抛出错误，因为手机只能异步读取存储。
 - `fetch` 和在电脑上一样能访问 Engine 自己的 API，地址是 `http://127.0.0.1` 或 `http://localhost`，端口取 `process.env.PORT`，未设置时为 7860。应用自己回答这个请求，并像电脑一样检查它，所以要发送相同的请求头。不要从路由收到的请求中取端口：在手机上，那不是 Engine 应答的端口。
-- Engine 只有在启动完成后才会在自己的地址上应答。Engine 启动期间在 `activate` 中发出的请求会在那里失败。
+- Engine 只有在启动完成后才会在自己的地址上应答。Engine 启动期间在 `activate` 中发出的请求会在那里失败，电脑上也一样。
 - `fetch` 通过应用访问其他所有地址。
-- 等待 `context.app.db._fileStore.registerTables(tables)` 完成。在手机上，它返回一个 Promise，并先读取这些表的文件，所以在 Promise 完成之前，对其中任何一个表的查询都会失败。在电脑上，它在返回之前就会注册这些表，除非包传入了 `groupRows`（参见 Capability API 1.883）。
+- 等待 `context.app.db._fileStore.registerTables(tables)` 完成。在手机上，它返回一个 Promise，并先读取这些表的文件，所以在 Promise 完成之前，对其中任何一个表的查询都会失败。在电脑上，它在返回之前就会注册这些表。
 - `api.files.adoptLegacyFolder` 会复制随电脑上的档案或备份带来的旧文件夹。每个副本的时间是复制时的时间，而不是原文件的日期，因为手机的存储会自行设置文件时间。
 
 <a id="compatibility-migration"></a>
@@ -794,7 +786,7 @@ const { text } = await buildPackagePhoneServer({ entry: "src/server.ts" });
 
 ## 目录界面
 
-Agents(智能体) 面板里有一个 `Agent organizer`(智能体管理器) 控件，与 Characters 和 Personas 面板里打开 Card browser 的 `Download` 按钮相对应。点开是一个全屏的自适应库页面，提供搜索、包类型、兼容性信息、安装/更新状态、权限、占用空间、文档和卸载控件。
+Agents(智能体) 面板里有一个 `Browse agents`(浏览智能体) 控件，与 Characters 和 Personas 面板里打开 Card browser 的 `Download` 按钮相对应。点开是一个全屏的自适应库页面，提供搜索、包类型、兼容性信息、安装/更新状态、权限、占用空间、文档和卸载控件。
 
 桌面端在商店页面旁显示侧边栏，里面有搜索、模式筛选和分区。移动端在页面上方显示搜索、模式筛选和分区标签；打开智能体页面后会替换列表，配明确的返回导航和适合触摸的按钮。空列表、离线、不兼容、下载损坏、安装中断、有更新、已回滚、需重启这些状态都得到完整支持。
 
@@ -1713,7 +1705,7 @@ const references =
 
 只有 OpenAI 连接上的 GPT Image 2.6 Flare 或 Sunburst(`gpt-image-2.6-flare`、`gpt-image-2.6-sunburst`) 能生成 GIF。GIF 只根据提示词绘制：OpenAI 只在 `/v1/images/generations` 上生成 GIF，而这个端点不接受图片。下面这些请求，Engine 会在占用任何队列位置、发出任何付费调用之前就拒绝，并返回一个 `code` 为 `"animation-unsupported"` 的错误：
 
-- 不能生成 GIF 的连接（ChatGPT (Codex login)、OpenRouter、NanoGPT、ToAPIs，或其他任何服务或模型）：“This image connection can't make GIFs. Use GPT Image 2.6 Flare or Sunburst on an OpenAI connection.”
+- 不能生成 GIF 的连接（OpenAI (ChatGPT)、OpenRouter、NanoGPT、ToAPIs，或其他任何服务或模型）：“This image connection can't make GIFs. Use GPT Image 2.6 Flare or Sunburst on an OpenAI connection.”
 - 附带图片，即非空的 `referenceImage` 或 `referenceImages` 项，或者 `referenceIsCanvas: true`：“A GIF is drawn from the prompt alone, so it can't start from a picture.”
 
 空的 `referenceImages` 数组或空字符串不算图片。`POST /api/characters/avatar-generation` 的请求体接受同样的 `animation`，遇到上述拒绝时返回 400 `{ error, code: "animation-unsupported" }`。否则，它返回的 `image` 是一个 `data:image/gif;base64,…` URL。

@@ -13,7 +13,7 @@
 1. 시스템의 굴림 방식에 맞는 예제 파일을 복사하세요.
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json)은 능력치 세 개를 가진 작은 2d6 시스템입니다. 형식이 d20이나 여섯 능력치를 전제하지 않음을 보여 줍니다.
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json)은 평점 셋과 전문 기술 여섯을 가진 작은 십면 주사위 풀입니다.
-   - 공식 [5e (SRD 5.1) 패키지](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014)는 전체 규모의 예제입니다. Agent organizer가 설치하는 것은 이 패키지의 `ruleset.json`과 `catalogs/`입니다.
+   - 공식 [5e (SRD 5.1) 패키지](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014)는 전체 규모의 예제입니다. Agents 페이지가 설치하는 것은 이 패키지의 `ruleset.json`과 `catalogs/`입니다.
 2. `id`를 고유한 값으로 바꾸세요. ID는 `ember-roads`처럼 소문자, 숫자, 단일 하이픈으로 씁니다.
 3. 복사본을 Notepad나 VS Code 같은 텍스트 편집기로 열고 `.json` 확장자로 저장하세요. 먼저 `name`을 바꾸고, 다음으로 `sheet`의 능력치 이름을, 그다음 `rests`와 `gm` 텍스트를 바꾸세요. [파일 구성](#parts-of-the-file)에 각 키가 나와 있고, [참고 페이지](#reference-pages)에서 각 키를 설명하는 페이지로 이동할 수 있습니다.
 4. 가져오세요([규칙 집합 시험하기](#try-your-ruleset) 참고). 가져오기는 무엇이든 저장하기 전에 파일 전체를 검사하고 처음 세 가지 문제를 파일 안의 위치와 함께 알려 줍니다.
@@ -47,7 +47,7 @@
 
 판정, 시트, 아이템, 전투 등 규칙 집합이 작동하는 데 필요한 다른 기능이 Engine에 없는 경우도 마찬가지입니다. Engine에 맞춰 규칙을 바꾸기보다는 Engine 저장소에 [이슈를 열어](https://github.com/Pasta-Devs/Marinara-Engine/issues/new?template=feature_request.md) 규칙에 무엇이 필요한지 설명하세요.
 
-Game mode는 Marinara 자체 전투나 규칙 집합의 규칙 중 하나로 싸움을 해결합니다. 선택적 `battle` 블록을 쓰면 Marinara 전투에서 캐릭터 시트의 숫자를 사용할 수 있습니다. [전투 연결](ruleset-combat.md#battles-lending-the-sheet-to-marinaras-combat)을 참고하세요. 선택적 `combat` 블록은 규칙 집합이 싸움 자체를 해결하는 방식을 정합니다. [자체 규칙 전투](ruleset-combat.md#combat-a-fight-your-own-rules-resolve)를 참고하세요. 선택적 `cya` 블록은 몇 가지 중요한 선택으로 진행하는 전투를 정의합니다. [Capability API 1.882](../development/optional-agent-packages.md#capability-api-1882-a-rulesets-choose-your-action-fights)를 참고하세요. 게임의 **Combat preference**(전투 방식 설정)는 **Turn-based** 표시, 규칙 집합이 거리를 정의할 때의 **Tactical**(전술) 전장, `cya` 블록이 있을 때의 **Choose Your Action**, 또는 **Narrated**(서술) 중에서 고릅니다. Narrated에서는 Game Master가 이야기 속에서 싸움을 들려주며 어떤 규칙도 싸움을 해결하지 않습니다. 규칙 집합은 `combat.styles`로 게임에서 사용할 수 있는 방식을 제한할 수 있으며, 여기서 `classic`은 **Turn-based**의 id입니다([위치: 보드 위 전투](ruleset-combat.md#positions-a-fight-on-a-board) 참고). 규칙에 맞는 유형을 알아보려면 [규칙 집합의 전투 유형 고르기](ruleset-design-guide.md#choose-the-combat-types-for-your-ruleset)를 참고하세요. 규칙 집합에서 전투를 얼마나 깊게 다룰지는 규칙 집합 설계 가이드의 [전투](ruleset-design-guide.md#combat)를 참고하세요.
+Game mode는 Marinara 자체 전투나 규칙 집합의 규칙 중 하나로 싸움을 해결합니다. 선택적 `battle` 블록을 쓰면 Marinara 전투에서 캐릭터 시트의 숫자를 사용할 수 있습니다. [전투 연결](ruleset-combat.md#battles-lending-the-sheet-to-marinaras-combat)을 참고하세요. 선택적 `combat` 블록은 규칙 집합이 싸움 자체를 해결하는 방식을 정합니다. [자체 규칙 전투](ruleset-combat.md#combat-a-fight-your-own-rules-resolve)를 참고하세요. 선택적 `cya` 블록은 몇 가지 중요한 선택으로 진행하는 전투를 정의합니다. [Capability API 1.882](../development/optional-agent-packages.md#capability-api-1882-a-rulesets-choose-your-action-fights)를 참고하세요. 게임의 **Combat preference**(전투 방식 설정)는 **Turn-based** 표시, 규칙 집합이 거리를 정의할 때의 **Tactical**(전술) 전장, `cya` 블록이 있을 때의 **Choose Your Action**, 또는 **Narrated**(내레이션) 중에서 고릅니다. Narrated에서는 Game Master가 이야기 속에서 싸움을 들려주며 Marinara가 캐릭터 시트를 바탕으로 공격을 굴립니다. 규칙 집합은 `combat.styles`로 게임에서 사용할 수 있는 방식을 제한할 수 있으며, 여기서 `classic`은 **Turn-based**의 id입니다([위치: 보드 위 전투](ruleset-combat.md#positions-a-fight-on-a-board) 참고). 규칙에 맞는 유형을 알아보려면 [규칙 집합의 전투 유형 고르기](ruleset-design-guide.md#choose-the-combat-types-for-your-ruleset)를 참고하세요. 규칙 집합에서 전투를 얼마나 깊게 다룰지는 규칙 집합 설계 가이드의 [전투](ruleset-design-guide.md#combat)를 참고하세요.
 
 <a id="parts-of-the-file"></a>
 
@@ -107,13 +107,13 @@ Game mode는 Marinara 자체 전투나 규칙 집합의 규칙 중 하나로 싸
 
 ## 규칙 집합 시험하기
 
-시작하기 전에 **Settings → Advanced → Danger zone**(설정 → 고급 → 위험 구역)에서 **Allow custom agent imports**(사용자 지정 에이전트 가져오기 허용)를 켜세요. 가져온 규칙 집합은 가져온 에이전트와 같은 안전 스위치를 쓰므로, 직접 켜기 전까지는 꺼져 있습니다. 가져오기에는 localhost 접근 또는 관리자 시크릿(**Settings → Advanced → Server & updates → Admin access**(설정 → 고급 → 서버 및 업데이트 → 관리자 접근))도 필요합니다.
+시작하기 전에 **Settings → Advanced → Security**(설정 → 고급 → 보안)에서 **Allow custom agent imports**(사용자 지정 에이전트 가져오기 허용)를 켜세요. 가져온 규칙 집합은 가져온 에이전트와 같은 안전 스위치를 쓰므로, 직접 켜기 전까지는 꺼져 있습니다. 가져오기에는 localhost 접근 또는 관리자 시크릿(**Settings → Advanced → Security**(설정 → 고급 → 보안))도 필요합니다.
 
-1. **Agents**(에이전트) 패널을 열고 **Import agents**(에이전트 가져오기) 버튼(패널 위쪽 버튼 줄의 다운로드 아이콘)을 고르세요.
+1. **Library → Agents**(라이브러리 → 에이전트)를 열고 **Import agents**(에이전트 가져오기, **Starter kits**(시작 키트) 옆의 다운로드 아이콘)를 클릭하세요. 클래식 레이아웃에서는 **Agents**(에이전트) 패널 위쪽의 다운로드 아이콘입니다.
 2. **Game mode ruleset**(Game mode 규칙 집합)을 선택하고 JSON 파일, 또는 `.ruleset.json`으로 끝나는 규칙 집합 패키지 파일을 고르세요([규칙 집합 공유하기](#sharing-your-ruleset) 참고).
 3. 검토 내용을 읽으세요. 이름, 버전, 라이선스, 규칙 집합의 지원 범위와 Game Master 텍스트가 표시됩니다. **Import**(가져오기)를 선택하세요.
 
-규칙 집합은 패널의 **Rules** 구역과 새 게임 설정 마법사의 **Rules** 선택지에 나타납니다. 파일에서 가져온 규칙 집합은 `local/<your id>`로 분류되므로 공식 규칙 집합이나 다른 사람의 규칙 집합과 혼동되지 않습니다.
+규칙 집합은 새 게임 설정 마법사의 **Rules** 선택지와 클래식 **Agents** 패널의 **Rules** 구역에 나타납니다. 파일에서 가져온 규칙 집합은 `local/<your id>`로 분류되므로 공식 규칙 집합이나 다른 사람의 규칙 집합과 혼동되지 않습니다.
 
 <a id="change-a-ruleset-you-already-imported"></a>
 
@@ -183,13 +183,13 @@ your-repository/
     another-system.json
 ```
 
-사용자는 저장소를 한 번 추가하고 내용을 검토한 뒤, 나중에 동기화하여 새 버전을 받습니다. 사용자 지정 저장소 목록은 고급 기능입니다. 서버 운영자가 `ENABLE_CUSTOM_AGENT_REPOS=true`로 켠 다음 **Agents → Agent organizer → Custom sources**(에이전트 → Agent organizer → 사용자 지정 소스)를 엽니다. 저장소의 규칙 집합은 `alice/ember-roads`처럼 저장소 소유자 이름 아래 분류되므로, 두 작성자가 모두 `v20`이라는 규칙 집합을 게시해도 충돌하지 않습니다.
+사용자는 저장소를 한 번 추가하고 내용을 검토한 뒤, 나중에 동기화하여 새 버전을 받습니다. 사용자 지정 저장소 목록은 고급 기능입니다. 서버 운영자가 `ENABLE_CUSTOM_AGENT_REPOS=true`로 켠 다음 **Library → Agents → Custom sources**(라이브러리 → 에이전트 → 사용자 지정 소스)를 엽니다. 저장소의 규칙 집합은 `alice/ember-roads`처럼 저장소 소유자 이름 아래 분류되므로, 두 작성자가 모두 `v20`이라는 규칙 집합을 게시해도 충돌하지 않습니다.
 
 제한은 두 가지입니다. 저장소의 `rulesets` 바로 안에는 JSON 파일을 최대 32개까지 둘 수 있으며, 그보다 많은 저장소는 거부됩니다. `local/`은 파일에서 가져온 규칙 집합용으로 예약되어 있으므로 `local`이라는 계정은 규칙 집합을 게시할 수 없습니다.
 
 ### 공식 카탈로그로
 
-널리 플레이되고 라이선스가 명확한 시스템은 **Agent organizer**를 통해 모두에게 제공할 수 있습니다. 제안하려면 [Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents) 저장소에 풀 리퀘스트를 여세요. 배치는 그곳의 `ruleset-5e-2014` 패키지를 참고하세요.
+널리 플레이되고 라이선스가 명확한 시스템은 **Library → Agents**를 통해 모두에게 제공할 수 있습니다. 제안하려면 [Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents) 저장소에 풀 리퀘스트를 여세요. 배치는 그곳의 `ruleset-5e-2014` 패키지를 참고하세요.
 
 <a id="through-the-official-agents-catalog"></a>
 

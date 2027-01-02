@@ -83,7 +83,7 @@ GIF-Ergebnisse nutzen Giphys Freigabestufe für nicht jugendfreie Inhalte. Du ka
 Jedes Bild in einer Charakter-Galerie oder Persona-Galerie kann ein eigenes Emoji oder ein Sticker werden. Es funktioniert nur in Chats, die diesen Charakter oder diese Persona enthalten.
 
 1. Öffne den **Character editor** oder den **Persona editor**.
-2. Öffne den Abschnitt **Bilder**, geh zu **Galerie** und öffne dann **Bilder**.
+2. Öffne den Tab **Bilder**, dann **Galerie** und darin den Untertab **Bilder**.
 3. Zeige auf ein Bild und klicke auf die Tag-Schaltfläche oben links.
 4. Wähle **Make emoji** oder **Make sticker**.
 5. Tippe im Dialogfenster **Custom emoji** oder **Custom sticker** einen Namen ein.
@@ -96,7 +96,7 @@ Ein Galerie-Emoji oder -Sticker ist von den globalen Sammlungen im Nachrichtened
 
 Marinara teilt dem antwortenden Charakter mit, welche eigenen Emojis und Sticker er verwenden darf. Um zu ändern, wie es sie auswählt, klicke oben im Tab **Custom emojis** oder **Stickers** auf das Zahnrad **Selection preferences**. Beide öffnen dieselbe Einstellung, die pro Chat gespeichert wird.
 
-- **Semantic** (Standard): bietet die an, die am besten zum aktuellen Gespräch passen. Es nutzt ein kleines Modell auf deinem eigenen Rechner. Ist es nicht verfügbar, wählt es zufällig aus. Wenn ein einzelner Charakter antwortet, werden seine eigenen Emojis und Sticker zusammen mit den gemeinsam verfügbaren bewertet. Bei annähernd gleicher Eignung haben seine eigenen Vorrang.
+- **Semantic** (Standard): bietet die an, die am besten zum aktuellen Gespräch passen. Es nutzt ein kleines Modell auf deinem eigenen Rechner. Ist es nicht verfügbar, wählt es zufällig aus. Wenn ein einzelner Charakter antwortet, werden seine eigenen Emojis und Sticker zusammen mit den gemeinsam verfügbaren bewertet. Bei annähernd gleicher Eignung haben seine eigenen Vorrang. Wenn dein **Embeddings**-Modell Bilder lesen kann, etwa das eingebaute Nemotron-3.5-Embed-1B, betrachtet es auch jedes Bild zusammen mit seinem Namen und seiner Beschreibung. So wird ein Emoji namens `img_12` angeboten, wenn es zeigt, worum es im Gespräch geht. Jedes Bild wird einmal im Hintergrund gelesen; auf einem Prozessor dauert das etwa 10 bis 15 Sekunden pro Bild. Bis ein Bild gelesen wurde, wird es anhand seines Namens und seiner Beschreibung eingeordnet.
 - **Random**: bietet bei jeder Antwort eine zufällige Auswahl an.
 - **Tool-call**: Ein Modell wählt bei jeder Antwort die passenden aus. Wähle ein Modell unter **Select a model...**. Ist kein Modell festgelegt oder schlägt der Modellaufruf fehl, nutzt Marinara **Semantic**. **Tool-call** wird außerdem übersprungen, wenn in einem Gruppenzug mehrere Charaktere antworten.
 
@@ -112,7 +112,7 @@ Eine Beschreibung sagt, was ein Emoji oder Sticker zeigt und welches Gefühl es 
 - Um selbst eine zu schreiben, klick im Tab **Custom emojis** oder **Stickers** auf **Edit** (Bearbeiten) und dann auf die kleine Beschreibungsschaltfläche in der Ecke einer Kachel. Bei einem in der Galerie markierten Emoji oder Sticker klick auf die Tag-Schaltfläche und wähle **Add description** (Beschreibung hinzufügen).
 - Um die Beschreibungen von der KI schreiben zu lassen, klick auf **Edit** und dann auf **Describe with AI** (Mit KI beschreiben). Das Modell unter **Image reading** (Bildbeschreibungen) sieht sich jedes Bild an und schreibt eine kurze Beschreibung. Wenn einige schon eine haben, wähle **Describe only the … without** (nur die ohne Beschreibung) oder **Describe all … again** (alle erneut beschreiben).
 
-Bevor du anfängst: KI-Beschreibungen brauchen ein Modell, das Bilder lesen kann. Marinara nutzt das Modell unter **Image reading**, wenn du auf dem Tab **Jobs** (Aufgaben) in **Connections** (Verbindungen) eines festgelegt hast, sonst das Modell deiner Agenten.
+Bevor du anfängst: KI-Beschreibungen brauchen ein Modell, das Bilder lesen kann. Marinara nutzt das Modell unter **Bilder lesen**, wenn du unter **Hinter den Kulissen** in deinen Verbindungseinstellungen eines festgelegt hast, sonst das Modell deiner Agenten.
 
 Zwei Einstellungen unter **Selection preferences** (Auswahleinstellungen) nutzen die Beschreibungen:
 

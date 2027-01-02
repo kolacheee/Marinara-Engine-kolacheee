@@ -19,7 +19,7 @@ Antes de empezar: instala primero el agente. Abre **Library → Agents**, busca 
 
 Los agentes que añadiste aparecen como activos, cada uno con un pequeño botón para quitarlo. Puedes añadir o quitar agentes en cualquier momento.
 
-> **Nota:** Cada modo de chat muestra solo los agentes que funcionan en ese modo. En Conversation, los juegos instalados aparecen en el selector de juegos y **Calls** añade controles a la barra de herramientas. En Game Mode, elige los agentes al crear la partida o añádelos más tarde.
+> **Nota:** Cada modo de chat muestra solo los agentes que funcionan en ese modo. En Conversation, los juegos instalados aparecen en el selector de juegos y **Llamadas** añade controles a la barra de herramientas. En Game Mode, elige los agentes al crear la partida o añádelos más tarde.
 
 Si un agente no se ejecutó, comprueba que **Activar agentes** esté activado, que el agente esté activo en este chat y que su modo coincida con tu chat.
 
@@ -50,13 +50,13 @@ La elección pertenece a este agente en este chat. Las entradas coincidentes sig
 
 ## Cuándo se ejecutan los agentes
 
-Cada agente se ejecuta en un punto alrededor de tu respuesta, llamado su **Pipeline Phase** (fase de la tubería). Cada agente integrado tiene un valor predeterminado. Puedes cambiarlo en el editor del agente.
+Cada agente se ejecuta en un punto alrededor de tu respuesta, llamado su **Fase del pipeline**. Cada agente integrado tiene un valor predeterminado. Puedes cambiarlo en el editor del agente.
 
 | Fase | Cuándo se ejecuta | Ejemplos |
 | --- | --- | --- |
 | **Pre-generation** | Antes de la respuesta. Puede añadir contexto al prompt. | Búsqueda de conocimiento |
 | **Parallel** | Al mismo tiempo que la respuesta. No puede cambiar la respuesta. | Reacciones del público en vivo |
-| **Post-Processing** | Después de la respuesta. Puede leer la respuesta, y los agentes de reescritura pueden editarla. | La mayoría de los trackers, limpieza de prosa, imágenes |
+| **Posprocesamiento** | Después de la respuesta. Puede leer la respuesta, y los agentes de reescritura pueden editarla. | La mayoría de los trackers, limpieza de prosa, imágenes |
 
 Cuando reintentas un agente en una respuesta anterior, el motor retrocede desde las [variables del chat](../prompts/macros.md#chat-variables) guardadas usando los cambios registrados con cada respuesta. Los cambios manuales en los ajustes del chat no se vinculan a ninguna respuesta y pueden seguir apareciendo al reintentar.
 
@@ -78,7 +78,7 @@ Algunos modelos piensan antes de responder. Sus pensamientos muestran por qué u
 3. Abre la pestaña **Injections** de **Agent activity**.
 4. En **Agent thoughts** (Pensamientos de los agentes), haz clic en un agente. Si hizo varias llamadas, cada una tiene su propia etiqueta.
 
-Si la lista dice que un agente no envió pensamientos, su modelo no pensó o no compartió lo que pensó. La mayoría de los agentes solo piensan cuando la cuenta que usan tiene un nivel de **Reasoning Effort** (Esfuerzo de razonamiento). Consulta [Parámetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
+Si la lista dice que un agente no envió pensamientos, su modelo no pensó o no compartió lo que pensó. La mayoría de los agentes solo piensan cuando la cuenta que usan tiene un nivel de **Esfuerzo de razonamiento**. Consulta [Parámetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
 
 Marinara muestra los últimos 20.000 caracteres de los pensamientos de cada llamada y no los guarda con el chat. Los pensamientos se borran cuando empieza la siguiente respuesta, cuando usas **Clear all** (Borrar todo), cuando abres otro chat y cuando recargas la página. La consola del servidor también los muestra.
 
@@ -114,12 +114,12 @@ Abre **Library → Agents**. Funciona en computadora y en el teléfono.
 - **All sections** (Todas las secciones) acota la lista a una sección, como **Apps**, **Chat games** (Juegos de chat), **Writing help** (Ayuda para escribir) o **Trackers** (Agentes de seguimiento), y **All modes** (Todos) a un modo de chat. **Search agents** (Buscar agentes), el menú de orden y **List** (Lista) / **Gallery** (Galería) funcionan en todas las listas.
 - **Starter kits** (Kits de inicio) instala de una vez un conjunto de agentes listo para usar. **New agent** (Nuevo agente) inicia un [agente personalizado](custom-agents.md).
 - Selecciona un agente para ver su descripción, tamaño de descarga, permisos, compatibilidad y **Version history** (Historial de versiones). Haz clic en **Get** para instalarlo. El menú **⋯** ofrece **Uninstall** (Desinstalar).
-- Un agente creado para una versión más reciente de Marinara muestra **Needs app update** (Necesita una actualización de la app) en lugar de **Obtener**. Actualiza la app y luego obtén el agente. **Instalar todo** lo omite.
-- El menú **⋯** junto al título tiene **Update all** (Actualizar todo) (cuando hay actualizaciones), **Install All** (Instalar todo), **Custom Sources** (Fuentes personalizadas) (cuando tu servidor las permite, consulta [Repositorios de agentes y extensiones externas](agent-repositories.md)), **Refresh catalog** (Refrescar catálogo) y **Uninstall all** (Desinstalar todos).
+- Un agente creado para una versión más reciente de Marinara muestra **Necesita actualizar la app** en lugar de **Obtener**. Actualiza la app y luego obtén el agente. **Instalar todos** lo omite.
+- El menú **⋯** junto al título tiene **Actualizar todos** (cuando hay actualizaciones), **Instalar todos**, **Fuentes personalizadas** (cuando tu servidor las permite, consulta [Repositorios de agentes y extensiones externas](agent-repositories.md)), **Actualizar catálogo** y **Desinstalar todos**.
 
 El formulario de chat nuevo y **Ajustes del chat → Agentes** agrupan los agentes instalados en estas mismas secciones, además de **Agentes personalizados** para los que tú crees. Las **Apps** son paquetes con su propia pestaña Home, como Noodle y Slurp. Las usas de forma independiente en lugar de añadirlas a un chat.
 
-Un paquete marcado **Rules** no es un agente. Añade un conjunto de reglas de Game Mode, como 5e (SRD 5.1), que eliges en **Rules** al crear una partida. Consulta [Jugar con un conjunto de reglas](../game/rulesets.md). El paquete 5e está en vista previa, así que solo lo muestra un Engine en la rama `staging`.
+Un paquete marcado **Reglas** no es un agente. Añade un conjunto de reglas de Game Mode, como 5e (SRD 5.1), que eliges en **Reglas** al crear una partida. Consulta [Jugar con un conjunto de reglas](../game/rulesets.md). El paquete 5e está en vista previa, así que solo lo muestra un Engine en la rama `staging`.
 
 Desinstalar un paquete elimina su código y sus ajustes, pero conserva los mensajes y el historial de tu chat. Borrar un agente personalizado lo elimina para siempre.
 

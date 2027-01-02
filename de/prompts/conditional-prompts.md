@@ -321,7 +321,9 @@ In den Plan einer Phase kommen nur Aussagen, die sie nutzen kann: aktivierte Pre
 
 #### Anfragen und Zeit
 
-Bei einem gehosteten Decision-Konto kann ein Zug mehrere berechnete Anfragen verursachen. Aussagen lassen sich bündeln, doch Lorebook-Aktivierung, neu aktivierte Eintragsinhalte, rekursive Treffer und Agentenphasen können weitere Bündel brauchen. Ein lokales Chat-Modell verursacht statt Gebühren zusätzliche Rechenzeit und beantwortet `decision_choice:` mit einer Ja/Nein-Frage pro Option. Jede Aussage hat ein Zeitlimit, das vom Decision-Modell abhängt. Siehe [Zeitlimits](../connections/decision-models.md#time-limits).
+Bei einer gehosteten Decision-Verbindung kann ein Zug mehrere berechnete Anfragen verursachen. Aussagen lassen sich bündeln, doch Lorebook-Aktivierung, neu aktivierte Eintragsinhalte, rekursive Treffer und Agentenphasen können weitere Bündel brauchen. Ein lokales Chat-Modell verursacht statt Gebühren zusätzliche Rechenzeit und beantwortet `decision_choice:` mit einer Ja/Nein-Frage pro Option.
+
+Jede Anfrage hat ein Zeitlimit: standardmäßig 1,5 Sekunden bei einer gehosteten Decision-Verbindung oder 4 Sekunden bei einer Verbindung zu einem OpenAI-kompatiblen Chat-Modell oder einem lokalen Modell. Siehe [Zeitlimits](../connections/decision-models.md#time-limits). Ein lokales Reasoning-Modell wartet vor der Antwort ab, sofern du nicht **Auch Agenten absichern, die vor der Antwort laufen** einschaltest.
 
 <a id="answer-reuse"></a>
 
@@ -344,7 +346,7 @@ Der Prompt-Cache des Anbieters, der einen unveränderten Prompt-Anfang wiederver
 Die wahrscheinlichsten Ursachen, in dieser Reihenfolge:
 
 1. Es ist kein Decision-Modell ausgewählt. Jede Decision-Bedingung ist falsch. Der Editor zeigt unter jedem Feld, das eine verwendet, eine Warnung.
-2. Das Decision-Modell antwortet nicht: ein falscher Key, kein Guthaben oder ein Anfragelimit bei einem gehosteten Konto, ein gestopptes oder zu langsames lokales Modell oder ein installiertes Entscheidungsmodell, das nicht gestartet ist. Siehe die [Fehlerbehebung für Decision-Modelle](../connections/decision-models.md#troubleshooting).
+2. Das Decision-Modell antwortet nicht: ein falscher Key, kein Guthaben oder ein Anfragelimit bei einer gehosteten Verbindung, ein gestopptes oder zu langsames lokales Modell oder ein installiertes Entscheidungsmodell, das nicht gestartet ist. Siehe die [Fehlerbehebung für Decision-Modelle](../connections/decision-models.md#troubleshooting).
 3. Es ist ein Reasoning-Modell, das standardmäßig keine Prüfungen beantwortet, die vor der Antwort ausgeführt werden.
 4. Zu viele Aussagen in der Planungsphase, mehr als das Kontingent erlaubt.
 5. Es antwortet, aber unterhalb seiner Schwelle. Meist liegt das an der Formulierung.

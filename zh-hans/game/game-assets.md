@@ -31,7 +31,7 @@ Asset browser 里的 **Backgrounds** 和 **Sprites** 文件夹一开始是空的
 **Asset browser** 是游戏素材的文件管理器。从 **Settings**(设置) 打开：
 
 1. 打开 **Settings**。
-2. 切到 **Data**(数据) 选项卡。
+2. 切到 **游戏** 选项卡。
 3. 找到 **Game assets**(游戏素材)，点击 **Asset browser**。
 
 也可以从游戏里打开：
@@ -57,7 +57,7 @@ Marinara 会按[文件类型和大小](#file-types-and-sizes)里的规则检查�
 
 ### 从 Settings 上传
 
-1. 打开 **Settings**，切到 **Data** 选项卡。
+1. 打开 **设置**，切到 **游戏** 选项卡。
 2. 在 **Game assets** 里，从 **Type**(类型) 中选一个分类：**Music**、**Ambient**、**Sound effects**、**Sprites** 或 **Backgrounds**。
 3. 在 **Folder**(文件夹) 里设置目标位置，或者保留默认值。
 4. 点击 **Choose files**(选择文件)，选中你的文件。
@@ -98,6 +98,10 @@ Marinara 会按[文件类型和大小](#file-types-and-sizes)里的规则检查�
 - Intensity：`calm`、`tense`、`intense`。
 
 环境音、音效、立绘和背景的文件夹没有这条规则，子文件夹可以随意命名。
+
+### 设定所属的类别
+
+游戏设定属于以下类别之一：`fantasy`、`scifi`、`modern`、`wuxia`、`jazz_age` 或 `wasteland`。类别由创建游戏时使用的设定包决定。未使用设定包创建的游戏，则根据 **类型** 或 **设定** 中的名称确定类别，例如“高奇幻”或“赛博朋克城市”。以类别命名的文件夹，以及属于某一类别的自带背景（城市天际线属于 `modern`），只供同类游戏使用，因此奇幻游戏不会显示现代城市天际线。其他素材则共用。类型名称同时涉及两个类别（例如“都市奇幻”），或不属于任何类别时，会使用所有文件夹。
 
 ## 整理素材
 
@@ -152,30 +156,30 @@ Game mode 和 Roleplay(角色扮演) 的 **Sound cues**(音效提示) 靠文件�
 
 Marinara 会拿请求去和每个素材的分类、文件夹名、文件名和文件夹说明比对；如果是生成的音效，还会比对它的描述。使用能读取图片的嵌入模型，比如内置的 Nemotron-3.5-Embed-1B 时，还会比对背景图片的画面内容，因此文件名含糊不清的影响就小了。文件的含义要足够接近才会被选中。如果没有文件足够接近，Marinara 就会按词匹配，和关闭这项设置时一样。
 
-如果没有成功：在嵌入模型所在的账号里，用 **Test embedding**(测试嵌入) 测试它。**Marinara's own search** 不能在 Lite 版本或 Android 上运行，所以在这些环境里要选一个嵌入模型，否则只能按词匹配。
+如果没有成功：在嵌入模型所在的连接里，用 **测试嵌入** 测试它。**Marinara 自带的搜索** 不能在 Lite 版本或 Android 上运行，所以在这些环境里要选一个嵌入模型，否则只能按词匹配。
 
 <a id="generated-sound-effects-and-music"></a>
 
 ## 生成音效与音乐
 
-Game mode 可以通过 **Music & sound effects**(音乐与音效) 账号生成音效和音乐。可以选择 ElevenLabs、SunoAPI 或自定义兼容服务器。每段新音效或新曲目都会用到那个服务的账号。自带音频无需生成，始终可用。
+Game mode 可以通过 **音乐与音效** 连接生成音效和音乐。可以选择 ElevenLabs、SunoAPI 或自定义兼容服务器。每段新音效或新曲目都会用到那个服务的账号。自带音频无需生成，始终可用。
 
-**开始之前：** 你需要一个 **Music & sound effects** 账号。在 **Connections → Add account**(连接 → 添加账号) 里点击 **Music**，再点击你的服务。见[添加音乐与音效账号](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)。如果还没有这类账号，设置向导里的 **Game audio**(游戏音频) 卡片上会有一个 **Add account** 按钮，点击会打开同一个窗口。
+**开始之前：** 你需要一个 **音乐与音效** 连接。在 **资料库 → 连接 → 新建连接** 里点击 **音乐**，再点击你的服务。见[添加音乐与音效连接](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection)。如果还没有这类连接，设置向导里的 **游戏音频** 卡片上会有一个 **新建连接** 按钮，点击会打开同一个窗口。
 
-之后要修改这个账号：
+之后要修改这个连接：
 
-1. 在 **Connections** 里，用 **Edit model**(编辑模型) 打开这个账号的模型。
+1. 在 **连接** 里，用 **编辑模型** 打开这个连接的模型。
 2. 选择服务，填写密钥，再选择音乐和音效模型。SunoAPI 音乐还需要一个公开的 HTTPS 回调 URL。自定义服务器需要填写端点路径。
 3. 开启 **Sound-effect generation**(音效生成)、**Music generation**(音乐生成)，或同时开启两项。
-4. 保存账号。见[服务商设置和限制](../connections/providers-reference.md#music--sound-effects)。
+4. 保存连接。见[服务商设置和限制](../connections/providers-reference.md#music--sound-effects)。
 
 然后在创建游戏时开启它：
 
-1. 在设置向导的 **Features** 这一步，找到 **Game audio** 卡片。
-2. 在账号选项下选择你的账号，或者保留 **Use the default music & sound effects account**(使用默认的音乐与音效账号)。
+1. 在 **新建游戏** 设置页面，点击 **更多选项**，在 **功能** 下找到 **游戏音频**。
+2. 在连接选项下选择你的连接，或者保留 **使用默认音乐与音效连接**。
 3. 让 **Sound effects**(音效) 和 **Music**(音乐) 保持开启，或者关掉不想要的那一项。
 
-每个开关都要求所选账号已开启对应的功能。仅支持语音的 Audio 账号不会用于生成。
+每个开关都要求所选连接已开启对应的功能。仅支持语音的 Audio 连接不会用于生成。
 
 游戏过程中：
 

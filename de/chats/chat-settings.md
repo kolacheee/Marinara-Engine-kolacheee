@@ -59,6 +59,7 @@ Welche Abschnitte du siehst, hängt vom Chat-Modus ab. Den Abschnitt **Impersona
 - **Ruleset** (Regelsatz): Spielt den Chat nach einem Regelsatz für Tischrollenspiele, mit Würfelproben und Charakterbögen. Siehe [Roleplay: Mit einem Regelsatz spielen](../roleplay/rulesets.md). (Roleplay.)
 - **Party**: Ersetzt **Persona** und **Characters** und vereint beides an einer Stelle. (Game.)
 - **Gruppenchat**: Wer in einer Gruppe spricht. Siehe [Gruppenchats](group-chats.md). (Chats mit mehr als einem Charakter.)
+- **Szenario überschreiben**: Gibt diesem Chat ein eigenes Szenario anstelle des Szenarios des Charakters. Siehe [Szenario überschreiben](group-chats.md#scenario-override-roleplay). (Roleplay mit einem Charakter. In einer Gruppe befindet sich das Feld unter **Gruppenchat**.)
 - **Zugeordnete Regex-Skripte**: Steuert pro Chat die Regex-Skripte, die zu einem Charakter gehören. Siehe [Regex-Skripte](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting). (Nur sichtbar, wenn ein Charakter des Chats gebundene Skripte hat.)
 - **Chat-Variablen**: Benannter Text, den du mit `{{name}}` wiederverwendest. Siehe unten.
 - **Verknüpfte Chats**: Verknüpft einen Chat mit einem anderen. Siehe [Verknüpfte Chats](connected-chats.md).
@@ -66,8 +67,8 @@ Welche Abschnitte du siehst, hängt vom Chat-Modus ab. Den Abschnitt **Impersona
 - **Summaries**: Zeigt Zusammenfassungen zur Prüfung an und erstellt neue. Siehe [Memory Recall und Chat-Zusammenfassungen](../agents/memory.md#summaries-in-roleplay). (Wo Zusammenfassungen gelten.)
 - **Aktiver Kontext**: Zeigt die Lorebooks, Chat-Summary-Einträge und weiteren Kontext, die in diesem Chat aktiv sind. Siehe [Token-Budgets und Rekursion](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context) und [Welche Zusammenfassungen eine Antwort verwendet hat](../agents/memory.md#see-which-summaries-a-reply-used).
 - **Agents** (Agenten): Schaltet Helfer ein. Siehe [Agenten: KI-Helfer für deine Chats](../agents/agents-overview.md).
-- **Agent activity** (Agentenaktivität): Zeigt, was Agenten getan haben. Tracker neu ausführen, Agenten erneut versuchen oder stoppen, Tracker leeren. Siehe [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, mit eingeschalteten Agenten oder Advanced Memory.)
-- **Author's Notes** (Autorennotizen): Eine Notiz, die das Modell in jedem Zug liest. Siehe [Author's Notes](../roleplay/getting-started.md#authors-notes). (Roleplay.)
+- **Agentenaktivität**: Zeigt, was Agenten getan haben. Tracker neu ausführen, Agenten erneut versuchen oder stoppen, Tracker leeren. Siehe [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, mit eingeschalteten Agenten oder Advanced Memory.)
+- **Autorennotizen**: Eine Notiz, die das Modell in jedem Zug liest. Siehe [Author's Notes](../roleplay/getting-started.md#authors-notes). (Roleplay.)
 - **Hintergrund**: Das Hintergrundbild des Chats. In Roleplay gibt es dort auch **Wettereffekt**, womit du Regen, Schnee und anderes Wetter von Hand startest. (Roleplay, Game.)
 - **Galerie**: Die Bilder und Videos des Chats. Siehe [Die Chat-Galerie](chat-gallery.md).
 - **Widgets**: Welche HUD-Widgets im Spiel erscheinen. (Game.)
@@ -79,7 +80,7 @@ Welche Abschnitte du siehst, hängt vom Chat-Modus ab. Den Abschnitt **Impersona
 - **Translation** (Übersetzung): Automatische Übersetzung von Nachrichten. Siehe [Nachrichtenübersetzung](../integrations/message-translation.md).
 - **Nutzung**: Die Tokens, die dieser Chat verbraucht hat, und die Kosten, sofern der Dienst sie meldet. Siehe [Die Nutzung eines Chats ansehen](#see-what-a-chat-used).
 
-Conversation-Chats haben außerdem die Abschnitte Autonomous Messaging (Charaktere schreiben dir von sich aus zuerst), Commands (Aktionen, die Charaktere selbst ausführen), **Automatische Zusammenfassung** und Notizen. Sie werden in [Conversation Mode: Erste Schritte](../conversation/getting-started.md).
+Conversation-Chats haben außerdem die Abschnitte Autonomous Messaging (Charaktere schreiben dir von sich aus zuerst), Commands (Aktionen, die Charaktere selbst ausführen) und **Zusammenfassungen**. Sie werden in [Conversation Mode: Erste Schritte](../conversation/getting-started.md) behandelt.
 
 ## Das Modell für einen Chat wählen
 
@@ -127,7 +128,7 @@ Bei vielen Variablen klick auf **Alles im State Editor durchsuchen und bearbeite
 
 Ein Chat-Setup ist ein gespeichertes Bündel von Chat-Einstellungen, das du auf andere Chats anwenden kannst. Am Computer liegt die Chat-Setup-Leiste unter **Bearbeiten** oben im Panel. In Game erscheint sie nicht. Speichern, Anwenden, Importieren, Exportieren und das Festlegen eines Standards beschreibt [Chat-Setups](settings-profiles.md).
 
-## Hilfe, Tracker und Reset View
+## Hilfe, Tracker und Ansicht zurücksetzen
 
 Diese Schaltflächen sitzen in der Titelleiste.
 
@@ -136,9 +137,10 @@ Diese Schaltflächen sitzen in der Titelleiste.
 - **Favorite layout** (Lieblingsanordnung, die Stecknadel) speichert diese Anordnung für neue Chats. Siehe [Eine Anordnung für neue Chats wählen](windows-and-layouts.md#choose-a-layout-for-new-chats).
 - **Tracker-Panel** (der Würfel) schaltet das Panel in einem Roleplay-Chat mit Agenten oder Advanced Memory ein und aus. Es sitzt in der Titelleiste, egal ob die Chat-Einstellungen angedockt sind oder schweben. Der Schalter **Tracker-Panel** im **Schnellzugriff** (neben **Agenten** und **Übersetzen**) und der Eintrag **Tracker-Panel** unter **Agenten → Tracker-Steuerung** sind derselbe Schalter. Über „tracker“ in **Einstellung suchen** oder **Ctrl+K** findest du ihn. Am Computer öffnet sich das Panel neben dem Chat (auf einem iPad im Querformat über dem Rand des Chats). Auf einem Handy oder Tablet in beliebiger Ausrichtung öffnet es die Szenenleiste unter der oberen Leiste. Es ändert auch die Einstellung Tracker-Panel unter **Einstellungen → Roleplay → Tracker-Panel**.
 
-Ist das Tracker-Panel ausgeblendet, nutzen die Tracker am Computer das [Trackers-Fenster](../roleplay/hud-and-trackers.md#the-trackers-window). Ist neben deinen Nachrichten wenig Platz, erscheint es zunächst als kleine Schaltfläche **Trackers**. Mit dem Würfel blendest du das Tracker-Panel wieder ein.
+Ist das Tracker-Panel ausgeblendet, nutzen die Tracker am Computer das [Trackers-Fenster](../roleplay/hud-and-trackers.md#the-trackers-window). Ist neben deinen Nachrichten wenig Platz, erscheint es zunächst als kleine Schaltfläche **Tracker**. Mit dem Würfel blendest du das Tracker-Panel wieder ein.
 
 ## Fenster und Anordnungen
+
 
 <a id="popping-a-section-out-into-its-own-window"></a>
 <a id="control-windows-and-their-buttons"></a>

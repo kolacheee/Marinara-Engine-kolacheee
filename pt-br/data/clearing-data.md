@@ -42,7 +42,7 @@ Cada categoria exclui só o que a sua linha lista, exceto a pasta da galeria, in
 | **Lorebooks** | Todos os lorebooks, entradas e pastas. |
 | **Presets** | Todos os presets de prompt e pastas de presets, exceto o **Marinara's Universal Preset**, que volta à versão embutida. |
 | **Connections** | Todas as conexões salvas e as escolhas de modelo e de voz ligadas a elas. |
-| **Automation & add-ons** | Todas as configurações de agentes, ferramentas personalizadas, scripts de regex e suas pastas, e temas sincronizados. Não inclui Personal Extensions nem External Extensions. |
+| **Automação e complementos** | Todas as configurações de agentes, ferramentas personalizadas, scripts de regex e suas pastas, e temas sincronizados. Não inclui Personal Extensions nem External Extensions. |
 | **Media & assets** | Planos de fundo, avatares, sprites, galeria, vídeos de cena, fontes e arquivos de fontes de conhecimento. |
 
 Mais detalhes:
@@ -50,14 +50,14 @@ Mais detalhes:
 - **Chats & messages** também exclui swipes (várias respostas guardadas em uma mensagem), memórias, resultados de agentes, estado de jogo e imagens de chat.
 - **Characters** e **Personas** também excluem os modelos de avatar 2D e 3D.
 - **Presets** também exclui os seus grupos, seções e variáveis. O **Marinara's Universal Preset** permanece e se torna o padrão se outro preset era o padrão. As suas edições nele são substituídas pela versão embutida.
-- **Connections** também limpa as configurações de texto para fala e de fala para texto, os modelos que você escolheu para recursos e uma chave de API do Tripo salva na página **3D Avatars**.
+- **Conexões** também limpa as configurações de texto para fala e de fala para texto e os modelos que você escolheu para recursos.
 - **Automation & add-ons** também exclui resultados de agentes, memória de agentes, pastas de agentes e widgets de agentes na tela inicial.
 - **Media & assets** também exclui a lista de recursos e as imagens de chat.
 - Arquivos de fontes de conhecimento são arquivos que você enviou para agentes de conhecimento. Temas sincronizados são os seus temas personalizados salvos no Marinara, incluindo os temas iniciais que você baixou. Você pode baixar os temas iniciais de novo na galeria de temas.
 
 Algumas categorias excluem arquivos que seus nomes não sugerem. **Chats & messages** exclui a pasta `gallery` inteira, incluindo as imagens de galeria de personagens e personas, mesmo que você não tenha marcado **Characters** nem **Personas**.
 
-Limpar não toca nas suas outras configurações, na pasta `backups/` nem no arquivo `.encryption-key`. Também deixa intactos as Personal Extensions, os recursos do Game Mode, os emojis e stickers personalizados, o seu som de notificação, as imagens de lorebooks, presets, agentes e conexões e os arquivos de memória de longo prazo. Veja [Onde o Marinara guarda os seus dados](where-data-is-stored.md).
+Limpar não toca nas suas outras configurações, na pasta `backups/` nem no arquivo `.encryption-key`. Também deixa intactos as Personal Extensions, os recursos do Game Mode, os emojis e stickers personalizados, o seu som de notificação, as imagens de lorebooks, presets, agentes e conexões e os arquivos mantidos pelos agentes instalados, como memórias de longo prazo e clipes de chamadas. Veja [Onde o Marinara guarda os seus dados](where-data-is-stored.md).
 
 ## A Professor Mari permanece
 

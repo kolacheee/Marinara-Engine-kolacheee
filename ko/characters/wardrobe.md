@@ -108,10 +108,10 @@ Character Tracker가 의상과 모습을 바꾸게 할 수 있습니다. 해당 
 
 ## 옷장 가져오기와 내보내기
 
-**Wardrobe**에서 **Import / Export**(가져오기 / 내보내기)를 클릭해 **Import / Export wardrobe**(옷장 가져오기 / 내보내기)를 여세요.
+**Wardrobe** 제목 옆의 **⋯** 메뉴를 여세요.
 
-- **Export JSON**(JSON 내보내기)은 카드의 의상과 변신을 JSON 파일 하나로 다운로드합니다. **Include N pictures**(그림 N개 포함)를 체크하면 참조 그림과 아바타 그림도 파일에 들어가 크기가 커집니다. N은 그림 수입니다.
-- **Import JSON**(JSON 가져오기)은 Marinara 옷장 내보내기 파일, Slurp 옷장, 캐릭터 카드 JSON 또는 의상 목록에서 항목을 불러옵니다. 상자에 파일을 놓거나 JSON을 붙여넣은 다음 **Preview items**(항목 미리보기)를 클릭하세요. 원하는 항목을 체크하고 **Import N items**(항목 N개 가져오기)를 클릭하세요. 기존 항목 뒤에 추가하는 대신 교체하려면 **Replace current wardrobe**(현재 옷장 교체)를 켜세요.
+- **Export JSON**(JSON 내보내기)은 카드의 의상과 변신을 JSON 파일 하나로 다운로드합니다. **Export JSON with N pictures**(이미지 N개를 포함해 JSON 내보내기)(N은 그림 수)는 참조 그림과 아바타 그림도 파일에 담으므로 크기가 커집니다.
+- **Import JSON file…**(JSON 파일 가져오기…)는 Marinara 옷장 내보내기 파일, Slurp 옷장, 캐릭터 카드 JSON 또는 의상 목록에서 항목을 불러옵니다. **Paste JSON…**(JSON 붙여넣기…)는 같은 텍스트를 클립보드에서 가져옵니다. 어느 쪽이든 **Wardrobe** 섹션 안에 바로 목록이 열립니다. 원하는 항목을 체크하고 추가하세요.
 
 100개 한도를 넘는 항목은 제외됩니다. 가져온 항목을 유지하려면 **Save**를 클릭하세요.
 

@@ -44,6 +44,14 @@ Une liste de plus de 10 clés n'affiche que les 10 premières. Clique sur **Show
 
 Par exemple, une entrée nommée `Silverhaven`, avec les clés `Silverhaven` et `the capital` et le contenu `Silverhaven is the mountain capital. Its people mine blue crystal and distrust outsiders.`, parvient à l'IA dès que l'une des deux clés apparaît dans le chat récent.
 
+### Écrire le contenu avec la baguette
+
+Le bouton baguette au-dessus de **Contenu** écrit le texte pour toi. Donne d'abord un nom à l'entrée et ajoute les notes que l'IA doit utiliser, par exemple quelques mots dans **Contenu** ou **Description**. Marinara demande 50–200 mots, ou à peu près autant que dans **Contenu** s'il en contient davantage. Si l'entrée n'a pas de clés principales et n'est pas **Constante** (voir [Choisir un type d'entrée](#choose-an-entry-type)), la baguette propose aussi des clés.
+
+L'IA lit aussi le nom et la description du lorebook, ainsi que ses autres entrées. Les entrées que le texte de ton brouillon activerait et les entrées **Constante** sont envoyées avec leur contenu, dans la limite de la place disponible et de leurs propres filtres. Seuls les noms des autres sont envoyés, et les entrées désactivées ne sont pas envoyées.
+
+Le résultat s'enregistre tout seul, comme quand tu écris. Si tu modifies **Contenu** pendant que la baguette travaille, ton texte reste. La baguette utilise le même modèle que celle des fiches. Voir [Écrire un champ de fiche avec la baguette](../characters/creating-and-editing-characters.md#write-a-card-field-with-the-wand).
+
 ### Règles de correspondance
 
 Par défaut, une clé correspond dès qu'elle apparaît quelque part dans le chat récent, sans distinction de majuscules ni de minuscules. Trois interrupteurs sous les clés dans le panneau de l'entrée modifient ce comportement. Tous trois sont désactivés par défaut. Sur un téléphone ou une tablette tenue à la verticale, ils sont repliés : touche **Options de correspondance** sous **Correspondance** pour les voir.
@@ -55,6 +63,8 @@ Par défaut, une clé correspond dès qu'elle apparaît quelque part dans le cha
 Dans la disposition classique, **Mots entiers** et **Sensible à la casse** se trouvent dans l'entrée dépliée, et la regex est une icône sur la ligne (infobulle **Activer la correspondance regex des clés**) qui devient orange quand l'option est active.
 
 N'utilise **Clés regex** que si tu connais les expressions régulières. Chaque motif s'exécute avec un court délai limite, et un motif trop long à s'exécuter ne correspond à rien : garde donc des motifs simples. Par exemple, `\bVlad(?:'s)?\b` correspond à "Vlad" et à "Vlad's".
+
+<a id="choose-an-entry-type"></a>
 
 ## Choisir un type d'entrée
 
@@ -70,12 +80,12 @@ Pour une entrée **Selective**, ajoute des **Clés secondaires** et choisis la *
 
 | Logique | L'entrée part quand |
 | --- | --- |
-| **AND Any** | Au moins une clé secondaire apparaît aussi. |
-| **AND All** | Toutes les clés secondaires apparaissent aussi. |
-| **NOT Any** | Aucune clé secondaire n'apparaît. |
-| **NOT All** | Les clés secondaires n'apparaissent pas toutes ensemble. |
+| **ET au moins une** | Au moins une clé secondaire apparaît aussi. |
+| **ET toutes** | Toutes les clés secondaires apparaissent aussi. |
+| **PAS une seule** | Aucune clé secondaire n'apparaît. |
+| **PAS toutes** | Les clés secondaires n'apparaissent pas toutes ensemble. |
 
-Par exemple, la clé principale `king` avec la clé secondaire `Silverhaven` et **AND Any** ne part que si le chat mentionne les deux.
+Par exemple, la clé principale `king` avec la clé secondaire `Silverhaven` et **ET au moins une** ne part que si le chat mentionne les deux.
 
 Si ça n'a pas marché : une entrée **Normal** sans clé n'a rien à faire correspondre. Ajoute des clés, ou passe-la en **Constant**. Une entrée sans clé peut encore être retrouvée par le sens, mais seulement si la [recherche sémantique](semantic-search.md) est complètement configurée.
 
@@ -93,7 +103,7 @@ Ces contrôles décident de l'endroit où une entrée activée est placée dans 
 | **Depth** (profondeur) | N'apparaît que pour **@ Depth**. Le nombre de messages à remonter, depuis le dernier, pour placer l'entrée. 4 par défaut. |
 | **Ordre** | L'ordre quand plusieurs entrées s'activent. Un nombre plus petit passe en premier et est conservé quand le budget est trop petit pour toutes les entrées. 100 par défaut. |
 
-**Avant les définitions du personnage** et **Après les définitions du personnage** placent les entrées là où le preset situe ses marqueurs de lorebook. Un **Lorebook Marker (All)** ajoute les positions qu'aucun marqueur précédent n'a ajoutées. S'il est le seul marqueur, il ajoute les deux ensemble. Le preset intégré **Marinara's Universal Preset** en contient un avant l'historique du chat. Voir [Sections et marqueurs](../prompts/presets.md#sections-and-markers).
+**Avant les définitions du personnage** et **Après les définitions du personnage** placent les entrées là où le preset situe ses marqueurs de lorebook. Un **Marqueur de lorebook (tous)** ajoute les positions qu'aucun marqueur précédent n'a ajoutées. S'il est le seul marqueur, il ajoute les deux ensemble. Le preset intégré **Marinara's Universal Preset** en contient un avant l'historique du chat. Voir [Sections et marqueurs](../prompts/presets.md#sections-and-markers).
 
 **Rôle** se trouve sous **Position**. Il étiquette le texte inséré **Système**, **Utilisateur** ou **Assistant**, ne compte que pour **@ Profondeur**, et vaut **Système** par défaut.
 
@@ -128,7 +138,7 @@ Les champs **Timing** (déclenchement) règlent le comportement sur plusieurs me
 
 ## Activation par Decision
 
-Le champ **Decision** (décision) laisse ton modèle de décision, un petit modèle qui répond à des questions par oui ou par non, déterminer si une entrée s'applique. Écris un énoncé sur le chat récent, comme `In the latest message, a dragon is physically present`, et choisis un mode.
+Le champ **Décision** laisse ton modèle de décision, un petit modèle qui répond à des questions par oui ou par non, déterminer si une entrée s'applique. Écris un énoncé sur le chat récent, comme `In the latest message, a dragon is physically present`, et choisis un mode.
 
 | Mode | Effet |
 | --- | --- |
@@ -138,7 +148,7 @@ Le champ **Decision** (décision) laisse ton modèle de décision, un petit mod�
 
 Tu peux utiliser des macros comme `{{user}}` et `{{char}}` dans l'énoncé.
 
-Avant de commencer : choisis un modèle de décision sous **Decision model** (modèle de décision) dans le panneau **Connections** (Connexions). Sans modèle de décision, ou sans réponse, l'énoncé compte comme non. L'éditeur t'avertit quand aucun n'est défini.
+Avant de commencer : clique sur **Décision** dans l'onglet **Tâches** du panneau **Connexions** et choisis un modèle. Sans modèle de décision, ou sans réponse, l'énoncé compte comme non. L'éditeur t'avertit quand aucun n'est défini.
 
 - Une entrée **Exiger** ne s'active alors pas de nouveau, mais une entrée encore **Persistant** reste active.
 - Un énoncé **Déclencher** n'active alors pas l'entrée, mais ses clés peuvent toujours l'activer.
@@ -207,7 +217,7 @@ Les habitudes qui gardent un lorebook léger :
 - Construis les grands univers en arbre. Ajoute une entrée pivot pour un ensemble, par exemple une entrée The Empire qui liste ses membres, à côté d'une entrée pour chaque membre.
 - Garde **Empêcher la récursion** activé sur les pivots. Sinon, nommer l'ensemble tire d'un coup l'entrée complète de chaque membre dans le prompt.
 
-Prends par exemple la règle qui dit comment le méchant peut être tué, un fait que l'IA a tendance à oublier. Passe l'entrée en **Selective** avec **AND Any**, **Mots entiers** activé et **Order** 10. Utilise les clés principales `weakness`, `kill`, `destroy`, `stake` et les clés secondaires `Vlad`, `the count`. Les clés secondaires la gardent muette quand l'équipe tue un loup. **Mots entiers** empêche `stake` de correspondre à "mistake". La faible valeur de **Ordre** lui évite d'être écartée quand de nombreuses entrées s'activent.
+Prends par exemple la règle qui dit comment le méchant peut être tué, un fait que l'IA a tendance à oublier. Passe l'entrée en **SÉLECTIVE** avec **ET au moins une**, **Mots entiers** activé et **Ordre** 10. Utilise les clés principales `weakness`, `kill`, `destroy`, `stake` et les clés secondaires `Vlad`, `the count`. Les clés secondaires la gardent muette quand l'équipe tue un loup. **Mots entiers** empêche `stake` de correspondre à "mistake". La faible valeur de **Ordre** lui évite d'être écartée quand de nombreuses entrées s'activent.
 
 La configuration d'un lorebook (global, lié ou intégré) détermine quels chats l'utilisent. Pour les détails, voir [Vue d'ensemble des lorebooks](overview.md) et [Lier des lorebooks à des personnages et à des personas](linking-to-characters.md).
 
@@ -292,7 +302,7 @@ Les dossiers ne s'affichent comme des groupes que si la liste est triée par **O
 | Symptôme | Solution |
 | --- | --- |
 | Une entrée ne part jamais. | Donne-lui des clés ou passe-la en **Constant**. Vérifie que le lorebook est activé et actif dans le chat. |
-| Une clé fonctionnait, puis a cessé. | Marinara n'analyse que les derniers messages (**Scan Depth**, profondeur d'analyse, 2 par défaut). Augmente **Scan Depth**, ajoute du **Sticky**, ou passe l'entrée en **Constant**. |
+| Une clé fonctionnait, puis a cessé. | Marinara n'analyse que les derniers messages (**Profondeur d'analyse**, profondeur d'analyse, 2 par défaut). Augmente **Profondeur d'analyse**, ajoute du **Persistant**, ou passe l'entrée en **Constante**. |
 | Une entrée part dans les mauvaises scènes. | Utilise **Mots entiers**, des clés secondaires **Selective**, ou un filtre de personnage. |
 | Du lore important est écarté. | Donne-lui un **Ordre** plus bas ou augmente le **Budget de tokens**. **Contexte actif**, dans **Réglages du chat**, montre ce qui a été écarté, et pourquoi. Voir [Budgets de tokens et récursivité des lorebooks](token-budgets.md). |
 | L'IA ignore une entrée. | Vérifie dans **Contexte actif** qu'elle s'est bien activée. Un fait placé loin du dernier message a moins d'influence qu'un fait placé près de celui-ci avec **@ Profondeur**. |

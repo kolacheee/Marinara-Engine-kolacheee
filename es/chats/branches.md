@@ -60,7 +60,7 @@ El gráfico se actualiza cuando creas una rama, renombras o eliminas un chat, y 
 ### Renombrar una rama
 
 1. En **Ramas de chat**, haz clic en el botón del lápiz de la fila de la rama.
-2. En el cuadro de diálogo **Rename Branch** (Renombrar rama) ("Set a display name for this chat branch."), escribe un nombre nuevo.
+2. En el cuadro de diálogo **Renombrar rama** ("Set a display name for this chat branch."), escribe un nombre nuevo.
 3. Haz clic en **Rename** (Renombrar).
 
 Un nombre vacío o sin cambios se ignora.
@@ -68,11 +68,11 @@ Un nombre vacío o sin cambios se ignora.
 ### Eliminar una rama
 
 1. En **Ramas de chat**, haz clic en el botón de la papelera de la fila de la rama.
-2. En el cuadro de diálogo **Delete Branch** (Eliminar rama) ("¿Eliminar esta rama? Irá a Eliminados recientemente, donde podrás restaurarla durante 30 días."), haz clic en **Delete** (Eliminar).
+2. En el cuadro de diálogo **Eliminar rama** ("¿Eliminar esta rama? Irá a Eliminados recientemente, donde podrás restaurarla durante 30 días."), haz clic en **Eliminar**.
 
 Esto quita solo esa rama y sus mensajes. Las demás ramas se quedan.
 
-Con dos ramas o más, aparece **Delete All Branches** (Eliminar todas las ramas) en la parte inferior de la sección. Pregunta "¿Eliminar las N ramas? Irán a Eliminados recientemente, donde podrás restaurarlas durante 30 días." Confirma con **Eliminar todos**. También puedes empezar desde la lista de chats: al eliminar un chat con ramas, se ofrecen **Delete This Branch Only** (Eliminar solo esta rama) y **Delete All N branches** (Eliminar las N ramas). Consulta [Gestionar tu lista de chats](managing-chats.md#delete-a-chat).
+Con dos ramas o más, aparece **Eliminar todas las ramas** en la parte inferior de la sección. Pregunta "¿Eliminar las N ramas? Irán a Eliminados recientemente, donde podrás restaurarlas durante 30 días." Confirma con **Eliminar todos**. También puedes empezar desde la lista de chats: al eliminar un chat con ramas, se ofrecen **Eliminar solo esta rama** y **Eliminar las N ramas**. Consulta [Gestionar tu lista de chats](managing-chats.md#delete-a-chat).
 
 ### Importar un archivo como rama nueva
 

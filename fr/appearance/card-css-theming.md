@@ -10,7 +10,7 @@ Les termes utilisés dans ce guide :
 - Le **CSS de fiche** est du CSS intégré dans une fiche. Il habille les messages de cette fiche.
 - **Card theming** (thème de fiche) est la commande, propre à chaque chat, qui active le CSS de fiche. Elle se trouve dans **Chat settings → Characters** (réglages du chat → personnages), ou dans **Party** (équipe) en Game mode.
 - Un **sélecteur** est la partie d'une règle CSS qui choisit les éléments à styliser. Une espace entre deux sélecteurs signifie "à l'intérieur de" : `.a .b` correspond donc à un `.b` situé dans un `.a`.
-- Une **mise en page** décrit la disposition des messages. Conversation propose des lignes, **Linear**, et des bulles, **Bubbles**.
+- Une **Disposition** décrit la disposition des messages. Conversation propose des lignes, **Linéaire**, et des bulles, **Bulles**.
 
 ## Démarrage rapide
 
@@ -45,7 +45,7 @@ Tu ajoutes le CSS à la fiche, puis tu l'actives dans le chat.
 
 Les messages du personnage changent aussitôt.
 
-Si ça n'a pas marché : les boutons **Disabled**, **Exclusive** et **Chat** n'apparaissent que si un personnage actif du chat a du CSS dans son champ **Creator notes**. Le CSS d'un persona seul ne les fait pas apparaître : le thème d'un persona a donc besoin, lui aussi, d'un personnage du chat avec un bloc `<style>`. Vérifie que ton bloc `<style>` a bien été enregistré.
+Si ça n'a pas marché : les boutons **Désactivé**, **Exclusif** et **Chat** n'apparaissent que si un personnage actif du chat a du CSS dans son champ **Notes du créateur**. Le CSS d'un persona seul ne les fait pas apparaître : le thème d'un persona a donc besoin, lui aussi, d'un personnage du chat avec un bloc `<style>`. Vérifie que ton bloc `<style>` a bien été enregistré. Dans les chats Roleplay, **Colorer les noms des personnages dans le texte** se trouve dans **Personnages**, sous **Ajouter un personnage**.
 
 Le nom brille en rose et le texte passe au rose pâle, dans toutes les mises en page. La règle de bulle ajoute un dégradé violet et une bordure rose. `.mari-message-bubble` n'existe que dans la mise en page **Bubbles** et en roleplay : dans **Linear**, la mise en page Conversation par défaut, la règle de bulle ne produit donc rien.
 
@@ -140,7 +140,7 @@ Roleplay et Conversation reposent sur la même structure. Tiens-t'en aux classes
 | `[data-card-css] p`, `[data-card-css] span` | Les paragraphes et les éléments span en ligne dans le texte. |
 | `[data-grouped]` | Les messages qui prolongent ceux du même personnage. Conversation uniquement. Utilise `[data-card-css]:not([data-grouped])` pour le premier message d'un groupe. |
 
-Pour changer de mise en page, ouvre **Settings → Appearance → Conversation presentation → Chat layout** (Paramètres → Apparence → Présentation de Conversation → Disposition du chat). En **Linear**, stylise `.mari-message-content` (le texte) et `[data-card-css]` (la ligne), puisqu'il n'y a pas de bulle.
+Pour changer de mise en page, ouvre **Paramètres → Conversation → Disposition Conversation → Disposition du chat**. En **Linéaire**, stylise `.mari-message-content` (le texte) et `[data-card-css]` (la ligne), puisqu'il n'y a pas de bulle.
 
 Une bulle stylisée :
 
@@ -209,7 +209,7 @@ La carte du panneau contextuel est l'élément de portée. Vise-la avec `[data-c
 | `[data-card-css] .mari-about-me-avatar` | Le conteneur de l'avatar agrandi. Utilise `... > div` pour le cercle. |
 | `[data-card-css] .mari-about-me-status` | Le point du statut de présence (personnages uniquement). |
 | `[data-card-css] .mari-about-me-name` | Le titre du nom affiché. |
-| `[data-card-css] .mari-about-me-handle` | La ligne secondaire en @nom, affichée quand un nom affiché Convo diffère. |
+| `[data-card-css] .mari-about-me-handle` | La ligne secondaire en @nom, affichée quand un nom affiché Conversation diffère. |
 | `[data-card-css] .mari-about-me-presence` | La ligne de statut ou d'activité (personnages uniquement). |
 | `[data-card-css] .mari-about-me-box` | Le cadre conteneur du About me. |
 | `[data-card-css] .mari-about-me-label` | La légende "ABOUT ME". |
@@ -426,5 +426,5 @@ Output a single <style> block I can paste into Creator Notes.
 ## Guides associés
 
 - [Réglages d'apparence](appearance-settings.md)
-- [Thèmes CSS personnalisés (bibliothèque de thèmes)](custom-css-themes.md)
+- [Thèmes CSS personnalisés](custom-css-themes.md)
 - [Créer et modifier des personnages](../characters/creating-and-editing-characters.md)

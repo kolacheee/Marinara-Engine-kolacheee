@@ -108,10 +108,10 @@ Tags que não são palavras-chave só rotulam os itens para você e para os agen
 
 ## Importar ou exportar um guarda-roupa
 
-Clique em **Import / Export** (importar / exportar) no **Wardrobe** para abrir **Import / Export wardrobe** (importar / exportar guarda-roupa).
+Abra o menu **⋯** ao lado do título **Guarda-roupa**.
 
-- **Export JSON** (exportar JSON) baixa as roupas e transformações do card em um único arquivo JSON. Marque **Include N pictures** (incluir N imagens; N é o número de imagens) para colocar as imagens de referência e de avatar dentro do arquivo, o que o deixa maior.
-- **Import JSON** (importar JSON) carrega itens de uma exportação de guarda-roupa do Marinara, de um guarda-roupa do Slurp, de um JSON de card de personagem ou de uma lista de roupas. Solte os arquivos na caixa ou cole JSON e clique em **Preview items** (prévia dos itens). Marque os itens que quiser e clique em **Import N items** (importar N itens). Ative **Replace current wardrobe** (substituir o guarda-roupa atual) para substituir os itens em vez de adicionar depois deles.
+- **Exportar JSON** baixa as roupas e transformações do card em um único arquivo JSON. **Exportar JSON com N imagens** (N é o número de imagens) também coloca as imagens de referência e de avatar dentro do arquivo, o que o deixa maior.
+- **Importar arquivo JSON…** carrega itens de uma exportação de guarda-roupa do Marinara, de um guarda-roupa do Slurp, de um JSON de card de personagem ou de uma lista de roupas. **Colar JSON…** recebe o mesmo texto da área de transferência. Nos dois casos, uma lista abre na própria seção **Guarda-roupa**: marque os itens que quiser e adicione-os.
 
 Itens acima do limite de 100 ficam de fora. Clique em **Save** para manter os itens importados.
 

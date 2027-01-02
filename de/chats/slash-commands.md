@@ -9,7 +9,7 @@ Ein Slash-Befehl ist eine Abkürzung, die du mit `/` beginnend ins Nachrichtenfe
 
 Wenn ein Befehl nicht ausgeführt werden kann, zum Beispiel weil ein Name falsch geschrieben ist, sagt Marinara dir den Grund und setzt deinen Text samt angehängten Dateien wieder ins Feld. Korrigiere ihn und schick ihn noch einmal ab.
 
-Sobald du `/` tippst, erscheint über dem Feld ein Menü mit passenden Befehlen. Jede Zeile zeigt das Befehlsformat und eine kurze Beschreibung. Klick auf eine Zeile, um sie ins Feld einzusetzen, ergänze bei Bedarf weiteren Text und schick ihn ab. Wenn du nach einem Befehlsnamen ein Leerzeichen tippst, bleibt die Zeile sichtbar, damit du das Format weiter lesen kannst. Das erste <kbd>Enter</kbd> schließt dann nur das Menü. Auch der Platzhaltertext des Feldes weist auf die Befehle hin: **Write your response, / for commands** in Roleplay und „Message @Alice, / for commands“ in Conversation. Das Plus-Menü neben dem Feld bietet die häufigsten Befehle als Einträge an. Die meisten öffnen ein Formular, das den Befehl für dich ausfüllt. Siehe [Das Plus-Menü](sending-and-streaming.md#the-plus-menu). Dazu gehören in beiden Modi `/hide`, `/unhide`, `/goto`, `/scene` und `/prompt`. In Roleplay kommen `/as`, `/dm`, `/html` und die `/impersonate`-Befehle hinzu.
+Sobald du `/` tippst, erscheint über dem Feld ein Menü mit passenden Befehlen. Jede Zeile zeigt das Befehlsformat und eine kurze Beschreibung. Klick auf eine Zeile, um sie ins Feld einzusetzen, ergänze bei Bedarf weiteren Text und schick ihn ab. Wenn du nach einem Befehlsnamen ein Leerzeichen tippst, bleibt die Zeile sichtbar, damit du das Format weiter lesen kannst. Das erste <kbd>Enter</kbd> schließt dann nur das Menü. Auch der Platzhaltertext des Feldes weist auf die Befehle hin: **Schreib deine Antwort · / für Befehle** in Roleplay und „Message @Alice, / for commands“ in Conversation. Auf dem Handy ist das Feld dafür zu schmal. Dort steht nur **Message…** oder **Write…**; mit `/` öffnet sich das Menü trotzdem. Das Plus-Menü neben dem Feld bietet die häufigsten Befehle als Einträge an. Die meisten öffnen ein Formular, das den Befehl für dich ausfüllt. Siehe [Das Plus-Menü](sending-and-streaming.md#the-plus-menu). Dazu gehören in beiden Modi `/hide`, `/unhide`, `/goto`, `/scene` und `/prompt`. In Roleplay kommen `/as`, `/dm`, `/html` und die `/impersonate`-Befehle hinzu.
 
 In den Tabellen steht das Format jedes Befehls in seiner Zeile. Ersetze Platzhalter in eckigen Klammern wie `[name]` oder `[range]` durch deine eigenen Werte und tippe die Klammern nicht mit. Mit `(optional)` markierte Angaben kannst du weglassen. Ein `|` trennt Alternativen. Viele Befehle haben kürzere Aliasse, etwa `/cont` für `/continue`. Um alle Befehle in der App zu sehen, tippst du:
 
@@ -17,9 +17,9 @@ In den Tabellen steht das Format jedes Befehls in seiner Zeile. Ersetze Platzhal
 /help
 ```
 
-Manche Befehle laufen in deinem Browser und kosten nichts. Andere lassen das Modell Text schreiben. Das läuft über dein Konto und verbraucht unter Umständen Tokens (die Einheiten, die Dienste zählen und abrechnen).
+Manche Befehle laufen in deinem Browser und kosten nichts. Andere lassen das Modell Text schreiben. Das läuft über deine Verbindung und verbraucht unter Umständen Tokens (die Einheiten, die Dienste zählen und abrechnen).
 
-Slash-Befehle funktionieren in den Nachrichtenfeldern von Conversation und Roleplay. In Game funktioniert nur ein bloßes `/illustrate` (oder `/ill`) ohne Bereich und ohne Prompt, und auch nur, wenn Game-Illustrationen mit einem Bildkonto eingerichtet sind. Alles andere, was mit einem Schrägstrich beginnt, wird als normaler Text gesendet. In Roleplay und Conversation brauchen die Befehle `/photo`, `/illustrate`, `/selfie` und `/video` den Illustrator-Agenten und erscheinen nur, wenn er installiert ist.
+Slash-Befehle funktionieren in den Nachrichtenfeldern von Conversation und Roleplay. In Game funktioniert nur ein bloßes `/illustrate` (oder `/ill`) ohne Bereich und ohne Prompt, und auch nur, wenn Game-Illustrationen mit einer Bildverbindung eingerichtet sind. Alles andere, was mit einem Schrägstrich beginnt, wird als normaler Text gesendet. In Roleplay und Conversation brauchen die Befehle `/illustrate`, `/selfie` und `/video` den Illustrator-Agenten und erscheinen nur, wenn er installiert ist.
 
 Mehrere Befehle arbeiten mit Nachrichtennummern. Marinara zählt ab der ersten Nachricht im Chat als Nummer 1. `/goto`, `/hide` und `/unhide` verwenden diese Nummern. **Show message numbers** (Nachrichtennummern anzeigen) blendet sie ein. Siehe [Aktionen für Nachrichten](messages.md#message-display-toggles).
 
@@ -31,7 +31,9 @@ Diese Befehle funktionieren in Conversation und Roleplay.
 | --- | --- |
 | `/help` | Listet alle Slash-Befehle auf. |
 | `/send` | Postet eine Nachricht im Namen deiner Persona, ohne eine Antwort anzufordern. Makros werden eingesetzt, wie bei **Send**. Format: `/send [message]`. |
-| `/continue` | Hängt weiteren Text an die letzte KI-Antwort an, ohne neue Nachricht. Auch `/cont`. **Settings → General → Responses → Add a new line before /continue text** legt fest, ob der Text nach einer Leerzeile beginnt oder direkt an der Abbruchstelle. |
+| `/continue` | Hängt weiteren Text an die letzte KI-Antwort an, ohne neue Nachricht. Auch `/cont`. **Einstellungen → Chatten → Antworten → Vor dem Text von Weiterschreiben eine neue Zeile einfügen** legt fest, ob der Text nach einer Leerzeile beginnt oder direkt an der Abbruchstelle. |
+| `/swipe` | Erstellt einen neuen Swipe der letzten KI-Antwort, wie **Neu generieren** und wie `/swipe` in SillyTavern. Text im Nachrichtenfeld wird nicht als Anweisung verwendet. Siehe [Neu generieren, fortsetzen und erneut versuchen](messages.md#regenerate-continue-and-retry). |
+| `/del` | Löscht die letzte Nachricht oder die letzten paar, wie `/del` in SillyTavern. Fragt wie **Löschen** zuerst nach: Bei einer Nachricht öffnet sich der Dialog **Nachricht löschen**, bei mehreren die Auswahlleiste mit diesen Nachrichten, und du drückst **Ausgewählte löschen**. Format: `/del [count (optional)]`. Siehe [Eine Nachricht löschen](messages.md#delete-a-message). |
 | `/goto` | Scrollt den Chat zu einer Nachrichtennummer. Auch `/jump`, `/scroll`. Format: `/goto [number]`. |
 | `/hide` | Verbirgt Nachrichten in kommenden Zügen vor dem Modell. Format: `/hide [range] [name (optional)]`. |
 | `/unhide` | Schickt verborgene Nachrichten wieder an das Modell. Format: `/unhide [range] [name (optional)]`. |
@@ -83,6 +85,7 @@ Setz Namen mit Leerzeichen in Anführungszeichen. Die älteren Formen mit dem Na
 | `/impersonate_draft` | Schreibt die Antwort deiner Persona zum Bearbeiten vor dem Senden ins Nachrichtenfeld. Nichts wird gepostet. Auch `/impd`, `/imp_draft`. Format: `/impersonate_draft [direction (optional)]`. |
 | `/impersonate_post` | Schreibt und postet die Antwort deiner Persona sofort, unabhängig von **Result goes to**. Auch `/impp`, `/imp_post`. Format: `/impersonate_post [direction (optional)]`. |
 | `/impersonate_prompt` | Legt die Anweisung fest, die `/impersonate` in diesem Chat verwendet. Auch `/imp_prompt`. Format: `/impersonate_prompt [prompt or reset]`. |
+| `/note` | Nur in Roleplay. Setzt die Autorennotiz dieses Chats, wie `/note` in SillyTavern. Ohne Text zeigt es die Notiz an. Auch `/authors_note`. Format: `/note [text (optional)]`. Siehe [Autorennotizen](../roleplay/getting-started.md#authors-notes). |
 
 Die meisten davon funktionieren in Roleplay am besten. Die `/impersonate`-Befehle stehen in Conversation nicht zur Verfügung.
 

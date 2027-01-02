@@ -47,7 +47,7 @@
 }
 ```
 
-`:root { … }`에는 모든 색상 구성에 적용되는 설정을 넣습니다. `[data-theme="dark"] { … }`에는 Dark(다크)에만, `[data-theme="light"] { … }`에는 Light(라이트)에만 적용되는 설정을 넣습니다. 작업 중 전체 토큰 목록을 보려면 편집기 아래의 **CSS Variable Reference**(CSS 변수 참조)를 열거나 아래의 [색상 토큰](#colour-tokens)을 참고하세요.
+`:root { … }`에는 모든 색상 구성에 적용되는 설정을 넣습니다. `[data-theme="dark"] { … }`에는 Dark(다크)에만, `[data-theme="light"] { … }`에는 Light(라이트)에만 적용되는 설정을 넣습니다. 작업 중 전체 토큰 목록을 보려면 편집기 아래의 **CSS variable reference**(CSS 변수 참조)를 열거나 아래의 [색상 토큰](#colour-tokens)을 참고하세요.
 
 ### 그림과 폰트 추가하기
 
@@ -168,7 +168,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 
 |토큰|용도|
 | --- | --- |
-| `--mari-text-outline`                                                                                                                                                                                                        | 메시지 텍스트 윤곽선. 예를 들어 `0`은 끄기, `1px #3b2a1a`는 윤곽선 지정입니다. 설정하지 않으면 사용자의 Text Outline(텍스트 윤곽선 / 스트로크) 설정을 따릅니다 |
+| `--mari-text-outline`                                                                                                                                                                                                        | 메시지 텍스트 윤곽선. 예를 들어 `0`은 끄기, `1px #3b2a1a`는 윤곽선 지정입니다. 설정하지 않으면 사용자의 Text outline(텍스트 윤곽선 / 스트로크) 설정을 따릅니다 |
 | `--mari-dialogue-color`                                                                                                                                                                                                      | 캐릭터나 페르소나 자체 대사 색상이 없을 때의 대사 색상(자체 색상이 있으면 여전히 우선) |
 | `--mari-chat-font-size`                                                                                                                                                                                                      | 메시지 텍스트 크기. Accessibility(접근성)의 최솟값은 계속 적용됩니다 |
 | `--mari-composer-placeholder`                                                                                                                                                                                                | 메시지 입력란 플레이스홀더를 따옴표로 묶은 문자열로 지정합니다: `"> waiting for user input..."`. `:root` 또는 `[data-composer="game"]` 같은 입력란 하나에 설정하세요. 키나 비밀번호를 요구하는 텍스트는 무시됩니다 |

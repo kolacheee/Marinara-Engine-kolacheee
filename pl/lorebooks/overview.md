@@ -38,7 +38,7 @@ AI dostaje wpisy lorebooka tylko wtedy, gdy lorebook jest aktywny w otwartym cza
 | --- | --- | --- |
 | Globalnie | Przełącznik **Aktywny w każdym czacie (globalny)** w **Ustawienia lorebooka**, włączony | Każdym czacie |
 | Przez powiązanie | **Powiązane postacie** i **Powiązane persony** w **Ustawienia lorebooka** albo edytor postaci lub persony | Czatach z tą postacią lub personą |
-| Dodany do jednego czatu | **Ustawienia czatu → Księgi wiedzy** | Tylko tym czacie |
+| Dodany do jednego czatu | **Ustawienia czatu → Lorebooki** albo przycisk czatu w wierszu panelu **Lorebooki** | Tylko tym czacie |
 
 Lorebook nie może być jednocześnie globalny i powiązany. Przy wyłączonym przełączniku (**Wyłączone: tylko tam, gdzie jest powiązany poniżej**) tekst obok przełącznika mówi, gdzie lorebook jest aktywny, na przykład **Jeszcze nigdzie nieaktywny**. Włączenie przełącznika kasuje przy zapisie powiązania z postaciami i personami.
 
@@ -105,20 +105,20 @@ W bardzo szerokim oknie (około 2560 pikseli lub więcej) panel boczny obok list
 
 Klasyczny panel pokazuje te same foldery i kolejność w formie listy. U góry panelu przycisk **Pobierz** otwiera przeglądarkę kart z lorebookami do pobrania, a **Otwórz bibliotekę** otwiera bibliotekę lorebooków, czyli całostronicowy widok twoich lorebooków z obrazami, opisami i liczbą wpisów. Kliknij tam lorebook, żeby zobaczyć go w powiększeniu; **Edytuj lorebook** otwiera edytor, a **Aktywny** włącza lub wyłącza lorebook we wszystkich czatach.
 
-Poniżej są trzy przyciski z ikonami. Ich nazwy widać po najechaniu na nie kursorem.
+Poniżej są dwa przyciski.
 
-- **New** otwiera okno **Utwórz lorebook**.
+- **Dodaj** otwiera okno **Utwórz lorebook**.
 - **Importuj** otwiera pasek **Importuj lorebook** u góry strony, z opcjami importu i przyciskiem **Przeglądaj…**. Zobacz [Importowanie i eksportowanie lorebooków](import-export.md).
-- **Select** (wybór) włącza tryb wielokrotnego wyboru, dzięki czemu da się naraz włączyć (**Włącz**), wyłączyć (**Wyłącz**), wyeksportować lub usunąć kilka lorebooków.
 
 Pod przyciskami:
 
 - Pole **Search lorebooks** filtruje po nazwie, opisie, nazwach powiązanych postaci i person oraz po tagach. Działa tu też `tag:name`.
 - **Tagi** obok pola wyszukiwania pokazują tylko lorebooki ze wszystkimi wybranymi tagami albo **Bez tagów**. Zobacz [Tagi](../characters/library-organization.md#tags).
 - Lista **Sort order** oferuje **Manual order** (kolejność ręczna), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Najwięcej tokenów** i **Najmniej tokenów**. Sortowanie według rozmiaru korzysta z szacowanej wielkości wszystkich wpisów lorebooka, także wyłączonych, którą widać też w każdym wierszu. Przy opcji **Manual order** przeciągnij lorebooki na miejsce albo użyj <kbd>Alt</kbd>+<kbd>Up</kbd> i <kbd>Alt</kbd>+<kbd>Down</kbd>.
+- **Więcej działań** (trzy kropki) zawiera opcję **Zaznacz lorebooki**, która włącza wybór wielu elementów, aby użyć **Włącz**, **Wyłącz**, **Przenieś**, **Eksportuj** lub **Usuń** dla kilku lorebooków naraz.
 - **Nowy folder** tworzy folder biblioteki. Przeciągnij na niego lorebook. Na telefonie przytrzymaj lorebook, a potem go przeciągnij. Te foldery są niezależne od folderów wpisów wewnątrz lorebooka. Foldery mogą zawierać foldery: zobacz [Foldery wewnątrz folderów](../characters/library-organization.md#folders-inside-folders).
 
-Każdy wiersz ma przyciski **Copy** (kopiowanie, tworzy kopię lorebooka) i **Delete** (usunięcie). Pojawiają się po najechaniu kursorem na wiersz, a na urządzeniach mobilnych widać je zawsze. Wyłączony lorebook ma plakietkę **OFF**. Kliknij obrazek, żeby go wgrać albo podmienić.
+Każdy wiersz ma przycisk dodający lorebook do otwartego czatu oraz przyciski **Kopiuj** (kopiowanie, tworzy kopię lorebooka) i **Usuń** (usunięcie). Pojawiają się po najechaniu kursorem na wiersz, a na urządzeniach mobilnych widać je zawsze. Wyłączony lorebook ma plakietkę **WYŁ.**. Kliknij obrazek, żeby go wgrać albo podmienić.
 
 ### Kategorie
 

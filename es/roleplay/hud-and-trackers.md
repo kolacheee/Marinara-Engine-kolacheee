@@ -39,7 +39,7 @@ En una computadora (y en un iPad en horizontal):
 - Con el panel de trackers activado, es un panel lateral junto a tus mensajes. Consulta [El panel de trackers](#the-tracker-panel).
 - Con el panel de trackers desactivado, los trackers están en la ventana móvil **Trackers**. Consulta [La ventana Trackers](#the-trackers-window).
 
-En el diseño clásico en un teléfono, los trackers son en cambio los botones **World State** y **Player & Tracker**, que puedes mover. Toca uno para abrir su panel y **X** para cerrarlo. Cuando World State tiene detalles, su botón muestra un pequeño banner con la ubicación, el día, la hora, el clima y la temperatura. Arrastra los botones a cualquier lugar. Tu chat recuerda dónde los pusiste. Siguen tu **Chat widget style** (Estilo de widgets del chat) de **Configuración → Apariencia → Botones y ventanas del chat**.
+En el diseño clásico en un teléfono, los trackers son en cambio los botones **World State** y **Jugador y tracker**, que puedes mover. Toca uno para abrir su panel y **X** para cerrarlo. Cuando World State tiene detalles, su botón muestra un pequeño banner con la ubicación, el día, la hora, el clima y la temperatura. Arrastra los botones a cualquier lugar. Tu chat recuerda dónde los pusiste. Siguen tu **Estilo de widgets del chat** de **Configuración → Apariencia → Botones y ventanas del chat**.
 
 Un valor que ningún tracker ha completado todavía muestra **Aún sin configurar**. Haz clic en él para escribir uno tú mismo.
 
@@ -51,39 +51,38 @@ Un valor que ningún tracker ha completado todavía muestra **Aún sin configura
 | --- | --- | --- |
 | **World State** | World State | Ubicación, fecha, hora, clima, temperatura y tus campos personalizados del mundo |
 | **Persona Stats** | Persona Stats | Las barras de estado de tu persona y una línea de estado, además de reservas de RPG, un atuendo y campos personalizados cuando están activados |
-| **Present Characters** | Character Tracker | Quién está en la escena, con ánimo, aspecto y campos personalizados |
+| **Personajes presentes** | Character Tracker | Quién está en la escena, con ánimo, aspecto y campos personalizados |
 | **Inventory** | Persona Stats | Los objetos que llevas, con cantidades |
 | **Inventory Tracker** | Inventory Tracker | Listas separadas para monedas, equipo puesto y objetos que llevas |
-| **Active Quests** | Quest Tracker | Tu objetivo actual |
+| **Misiones activas** | Quest Tracker | Tu objetivo actual |
 | **Custom Tracker** | Custom Tracker | Tus propios campos con nombre, como contadores o moneda |
 
-El widget **Inventory** viene del agente **Persona Stats**, así que activa ese agente para tener ambos. El **Inventory Tracker** es independiente. Ordena las entradas en tres grupos, **Currencies**, **Equipped** e **Inventory**, y nunca muestra dos veces el equipo puesto.
+El widget **Inventario** ordena las entradas en tres grupos, **Monedas**, **Equipado** e **Inventario**, y nunca muestra dos veces el equipo puesto.
 
-Cada entrada aparece como una pequeña etiqueta redondeada. Una cantidad, como `×4`, solo se muestra cuando es mayor que uno. Para cambiar la cantidad de una entrada que solo tiene uno, activa el modo de añadir o el modo de bloqueo: ambos muestran el control de cantidad en todas las entradas. El modo de añadir es **Añadir**, dentro de **Editar trackers**, en la cabecera del panel de trackers, o **Editar trackers** (el lápiz) en el inventario de la ventana Trackers. El [modo de bloqueo](#lock-mode) se explica más abajo.
+Cada entrada aparece como una pequeña etiqueta redondeada. Una cantidad, como `×4`, solo se muestra cuando es mayor que uno. Para cambiar la cantidad de una entrada que solo tiene uno, activa el modo de añadir o el modo de bloqueo: ambos muestran el control de cantidad en todas las entradas. El modo de añadir es **Añadir**, dentro de **Editar trackers**, detrás del icono de controles deslizantes de la cabecera del panel de trackers, o **Editar trackers** (el lápiz) en el inventario de la ventana Trackers. El [modo de bloqueo](#lock-mode) se explica más abajo.
 
-Un [agente personalizado](../agents/custom-agents.md#what-a-tracker-agent-may-return) puede mostrar un widget sin el agente de la tabla. Su **Result Type** (Tipo de resultado) decide cuál. **Game State** muestra **World State**. **Persona Stats**, **Character Tracker**, **Inventory Tracker** y **Custom Tracker** muestran el widget del agente con ese mismo nombre.
+Un [agente personalizado](../agents/custom-agents.md#what-a-tracker-agent-may-return) puede mostrar un widget sin el agente de la tabla. Su **Tipo de resultado** decide cuál. **Estado de la partida** muestra **World State**. **Estadísticas de la persona**, **Tracker de personajes**, **Inventory Tracker** y **Tracker personalizado** muestran el widget del agente con ese mismo nombre.
 
-**Present Characters** muestra hasta tres emoji de personaje más un conteo "+N". **Inventory** y **Custom Tracker** muestran sus entradas de una en una.
+Una sección contraída de la ventana Trackers muestra una pequeña vista previa: **Inventario** muestra el número de entradas y **Personalizado** muestra sus campos de uno en uno.
 
 ## Editar un valor de un tracker
 
 Todos los campos son editables, así que puedes corregir un valor en el que la IA se equivocó. Tu edición se guarda al instante. La siguiente respuesta parte de tu valor corregido, también cuando regeneras la respuesta que corregiste o generas un swipe (respuesta alternativa) de ella.
 
 1. Abre el tracker: toca su botón en un teléfono, o abre su sección en el panel de trackers o en la ventana Trackers en una computadora.
-2. Haz clic en el valor y escribe el nuevo. En un teléfono, toca dos veces el valor en **Player & Tracker**.
+2. Haz clic en el valor y escribe el nuevo. En un teléfono, toca dos veces el valor en **Jugador y tracker**.
 3. Para un texto largo, haz clic en **Expand editor** (Ampliar editor; las dos flechas sobre el campo) y escribe en un editor grande. En un teléfono ocupa toda la pantalla. Ciérralo para guardar.
 
 **Expand editor** aparece mientras editas un texto como **Look**, **Outfit**, **Thinks**, un valor del mundo, un campo personalizado o una misión. Si el campo tiene una sola línea, un texto con saltos de línea se abre de inmediato en el editor grande. Si una respuesta cambia el campo mientras el editor está abierto, al cerrarlo se conserva el texto que escribiste, o el de la respuesta si no escribiste nada. Cuando una respuesta reformula o quita el objetivo de misión que estás editando, el editor se cierra sin guardar. Un tracker sacado a su propia ventana del navegador no tiene **Expand editor**.
 
-- **World State**: **Location**, **Date**, **Time**, **Weather**, **Temperature** y los campos personalizados del mundo.
+- **World State**: **Ubicación**, **Fecha**, **Hora**, **Clima**, **Temperatura** y los campos personalizados del mundo. Para elegir la fecha en un calendario, haz clic en el icono de calendario que tiene al lado, elige un día y haz clic en **Fijar la fecha**. Marinara la guarda en inglés con el día de la semana, como "Wednesday, October 14, 2026".
 - **Persona Stats**. Una línea de **Status** y barras con nombre, valor actual y máximo. Añade o quita barras. Una barra con [rangos en la tarjeta de la persona](../characters/colors-and-stats.md#say-what-a-status-bar-means) también muestra el nombre de su rango actual. Una barra con un mínimo propio muestra los dos extremos, y su valor se queda entre ellos. Si activas los interruptores correspondientes en **Persona fields** (Campos de la persona) del agente, también muestra una línea de **Outfit**, tus campos personalizados y tus reservas de RPG, como HP y MP, debajo de las barras. Edítalos y bloquéalos igual que las barras. Las reservas vienen de la persona y los nombres de los campos, de los ajustes del agente.
-- **Present Characters**: añade o quita personajes. Edita el emoji, el nombre, el **Mood**, el **Look**, el **Outfit**, los **Thinks** (pensamientos privados) y los campos personalizados de cada uno. Puedes subir un avatar para cada uno. El botón **Auto** activa o desactiva "Auto-generate avatars".
-- **Inventory**: añade o quita objetos. Edita los nombres y las cantidades.
-- **Inventory Tracker**: añade o quita entradas en **Currencies**, **Equipped** e **Inventory**. Para mover un objeto a otro grupo, quítalo y añádelo allí.
-- **Active Quests**: añade o quita misiones. Cada misión tiene objetivos con casillas.
-- **Custom Tracker**: añade, quita o edita campos de nombre y valor.
+- **Personajes presentes**: añade o quita personajes. Edita el emoji, el nombre, el **Estado de ánimo**, el **Aspecto**, el **Atuendo**, el campo **Piensa** (pensamientos privados) y los campos personalizados de cada uno. Puedes subir un avatar para cada uno. En el panel de trackers y la ventana Trackers, el botón de destellos activa o desactiva los avatares automáticos.
+- **Inventario**: añade o quita entradas en **Monedas**, **Equipado** e **Inventario**. Edita los nombres y las cantidades. Para mover un objeto a otro grupo, quítalo y añádelo allí.
+- **Misiones activas**: añade o quita misiones. Cada misión tiene objetivos con casillas.
+- **Personalizado**: añade, quita o edita campos de nombre y valor.
 
-Para corregir muchos valores a la vez, usa el [State Editor](#the-state-editor).
+Para corregir muchos valores a la vez, usa el [editor de estado](#the-state-editor).
 
 <a id="lock-mode"></a>
 
@@ -92,7 +91,7 @@ Para corregir muchos valores a la vez, usa el [State Editor](#the-state-editor).
 Los agentes tracker sobrescriben los valores del HUD después de cada turno. El modo de bloqueo te permite proteger un valor. La siguiente ejecución automática no cambia un campo bloqueado. Usa el modo de bloqueo cuando la IA sigue cambiando un valor por algo incorrecto.
 
 1. Abre el tracker.
-2. Haz clic en el interruptor de bloqueo cerca de la parte superior del tracker (tooltip **Enter lock mode**). Aparece un pequeño botón de bloqueo junto a cada valor editable.
+2. Haz clic en el interruptor de bloqueo cerca de la parte superior del tracker (tooltip **Entrar en el modo de bloqueo**). En el panel de trackers, está detrás del icono de controles deslizantes del encabezado. Aparece un pequeño botón de bloqueo junto a cada valor editable.
 3. Haz clic en el botón de bloqueo junto al valor (tooltip **Lock field**). Los campos bloqueados quedan marcados.
 
 Para desbloquear, haz clic en el mismo botón otra vez (**Unlock field**). Para salir del modo de bloqueo, haz clic otra vez en el interruptor superior (**Exit lock mode**). El modo de bloqueo se comparte en todo el HUD, así que activarlo en un tracker muestra los botones de bloqueo en todas partes.
@@ -109,25 +108,25 @@ Para actualizar un tracker ahora en lugar de esperar al siguiente mensaje, haz c
 
 Para que un tracker se ejecute solo cuando lo pidas, abre **Ajustes del chat → Agentes → Control de trackers** y activa el tracker en **Individual tracker schedule**. Un tracker manual no se ejecuta después de cada respuesta.
 
-Mientras haya al menos un tracker manual, aparece un botón de refresco: en la fila del HUD en un teléfono, y junto al título de la ventana Trackers en una computadora. Haz clic en él para ejecutar los trackers manuales en el turno actual.
+Mientras haya al menos un tracker manual, aparece un botón de refresco: en la parte superior del chat en un teléfono, y junto al título de la ventana Trackers en una computadora. Haz clic en él para ejecutar los trackers manuales en el turno actual.
 
-**Agent activity** es el lugar para volver a ejecutar todos los trackers, reintentar agentes fallidos y usar **Clear Trackers**. Consulta [Agent activity](getting-started.md#agent-activity).
+**Actividad de los agentes** es el lugar para volver a ejecutar todos los trackers, reintentar agentes fallidos y usar **Borrar trackers**. Consulta [Agent activity](getting-started.md#agent-activity).
 
-> **Advertencia:** **Clear Trackers** borra todo el estado del mundo registrado del chat y no se puede deshacer.
+> **Advertencia:** **Borrar trackers** borra todo el estado del mundo registrado del chat y no se puede deshacer.
 
 ## Completar los trackers con mensajes anteriores
 
-Los trackers solo leen los mensajes más recientes. Si activas uno en un chat largo, o si añades una barra o un campo personalizado, usa **Backfill Trackers** (Completar trackers) para que lea los mensajes que le faltan.
+Los trackers solo leen los mensajes más recientes. Si activas uno en un chat largo, o si añades una barra o un campo personalizado, usa **Completar trackers** para que lea los mensajes que le faltan.
 
 Antes de empezar: activa los trackers en este chat. Esta función envía muchas solicitudes al modelo, así que mira primero la cantidad que muestra la ventana.
 
-1. Abre [Agent activity](getting-started.md#agent-activity) y haz clic en **Backfill Trackers**, debajo de **Re-run Trackers** (Volver a ejecutar los trackers).
+1. Abre [Agent activity](getting-started.md#agent-activity) y haz clic en **Completar trackers**, debajo de **Volver a ejecutar trackers**.
 2. En **Trackers**, desmarca la casilla de cada tracker que no deba ejecutarse.
 3. En **Messages** (Mensajes), elige **Whole chat** (Todo el chat), o **Last messages** (Últimos mensajes) y una cantidad. Todo el chat empieza en el mensaje que marcaste con **Mark as new start** (Marcar como nuevo inicio), si hay uno. Los mensajes ocultos a la IA quedan fuera.
 4. Ajusta **Messages per step** (Mensajes por paso). Los trackers leen esa cantidad de mensajes a la vez, del más antiguo al más reciente.
-5. Revisa la línea de abajo, por ejemplo "12 steps, about 12 requests." (12 pasos, unas 12 solicitudes), y haz clic en **Start Backfill** (Empezar).
+5. Revisa la línea de abajo, por ejemplo "12 steps, about 12 requests." (12 pasos, unas 12 solicitudes), y haz clic en **Empezar**.
 
-La ventana muestra qué mensajes leen los trackers. Puedes cerrarla y seguir leyendo el chat, pero no puedes enviar un mensaje hasta que termine. Para volver a verla, haz clic en **Show Backfill Progress** (Mostrar el progreso) en Agent activity. Al terminar, un mensaje lo indica y los trackers muestran los valores nuevos, guardados en la respuesta más reciente.
+La ventana muestra qué mensajes leen los trackers. Puedes cerrarla y seguir leyendo el chat, pero no puedes enviar un mensaje hasta que termine. Para volver a verla, haz clic en **Mostrar el progreso** en Agent activity. Al terminar, un mensaje lo indica y los trackers muestran los valores nuevos, guardados en la respuesta más reciente.
 
 - **Keep values that are already filled in** (Conservar los valores ya completados; activado de forma predeterminada): completa solo lo que está vacío o sigue en su valor inicial. Desactívalo para reemplazar los valores que tienes ahora. Los [campos bloqueados](#lock-mode) conservan su valor en ambos casos.
 - **Messages per step**: de 5 a 100, 20 de forma predeterminada. Con menos mensajes por paso se captan más detalles y caben en modelos con una ventana de contexto pequeña (la cantidad de texto que un modelo puede leer a la vez). Con más mensajes por paso se hacen menos solicitudes.
@@ -152,9 +151,9 @@ Mueve la ventana por su barra de título y cambia su tamaño desde los bordes. S
 
 **Reset view** (Restablecer vista) en Chat Settings borra la disposición guardada. Después, Marinara muestra la ventana o el botón, según el espacio disponible.
 
-Cada tracker tiene una sección plegable. Haz clic en su encabezado para contraerla a una vista previa pequeña, y otra vez para abrirla. Marinara recuerda cuáles contrajiste. El encabezado de la sección contiene el nombre del tracker y sus propios botones: volver a ejecutar, bloquear y, para **Present Characters** e **Inventory Tracker**, **Editar trackers** (el lápiz). En la ventana propia de un tracker en una computadora o un iPad en horizontal, son filas de su menú **⋯**, cada una con su nombre. **Editar trackers** muestra los botones para añadir y quitar, y en el inventario los campos **Descripción** y **Ubicación** de cada entrada; haz clic en **Listo** para volver a ocultarlos.
+Cada tracker tiene una sección plegable. Haz clic en su encabezado para contraerla a una vista previa pequeña, y otra vez para abrirla. Marinara recuerda cuáles contrajiste. El encabezado de la sección contiene el nombre del tracker y sus propios botones: volver a ejecutar, bloquear y, para **Personajes presentes** e **Inventory Tracker**, **Editar trackers** (el lápiz). En la ventana propia de un tracker en una computadora o un iPad en horizontal, son filas de su menú **⋯**, cada una con su nombre. **Editar trackers** muestra los botones para añadir y quitar, y en el inventario los campos **Descripción** y **Ubicación** de cada entrada; haz clic en **Listo** para volver a ocultarlos.
 
-Para dar a un tracker su propia ventana, haz clic en el botón para sacarlo junto a su flecha, o arrastra su título fuera de la ventana Trackers. La ventana nueva empieza sin fijar. Fija la ventana para mantenerla abierta. Su menú **⋯** contiene los botones del tracker (incluido el [modo de bloqueo](#lock-mode)), **Abrir en el State Editor**, **Devolver a Trackers**, las opciones de acoplamiento, **Fijar la ventana** y **Bloquear la ventana**. **X** la reduce a un botón pequeño con el icono del tracker. **World State**, en cambio, se reduce a un banner con la misma ubicación, fecha, hora, clima y temperatura que en un teléfono, para que puedas arrastrarlo a cualquier lugar, como la parte superior central del chat. Pon el puntero sobre un icono del banner para ver su valor. Para devolver el tracker, haz clic en **⋯** y luego en **Devolver a Trackers** o arrástralo sobre la ventana Trackers. La ventana propia de un tracker tiene la misma altura que él y crece o se encoge con él, hasta que cambies el tamaño de la ventana tú mismo. Cuanto más ancha sea la ventana o la columna acoplada de un tracker, más grandes serán su texto y sus iconos. Cada chat recuerda qué trackers sacaste y dónde los pusiste. Cuando todos los trackers están fuera, la ventana Trackers lo indica.
+Para dar a un tracker su propia ventana, haz clic en el botón para sacarlo junto a su flecha, o arrastra su título fuera de la ventana Trackers. La ventana nueva empieza sin fijar. Fija la ventana para mantenerla abierta. Su menú **⋯** contiene los botones del tracker (incluido el [modo de bloqueo](#lock-mode)), **Abrir en el editor de estado**, **Devolver a Trackers**, las opciones de acoplamiento, **Fijar la ventana** y **Bloquear la ventana**. **X** la reduce a un botón pequeño con el icono del tracker. **World State**, en cambio, se reduce a un banner con la misma ubicación, fecha, hora, clima y temperatura que en un teléfono, para que puedas arrastrarlo a cualquier lugar, como la parte superior central del chat. Pon el puntero sobre un icono del banner para ver su valor. Para devolver el tracker, haz clic en **⋯** y luego en **Devolver a Trackers** o arrástralo sobre la ventana Trackers. La ventana propia de un tracker tiene la misma altura que él y crece o se encoge con él, hasta que cambies el tamaño de la ventana tú mismo. Cuanto más ancha sea la ventana o la columna acoplada de un tracker, más grandes serán su texto y sus iconos. Cada chat recuerda qué trackers sacaste y dónde los pusiste. Cuando todos los trackers están fuera, la ventana Trackers lo indica.
 
 <a id="the-tracker-panel"></a>
 
@@ -176,7 +175,7 @@ En una computadora, el panel se acopla a la izquierda o a la derecha del chat y 
 - **Tamaño**: **Compacto**, **Estándar** o **Ampliado**.
 - **Mostrar estadísticas como**: **Barras** o **Indicadores**.
 - **Abrir en su propia ventana** mueve el panel a una ventana del navegador que puedes colocar donde quieras. En esa ventana, la misma fila dice **Volver a acoplar en Marinara**.
-- **Editar los datos sin procesar del tracker** abre los trackers del chat en el State Editor.
+- **Editar los datos sin procesar del tracker** abre los trackers del chat en el editor de estado.
 - **Ajustes del panel de trackers** abre los ajustes del panel en **Configuración**.
 - **Cómo funciona el panel de trackers** muestra una breve explicación.
 
@@ -187,7 +186,7 @@ Haz clic en **Editar trackers** (el lápiz) en la cabecera del panel. La cabecer
 - **Añadir**: la sección World gana **Add world field**, y cada tarjeta de personaje presente gana **Add custom field**. Los nombres de los campos siguen visibles en el modo normal.
 - **Eliminar**: quita campos personalizados del mundo o de los personajes. Quitar un campo también quita sus bloqueos.
 - **Bloquear**: los campos personalizados siguen el mismo comportamiento de bloqueo que los integrados.
-- **Ocultar**: elige **Mood**, **Look**, **Outfit** o **Thoughts** en una tarjeta de personaje. Un campo oculto desaparece del panel de trackers y del HUD, se vacía y queda bloqueado para que los agentes no lo rellenen. Elige **Ocultar** otra vez para mostrarlo como un campo vacío. Para que el tracker deje de escribir un campo para todos los personajes en todos los chats, desactívalo en **Campos del personaje** en los ajustes de [Character Tracker](../agents/built-in-agents.md#character-tracker).
+- **Ocultar**: elige **Estado de ánimo**, **Aspecto**, **Atuendo** o **Pensamientos** en una tarjeta de personaje. Un campo oculto desaparece del panel de trackers y del HUD, se vacía y queda bloqueado para que los agentes no lo rellenen. Elige **Ocultar** otra vez para mostrarlo como un campo vacío. Para que el tracker deje de escribir un campo para todos los personajes en todos los chats, desactívalo en **Campos del personaje** en los ajustes de [Character Tracker](../agents/built-in-agents.md#character-tracker).
 
 Los agentes actualizan los valores de tus campos personalizados. Un agente también puede borrar un campo del mundo o un campo de **Custom Tracker** si lo nombra en `removed` en su respuesta. Para conservar un campo, [bloquéalo](#lock-mode).
 
@@ -200,7 +199,7 @@ Un chat guarda sus propias barras y campos personalizados. Si añades uno a una 
 1. Abre **Opciones de visualización** (los controles deslizantes) en el encabezado del panel de trackers o, en un teléfono, en la hoja de trackers.
 2. Haz clic en **Sincronizar con la tarjeta**. Un mensaje indica qué se ha añadido o actualizado.
 
-El [State Editor](#the-state-editor) tiene el mismo botón. Solo aparece cuando el chat tiene activado el agente **Persona Stats** o **Character Tracker**.
+El [editor de estado](#the-state-editor) tiene el mismo botón. Solo aparece cuando el chat tiene activado el agente **Persona Stats** o **Character Tracker**.
 
 - **Barras de la persona**: añade las barras que el chat no tiene y toma de la tarjeta el máximo y el color de las demás. Un valor por encima del nuevo máximo baja hasta él, y uno por debajo del nuevo mínimo sube hasta él. Un valor o un máximo bloqueado se queda como está.
 - **Campos personalizados de la persona**: añade los que faltan de la tarjeta y de los ajustes del agente **Persona Stats**.
@@ -239,31 +238,31 @@ Abre **Settings → Roleplay** (Configuración → Roleplay) y busca la sección
 | --- | --- |
 | **Panel de trackers** | Activa o desactiva el panel, como el botón del dado. Activado de forma predeterminada. Cuando está activado, la etiqueta dice "Shown in the Roleplay HUD". |
 | **Acoplar el panel de trackers al borde** | Coloca el panel contra el borde de la pantalla y mantiene los controles cercanos del chat fuera de su espacio. |
-| **Use expression sprites for tracker portraits** | Usa el sprite de expresión actual de un personaje en lugar del avatar simple, cuando existe uno. Consulta [Sprites de personaje](../characters/sprites.md). |
+| **Usar sprites de expresión en los retratos de los trackers** | Usa el sprite de expresión actual de un personaje en lugar del avatar simple, cuando existe uno. Consulta [Sprites de personaje](../characters/sprites.md). |
 | **Panel background** | Un color o un gradiente para el panel. |
 | **Desktop size** | Ancho del panel: **Compact**, **Standard** o **Expanded**. |
 | **Thought display mode** | **Docked** abre los pensamientos dentro de la tarjeta de personaje. **Floating** los abre como un globo junto al retrato. |
-| **Always show Docked thoughts** | Con **Docked**, mantiene visible el pensamiento de cada personaje destacado en lugar de esconderlo detrás de un botón. |
+| **Mostrar siempre los pensamientos acoplados** | Con **Acoplado**, mantiene visible el pensamiento de cada personaje destacado en lugar de esconderlo detrás de un botón. |
 | **Stat display mode** | Muestra las estadísticas como barras o como indicadores circulares. |
 | **Temperature unit** | **°C** (predeterminado) o **°F**. Esto cambia solo la visualización, no el valor guardado. |
 
 <a id="the-state-editor"></a>
 
-## El State Editor
+## El editor de estado
 
-El **State Editor** muestra todos los valores de los trackers del turno actual en una sola ventana, para que puedas encontrar un valor y corregirlo sin abrir cada tracker. También funciona en un teléfono.
+El **Editor de estado** muestra todos los valores de los trackers del turno actual en una sola ventana, para que puedas encontrar un valor y corregirlo sin abrir cada tracker. También funciona en un teléfono.
 
 Ábrelo desde cualquiera de estos lugares:
 
 - **Opciones de visualización** (los controles deslizantes) en la cabecera del panel de trackers y luego **Editar los datos sin procesar del tracker**.
 - El botón **{ }** de la barra de título de la ventana **Trackers**, o de un tracker que sacaste a su propia ventana.
-- En un teléfono, **Opciones de visualización** en el panel desplegable de trackers o, en el diseño clásico, el botón **{ }** de los paneles **World State** y **Player & Tracker**.
-- El enlace **Open in State Editor** debajo de **Tracker Data** en **Agent Suite**.
+- En un teléfono, **Opciones de visualización** en el panel desplegable de trackers o, en el diseño clásico, el botón **{ }** de los paneles **World State** y **Jugador y tracker**.
+- El enlace **Abrir en el editor de estado** debajo de **Datos de tracker** en **Agent Suite**.
 
 Se abre en la sección del tracker desde el que llegaste. World State se abre en **Scene**, por ejemplo.
 
 - **Línea del turno**: la línea debajo del cuadro de búsqueda. Indica el mensaje y el swipe que estás editando, por ejemplo "Editing message #12 · swipe 2 of 3". **Latest** marca el turno más reciente. Cada swipe tiene su propio estado, así que cambia primero de swipe para editar otro.
-- **Secciones**: **Scene**, **Present Characters**, **Persona Stats**, **Inventory Tracker**, **Custom Tracker Fields** y **Active Quests**. En un teléfono son chips sobre el editor. Un punto marca una sección cambiada. **Persona Stats** también muestra los campos que están desactivados en los ajustes del agente.
+- **Secciones**: **Escena**, **Personajes presentes**, **Estadísticas de la persona**, **Inventory Tracker**, **Campos personalizados del tracker** y **Misiones activas**. En un teléfono son chips sobre el editor. Un punto marca una sección cambiada. **Estadísticas de la persona** también muestra los campos que están desactivados en los ajustes del agente.
 - **Sync from card**: trae a este turno las barras y los campos personalizados nuevos de las tarjetas. Consulta [Llevar los cambios de una tarjeta a un chat](#bring-card-changes-into-a-chat).
 - **Búsqueda**: escribe una clave o un valor, como `mood`. Haz clic en un resultado para ir a él.
 - **Fields** (Campos): cada sección se abre como **Fields**, con cuadros para texto, números y valores de sí/no.

@@ -17,7 +17,7 @@ Marinara tworzy pusty plik `.env` przy pierwszym uruchomieniu. Każda linia ma p
 | Oficjalny obraz Docker lub Podman | `/app/data/.env`, w tym samym wolumenie co dane |
 | Aplikacja na system Android, aplikacja na iPhone'a i iPada | Brak. Na telefonie nie ma takiego pliku do edycji. |
 
-1. Otwórz plik `.env.example` w głównym folderze projektu. Wymienia on wszystkie ustawienia razem z wartościami domyślnymi. Jeśli korzystasz z aplikacji desktopowej albo kontenera, przeczytaj [`.env.example` w serwisie GitHub](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example).
+1. Otwórz plik `.env.example` w głównym folderze projektu. Wymienia on większość ustawień razem z wartościami domyślnymi. Jeśli korzystasz z aplikacji desktopowej albo kontenera, przeczytaj [`.env.example` w serwisie GitHub](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example).
 2. Skopiuj potrzebną linię do `.env`.
 3. Zmień wartość po znaku `=` i zapisz plik.
 
@@ -31,13 +31,13 @@ Plik `.env` to dane, a nie skrypt powłoki. Marinara nie wykonuje `$`, `$(...)` 
 
 Serwer odczytuje `.env` niezależnie od sposobu uruchomienia. Programy uruchamiające (`start.bat`, `start.sh`, `start-termux.sh`) dodatkowo ustawiają `HOST=0.0.0.0`, żeby inne urządzenia mogły się połączyć, i otwierają przeglądarkę, gdy serwer jest gotowy. `AUTO_OPEN_BROWSER=false` to wyłącza. Przy samym `pnpm start` i w aplikacji desktopowej serwer nasłuchuje tylko na tym komputerze, chyba że ustawisz `HOST`.
 
-Aplikacja desktopowa sama ustala swój folder danych i swój plik `.env`. Wpisy `DATA_DIR` i `MARINARA_ENV_FILE` w tym pliku `.env` ignoruje. Jak przenieść dane, opisuje sekcja [Przenoszenie folderu danych](installation/desktop-app.md#move-the-data-folder). Ścieżka względna w pliku `.env` aplikacji zaczyna się od folderu, w którym leży ten plik.
+Aplikacja desktopowa sama ustala swój folder danych i swój plik `.env`. Wpisy `DATA_DIR` i `MARINARA_ENV_FILE` w tym pliku `.env` ignoruje. Jak przenieść dane, opisuje sekcja [Przenoszenie folderu danych](installation/desktop-app.md#move-the-data-folder). Ścieżka względna w pliku `.env` aplikacji zaczyna się od folderu, w którym leży plik `.env`.
 
 <a id="restart-or-hot-reload"></a>
 
 ## Ponowne uruchomienie albo przeładowanie w locie
 
-Marinara obserwuje plik `.env` w trakcie pracy. Większość ustawień zaczyna działać niemal od razu, bez restartu. Przy każdej zmianie w logu pojawia się linia `[env-watcher]`. Jeśli obserwacji nie da się uruchomić, serwer sprawdza plik co 30 sekund i informuje o tym w logu.
+Marinara obserwuje plik `.env` w trakcie pracy. Większość ustawień zaczyna działać niemal od razu, bez restartu. Przy `LOG_LEVEL=info` lub `debug` przy każdej zmianie w logu pojawia się linia `[env-watcher]`. Jeśli obserwacji nie da się uruchomić, serwer sprawdza plik co 30 sekund i informuje o tym w logu.
 
 Jeśli twoje zmiany nie są wykrywane, na przykład przy edycji z innego komputera albo w katalogu zamontowanym do kontenera (bind mount), ustaw `MARINARA_ENV_WATCH=poll`. Żeby wyłączyć obserwację, ustaw `MARINARA_ENV_WATCH=0`. Obie opcje są zaawansowane.
 
@@ -49,7 +49,7 @@ Te ustawienia są odczytywane tylko przy starcie. Zmiana któregokolwiek z nich 
 - `AUTO_OPEN_BROWSER` i `AUTO_CREATE_DEFAULT_CONNECTION`
 - `LOG_DISABLE_REQUEST_LOGGING` i `LOG_FORMAT`
 - `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` i `SHUTDOWN_FORCE_EXIT_ON_REPEAT`
-- Limity czasu i ustawienia odpytywania dla obrazów, wideo, sprite'ów i ComfyUI: `IMAGE_GEN_TIMEOUT_MS`, `IMAGE_GEN_MAX_RESPONSE_BYTES`, `VIDEO_GEN_TIMEOUT_MS`, `VIDEO_GEN_MAX_RESPONSE_BYTES`, `SPRITE_GENERATION_TIMEOUT_MS`, `SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`, `COMFYUI_GEN_TIMEOUT` oraz cztery ustawienia `*_VIDEO_POLL_INTERVAL_MS`
+- Limity czasu i ustawienia odpytywania dla obrazów, wideo, sprite'ów i ComfyUI: `IMAGE_GEN_TIMEOUT_MS`, `IMAGE_GEN_MAX_RESPONSE_BYTES`, `VIDEO_GEN_TIMEOUT_MS`, `VIDEO_GEN_MAX_RESPONSE_BYTES`, `SPRITE_GENERATION_TIMEOUT_MS`, `SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`, `COMFYUI_GEN_TIMEOUT` oraz pięć ustawień `*_VIDEO_POLL_INTERVAL_MS`
 
 Programy uruchamiające odczytują `AUTO_UPDATE_ENABLED` przed startem serwera, więc zmiana działa od następnego uruchomienia, a log o niej nie ostrzega.
 
@@ -201,7 +201,7 @@ Domyślnie żądania wychodzące do usług AI, usług obrazów i webhooków odrz
 | Zmienna | Domyślnie | Do czego służy |
 | --- | --- | --- |
 | `PROVIDER_LOCAL_URLS_ENABLED` | `false` | Adresy URL usług AI mogą sięgać adresów prywatnych i sieci lokalnej. W systemie Android domyślnie włączone. |
-| `IMAGE_LOCAL_URLS_ENABLED` | `false` | Adresy URL usług obrazów mogą sięgać adresów prywatnych i sieci lokalnej. Prywatne adresy URL z wynikami i tak muszą zgadzać się dokładnie ze źródłem usługi. |
+| `IMAGE_LOCAL_URLS_ENABLED` | `false` | Adresy URL usług obrazów mogą sięgać adresów prywatnych i sieci lokalnej. ComfyUI, SwarmUI, SD Web UI i Draw Things działają bez tej opcji. Prywatne adresy URL z wynikami i tak muszą zgadzać się dokładnie ze źródłem usługi. |
 | `TTS_LOCAL_URLS_ENABLED` | `false` | Adresy URL syntezy mowy mogą sięgać adresów prywatnych i sieci lokalnej. Adresy głosu PocketTTS i zgodne z OpenAI działają bez tego ustawienia. |
 | `STT_LOCAL_URLS_ENABLED` | `false` | Adres URL serwera Speech to text (zamiana mowy na tekst) może sięgać adresów prywatnych i sieci lokalnej. Serwer na tym samym komputerze działa bez tego ustawienia. |
 | `DEEPLX_LOCAL_URLS_ENABLED` | `false` | Adresy URL tłumaczenia DeepLX mogą sięgać adresów prywatnych i sieci lokalnej. |
@@ -303,7 +303,7 @@ Tabele powyżej obejmują kontrolę dostępu, przechowywanie danych, logowanie, 
 | `CORS_ORIGINS` | pusta | Źródła przeglądarki pod innym adresem, którym wolno wysyłać żądania między źródłami. Strony samej aplikacji Marinara Engine i serwer deweloperski Vite nie wymagają wpisu. W instalacji systemu Android zarządzanej przez APK strony udostępniane na samym telefonie nigdy nie są dozwolone. |
 | `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | Flaga po starszych wersjach. Obecne wydania nie zawierają startowego klucza, więc nic nie tworzy. Dodaj własne połączenie w aplikacji. |
 
-Ustawienie **Schedule timezone** domyślnie przyjmuje strefę czasową twojego urządzenia. Można je zmienić przy konfiguracji trybu Conversation, w panelu Ustawienia czatu dla trybu Conversation albo w edytorze harmonogramu postaci. To jedno globalne ustawienie, wspólne dla wszystkich czatów w trybie Conversation i synchronizowane z innymi klientami podłączonymi do tego samego serwera.
+Ustawienie **Strefa czasowa harmonogramu** domyślnie przyjmuje strefę czasową twojego urządzenia. Można je zmienić przy konfiguracji trybu Conversation, w panelu Ustawienia czatu dla trybu Conversation albo w edytorze harmonogramu postaci. To jedno globalne ustawienie, wspólne dla wszystkich czatów w trybie Conversation i synchronizowane z innymi klientami podłączonymi do tego samego serwera.
 
 ### Multimedia i narzędzia do sprite'ów
 
@@ -323,10 +323,11 @@ Połączenia wideo konfiguruje się w aplikacji. Te ustawienia tylko dostrajają
 
 | Zmienna | Domyślnie | Do czego służy |
 | --- | --- | --- |
-| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | Jak często serwer sprawdza zadanie Google Veo. |
+| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | Jak często serwer sprawdza zadanie wideo Google. |
 | `XAI_VIDEO_POLL_INTERVAL_MS` | `5000` | Jak często sprawdza zadanie xAI Imagine. |
 | `OPENROUTER_VIDEO_POLL_INTERVAL_MS` | `10000` | Jak często sprawdza zadanie wideo w OpenRouter. |
 | `SEEDANCE_VIDEO_POLL_INTERVAL_MS` | `10000` | Jak często sprawdza zadanie Seedance. |
+| `KLING_VIDEO_POLL_INTERVAL_MS` | `10000` | Jak często sprawdza zadanie Kling. |
 | `VIDEO_REFERENCE_PUBLIC_BASE_URL` | pusta | Publiczny adres HTTPS tego serwera dla usług, które muszą pobrać obraz odniesienia po adresie URL. |
 
 ### Lorebooki

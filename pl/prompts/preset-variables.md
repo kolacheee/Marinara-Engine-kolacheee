@@ -18,8 +18,8 @@ Zmienna z kilkoma opcjami to domyślnie pojedynczy wybór. Użytkownik wskazuje 
 
 ## Dodawanie zmiennej presetu
 
-1. Otwórz panel **Presets** (Presety) i kliknij preset, żeby otworzyć okno **Preset editor** (edytor presetów).
-2. Przejdź do zakładki **Sections** (Sekcje) i przewiń na dół, do panelu **Preset variables** (zmienne presetu).
+1. Otwórz **Biblioteka → Presety** i kliknij preset, żeby otworzyć **Edytor presetu**.
+2. Kliknij **Zmienne** w lewej kolumnie edytora. W klasycznym układzie przejdź do zakładki **Sekcje** i przewiń na dół, do panelu **Zmienne presetu**.
 3. Kliknij **Add variable** (dodanie zmiennej). Pojawia się nowa karta zmiennej. Kliknij ją, żeby ją rozwinąć.
 4. Wypełnij pole **Variable name** (nazwa zmiennej). Pole zachowuje tylko litery, cyfry i podkreślenia. To tę nazwę wpisujesz w klamrach.
 5. Wypełnij pole **Question (shown to user)** (pytanie widoczne dla użytkownika). Użytkownik czyta je przy wybieraniu.

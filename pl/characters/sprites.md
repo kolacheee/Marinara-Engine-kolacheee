@@ -6,7 +6,7 @@ Zanim zaczniesz: nazwij każdy plik tak jak nastrój, na przykład `happy.png`, 
 
 Są dwa rodzaje sprite'ów:
 
-- **Facial Expressions** (wyrazy twarzy) to portrety dla nastrojów takich jak radość, smutek albo złość.
+- **Ekspresje** (wyrazy twarzy) to portrety dla nastrojów takich jak radość, smutek albo złość.
 - **Full-body** (całe sylwetki) to obrazy całej postaci w pozach takich jak idle, walk albo battle stance.
 
 Sprite'y widać na ekranie w trybie Roleplay Mode i Game Mode, ale nie w czatach w trybie Conversation. Wgrywać je można w każdym trybie, bo sprite'y postaci są dostępne w każdym czacie. Persona ma tę samą sekcję **Sprite'y**.
@@ -15,9 +15,9 @@ Sprite'y widać na ekranie w trybie Roleplay Mode i Game Mode, ale nie w czatach
 
 1. Otwórz postać (albo personę) w jej edytorze.
 2. Kliknij zakładkę **Obrazy**, a potem **Sprite'y** u jej góry.
-3. Na górze wybierz kategorię: **Facial Expressions**, **Full-body** albo **Clips**.
+3. Na górze wybierz kategorię: **Ekspresje**, **Cała postać** albo **Klipy**.
 
-Poniższe sekcje opisują kategorie **Facial Expressions** i **Full-body**. Kategoria **Klipy** należy do funkcji rozmów. Zobacz [Rozmowy audio i wideo w trybie Conversation](../conversation/calls.md).
+Poniższe sekcje opisują kategorie **Ekspresje** i **Cała postać**. Kategoria **Klipy** należy do funkcji rozmów i pojawia się po jej zainstalowaniu. Zobacz [Rozmowy audio i wideo w trybie Conversation](../conversation/calls.md).
 
 <a id="upload-your-own-sprites"></a>
 
@@ -27,7 +27,7 @@ Można wgrać obrazy PNG, JPEG, GIF, WebP, AVIF i SVG. Najlepiej wyglądają pli
 
 ### Wgrywanie jednego lub kilku sprite'ów
 
-1. Otwórz **Obrazy → Sprite'y** i wybierz **Wyrazy twarzy** albo **Cała postać**.
+1. Otwórz **Obrazy → Sprite'y** i wybierz **Ekspresje** albo **Cała postać**.
 2. Kliknij **Add sprites** (dodawanie sprite'ów).
 3. Kliknij **Upload images** (wgrywanie obrazów), przejdź do swojego folderu i zaznacz znajdujące się w nim obrazy. Można zaznaczyć kilka naraz.
 4. W oknie **Import images** (import obrazów) kliknij **Import** (import). **Cancel** (anulowanie) niczego nie dodaje.
@@ -99,7 +99,7 @@ Postać NPC o imieniu identycznym z imieniem jednej z twoich kart postaci też p
 
 Kiedy właściciel sprite'ów jest już włączony, na kafelku **Expression Engine** pojawia się sekcja **Układ sprite'ów** (układ sprite'ów).
 
-1. Kliknij **Arrange** (rozmieszczanie), a potem przeciągnij każdego sprite'a w wybrane miejsce. Poza trybem Visual Novel sprite porusza się w obrębie swojej kolumny.
+1. Kliknij **Rozmieść** (rozmieszczanie), a potem przeciągnij każdego sprite'a w wybrane miejsce. Poza trybem Visual Novel sprite porusza się w obrębie swojej kolumny.
 2. Kliknij **Done** (gotowe).
 
 **Reset** czyści twoje pozycje i przywraca układ automatyczny. **Domyślna strona** to **Left** (lewa) albo **Right** (prawa), a na start ustawiona jest Left. Zmiana tego ustawienia odwraca bieżący układ. **Apply to** (zastosowanie do) pozwala ustawić układ dla wszystkich postaci albo dla jednej.
@@ -112,10 +112,10 @@ Rozmiar i stopień przezroczystości ustawiają cztery suwaki. **Rozmiar ekspres
 
 Zanim zaczniesz: dodaj połączenie do generowania obrazów. Do animowanych sprite'ów potrzebne jest też połączenie wideo. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
-1. Otwórz **Dodaj sprite'y** i kliknij **Wygeneruj sprite**. W edytorze persony ten przycisk jest w sekcji **Dodaj sprite**. Otwiera się okno **Generate Sprites**.
-2. Na górze wybierz źródło: **Expressions (Portrait)** albo **Full-body**.
-3. Wybierz połączenie w polu **Image Generation Connection** (połączenie do generowania obrazów).
-4. Opcjonalnie dodaj **Obrazy referencyjne** albo zaznacz pole, żeby użyć obecnego awatara lub [arkusza postaci](#character-sheet) jako referencji. Wysyłane są maksymalnie cztery obrazy, a każde zaznaczone pole liczy się jako jeden. Gdy postać ma już sprite'y, opcja **Use a saved sprite as a reference image** (Użyj zapisanego sprite'a jako obrazu referencyjnego) jest włączona: do żądania dołączana jest jej twarz w spoczynku (neutralna, jeśli taka istnieje), żeby nowe sprite'y wyglądały podobnie do tych, które już masz.
+1. Otwórz **Dodaj sprite'y** i kliknij **Wygeneruj sprite**. W edytorze persony ten przycisk jest w sekcji **Dodaj sprite**. Otwiera się okno **Generuj sprite'y**.
+2. Na górze wybierz źródło: **Ekspresje (portret)** albo **Cała postać**.
+3. Wybierz połączenie w polu **Połączenie do generowania obrazów**.
+4. Opcjonalnie dodaj **Obrazy referencyjne** albo zaznacz pole, żeby użyć obecnego awatara lub [arkusza postaci](#character-sheet) jako referencji. Wysyłane są maksymalnie cztery obrazy, a każde zaznaczone pole liczy się jako jeden. Gdy postać ma już sprite'y, opcja **Użyj zapisanego sprite'a jako obrazu referencyjnego** jest włączona: do żądania dołączana jest jej twarz w spoczynku (neutralna, jeśli taka istnieje), żeby nowe sprite'y wyglądały podobnie do tych, które już masz.
 5. Sprawdź **Opis wyglądu**. Na początku zawiera ten sam wygląd, którego używa generator awatara: wygląd do obrazów, gdy jest włączony, a w przeciwnym razie wygląd lub opis z karty. To pole jest wymagane, chyba że zaznaczono **Use the character sheet as a reference** (użycie arkusza postaci jako referencji).
 6. Opcjonalnie włącz **Transparent sprite background** (Przezroczyste tło sprite'a). Marinara robi tło przezroczyste. Model, który rysuje obrazy z przezroczystym tłem, dostaje takie żądanie, a jego krawędzie pozostają dokładnie takie, jak je narysowano. Każdy inny model rysuje jednolite tło zielone, magentowe albo cyjanowe, które różni się od kolorów z pola **Opis wyglądu** (Opis wyglądu), a Marinara je usuwa. Wiersz pod polem wyboru mówi, który sposób zostanie użyty. To, które modele rysują obrazy z przezroczystym tłem, ustawia się w połączeniu: zobacz [Przezroczyste tła](../media/image-providers.md#transparent-backgrounds).
 7. Ustaw **Liczba ekspresji** (liczba wyrazów twarzy) albo, przy całych sylwetkach, **Liczba póz** (liczba póz) i wybierz, które wyrazy twarzy albo pozy mają powstać.
@@ -130,7 +130,7 @@ Generowanie może potrwać kilka minut, a w wolnych usługach dłużej. Poczekaj
 
 ### Animowane portrety
 
-W źródle **Expressions (Portrait)** opcja **Generate animated portraits** (generowanie animowanych portretów) tworzy krótkie ruchome klipy i zamienia każdy z nich w zapętlonego sprite'a GIF. GIF to plik graficzny, który odtwarza krótką animację. Ta opcja korzysta z połączenia wideo zamiast z połączenia obrazowego. Zobacz [Animowane wyrazy twarzy](../media/animated-expressions.md).
+W źródle **Ekspresje (portret)** opcja **Generuj animowane portrety** (generowanie animowanych portretów) tworzy krótkie ruchome klipy i zamienia każdy z nich w zapętlonego sprite'a GIF. GIF to plik graficzny, który odtwarza krótką animację. Ta opcja korzysta z połączenia wideo zamiast z połączenia obrazowego. Zobacz [Animowane wyrazy twarzy](../media/animated-expressions.md).
 
 ## Czyszczenie tła sprite'ów
 
@@ -176,7 +176,9 @@ Przeciągaj sprite'y do folderu albo przeciągnij sprite'a z folderu na obszar l
 
 Kliknij **Select**, żeby pokazać pola wyboru i **Select all sprites** (zaznaczenie wszystkich sprite'ów), a potem przeciągnij zaznaczone sprite'y razem albo użyj czyszczenia i usuwania. **Cancel** (anulowanie) kończy tryb zaznaczania. Wyszukiwanie filtruje widoczne sprite'y. Brak wyników wyszukiwania nie oznacza, że biblioteka jest pusta.
 
-### Character Sheet
+<a id="character-sheet"></a>
+
+### Arkusz postaci
 
 **Arkusz postaci** znajduje się na górze karty **Obrazy**, nad sprite'ami. To obraz, który pokazuje modelom obrazów, jak wygląda postać, często z kilku stron. Kliknij **Manage** (zarządzanie), żeby utworzyć, wgrać lub wybrać arkusz.
 
@@ -209,6 +211,6 @@ Dostajesz plik zip z plikami sprite'ów i plikiem `catalog.json` z etykietami i 
 
 `GET /api/sprites/:ownerId` zwraca wszystkie sprite'y, w folderach i luzem. `GET /api/sprites/:ownerId/catalog` dokłada foldery i przypisania dla narzędzi, które importują po jednym folderze. Każdy sprite ma stały uchwyt `expression`, edytowalny `label`, `folderId` i adres URL. Do przypisania używaj identyfikatorów folderów. Tablica `folders` to zapisana kolejność, którą edytor pokazuje odwrotnie, żeby nowe foldery były na górze. Kolejność folderów nie ustala priorytetu ani dostępności dla agentów.
 
-Przeglądarka zasobów w czacie pokazuje zmienione etykiety, ale wstawia konkretne linki `card://sprites/<ownerId>/<filename>`, które działają także po zmianie nazwy. Linki w obrębie czatu, takie jak `card://sprites/facial/joy.png`, mogą też rozwiązać zmienioną etykietę. Istniejąca pasująca nazwa pliku ma pierwszeństwo.
+Pole wyszukiwania w **Galeria** czatu pokazuje zmienione etykiety, ale wstawia konkretne linki `card://sprites/<ownerId>/<filename>`, które działają także po zmianie nazwy. Linki w obrębie czatu, takie jak `card://sprites/facial/joy.png`, mogą też rozwiązać zmienioną etykietę. Istniejąca pasująca nazwa pliku ma pierwszeństwo.
 
 Brakujące lub nieczytelne opcjonalne metadane nie ukrywają nadających się obrazów. Edycje odmawiają przy uszkodzonych metadanych, zamiast je zastępować. Listy tylko do odczytu pomijają niedostępne biblioteki, a ścieżki eksportu i zapisu odmawiają przy podlinkowanych folderach właściciela.

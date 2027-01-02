@@ -25,7 +25,7 @@ Nie musisz w tym celu dodawać agenta Illustrator do czatu. Uruchamia się tylko
 
 Marinara buduje prompt na podstawie sceny: w grze obejmuje to gatunek, realia, miejsce, pogodę i porę dnia. Obraz używa rozmiaru obszaru roboczego **Tła**, czyli 1280 na 720 pikseli, chyba że zmienisz go w **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Kanwy**.
 
-Jeśli się nie udało: komunikat "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection." oznacza, że nie znaleziono modelu obrazów. Ustaw go zgodnie z opisem w sekcji **Zanim zaczniesz**. Jeśli przycisk **Tło** jest wyszarzony, agent Illustrator nie jest zainstalowany: kliknij **Pobierz agenta Illustrator** pod przyciskami.
+Jeśli się nie udało: komunikat "No image model is set for Illustrator or as the Images default in the Connections sidebar." oznacza, że nie znaleziono modelu obrazów. Ustaw go zgodnie z opisem w sekcji **Zanim zaczniesz**. Jeśli przycisk **Tło** jest wyszarzony, agent Illustrator nie jest zainstalowany: kliknij **Pobierz agenta Illustrator** pod przyciskami.
 
 ## Nowe tło dla każdego nowego miejsca
 
@@ -48,7 +48,7 @@ Zanim Illustrator namaluje nowe miejsce, szuka obrazu, który już masz, w tej k
 
 Wielkość liter, akcenty i "'s" nie mają znaczenia, a najbardziej szczegółowa nazwa ma pierwszeństwo przed zwykłym `bedroom.png`. Jeśli znajdzie pasujący obraz, wyświetla go (w wersji odpowiadającej pogodzie w historii, jeśli taka istnieje) i niczego nie maluje. Nowy obraz powstaje tylko dla miejsca bez dopasowania.
 
-Jeśli żadna nazwa nie pasuje i włączysz **Użyj ponownie tła z biblioteki, które wygląda jak to miejsce** na karcie Illustrator, [model decyzyjny odczytujący obrazy](../connections/decision-models.md#features-that-look-at-pictures) ogląda najwyżej 4 obrazy z biblioteki, które mają wspólne słowo z nazwą miejsca, i pokazuje pasujący obraz. Gdy model dla zadania **Embeddingi** odczytuje obrazy, tak jak wbudowany Nemotron-3.5-Embed-1B, najpierw sprawdzane są 2 obrazy najbardziej przypominające to miejsce, nawet jeśli nie mają z nim żadnego wspólnego słowa (zobacz [Wbudowany model embeddingów](../connections/providers-reference.md#built-in-embedding-model)). Dopiero gdy żaden nie pasuje, powstaje nowy. Opcja jest domyślnie wyłączona i wyszarzona bez takiego modelu.
+Jeśli żadna nazwa nie pasuje i włączysz **Użyj ponownie tła z biblioteki, które wygląda jak to miejsce** przy polu wyszukiwania obrazów czatu, postaci, persony i sprite'ów. Kliknij wynik, żeby dodać go do wiadomości. Zakładka **Obrazy** ma kartę Illustrator, a [model decyzyjny odczytujący obrazy](../connections/decision-models.md#features-that-look-at-pictures) ogląda najwyżej 4 obrazy z biblioteki, które mają wspólne słowo z nazwą miejsca, i pokazuje pasujący obraz. Gdy model dla zadania **Embeddingi** odczytuje obrazy, tak jak wbudowany Nemotron-3.5-Embed-1B, najpierw sprawdzane są 2 obrazy najbardziej przypominające to miejsce, nawet jeśli nie mają z nim żadnego wspólnego słowa (zobacz [Wbudowany model embeddingów](../connections/providers-reference.md#built-in-embedding-model)). Dopiero gdy żaden nie pasuje, powstaje nowy. Opcja jest domyślnie wyłączona i wyszarzona bez takiego modelu.
 
 Żeby miejsce zachowało swój obraz, nadaj plikowi nazwę tego miejsca (`kitchen.png` dla "Kitchen") albo dodaj tag z co najmniej dwóch słów, taki jak `smith house kitchen` (zobacz [Tagowanie tła](../appearance/chat-backgrounds.md#tag-a-background)). Tagi jednowyrazowe, takie jak `kitchen` lub `night`, są tutaj pomijane, bo zwykle opisują wygląd obrazu.
 
@@ -138,7 +138,7 @@ Jeśli się nie udało: bez wybranego modelu decyzyjnego lista jest wyszarzona i
 1. Otwórz **Ustawienia → Media → Domyślne ustawienia generowania**.
 2. Włącz opcję **Przeglądaj prompty przed wysłaniem**.
 
-Przed każdym żądaniem obrazu, także malowanego tła, otwiera się wtedy okno **Review Image Prompt** (przegląd promptu obrazu). Popraw prompt i prompt negatywny, a potem kliknij **Generuj**, żeby wysłać, albo **Anuluj**, żeby przerwać. Wpisany tekst jest wysyłany dokładnie w takiej postaci.
+Przed każdym żądaniem obrazu, także malowanego tła, otwiera się wtedy okno **Przejrzyj prompt obrazu** (przegląd promptu obrazu). Popraw prompt i prompt negatywny, a potem kliknij **Generuj**, żeby wysłać, albo **Anuluj**, żeby przerwać. Wpisany tekst jest wysyłany dokładnie w takiej postaci.
 
 ## Powiązane przewodniki
 

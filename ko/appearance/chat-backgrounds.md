@@ -12,7 +12,7 @@ Roleplay나 Game 채팅에서 **Chat settings → Background**(채팅 설정 →
 
 **Settings → Appearance**(설정 → 모양)를 열고 **Backgrounds**(배경) 섹션을 찾아도 됩니다. **Open chat's background**(현재 열린 채팅 배경화면)로 시작해 선택기로 끝납니다. 그 사이에는 **Background blur**(배경 흐림), **Theme overlays**(테마 덮개 효과), **Conversation background image opacity**(대화 배경 이미지 불투명도), **Chat background behind side panels**(사이드 패널 뒤에 채팅 배경 표시), **Chat list backgrounds**(채팅 목록 배경)가 있습니다.
 
-선택기에는 열린 채팅의 배경 미리보기가 표시되며, 선택한 배경이 없으면 **Default background**(기본 배경)가 표시됩니다. 그 아래에서 최대 3개의 **Recent**(최근 항목) 배경을 한 번의 탭으로 고를 수 있습니다. **Browse library**(라이브러리 찾아보기)는 **Background Library**(배경 라이브러리) 창을 엽니다. 버튼에는 보유한 배경 개수가 표시됩니다. 휴대폰에는 별도의 버튼이 없습니다. **Browse library**와 개수가 표시된 그림을 탭해 라이브러리를 여세요.
+선택기에는 열린 채팅의 배경 미리보기가 표시되며, 선택한 배경이 없으면 **Default background**(기본 배경)가 표시됩니다. 그 아래에서 최대 3개의 **Recent**(최근 항목) 배경을 한 번의 탭으로 고를 수 있습니다. **Browse library**(라이브러리 찾아보기)는 **Background library**(배경 라이브러리) 창을 엽니다. 버튼에는 보유한 배경 개수가 표시됩니다. 휴대폰에는 별도의 버튼이 없습니다. **Browse library**와 개수가 표시된 그림을 탭해 라이브러리를 여세요.
 
 ## 채팅 배경 고르기
 
@@ -42,7 +42,7 @@ Roleplay나 Game 채팅에서 **Chat settings → Background**(채팅 설정 →
 
 ### 배경 가져오기
 
-1. **Background Library** 창에서 검색창 옆의 **Import Backgrounds**(배경 등록)를 찾으세요.
+1. **Background library** 창에서 검색창 옆의 **Import backgrounds**(배경 등록)를 찾으세요.
 2. 탭하거나 클릭해서 이미지 파일을 고르세요. 여러 개를 한 번에 고를 수 있습니다. 컴퓨터에서는 파일을 그 위로 끌어다 놓아도 됩니다.
 3. 기다리세요. 진행되는 동안 **Importing…**(가져오는 중…)이 표시됩니다.
 
@@ -55,7 +55,7 @@ Roleplay나 Game 채팅에서 **Chat settings → Background**(채팅 설정 →
 - **Search backgrounds**(배경 검색)는 이름, 태그, 소스로 걸러 냅니다. 개수 표시줄에 일치하는 이미지가 몇 개인지 "3 of 20 backgrounds"처럼 나옵니다. 입력란의 X를 클릭하면 검색어가 지워집니다.
 - **Sort backgrounds**(배경 정렬)에는 **Manual order**(수동 정렬), **A-Z**(이름↗), **Z-A**(이름↘), **Newest**(최신순), **Oldest**(오래된순)가 있습니다. **Manual order**에서는 끌어서 순서를 바꾸거나, 포커스된 이미지에서 <kbd>Alt</kbd>+<kbd>Up</kbd> 또는 <kbd>Alt</kbd>+<kbd>Down</kbd>을 누르세요.
 - 폴더 칩인 **All folders**(모든 폴더), **Favorites**(즐겨찾기), **Unfiled**(미분류)와 폴더마다 하나씩 있는 칩으로 폴더별로 걸러 냅니다.
-- 태그 영역에서 **All**(전체)을 고르면 태그 필터가 해제됩니다. **Tags**(태그)를 펼쳐 태그를 하나 이상 고르세요. 고른 태그 중 하나라도 달린 이미지가 표시됩니다.
+- 태그 영역에서 **All**(전체)을 고르면 태그 필터가 해제됩니다. **Tags**(태그)를 펼쳐 태그를 하나 이상 고르세요. 기본값인 **All (AND)**(모두(AND))에서는 고른 태그가 모두 달린 이미지만 표시됩니다. **Any (OR)**(하나 이상(OR))에서는 하나만 달려 있어도 됩니다.
 
 - **Versions**(버전)(레이어 버튼)은 라이브러리에 날씨별 또는 시간대별 그림 버전이 있으면 표시됩니다. 끄면 이런 버전이 원래 그림 아래에 묶입니다. 켜면 버전마다 그리드에 별도의 그림으로 표시되고, 각각 **⋯** 메뉴가 있습니다. [Illustrator가 만드는 배경](../media/scene-backgrounds.md)을 참고하세요.
 
@@ -84,7 +84,7 @@ Marinara는 페이지를 열 때부터 백그라운드에서 각 그림을 한 �
 
 폴더는 이미지 파일을 옮기거나 숨기지 않고 라이브러리만 정리합니다.
 
-1. **New Folder**(새 폴더)를 클릭하고 이름을 입력한 다음 **Add**(추가)를 클릭하세요.
+1. **New folder**(새 폴더)를 클릭하고 이름을 입력한 다음 **Add**(추가)를 클릭하세요.
 2. 이미지의 **Move to folder**(폴더로 이동) 버튼을 탭하고 폴더를 고르세요. 이미지를 폴더 칩 위로 끌어다 놓아도 됩니다. 휴대폰이나 태블릿에서는 이미지를 길게 누른 다음 끌어다 놓으세요.
 3. 이미지를 다시 빼려면 **Unfiled**로 끌어다 놓으세요.
 4. 폴더 칩을 선택하면 연필(**Rename folder**, 폴더 이름 변경) 버튼과 휴지통(**Delete folder**, 폴더 삭제) 버튼이 나타납니다.
@@ -132,12 +132,12 @@ Marinara는 페이지를 열 때부터 백그라운드에서 각 그림을 한 �
 
 Roleplay 기본 배경은 모든 새 Roleplay 채팅이 처음 쓰는 이미지입니다.
 
-1. **Background Library** 창에서 이미지를 찾으세요.
+1. **Background library** 창에서 이미지를 찾으세요.
 2. 그 이미지의 핀 아이콘(**Set as default for new Roleplay chats**, 새 롤플레이 채팅의 기본값으로 설정)을 클릭하세요.
 
 썸네일에 **Default**(기본값) 라벨이 나타납니다. 되돌리려면 그 이미지의 핀을 다시 클릭하거나, 격자 위쪽의 **Reset Roleplay default**(롤플레이 기본값 초기화)를 클릭하세요. 이 버튼은 기본 배경이 기본 포함 이미지와 다를 때만 나타납니다.
 
-## Background Blur
+## Background blur
 
 **Background blur**는 채팅 뒤의 배경을 흐리게 만들어 글자를 읽기 쉽게 합니다. 모든 채팅 모드의 배경에 적용됩니다.
 

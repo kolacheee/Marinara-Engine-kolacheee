@@ -1,6 +1,6 @@
 # Haptic Feedback 설정
 
-햅틱 피드백은 채팅 도중 AI 캐릭터가 연결된 햅틱 기기(성인용 토이)에 촉감 신호를 보내는 기능입니다. 이 가이드에서는 보조 앱 설치, 채팅에 **Haptic Feedback** 에이전트 추가, 기기 연결, 촉감 설정 조절 방법을 설명합니다.
+햅틱 피드백은 채팅 도중 AI 캐릭터가 연결된 햅틱 기기(성인용 토이)에 촉감 신호를 보내는 기능입니다. 이 가이드에서는 보조 앱 설치, 채팅에 **Haptic feedback** 에이전트 추가, 기기 연결, 촉감 설정 조절 방법을 설명합니다.
 
 Marinara Engine이 기기와 직접 통신하지는 않습니다. 대신 무료 연동 앱인 **Intiface Central**에 명령을 보내고, 그 앱이 기기와 통신합니다. Intiface Central은 여러 토이와 앱이 지원하는 개방형 표준인 **Buttplug.io**를 사용합니다. Marinara는 네트워크 주소로 Intiface Central에 접속합니다. 햅틱 피드백은 채팅 에이전트(채팅에 추가하는 AI 도우미)입니다. Conversation(대화), Roleplay(롤플레이), Game(게임) 모드에서 작동합니다.
 
@@ -10,20 +10,20 @@ Marinara Engine이 기기와 직접 통신하지는 않습니다. 대신 무료 
 2. 앱을 열고 서버 시작 버튼으로 서버를 시작하세요.
 3. 앱이 기기를 인식할 수 있도록 Intiface Central 안에서 기기를 페어링하세요.
 
-Intiface Central이 실행 중이고 서버가 시작되어 있지 않으면 Marinara는 촉감 신호를 보낼 수 없습니다. **Haptic Feedback** 에이전트도 설치되어 있어야 합니다. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
+Intiface Central이 실행 중이고 서버가 시작되어 있지 않으면 Marinara는 촉감 신호를 보낼 수 없습니다. **Haptic feedback** 에이전트도 설치되어 있어야 합니다. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
 
 ## Haptic Feedback 에이전트 추가하기
 
 1. Conversation, Roleplay 또는 Game 채팅을 여세요.
 2. **Chat settings**(채팅 설정)를 열고 **Agents**(에이전트)로 이동하세요.
-3. **Haptic Feedback** 에이전트를 추가하세요. **Agents** 목록에 **Haptic Feedback** 카드가 나타납니다.
+3. **Haptic feedback** 에이전트를 추가하세요. **Agents** 목록에 **Haptic feedback** 카드가 나타납니다.
 4. 카드 위쪽의 **Haptic feedback** 토글을 켜세요.
 
-이 토글은 기본값이 꺼짐입니다. 꺼져 있으면 설명에 "Allow this agent to send touch cues during the chat."이라고 표시되고, 켜져 있으면 "Touch cues are enabled for this chat."이라고 표시됩니다. 토글을 켜면 AI가 글을 쓰는 동안 숨은 촉감 신호를 보냅니다. 이 신호는 채팅 텍스트로 표시되지 않습니다. Marinara는 이 신호를 연결된 모든 기기로 보냅니다.
+이 토글은 기본값이 꺼짐입니다. 꺼져 있으면 설명에 "Allow this agent to send touch cues during the chat."이라고 표시되고, 켜져 있으면 "Touch cues are enabled for this chat."이라고 표시됩니다. 토글을 켜면 AI가 숨은 촉감 신호를 보냅니다. 이 신호는 채팅 텍스트로 표시되지 않습니다. 에이전트는 신호마다 보낼 기기를 고릅니다. 캐릭터가 Conversation 메시지에 쓴 신호는 연결된 모든 기기로 보냅니다.
 
 ## 연결과 검색
 
-카드를 열면 Marinara가 저장된 주소로 Intiface Central에 연결을 시도합니다. 상태 줄에는 연결되면 초록색 점이, 연결되지 않으면 빨간색 점이 표시됩니다. 그 옆에는 연결이 끊겨 있을 때 **Connect**(연결), 연결되어 있을 때 **Disconnect**(연결 해제)가 표시됩니다.
+카드를 열면 Marinara가 저장된 주소로 Intiface Central에 연결을 시도합니다. 상태 줄에는 서버 주소와 함께 **Connected**(연결됨)가 표시되거나 **Not connected**(연결되지 않음)가 표시됩니다. 그 옆에는 연결이 끊겨 있을 때 **Connect**(연결), 연결되어 있을 때 **Disconnect**(연결 해제)가 표시됩니다.
 
 1. **Connect**를 클릭하세요. 연결에 성공하면 상태 줄에 "Connected"와 서버 주소가 표시됩니다.
 2. 다시 검색하려면 **Scan for devices**(기기 검색)를 클릭하세요. 검색하는 동안 버튼에 "Scanning..."이 표시됩니다.
@@ -84,7 +84,7 @@ AI가 기기를 전혀 작동시키지 않으면 다음을 순서대로 확인�
 
 1. Intiface Central이 열려 있고 서버가 시작되었는지 확인하세요.
 2. 기기가 페어링되어 있고, **Scan for devices**를 클릭한 뒤 목록에 나타나는지 확인하세요.
-3. 상태 점이 초록색이고 **Haptic feedback** 토글이 켜져 있는지 확인하세요.
+3. 상태 줄에 **Connected**가 표시되고 **Haptic feedback** 토글이 켜져 있는지 확인하세요.
 4. 휴대폰이나 원격 기기에서 쓰고 있다면 [다른 기기에서 사용하기](#use-it-from-another-device)를 참고하세요.
 
 Intiface Central이 연결되지 않았거나 연결된 기기가 없으면 Marinara는 신호를 건너뛰고 채팅에 오류를 표시하지 않습니다.

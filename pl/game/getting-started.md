@@ -11,6 +11,7 @@ Nie trzeba używać każdej mechaniki. Możesz pominąć walkę i kości i grać
 - [Game Mode: walka](combat.md): starcia, menu akcji, obliczanie obrażeń i wydarzenia na czas.
 - [Game Mode: klasy MRPG](mrpg-classes.md): wybieranie klas, statystyki, poziomy i awanse klas, arkusz klas, gry współdzielone oraz przenoszenie gry Legacy.
 - [Game Mode: ustawienia historii](story-settings.md): kategoria treści, styl historii, przemoc i granice treści.
+- [Game Mode: prowadzenie gry jako DM](running-as-dm.md): pisz sceny samodzielnie jako DM albo Co-DM, podczas gdy AI obsługuje zasady.
 - [Game Mode: drużyna i postacie NPC](party-and-npcs.md): Character Profiles, arkusze postaci i Adventure Journal.
 - [Game Mode: sesje i zapisy gry](sessions-and-saves.md): kończenie i rozpoczynanie sesji, historia i punkty kontrolne.
 - [Game Mode: mapa, czas i pogoda](map-time-weather.md): widoki mapy, zegar, pogoda i morale.
@@ -32,7 +33,7 @@ Cała reszta jest opcjonalna i domyślnie wyłączona. Możesz dodać ją późn
 - **Efekty sceniczne z modelu Sidecar.** Sidecar, czyli model wbudowany, działa na komputerze, na którym działa Marinara, i bez kosztów wybiera tła i muzykę. Po pobraniu staje się domyślną wartością pola **Połączenie efektów scen**. Do tego czasu wartość domyślna to **Pomiń – używaj tagów w tekście od mistrza gry**. Zobacz [Konfiguracja Sidecar](../connections/local-model.md).
 - **Storyboardy.** Pobierz agenta Storyboard, a potem włącz go dla gry. Zobacz [Przewodnik po agencie Storyboard](storyboard.md).
 - **Wideo.** Połączenie do generowania wideo jest potrzebne tylko do filmów ze scen albo animowanych storyboardów.
-- **Muzyka.** Agent **Music DJ** odtwarza muzykę z usługi Spotify albo z lokalnego folderu z muzyką.
+- **Muzyka.** Agent **Music DJ** odtwarza muzykę z usługi Spotify, YouTube albo z lokalnego folderu z muzyką.
 
 ## Rozpocznij grę
 
@@ -40,7 +41,7 @@ Cała reszta jest opcjonalna i domyślnie wyłączona. Możesz dodać ją późn
 2. W sekcji **Kto gra** wybierz **Członkowie drużyny**, sprawdź pole **Twoja persona** (początkowo wybrana jest ostatnio używana persona, tak jak w nowym czacie Conversation lub Roleplay) i wypełnij **Twoje cele**.
 3. Na końcu tej samej sekcji sprawdź **Model**, czyli model, który obsługuje postać GM. Wybierz jedno z wcześniej dodanych połączeń. Jeśli lista jest pusta, najpierw dodaj połączenie. Do generowania świata wybierz mocny płatny model (zobacz [Wybór modelu](#choosing-a-model)).
 4. Pozostałe ustawienia są w sekcji **Więcej opcji** i mają wartości domyślne, więc możesz je zostawić bez zmian. Kliknij tytuł u góry, żeby nazwać przygodę.
-5. Kliknij **Start** na dole (**Utwórz świat** w klasycznym układzie). Podczas budowania świata przycisk pokazuje **Generowanie świata…**. To jedno duże zapytanie do twojego modelu, więc poczekaj, aż się zakończy.
+5. Kliknij **Rozpocznij** na dole (**Utwórz świat** w klasycznym układzie). Podczas budowania świata przycisk pokazuje **Generowanie świata…**. To jedno duże zapytanie do twojego modelu, więc poczekaj, aż się zakończy.
 6. Gdy świat jest gotowy, gra uruchamia się sama z wybranym modelem: opis świata pojawia się stopniowo, podczas gdy GM pisze pierwszą wiadomość. Kliknij **Kontynuuj**, żeby grać.
 
 Gra, której świat jest gotowy, ale która jeszcze się nie rozpoczęła (na przykład po ponownym wczytaniu strony albo skonfigurowana na innym urządzeniu), pokazuje zamiast tego **Rozpocznij grę**. Kliknij, żeby zacząć. O **Model mistrza gry** pyta tylko wtedy, gdy gra nie ma jeszcze modelu. Gdy własne widgety HUD są włączone (domyślnie tak jest), pod przyciskiem **Rozpocznij grę** znajduje się przycisk **Przejrzyj początkowe widgety**. Możesz go pominąć albo najpierw zmienić w nim widgety startowe. Zobacz [Game Mode: widgety HUD](hud-widgets.md).
@@ -59,7 +60,7 @@ Strona zaczyna się od jednej krótkiej sekcji: **Kto gra**. Reszta jest zwinię
 | --- | --- |
 | **Kto gra** | **Członkowie drużyny**, **Twoja persona** (postać, w którą się wcielasz), **Twoje cele** przygody i **Model**, który obsługuje mistrza gry. Początkowe drzewko MRPG każdego członka wynika z sekcji **Game Mode** na jego karcie (zobacz [Wybieranie drzewek postaci](mrpg-classes.md#choose-a-characters-trees)). |
 | **Więcej opcji: Gra** | Opcjonalne **Połączenie efektów scen**, **Własne parametry** i **Game Mode** (na razie tylko **Powieść wizualna**, wyświetlana jako zwykły tekst, a nie opcja wyboru). **Experiences** pozwala grać z wykorzystaniem pobranego Experience. |
-| **Więcej opcji: Świat** | **Gatunek**, **Realia**, **Ton**, **Poziom trudności**, **Walka** (**Turn-Based**, **Taktyczny** lub **Narracyjna**, zobacz [Walka](combat.md)), opcje bossów i towarzyszy, **Kategoria treści**, **Styl historii**, **Przemoc**, **Granice treści** i **Język**. Każda nowa gra korzysta z klas **MRPG** (Marinara RPG) (zobacz [Klasy MRPG](mrpg-classes.md)). Gdy jest zainstalowany zestaw zasad, pojawia się wybór **Zasady** (zobacz [Wybór zasad](#choose-rules)). |
+| **Więcej opcji: Świat** | **Gatunek**, **Realia**, **Ton**, **Poziom trudności**, **Walka** (**Turowy**, **Taktyczny**, **Wybierz akcję** lub **Narracyjna**, zobacz [Walka](combat.md)), opcje bossów i towarzyszy, **Kategoria treści**, **Styl historii**, **Przemoc**, **Granice treści** i **Język**. Każda nowa gra korzysta z klas **MRPG** (Marinara RPG) (zobacz [Klasy MRPG](mrpg-classes.md)). Gdy jest zainstalowany zestaw zasad, pojawia się wybór **Zasady** (zobacz [Wybór zasad](#choose-rules)). |
 | **Więcej opcji: Mistrz gry** | **Mistrz gry** (**Samodzielny mistrz gry** albo karta postaci), **Wiadomość wstępna mistrza gry** (zobacz [Wiadomość otwierająca GM](#the-gm-intro-message)) i opcjonalne **Preferencje**. |
 | **Więcej opcji: pozostałe** | **Lorebooki**, które postać GM traktuje jako kanon (lorebook to zbiór faktów o świecie w tle, zobacz [Lorebooki](../lorebooks/overview.md)). **Funkcje**: **Szybkie zdarzenia**, **Włącz agentów** z kartą każdego pobranego agenta (**Illustrator**, **Music DJ**, **Lorebook Keeper**), **Dźwięk gry**, **Własne widgety HUD**, **Zacznij wyciszony** i **Dostosuj zasoby gry dla tej gry**. **Instrukcje dla mistrza gry**: **Prezentacja gry** i **Prompt mistrza gry**. |
 
@@ -80,6 +81,8 @@ Sekcja **Świat** ma też opcje walki z bossami. **GM directs bosses** (GM steru
 
 Gdy agent **Hierarchical Maps** jest pobrany (teraz nazywa się World Maps, zobacz [World Maps](../agents/hierarchical-maps.md)), a **Włącz agentów** jest włączone, sekcja **Funkcje** może też przygotować szkic mapy **Hierarchical world map** (hierarchiczna mapa świata), użyć zapisanego szablonu mapy albo podłączyć udostępniony świat.
 
+<a id="defaults-worth-knowing"></a>
+
 ### Wartości domyślne, które warto znać
 
 | Ustawienie | Domyślnie | Uwagi |
@@ -96,7 +99,7 @@ Gdy agent **Hierarchical Maps** jest pobrany (teraz nazywa się World Maps, zoba
 | Scene effects model | Built-in model | Dopiero po jego pobraniu. Do tego czasu wartość domyślna to **Skip - use inline tags from GM**. |
 | Włącz agentów | Off | Pojawia się po pobraniu agenta. Włącz, żeby zobaczyć karty agentów. |
 | Illustrator | Off | Wymaga agenta Illustrator i połączenia do generowania obrazów. |
-| Music DJ | Off | Wymaga usługi Spotify albo lokalnego folderu z muzyką. |
+| Music DJ | Off | Wymaga usługi Spotify, klucza API YouTube albo lokalnego folderu z muzyką. |
 | Custom HUD Widgets | On | Model projektuje widgety stanu dla nowego świata. |
 | Quick Time Events | On | Wyłącz do gry z czytnikiem ekranu albo bez limitów czasu. |
 | Start Muted | Off | Gra zaczyna się z wyciszonym całym dźwiękiem. |
@@ -108,7 +111,7 @@ Gdy agent **Hierarchical Maps** jest pobrany (teraz nazywa się World Maps, zoba
 
 ### Styl historii, przemoc i granice treści
 
-Krok **World** zawiera cztery ustawienia, które określają, co może się pojawić w historii i jak mocno będzie oddziaływać: **Content Rating (sexual content)** (Kategoria treści (treści seksualne)), **Story style** (**Standard** lub mniej stresujący **Gentle**), **Violence** (Przemoc) i **Content boundaries** (Granice treści, czyli tematy, które GM pomija w historii). Po rozpoczęciu gry możesz zmienić je wszystkie poza kategorią treści w **Chat settings → Prompt preset** (Ustawienia czatu → Preset promptu). Zobacz [Game Mode: ustawienia historii](story-settings.md), w tym [Granice treści](story-settings.md#content-boundaries) i [Edytuj wytyczne kategorii treści](story-settings.md#edit-the-rating-guidelines).
+Krok **Świat** zawiera cztery ustawienia, które określają, co może się pojawić w historii i jak mocno będzie oddziaływać: **Kategoria treści (treści seksualne)** (Kategoria treści (treści seksualne)), **Styl historii** (**Standardowy** lub mniej stresujący **Łagodny**), **Przemoc** i **Granice treści** (Granice treści, czyli tematy, które GM pomija w historii). Po rozpoczęciu gry możesz zmienić je wszystkie poza kategorią treści w **Ustawienia czatu → Preset promptu**. Zobacz [Game Mode: ustawienia historii](story-settings.md), w tym [Granice treści](story-settings.md#content-boundaries) i [Edytuj wytyczne kategorii treści](story-settings.md#edit-the-rating-guidelines).
 
 <a id="choose-rules"></a>
 
@@ -128,13 +131,13 @@ Pole **Wiadomość wstępna mistrza gry** (w sekcji **Drużyna**) decyduje o tym
 
 Tekst może mieć do 8 000 znaków. Nie może zawierać podwójnych nawiasów klamrowych, a tekst **Guided** nie może też zawierać nawiasów kwadratowych. Pole informuje, gdy tekstu nie da się użyć. Niektóre gry mają wprowadzenie ustalone przez twórcę. Pole pokazuje je wtedy jako zablokowane i nie da się go zmienić.
 
-### Prezentacja Storyboard Optimized
+### Prezentacja zoptymalizowana pod scenorys
 
-W sekcji **Więcej opcji → Instrukcje dla mistrza gry** opcja **Prezentacja gry** może mieć wartość **Standard** albo **Storyboard Optimized** (zoptymalizowana pod storyboard). **Storyboard Optimized** korzysta z promptu Storyboard Game Prompt, który kształtuje tury postaci GM w wizualne momenty gotowe do sfilmowania. Nie pobiera ani nie włącza agenta Storyboard, nie włącza generowania obrazów ani wideo i nie zmienia twoich kont. Po utworzeniu gry skonfiguruj to w **Ustawienia czatu → Agenci → Scenorysy**.
+W sekcji **Więcej opcji → Instrukcje dla mistrza gry** opcja **Prezentacja gry** może mieć wartość **Standardowy** albo **Zoptymalizowany pod scenorys** (zoptymalizowana pod storyboard). **Zoptymalizowany pod scenorys** korzysta z promptu Storyboard Game Prompt, który kształtuje tury postaci GM w wizualne momenty gotowe do sfilmowania. Nie pobiera ani nie włącza agenta Storyboard, nie włącza generowania obrazów ani wideo i nie zmienia twoich kont. Po utworzeniu gry skonfiguruj to w **Ustawienia czatu → Agenci → Scenorysy**.
 
-Edytor **GM Prompt** pokazuje podgląd promptu dla wybranej prezentacji. Jeśli zostawisz tekst bez zmian, nadal wybrany jest wbudowany preset. Jeśli go edytujesz, twój tekst zastępuje preset.
+Edytor **Prompt mistrza gry** pokazuje podgląd promptu dla wybranej prezentacji. Jeśli zostawisz tekst bez zmian, nadal wybrany jest wbudowany preset. Jeśli go edytujesz, twój tekst zastępuje preset.
 
-Alternatywne jednoujęciowe zestawienie w stylu anime pozostaje dostępne po konfiguracji: wybierz **Anime Episode Director** dla planera Animation Planner i **Anime Game Video** dla promptu Prompt filmu Storyboard.
+Alternatywne jednoujęciowe zestawienie w stylu anime pozostaje dostępne po konfiguracji: wybierz **Anime Episode Director** dla opcji **Planer animacji** i **Anime Game Video** dla promptu Prompt filmu Storyboard.
 
 ## Rozgrywanie pierwszej tury
 
@@ -145,7 +148,7 @@ Przycisk z dymkiem obok przycisku dołączania plików, z podpowiedzią **Choose
 | Tryb | Co robi |
 | --- | --- |
 | Domyślny | Wiadomość trafia do sceny jako działanie albo kwestia dialogowa. Postać GM i drużyna odpowiadają w ramach historii. |
-| **Talk to Party** (rozmowa z drużyną) | Dodaje znacznik `[To the party]` i kieruje wypowiedź do towarzyszy. Widoczny tylko wtedy, gdy drużyna nie jest pusta. |
+| **Mów do drużyny** (rozmowa z drużyną) | Dodaje znacznik `[To the party]` i kieruje wypowiedź do towarzyszy. Widoczny tylko wtedy, gdy drużyna nie jest pusta. |
 | **Talk to GM** (rozmowa z GM) | Dodaje znacznik `[To the GM]` i zadaje pytanie postaci GM poza rolą, na przykład "Czy moja postać wie o świątyni?". |
 
 Aktywny tryb ma w menu oznaczenie **On** (włączony). Kliknij tę samą pozycję jeszcze raz, żeby go wyłączyć.
@@ -156,11 +159,11 @@ Aktywny tryb ma w menu oznaczenie **On** (włączony). Kliknij tę samą pozycj�
 
 Gdy GM pisze, możesz mu przerwać przyciskiem **Interrupt** (Przerwij). Wpisany tekst nie jest wysyłany, dopóki go nie wyślesz.
 
-1. Kliknij **Interrupt**. Otworzy się okno zatytułowane **Attempt to Interrupt?** (próba przerwania).
+1. Kliknij **Przerwij**. Otworzy się okno zatytułowane **Spróbować przerwać?** (próba przerwania).
 2. Wybierz jedną z opcji:
-   - **No** (nie) anuluje i pozwala GM pisać dalej.
+   - **Anuluj** pozwala GM pisać dalej.
    - **Force interrupt** (Wymuś przerwanie) natychmiast zatrzymuje narrację. GM nie dowiaduje się o przerwaniu. Pole wiadomości otrzymuje zielone obramowanie.
-   - **Yes** (tak) próbuje przerwać w ramach fabuły, a GM może się temu oprzeć. Pole wpisywania robi się czerwone, aplikacja podpowiada "using dice recommended", a przycisk kości pulsuje. Rzut kośćmi może pomóc.
+   - **Spróbuj przerwać** próbuje przerwać w ramach fabuły, a GM może się temu oprzeć. Pole wpisywania robi się czerwone, aplikacja podpowiada "using dice recommended", a przycisk kości pulsuje. Rzut kośćmi może pomóc.
 3. Wpisz wiadomość i wyślij ją.
 
 Jeśli zmienisz zdanie, naciśnij **Resume** (Wznów). Anuluje to oczekujące przerwanie, a narracja jest kontynuowana.
@@ -186,7 +189,7 @@ Gra ma kontrolki w dwóch miejscach.
 | Sekcja | Co zawiera |
 | --- | --- |
 | **Sesja** | Numer i stan sesji. **Punkty kontrolne** pozwalają wrócić do wcześniejszego momentu (zobacz [Jak zapisuje się gra](sessions-and-saves.md#how-your-game-saves)). **Zakończ sesję** albo **Nowa sesja** po zakończeniu sesji. Dla tła storyboardu także ponowne odtwarzanie, odtwarzanie/pauzę i wyciszenie. Przy otwartej mapie **Pokaż mapę** lub **Pokaż mapę świata** przełącza widok. |
-| **Głośność** | Głośność **Główna**, **Muzyka**, **Efekty dźwiękowe**, **TTS** i **Otoczenie**. |
+| **Głośność** | Głośność **Główna**, **Muzyka**, **Efekty dźwiękowe**, **Synteza mowy** i **Otoczenie**. |
 | **Narzędzia gry** | **Zasoby gry** (media scen i przeglądarka zasobów, zobacz [Zasoby gry](game-assets.md)), **Edytuj dane gry** (zobacz [Ręczna edycja danych gry](sessions-and-saves.md#editing-game-data-by-hand)) i **Ustawienia narracji i odtwarzania**, które otwierają **Ustawienia → Gra**. Dalej **Ponów turę**, **Ponów analizę sceny**, **Ponów Music DJ** (gdy muzykę odtwarza Music DJ) i **Ponów generowanie obrazów zasobów**. |
 
 Gdy gra jest połączona z czatem Conversation, kontrolka **Połączony czat** przełącza między nimi. Zobacz [Połączone czaty](../chats/connected-chats.md#switching-between-connected-chats).
@@ -199,15 +202,15 @@ Na komputerze kontrolki otwierają się przyciskami blisko prawego górnego rogu
 | --- | --- |
 | **Game controls** (Kontrolki gry, ikona kontrolera do gier) | **Retry turn**, **Retry scene analysis**, **Retry Music DJ** (gdy Music DJ odtwarza muzykę) i **Ponów generowanie obrazów zasobów**. Przy tle ze storyboardu także ponowne odtwarzanie, odtwarzanie/pauza i wyciszenie. **Edit game data** (edycja danych gry) pozwala ręcznie poprawić zapisane dane (zobacz [Ręczna edycja danych gry](sessions-and-saves.md#editing-game-data-by-hand)). **Checkpoints** (punkty kontrolne) cofa grę do wcześniejszego momentu (zobacz [Jak gra zapisuje postępy](sessions-and-saves.md#how-your-game-saves)). |
 | **Session** (sesja, ikona pióra) | Historia sesji, dziennik i kontrolki sesji. Zobacz [Game Mode: sesje i zapisy gry](sessions-and-saves.md). |
-| **Volume** (głośność, ikona głośnika) | Głośność **Master**, **Music**, **Sound Effects**, **TTS** i **Ambient**. |
-| **Game Assets** (zasoby gry, ikona folderu) | Multimedia sceny i Asset Browser. Zobacz [Zasoby gry](game-assets.md). |
-| **Connected chat** (połączony czat) | Widoczna, gdy gra jest połączona z czatem Conversation. Zobacz [Łączenie czatu Conversation z czatem Roleplay lub Game](../chats/connected-chats.md#switching-between-connected-chats). |
+| **Głośność** (głośność, ikona głośnika) | Głośność **Główna**, **Muzyka**, **Efekty dźwiękowe**, **Synteza mowy** i **Otoczenie**. |
+| **Zasoby gry** (zasoby gry, ikona folderu) | Multimedia sceny i Asset Browser. Zobacz [Zasoby gry](game-assets.md). |
+| **Połączony czat** | Widoczna, gdy gra jest połączona z czatem Conversation. Zobacz [Łączenie czatu Conversation z czatem Roleplay lub Game](../chats/connected-chats.md#switching-between-connected-chats). |
 
 Wybierz narzędzie, żeby otworzyć je w ruchomym oknie na komputerze albo w panelu na całą szerokość ekranu na telefonie. Na komputerze przeciągnij przycisk narzędzia, żeby go przenieść. Na telefonie przesuń menu z trzema kropkami albo je odblokuj, żeby zmienić kolejność narzędzi w środku. Zobacz [Okna narzędzi i ich przyciski](../chats/windows-and-layouts.md#control-windows-and-their-buttons).
 
 Kontrolkę możesz też trzymać wewnątrz panelu **Ustawienia czatu**. Otwórz okno kontrolki i wybierz **Przenieś z powrotem do ustawień czatu**. Pojawi się tam jako rozwijana sekcja, a jej przycisk wydzielenia znów zmieni ją w okno. Każda gra zapisuje twój wybór. **Resetuj widok** przywraca początkowy układ.
 
-**Character Profiles** (profile postaci) zostaje poza menu Chat tools zarówno na komputerze, jak i na telefonie. Przeciągnij przycisk z portretem w wybrane miejsce, a potem otwórz go, żeby wybrać członka drużyny i obejrzeć albo edytować jego arkusz postaci. Na telefonach **Map** (mapa) też ma własny ruchomy przycisk. Oba przyciski korzystają z twojego stylu widgetów czatu, zapisują swoje położenie dla tej gry i można je zablokować z poziomu otwartego okna.
+**Profile postaci** zostaje poza menu Chat tools zarówno na komputerze, jak i na telefonie. Przeciągnij przycisk z portretem w wybrane miejsce, a potem otwórz go, żeby wybrać członka drużyny i obejrzeć albo edytować jego arkusz postaci. Na telefonach **Mapa** też ma własny ruchomy przycisk. Oba przyciski korzystają z twojego stylu widgetów czatu, zapisują swoje położenie dla tej gry i można je zablokować z poziomu otwartego okna.
 
 <a id="choosing-a-model"></a>
 
@@ -265,7 +268,7 @@ Najpewniej model nie zdołał utworzyć kompletnego dokumentu JSON. Wypróbuj ko
 2. Spróbuj jeszcze raz. Część błędów zdarza się jednorazowo.
 3. Skróć długie pole realiów albo preferencji. Długie dane wejściowe zostawiają mniej miejsca na JSON.
 
-Jeśli zapytanie prawie się udało, Marinara proponuje okno dialogowe **Repair JSON** (naprawa formatu JSON). Przy konfiguracji świata i kończeniu sesji najpierw proponuje **Spróbuj ponownie**; przycisk **Popraw odpowiedź ręcznie** otwiera surowy wynik modelu w edytorze z numerami linii. Linia stanu mówi, czy JSON jest poprawny, albo pokazuje błąd odczytu. Przy konfiguracji świata przed zastosowaniem zmian wyświetla też pola, których gra nadal potrzebuje (takie jak `storyArc` lub `worldOverview`). Kliknij **Formatuj**, żeby uporządkować JSON, który da się odczytać, a potem **Zastosuj naprawiony JSON**, żeby użyć poprawki bez płacenia za ponowienie. Okno **Repair JSON** pojawia się też przy podsumowaniach sesji i innych uporządkowanych zapytaniach. Więcej sposobów naprawy znajdziesz w przewodniku [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
+Jeśli zapytanie prawie się udało, Marinara proponuje okno dialogowe **Repair game setup JSON**. Przy konfiguracji świata i kończeniu sesji najpierw proponuje **Spróbuj ponownie**; przycisk **Popraw odpowiedź ręcznie** otwiera surowy wynik modelu w edytorze z numerami linii. Linia stanu mówi, czy JSON jest poprawny, albo pokazuje błąd odczytu. Przy konfiguracji świata przed zastosowaniem zmian wyświetla też pola, których gra nadal potrzebuje (takie jak `storyArc` lub `worldOverview`). Kliknij **Formatuj**, żeby uporządkować JSON, który da się odczytać, a potem **Zastosuj naprawiony JSON**, żeby użyć poprawki bez płacenia za ponowienie. Podobne okno, na przykład **Repair session 2 summary JSON**, pojawia się przy podsumowaniach sesji i innych uporządkowanych zapytaniach. Więcej sposobów naprawy znajdziesz w przewodniku [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
 
 ### Postać GM opowiada pogodnie mimo wybranego mrocznego tonu
 

@@ -33,7 +33,7 @@
 
 ### 切换到 ui/kolacheee 或 Staging/UAT
 
-1. 打开 **Settings → Advanced → Server & updates**(设置 → 高级 → 服务器与更新)，找到 **Release channel**(发布通道)。
+1. 打开 **设置 → 高级 → 更新**，找到 **发行通道**。
 2. 选 **ui/kolacheee** 或 **Staging/UAT**。下面那行会说明这个通道是什么。
 3. 点击 **Switch channel**(切换通道)，然后在应用的询问里点击 **Accept**(接受)。
 4. 点击 **Restart now**(立即重启)；如果想在下次启动应用时再切换，点击 **Later**(稍后)。
@@ -96,7 +96,7 @@ iPhone 应用不能自己下载新版本。所以每个预发布通道都以单�
 ### 在设置里切换
 
 1. 在运行 Marinara 的电脑上打开 `http://127.0.0.1:7860`。
-2. 打开 **Settings → Advanced → Server & updates**(设置 → 高级 → 服务器与更新)，找到 **Release channel**(发布通道)。
+2. 打开 **设置 → 高级 → 更新**，找到 **发行通道**。
 3. 选 **ui/kolacheee**、**Staging/UAT** 或 **Latest stable**。
 4. 点击写着 **Switch to**(切换到)加通道名称的按钮。进行中按钮会显示 **Switching…**(正在切换…)。
 5. 等待提示“Update applied successfully. Please relaunch the app to use the new version.”(更新已应用，请重启应用以使用新版本)。之后 Marinara 会停止。用你的启动脚本再次启动它。

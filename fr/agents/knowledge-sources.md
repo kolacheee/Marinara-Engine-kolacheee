@@ -24,11 +24,11 @@ Tu peux ajouter les deux à un même chat, mais ils se recoupent et font grimper
 
 ## Ajouter un agent Knowledge à un chat
 
-Avant de commencer : installe l'agent depuis **Agent organizer** (organisateur d'agents). Voir la [vue d'ensemble des agents](agents-overview.md).
+Avant de commencer : installe l'agent depuis **Bibliothèque → Agents**. Voir la [vue d'ensemble des agents](agents-overview.md).
 
 1. Dans un chat Roleplay, ouvre **Chat settings** (réglages du chat).
 2. Repère la section **Agents** et active **Enable agents** (activer les agents).
-3. Ouvre le groupe **Writer agents** et clique sur **Knowledge Retrieval** ou **Knowledge Router**.
+3. Ouvre le groupe **Mémoire et univers** et clique sur **Knowledge Retrieval** ou **Knowledge Router**.
 4. Dans la fenêtre de configuration, choisis tes sources (voir plus bas), puis clique sur **Ajouter un agent**.
 
 La carte de réglages de l'agent apparaît alors dans **Agents**, et l'agent tourne à chaque nouveau tour. Pendant que Knowledge Retrieval travaille, l'indicateur de progression peut afficher **Retrieving knowledge…**.
@@ -88,8 +88,8 @@ Quand tu choisis des lorebooks source pour l'agent Router, une étiquette de cou
 Knowledge Router peut aussi repérer des entrées candidates par le sens, et pas seulement par mot-clé. Il s'appuie pour cela sur un embedder, un petit modèle qui transforme le texte en nombres pour que Marinara puisse comparer le sens. L'agent Router fonctionne sans lui.
 
 1. Ouvre l'éditeur de lorebook et repère **Semantic search (embeddings)** (recherche sémantique).
-2. Choisis un compte qui dispose d'un modèle d'embedding. Si tu as défini la tâche **Embeddings** dans l'onglet **Jobs** (tâches) de **Connections** (Connexions), elle est sélectionnée pour toi, sauf si tu as déjà choisi une autre source.
-3. Utilise la même source d'embeddings que ton compte de chat. Les vecteurs d'une taille différente sont ignorés.
+2. Choisis une connexion qui dispose d'un modèle d'embedding. Si tu as défini la tâche **Embeddings** dans l'onglet **Tâches** de **Connexions**, elle est sélectionnée pour toi, sauf si tu as déjà choisi une autre source.
+3. Utilise la même source d'embeddings que ta connexion de chat. Les vecteurs d'une taille différente sont ignorés.
 4. Clique sur le bouton de vectorisation. Il indique combien d'entrées n'ont pas encore de vecteurs. **Re-vectorize all** (tout revectoriser) refait toutes les entrées.
 
 Si un lorebook n'a aucun vecteur, ou si aucun embedder n'est disponible, l'agent Router construit sa liste de candidats à partir des seuls mots-clés. Rien ne casse. Voir [Recherche sémantique pour les lorebooks](../lorebooks/semantic-search.md).

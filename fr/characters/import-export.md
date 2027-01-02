@@ -6,7 +6,7 @@ Une fiche de personnage est un fichier unique qui contient un personnage : son n
 
 ## Importer un personnage
 
-Avant de commencer : il te faut un fichier de fiche de personnage sur ton appareil. Pour trouver plutôt des fiches en ligne, voir [Card Browser](bot-browser.md).
+Avant de commencer : il te faut un fichier de fiche de personnage sur ton appareil. Pour trouver plutôt des fiches en ligne, voir [navigateur de fiches](bot-browser.md).
 
 1. Ouvre **Bibliothèque**, puis **Personnages**.
 2. Clique sur **Importer** en haut. Le bandeau **Importer un personnage** s'ouvre en haut de la page, au-dessus de tes fiches, avec les options d'import.
@@ -48,7 +48,7 @@ Si ça n'a pas marché : lis le message rouge à côté du fichier. Les autres f
 | **Import tags** (importer les tags) | **Tag imported** (activé par défaut) : ajoute le tag **Imported**. |
 | | **Tag source** (activé par défaut) : ajoute l'origine du fichier : **ST** pour une fiche SillyTavern, **CharX** pour un fichier `.charx`, **Marinara** pour un export Marinara. |
 
-Une fiche exportée par Marinara (tout fichier **Compatible** ou **Marinara Native**) ne reçoit aucun des deux tags quand tu la réimportes, puisque c'est ta propre fiche qui revient. L'indication sous les cases le précise. Les fiches du [navigateur de fiches](bot-browser.md) reçoivent toujours le tag de leur site.
+Une fiche exportée par Marinara (tout fichier **Compatible** ou **Natif Marinara**) ne reçoit aucun des deux tags quand tu la réimportes, puisque c'est ta propre fiche qui revient. L'indication sous les cases le précise. Les fiches du [navigateur de fiches](bot-browser.md) reçoivent toujours le tag de leur site.
 
 Les éléments importés conservent leur propre nom et leur propre description. Pour retrouver tout ce que tu as importé, choisis **Imported** dans le filtre **Tags** à côté de la recherche. Tous les bandeaux d'import de la bibliothèque (Characters, Personas, Lorebooks, Presets) et l'import de chat ont les deux mêmes cases **Import tags**. Le [Bot Browser](bot-browser.md) utilise le nom du site comme origine, par exemple **Chub**.
 
@@ -81,7 +81,7 @@ Quand l'auteur d'une fiche publie une nouvelle version, tu peux mettre à jour t
 ### Depuis le bandeau d'import
 
 1. Importe le nouveau fichier de fiche comme d'habitude (étapes ci-dessus).
-2. S'il ressemble à un personnage que tu as déjà, l'import s'interrompt sur **Déjà dans ta bibliothèque**, et la fenêtre remonte jusqu'à lui. Marinara reconnaît une fiche téléchargée depuis la même page du Card Browser, ou portant le même nom et le même créateur. La raison s'affiche sous chaque choix.
+2. S'il ressemble à un personnage que tu as déjà, l'import s'interrompt sur **Déjà dans ta bibliothèque**, et la fenêtre remonte jusqu'à lui. Marinara reconnaît une fiche téléchargée depuis la même page du navigateur de fiches, ou portant le même nom et le même créateur. La raison s'affiche sous chaque choix.
 3. Pour chaque fiche, choisis une option :
    - **Mettre à jour "Name"** : mettre à jour ce personnage sur place. C'est l'option par défaut uniquement pour une fiche provenant de la même page du navigateur de fiches.
    - **Mettre à jour un autre personnage…** : choisir n'importe quel personnage dans une liste. Utilise cette option pour une fiche arrivée par un autre chemin, par exemple d'un site web à SillyTavern puis à Marinara, et dont le nom ou le créateur ne correspond donc plus.
@@ -97,11 +97,11 @@ Quand l'auteur d'une fiche publie une nouvelle version, tu peux mettre à jour t
 2. Clique sur **⋯** en haut et choisis **Mettre à jour depuis un fichier de fiche…**.
 3. Choisis la fiche plus récente (.png, .json ou .charx), vérifie les choix et clique sur **Mettre à jour**.
 
-Pour un personnage téléchargé depuis le [Card Browser](bot-browser.md), le même menu propose **Rechercher une mise à jour**. Il ouvre la page de cette fiche dans le Card Browser, où tu peux comparer et importer la nouvelle version.
+Pour un personnage téléchargé depuis le [navigateur de fiches](bot-browser.md), le même menu propose **Rechercher une mise à jour**. Il ouvre la page de cette fiche dans le navigateur de fiches, où tu peux comparer et importer la nouvelle version.
 
 ### Notes du créateur
 
-Les notes du créateur sont le court texte sous chaque fiche dans **Personnages**, et certaines personnes y conservent du CSS personnalisé. Choisis une option :
+Les notes du créateur sont les notes de l'auteur au sujet de la fiche, et certaines personnes y conservent du CSS personnalisé. Choisis une option :
 
 | Choix | Ce qui se passe |
 | --- | --- |
@@ -123,13 +123,13 @@ Ouvre le personnage, trouve **Historique des versions** sous **Détails** et res
 
 | Format | Ce que tu obtiens | Idéal pour |
 | --- | --- | --- |
-| **Marinara Native** | Un fichier `.marinara.json` avec les métadonnées Marinara, les sprites, les images de la galerie et les lorebooks attachés. | Déplacer un personnage d'une installation Marinara à une autre en gardant tous les détails. |
+| **Natif Marinara** | Un fichier `.marinara.json` avec les métadonnées Marinara, les sprites, les images de la galerie et les lorebooks attachés. | Déplacer un personnage d'une installation Marinara à une autre en gardant tous les détails. |
 | **Compatible JSON** | Un fichier de fiche simple que les autres applications savent lire. Il abandonne les éléments propres à Marinara, comme les sprites et les images de la galerie. | Les autres applications qui lisent les fiches JSON. |
-| **Compatible PNG Card** | Une image de fiche avec les données intégrées à l'image. Elle exclut les sprites et les images de la galerie, sauf si tu coches **Include sprites** (inclure les sprites, voir ci-dessous). | Les applications et les sites qui attendent une fiche PNG, comme SillyTavern, Chub et Risu. |
+| **Fiche PNG compatible** | Une image de fiche avec les données intégrées à l'image. Elle exclut les sprites et les images de la galerie, sauf si tu coches **Inclure les sprites** (voir ci-dessous). | Les applications et les sites qui attendent une fiche PNG, comme SillyTavern, Chub et Risu. |
 
-Quand le personnage a des sprites, la fenêtre affiche une case **Include sprites** sous les formats, avec la taille qu'ils ajoutent au fichier (par exemple "environ 7,5 Mo de plus"). Elle est décochée au départ : les autres applications ignorent les sprites de Marinara, et ceux-ci peuvent multiplier la taille d'une fiche PNG. Coche-la quand le PNG est destiné à un autre utilisateur de Marinara, qui recevra alors les sprites à l'import. **Marinara Native** les conserve toujours.
+Quand le personnage a des sprites, la fenêtre affiche une case **Inclure les sprites** sous les formats, avec la taille qu'ils ajoutent au fichier (par exemple "environ 7,5 Mo de plus"). Elle est décochée au départ : les autres applications ignorent les sprites de Marinara, et ceux-ci peuvent multiplier la taille d'une fiche PNG. Coche-la quand le PNG est destiné à un autre utilisateur de Marinara, qui recevra alors les sprites à l'import. **Natif Marinara** les conserve toujours.
 
-**Compatible PNG Card** utilise l'avatar tel que tu l'as recadré dans l'éditeur : le cadrage reste donc le même dans les autres applications. Sans recadrage, l'image entière est utilisée.
+**Fiche PNG compatible** utilise l'avatar tel que tu l'as recadré dans l'éditeur : le cadrage reste donc le même dans les autres applications. Sans recadrage, l'image entière est utilisée.
 
 Chaque format est créé à partir de la fiche enregistrée. Si l'éditeur contient des modifications non enregistrées, comme un recadrage que tu viens de définir, la fenêtre **Exporter le personnage** le signale et propose **Enregistrer les modifications** ; enregistre avant de choisir un format pour les inclure.
 
@@ -144,7 +144,7 @@ Les deux formats **Compatible** ajoutent les champs **Backstory** (histoire du p
 
 Les trois formats conservent le **Title / comment** du personnage, la courte note sous son nom. Si tu importes le fichier dans Marinara comme nouveau personnage, ou si quelqu'un avec qui tu partages la fiche le fait, ce personnage a la même note. Les autres applications l'ignorent.
 
-La [Préparation du joueur](interactive-onboarding.md) d'une fiche est conservée par **Marinara Native** et **Compatible PNG Card** : la fiche pose donc toujours ses questions quand quelqu'un l'importe dans Marinara. **Compatible JSON** l'omet.
+La [Préparation du joueur](interactive-onboarding.md) d'une fiche est conservée par **Natif Marinara** et **Fiche PNG compatible** : la fiche pose donc toujours ses questions quand quelqu'un l'importe dans Marinara. **JSON compatible** l'omet.
 
 ## Exporter plusieurs personnages d'un coup
 
@@ -152,7 +152,7 @@ La [Préparation du joueur](interactive-onboarding.md) d'une fiche est conservé
 2. Clique sur **Select** (sélectionner) à côté du titre de la page (l'icône de coche) et clique sur les personnages voulus.
 3. Clique sur **Export** (exporter) dans la barre du bas. Marinara télécharge `marinara-characters.zip`.
 
-Le zip contient un fichier **Marinara Native** par personnage. L'export par lot ne propose ni PNG ni JSON. Pour ces formats, passe par l'export d'un seul personnage. Pour d'autres façons de sélectionner des personnages, voir [Organiser ta bibliothèque de personnages](library-organization.md#export-or-delete-many-characters).
+Le zip contient un fichier **Natif Marinara** par personnage. L'export par lot ne propose ni PNG ni JSON. Pour ces formats, passe par l'export d'un seul personnage. Pour d'autres façons de sélectionner des personnages, voir [Organiser ta bibliothèque de personnages](library-organization.md#export-or-delete-many-characters).
 
 ## Guides associés
 

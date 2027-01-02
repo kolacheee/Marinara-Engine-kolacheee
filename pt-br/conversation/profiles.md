@@ -2,16 +2,16 @@
 
 Todo personagem e toda persona tem um pequeno perfil de aplicativo de chat para o Conversation mode: um nome de exibição e uma biografia "sobre mim". Os personagens também têm uma instrução de comportamento. Esses campos nunca são usados no Roleplay nem no Game mode.
 
-Este não é um perfil de configurações (um conjunto salvo de opções de chat, veja [Perfis de configurações](../chats/settings-profiles.md)). Está começando no modo? Leia primeiro [Conversation mode: primeiros passos](getting-started.md). Uma persona é o cartão de personagem que representa você.
+Este não é uma configuração de chat (um conjunto salvo de opções de chat, veja [Configurações de chat](../chats/settings-profiles.md)). Está começando no modo? Leia primeiro [Conversation mode: primeiros passos](getting-started.md). Uma persona é o cartão de personagem que representa você.
 
 ## Onde esses campos ficam
 
-Os campos ficam na seção **Conversation** do editor.
+Os campos ficam na parte **Perfil de conversa** do editor.
 
-1. Abra o personagem no **Character editor**, ou a persona no **Persona editor**. Para chegar lá, abra o painel **Personagens** ou **Personas** pela barra superior e clique no card (veja [Criando e editando personagens](../characters/creating-and-editing-characters.md) e [Personas de usuário](../characters/personas.md)).
-2. Clique em **Conversation** no painel lateral do editor.
+1. Abra o personagem no **Editor de personagem**, ou a persona no **Editor de persona**. Para chegar lá, abra **Biblioteca** > **Personagens** ou **Biblioteca** > **Personas** e clique no card (veja [Criando e editando personagens](../characters/creating-and-editing-characters.md) e [Personas de usuário](../characters/personas.md)).
+2. Em **Neste card** (**Nesta persona** para uma persona), clique em **Perfil de conversa**.
 
-A seção tem **Convo display name** e **About me**. Em um personagem, ela também tem **Convo behavior** e **Weekly schedule** (com **Edit schedule** ou **Create schedule**, veja [agendas](schedules.md)). As orientações para as selfies do personagem ficam na seção **Images** (imagens), no campo **Selfie instructions** (instruções para selfies). Veja [Selfies](selfies.md).
+Ela tem **Nome de exibição** e **Sobre mim**. Em um personagem, também tem **Comportamento** e **Agenda semanal** (com **Editar a agenda** ou **Criar agenda**, veja [agendas](schedules.md)). As orientações para as selfies do personagem foram para **Imagens**, no campo **Instruções para selfies** (veja [Selfies](selfies.md)).
 
 ## Defina um nome de exibição
 
@@ -60,7 +60,7 @@ O **About me** do cartão é o padrão em todo lugar. Você pode definir uma bio
 
 ## Deixe um personagem mudar o próprio About me
 
-Esta é uma opção avançada. Uma ferramenta chamada `update_about_me` permite que um personagem edite a própria biografia durante um chat. Ela vem desativada. Para usá-la, abra **Chat settings → Function calling**, ative **Enable tool use** e adicione a ferramenta `update_about_me`.
+Esta é uma opção avançada. Uma ferramenta chamada `update_about_me` permite que um personagem edite a própria biografia durante um chat. Ela vem desativada. Para usá-la, abra **Configurações do chat → Chamada de ferramentas**, ative **Permitir que o modelo use ferramentas** e adicione a ferramenta `update_about_me`.
 
 O personagem escolhe uma de duas opções:
 

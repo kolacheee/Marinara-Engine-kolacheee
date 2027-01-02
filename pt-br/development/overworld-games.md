@@ -15,7 +15,7 @@ O modo fica bloqueado a menos que o servidor defina esta opção. Não a documen
 Uma partida nova é jogada em um de dois modos de jogo. Você escolhe o modo na primeira etapa, e a partida o mantém em todas as sessões:
 
 - **Overworld** é um mundo feito para o seu cenário, percorrido em um mapa de overworld, com cidades, lugares para explorar e masmorras. Ele precisa de um kit de cenário e de um mundo. Até você escolher um kit, o do seu primeiro gênero é usado (High fantasy se o gênero não tiver um), e um mundo é sorteado para ele.
-- **VN** é o Game mode como sempre foi, contado como uma visual novel: cena a cena, com o mapa de cena e as batalhas, e sem kit de cenário, mundo, overworld, cidades ou mapas de masmorra.
+- **Visual Novel** (VN) é o Game mode como sempre foi, contado como uma visual novel: cena a cena, com o mapa de cena e as batalhas, e sem kit de cenário, mundo, overworld, cidades ou mapas de masmorra.
 
 Overworld fica travado, a menos que o dono do servidor defina `MARINARA_OVERWORLD_GAMES`. Enquanto estiver travado, o cartão aparece esmaecido com o aviso "Os jogos Overworld, com kit de cenário e mundo gerado, ainda não estão prontos. Os novos jogos começam como jogos VN." Toda partida nova é então uma partida VN, e as opções de kit de cenário e de mundo não aparecem. Uma partida criada antes de essa escolha existir continua jogando como antes: com um mundo, é uma partida Overworld; sem mundo, é uma partida VN.
 
@@ -83,7 +83,7 @@ Para alternar entre as visualizações, use **Mostrar a cena** e **Mostrar o map
 
 ### Pacotes de tiles
 
-Os pacotes de tiles guardam a paleta e cada tile (cada tipo de terreno, os assentamentos por tamanho, a equipe e as ruas, os telhados e os moradores de uma cidade) como linhas de pixels ou, em um pacote de imagens, como folhas PNG. Cada família de cenário tem um pacote embutido. Abra o painel **Agentes** e encontre **Pacotes de tiles** para:
+Os pacotes de tiles guardam a paleta e cada tile (cada tipo de terreno, os assentamentos por tamanho, a equipe e as ruas, os telhados e os moradores de uma cidade) como linhas de pixels ou, em um pacote de imagens, como folhas PNG. Cada família de cenário tem um pacote embutido. Abra **Biblioteca → Agentes** e encontre **Pacotes de tiles** para:
 
 - escolher com qual pacote cada cenário é desenhado (**Embutido** é o pacote do próprio cenário),
 - **Importar um pacote de tiles** de um arquivo `.tilepack.json`,
@@ -144,6 +144,21 @@ Em um jogo com mundo, o tempo também passa sozinho:
 - Enquanto o overworld está na frente e o jogo espera por você, um minuto de jogo passa a cada cinco segundos reais. Ele para enquanto o GM escreve, antes de você ler a resposta dele, enquanto a visualização da cena está na frente e enquanto o aplicativo está em segundo plano.
 - Uma caminhada no overworld faz passar os dias que a rota leva.
 - Quando o Game Master (GM) diz que dias se passam (uma jornada, um descanso longo, uma espera), o relógio avança esses dias. Uma resposta regenerada não o move de novo. Defina o dia manualmente se a nova resposta descrever uma duração diferente.
+
+## Clima
+
+Em um jogo com mundo gerado, o clima vem da região onde a equipe está no mapa:
+
+- **O terreno ao redor da equipe.** Desertos são secos e raramente têm chuva, selvas são úmidas e quentes, campos de neve são frios e montanhas são mais frias e têm mais neblina que os vales abaixo delas.
+- **Latitude e o mar.** Em um mapa de um mundo inteiro, o topo e a parte inferior ficam perto dos polos, e o meio fica perto do equador. A distância do mar também conta: o litoral tem invernos amenos, e lugares no interior têm verões quentes e invernos rigorosos.
+- **A estação local.** Ao sul do equador, o verão chega no inverno do calendário. Perto do equador, o ano tem uma estação chuvosa e uma seca em vez de inverno.
+- **Clima que se desloca.** Sistemas meteorológicos se movem pelo mapa ao longo de horas e dias, então o céu não passa de uma onda de calor para neblina de uma hora para outra, e lugares próximos compartilham o clima. Pancadas de chuva e tempestades em regiões quentes se formam à tarde.
+
+Quando a história ou o GM pede um clima que o lugar não pode ter naquele momento, como neve em um deserto quente no verão, o jogo usa o clima mais próximo que combina (nesse caso, um vento frio e forte). O GM recebe informações sobre o clima e sobre o que não pode acontecer ali.
+
+Um jogo sem mundo gerado estima o clima pelo nome do local, como "deserto", "porto" ou "montanha".
+
+Um mundo pode começar com bloqueios já definidos. Quando você cria um mundo a partir dos seus lorebooks, qualquer lugar que a lore descreva como fora das leis da natureza, como "Sallow Vale está sempre no outono" ou "Gotham nunca vê o sol", fica bloqueado desde o primeiro dia. O mesmo vale para um bloqueio descrito pelo cenário. O GM é informado sobre esses lugares e ainda pode remover um bloqueio na história.
 
 ## Combate
 

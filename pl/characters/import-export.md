@@ -48,7 +48,7 @@ Jeśli to nie zadziałało: przeczytaj czerwony komunikat obok pliku. Pozostałe
 | **Tagi importu** | **Oznacz jako zaimportowane** (domyślnie włączone): dodaje tag **Zaimportowane**. |
 | | **Tag źródła** (domyślnie włączone): dodaje źródło pliku: **ST** dla karty z aplikacji SillyTavern, **CharX** dla pliku `.charx`, **Marinara** dla eksportu z aplikacji Marinara. |
 
-Karta wyeksportowana przez samą aplikację Marinara Engine (dowolny plik w formacie **Compatible** albo **Marinara Native**) nie dostaje żadnego z tych tagów przy ponownym imporcie, bo to twoja własna karta, która wraca. Informuje o tym wskazówka pod polami wyboru. Karty z [przeglądarki kart](bot-browser.md) nadal dostają tag swojej strony.
+Karta wyeksportowana przez samą aplikację Marinara Engine (dowolny plik w formacie **Compatible** albo **Natywny Marinara**) nie dostaje żadnego z tych tagów przy ponownym imporcie, bo to twoja własna karta, która wraca. Informuje o tym wskazówka pod polami wyboru. Karty z [przeglądarki kart](bot-browser.md) nadal dostają tag swojej strony.
 
 Zaimportowane elementy zachowują swoją nazwę i opis. Aby znaleźć wszystko, co zaimportowano, wybierz **Zaimportowane** w filtrze **Tagi** obok wyszukiwarki. Każdy pasek importu w bibliotece (postaci, person, lorebooków i presetów) oraz import czatu mają te same dwa pola wyboru w sekcji **Tagi importu**. [Przeglądarka kart](bot-browser.md) używa nazwy witryny jako źródła, na przykład **Chub**.
 
@@ -101,7 +101,7 @@ Dla postaci pobranej z [przeglądarki kart](bot-browser.md) to samo menu zawiera
 
 ### Notatki twórcy
 
-Notatki twórcy to krótki tekst pod każdą kartą w sekcji **Postacie**. Niektórzy przechowują tam własny CSS. Wybierz jedną opcję:
+Notatki twórcy to uwagi autora o karcie. Niektórzy przechowują tam własny CSS. Wybierz jedną opcję:
 
 | Opcja | Co się dzieje |
 | --- | --- |
@@ -123,13 +123,13 @@ Otwórz postać, znajdź **Historia wersji** w sekcji **Szczegóły** i przywró
 
 | Format | Co otrzymujesz | Najlepszy do |
 | --- | --- | --- |
-| **Marinara Native** | Plik `.marinara.json` z metadanymi aplikacji Marinara Engine, sprite'ami, obrazami z galerii i dołączonymi lorebookami. | Przenoszenia postaci między instalacjami aplikacji Marinara Engine z pełnią szczegółów. |
+| **Natywny Marinara** | Plik `.marinara.json` z metadanymi aplikacji Marinara Engine, sprite'ami, obrazami z galerii i dołączonymi lorebookami. | Przenoszenia postaci między instalacjami aplikacji Marinara Engine z pełnią szczegółów. |
 | **Compatible JSON** | Zwykły plik karty, który odczytają inne aplikacje. Pomija dodatki dostępne tylko w aplikacji Marinara Engine, takie jak sprite'y i obrazy z galerii. | Innych aplikacji, które czytają karty JSON. |
-| **Compatible PNG Card** | Obrazek karty z danymi wewnątrz obrazu. Pomija sprite'y i obrazy z galerii, chyba że zaznaczysz **Dołącz sprite'y** (zobacz niżej). | Aplikacji i stron, które oczekują karty PNG, takich jak SillyTavern, Chub i Risu. |
+| **Zgodna karta PNG** | Obrazek karty z danymi wewnątrz obrazu. Pomija sprite'y i obrazy z galerii, chyba że zaznaczysz **Dołącz sprite'y** (zobacz niżej). | Aplikacji i stron, które oczekują karty PNG, takich jak SillyTavern, Chub i Risu. |
 
-Gdy postać ma sprite'y, pod formatami w oknie pojawia się pole wyboru **Dołącz sprite'y** z informacją, o ile zwiększą plik (na przykład "około 7,5 MB więcej"). Domyślnie jest niezaznaczone: inne aplikacje ignorują sprite'y aplikacji Marinara, a mogą one wielokrotnie zwiększyć rozmiar karty PNG. Zaznacz je, gdy plik PNG trafi do innego użytkownika aplikacji Marinara, który otrzyma wtedy sprite'y przy imporcie. **Marinara Native** zawsze je zachowuje.
+Gdy postać ma sprite'y, pod formatami w oknie pojawia się pole wyboru **Dołącz sprite'y** z informacją, o ile zwiększą plik (na przykład "około 7,5 MB więcej"). Domyślnie jest niezaznaczone: inne aplikacje ignorują sprite'y aplikacji Marinara, a mogą one wielokrotnie zwiększyć rozmiar karty PNG. Zaznacz je, gdy plik PNG trafi do innego użytkownika aplikacji Marinara, który otrzyma wtedy sprite'y przy imporcie. **Natywny Marinara** zawsze je zachowuje.
 
-Format **Compatible PNG Card** używa awatara przyciętego w edytorze, więc kadr jest taki sam w innych aplikacjach. Bez przycięcia używany jest cały obraz.
+Format **Zgodna karta PNG** używa awatara przyciętego w edytorze, więc kadr jest taki sam w innych aplikacjach. Bez przycięcia używany jest cały obraz.
 
 Każdy format powstaje z zapisanej karty. Jeśli edytor ma niezapisane zmiany, takie jak właśnie ustawiony kadr, okno **Eksportuj postać** informuje o tym i oferuje **Zapisz zmiany**; zapisz przed wyborem formatu, żeby je uwzględnić.
 
@@ -144,7 +144,7 @@ Oba formaty **Compatible** dopisują niepuste pola **Backstory** (historia posta
 
 Wszystkie trzy formaty zachowują pole **Title / comment** postaci, czyli krótką notatkę pod jej nazwą. Gdy ty albo osoba, której udostępnisz kartę, zaimportuje plik do aplikacji Marinara Engine jako nową postać, ta postać będzie mieć tę samą notatkę. Inne aplikacje ją ignorują.
 
-[Konfiguracja gracza](interactive-onboarding.md) z karty zostaje zachowana w formatach **Marinara Native** i **Compatible PNG Card**, więc karta nadal zadaje pytania po zaimportowaniu do aplikacji Marinara Engine. Format **Compatible JSON** ją pomija.
+[Konfiguracja gracza](interactive-onboarding.md) z karty zostaje zachowana w formatach **Natywny Marinara** i **Zgodna karta PNG**, więc karta nadal zadaje pytania po zaimportowaniu do aplikacji Marinara Engine. Format **Zgodny JSON** ją pomija.
 
 ## Eksportowanie wielu postaci naraz
 
@@ -152,7 +152,7 @@ Wszystkie trzy formaty zachowują pole **Title / comment** postaci, czyli krótk
 2. Kliknij **Zaznacz** obok tytułu strony (ikona zaznaczenia) i kliknij wybrane postacie.
 3. Kliknij **Export** (eksport) na pasku na dole. Marinara pobiera plik `marinara-characters.zip`.
 
-W pliku zip jest jeden plik **Marinara Native** na każdą postać. Eksport zbiorczy nie ma opcji PNG ani JSON. Do tych formatów użyj eksportu pojedynczej postaci. Więcej sposobów zaznaczania postaci opisuje przewodnik [Porządkowanie biblioteki postaci](library-organization.md#export-or-delete-many-characters).
+W pliku zip jest jeden plik **Natywny Marinara** na każdą postać. Eksport zbiorczy nie ma opcji PNG ani JSON. Do tych formatów użyj eksportu pojedynczej postaci. Więcej sposobów zaznaczania postaci opisuje przewodnik [Porządkowanie biblioteki postaci](library-organization.md#export-or-delete-many-characters).
 
 ## Powiązane przewodniki
 

@@ -6,18 +6,18 @@ Bevor du anfängst: Benenne jede Datei nach der Stimmung, etwa `happy.png`, dami
 
 Es gibt zwei Arten von Sprites:
 
-- **Facial Expressions** (Gesichtsausdrücke) sind Porträtbilder für Stimmungen wie fröhlich, traurig oder wütend.
+- **Gesichtsausdrücke** sind Porträtbilder für Stimmungen wie fröhlich, traurig oder wütend.
 - **Full-body** (Ganzkörper) sind Ganzkörperbilder für Posen wie Ruhehaltung, Gehen oder Kampfstellung.
 
-Auf dem Bildschirm erscheinen Sprites im Roleplay Mode und im Game Mode, nicht in Conversation-Chats. Hochladen kannst du sie in jedem Modus, denn die Sprites eines Charakters sind in jedem Chat verfügbar. Eine Persona hat denselben Bereich **Sprites**.
+Auf dem Bildschirm erscheinen Sprites in Roleplay und Game Mode, nicht in Conversation-Chats. Hochladen kannst du sie in jedem Modus, denn die Sprites eines Charakters sind in jedem Chat verfügbar. Eine Persona hat denselben Bereich **Sprites**.
 
 ## Die Sprites finden
 
 1. Öffne einen Charakter (oder eine Persona) in seinem Editor.
 2. Klick auf den Tab **Bilder** und dann oben darin auf **Sprites**.
-3. Wähl oben eine Kategorie: **Facial Expressions**, **Full-body** oder **Clips** (Videoclips).
+3. Wähl oben eine Kategorie: **Gesichtsausdrücke**, **Ganzkörper** oder **Clips** (Videoclips).
 
-Die Abschnitte unten behandeln **Facial Expressions** und **Full-body**. **Clips** gehört zur Anruffunktion. Siehe [Audio- und Videoanrufe in Conversation](../conversation/calls.md).
+Die Abschnitte unten behandeln **Gesichtsausdrücke** und **Ganzkörper**. **Clips** gehört zur Anruffunktion und erscheint, sobald diese installiert ist. Siehe [Audio- und Videoanrufe in Conversation](../conversation/calls.md).
 
 <a id="upload-your-own-sprites"></a>
 
@@ -66,7 +66,7 @@ Die Expression Engine sieht sowohl den Gesichtsausdruck (`happy`) als auch den v
 
 Wann und wie Sprites erscheinen, legst du in den Einstellungen des Chats fest. Die Seite **Sprites** im Charakter-Editor bietet eine Abkürzung: Sobald ein Charakter Sprites hat, listet der Bereich **In Chats anzeigen** seine letzten Roleplay-Chats auf. Bei einem Chat, der die Sprites bereits anzeigt, steht **Wird angezeigt**. **In diesem Chat anzeigen** öffnet diesen Chat mit der Einrichtung **Expression Engine hinzufügen**. Dort sind alle Charaktere im Chat, die Sprites haben, bereits als Sprite-Besitzer angehakt. Nichts ändert sich, bis du dort auf Hinzufügen klickst. Ist Expression Engine noch nicht installiert, bietet der Bereich stattdessen **Expression Engine holen** an.
 
-### Roleplay Mode
+### Roleplay
 
 Im Roleplay steuert der Agent Expression Engine die Sprites. Ein Agent ist ein Helfer, der neben den Antworten mitläuft. Siehe [Agenten: KI-Helfer für deine Chats](../agents/agents-overview.md). Die Expression Engine erkennt die Stimmung jeder Nachricht und wählt ein passendes Gesichtsausdruck-Sprite. Füg den Agenten dem Chat hinzu und installier ihn über **Library → Agents** (Bibliothek → Agenten), falls du ihn noch nicht hast. Siehe [Referenz der herunterladbaren Agenten](../agents/built-in-agents.md#expression-engine).
 
@@ -112,10 +112,10 @@ Vier Regler bestimmen Größe und Durchsichtigkeit. **Größe der Ausdrücke** u
 
 Bevor du anfängst: Füg eine Verbindung zur Bildgenerierung hinzu. Für animierte Sprites brauchst du außerdem eine Videoverbindung. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
-1. Öffne **Add sprites** und klick auf **Sprite generieren**. Im Persona-Editor liegt die Schaltfläche unter **Sprite hinzufügen**. Das Fenster **Generate Sprites** öffnet sich.
-2. Wähl oben eine Quelle: **Expressions (Portrait)** oder **Full-body**.
-3. Wähl eine **Image Generation Connection** (Verbindung zur Bildgenerierung).
-4. Füge bei Bedarf **Referenzbilder** hinzu oder kreuze ein Kästchen an, um den aktuellen Avatar oder den [Charakterbogen](#character-sheet) als Referenz zu verwenden. Es werden bis zu vier Bilder gesendet, und jedes angekreuzte Kästchen zählt als eins. Hat der Charakter bereits Sprites, ist **Use a saved sprite as a reference image** (Gespeichertes Sprite als Referenzbild verwenden) eingeschaltet: Ein Gesicht mit ruhendem Ausdruck (neutral, falls vorhanden) wird mit der Anfrage gesendet, damit die neuen Sprites zu den vorhandenen passen.
+1. Öffne **Sprites hinzufügen** und klick auf **Sprite generieren**. Im Persona-Editor liegt die Schaltfläche unter **Sprite hinzufügen**. Das Fenster **Sprites generieren** öffnet sich.
+2. Wähl oben eine Quelle: **Ausdrücke (Porträt)** oder **Ganzkörper**.
+3. Wähl eine **Verbindung für Bildgenerierung**.
+4. Füge bei Bedarf **Referenzbilder** hinzu oder kreuze ein Kästchen an, um den aktuellen Avatar oder den [Charakterbogen](#character-sheet) als Referenz zu verwenden. Es werden bis zu vier Bilder gesendet, und jedes angekreuzte Kästchen zählt als eins. Hat der Charakter bereits Sprites, ist **Gespeichertes Sprite als Referenzbild verwenden** eingeschaltet: Ein Gesicht mit ruhendem Ausdruck (neutral, falls vorhanden) wird mit der Anfrage gesendet, damit die neuen Sprites zu den vorhandenen passen.
 5. Prüfe die **Aussehensbeschreibung**. Sie beginnt mit demselben Aussehen, das der Avatar-Generator verwendet: dem Aussehen für Bilder, wenn es eingeschaltet ist, sonst dem Aussehen oder der Beschreibung der Karte. Sie ist Pflicht, außer wenn **Use the character sheet as a reference** (den Charakterbogen als Referenz verwenden) angekreuzt ist.
 6. Schalte optional **Transparent sprite background** (Transparenter Sprite-Hintergrund) ein. Marinara macht den Hintergrund durchsichtig. Ein Modell, das transparente Bilder erzeugt, wird um eines gebeten; seine Kanten bleiben genau wie gezeichnet erhalten. Jedes andere Modell zeichnet einen einfarbigen grünen, magentafarbenen oder cyanfarbenen Hintergrund, der sich von den Farben deiner **Aussehensbeschreibung** abhebt, und Marinara entfernt ihn. Die Zeile unter dem Kästchen zeigt, welcher Fall zutrifft. Welche Modelle transparente Bilder erzeugen, legst du an der Verbindung fest: siehe [Transparente Hintergründe](../media/image-providers.md#transparent-backgrounds).
 7. Leg **Anzahl der Ausdrücke** (bei Ganzkörperbildern **Anzahl der Posen**) fest und wähl aus, welche Gesichtsausdrücke oder Posen entstehen sollen.
@@ -130,7 +130,7 @@ Die Generierung kann einige Minuten dauern, bei langsamen Diensten länger. Wart
 
 ### Animierte Porträts
 
-Bei der Quelle **Expressions (Portrait)** erstellt **Generate animated portraits** (animierte Porträts generieren) kurze bewegte Clips und macht aus jedem ein GIF-Sprite in Endlosschleife. Ein GIF ist eine Bilddatei, die eine kurze Animation abspielt. Dafür wird eine Videoverbindung statt einer Bildverbindung genutzt. Siehe [Animierte Gesichtsausdrücke](../media/animated-expressions.md).
+Bei der Quelle **Ausdrücke (Porträt)** erstellt **Animierte Porträts generieren** kurze bewegte Clips und macht aus jedem ein GIF-Sprite in Endlosschleife. Ein GIF ist eine Bilddatei, die eine kurze Animation abspielt. Dafür wird eine Videoverbindung statt einer Bildverbindung genutzt. Siehe [Animierte Gesichtsausdrücke](../media/animated-expressions.md).
 
 ## Sprite-Hintergründe bereinigen
 
@@ -176,7 +176,9 @@ Zieh Sprites in einen Ordner, oder zieh ein einsortiertes Sprite in den Bereich 
 
 Klick auf **Select**, um Kontrollkästchen und **Select all sprites** (alle Sprites auswählen) einzublenden. Danach ziehst du die ausgewählten Sprites gemeinsam oder nutzt Bereinigen und Löschen. **Cancel** beendet den Auswahlmodus. Die Suche filtert die sichtbaren Sprites. Eine Suche ohne Treffer bedeutet nicht, dass die Sammlung leer ist.
 
-### Character Sheet
+<a id="character-sheet"></a>
+
+### Charakterbogen
 
 Der Bereich **Charakterbogen** steht ganz oben im Tab **Bilder**, über den Sprites. Es ist ein Bild, das Bildmodellen zeigt, wie der Charakter aussieht, oft von mehreren Seiten. Klick auf **Verwalten**, um eins zu erstellen, hochzuladen oder auszuwählen.
 
@@ -209,6 +211,6 @@ Du bekommst ein ZIP-Archiv mit den Sprite-Dateien und einer `catalog.json` für 
 
 `GET /api/sprites/:ownerId` liefert jedes Sprite, ob einem Ordner zugeordnet oder nicht. `GET /api/sprites/:ownerId/catalog` ergänzt Ordner und Zuordnung, für Tools, die einen Ordner nach dem anderen importieren. Jedes Sprite hat ein stabiles Handle `expression`, ein bearbeitbares `label`, eine `folderId` und eine URL. Für die Zuordnung zählen die Ordner-IDs. Das Array `folders` ist die gespeicherte Reihenfolge, die der Editor umgekehrt anzeigt, damit neue Ordner zuerst erscheinen. Die Ordnerreihenfolge legt weder Priorität noch Verfügbarkeit für Agenten fest.
 
-Der Asset-Browser im Chat zeigt bearbeitete Namen an, fügt aber konkrete Links `card://sprites/<ownerId>/<filename>` ein, die auch nach einer Umbenennung funktionieren. Chatbezogene Links wie `card://sprites/facial/joy.png` können ebenfalls den bearbeiteten Namen auflösen. Ein vorhandener passender Dateiname hat Vorrang.
+Das Suchfeld der **Galerie** des Chats zeigt bearbeitete Namen an, fügt aber konkrete Links `card://sprites/<ownerId>/<filename>` ein, die auch nach einer Umbenennung funktionieren. Chatbezogene Links wie `card://sprites/facial/joy.png` können ebenfalls den bearbeiteten Namen auflösen. Ein vorhandener passender Dateiname hat Vorrang.
 
 Fehlen optionale Metadaten oder sind sie unlesbar, bleiben verwendbare Bilder trotzdem sichtbar. Bearbeitungen verweigern beschädigte Metadaten, statt sie zu ersetzen. Reine Leselisten überspringen nicht zugängliche Sammlungen, und Export- und Schreibvorgänge verweigern verlinkte Besitzer-Ordner.

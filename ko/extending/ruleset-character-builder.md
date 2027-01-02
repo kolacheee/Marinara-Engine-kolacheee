@@ -218,8 +218,7 @@ UI는 기본/이전, 무료, 구매, 합계 평점과 생성 범위, 남은 예�
 
 풀의 크레딧은 기본적으로 0입니다. `creditLimit`를 최대 총 크레딧으로 설정하고, 선택적으로 `caps: [{ "filter": "flaw", "maxCredit": 2 }]`를 최대 12개 더하세요. 필터는 제안의 `tags: ["flaw"]`를 지정하므로 결점 크레딧과 불리한 특성 크레딧에 각각 상한을 둘 수 있습니다. 상한은 양수 지출과 관계없이 총 크레딧을 셉니다. 서로 다른 별난 특성의 개수는 여전히 선택·행 제약으로 다룹니다.
 
-**세는 행과 일치하는 행(Capability API 1.205).** `listSum`은 `where:
-{ "column", "equals" }`로 셀이 값과 같은 행만 읽을 수 있고(빈 셀은 열의 기본값으로 읽음), `column` 대신 `count: true`를 써서 열을 더하는 대신 행을 셀 수 있습니다. Genesys의 재능 피라미드는 파생 개수 두 개와 생성 규칙으로 표현합니다.
+**세는 행과 일치하는 행(Capability API 1.205).** `listSum`은 `where: { "column", "equals" }`로 셀이 값과 같은 행만 읽을 수 있고(빈 셀은 열의 기본값으로 읽음), `column` 대신 `count: true`를 써서 열을 더하는 대신 행을 셀 수 있습니다. Genesys의 재능 피라미드는 파생 개수 두 개와 생성 규칙으로 표현합니다.
 
 ```json
 {
@@ -504,7 +503,7 @@ abilities 단계의 `methods.rolls`는 모든 점수를 순서대로, 각자 그
 - `countFrom: Ref`와 명시적 `max`(1~20, 능력치는 최대 6). `countFrom`이 없으면 `count`가 고정 개수로 남습니다. 동적 개수는 내림하고 0과 `max` 사이로 제한합니다. 실행 가능한 식이 아니라 기존 파생 연산자를 읽습니다.
 - `excludeChoices: ["background/restricted"]`: 같은 종류의 앞선 선택 ID로, `source_step/choice_id`로 씁니다. 대체를 포함해 앞선 선택의 활성 답을 제외합니다. 참조는 정의나 같은 카탈로그 파일 안에서 확인할 수 있어야 합니다. 따라서 인라인의 앞선 부여 선택이나 명시적 trained 단계는 나중 카탈로그 파일에 쓸 수 있지만, 다른 외부 카탈로그 파일을 가리키는 참조는 거부합니다. 한 단계의 대안 항목들에 걸친 선택 ID도 고유해야 합니다.
 
-능력치 선택은 시트의 능력치와 `except`와 교집합을 취하는 `from`도 받습니다. 서로 다른 PF2e 강화라면 `restricted` 선택이 `["str", "dex"]`를 제공하고, 그다음 `background/restricted`를 제외하는 `free_boost` 선택을 둘 수 있습니다. 항목 선택은 카탈로그 단계와 같은 `quotas`, `distinctBy`, `quotaBelow`를 받으며 `max`나 `count`로 제한합니다. 여전히 고른 항목 자체의 부여는 적용하지 않고 행을 씁니다.
+능력치 선택은 시트의 능력치와 `except`와 교집합을 취하는 `from`도 받습니다. 서로 다른 PF2e 강화라면 `restricted` 선택이 `["str", "dex"]`를 제공하고, 그다음 `background/restricted`를 제외하는 `free_boost` 선택을 둘 수 있습니다. 항목 선택은 카탈로그 단계와 같은 `quotas`, `distinctBy`, `quotaBelow`를 받으며 `max`나 `count`로 제한합니다. 행을 쓰며, `applyGrants`가 있을 때만 고른 항목 자체의 부여를 적용합니다.
 
 훈련 선택은 `tier`(미훈련보다 높은 제공 단계이며 부여나 빌더의 단계보다 우선), `only: "any" | "trained" | "untrained"`, `onDuplicate: "replace"`도 받습니다. 자격은 수동 훈련과 앞선 활성 부여를 읽으며 빌더 자신의 이전 쓰기는 제외합니다. 그런 출처가 이미 훈련한 기술을 고르면 같은 종류의 미훈련 기술 중에서 고르는 별도 대체 칸이 열리며 원래 답은 유지합니다. 대체는 선택의 제외와 단계를 따릅니다. 저장 키는 원래 칸의 키에 `/replacement`를 붙인 것입니다. Human의 경력 외 등급은 앞선 경력 선택을 제외하고 `only: "untrained"`를 쓸 수 있습니다. 경력을 바꾸면 나중의 잘못된 답은 유지됩니다.
 

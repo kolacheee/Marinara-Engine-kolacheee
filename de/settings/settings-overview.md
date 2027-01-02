@@ -44,13 +44,13 @@ Die Einstellungen haben zehn Tabs. Auf einem Tablet steht **Touch-Gesten** am En
 | **Kürzel** | **Tastenkürzel**, **Touch-Gesten**. Siehe [Tastenkürzel und Touch-Gesten](../home/shortcuts-and-gestures.md). |
 | **Appearance** | **Theme**, **CSS-Themes**, **Schriftarten & Textgröße**, **Accessibility**, **Textfarben**, **Layout**, **Effects**, **Backgrounds**, **Chat-Schaltflächen & Fenster**. Siehe [Darstellungseinstellungen](../appearance/appearance-settings.md). |
 | **Conversation** | **Conversation-Layout**, **Zeitpläne & Zeitzone** (die Zeitzone, nach der sich die Zeitpläne aller Charaktere richten, sowie **Charakterzeitpläne**), **Conversation-Hintergrund**. Siehe [Zeitpläne](../conversation/schedules.md). |
-| **Roleplay** | **Tracker-Panel**, **Roleplay-Nachrichten**, **Avatars**, **Visual Novel** |
+| **Roleplay** | **Tracker-Panel**, **Roleplay-Nachrichten**, **Avatare**, **Visual Novel** |
 | **Game** | **Game-Text**, **Game-Grafiken**, **Spielressourcen**. Siehe [Game Assets](../game/game-assets.md). |
 | **Media** | **Generierungsstandards**, **Bildgenerierung**, **Videogenerierung**, **Prompt-Überschreibungen**. Bildgrößen (Leinwände), Stile und Vorlagen für Bild-Prompts findest du unter **Bibliothek → Chat-Setups → Bildeinstellungen**; **Bildgenerierung** zeigt hier die aktuellen Einstellungen an und öffnet sie. Bis du den Agenten Illustrator installierst, zeigt dieser Tab nur **Illustrator-Agent herunterladen**: Seine weiteren Abschnitte (Generierungsstandards, Medienwarteschlange, Prompt-Überschreibungen) erscheinen, sobald der Agent installiert ist. Bilder aus einem Chat oder einer Galerie zu erstellen funktioniert auch ohne ihn. Siehe [Stilprofile](../media/style-profiles.md) und [Prompt Overrides](../media/prompt-overrides.md). |
 | **Data** | **SillyTavern-Import**, **Backup & Wiederherstellung**, **Kürzlich gelöscht**, **Chat-Exporte**, **Speicher bereinigen**, **Daten löschen**. Siehe [Marinara sichern und wiederherstellen](../data/backup-and-restore.md) und [Daten löschen oder zurücksetzen](../data/clearing-data.md). |
 | **Advanced** | **Updates**, **Server**, **Zeitlimits & Wiederholungen**, **Eigene Anfrageparameter**, **Lorebooks**, **Security**, **Access**, **Multiplayer**, **Troubleshooting**. Siehe [Der Tab Advanced](#the-advanced-tab). |
 
-Personal und External Extensions befinden sich nicht in Settings. Sie haben eine eigene Seite, **Library → Extensions**. Siehe [Personal Extensions](../extending/personal-extensions.md).
+Personal und External Extensions befinden sich nicht in Settings. Sie haben eine eigene Seite, **Bibliothek → Erweiterungen**. Siehe [Personal Extensions](../extending/personal-extensions.md).
 
 ### Im klassischen Layout
 
@@ -98,7 +98,7 @@ Bei **Dokumentationssprache** ist Englisch fest eingebaut. Wähle eine andere Sp
 | **Einführungen** | **Willkommenstour erneut abspielen**, die Anleitung auf diesem Gerät wiederholen oder **Tipps zu Chat-Modi erneut anzeigen**. Siehe [Das Tutorial für den ersten Start](../home/tutorial.md). |
 | **Achievements** | Zählt Errungenschaften, zeigt Hinweise zur Freischaltung und das Achievements-Widget. Siehe [Errungenschaften](../home/achievements.md). Standard: an. |
 | **Seasonal themes** | Marinaras saisonale Erscheinungsbilder schalten sich zur passenden Jahreszeit von selbst ein. Schalte die Option aus, um dein eigenes Aussehen beizubehalten. Standard: an. |
-| **Musikplayer** | Zeigt den kompakten Music Player. Er braucht den Agenten **Music DJ** unter **Library → Agents** und bleibt ausgegraut, bis du ihn installierst. Siehe [Musik](../media/music.md). Standard: an. |
+| **Musikplayer** | Zeigt den kompakten Music Player. Er braucht den Agenten **Music DJ** unter **Bibliothek → Agenten** und bleibt ausgegraut, bis du ihn installierst. Siehe [Musik](../media/music.md). Standard: an. |
 
 **Show Android status bar** und **Open Android launcher** befinden sich unter **Settings → Appearance → Layout** und sind nur in der Android-App verfügbar.
 
@@ -153,7 +153,7 @@ Bei fehlgeschlagenem Test erklärt Marinara den Grund. Meist ist **ntfy-Server**
 | **Add CYOA choices to the message box instead of sending them** | Nachrichtenbox | Legt eine angeklickte Auswahl in dein Nachrichtenfeld, damit du sie zuerst bearbeiten kannst. |
 | **Quick replies** | Nachrichtenbox | Fügt neben der Senden-Schaltfläche Entwurfsaktionen hinzu. Siehe [Geführte Generierung und Impersonate](../chats/guided-and-impersonate.md). |
 | **Speech-to-text microphone** | Nachrichtenbox | Zeigt in Chat-Eingaben eine Mikrofon-Schaltfläche. |
-| **Show characters in Persona pickers** | Nachrichtenbox | Listet deine Charaktere in den Persona-Auswahlen auf, damit du als einer von ihnen spielen kannst. |
+| **Charaktere in der Persona-Auswahl anzeigen** | Nachrichtenbox | Listet deine Charaktere in den Persona-Auswahlen auf, damit du als einer von ihnen spielen kannst. |
 | **Pfeiltaste nach oben bearbeitet letzte Nachricht** | Bearbeiten & Swipes | Drück bei leerem Eingabefeld die Pfeiltaste nach oben, um die letzte Nachricht zu bearbeiten (Ctrl+Pfeil nach oben: deine eigene letzte Nachricht). |
 | **Double-click edits messages** | Bearbeiten & Swipes | Ein Doppelklick auf eine Roleplay-Nachricht öffnet sie zum Bearbeiten. |
 | **Mit Pfeil links/rechts zwischen Swipes wechseln** | Bearbeiten & Swipes | Wechselt mit den Pfeiltasten oder einer Wischgeste zwischen Swipes (mehreren Antworten, die zu einer Nachricht gespeichert sind). |
@@ -173,7 +173,7 @@ Unter **Einstellungen → Chatten → Nachrichtenschaltflächen** wählst du, we
 - **Alle anzeigen** und **Nur ⋯** stellen alle Schaltflächen auf einmal ein. **Standardwerte** stellt die ursprüngliche Auswahl wieder her.
 - Eine Beispielnachricht zeigt das Ergebnis. Darunter sind die Schaltflächen gruppiert: **Oben an der Nachricht** (kostenlos, nichts wird an die KI gesendet, etwa **Bearbeiten**, **Kopieren** und **Ab hier verzweigen**) und **Unter der Nachricht** (diese fragen die KI oder einen Sprach- oder Übersetzungsdienst und können daher Geld kosten, etwa **Neu generieren** und **Übersetzen**).
 
-Der Abschnitt **Responses** hat **Type out replies as they arrive (streaming)**, **Streaming speed**, **Trim incomplete sentences from the response**, **Vor dem Text von Weiterschreiben eine neue Zeile einfügen** (standardmäßig an) und **Messages per page**. Siehe [Nachrichten senden und streamen](../chats/sending-and-streaming.md). **Thinking** hat **Denkprozess in Nachrichten anzeigen** und **Denkprozess nicht einklappen**. Zu den Nachrichtenaktionen siehe [Nachrichtenaktionen](../chats/messages.md).
+Der Abschnitt **Antworten** hat **Antworten beim Eintreffen nach und nach anzeigen (Streaming)**, **Streaming-Geschwindigkeit**, **Unvollständige Sätze aus der Antwort entfernen**, **Vor dem Text von Weiterschreiben eine neue Zeile einfügen** (standardmäßig an) und **Nachrichten pro Seite**. Siehe [Nachrichten senden und streamen](../chats/sending-and-streaming.md). **Nachdenken** hat **Denkprozess in Nachrichten anzeigen** und **Denkprozess nicht einklappen**. Zu den Nachrichtenaktionen siehe [Nachrichtenaktionen](../chats/messages.md).
 
 ### Textformatierung
 
@@ -236,8 +236,8 @@ Siehe [Tastenkürzel und Touch-Gesten](../home/shortcuts-and-gestures.md) und [T
 | **Server** | **Server neu starten** | |
 | **Zeitlimits & Wiederholungen** | Wie lange auf langsame Backends gewartet wird, und **Retry failed provider calls** | [Server-Konfiguration – Referenz](../CONFIGURATION.md) |
 | **Eigene Anfrageparameter** | Wiederverwendbare Steuerelemente für anbieterspezifische Anfragefelder | [Generierungsparameter](../prompts/generation-parameters.md) |
-| **Lorebooks** | **Stable lorebook picks** und **Lorebook activation stats** | [Funktionsschalter](features.md) |
-| **Security** | Das Admin-Geheimnis, **Allow custom Agent imports**, **Allow third-party extension imports** und **Load images from other websites in messages** | [Fernzugriff](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
+| **Lorebooks** | **Stabile Lorebook-Auswahl** und **Lorebook- und Tool-Statistik** | [Funktionsschalter](features.md) |
+| **Sicherheit** | Das Admin-Geheimnis, **Import eigener Agenten erlauben**, **Import von Erweiterungen Dritter erlauben** und **Bilder von anderen Websites in Nachrichten laden** | [Fernzugriff](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
 | **Access** | Die Anmeldung aus der Ferne, **Auf Handy oder Tablet öffnen** (die Adresse und ein QR-Code), **Gerät hinzufügen** und was dieser Server hereinlässt | [Fernzugriff](../REMOTE_ACCESS.md) |
 | **Multiplayer** | Gemeinsam über mehrere Geräte in einem Chat spielen (in Arbeit) | [Server-Konfiguration – Referenz](../CONFIGURATION.md) |
 | **Troubleshooting** | **Support-Diagnose kopieren**, **Debug mode** (protokolliert Modell-Payloads in der Serverkonsole), **Konsole öffnen** und **Show tap timings** | [Fehlerbehebung](../TROUBLESHOOTING.md#the-app-feels-slow-on-a-phone-or-tablet) |
@@ -260,7 +260,7 @@ Eine Einstellung mit dem Hinweis **Nur auf diesem Gerät** neben ihrem Namen wir
 
 | Einstellung | Wo |
 | --- | --- |
-| **Anzeigegröße**, **Chat-Schriftgröße** | **Einstellungen → Erscheinungsbild → Schriftarten & Textgröße** |
+| **Anzeigegröße**, **Chat-Schriftgröße**, **Bildgröße im Chat** | **Einstellungen → Darstellung → Schriftarten & Textgröße** |
 | **Breite der Desktop-Seitenleiste** (auch durch Ziehen am Rand der Seitenleiste einstellbar) | **Einstellungen → Erscheinungsbild → Layout** |
 | **Neues Layout**, **Akzentpuls**, **RGB-Modus** | **Einstellungen → Erscheinungsbild → Theme** |
 | **Reduzierte Paint-Effekte** | **Einstellungen → Erscheinungsbild → Effekte** |

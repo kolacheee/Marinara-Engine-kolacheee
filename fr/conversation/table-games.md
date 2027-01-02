@@ -2,7 +2,7 @@
 
 Joue à Last Card, aux échecs, au poker, au billard 8-Ball Pool, au morpion et à Pierre-Feuille-Ciseaux contre les personnages d'un chat Conversation. Marinara distribue les cartes ou prépare le plateau, applique chaque règle et fait raconter ses coups par chaque personnage assis, en restant dans son rôle. Un plateau en direct apparaît au-dessus du champ de message pendant que tu joues.
 
-Chaque jeu est un package facultatif. Installe ceux que tu veux depuis **Agents → Agent organizer**, et redémarre Marinara si le catalogue le demande. Un jeu que tu n'as pas installé n'a pas de commande slash, n'apparaît pas dans le sélecteur de jeux, et son interrupteur **Commands** reste masqué.
+Chaque jeu est un package facultatif. Installe ceux que tu veux depuis **Bibliothèque → Agents**, et redémarre Marinara si le catalogue le demande. Un jeu que tu n'as pas installé n'a pas de commande slash, n'apparaît pas dans le sélecteur de jeux, et son interrupteur **Commandes** reste masqué.
 
 Règles qui s'appliquent à chaque jeu :
 
@@ -92,9 +92,9 @@ Clique sur **Start game**. À ton tour, choisis un des coups suggérés et les b
 
 ## Tic-Tac-Toe et Rock-Paper-Scissors
 
-Dans **Tic-Tac-Toe**, choisis l'adversaire et si tu joues les **X**, les **O** ou une marque au hasard. Les X jouent en premier. Clique sur une case vide à ton tour. Les coups illégaux sont bloqués, et les victoires et les matchs nuls sont détectés pour toi.
+Dans **Morpion**, choisis l'adversaire et si tu joues les **X**, les **O** ou une marque au hasard. Les X jouent en premier. Clique sur une case vide à ton tour. Les coups illégaux sont bloqués, et les victoires et les matchs nuls sont détectés pour toi.
 
-Dans **Rock-Paper-Scissors**, choisis l'adversaire et un meilleur-des-trois, cinq ou sept manches. Choisis **Rock**, **Paper** ou **Scissors** à chaque manche. Les choix restent masqués jusqu'à ce que les deux soient faits, puis le résultat et le score se mettent à jour.
+Dans **Pierre-feuille-ciseaux**, choisis l'adversaire et un meilleur-des-trois, cinq ou sept manches. Choisis **Pierre**, **Feuille** ou **Ciseaux** à chaque manche. Les choix restent masqués jusqu'à ce que les deux soient faits, puis le résultat et le score se mettent à jour.
 
 ## Blackjack, Five Letters et autres paquets de jeux
 
@@ -111,7 +111,7 @@ Chaque plateau a un bouton X.
 - **Chess** : **Resign**. Il demande "Resign and end this game?"
 - **Poker** : **End game**. Il demande "End this poker game?" Après la fin de la session, il affiche **Close**.
 - **8-Ball Pool** : **End game**. Il demande d'abord "End this pool game?" Après la fin du match, il affiche **Close**.
-- **Tic-Tac-Toe** et **Rock-Paper-Scissors** : utilise le bouton de fermeture ou de fin du plateau pour effacer le match.
+- **Morpion** et **Pierre-feuille-ciseaux** : utilise le bouton de fermeture ou de fin du plateau pour effacer le match.
 
 Terminer une partie plus tôt supprime son état et n'enregistre aucun gagnant.
 

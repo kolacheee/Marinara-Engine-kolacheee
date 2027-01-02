@@ -2,15 +2,25 @@
 
 이 가이드에서는 통화를 설명합니다. 통화는 음성 채팅 앱처럼 마이크나 타이핑으로 캐릭터 한 명 이상과 이야기하는 실시간 화면입니다. 통화하는 동안 일반 Conversation 채팅 위에 겹쳐 표시됩니다. 통화는 Conversation mode에서만 쓸 수 있습니다.
 
-Calls는 선택 사항인 패키지입니다. **Agents**(에이전트) → **Agent organizer**에서 **Calls**를 설치하세요. 카탈로그가 다시 시작하라고 하면 Marinara를 중지했다가 평소에 시작하던 방식으로 다시 시작하세요([설치](../INSTALLATION.md) 참고).
+Calls는 선택 사항인 패키지입니다. **Library → Agents**(라이브러리 → 에이전트)에서 **Calls**를 설치하세요. 카탈로그가 다시 시작하라고 하면 Marinara를 중지했다가 평소에 시작하던 방식으로 다시 시작하세요([설치](../INSTALLATION.md) 참고).
 
 통화 중에는 Text to speech(TTS, 글을 음성으로 바꾸는 기능) 음성이 제대로 설정된 캐릭터가 소리 내어 말합니다. 음성이 없는 캐릭터는 통화 채팅에 입력한 메시지로 답합니다. 정지된 아바타 대신 캐릭터의 AI 생성 반복 영상 클립을 표시할 수도 있습니다.
 
 Marinara는 브라우저에서 마이크나 카메라를 녹음합니다. 입력 모드(아래 참고)에 따라 내 음성은 내 컴퓨터에서 텍스트로 바뀌거나, 채팅에 고른 모델로 전송됩니다. 응답은 TTS 서비스로 소리 내어 읽습니다. 통화가 끝나면 짧은 요약이 Conversation에 돌아옵니다. 전체 기록은 별도의 통화 저장소에 남습니다.
 
+## 필요한 것
+
+- **Calls** 설치.
+- 캐릭터가 한 명 이상 있는 Conversation 채팅과 답변을 쓰는 모델의 연결.
+- 채팅 설정에서 **Audio/video calls**와 **Call audio pipeline** 켜기.
+- 선택 사항: 캐릭터가 말할 수 있게 하는 Text to Speech 연결. 없으면 텍스트로 답변합니다.
+- 선택 사항: 기본 마이크 모드에 필요한 Local Whisper 최초 다운로드([Local Whisper 다운로드하기](#download-local-whisper) 참고). 대신 통화 채팅에 직접 입력할 수 있습니다.
+
 ## 첫 통화 설정하기
 
 <a id="what-you-need"></a>
+
+시작하기 전에: 캐릭터가 한 명 이상 있는 Conversation 채팅과 답변을 쓰는 모델의 연결이 필요합니다([AI 제공자에 연결하기](../connections/connecting-to-a-provider.md) 참고).
 
 시작하기 전에: **Calls**를 설치하고 캐릭터가 한 명 이상 있는 Conversation 채팅을 여세요. 응답을 쓰는 모델의 계정도 필요합니다([AI 제공자에 연결하기](../connections/connecting-to-a-provider.md) 참고). Text to speech는 선택 사항이며, 없으면 캐릭터가 텍스트로 응답합니다. 기본 마이크 모드에는 Local Whisper를 한 번 다운로드해야 합니다([Local Whisper 다운로드하기](#download-local-whisper) 참고). 통화 채팅에 직접 입력할 수도 있습니다.
 
@@ -23,7 +33,7 @@ Marinara는 브라우저에서 마이크나 카메라를 녹음합니다. 입력
 
 작동하지 않는 경우: "Conversation call audio is not enabled in Chat settings"가 보이면 **Call audio pipeline**이 꺼져 있는 것입니다. 이 설정은 전역 설정이므로 한 채팅에서 켜면 모든 Conversation 통화에서 켜집니다.
 
-새 채팅이라면 먼저 설정 마법사를 마친 다음 그 채팅의 **Chat settings**를 여세요. Calls 설정은 Calls가 설치되어 있을 때만 표시됩니다.
+새 채팅이라면 먼저 설정 페이지를 마친 다음 그 채팅의 **Chat settings**를 여세요. Calls 설정은 Calls가 설치되어 있을 때만 표시됩니다.
 
 비슷해 보이지만 하는 일이 다른 스위치가 두 가지 있습니다.
 
@@ -38,8 +48,8 @@ Marinara는 브라우저에서 마이크나 카메라를 녹음합니다. 입력
 
 Text to speech는 어떤 캐릭터가 어떤 목소리로 말할 수 있는지 정합니다. 전체 단계는 [Text to speech(TTS) 설정](../media/tts-setup.md)을 참고하세요. 간단한 절차는 다음과 같습니다.
 
-1. **Connections**(연결)를 열고 **Jobs**(작업) 탭에서 **Voice**(음성)를 클릭하세요.
-2. 음성 모델이나 음성 서비스를 고르세요. 고르면 음성 합성이 켜집니다. 키와 주소는 모델의 계정에서 가져옵니다.
+1. **Connections**(연결)를 열고 **Jobs**(작업) 탭에서 **Voice**(음성) 행을 클릭하세요.
+2. 음성 모델이나 음성 서비스를 고르세요. 고르면 음성 합성이 켜집니다. 키와 주소는 모델의 연결에서 가져옵니다.
 3. **Voice** 행에서 슬라이더 아이콘을 클릭해 **Voice settings**를 여세요.
 4. **Who speaks**에서 **Shared voice**를 고르거나 **Character and persona voices**에서 캐릭터와 페르소나마다 목소리를 지정하세요. 목소리가 다르면 그룹 통화에서 누가 말하는지 알아듣기 쉽습니다.
 5. **Preview**(미리 듣기)를 클릭해 소리가 들리는지 확인하세요.
@@ -106,7 +116,7 @@ Marinara가 캐릭터의 음성을 찾지 못하면 해당 캐릭터는 통화 �
 
 이 부분은 선택 사항이며 고급 기능입니다. **Character video presence**는 정지된 아바타 타일을 캐릭터의 AI 생성 반복 클립으로 바꿉니다. 기본값은 꺼짐입니다. 이 스위치는 **Chat settings** → **Agents** → **Calls**에 있습니다.
 
-시작하기 전에: **Connections**에서 동영상 생성 계정을 추가하고 **Jobs**(작업) 탭의 **Video**(동영상) 작업에 지정하거나 매번 고르세요.
+시작하기 전에: **Connections**에서 동영상 생성 연결을 추가하고 **Jobs**(작업) 탭의 **Video**(동영상) 작업에 지정하거나 매번 고르세요.
 
 1. 캐릭터 편집기나 페르소나 편집기를 여세요.
 2. **Images**(이미지) 섹션을 열고 **Sprites**(스프라이트)로 이동한 다음 **Clips**(클립)를 여세요. **Clips**는 Calls가 설치되어 있을 때만 표시됩니다.
@@ -153,7 +163,7 @@ Local Whisper는 Marinara를 실행하는 컴퓨터에서 내 음성을 텍스�
 
 Local Whisper가 내 언어나 억양을 잘 알아듣지 못하면 음성을 다른 음성 인식 서버로 보내세요. OpenAI 음성 인식 형식(`/audio/transcriptions` 주소)을 받는 서버라면 직접 운영하든 OpenAI나 Groq 같은 서비스를 쓰든 상관없이 작동합니다.
 
-1. **Connections**를 열고 **Jobs** 탭에서 **Dictation**(받아쓰기) 옆의 슬라이더 아이콘을 클릭하세요. **Speech to text**(음성 인식) 서버 설정이 여기에 있습니다. Calls를 설치하지 않았으면 숨겨집니다.
+1. **Connections**를 열고 **Jobs** 탭에서 **Dictation**(받아쓰기) 행의 슬라이더 아이콘을 클릭하세요. **Speech to text**(음성 인식) 서버 설정이 여기에 있습니다. Calls를 설치하지 않았으면 숨겨집니다.
 2. **Server URL**(서버 URL)을 입력하세요. 예를 들면 `http://localhost:8000/v1`입니다.
 3. 서버가 요구하면 **API key**(API 키)를 입력하세요. 암호화해서 저장하며 가려진 채로 표시됩니다.
 4. 서버가 쓰는 **Model**(모델) 이름을 입력하세요. 비워 두면 OpenAI에는 `gpt-transcribe`를, 다른 서버에는 `whisper-1`을 보냅니다. OpenAI는 2027년 2월 26일에 자체 `whisper-1`의 제공을 종료합니다.
@@ -164,7 +174,7 @@ Local Whisper가 내 언어나 억양을 잘 알아듣지 못하면 음성을 �
 
 같은 컴퓨터에 있는 서버는 그대로 작동합니다. 네트워크의 다른 컴퓨터에 있는 서버는 `.env`에 `STT_LOCAL_URLS_ENABLED=true`를 설정하지 않으면 거부됩니다([서버 설정 참고 문서](../CONFIGURATION.md) 참고).
 
-작동하지 않는 경우: **Test** 아래의 메시지를 읽으세요. "Could not reach the speech-to-text server"는 주소가 잘못되었거나 서버가 꺼져 있다는 뜻입니다. `STT_LOCAL_URLS_ENABLED`가 들어 있는 메시지는 서버가 다른 컴퓨터에 있다는 뜻입니다. 숫자는 내 서버가 보낸 것입니다. 401은 보통 API 키가 틀렸다는 뜻이고, 404는 주소나 모델 이름이 틀렸다는 뜻입니다. **Server URL** 아래에 "Calls use Local Whisper, not this server."가 보이면 **Use this server**를 클릭하세요. 이전 버전에서 저장한 주소는 아직 꺼져 있을 수 있습니다. 그래도 통화가 계속 Local Whisper를 쓴다면 **Agents** → **Agent organizer**에서 Calls를 업데이트하세요.
+작동하지 않는 경우: **Test** 아래의 메시지를 읽으세요. "Could not reach the speech-to-text server"는 주소가 잘못되었거나 서버가 꺼져 있다는 뜻입니다. `STT_LOCAL_URLS_ENABLED`가 들어 있는 메시지는 서버가 다른 컴퓨터에 있다는 뜻입니다. 숫자는 내 서버가 보낸 것입니다. 401은 보통 API 키가 틀렸다는 뜻이고, 404는 주소나 모델 이름이 틀렸다는 뜻입니다. **Server URL** 아래에 "Calls use Local Whisper, not this server."가 보이면 **Use this server**를 클릭하세요. 이전 버전에서 저장한 주소는 아직 꺼져 있을 수 있습니다. 그래도 통화가 계속 Local Whisper를 쓴다면 **Library → Agents**에서 Calls를 업데이트하세요.
 
 ## 설정과 기본값
 
@@ -203,12 +213,12 @@ Local Whisper가 내 언어나 억양을 잘 알아듣지 못하면 음성을 �
 | 캐릭터가 말하지 않고 글자로 입력합니다 | Text to speech 설정과 음성 지정을 확인하세요. [Text to speech(TTS) 설정](../media/tts-setup.md)을 참고하세요. |
 | 모델이 내 말을 잘못 이해합니다 | **Whisper Base (Multilingual)**을 써 보거나, 잡음을 줄이거나, 모델이 지원한다면 **Provider-native audio/video**를 쓰세요. Whisper가 잘 처리하지 못하는 언어라면 [직접 운영하는 음성 인식 서버를 사용](#use-your-own-speech-to-text-server)하고 그 서버의 **Language**를 설정하세요. |
 | 카메라나 화면 버튼이 비활성화되어 있습니다 | **Provider-native audio/video** 모드를 쓰고 **Camera and screen input**을 켜세요. 모델도 카메라나 화면 입력을 받아야 합니다. |
-| 캐릭터가 통화 도중 응답을 멈춥니다 | 채팅의 모델 계정을 확인한 다음 통화 채팅에서 메시지를 다시 보내세요. |
+| 캐릭터가 통화 도중 응답을 멈춥니다 | 채팅의 모델 연결을 확인한 다음 통화 채팅에서 메시지를 다시 보내세요. |
 | 휴대폰에서 통화가 작동하지 않습니다 | 통화 채팅은 **Open call chat**으로 열립니다. 음성은 TTS가 설정되어 있는지 확인하세요. 마이크는 같은 Local Whisper 및 권한 단계가 적용됩니다. |
 
 ## 관련 가이드
 
 - [Text to speech(TTS) 설정](../media/tts-setup.md)
-- [내장 모델 설정](../connections/local-model.md)
+- [Sidecar 설정](../connections/local-model.md)
 - [캐릭터 스프라이트(표정과 전신)](../characters/sprites.md)
 - [Conversation mode: 시작하기](getting-started.md)

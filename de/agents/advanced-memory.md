@@ -1,11 +1,11 @@
 # Advanced memory recall
 
-Advanced memory recall ist ein optionaler Modus, der das Live-Verlaufsfenster, Kontinuitätszusammenfassungen und alte Auszüge gemeinsam verwaltet. Er teilt den Chat in Szenen auf, fasst jede abgeschlossene Szene zusammen und ruft für jede Antwort die Szenen und genauen Nachrichten ab, auf die es ankommt. Er läuft ohne den Schalter Agenten und braucht keinen herunterladbaren Agenten. Er funktioniert in Roleplay und Game mode. Die einfacheren Gedächtnisfunktionen beschreibt [Memory recall und Chat-Zusammenfassungen](memory.md).
+Advanced memory recall ist ein optionaler Modus, der das Live-Verlaufsfenster, Kontinuitätszusammenfassungen und alte Auszüge gemeinsam verwaltet. Du wählst dafür unter **Erinnerungen** die Option **Erweitert** statt **Einfach** (Memory Recall). Er teilt den Chat in Szenen auf, fasst jede abgeschlossene Szene zusammen und ruft für jede Antwort die Szenen und genauen Nachrichten ab, auf die es ankommt. Er läuft ohne den Schalter Agenten und braucht keinen herunterladbaren Agenten. Er funktioniert in Roleplay und Game Mode. Die einfacheren Gedächtnisfunktionen beschreibt [Memory recall und Chat-Zusammenfassungen](memory.md).
 
 ## Advanced memory recall einschalten
 
 1. Öffne **Chat-Einstellungen → Memory recall**.
-2. Schalte **Erweiterter Erinnerungsabruf** ein. Du kannst auch **Automatische Kontext- und Erinnerungsverwaltung** einschalten, unter Agenten im Roleplay-Einrichtungsassistenten.
+2. Setze **Erinnerungen** auf **Erweitert**. Die Einstellungen erscheinen darunter. Du kannst **Erinnerungen** auch auf der Roleplay-Einrichtungsseite unter Agenten einstellen.
 3. Leg **Maximal erlaubter Kontext vor der Komprimierung (Tokens)** innerhalb des Kontextfensters deines Modells fest.
 4. Leg **Budget für Zusammenfassungen und Abruf (Tokens)** innerhalb dieser Grenze fest.
 5. Optional: Wähl ein **Hilfsmodell**.
@@ -18,7 +18,7 @@ Hat ein Chat schon einen Verlauf, klick zuerst auf **Vorhandenen Verlauf vorbere
 | --- | --- | --- |
 | **Maximal erlaubter Kontext vor der Komprimierung (Tokens)** | 65.000 | Erreicht der ausgehende Prompt diese Größe, wird älterer Kontext abgeschnitten und für den Abruf zusammengefasst. |
 | **Budget für Zusammenfassungen und Abruf (Tokens)** | 6.500 | Wie viel vom Kontext auf Erinnerungen entfällt. Empfohlen sind mindestens 10 % des Maximums. |
-| **Hilfsmodell** | Agenten-Konto, dann Chat-Konto | Übernimmt Szenenentscheidungen, Zusammenfassungen und Kontinuität. |
+| **Hilfsmodell** | Agentenverbindung, dann Chat-Verbindung | Übernimmt Szenenentscheidungen, Zusammenfassungen und Kontinuität. |
 | **Maximal abgerufene Szenen** | 3 | Obergrenze der abgerufenen Szenen pro Antwort. 0 schaltet den optionalen Szenenabruf ab. |
 | **Kontext wird verschoben** | 3 bis 5 Nachrichten | Nachrichten in jedem abgerufenen Auszug. Beide Grenzen auf 0 ergeben Zusammenfassungen ohne Auszüge. |
 | **Intervall der eigenständigen Szenenprüfung (Nachrichten)** | 5 | Wie viele neue Nachrichten zwischen zwei Szenenprüfungen liegen. |
@@ -28,7 +28,7 @@ Hat ein Chat schon einen Verlauf, klick zuerst auf **Vorhandenen Verlauf vorbere
 
 Das Standardbudget beträgt 10 % des Standardmaximums. Eine spätere Änderung des Maximums ändert es nicht. Die Obergrenze umfasst den gesamten geschätzten ausgehenden Prompt: Anweisungen, Nachrichten, abgerufenen Kontext, Tools und Anhänge. Antwort-Tokens und Sicherheitsreserve werden getrennt berechnet. Es ist eine Schätzung, keine exakte Tokenizer- oder Abrechnungsgrenze.
 
-Alle Aufrufe für Gedächtniszusammenfassungen verwenden **Chat-Zusammenfassung → Maximale Ausgabegröße**, mit mindestens 8.196 Ausgabe-Tokens als Platz für das Nachdenken.
+Alle Aufrufe für Gedächtniszusammenfassungen verwenden **Zusammenfassungen → Maximale Ausgabegröße** (Roleplay), mit mindestens 8.196 Ausgabe-Tokens als Platz für das Nachdenken.
 
 <a id="prepare-existing-history"></a>
 
@@ -85,13 +85,13 @@ Advanced memory sucht in diesen Nachrichten erneut nach Szenenwechseln und fasst
 Ein Decision-Modell ist ein kleines Modell, das Ja-oder-Nein-Fragen beantwortet. Die Option ist standardmäßig aus und wird pro Chat gespeichert.
 
 1. Schalte in Advanced memory **Entscheidungsmodell verwenden** ein.
-2. Wähl unter **Entscheidungsmodell für Erinnerungen** ein Modell. Zur Wahl stehen die integrierten Decision-Modelle, die antworten können, und deine gespeicherten Decision-Konten. Ein gestopptes integriertes Modell startet, sobald es gebraucht wird. Siehe [Decision-Modelle](../connections/decision-models.md).
+2. Wähl unter **Entscheidungsmodell für Erinnerungen** ein Modell. Unter **Eingebautes Modell** stehen dieselben Modelle wie beim globalen **Entscheidungsmodell**. Kann eines noch nicht antworten, ist es mit dem Grund ausgegraut. Ein gestopptes Modell startet, sobald es gebraucht wird. Unter **Verbindungen** stehen deine gespeicherten Decision-Verbindungen. Siehe [Decision-Modelle](../connections/decision-models.md).
 
 Diese Auswahl ist unabhängig vom globalen Decision-Standard.
 
 Das Modell findet Szenengrenzen, während der Verlauf vorbereitet wird und laufende Szenen geprüft werden. Vor einer neuen Antwort wählt es Erinnerungen in zwei Durchgängen aus. Die Einzelheiten stehen unter [Wie der Abruf per Decision-Modell funktioniert](#how-decision-recall-works).
 
-Gehostete Konten erhalten den jüngsten Gesprächstext und die vorausgewählten Rückblicke oder Nachrichten, die bewertet werden, und können pro Antwort mehrere Anfragen berechnen. Der Abruf prüft den Charakterzugriff, bevor er Kandidaten sendet.
+Gehostete Verbindungen erhalten den jüngsten Gesprächstext und die vorausgewählten Rückblicke oder Nachrichten, die bewertet werden, und können pro Antwort mehrere Anfragen berechnen. Der Abruf prüft den Charakterzugriff, bevor er Kandidaten sendet.
 
 <a id="deciding-who-sees-new-messages"></a>
 
@@ -149,7 +149,7 @@ Bearbeiten und Ausschalten:
 
 ## In Game mode
 
-In Game-Chats schaltest du Advanced memory recall genauso unter **Chat-Einstellungen → Memory recall** ein. Ohne die Funktion sendet eine Game-Sitzung bei jedem Zug ihren gesamten Verlauf bis zur Kontextgrenze, eine lange Sitzung kostet pro Zug also weit mehr Eingabe-Tokens. Mit ihr bleibt der Prompt unter **Maximal erlaubter Kontext vor der Komprimierung (Tokens)**. Die aktuelle Szene wird als Live-Nachrichten gesendet, frühere Szenen als Rückblicke plus die Momente, die der Abruf auswählt.
+In Game-Chats schaltest du Advanced memory recall genauso ein: Setze unter **Chat-Einstellungen → Memory Recall** die Option **Erinnerungen** auf **Erweitert**. Ohne die Funktion sendet eine Game-Sitzung bei jedem Zug ihren gesamten Verlauf bis zur Kontextgrenze, eine lange Sitzung kostet pro Zug also weit mehr Eingabe-Tokens. Mit ihr bleibt der Prompt unter **Maximal erlaubter Kontext vor der Komprimierung (Tokens)**. Die aktuelle Szene wird als Live-Nachrichten gesendet, frühere Szenen als Rückblicke plus die Momente, die der Abruf auswählt.
 
 - **Der Game Master liest jede Erinnerung.** Es gibt keine Narrator-Auswahl, keine Wissensbereiche, keine automatische Nachrichtensichtbarkeit und keine Charaktererinnerungen.
 - **Platzierung.** Rückblicke und abgerufene Szenen stehen nach dem Verlauf, direkt vor den Zuganweisungen des GM. Die Anweisungen und der Verlauf davor bleiben von Zug zu Zug gleich, sodass eine Verbindung mit Prompt-Cache sie wiederverwenden kann. Endet eine Szene, verfehlt eine Anfrage den Cache.
@@ -231,7 +231,7 @@ Um eine Szene vom Abruf auszuschließen, schalte ihren Erinnerungseintrag aus. C
 - Schlägt eine Anfrage fehl, überschreitet sie die Zeit oder ist sie zu groß, fallen nur diese Erinnerungen auf den normalen Abruf zurück, nach den Szenen, die das Modell gewählt hat, und der Beleg weist darauf hin. Eine fehlende Verbindung oder ein Durchgang ohne Antwort fällt vollständig auf die Rangfolge der Vorauswahl und den Textabgleich zurück. Nicht verfügbare Szenenentscheidungen fallen auf den normalen Szenenprüfer zurück.
 - Auch in diesem Modus entstehen Embeddings. Eine neu zusammengefasste Szene bekommt sie sofort. Ältere Szenen und solche, die mit einem anderen Embedding-Modell erstellt wurden, bekommen sie im Lauf der folgenden Antworten, jeweils einige auf einmal. **Neu indizieren** erstellt sie alle auf einmal.
 - **Peek prompt → Decision diagnostics → Advanced memory activity** (Peek prompt → Entscheidungsdiagnose → Advanced-Memory-Aktivität) zeigt gespeicherte Ergebnisse des letzten Abrufs und der letzten Szenenprüfung: Modell, Zeit, Werte, ausgewählte Erinnerungen oder Szenenanfänge, Status des Ersatzverfahrens und warum eine Szene keinen Auszug hat. Die Ansicht behält bis zu 128 Ergebnisse. Sie beschreiben vergangene Aktivität, keine Vorhersagen. Das Öffnen führt keine Entscheidungen erneut aus. Kompatible Swipes verwenden die gespeicherte Auswahl erneut. Eine Fortsetzung wählt ihre Erinnerungen neu aus.
-- Gehostete Decision-Konten erhalten begrenzte Pakete innerhalb ihres Kontextbudgets. Verwaltete Open-Jev-Modelle nutzen ihre gemessene Zeit pro Frage, und ein Decision-Konto beantwortet alle Fragen einer Anfrage gemeinsam, sodass die Zeit nur einmal pro Anfrage gezählt wird.
+- Gehostete Decision-Verbindungen erhalten begrenzte Pakete innerhalb ihres Kontextbudgets. Verwaltete Open-Jev-Modelle nutzen ihre gemessene Zeit pro Frage, und eine Decision-Verbindung beantwortet alle Fragen einer Anfrage gemeinsam, sodass die Zeit nur einmal pro Anfrage gezählt wird.
 
 <a id="preset-placement"></a>
 

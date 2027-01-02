@@ -6,16 +6,16 @@
 
 ## 그룹 채팅 만들기
 
-1. **Chats**(채팅) 패널에서 원하는 모드의 탭을 열고 **Add**(추가, **+** 버튼)를 클릭하세요.
-2. 설정 마법사가 열립니다. **Persona & characters** 단계에서 캐릭터 입력란을 클릭하세요. 검색과 Folder 목록이 있는 선택 창이 열립니다.
-3. 캐릭터를 2명 이상 클릭해 추가하세요.
-4. 마법사를 끝내면 채팅이 열립니다.
+1. 원하는 모드로 새 채팅을 시작하세요. Home 화면의 **Conversation**(대화)이나 **Roleplay**(롤플레이), 또는 **Chats**(채팅) 목록의 **New**(새로 만들기)를 선택하세요.
+2. 설정 페이지가 열립니다. **Who**(등장인물) 아래에서 캐릭터 입력란(Conversation에서는 **Messaging**(메시지 주고받기), Roleplay에서는 **Characters**(캐릭터))을 열고 검색한 다음 캐릭터를 클릭해 추가하세요.
+3. 같은 방법으로 두 번째 캐릭터를 추가하고 **Done**(완료)을 클릭하세요.
+4. **Start**(시작)를 클릭해 채팅을 여세요.
 
 Conversation에서는 입력란 위에 **Who do you want to message?**(누구에게 메시지를 보내고 싶나요?)라는 라벨이 표시되며, 두 번째 캐릭터를 고르면 **Group chat · N members**(그룹 채팅 · N 멤버)로 바뀝니다. 채팅 이름을 바꾸지 않으면 Marinara는 "Alice, Bob, Carol"처럼 캐릭터 이름으로 채팅 이름을 짓습니다.
 
 캐릭터 수에 정해진 상한은 없습니다. 캐릭터가 많을수록 프롬프트가 길어지고 답변 한 번에 드는 비용도 올라가므로, 장면에 필요한 캐릭터만 넣으세요.
 
-Folder 전체를 한 번에 추가하려면 선택기에서 폴더 행의 **Add all**(모두 추가)을 클릭하세요. 이미 채팅에 있는 캐릭터는 건너뜁니다. [캐릭터 라이브러리 정리하기](../characters/library-organization.md)를 참고하세요. 라벨이 **Dice pick**(주사위 선택)인 **Random** 행은 아직 채팅에 없는 캐릭터 한 명을 무작위로 추가합니다.
+Folder 전체를 한 번에 추가하려면 선택기에서 폴더 행의 **Add all**(모두 추가)을 클릭하세요. 이미 채팅에 있는 캐릭터는 건너뜁니다. [캐릭터 라이브러리 정리하기](../characters/library-organization.md)를 참고하세요. **Add a random character**(무작위 캐릭터 추가) 행은 아직 채팅에 없는 캐릭터 한 명을 무작위로 추가합니다.
 
 ## 멤버 관리하기
 
@@ -42,13 +42,13 @@ Folder 전체를 한 번에 추가하려면 선택기에서 폴더 행의 **Add 
 - 답변 하나가 모든 캐릭터의 목소리를 냅니다. Roleplay에서는 **Merged (narrator)**(병합, 나레이터), Conversation에서는 **Grouped**(그룹)입니다. 이것이 기본값입니다. Roleplay에서 내레이터는 장면을 묘사하는 목소리이며, 같은 답변의 일부입니다.
 - **Individual**(개별)은 캐릭터마다 따로 답변을 생성합니다.
 
-모드를 바꿔도 저장된 답변의 텍스트는 바뀌지 않습니다. Roleplay에서 **Merged (narrator)** 답변은 **Individual**로 바꾼 뒤에도 내레이터의 답변으로 남습니다. 채팅, 내보내기, 모델이 읽는 내용에서 모두 그렇습니다. 버전 2.5.2보다 먼저 만들어진 병합 답변에는 내레이터가 말했다는 기록이 없으므로, **Individual**은 이를 첫 번째 캐릭터의 이름으로 표시합니다. 채팅이 **Merged (narrator)**로 되어 있는 동안에는 캐릭터가 **Individual**에서 쓴 답변까지 모두 내레이터의 답변으로 표시됩니다. 답변 하나만 바로잡으려면 [Change speaker](messages.md#change-who-said-a-message)(발언자 변경)를 쓰세요.
+모드를 바꾸면 그 뒤에 작성되는 답변만 달라집니다. **narrator**가 쓴 답변은 그 라벨과 아바타를 유지하고, 한 캐릭터가 쓴 답변은 그 캐릭터의 이름을 유지합니다. 일대일 채팅에 캐릭터를 추가해도 같습니다. 이전 답변에는 원래 캐릭터의 이름이 남고, **Choose a greeting**(인사말 선택)으로 추가한 인사말은 해당 캐릭터의 것으로 표시됩니다. 버전 2.5.2보다 먼저 만들어진 병합 답변에는 내레이터가 말했다는 기록이 없으므로, **Individual**은 이를 첫 번째 캐릭터의 이름으로 표시합니다. 답변 하나만 바로잡으려면 [발언자 변경](messages.md#change-who-said-a-message)을 쓰세요.
 
 Conversation에서 **Individual**로 바꾸면 **Individual replies can use many tokens**(개별 응답은 많은 토큰을 사용할 수 있습니다)라는 경고가 표시됩니다. 답변하는 캐릭터마다 별도의 모델 요청을 쓰므로, Autonomous messaging(자율 메시지)을 쓰는 큰 그룹은 토큰을 빠르게 소모합니다.
 
-### Color dialogues(Roleplay, Merged 모드 전용)
+### Color dialogue(Roleplay, Merged 모드 전용)
 
-**Color dialogues**(색상 대사)는 기본값이 꺼짐입니다. 켜면 각 캐릭터의 대사가 Character editor의 **Colors**(색상) 섹션에서 정한 그 캐릭터의 색으로 표시됩니다. Conversation 그룹에서는 대사에 발언자별로 색이 자동으로 입혀지며, 토글이 없습니다.
+**Color dialogue**(색상 대사)는 기본값이 꺼짐입니다. 켜면 각 캐릭터의 대사가 Character editor의 **Colors**(색상) 섹션에서 정한 그 캐릭터의 색으로 표시됩니다. Conversation 그룹에서는 대사에 발언자별로 색이 자동으로 입혀지며, 토글이 없습니다.
 
 <a id="response-order-individual-only"></a>
 
@@ -83,7 +83,7 @@ Roleplay의 **Individual** 모드에서 순서가 **Smart**나 **Manual**이면 
 
 - **Add turn to prompt**(턴을 프롬프트에 추가)는 기본값이 켜짐입니다. 답변할 캐릭터를 지정하는 짧은 지시를 추가합니다.
 - **Name prefix history**(이름 접두사 기록)는 Roleplay 전용이며 기본값이 꺼짐입니다. 지난 메시지에 발언자 이름을 붙이는 방식을 바꿉니다. 캐릭터가 누가 무슨 말을 했는지 계속 헷갈리는 경우가 아니면 꺼 두세요.
-- **Others' public faces**는 Roleplay 전용이며 기본값이 꺼짐입니다. 각 캐릭터는 자기 카드만 받으므로 다른 캐릭터에 대해서는 채팅에서 알게 된 것만 압니다. 켜면 각 캐릭터의 턴에 다른 활성 캐릭터의 **Public face** 텍스트를 추가합니다. 장면 속 누구나 알 수 있는 정보이며 비밀은 빠집니다. Public face가 비어 있거나 비활성 상태인 캐릭터는 제외합니다. Marinara는 이 텍스트를 첫 번째 시스템 메시지 바로 뒤에 추가합니다. 프리셋에 **Others' public faces** 마커가 있으면 마커 위치에 추가합니다. 작성 방법은 [성격과 이야기](../characters/creating-and-editing-characters.md#personality--story)을 참고하세요. 마커는 [프리셋](../prompts/presets.md)을 참고하세요.
+- **Others' Public summaries**(다른 캐릭터의 공개 요약)는 Roleplay 전용이며 기본값이 꺼짐입니다. 각 캐릭터는 자기 카드만 받으므로 다른 캐릭터에 대해서는 채팅에서 알게 된 것만 압니다. 켜면 각 캐릭터의 턴에 다른 활성 캐릭터의 **Public summary** 텍스트를 추가합니다. 장면 속 누구나 알 수 있는 정보이며 비밀은 빠집니다. Public summary가 비어 있거나 비활성 상태인 캐릭터는 제외합니다. Marinara는 이 텍스트를 첫 번째 시스템 메시지 바로 뒤에 추가합니다. 프리셋에 **Others' Public summaries** 마커가 있으면 마커 위치에 추가합니다. 작성 방법은 [Card 탭](../characters/creating-and-editing-characters.md#card)을 참고하세요. 마커는 [프리셋](../prompts/presets.md)을 참고하세요.
 
 Roleplay의 Individual 모드에서는 각 캐릭터의 턴에 그 캐릭터 자신의 캐릭터 카드만 Example dialogue, Depth prompt, Post-history instructions와 함께 보냅니다. 그 캐릭터에 적용되는 로어북 항목, Author's Note(작가노트), 프리셋 섹션은 다른 캐릭터를 설명하더라도 잘리지 않고 그대로 들어가므로, 모든 캐릭터가 알아야 할 내용은 여기에 넣으세요. 다른 멤버의 카드를 캐릭터들에게 주려면 그 멤버의 카드 ID 매크로를 프리셋 섹션에 넣으세요. 이 방법은 프롬프트 프리셋을 쓰는 채팅에서만 동작합니다. [ID로 다른 카드 참조하기](../prompts/macros.md#reference-another-card-by-its-id)를 참고하세요.
 
@@ -91,11 +91,13 @@ Conversation의 Individual 모드에서는 각 턴에서 `<Bob>` 태그로 감�
 
 <a id="chat-scenario-override-roleplay"></a>
 
-### Chat scenario override(Roleplay)
+<a id="scenario-override-roleplay"></a>
 
-**Chat scenario override**(채팅 시나리오 재정의)는 그룹 전체가 시나리오 하나를 공유하게 합니다. 입력란의 글은 프롬프트에서 각 캐릭터의 시나리오를 대체합니다. 입력란을 비우면 각 시나리오가 그대로 남습니다. 켜고 끄는 스위치는 없습니다. 더 큰 창에서 편집하려면 확장 아이콘 **Expand editor**(편집기 펼치기)를 클릭하세요. 열리는 창의 제목은 **Chat scenario override**(채팅 시나리오 재정의)입니다. 이 글은 해당 채팅에만 적용되며 설정 프로필에는 저장되지 않습니다.
+### 시나리오 재정의(Roleplay)
 
-캐릭터가 하나인 Roleplay 채팅에는 같은 입력란이 **Chat settings → Chat scenario override**에 있습니다. 카드를 바꾸지 않고 같은 캐릭터를 다른 상황에 두고 싶을 때 쓰세요.
+**Scenario override**(시나리오 재정의)는 그룹 전체가 시나리오 하나를 공유하게 합니다. 입력란의 글은 프롬프트에서 각 캐릭터의 시나리오를 대체합니다. 입력란을 비우면 각 시나리오가 그대로 남습니다. 켜고 끄는 스위치는 없습니다. 더 큰 창에서 편집하려면 확장 아이콘 **Expand editor**(편집기 펼치기)를 클릭하세요. 열리는 창의 제목은 **Scenario override**(시나리오 재정의)입니다. 이 글은 해당 채팅에만 적용되며 채팅 구성에는 저장되지 않습니다.
+
+캐릭터가 하나인 Roleplay 채팅에는 같은 입력란이 **Chat settings → Scenario override**에 있습니다. 카드를 바꾸지 않고 같은 캐릭터를 다른 상황에 두고 싶을 때 쓰세요.
 
 ### Character exchanges(Conversation)
 
@@ -106,16 +108,16 @@ Conversation 그룹 채팅에서 **Character exchanges**(캐릭터 간 대화)�
 | 설정 | 위치 | 기본값 |
 |---|---|---|
 | **Mode** | Group chat 섹션 | Roleplay는 **Merged (narrator)**, Conversation은 **Grouped** |
-| **Color dialogues** | Roleplay, Merged | 꺼짐 |
+| **Color dialogue** | Roleplay, Merged | 꺼짐 |
 | **Automate active characters**(활성 캐릭터 자동화) | Roleplay, Merged | 꺼짐 |
 | **Response order** | Individual | Sequential |
 | **Add turn to prompt** | Individual | 켜짐 |
 | **Name prefix history** | Roleplay, Individual | 꺼짐 |
-| **Others' public faces** | Roleplay, Individual | 꺼짐 |
-| **Chat scenario override** | Roleplay | 비어 있음 |
+| **Others' Public summaries** | Roleplay, Individual | 꺼짐 |
+| **Scenario override** | Roleplay | 비어 있음 |
 | **Character exchanges** | Conversation, Autonomous messaging | 꺼짐 |
 
-설정 프로필에는 **Chat scenario override**와 자동화의 고정을 제외한 이 설정들이 저장됩니다. [설정 프로필](settings-profiles.md)을 참고하세요.
+채팅 구성에는 **Scenario override**와 자동화의 고정을 제외한 이 설정들이 저장됩니다. [채팅 구성](settings-profiles.md)을 참고하세요.
 
 ## 참고
 
@@ -141,7 +143,7 @@ Merged 모드에서는 답변마다 모든 활성 캐릭터의 카드가 프롬�
 - **최소 한 캐릭터는 활성 상태를 유지합니다.** 모두를 끄게 되는 결과는 무시됩니다.
 - **Character activity 에이전트가 우선합니다.** **Character activity**(캐릭터 활동) 결과 유형을 쓰는 사용자 지정 에이전트가 있는 채팅에서는 그 에이전트가 활성 캐릭터를 결정합니다.
 
-Character Tracker는 캐릭터마다 자기만의 이름을 적습니다. Marinara는 카드 id, 이름, 카드의 **Basics**(기본 정보) 섹션에 있는 **Other names**(다른 이름) 순서로 그 이름을 카드와 연결합니다. 트래커 목록에 이 채팅의 캐릭터가 한 명도 없으면 현재 목록을 유지합니다. 자동화는 모든 답변, 스와이프, 재생성 전에 실행되며, **Continue**와 Impersonate에서는 건너뜁니다. 이 설정은 설정 프로필에 저장됩니다. 고정은 현재 채팅에만 적용됩니다.
+Character Tracker는 캐릭터마다 자기만의 이름을 적습니다. Marinara는 카드 id, 이름, 카드의 **Details**(세부 정보) 섹션에 있는 **Other names**(다른 이름) 순서로 그 이름을 카드와 연결합니다. 트래커 목록에 이 채팅의 캐릭터가 한 명도 없으면 현재 목록을 유지합니다. 자동화는 모든 답변, 스와이프, 재생성 전에 실행되며, **Continue**와 Impersonate에서는 건너뜁니다. 이 설정은 채팅 구성에 저장됩니다. 고정은 현재 채팅에만 적용됩니다.
 
 ## 관련 가이드
 

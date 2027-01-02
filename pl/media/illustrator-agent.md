@@ -16,7 +16,7 @@ Agent Illustrator pisze prompt, ale obraz rysuje osobny model obrazów. Potrzebu
 
 Model obrazów możesz mu udostępnić na jeden z tych sposobów.
 
-1. Ustaw zadanie **Images** (obrazy) na zakładce **Jobs** (zadania) panelu **Connections** (Połączenia).
+1. Ustaw zadanie **Obrazy** na zakładce **Zadania** (**Biblioteka → Połączenia**, a potem **Zadania ›** pod **Model Main**).
 2. Albo przypisz agentowi Illustrator własny model obrazów na jego ekranie **Open setup** (pełna konfiguracja).
 3. Możesz też wybrać model tylko dla tego czatu na liście **Image model** (model obrazów) na karcie Illustrator w **Chat settings**.
 
@@ -24,12 +24,12 @@ Jeśli nie da się znaleźć żadnego modelu obrazów, obraz nie powstaje, a apl
 
 ## Włączanie agenta Illustrator
 
-Zanim zaczniesz: zainstaluj agenta **Illustrator** z katalogu **Agent organizer** (organizowanie agentów). Zobacz [Agenci: pomocnicy AI w czatach](../agents/agents-overview.md).
+Zanim zaczniesz: zainstaluj agenta **Illustrator** z **Biblioteka → Agenci**. Zobacz [Agenci: pomocnicy AI w czatach](../agents/agents-overview.md).
 
 1. Otwórz czat Roleplay, który chcesz ilustrować.
 2. Otwórz **Chat settings** (ustawienia czatu) i znajdź sekcję **Agents** (Agenci).
 3. Włącz **Enable agents** (włączenie agentów).
-4. W grupie **Misc agents** (pozostali agenci) znajdź **Illustrator** i dodaj go przyciskiem z plusem.
+4. W grupie **Obrazy i dźwięk** znajdź **Illustrator** i dodaj go przyciskiem z plusem.
 
 Pojawia się karta **Illustrator** z własnymi opcjami. Agenci zużywają dodatkowe tokeny i mogą dodawać wywołania modelu w każdej turze. Szacunkowe liczby tokenów obejmują tylko instrukcje agentów.
 
@@ -37,7 +37,20 @@ Pojawia się karta **Illustrator** z własnymi opcjami. Agenci zużywają dodatk
 
 ### Game mode: przełącznik Game Illustrator
 
-Tryb Game mode nie ma listy **Prompt mode** (tryb promptu). Otwórz **Chat settings** gry, znajdź **Illustrator** w sekcji **Agents** (agenci) i włącz **Game Illustrator**. Podczas gry tworzy on ilustracje scen, portrety postaci i tła miejsc. Poniżej pojawiają się wtedy jego pozostałe opcje, na przykład **Automatic visuals** (automatyczne obrazy) i **Prompt model** (model promptu).
+Tryb Game Mode nie ma opcji **Tryb promptu** ani **Model promptów**. Otwórz **Ustawienia czatu** gry, otwórz **Agenci** i na karcie **Illustrator** włącz **Ilustrator gry** ("Automatycznie generuj ilustracje scen, portrety NPC i tła lokacji podczas gry").
+
+Przełącznik jest dostępny nawet bez pobranych agentów. Następnie wybierz **Model obrazów** na tej samej karcie. Dopóki nie ustawisz obu opcji, **Wygeneruj tło** w oknie **Zasoby gry** pozostaje nieaktywne i informuje, czego brakuje; link **Otwórz ustawienia agenta Illustrator** prowadzi do tej karty.
+
+## Sprawdzanie, czego użyje następny obraz
+
+U góry karty **Illustrator** w czacie Roleplay znajduje się podsumowanie **Następny obraz w tym czacie**. Zanim cokolwiek wydasz, dowiesz się z niego, który model narysuje obraz:
+
+- **Model obrazów** rysuje obraz. **Jeśli zawiedzie** to model, który go zastępuje.
+- **Autor promptu** to model piszący prompt.
+- **Styl** to profil stylu.
+- **Referencje** informują, czy obrazy postaci trafiają do modelu obrazów, autora promptu, obu czy żadnego z nich. Przy workflow ComfyUI podają też liczbę miejsc na obrazy w workflow.
+
+Obok każdej wartości widać jej źródło, na przykład **Ten czat**, **Konfiguracja agenta Illustrator** lub **Domyślny model zadania Obrazy**. Kliknij je, aby otworzyć to ustawienie. Czaty Conversation z włączonymi selfie pokazują to samo podsumowanie jako **Następne selfie w tym czacie**.
 
 ## Wybór stylu graficznego
 
@@ -64,7 +77,7 @@ Model obrazów, który rysuje obraz, to ten ustawiony w sekcji **Zanim zaczniesz
 
 ## Spójny wygląd postaci
 
-Dwa ustawienia na karcie pomagają zachować ten sam wygląd postaci na kolejnych obrazach. Oba są na początku wyłączone.
+Dwa ustawienia na karcie pomagają zachować ten sam wygląd postaci na kolejnych obrazach. **Dołączaj wygląd z karty** jest początkowo włączone dla obrazów, bo dodaje tylko tekst i nie kosztuje nic dodatkowo. **Wysyłaj referencje awatarów** jest początkowo wyłączone. Marinara włączyła tę opcję jednorazowo u agentów Illustrator skonfigurowanych przed wprowadzeniem tej wartości domyślnej, bo nie dało się odróżnić niezmienionego ustawienia Wyłączone od świadomego wyboru. Jeśli chcesz ją wyłączyć, zrób to ponownie w ustawieniach agenta lub czatu, a pozostanie wyłączona.
 
 **Attach card appearance** (dołączenie wyglądu z karty) dopisuje do promptu obrazu zapisany opis wyglądu każdej widocznej postaci. W czacie Roleplay jest to lista z czterema opcjami.
 
@@ -121,7 +134,7 @@ Klipy korzystają z modelu wideo ustawionego w **Scene videos** (wideo sceny), a
 - Przy **Clips only** każde uruchomienie to klip, **Video run interval** ustala, jak często działa agent Illustrator, a **Image run interval** jest ukryte.
 - Czat bez własnej wartości korzysta z **Video run interval** z ekranu **Open setup** albo z wartości 5.
 - **0**: Illustrator nie tworzy klipów automatycznie. Dotyczy to także próśb `[illustrate]`, które dostają wtedy obraz.
-- Jedna odpowiedź dostaje najwyżej tyle klipów, ile wskazuje **Maks. liczba filmów na odpowiedź** (filmy na odpowiedź) w **Ustawienia → Obrazy i wideo → Generowanie wideo** (ustawienia, obrazy i wideo, generowanie wideo).
+- Jedna odpowiedź dostaje najwyżej tyle klipów, ile wskazuje **Maks. liczba filmów na odpowiedź** (filmy na odpowiedź) w **Ustawienia → Multimedia → Generowanie wideo**.
 - Nadal możesz animować obraz z galerii. Przy **Clips only** przycisk **Illustrate** przy wiadomości tworzy klip.
 - Swipe odpowiedzi, która dostała klip, liczy się jako nowa odpowiedź i może dostać własny klip. Wcześniejszy swipe zachowuje swój klip.
 
@@ -146,7 +159,7 @@ Illustrator maluje też tła. Na karcie agenta Illustrator w **Ustawienia czatu 
 - **Wersje tła według pory dnia** przemalowuje tło na świt, dzień, zachód słońca lub noc, gdy pora dnia w opowieści się zmienia.
 - **Kontrole modelu decyzyjnego** sprawdza modelem decyzyjnym każdą odpowiedź pod kątem nowego miejsca, pogody lub pory dnia, aby tła nie czekały na interwał uruchomień.
 
-Wszystkie te opcje są domyślnie wyłączone. Zobacz [Pogodowe wersje teł](../roleplay/backgrounds.md#weather-versions-of-backgrounds).
+Wszystkie trzy opcje są domyślnie wyłączone. Zobacz [Tła tworzone przez agenta Illustrator](scene-backgrounds.md).
 
 <a id="check-pictures-with-a-decision-model"></a>
 
@@ -157,7 +170,7 @@ Z wbudowanym [modelem decyzyjnym odczytującym obrazy](../connections/decision-m
 - **Sprawdzanie obrazów** ogląda każdy nowy obraz, wersję pogodową i selfie oraz sprawdza, czy przedstawia to, o co proszono. Selfie jest też porównywane z awatarem postaci. **Utwórz kolejny, jeśli nie pasuje** rysuje obraz jeszcze raz, jeśli nie przejdzie on sprawdzenia. **Zawsze twórz dwa i zachowuj lepszy** rysuje dwa obrazy i zachowuje lepszy. Każdy dodatkowy obraz to kolejne generowanie obrazu.
 - **Sprawdź też** (w sekcji **Sprawdzanie obrazów**) dodaje własne warunki, po jednym w wierszu, najwyżej 6, na przykład `Kaelen has short red hair`. Zacznij wiersz od `not:`, jeśli opisujesz coś, czego obraz nie powinien przedstawiać, na przykład `not: The picture has writing or a watermark`.
 - **Pomiń obraz, jeśli najnowszy już to przedstawia** porównuje najnowszy obraz z czatu z tym, co ma zostać narysowane, i nie rysuje nowego, jeśli powtarzałby najnowszy. Obrazy, o które prosisz, są tworzone zawsze.
-- **Użyj ponownie tła z biblioteki, które wygląda jak to miejsce** wspomaga opcję **Generuj tła scen**: gdy żadne tło w bibliotece nie ma nazwy nowego miejsca, model decyzyjny ogląda najwyżej 4 tła z biblioteki, których nazwy mają wspólne słowo z tym miejscem, i pokazuje pasujące tło z biblioteki zamiast rysować nowe. Gdy model w zadaniu **Embeddingi** odczytuje obrazy, tak jak wbudowany Nemotron-3.5-Embed-1B, model decyzyjny najpierw sprawdza 2 tła najbardziej przypominające to miejsce, nawet jeśli ich nazwy nie mają z nim wspólnego słowa (zobacz [Wbudowany model embeddingów](../connections/providers-reference.md#built-in-embedding-model)).
+- **Użyj ponownie tła z biblioteki, które wygląda jak to miejsce** pokazuje pasujące tło z biblioteki zamiast rysować nowe. Gdy model w zadaniu **Embeddingi** odczytuje obrazy, tak jak wbudowany Nemotron-3.5-Embed-1B, najpierw sprawdzane są 2 tła najbardziej przypominające to miejsce, nawet jeśli ich nazwy nie mają z nim wspólnego słowa. Zobacz [Ponowne użycie posiadanych obrazów](scene-backgrounds.md#reusing-pictures-you-already-have).
 
 W czacie w trybie Conversation opcja **Sprawdzanie obrazów** znajduje się w sekcji Illustrator i dotyczy selfie.
 
@@ -173,15 +186,15 @@ Stałe cechy pochodzą z pola **Appearance**. Jeśli zawiera ono już tagi Danbo
 
 Po włączeniu **Attach card appearance** model piszący prompt dostaje też pełną treść pola Appearance każdej karty i persony w czacie, więc treść długich kart i kart zbiorowych (opisujących kilka postaci) nie jest ucinana. Karty zbiorowe opisujące kilka postaci w formacie `[NAME] tags | [NAME] tags` są rozpisywane osobno dla każdej postaci. Model kopiuje stałe cechy do pasującego opisu, traktuje tagi ubrań z karty jako ustawienie domyślne, które tracker lub scena zastępuje, i pomija postacie nieobecne w scenie. Gdy opisy wrócą, Marinara dopisuje do głównego promptu wiersz z wyglądem tylko dla widocznej postaci, której model nie dał opisu. Gdy model pomija opisy całkowicie, Marinara dopisuje wiersz tylko dla postaci, które wymienił jako widoczne, i pomija tę, której tagi są już w głównym prompcie.
 
-Nie trzeba niczego ustawiać. Opisy pojawiają się tylko dla usługi NovelAI na jej własnym serwerze, więc proxy ani inna usługa nie są tym objęte. Po włączeniu **Przeglądaj prompty obrazów i wideo** okno podglądu pokazuje opisy pod głównym promptem, tylko do odczytu. Główny prompt edytuje się jak zwykle.
+Nie trzeba niczego ustawiać. Opisy pojawiają się tylko dla usługi NovelAI na jej własnym serwerze, więc proxy ani inna usługa nie są tym objęte. Po włączeniu **Przeglądaj prompty przed wysłaniem** okno podglądu pokazuje opisy pod głównym promptem, tylko do odczytu. Główny prompt edytuje się jak zwykle.
 
 ## Zapisywanie w galeriach i podgląd promptu
 
-W **Ustawienia → Obrazy i wideo → Ogólne generowanie** opcja **Save generated images to character galleries** (zapisywanie wygenerowanych obrazów w galeriach postaci) jest domyślnie włączona. Wyłącz ją, żeby ilustracje i selfie z czatu nie trafiały do galerii przedstawionych postaci i person. Obrazy nadal pojawiają się w rozmowie i w galerii czatu, a ręczne zapisywanie w galerii nadal działa. Istniejące wpisy pozostają bez zmian. Galerie współdzielą pliki obrazów, więc ta opcja decyduje o tym, w których galeriach widnieje obraz. Nie usuwa żadnych plików.
+W **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Domyślne** opcja **Automatycznie zapisuj wygenerowane obrazy w galeriach postaci** jest domyślnie włączona. Wyłącz ją, żeby ilustracje i selfie z czatu nie trafiały do galerii przedstawionych postaci i person. Obrazy nadal pojawiają się w rozmowie i w galerii czatu, a ręczne zapisywanie w galerii nadal działa. Istniejące wpisy pozostają bez zmian. Galerie współdzielą pliki obrazów, więc ta opcja decyduje o tym, w których galeriach widnieje obraz. Nie usuwa żadnych plików.
 
 Przy nowych ilustracjach z usługi NovelAI inspektor obrazu pokazuje prompt sceny i stylu, a po nim pozytywne opisy postaci, oddzielone przez ` | `. Prompt zapisany w galerii jest taki sam.
 
-Żeby narysować ilustrację jeszcze raz ze zmienionym promptem, bez ponownego generowania odpowiedzi, otwórz ją i użyj przycisku **Regenerate image** (ponowne wygenerowanie obrazu). Zobacz [Ponowne generowanie obrazu](scene-backgrounds.md#regenerating-an-image).
+Żeby narysować ilustrację jeszcze raz ze zmienionym promptem, bez ponownego generowania odpowiedzi, otwórz ją i użyj przycisku **Wygeneruj obraz ponownie** (ponowne wygenerowanie obrazu). Zobacz [Ponowne generowanie obrazu](../chats/chat-gallery.md#regenerating-an-image).
 
 Żeby zilustrować wcześniejszą wiadomość lub zakres wiadomości w trybie Roleplay, użyj `/illustrate range=12` albo `/illustrate range=12-18`. Zobacz [Lista komend slash](../chats/slash-commands.md).
 
@@ -189,6 +202,7 @@ Przy nowych ilustracjach z usługi NovelAI inspektor obrazu pokazuje prompt scen
 
 - [Dostawcy generowania obrazów i konfiguracja](image-providers.md)
 - [Profile stylu obrazów](style-profiles.md)
-- [Tła scen i galeria](scene-backgrounds.md)
+- [Tła tworzone przez agenta Illustrator](scene-backgrounds.md)
+- [Galeria czatu](../chats/chat-gallery.md)
 - [Agenci: pomocnicy AI w czatach](../agents/agents-overview.md)
 - [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md)

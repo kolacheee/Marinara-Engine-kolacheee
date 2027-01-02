@@ -20,12 +20,12 @@ She smiles Hello there.
 
 ## Tworzenie skryptu regex
 
-Twoje globalne skrypty znajdują się w panelu **Presets** (presety), w sekcji **Regexes** (skrypty regex). Otwórz go przyciskiem **Presets** na górnym pasku.
+Twoje globalne skrypty znajdują się na stronie **Skrypty regex**: otwórz **Biblioteka → Skrypty regex**. Strona pokazuje skrypty po lewej, **w kolejności wykonywania**, a po prawej edytor wybranego skryptu. (W klasycznym układzie są w sekcji **Regexy** panelu **Presety**.)
 
 <a id="creating-a-regex-script"></a>
 
-1. Otwórz **Presets** i znajdź **Regexes**.
-2. Kliknij **Add** (dodaj). Otwiera się pełny edytor.
+1. Otwórz **Biblioteka → Skrypty regex**.
+2. Kliknij **Nowy skrypt**. Edytor otwiera nowy skrypt.
 3. Wpisz nazwę na górze. Nowy skrypt ma nazwę "New regex script".
 4. W polu **Find pattern (regex)** (wzorzec wyszukiwania) wpisz `\*([^*]+)\*` (zobacz [Pola edytora](#editor-fields)).
 5. W polu **Replace with** (zamiana na) wpisz `$1`.
@@ -34,16 +34,19 @@ Twoje globalne skrypty znajdują się w panelu **Presets** (presety), w sekcji *
 8. Kliknij **Save** (zapis). Na moment pojawi się zielona notatka **Saved**.
 9. Sprawdź to w czacie: gdy odpowiedź AI zawiera tekst między gwiazdkami, gwiazdki nie są już widoczne.
 
-Jeśli to nie zadziałało:
-
-- Czerwony komunikat pod polem **Find pattern (regex)** blokuje zapis. Podaje, co jest nie tak ze wzorcem, na przykład że brakuje nawiasu zamykającego.
-- Skrypt z etykietą **Took too long** (działał zbyt długo) został zatrzymany. Zobacz [Bezpieczeństwo i wydajność](#safety-and-performance).
+Jeśli nie działa: czerwony błąd pod polem **Wzorzec wyszukiwania (regex)** blokuje zapis. Wzorzec jest nieprawidłowy lub niebezpieczny; zobacz [Bezpieczeństwo i wydajność](#safety-and-performance).
 
 <a id="manage-your-scripts"></a>
 
 ### Zarządzanie skryptami
 
-Każdy wiersz pokazuje nazwę skryptu, tag **AI** albo **Użytkownik** i wzorzec w postaci `/pattern/flags`. Kliknij nazwę lub **Edytuj regex**, aby otworzyć edytor. Użyj przełącznika obok skryptu, aby zmienić, czy działa, lub **Usuń regex**, aby go usunąć. Gdy nie ma skryptów ani folderów, zakładka pokazuje "Nie ma jeszcze regexów". Skrypty przypisane do postaci są przechowywane razem z nią. Zobacz [Ograniczenie skryptu do jednej postaci](#limit-a-script-to-one-character).
+Na stronie **Skrypty regex** każdy skrypt na liście pokazuje numer w kolejności wykonywania, nazwę, wzorzec i przełącznik. **Importuj** u góry wczytuje skrypty z pliku, a **Eksportuj** w menu **⋯** edytora zapisuje wybrany skrypt.
+
+- Przeciągnij skrypt w górę lub w dół listy, aby zmienić kolejność wykonywania.
+- **⋯** przy skrypcie (lub kliknięcie prawym przyciskiem myszy) zawiera **Duplikuj**, **Eksportuj**, **Eksportuj do aplikacji SillyTavern**, **Zaznacz** i **Usuń**. Na ekranie dotykowym przytrzymaj skrypt. **Eksportuj do aplikacji SillyTavern** zapisuje skrypt w formacie importowanym przez rozszerzenie Regex aplikacji SillyTavern. Ta opcja jest też w menu **⋯** edytora skryptu. Ograniczenia skryptu do postaci i presetów pozostają w aplikacji Marinara.
+- **Zaznacz** nad listą dodaje pole wyboru do każdego skryptu. Wybierz kilka, a potem na pasku pod listą użyj **Włącz lub wyłącz**, **Eksportuj**, aby zapisać je w jednym pliku, albo **Usuń**.
+
+W klasycznym układzie każdy wiersz listy **Regexy** pokazuje nazwę skryptu, tag **AI** albo **Użytkownik**, wzorzec w postaci `/pattern/flags`, przełącznik (działa od razu), **Edytuj regex** (ołówek) i **Usuń regex** (kosz). Gdy nie ma skryptów, lista pokazuje "Nie ma jeszcze regexów". Przeciągnij wiersz za uchwyt, aby zmienić kolejność wykonywania.
 
 Aby znaleźć skrypt, wpisz tekst w polu **Search regexes** (szukaj skryptów regex). Wyszukiwanie obejmuje nazwy i wzorce skryptów oraz otwiera foldery z pasującymi skryptami. Podczas wyszukiwania nie da się przeciągać skryptów, aby zmienić ich kolejność.
 
@@ -134,7 +137,11 @@ Wklej przykładowy tekst, a wynik pojawi się pod **Result:**. **Live test** spr
 - **Only prompt** (tylko prompt): zmienia to, co otrzymuje model, co widać też w podglądzie promptu. Widok i zapisana wiadomość pozostają bez zmian. Użyj go, żeby usunąć coś, co model uparcie kopiuje.
 - **Both** (oba): zmienia widok i tekst promptu.
 
-Skrypty **User input** działają tak samo jak na odpowiedziach AI, tak jak w aplikacji SillyTavern. Skrypt **Only display** zmienia wygląd twojej wiadomości w czacie, a wiadomość jest zapisywana tak, jak ją wpisujesz. **Both** zmienia też to, co otrzymuje model, a **Only prompt** zmienia tylko to. Wiadomości importowane z aplikacji SillyTavern są zapisywane w oryginalnej postaci, więc skrypty są do nich stosowane.
+**Zmień zapisaną wiadomość** (przełącznik **Zapisana wiadomość**) sprawia, że skrypt zmienia samą wiadomość i zapisuje nowy tekst: odpowiedź AI w trakcie jej odbierania, twoją wiadomość podczas wysyłania i każdą wiadomość podczas edycji. Czat i model widzą zapisany tekst, więc tryb zastosowania przestaje mieć znaczenie. Użyj tej opcji do poprawki, którą chcesz zachować, na przykład literówki stale popełnianej przez model.
+
+Skrypty **Wiadomość użytkownika** działają tak samo jak na odpowiedziach AI, tak jak w aplikacji SillyTavern. Skrypt **Tylko wyświetlanie** zmienia wygląd twojej wiadomości w czacie, a wiadomość jest zapisywana tak, jak ją wpisujesz. **Oba** zmienia też to, co otrzymuje model. Tylko **Zmień zapisaną wiadomość** zmienia zapisywany tekst.
+
+Wiadomości wysłane przed wprowadzeniem tego zachowania mają już wyniki działania skryptów **Tylko wyświetlanie** i **Oba** w zapisanym tekście. Te starsze wiadomości są wyświetlane w zapisanej postaci, żeby skrypt nie działał dwa razy. Wiadomości importowane z aplikacji SillyTavern są zapisywane w oryginalnej postaci, więc skrypty są do nich stosowane.
 
 ### Kolejność wykonania i zakres głębokości
 
@@ -162,7 +169,7 @@ Taki tekst w polu **Replace with** umieszcza przechwycony tekst w ramce z listą
 <style>
 .scene:has(option[value="night"]:checked) { background: #1b2340; color: #dfe6ff; }
 </style>
-<div class="scene"><select><option value="day">Dzień</option><option value="night">Noc</option></select> $1</div>
+<div class="scene"><select><option value="day">Day</option><option value="night">Night</option></select> $1</div>
 ```
 
 | Część wiadomości | Jaki HTML wpisać |
@@ -197,6 +204,8 @@ Skrypt może należeć do wybranych postaci, zamiast działać wszędzie. Są dw
 
 Otwarcie pełnego edytora z tej sekcji opuszcza edytor postaci (Character editor). Jeśli postać ma niezapisane zmiany, aplikacja najpierw cię ostrzega.
 
+Usunięcie postaci usuwa też skrypty przypisane wyłącznie do niej. Skrypt przypisany do kilku postaci pozostaje przypisany do pozostałych.
+
 <a id="the-per-chat-scoped-regex-scripts-setting"></a>
 
 ### Ustawienie **Scoped regex scripts** dla pojedynczego czatu
@@ -209,10 +218,10 @@ Skrypty przypisane do postaci nie działają same z siebie w każdym czacie. Ste
 | **Exclusive** | Każdy przypisany skrypt zmienia tylko wiadomości swojej postaci. |
 | **Chat** | Każdy przypisany skrypt zmienia każdą wiadomość w czacie. |
 
-**Use preset default** (użyj ustawienia domyślnego presetu) stosuje ustawienie **Scoped regex default** (domyślny tryb skryptów regex przypisanych do postaci) z presetu promptu. Wybranie trybu zastępuje je w tym czacie. Żeby nowe czaty zaczynały z wybranym trybem, użyj jednego z tych sposobów:
+**Użyj ustawienia domyślnego presetu** (użyj ustawienia domyślnego presetu) stosuje ustawienie **Domyślny regex z zakresem** (domyślny tryb skryptów regex przypisanych do postaci) z presetu promptu. Wybranie trybu zastępuje je w tym czacie. Czat z postacią zaimportowaną z aplikacji SillyTavern wraz z przypisanymi do niej skryptami (zobacz niżej) zaczyna z ustawieniem **Wyłączne**, gdy domyślnym ustawieniem presetu jest **Wyłączone**. Żeby nowe czaty zaczynały z wybranym trybem, użyj jednego z tych sposobów:
 
 - Ustaw go jako ustawienie domyślne presetu.
-- Zapisz go w swoim [domyślnym profilu ustawień](../chats/settings-profiles.md#choosing-the-default-profile).
+- Zapisz go w swoim [domyślnej konfiguracji czatu](../chats/settings-profiles.md#choosing-the-default-chat-setup).
 - Wybierz go, a potem kliknij gwiazdkę ulubionego układu obok **Reset view** (zobacz [Wybór układu dla nowych czatów](../chats/windows-and-layouts.md#choose-a-layout-for-new-chats)).
 
 Pod trybami panel wypisuje przypisane skrypty każdej postaci, każdy z własnym przełącznikiem. To przełącznik samego skryptu, więc zmienia skrypt we wszystkich czatach. Tryb steruje skryptami działającymi po stronie widoku. Skrypty promptu zawsze idą za postacią, która generuje odpowiedź.
@@ -224,7 +233,7 @@ Pod trybami panel wypisuje przypisane skrypty każdej postaci, każdy z własnym
 Skrypt może też działać tylko wtedy, gdy używane są określone presety promptów. Są na to dwa sposoby.
 
 - W edytorze włącz **Specific prompt presets** (Wybrane presety promptów) w sekcji **Apply to** i wybierz co najmniej jeden preset za pomocą **Add prompt preset…** (Dodaj preset promptu…). Skrypt działa wtedy tylko wtedy, gdy jeden z tych presetów jest aktywny. Przy wyłączonym przełączniku skrypt ma opis "Applies to all prompt presets". Przy włączonym wybierz co najmniej jeden preset.
-- W presecie: otwórz preset i przejdź do sekcji **Regex**. Karta **Regex scripts** zawiera skrypty powiązane z tym presetem. Kliknij **Create regex**, żeby utworzyć skrypt od razu powiązany z tym presetem, **Import** (importuj), żeby powiązać z nim wszystkie skrypty z pliku regex, albo użyj **Add existing script** (Dodaj istniejący skrypt), żeby powiązać istniejący skrypt. Zaimportowane skrypty trafiają do folderu o nazwie presetu w **Presets → Regexes**.
+- W presecie: otwórz preset i przejdź do sekcji **Regex**. Karta **Skrypty regex** zawiera skrypty powiązane z tym presetem. Kliknij **Utwórz regex**, żeby utworzyć skrypt od razu powiązany z tym presetem, albo użyj **Dodaj istniejący skrypt**, żeby powiązać istniejący skrypt.
 
 Powiązanie globalnego skryptu z presetem sprawia, że przestaje on działać z innymi presetami. Ta sama sekcja zawiera ustawienie **Scoped regex default** presetu; zobacz [Presety](../prompts/presets.md).
 
@@ -236,20 +245,22 @@ Powiązanie globalnego skryptu z presetem sprawia, że przestaje on działać z 
 
 ### Import z aplikacji SillyTavern
 
-Marinara odczytuje skrypty regex dołączone do karty postaci z aplikacji SillyTavern. Przy imporcie karty sekcja **Imported regex scripts** (zaimportowane skrypty regex) oferuje dwie możliwości:
+Marinara odczytuje skrypty regex dołączone do karty postaci z aplikacji SillyTavern. Przy imporcie karty sekcja **Skrypty regex** oferuje dwie możliwości:
 
-- **Character only** (tylko postać; domyślnie): skrypty pozostają przypisane do tej postaci.
-- **Global** (globalnie): skrypty trafiają do **Presets → Regexes** i mogą działać w różnych czatach.
+- **ta postać** (**Każda postać** przy imporcie folderu, ustawienie domyślne): skrypty pozostają przypisane do tej postaci. Czaty z nią zaczynają z opcją **Skrypty regex z zakresem** ustawioną na **Wyłączne**, więc skrypty zmieniają wiadomości tej postaci, tak jak skrypty postaci w aplikacji SillyTavern.
+- **Globalne**: skrypty trafiają do **Biblioteka → Skrypty regex** (**Presety → Regexy** w klasycznym układzie) i działają w każdym czacie.
 
-Ten wybór pojawia się w oknie importu pojedynczej postaci i w zbiorczym imporcie **Import from SillyTavern folder**. Marinara pomija skrypty z pustym lub błędnym wzorcem oraz skrypty, które działają tylko na komendach slash, World Info lub rozumowaniu. Żeby zaimportować zwykły plik JSON ze skryptami, kliknij w sekcji **Regexes** przycisk **Import / Export** (import i eksport), a potem **Import** (importuj). Zobacz [Importowanie z SillyTavern](../data/importing-from-sillytavern.md).
+Ten wybór pojawia się w oknie importu pojedynczej postaci i w imporcie **Importuj z folderu SillyTavern**. Pomijane są skrypty z pustym wzorcem lub wzorcem, który nie przechodzi kontroli bezpieczeństwa, oraz skrypty działające tylko na komendach slash, World Info lub rozumowaniu. Raport importu je zlicza. Import folderu pobiera też globalne skrypty SillyTavern z `settings.json`.
 
-Preset z aplikacji SillyTavern też może zawierać własne skrypty regex. Gdy [zaimportujesz preset](../data/importing-from-sillytavern.md), jego skrypty zostają z nim powiązane, więc działają tylko wtedy, gdy używasz tego presetu. Każdy skrypt pozostaje włączony lub wyłączony, tak jak w pliku. Skrypty trafiają do folderu o nazwie presetu w **Presets → Regexes**. Użyj przełącznika tego folderu, żeby wstrzymać lub wznowić wszystkie naraz.
+Aby zaimportować plik `.json` z regexami wyeksportowany z aplikacji SillyTavern, otwórz **Biblioteka → Skrypty regex** i kliknij **Importuj** u góry. Na zakładce **Zaawansowane** postaci opcja **Importuj regexy z JSON** w karcie **Skrypty regex** importuje skrypty dla tej postaci. Zobacz [Importowanie z SillyTavern](../data/importing-from-sillytavern.md).
 
-**Export regexes to JSON** w menu **More actions** (**…**) zapisuje wszystkie globalne skrypty do jednego pliku. Żeby zapisać tylko niektóre, kliknij **Import / Export**, a potem **Export** (eksportuj), albo użyj **Export** podczas zaznaczania skryptów. Eksport regexów do JSON zachowuje ustawienia pojedynczych skryptów. Użyj **Export profile** w formacie **Marinara native**, aby zachować także przypisanie do folderów i ustawienia wstrzymania. Zobacz [Eksport profilu](../data/backup-and-restore.md#export-a-profile). Skrypty importowane w sekcji **Regexes** pojawiają się na poziomie głównym. Po imporcie możesz przenieść je do folderu.
+Każda instalacja ma też globalny skrypt **Clean HTML (Outgoing Prompt)**. Usuwa HTML z tekstu wysyłanego do AI i pozostawia wyświetlane wiadomości bez zmian. Wyłącz go, jeśli HTML karty musi dotrzeć do AI.
+
+**Eksportuj regexy do JSON** w menu **Więcej działań** (**…**) zapisuje wszystkie globalne skrypty do jednego pliku. Żeby zapisać tylko niektóre, kliknij **Import / Eksport**, a potem **Eksportuj** (eksportuj), albo użyj **Eksportuj** podczas zaznaczania skryptów. Eksport regexów do JSON zachowuje ustawienia pojedynczych skryptów. Użyj **Eksportuj profil** w formacie **Natywny Marinara**, aby zachować także przypisanie do folderów i ustawienia wstrzymania. Zobacz [Eksport profilu](../data/backup-and-restore.md#export-a-profile). Skrypty importowane z pliku JSON z regexami pojawiają się na poziomie głównym. Po imporcie możesz przenieść je do folderu.
 
 ### Zastępowanie pakietu regexów
 
-1. W **Presets → Regexes** (presety, skrypty regex) otwórz **More actions** (**…**) i wybierz **Select regex scripts** (wybierz skrypty regex).
+1. W **Biblioteka → Skrypty regex** (**Presety → Regexy** w klasycznym układzie) otwórz **Więcej działań** (**…**) i wybierz **Wybierz skrypty regex** (wybierz skrypty regex).
 2. Zaznacz wpisy starego pakietu. **Select all** (zaznacz wszystko) zaznacza całą bibliotekę, w tym skrypty w zwiniętych folderach.
 3. Kliknij **Delete** (usuń) na pasku akcji. Marinara poprosi o potwierdzenie. Żeby najpierw zachować kopię, kliknij **Export** (eksportuj) przed usunięciem.
 4. Zaimportuj zaktualizowany pakiet.
@@ -261,37 +272,27 @@ Wpisy, których nie udało się usunąć, pozostają zaznaczone, żeby dało si�
 
 ## Bezpieczeństwo i wydajność
 
-Niektóre wzorce szybko radzą sobie z większością tekstów, ale przy innych mogą szukać dopasowań całymi minutami. Marinara rozpoznaje te typowe po kształcie i uruchamia je z limitem czasu, żeby nie zawieszały aplikacji. Powolny wzorzec, którego nie rozpozna, nie ma w czacie limitu. Gdy edytujesz wzorzec z limitem czasu, pod polem **Find pattern (regex)** widać ten tekst:
+Każdy wzorzec jest sprawdzany przed zapisaniem lub uruchomieniem. Wzorzec, który może działać wolno i zawiesić aplikację, jest blokowany tym komunikatem. Nie można go zapisać, dopóki go nie poprawisz:
 
 ```text
-This regex can take long on some texts. Marinara then stops it and shows the text without it.
+Regex pattern is unsafe: avoid nested quantifiers, ambiguous quantified alternatives, and oversized patterns.
 ```
 
-To wskazówka, a nie błąd. Skrypt można zapisać i będzie działać.
+Jeśli widzisz ten komunikat, skróć i uprość wzorzec. Unikaj takich konstrukcji:
 
-### Gdy regex działa zbyt długo
+- Wzorce dłuższe niż 1000 znaków.
+- Powtarzalna grupa wewnątrz innej powtarzalnej grupy, na przykład `(a+)+`.
+- Dwa szerokie symbole wieloznaczne pod rząd, na przykład `.*.*` lub `\s*\w*`. Szeroki symbol wieloznaczny to element taki jak `.*`, `\s*` lub `\w+`, który może dopasować nieograniczoną ilość tekstu.
+- Trzy lub więcej szerokich symboli wieloznacznych w jednym wzorcu, nawet jeśli dzieli je inny tekst.
 
-- **W czacie**: Marinara zatrzymuje regex po mniej więcej sekundzie i pokazuje wiadomość bez niego. Pozostałe skrypty nadal zmieniają tę wiadomość. Za pierwszym razem krótki komunikat podaje nazwę skryptu. Jeśli to się powtarza, skrypt pozostaje wyłączony, dopóki nie odświeżysz strony albo nie zmienisz jego wzorca lub flag.
-- **W tekście, który otrzymuje model**: skrypt jest pomijany tylko dla tej jednej wiadomości. Jeśli wzorzec z tą wskazówką wciąż działa zbyt długo w jednym prompcie, jest też pomijany w starszych wiadomościach.
+Pojedyncze powtórzenie, takie jak `a+` lub `(a+)`, albo jeden szeroki symbol wieloznaczny, taki jak pojedyncze `.*`, jest w porządku.
 
-Skrypt zatrzymany w czacie ma szarą etykietę **Took too long**. Widać ją w **Presets → Regexes**, na liście skryptów postaci lub presetu oraz pod wzorcem w edytorze. Etykieta znika po odświeżeniu strony albo po zmianie wzorca lub flag.
-
-### Jak przyspieszyć regex
-
-Otwórz skrypt i wklej wiadomość, przy której działa wolno, do sekcji **Live test**. Zmieniaj wzorzec, aż tekst pod **Result:** będzie prawidłowy, a etykieta **Took too long** przestanie się pojawiać. Najwięcej problemów powodują poniższe konstrukcje. Symbol wieloznaczny oznacza tu element taki jak `.*`, `\s*` lub `\w+`.
-
-| Konstrukcja | Przykład | Co pomaga |
-| --- | --- | --- |
-| Powtarzalna grupa wewnątrz innej powtarzalnej grupy | `(a+)+` | Zostaw jedno powtórzenie: `(a+)`. Zachowaj nawiasy, jeśli tekst zastępczy używa `$1` |
-| Dwa symbole wieloznaczne obok siebie | `\s*\w*` | Usuń jeden z nich |
-| Trzy lub więcej symboli wieloznacznych, nawet gdy dzieli je inny tekst | `<b>.*<i>.*<u>.*` | Wpisz `[^<]*` zamiast `.*`, żeby każda część zatrzymywała się na następnym `<` |
-| Ponad 1000 znaków | | Podziel wzorzec na kilka skryptów |
+Gdy skrypt zmienia tekst otrzymywany przez model, nawet bezpieczny wzorzec ma limit czasu dla długiej wiadomości. Jeśli skrypt działa zbyt długo na jednej wiadomości, aplikacja pomija go tylko dla niej. Skrypt pozostaje włączony i próbuje ponownie przy następnej wiadomości. Nowy wzorzec najpierw przetestuj w sekcji **Test na żywo** na krótkim przykładowym tekście.
 
 <a id="older-scripts-and-messages"></a>
 
 ## Starsze skrypty i wiadomości
 
-- Skrypty, które Marinara uznawała za niebezpieczne: starsze wersje zachowywały niektóre zaimportowane skrypty, ale nigdy ich nie uruchamiały. Teraz te skrypty działają, z opisanym wyżej limitem czasu. Wyłącz te, których nie chcesz.
 - **Usuwaj z** w starszych importach: skrypty zaimportowane przed wprowadzeniem opcji **Usuwaj z** używają ustawienia **Całego wyniku**. Jeśli któryś usuwa zbyt dużo, zaimportuj go ponownie albo przełącz na **Dopasowanego tekstu**.
 - Twoje starsze wiadomości: niektóre mają już wyniki działania skryptów **Only display** i **Both** w zapisanym tekście. Są wyświetlane w zapisanej postaci, żeby skrypt nie działał dwa razy.
 

@@ -33,8 +33,11 @@ Ejecuta Marinara en uno de estos dispositivos y mantenlo en ejecución:
 
 La [app de Android](android-app.md) y la [app para iPhone y iPad](iphone-app.md) no pueden dar servicio a otros dispositivos.
 
+
 <a id="quick-path"></a>
+
 <a id="connect-from-safari"></a>
+
 <a id="find-the-address-yourself"></a>
 
 ## Abrir Marinara en Safari
@@ -101,7 +104,7 @@ Consulta [Bloqueado después de actualizar](../REMOTE_ACCESS.md#locked-out-after
 
 **Safari sigue mostrando una compilación antigua.** Recarga la página. Si aún se ve antigua, reinstala la PWA con los pasos de arriba.
 
-**La app de la pantalla de inicio se cierra o queda en blanco durante una generación.** Ábrela otra vez y vuelve al chat. Un servidor que funciona correctamente sigue trabajando: las respuestas del chat y las solicitudes de imagen de Illustrator siguen ejecutándose en el servidor, y el chat reabierto se actualiza cuando terminan. **Stop** sigue cancelando la generación del chat seleccionado. Si la pantalla en blanco sigue volviendo, infórmalo con tus Support Diagnostics.
+**La app de la pantalla de inicio se cierra o queda en blanco durante una generación.** Ábrela otra vez y vuelve al chat. Un servidor que funciona correctamente sigue trabajando: las respuestas del chat y las solicitudes de imagen de Illustrator siguen ejecutándose en el servidor, y el chat reabierto se actualiza cuando terminan. **Detener** sigue cancelando la generación del chat seleccionado. Si la pantalla en blanco sigue volviendo, infórmalo con tus diagnósticos de soporte.
 
 **Un banner rojo dice que los guardados fallarán en silencio.** Esto es una advertencia de confianza de red del servidor, no un problema de tu iPhone o iPad. El dueño del servidor necesita confiar en tu dirección. Consulta [Acceso remoto](../REMOTE_ACCESS.md#why-is-my-save-blocked-csrf).
 

@@ -141,7 +141,7 @@ Ein Hintergrund, den Illustrator in einem Chat gemalt hat, kann dauerhaft zu ein
 1. Öffne im Chat **Chat-Einstellungen → Galerie**.
 2. Klick am Bild auf die Personen-Schaltfläche (**Add to a character's or persona's gallery**) und wähle, wem es gehört.
 
-Die Hintergrundmarkierung und die Orte werden übernommen. Das Bild wird nicht kopiert und bleibt in der Galerie, wenn der Chat gelöscht wird. Beim Export eines Charakters als **Marinara Native** bleiben diese Markierungen erhalten.
+Die Hintergrundmarkierung und die Orte werden übernommen. Das Bild wird nicht kopiert und bleibt in der Galerie, wenn der Chat gelöscht wird. Beim Export eines Charakters als **Marinara-Format** bleiben diese Markierungen erhalten.
 
 Auch Galerie-Hintergründe bekommen Wettervarianten. Die Regen- oder Schneevariante wird in deiner Hintergrundbibliothek als `gallery-…--wx-rain.png` gespeichert.
 

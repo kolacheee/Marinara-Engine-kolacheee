@@ -1,6 +1,6 @@
 # Configuración de la respuesta háptica
 
-La respuesta háptica permite que un personaje de IA envíe señales de contacto a un dispositivo háptico conectado (un juguete íntimo) durante un chat. Esta guía muestra cómo instalar la app ayudante, agregar el agente **Haptic Feedback** a un chat, conectarte a tu dispositivo y modificar los ajustes de contacto.
+La respuesta háptica permite que un personaje de IA envíe señales de contacto a un dispositivo háptico conectado (un juguete íntimo) durante un chat. Esta guía muestra cómo instalar la app ayudante, agregar el agente **Respuesta háptica** a un chat, conectarte a tu dispositivo y modificar los ajustes de contacto.
 
 Marinara Engine no se comunica con el dispositivo directamente. Envía comandos a una app complementaria gratuita, **Intiface Central**, que se comunica con tu dispositivo. Intiface Central usa **Buttplug.io**, un estándar abierto que admiten muchos juguetes y apps. Marinara se conecta a ella a través de una dirección de red. La respuesta háptica es un agente del chat (un ayudante de IA que agregas a un chat). Funciona en los modos Conversation, Roleplay y Game.
 
@@ -10,20 +10,20 @@ Marinara Engine no se comunica con el dispositivo directamente. Envía comandos 
 2. Ábrela e inicia su servidor con el botón de inicio del servidor.
 3. Empareja tu dispositivo dentro de Intiface Central para que la app pueda verlo.
 
-Si Intiface Central no se está ejecutando con su servidor iniciado, Marinara no puede enviar señales de contacto. También necesitas tener instalado el agente **Haptic Feedback**. Consulta [Descripción general de los agentes](../agents/agents-overview.md).
+Si Intiface Central no se está ejecutando con su servidor iniciado, Marinara no puede enviar señales de contacto. También necesitas tener instalado el agente **Respuesta háptica**. Consulta [Descripción general de los agentes](../agents/agents-overview.md).
 
 ## Agrega el agente Haptic Feedback
 
 1. Abre un chat de Conversation, Roleplay o Game.
 2. Abre **Chat settings** (Ajustes del chat) y ve a **Agents** (Agentes).
-3. Agrega el agente **Haptic Feedback**. Aparece una tarjeta **Haptic Feedback** en la lista **Agents**.
+3. Agrega el agente **Respuesta háptica**. Aparece una tarjeta **Respuesta háptica** en la lista **Agentes**.
 4. Activa el interruptor **Respuesta háptica** en la parte superior de la tarjeta.
 
-El interruptor está desactivado de forma predeterminada. Cuando está desactivado, la descripción dice "Allow this agent to send touch cues during the chat" (Permite que este agente envíe señales de contacto durante el chat). Cuando está activado, dice "Touch cues are enabled for this chat" (Las señales de contacto están activadas para este chat). Con él activado, la IA envía señales de contacto ocultas mientras escribe. Las señales no aparecen como texto en el chat. Marinara las envía a todos los dispositivos conectados.
+El interruptor está desactivado de forma predeterminada. Cuando está desactivado, la descripción dice "Permite que este agente envíe señales táctiles durante el chat." Cuando está activado, dice "Las señales táctiles están activadas en este chat." Con él activado, la IA envía señales de contacto ocultas. Las señales no aparecen como texto en el chat. El agente elige el dispositivo para cada señal. Una señal que un personaje escribe en un mensaje de Conversation se envía a todos los dispositivos conectados.
 
 ## Conecta y escanea
 
-Cuando abres la tarjeta, Marinara intenta conectarse a Intiface Central usando la dirección guardada. La fila de estado muestra un punto verde cuando hay conexión y un punto rojo cuando no la hay. Junto a él aparece **Connect** (Conectar) cuando estás sin conexión y **Disconnect** (Desconectar) cuando estás conectado.
+Cuando abres la tarjeta, Marinara intenta conectarse a Intiface Central usando la dirección guardada. La fila de estado muestra **Conectado** con la dirección del servidor, o **No conectado**. Junto a ella aparece **Conectar** cuando estás sin conexión y **Desconectar** cuando estás conectado.
 
 1. Haz clic en **Connect**. Si funciona, la fila muestra "Connected" (Conectado) con la dirección del servidor.
 2. Haz clic en **Scan for devices** (Escanear dispositivos) para buscar de nuevo. El botón dice "Scanning..." (Escaneando...) mientras se ejecuta.
@@ -84,7 +84,7 @@ Si la IA nunca activa tu dispositivo, revisa en orden:
 
 1. Intiface Central está abierta y su servidor está iniciado.
 2. Tu dispositivo está emparejado y aparece en la lista después de **Scan for devices**.
-3. El punto de estado está verde y el interruptor **Respuesta háptica** está activado.
+3. La fila de estado muestra **Conectado** y el interruptor **Respuesta háptica** está activado.
 4. Si estás en un teléfono o un dispositivo remoto, consulta [Úsalo desde otro dispositivo](#use-it-from-another-device).
 
 Cuando Intiface Central no está conectada, o no hay ningún dispositivo conectado, Marinara omite la señal y no muestra ningún error en el chat.

@@ -210,7 +210,7 @@ Ceux-ci remplacent des valeurs auparavant fixes dans l'application et utilisent 
 | `--mari-chrome-muted`                                                               | Le texte secondaire gris dans les panneaux, les barres latérales et l'accueil (par défaut : 58% du texte de l'interface) |
 | `--mari-resource-accent`, `--mari-resource-<type>`                                  | Les couleurs de la Bibliothèque par type : `characters`, `personas`, `lorebooks`, `presets`, `connections`, `agents`, `settings`, `backgrounds`, `browser` |
 | `--mari-ctrlk-conversation`, `--mari-ctrlk-roleplay`, `--mari-ctrlk-game`           | Les couleurs des lignes de Ctrl+K par mode |
-| `--mari-game-combat-bg`, `--mari-game-combat-bg-hover`, `--mari-game-combat-border` | Le bouton Combat de Game Mode (les deux fonds sont des valeurs `background` complètes, donc les dégradés fonctionnent ; ajoute aussi une couche de couleur unie) |
+| `--mari-game-combat-bg`, `--mari-game-combat-bg-hover`, `--mari-game-combat-border` | Le bouton de combat du jeu (les deux fonds sont des valeurs `background` complètes, donc les dégradés fonctionnent ; ajoute aussi une couche de couleur unie) |
 | `--mari-accent-text`                                                                | L'accent utilisé pour un petit texte ou une icône (onglets actifs, libellés de section, liens). Par défaut : l'accent, assombri en mode Clair et éclairci en mode Sombre juste assez pour être lisible |
 | `--mari-top-bar-plate-active`                                                       | La plaque derrière un contrôle actif de la barre supérieure quand celle-ci contient une illustration (par défaut : la plaque mélangée à 20% d'accent) |
 | `--mari-chat-header-bg`                                                             | Le fondu derrière l'en-tête Conversation (par défaut : la couleur de la page à 88%, puis transparente ; `none` sous une image de fond de l'application) |
@@ -683,7 +683,7 @@ de 1 920 px de large (ou 2 560 px sur le côté le plus long) sont réduites à 
 Seuls `kind`, `name` et `css` sont obligatoires. `templates` est décrit dans Modèle de message. Clés de `settings` : `colorScheme` (`dark`, `light`, `time` ou `system`), `dayStart`, `nightStart`, `visualStyle`, `accent`,
 `accentLight`, `background`, `backgroundLight`, `fontFamily`, `accentPulse`, `fontSize` (Taille
 d'affichage en px : 12, 14, 16, 17, 19, 22, 26, 30 ou 34) et `reduceMotion` (true ou false). L'import affiche d'abord un
-aperçu avec les réglages suggérés cochés, sauf Style visuel, Pulsation de l'accent, Taille d'affichage et
+aperçu avec les réglages suggérés cochés, sauf le style visuel, Pulsation de l'accent, Taille d'affichage et
 Réduire les animations, que l'utilisateur coche s'il les veut ; il choisit aussi d'ajouter ou non les
 arrière-plans à sa galerie. Les images de moins de 4 Kio restent intégrées au CSS et apparaissent dans une seule pastille "petites icônes".
 Les polices se chargent avec le thème (sous forme de règles `@font-face`) et disparaissent avec lui. Importer un thème portant le même

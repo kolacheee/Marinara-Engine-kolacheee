@@ -49,7 +49,7 @@ As seções que você vê dependem do modo do chat. A seção **Impersonate** é
 - **Nome do chat**: o nome que aparece na lista de chats. Clique nele para renomear. O nome nunca é enviado ao modelo.
 - **Ramificações do chat**: troque, renomeie, exporte e importe ramificações. Veja [Ramificações de chat](branches.md).
 - **Connection** (conexão): qual modelo responde neste chat. Veja abaixo.
-- **Card Field Alternatives** (alternativas dos campos do card): escolhe uma versão alternativa de um campo do card para este chat. Veja [Use um campo alternativo em chats selecionados](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
+- **Alternativas dos campos do card**: escolhe uma versão alternativa de um campo do card para este chat. Veja [Use um campo alternativo em chats selecionados](../characters/creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - **Preset de prompt**: a estrutura de prompt salva para este chat. Em um jogo, também contém o estilo da história, a violência, os limites de conteúdo e as diretrizes de classificação. Veja [Mudar durante um jogo](../game/story-settings.md#change-them-during-a-game).
 - **Preset variables** (variáveis de preset): as escolhas das variáveis do preset de prompt neste chat. Veja [Variáveis de preset](../prompts/preset-variables.md). (Roleplay, quando o preset tem variáveis.)
 - **Parâmetros avançados**: substitui configurações de geração, como a temperatura, neste chat. Veja [Parâmetros de geração](../prompts/generation-parameters.md).
@@ -59,6 +59,7 @@ As seções que você vê dependem do modo do chat. A seção **Impersonate** é
 - **Ruleset** (Conjunto de regras): joga o chat com um conjunto de regras de mesa, com testes de dados e fichas de personagem. Veja [Roleplay: jogar com um conjunto de regras](../roleplay/rulesets.md). (Roleplay.)
 - **Party** (equipe): substitui **Persona** e **Characters** e junta as duas em um lugar só. (Game.)
 - **Chat em grupo**: quem fala em um grupo. Veja [Chats em grupo](group-chats.md). (Chats com mais de um personagem.)
+- **Substituição do cenário**: Dá a este chat um cenário próprio no lugar do cenário do personagem. Veja [Substituição do cenário](group-chats.md#scenario-override-roleplay). (Roleplay com um personagem. Em um grupo, a caixa fica em **Chat em grupo**.)
 - **Scripts de regex com escopo**: controle por chat dos scripts de regex que pertencem a um personagem. Veja [Scripts de regex](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting). (Aparece só quando um personagem do chat tem scripts com escopo.)
 - **Variáveis do chat**: texto com nome que você reutiliza com `{{name}}`. Veja abaixo.
 - **Chats conectados**: liga um chat a outro. Veja [Chats conectados](connected-chats.md).
@@ -66,20 +67,20 @@ As seções que você vê dependem do modo do chat. A seção **Impersonate** é
 - **Resumos**: revisa e cria resumos. Veja [Memory Recall e resumos do chat](../agents/memory.md#summaries-in-roleplay). (Onde os resumos se aplicam.)
 - **Contexto ativo**: mostra os lorebooks, as entradas de Resumo do chat e outros contextos ativos neste chat. Veja [Orçamentos de tokens e recursão](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context) e [Ver quais resumos uma resposta usou](../agents/memory.md#see-which-summaries-a-reply-used).
 - **Agents** (agentes): ativa os ajudantes. Veja [Agentes: ajudantes de IA para os seus chats](../agents/agents-overview.md).
-- **Agent activity** (atividade dos agentes): mostra o que os agentes fizeram. Execute os trackers de novo, repita ou pare agentes e limpe os trackers. Veja [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, com agentes ou Advanced Memory ativados.)
-- **Author's Notes** (notas do autor): uma nota que o modelo lê a cada turno. Veja [Author's Notes](../roleplay/getting-started.md#authors-notes). (Roleplay.)
+- **Atividade dos agentes**: mostra o que os agentes fizeram. Execute os trackers de novo, repita ou pare agentes e limpe os trackers. Veja [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, com agentes ou Advanced Memory ativados.)
+- **Notas do autor**: uma nota que o modelo lê a cada turno. Veja [Author's Notes](../roleplay/getting-started.md#authors-notes). (Roleplay.)
 - **Plano de fundo**: a imagem de fundo do chat. No Roleplay ela também tem **Efeito de clima**, que inicia manualmente chuva, neve e outros climas. (Roleplay, Game.)
 - **Galeria**: as imagens e os vídeos do chat. Veja [A galeria do chat](chat-gallery.md).
 - **Widgets**: quais widgets do HUD aparecem no jogo. (Game.)
 - **Combat style** (estilo de combate) e **Icon packs** (pacotes de ícones): como as lutas acontecem e a arte usada nos ícones deste jogo. (Game.)
 - **Scene instructions** (instruções da cena): as instruções de um chat de cena. Veja [Cenas: criando uma ramificação do roleplay](../roleplay/scenes.md). (Chats de cena.)
 - **Impersonate**: configurações do comando `/impersonate`. (Roleplay.)
-- **Memory Recall**: lembra partes anteriores do chat. Veja [Memory Recall e resumos do chat](../agents/memory.md). (Não existe na versão Lite.)
+- **Recuperação de memórias**: lembra partes anteriores do chat. Veja [Memory Recall e resumos do chat](../agents/memory.md). (Não existe na versão Lite.)
 - **Chamada de funções**: permite que o modelo use ferramentas (funções) neste chat.
 - **Translation** (tradução): tradução automática das mensagens. Veja [Tradução de mensagens](../integrations/message-translation.md).
 - **Uso**: os tokens que este chat usou e o custo, quando o serviço informa um. Veja [Veja o que um chat usou](#see-what-a-chat-used).
 
-Os chats de Conversation também têm as seções Autonomous Messaging (os personagens mandam mensagem para você primeiro), Commands (ações que os personagens fazem por conta própria), **Automatic Summarization** (resumo automático) e de notas. Elas são explicadas em [Conversation Mode: primeiros passos](../conversation/getting-started.md).
+Os chats de Conversation também têm mensagens autônomas (os personagens mandam mensagem para você primeiro), Commands (ações que os personagens fazem por conta própria) e **Resumos**. Elas são explicadas em [Conversation Mode: primeiros passos](../conversation/getting-started.md).
 
 ## Escolha o modelo de um chat
 
@@ -121,7 +122,7 @@ Uma variável do chat é um nome para um trecho de texto. Por exemplo, adicione 
 
 A sua mensagem continua mostrando a etiqueta que você digitou. Só o modelo vê o valor. Para as regras de nomes e como as variáveis funcionam com `{{setvar}}`, veja [Variáveis do chat](../prompts/macros.md#chat-variables).
 
-Com muitas variáveis, clique em **Search and edit all in the State Editor** (buscar e editar tudo no State Editor). Ele lista todas as variáveis para você buscar, editar, colar várias de uma vez como JSON e revisar as alterações antes de salvar. Veja [O State Editor](../roleplay/hud-and-trackers.md#the-state-editor).
+Com muitas variáveis, clique em **Buscar e editar tudo no Editor de estado**. Ele lista todas as variáveis para você buscar, editar, colar várias de uma vez como JSON e revisar as alterações antes de salvar. Veja [O State Editor](../roleplay/hud-and-trackers.md#the-state-editor).
 
 ## Configurações de chat
 
@@ -148,7 +149,7 @@ Quando o Painel de trackers não está visível, os trackers do computador usam 
 <a id="the-phones-chat-tools-menu"></a>
 <a id="changing-how-chat-windows-look"></a>
 
-No computador, Chat Settings é uma janela que você pode [mover, redimensionar, fixar e travar](windows-and-layouts.md#move-pin-and-lock-a-chat-window), e você pode [destacar qualquer seção](windows-and-layouts.md#pop-a-section-out-into-its-own-window) em uma janela própria. [Cada chat lembra seu layout](windows-and-layouts.md#each-chat-keeps-its-own-layout), e a estrela ao lado de **Reset view** salva um [layout favorito para novos chats](windows-and-layouts.md#choose-a-layout-for-new-chats). Veja [Janelas, painéis e layouts](windows-and-layouts.md), incluindo [O menu Ferramentas do chat do celular](windows-and-layouts.md#the-phones-chat-tools-menu) e [Mudar a aparência das janelas de chat](windows-and-layouts.md#change-how-chat-windows-look).
+No computador, Chat Settings é uma janela que você pode [mover, redimensionar, fixar e travar](windows-and-layouts.md#move-pin-and-lock-a-chat-window), e você pode [destacar qualquer seção](windows-and-layouts.md#pop-a-section-out-into-its-own-window) em uma janela própria. [Cada chat lembra seu layout](windows-and-layouts.md#each-chat-keeps-its-own-layout), e a estrela ao lado de **Redefinir visualização** salva um [layout favorito para novos chats](windows-and-layouts.md#choose-a-layout-for-new-chats). Veja [Janelas, painéis e layouts](windows-and-layouts.md), incluindo [O menu Ferramentas do chat do celular](windows-and-layouts.md#the-phones-chat-tools-menu) e [Mudar a aparência das janelas de chat](windows-and-layouts.md#change-how-chat-windows-look).
 
 ## Guias relacionados
 

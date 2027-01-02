@@ -8,11 +8,11 @@ Music DJが流すのは、すでにある曲です。Marinaraに新しい音楽�
 
 **Music DJ**は、任意でダウンロードするエージェントです。エージェントとは、チャットの裏側で動くヘルパーです。Music DJは返信のたびにシーンの雰囲気を読み取り、それに合った音楽を流せます。
 
-始める前に: **Agents**(エージェント)を開き、**Agent organizer**を選んで**Music DJ**をインストールしてください。インストール直後はオフです。ほかのエージェントと同じように、チャットごとにオンにします。Roleplayのチャットで使えるほか、Game modeでは専用のトグルで([Game modeでのMusic DJ](#music-dj-in-game-mode))、Conversationでは**Music**コマンドで([ConversationのMusicコマンド](#the-conversation-music-command))使えます。
+始める前に: **ライブラリー → エージェント**を開き、**すべて**タブから**Music DJ**をインストールしてください。インストール直後はオフです。ほかのエージェントと同じように、チャットごとにオンにします。Roleplayのチャットで使えるほか、Game modeでは専用のトグルで([Game modeでのMusic DJ](#music-dj-in-game-mode))、Conversationでは**音楽**コマンドで([ConversationのMusicコマンド](#the-conversation-music-command))使えます。
 
 再生するソースは3つあります。任意のエージェント**Procedural Music**を追加すると、自分で音楽を作曲する4つ目のソース**Procedural**が加わります。
 
-| ソース | 必要なアカウント | 費用 | 向いている用途 |
+| ソース | 必要な接続 | 費用 | 向いている用途 |
 | --- | --- | --- | --- |
 | **Spotify** | 自分のSpotifyアカウントと、再生用のSpotify Premium | 設定は無料、再生にはPremiumが必要 | 自分のデバイスで、実在の曲を曲名どおりに流す |
 | **YouTube** | 無料のGoogle APIキー | 無料 | ログインもPremiumも不要で再生する |
@@ -20,7 +20,7 @@ Music DJが流すのは、すでにある曲です。Marinaraに新しい音楽�
 
 有効なソースは、上部バーに固定される小さな**Music player**(音楽プレイヤー)として表示されます。スマートフォンや幅の狭いウィンドウでは、ドラッグして動かせる小さな丸いウィジェットになります。
 
-Music DJの設定は、共通の1か所で行います。右側の**Agents**パネルを開き、**Music DJ**を開きます。ミニプレイヤーの歯車アイコン(ツールチップは**Music DJ setup**)をクリックしても開けます。
+Music DJの設定は、共通の1か所で行います。**ライブラリー → エージェント**を開き、**Music DJ**を開きます。ミニプレイヤーの歯車アイコン(ツールチップは**Music DJの設定**)をクリックしても開けます。
 
 ### 音楽ソースの選択
 
@@ -124,11 +124,11 @@ Music DJは、最初に見つかったフォルダーを使います。探す順
 - **Use default**(デフォルトを使用)は、このチャットのフォルダーの指定を外します。そのあと、チャットではキャラクターのフォルダーか、デフォルトのフォルダーが再生されます。
 - **Unlink from**(リンクを解除)とキャラクターの名前が書かれたボタンは、そのキャラクターのフォルダーの指定をすべてのチャットから外します。
 
-チャットにMusic DJを追加するときにも、同じ**Apply to**の選択肢が表示されます。チャット専用のフォルダーは、チャットのエクスポート、設定プロファイル、**Export profile**のファイルには含まれません。エージェントのエクスポートには、デフォルトのフォルダーとキャラクターのフォルダーが含まれません。どのパスもこのサーバー上のファイルを指しているため、そのパスは別のサーバーでは機能しません。
+チャットにMusic DJを追加するときにも、同じ**適用対象**の選択肢が表示されます。チャット専用のフォルダーは、チャットのエクスポート、チャットセットアップ、**プロファイルをエクスポート**のファイルには含まれません。エージェントのエクスポートには、デフォルトのフォルダーとキャラクターのフォルダーが含まれません。どのパスもこのサーバー上のファイルを指しているため、そのパスは別のサーバーでは機能しません。
 
 ## 音楽プレイヤーの使い方
 
-**Music player**は、デスクトップでは上部バーの小さなバッジ、モバイルではドラッグできるウィジェットです。表示と非表示を切り替えるには、**Settings → General → App behavior**(設定 → 一般 → アプリの動作)を開き、**Music player**をオンまたはオフにします。デフォルトではオンです。Music DJかProcedural Musicをインストールするまで、このスイッチはオフのままで、プレイヤーも表示されません。
+**音楽プレーヤー**は、デスクトップでは上部バーの小さなバッジ、モバイルではドラッグできるウィジェットです。表示と非表示を切り替えるには、**設定 → 一般 → 追加機能**を開き、**音楽プレーヤー**をオンまたはオフにします。デフォルトではオンです。オンの状態でMusic DJがインストールされていない場合、プレーヤーには**設定するにはMusic DJエージェントをダウンロード**と表示され、**エージェントを探す**ボタンが表示されます。
 
 新しいプロファイルでは、ソースは最初**YouTube**になっています。ソースは、プレイヤーの丸いソース切り替えボタン(ツールチップは「Switch to ... player」)、編集画面の**Music player**のボタン、チャットの**Music DJ**設定のどれかで変更できます。
 
@@ -174,32 +174,32 @@ Conversationでは、Music DJをエージェントとして追加できません
 
 ## 音楽と効果音を生成する
 
-Marinaraは、Music DJを使わずに、新しいインストゥルメンタルの音楽や効果音を作ることもできます。Game modeとGacha Forgeは両方を作り、Roleplayの**Sound cues**(効果音の合図)は効果音を作ります。それには、ElevenLabs、SunoAPI、または自分の互換サーバーの**Music & sound effects**(音楽と効果音)のアカウントが必要です。追加するには、**Connections → Add account**(接続 → アカウントの追加)を開き、**Music**(音楽)をクリックします。[Music & sound effectsのアカウントを追加する](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)と[生成される効果音と音楽](../game/game-assets.md#generated-sound-effects-and-music)を参照してください。
+Marinaraは、Music DJを使わずに、新しいインストゥルメンタルの音楽や効果音を作ることもできます。Game modeとGacha Forgeは両方を作り、Roleplayの**Sound cues**(効果音の合図)は効果音を作ります。それには、ElevenLabs、SunoAPI、または自分の互換サーバーの**音楽と効果音**の接続が必要です。追加するには、**ライブラリー → 接続 → 新しい接続**を開き、**音楽**をクリックします。[Music & sound effectsの接続を追加する](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection)と[生成される効果音と音楽](../game/game-assets.md#generated-sound-effects-and-music)を参照してください。
 
 <a id="game-music-and-sound-effects-on-a-compatible-audio-server"></a>
 
 ### 互換オーディオサーバーでのGameの音楽と効果音
 
-1. **Connections → Add account**(接続 → アカウントの追加)で、**Music**(音楽)、**Own music server**(自分の音楽サーバー)の順にクリックします。**Server address**(サーバーアドレス)とキーを入力し、**Connect**(接続)をクリックします。アカウントのモデルエディターが開きます。既存の**Music & sound effects**(音楽と効果音)アカウントを変更する場合は、**Edit model**(モデルを編集)で開き、**Custom compatible server**(カスタム互換サーバー)を選びます。
+1. **ライブラリー → 接続 → 新しい接続**で、**音楽**、**独自の音楽サーバー**の順にクリックします。**サーバーアドレス**とキーを入力し、**接続**をクリックします。接続のモデルエディターが開きます。既存の**音楽と効果音**接続を変更する場合は、**モデルを編集**で開き、**カスタム互換サーバー**を選びます。
 2. アドレスとキーを確認し、音楽や効果音のサーバーのモデルを入力します。
 3. **Generation API format**(生成APIの形式)を設定し、サーバーが提供するエンドポイントパスを入力します。パスが空欄の機能は使えません。
 4. **Music generation**(音楽生成)、**Sound-effect generation**(効果音生成)、または両方をオンにします。
-5. Gameのセットアップまたはゲームのオーディオ設定で、このアカウントを選びます。音声用のアカウントは、**Voice**(音声)の役割の音声設定で、別に選んだままにしてください([Text to speech (TTS)の設定](tts-setup.md)を参照)。
+5. Gameのセットアップまたはゲームのオーディオ設定で、この接続を選びます。音声用の接続は、**音声**の役割の音声設定で、別に選んだままにしてください([Text to speech (TTS)の設定](tts-setup.md)を参照)。
 
-エンドポイントパスは、アカウントのBase URLに追加されます。`http://localhost:8002/v1`の場合、`chat/completions`を使うと`/v1/chat/completions`に届きます。ローカルのHTTPエンドポイントには、`.env`で`TTS_LOCAL_URLS_ENABLED=true`を設定する必要があります。
+エンドポイントパスは、接続のBase URLに追加されます。`http://localhost:8002/v1`の場合、`chat/completions`を使うと`/v1/chat/completions`に届きます。ローカルのHTTPエンドポイントには、`.env`で`TTS_LOCAL_URLS_ENABLED=true`を設定する必要があります。
 
 対応するAPI形式は2つあります。
 
 - **Prompt JSON → MP3 audio**(プロンプトJSON → MP3音声)は、`{ "model": "your-model", "prompt": "the requested sound", "duration": 5, "response_format": "mp3" }`をPOSTし、MP3のバイト列を受け取ります。Gameの音楽には、場面に応じた曲の長さ(デフォルトは120秒)を使います。効果音は5秒で要求します。NanoGPTの場合は、アドレスに`https://api.nano-gpt.com/api/v1`、エンドポイントパスに`audio/speech`を使います。プロンプトは、NanoGPTが読み取るフィールドに入れて送られます。長さを指定するフィールドはないため、曲の長さは`google/lyria-4`などのモデルが決めます。
 - **Chat Completions → inline audio (ACE-Step compatible)**(Chat Completions → インライン音声(ACE-Step互換))は、`model`、ユーザーの`messages`エントリー1つ、`stream: false`、そして`duration`、`instrumental: true`、`format: "mp3"`を含む`audio_config`をPOSTします。`choices[0].message.audio`内のインラインMP3を受け取ります。形式は、base64データURLを含むACE-Stepの音声URL配列、またはbase64の`data`を含むオブジェクトです。[ACE-Step互換APIの仕様](https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/Openrouter_API_DOC.md)を参照してください。リモートの結果URLと非同期ジョブAPIには対応していません。
 
-サーバーが実装している機能だけをオンにしてください。OpenAI互換の音声エンドポイントがあるだけでは、音楽や効果音にも対応しているとは限りません。Infermaticなどのサービスでは、これらの形式のいずれかを提供するか、アダプターを用意する必要があります。ElevenLabsやSunoAPIのネイティブな生成には、**Music & sound effects**で該当する生成元を使ってください。[アカウントのリファレンス](../connections/providers-reference.md#music--sound-effects)を参照してください。
+サーバーが実装している機能だけをオンにしてください。OpenAI互換の音声エンドポイントがあるだけでは、音楽や効果音にも対応しているとは限りません。Infermaticなどのサービスでは、これらの形式のいずれかを提供するか、アダプターを用意する必要があります。ElevenLabsやSunoAPIのネイティブな生成には、**音楽と効果音**で該当する生成元を使ってください。[接続のリファレンス](../connections/providers-reference.md#music--sound-effects)を参照してください。
 
 場面に応じた音楽は、エリアや遭遇の段階ごとに一度だけ生成され、再利用されます。繰り返す効果音には音声キャッシュを使います。生成に失敗しても、キャッシュ済みの音声は使えるままで、再試行できます。
 
 ## トラブルシューティング
 
-- **ミニプレイヤーが見当たらない**: **Settings → General → App behavior**(設定 → 一般 → アプリの動作)で**Music player**をオンにします。
+- **ミニプレイヤーが見当たらない**: **設定 → 一般 → 追加機能**で**ミュージックプレーヤー**をオンにします。
 - **Spotifyで何も再生されない**: 再生にはSpotify Premiumと、動作中のSpotifyデバイスが必要です。どれかのデバイスでデスクトップアプリを開くか、デスクトップで**Enable Marinara player**をクリックします。
 - **別のコンピューターでSpotifyのログインウィンドウが失敗する**: 「Browser couldn't reach the callback?」の貼り付けボックスを使うか、サーバーに`SPOTIFY_REDIRECT_URI`を設定します。
 - **YouTubeの検索が失敗する**: プロジェクトで**YouTube Data API v3**が有効になっていること、キーにHTTPリファラー制限がかかっていないことを確認します。1日のクォータに達した場合は、翌日にやり直すか、別のキーを使います。

@@ -33,7 +33,7 @@ Od tej chwili kopiowanie działa w tym czacie. Zapisany adres URL nie pojawia si
 
 Jeśli to nie zadziałało: gdy adres nie jest poprawnym adresem webhooka Discord, pod polem pojawia się czerwony napis "Invalid webhook URL format". Popraw adres, a ustawienie się zapisze. Marinara sprawdza adres jeszcze raz na serwerze podczas zapisu.
 
-Adres webhooka pozostaje w tej instalacji aplikacji Marinara Engine. Eksporty czatów, eksportowane profile ustawień i pliki **Export profile** (eksport profilu) go pomijają, a import żadnego z nich nigdy nie włącza kopiowania. Żeby kopiować czat przeniesiony do innej instalacji, wklej tam adres jeszcze raz. Profil ustawień zapisany w tej instalacji nadal ustawia kopiowanie, gdy go zastosujesz.
+Adres webhooka pozostaje w tej instalacji aplikacji Marinara Engine. Eksporty czatów, eksportowane konfiguracje czatu i pliki **Eksportuj profil** (eksport profilu) go pomijają, a import żadnego z nich nigdy nie włącza kopiowania. Żeby kopiować czat przeniesiony do innej instalacji, wklej tam adres jeszcze raz. Konfiguracja czatu zapisana w tej instalacji nadal ustawia kopiowanie, gdy ją zastosujesz.
 
 ## Co trafia na Discord
 

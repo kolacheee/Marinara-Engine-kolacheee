@@ -321,7 +321,9 @@ Solo entran en el plan de una etapa las declaraciones que esa etapa puede usar: 
 
 #### Solicitudes y tiempo
 
-En una cuenta Decision alojada, un turno puede hacer varias solicitudes facturadas. Las declaraciones pueden agruparse, pero la activación de lorebooks, el contenido de entradas recién activadas, las coincidencias recursivas y las fases de agentes pueden necesitar más lotes. Un modelo de chat local añade tiempo de procesamiento en lugar de cargos, y responde a un `decision_choice:` con una pregunta de sí/no por opción. Cada declaración tiene un límite de tiempo que depende del modelo de decisión. Consulta [Límites de tiempo](../connections/decision-models.md#time-limits).
+En una conexión de decisión alojada, un turno puede hacer varias solicitudes facturadas. Las declaraciones pueden agruparse, pero la activación de lorebooks, el contenido de entradas recién activadas, las coincidencias recursivas y las fases de agentes pueden necesitar más lotes. Un modelo de chat local añade tiempo de procesamiento en lugar de cargos, y responde a un `decision_choice:` con una pregunta de sí/no por opción.
+
+Cada solicitud tiene un límite de tiempo: de forma predeterminada, 1,5 segundos para una conexión de decisión alojada, o 4 segundos para una conexión de modelo de chat compatible con OpenAI o un modelo local. Consulta [Límites de tiempo](../connections/decision-models.md#time-limits). Un modelo de razonamiento local no interviene antes de la respuesta, salvo que actives **Aplicar también a los agentes que se ejecutan antes de la respuesta. Cada respuesta esperará a que el modelo termine de pensar.**
 
 <a id="answer-reuse"></a>
 
@@ -344,7 +346,7 @@ La caché de prompts del proveedor, que reutiliza un inicio sin cambios del prom
 Causas probables, en orden:
 
 1. No hay Decision model configurado. Toda condición de decisión es falsa. El editor muestra una advertencia debajo de cualquier campo que use una.
-2. El Decision model no responde: una clave incorrecta, sin créditos o un límite de solicitudes en una cuenta alojada, un modelo local detenido o demasiado lento, o un modelo de decisión instalado que no arrancó. Consulta la [solución de problemas de los modelos de decisión](../connections/decision-models.md#troubleshooting).
+2. El modelo de decisión no responde: una clave incorrecta, sin créditos o un límite de solicitudes en una conexión alojada, un modelo local detenido o demasiado lento, o un modelo de decisión instalado que no arrancó. Consulta la [solución de problemas de los modelos de decisión](../connections/decision-models.md#troubleshooting).
 3. Es un modelo de razonamiento que, de forma predeterminada, no responde a las comprobaciones que se ejecutan antes de la respuesta.
 4. Hay demasiadas declaraciones en la etapa de planificación, por encima del presupuesto.
 5. Responde, pero por debajo de su umbral. Suele deberse a la redacción.

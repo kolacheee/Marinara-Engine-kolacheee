@@ -108,10 +108,10 @@ Les tags qui ne sont pas des mots-clés ne servent qu'à étiqueter les élémen
 
 ## Importer ou exporter une garde-robe
 
-Clique sur **Import / Export** (importer / exporter) dans la **Garde-robe** pour ouvrir **Import / Export wardrobe** (importer / exporter la garde-robe).
+Ouvre le menu **⋯** à côté du titre **Garde-robe**.
 
-- **Export JSON** (exporter en JSON) télécharge les tenues et les transformations de la fiche dans un seul fichier JSON. Coche **Include N pictures** (inclure N images) (N est le nombre d'images) pour mettre les images de référence et d'avatar dans le fichier, ce qui le rend plus volumineux.
-- **Import JSON** (importer du JSON) charge des éléments depuis un export de garde-robe Marinara, une garde-robe Slurp, un JSON de fiche de personnage ou une liste de tenues. Dépose les fichiers sur la zone, ou colle du JSON, puis clique sur **Preview items** (aperçu des éléments). Coche les éléments voulus et clique sur **Import N items** (importer N éléments). Active **Replace current wardrobe** (remplacer la garde-robe actuelle) pour remplacer tes éléments au lieu d'ajouter à leur suite.
+- **Exporter en JSON** télécharge les tenues et les transformations de la fiche dans un seul fichier JSON. **Exporter le JSON avec N images** (N est le nombre d'images) place aussi les images de référence et d'avatar dans le fichier, ce qui le rend plus volumineux.
+- **Importer un fichier JSON…** charge des éléments depuis un export de garde-robe Marinara, une garde-robe Slurp, un JSON de fiche de personnage ou une liste de tenues. **Coller du JSON…** accepte le même texte depuis ton presse-papiers. Dans les deux cas, une liste s'ouvre directement dans la section **Garde-robe** : coche les éléments voulus et ajoute-les.
 
 Les éléments qui dépassent la limite de 100 sont écartés. Clique sur **Enregistrer** pour conserver les éléments importés.
 

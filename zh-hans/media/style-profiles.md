@@ -70,7 +70,7 @@ Marinara 内置了 10 套风格方案，默认使用 **Auto**。每一套都可�
 - **Hybrid**(混合)：句子和标签混用，通用场合的稳妥选择。
 - **Danbooru tags**(Danbooru 标签)：逗号分隔的 Danbooru 风格短标签。最适合 Illustrious、Pony、NovelAI 这类动漫 SDXL checkpoint。
 - **Tags**(标签)：逗号分隔的短关键词，不遵循 Danbooru 那套约定。
-- **Natural language**(自然语言)：普通句子。最适合读散文的模型，比如 DALL-E 和 Z-Image Turbo 系列。
+- **自然语言**：普通句子。最适合读散文的模型，比如 GPT Image 和 Z-Image Turbo 系列。
 - **Off**：按原顺序保留拼接后的提示词文本，包括重复标签。图像模型需要精确的标签顺序时，选择这一项。
 
 ### 提示词语法：Off
@@ -91,7 +91,7 @@ Marinara 仍会拼接已配置的来源，比如连接前缀、方案标签、�
 
 ## 测试台
 
-**Test bench**(测试台) 位于 Style Profiles 编辑器内部，可以准确预览 Marinara 会发出什么，而不会真正生成图像。
+**测试台** 位于 Style Profiles 编辑器内部，可以准确预览 Marinara 会发出什么，而不会真正生成图像。
 
 1. 选择 **Image kind**(图像类型)，比如肖像或背景。
 2. 在 **Sample input**(示例输入) 里随手写一段提示词。
@@ -105,7 +105,7 @@ Marinara 仍会拼接已配置的来源，比如连接前缀、方案标签、�
 
 - 去掉近似重复的标签，比如重复出现的质量标签；
 - 把“avoid text”或“no watermark”这类简单的否定短语挪进负向提示词；
-- 背景、插图和自拍图像保留原本的措辞，肖像、头像和立绘图像则把文字提炼成它能识别的简短视觉标签；
+- 保留原本的措辞，但头像图像除外：除非语法是 **自然语言**，否则只保留能识别的简短视觉标签；
 - 按当前生成的图像类型，补上方案里对应的分图像类型标签。
 
 ## 处理前后的例子
@@ -119,16 +119,16 @@ masterpiece, masterpiece, red-haired knight, no watermark
 测试台给出的 **Final positive prompt** 是：
 
 ```
-detailed eyes, solo, upper body, portrait, looking at viewer, anime screencap, masterpiece, best quality, absurdres
+masterpiece, best quality, absurdres, anime screencap, detailed eyes, solo, portrait, upper body, looking at viewer, red-haired knight
 ```
 
 这里发生了三件事：
 
 - “no watermark”从正向提示词挪进了 **Final negative prompt**，清理说明会把这次改动计入。
-- 方案补上了自己的风格标签、肖像的分图像类型标签和质量标签。结果里的“masterpiece”来自方案自带的标签，不是输入的文字。
-- 输入的文字被提炼过。肖像类图像只保留编译器能识别为明确视觉线索的片段，“red-haired knight”不属于其中，因此被丢掉了。
+- 方案先补上自己的质量和风格标签，再补上肖像的分图像类型标签。结果里的“masterpiece”来自方案自带的标签。你输入的两个同名标签被当作重复项移除了。
+- 你写的“red-haired knight”按原样保留。
 
-如果肖像、头像或立绘把主体描述弄丢了，可以改用 **illustration** 图像类型，这一类会保留原本的措辞。
+如果头像图像把主体描述弄丢了，可以改用 **自然语言** 语法的方案。这种语法会保留原本的措辞。
 
 ## 优先级：聊天、连接、全局
 

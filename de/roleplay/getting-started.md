@@ -64,13 +64,13 @@ Sobald das Roleplay startet, öffnet **Chat-Einstellungen → ⋯ → What's on 
 | **Standardseite** | **Left** oder **Right**: die Seite, auf der neue Sprites starten. |
 | **Ausdrucks-Avatare** | Ist es an, zeigen die Avatare an den Nachrichten das aktuelle Gesichtsausdruck-Sprite des Charakters. |
 
-Die vier Regler für Größe und Durchsichtigkeit werden nur in diesem Browser gespeichert. Sie werden nicht mit anderen Geräten synchronisiert.
+Größe, Durchsichtigkeit, Seite und Position der Sprites werden nur in diesem Browser gespeichert. Sie werden nicht mit anderen Geräten synchronisiert.
 
 So verschiebst du Sprites von Hand:
 
-1. Klick auf **Arrange** (Anordnen), die Schaltfläche auf der Szene. Sie wird zu **Done** (Fertig).
-2. Zieh ein Sprite und klick dann zur Bestätigung auf den kleinen Haken darüber.
-3. Klick zum Abschluss auf **Done**. **Reset** (Zurücksetzen) verwirft alle eigenen Platzierungen.
+1. Klick auf der Karte **Expression Engine** auf **Anordnen**. Die Schaltfläche wird zu **Fertig**.
+2. Zieh die Sprites dorthin, wo du sie haben möchtest. Ihre Position wird jeweils beim Loslassen gespeichert.
+3. Klick zum Abschluss auf **Fertig** oder auf den kleinen Haken über einem Sprite. **Zurücksetzen** verwirft alle eigenen Platzierungen.
 
 Um einen Gesichtsausdruck per Eingabe zu setzen, schick `/emote happy` für die Szene oder `/emote "Aria" angry` für einen einzelnen Charakter. Schick `/emote` allein, um die Gesichtsausdrücke jedes Charakters aufzulisten.
 
@@ -78,9 +78,11 @@ Wenn es nicht funktioniert hat: Sprites brauchen eine hochgeladene Sprite-Biblio
 
 ## Die Chat-Tools
 
-Die Chat-Tools (Suche, Verzweigungen, Zusammenfassung, aktiver Kontext, Agentenaktivität, Autorennotizen, Galerie) sind Abschnitte der **Chat-Einstellungen**. Öffne sie mit der Schaltfläche **Chat-Einstellungen** oben rechts (auf dem Handy das Schieberegler-Symbol). Was jedes Tool tut, steht unter [Chat Settings](../chats/chat-settings.md); siehe auch [Einen Abschnitt in einem eigenen Fenster öffnen](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window).
+Die Chat-Tools (Suche, Verzweigungen, Zusammenfassung, aktiver Kontext, Agentenaktivität, Autorennotizen, Galerie) sind Abschnitte der **Chat-Einstellungen**. Öffne sie mit der Schaltfläche **Chat-Einstellungen** oben rechts (auf dem Handy das Schieberegler-Symbol). Was jedes Tool tut, steht unter [Chat-Einstellungen](../chats/chat-settings.md); siehe auch [Einen Abschnitt in einem eigenen Fenster öffnen](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window).
 
-### Author's Notes
+<a id="authors-notes"></a>
+
+### Autorennotizen
 
 Unter **Autorennotizen** legst du eine Notiz fest, die die KI bei jeder Antwort oder alle paar Antworten mitliest. Nutze sie für einen dauerhaften Hinweis, etwa eine Regel zum Tonfall oder eine verborgene Tatsache.
 
@@ -99,16 +101,16 @@ Neben **Einfügetiefe** findest du zwei weitere Einstellungen:
 
 Du kannst die Notiz auch über das Nachrichtenfeld festlegen: Gib `/note` und den Text ein. Siehe [Slash-Befehle](../chats/slash-commands.md).
 
-Für eine längere Notiz ziehst du am Computer an der unteren Ecke des Felds. Author's Notes funktioniert in Game Mode und Conversation Mode genauso.
+Für eine längere Notiz ziehst du am Computer an der unteren Ecke des Felds. Autorennotizen funktionieren in Game Mode und Conversation genauso.
 
 ## Agent activity
 
-**Agent activity** (Agentenaktivität) zeigt, was die Agenten des Chats getan haben. Der Abschnitt erscheint, sobald der Chat Agenten oder Advanced Memory nutzt. Du findest ihn als eigenen Abschnitt direkt unter **Agents** in **Chat-Einstellungen**, unten im Tracker-Panel und am Computer unten im Trackers-Fenster.
+**Agentenaktivität** zeigt, was die Agenten des Chats getan haben. Der Abschnitt erscheint, sobald der Chat Agenten oder Advanced Memory nutzt. Du findest ihn als eigenen Abschnitt direkt unter **Agenten** in **Chat-Einstellungen**, unten im Tracker-Panel und am Computer unten im Trackers-Fenster.
 
 - Tab **Activity** (Aktivität): die Ausgaben, die Agenten gespeichert haben, die sogenannten Gedankenblasen. Blende eine aus oder nutze **Clear all** (alle löschen). Auch die Ausgaben eigener Agenten erscheinen hier.
 - Während Agenten arbeiten, wird das Symbol des Abschnitts zu einem drehenden Ladesymbol. Scheitert ein Agent, erscheint ein Punkt auf dem Symbol, bis du den Abschnitt öffnest.
-- Gescheiterte Agenten stehen in einer Liste mit einer Schaltfläche zum erneuten Versuch. Du kannst auch laufende Agenten stoppen, die Tracker neu ausführen und **Clear Trackers** (Tracker leeren) nutzen.
-- Tab **Injections**: erscheint nur, wenn unter **Settings → Advanced → Troubleshooting** (Einstellungen → Erweitert → Fehlerbehebung) der **Debug mode** (Debug-Modus) an ist. Er listet die Prompt-Schnipsel, die schreibende Agenten vor der letzten Antwort gespeichert haben. Zu diesen Agenten zählen **Prose Guardian**, der Antworten an deine Stilregeln anpasst, und der **Narrative Director**, der die Handlung lenkt. Du kannst einen Schnipsel ansehen, bearbeiten und erneut ausführen. Eine Bearbeitung ändert nur, was beim erneuten Generieren derselben Antwort verwendet wird, damit das Neugenerieren wiederholbar bleibt. Die Antwort auf dem Bildschirm ändert sie nicht.
+- Gescheiterte Agenten stehen in einer Liste mit einer Schaltfläche zum erneuten Versuch. Du kannst auch laufende Agenten stoppen, die Tracker neu ausführen und **Tracker leeren** nutzen.
+- Tab **Einfügungen**: erscheint nur, wenn unter **Einstellungen → Erweitert → Fehlerbehebung** der **Debug-Modus** an ist. Er listet den Text, den Agenten wie **Knowledge Retrieval**, **Knowledge Router** oder ein eigener Agent zum Prompt der letzten Antwort hinzugefügt haben. Du kannst einen Schnipsel ansehen und bearbeiten sowie erneut ausführen, sofern er nicht von einem dieser beiden Knowledge-Agenten stammt. Eine Bearbeitung ändert nur, was beim erneuten Generieren derselben Antwort verwendet wird, damit das Neugenerieren wiederholbar bleibt. Die Antwort auf dem Bildschirm ändert sie nicht.
 
 Alle Agenten stellt [Agenten: KI-Helfer für deine Chats](../agents/agents-overview.md) vor. Zum Agenten, der die Geschichte lenkt, siehe [Narrative Director und Secret Plot](narrative-director.md).
 

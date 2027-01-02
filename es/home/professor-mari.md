@@ -25,7 +25,7 @@ Antes de empezar: añade una conexión para generación de texto. Consulta [Cone
 6. Cuando termine, haz clic en **Open** (Abrir) en el resultado para ver el personaje nuevo.
 7. Si no te gusta un cambio, haz clic en **Undo** (Deshacer) en su tarjeta de cambios.
 
-Si no funcionó: si no hay ninguna conexión añadida, la lista **Connections** (Conexiones) se abre cuando pulsas enviar. Elige o añade una conexión ahí.
+Si no funcionó: si no hay ninguna conexión añadida, la lista **Modelo para Prof. Mari** se abre cuando pulsas enviar. Añade una conexión ahí.
 
 ## Qué puede hacer
 
@@ -34,9 +34,9 @@ Lee un elemento antes de editarlo, y pregunta cuando tu solicitud es vaga.
 - Explicar un ajuste, un modo o un concepto.
 - Crear o editar un personaje, una persona o un lorebook. Una tarjeta de personaje le da a la IA un nombre, una personalidad y una voz. Una persona es la tarjeta de personaje que te representa. Un lorebook es un conjunto de datos del mundo que la IA lee cuando aparecen sus palabras clave.
 - Escribir el [Player Setup](../characters/interactive-onboarding.md) de un personaje y rellenar una [ficha de conjunto de reglas](../characters/colors-and-stats.md#ruleset-sheets) para un conjunto de reglas de Game Mode instalado. Si un valor no encaja con el conjunto de reglas, Marinara lo rechaza e indica el motivo.
-- Crear o editar un tema, un agente, un preset de prompt o un borrador de Personal Extension (Extensión personal). Un borrador permanece desactivado hasta que lees su código y lo apruebas en **Library → Extensions** (Biblioteca → Extensiones).
+- Crear o editar un tema, un agente, un preset de prompt o un borrador de Personal Extension (Extensión personal). Un borrador permanece desactivado hasta que lees su código y lo apruebas en **Biblioteca → Extensiones**.
 - Editar una sección de un preset directamente, en lugar de reemplazar el preset entero.
-- Comparar los agentes descargables y decirte cuáles encajan con tu objetivo. En modo Workspace puede leer la descripción general de un agente y solicitar sus guías temáticas cuando estén disponibles. Pregunta por una tarea concreta, como configurar un avatar. Te envía a **Biblioteca → Agentes** para instalarlos. Consulta [Referencia de agentes descargables](../agents/built-in-agents.md).
+- Comparar los agentes descargables y decirte cuáles encajan con tu objetivo. Puede leer la descripción general de un agente y solicitar sus guías temáticas cuando estén disponibles. Pregunta por una tarea concreta, como configurar un avatar. Te envía a **Biblioteca → Agentes** para instalarlos. Consulta [Referencia de agentes descargables](../agents/built-in-agents.md).
 - Crear o asignar imágenes como avatares, sprites, fondos y las imágenes de un tema, y recortarlas, quitarles los bordes, cambiarles el tamaño o eliminar un fondo plano. Primero necesitas una conexión de generación de imágenes. Ella no crea una. Para el arte de un tema, consulta [Pedirle a Professor Mari que cree el arte](../appearance/theme-author-guide.md#ask-professor-mari-to-make-the-art). Haz clic en una imagen que haya creado para abrirla a tamaño completo, leer el prompt que la generó, descargarla o editar el prompt y regenerarla. La imagen nueva reemplaza la anterior en su respuesta.
 - Consultar páginas públicas de wikis de Fandom cuando investigas un personaje o un mundo.
 
@@ -76,7 +76,7 @@ Antes de empezar: añade una conexión para generación de texto. Consulta [Cone
 2. Elige una conexión de generación de texto de la lista **Connections**. Si descargaste **Sidecar**, el modelo integrado, también aparece aquí, pero es demasiado pequeño para que ella funcione bien.
 3. Haz clic en un modelo de la lista para usarlo. El modelo se guarda en la conexión, así que tus otros chats con esa conexión también cambian. **Sidecar** no tiene lista de modelos.
 
-En un teléfono, toca una conexión para usarla, o toca la flecha del final de su fila para ver primero sus modelos. Si aún no tienes conexiones, la lista muestra **Add a connection** (Añadir una conexión).
+En un teléfono, toca una conexión para ver sus modelos y luego toca un modelo. Si aún no tienes conexiones, la lista muestra **Añadir cuenta**.
 
 <a id="reviewing-her-changes"></a>
 
@@ -97,7 +97,7 @@ Una tarjeta pertenece al chat donde ella hizo el cambio. Eliminar un chat conser
 
 ### Cambios que te esperan
 
-Un cambio retenido no se guarda hasta que lo apruebas. Muestra **Apply** (Aplicar) y **Don't apply** (No aplicar). Una eliminación muestra **Delete** (Eliminar) y **Put back** (Devolver a su lugar). Los cambios se retienen en el modo **Preguntar siempre primero**, y también los de archivos sensibles y dependencias (consulta [Cambios retenidos para archivos y bibliotecas](#held-changes-for-files-and-libraries)). Search no enumera sus cambios: abre Professor Mari para aplicarlos o deshacerlos.
+Un cambio retenido no se guarda hasta que lo apruebas. Muestra **Aplicar** y **No aplicar**. Una eliminación muestra **Eliminar** y **Devolver a su lugar**. Los cambios se retienen en el modo **Preguntar siempre primero**, y también los de archivos sensibles y dependencias (consulta [Cambios retenidos para archivos y bibliotecas](#held-changes-for-files-and-libraries)). Search no enumera sus cambios: abre Professor Mari para aplicarlos o deshacerlos.
 
 Mientras un cambio pendiente sea del elemento que tienes abierto, el editor lo muestra en el propio campo, en **Professor Mari sugiere**. Las palabras antiguas y las nuevas están marcadas. Puedes responder ahí mismo:
 
@@ -108,7 +108,7 @@ Mientras un cambio pendiente sea del elemento que tienes abierto, el editor lo m
 
 Si escribiste en el mismo campo, una nota avisa que **Conservar** reemplaza tu texto. Después de **Conservar**, el campo dice **Editado por Professor Mari** con **Deshacer**.
 
-Cuando crea o actualiza un personaje, una persona, un lorebook o un preset, el resultado puede mostrar **Open**, que abre ese elemento. Un resultado actualizado también puede mostrar **Review** (Revisar) mientras hay una revisión pendiente.
+Cuando crea o actualiza un personaje, una persona, un lorebook o un preset, el resultado puede mostrar **Abrir**, que abre ese elemento.
 
 ## El menú del signo más
 
@@ -215,7 +215,7 @@ Las respuestas breves están desactivadas hasta que activas **Quick answers in S
 
 ## Leer la FAQ
 
-Abre **See all** (Ver todo) en el widget **Things to try** (Cosas para probar) de Inicio y haz clic en **Read FAQ** (Leer la FAQ), o en el marcador **FAQ** del diseño clásico, para abrir **Professor Mari's FAQ** (La FAQ de Professor Mari). Es una lista fija y escrita, no el chat con IA, así que no conoce tu configuración. Escribe en **Search FAQ** (Buscar en la FAQ) para filtrar. Cada pregunta tiene una etiqueta de categoría como **Setup** (Configuración), **Connections** o **Game Mode**. Toca una pregunta para leer la respuesta.
+Abre **Ver todo** en el widget **Cosas para probar** de Inicio y haz clic en **Leer la FAQ**, o en el marcador **Preguntas frecuentes** del diseño clásico, para abrir **La FAQ de Professor Mari**. Es una lista fija y escrita, no el chat con IA, así que no conoce tu configuración. Escribe en **Buscar en la FAQ** para filtrar. Cada pregunta tiene una etiqueta de categoría como **Configuración**, **Conexiones** o **Game Mode**. Toca una pregunta para leer la respuesta.
 
 ## Límites y seguridad
 
@@ -261,7 +261,7 @@ Con los temas de temporada activados, Marinara cambia a Mari automáticamente ca
 
 Si eliges otra Mari durante un evento, se queda hasta que ese evento termina. Por ejemplo, cambiar **Party Mari** no impide que **After-Party Mari** tome el relevo a las 4 de la madrugada. Tu Mari habitual vuelve después de Halloween y otra vez el 4 de enero.
 
-Para conservar tu Mari habitual y omitir las decoraciones, activa **Disable seasonal Engine themes** (Temas de temporada) en **Settings → Appearance** (Configuración → Apariencia).
+Para conservar tu Mari habitual y omitir las decoraciones, desactiva **Temas de temporada** en **Configuración → Apariencia**.
 
 ### Skills
 
@@ -285,7 +285,7 @@ Una memoria es una preferencia fija que ella conserva, como la forma en que te g
 
 ## Estado de confianza y recuperación
 
-Abre **Context** en su cabecera para ver qué se envía con tu próximo mensaje, qué se queda en este chat y cómo está configurada: el modelo, el presupuesto de contexto y si su shell se ejecuta en un entorno aislado. La cabecera también muestra las aprobaciones pendientes, los Skills y las Memories. **Context** no concede acceso adicional.
+Abre **Contexto** en su cabecera para ver qué se envía con tu próximo mensaje, qué se queda en este chat y cómo está configurada: el modelo, el presupuesto de contexto y si su shell se ejecuta en un entorno aislado. La cabecera también tiene **Cambios**, **Habilidades** y **Memorias**. **Contexto** no concede acceso adicional.
 
 Cuando una solicitud falla, el chat conserva el motivo y muestra **Retry** (Reintentar) cuando puedes volver a enviarla. Corrige primero el problema de conexión, entorno aislado o acceso que se indique. Si tu pregunta no se guardó, vuelve al cuadro de mensaje con sus archivos. **Retry** y **Retry with another model** (Reintentar con otro modelo) envían entonces lo que hay en el cuadro.
 
@@ -318,7 +318,7 @@ En la app de escritorio instalada, solo puede hacerlo en el modo de código fuen
 
 ### Cambios retenidos para archivos y bibliotecas
 
-- **Sensitive files** (Archivos sensibles: archivos de dependencias, lanzadores, instaladores, flujos de CI) muestran la ruta y el contenido nuevo con **Apply change** (Aplicar cambio) y **Discard** (Descartar).
+- **Sensitive files** (Archivos sensibles: archivos de dependencias, lanzadores, instaladores, flujos de CI) muestran la ruta y el contenido nuevo con **Aplicar cambio** y **Ahora no**.
 - **Dependencies** (Dependencias) muestran el paquete de npm, la versión exacta y la integridad del registro con **Install** (Instalar) y **Not now** (Ahora no). Los comandos de instalación están bloqueados en su shell. Aprobar una biblioteca significa confiar en su código cuando Marinara lo ejecuta.
 
 ### Cómo maneja las Decisions
@@ -326,9 +326,9 @@ En la app de escritorio instalada, solo puede hacerlo en el modo de código fuen
 Un modelo de decisión es un modelo pequeño que responde preguntas de sí o no. Para las **Activation questions** (Preguntas de activación) de los agentes, las declaraciones **Decision** de los lorebooks y los prompts condicionales, primero comprueba qué modelo de decisión elegiste.
 
 - Pregunta antes de añadir contenido Decision y, sin un modelo de decisión, mantiene el trabajo nuevo libre de Decisions salvo que tú lo pidas.
-- Prefiere un uso moderado con un control de tiempo: **Sticky** o **Cooldown** para las entradas de lorebook, **Trigger Cadence** para la activación de agentes, y `sticky`, `cooldown` o `every` en las condiciones de prompt.
+- Prefiere un uso moderado con un control de tiempo: **Persistente** o **Enfriamiento** para las entradas de lorebook, **Frecuencia de activación** para la activación de agentes, y `sticky`, `cooldown` o `every` en las condiciones de prompt.
 - Pregunta antes de añadir contenido que cambia al principio de un prompt o dentro del historial del chat, para que el inicio del prompt se mantenga estable para la caché de prompts del servicio.
-- Dile "Stop reminding me to set up a Decision model" para detener los recordatorios.
+- Dile "Deja de recordarme que configure un modelo de decisión" para detener los recordatorios.
 
 Consulta [Modelos de decisión](../connections/decision-models.md), [Prompts condicionales](../prompts/conditional-prompts.md), [Agentes personalizados](../agents/custom-agents.md#activation-questions) y [Entradas de lorebook](../lorebooks/entries.md#decision-activation).
 

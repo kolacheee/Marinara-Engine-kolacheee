@@ -8,11 +8,11 @@ Music DJ 只播放已经存在的歌曲。想让 Marinara 创作新的音乐和�
 
 **Music DJ** 是一个可选的可下载智能体。智能体是在聊天后台运行的帮手。每条回复之后，它可以读出场景的情绪，播放相配的音乐。
 
-开始之前：打开 **Agents**(智能体)，选择 **Agent organizer**(智能体管理器)，安装 **Music DJ**。装好后它默认是关闭的，要像其他智能体一样为聊天开启。它可以用在 Roleplay(角色扮演) 聊天里，在 Game mode 里通过一个单独的开关使用（[Music DJ 在 Game mode 中的用法](#music-dj-in-game-mode)），在 Conversation 里则通过 **Music**(音乐) 命令使用（[Conversation 的 Music 命令](#the-conversation-music-command)）。
+开始之前：打开 **资料库 → 智能体**，从 **全部** 选项卡安装 **Music DJ**。装好后它默认是关闭的，要像其他智能体一样为聊天开启。它可以用在 Roleplay(角色扮演) 聊天里，在 Game mode 里通过一个单独的开关使用（[Music DJ 在 Game mode 中的用法](#music-dj-in-game-mode)），在 Conversation 里则通过 **音乐** 命令使用（[Conversation 的 Music 命令](#the-conversation-music-command)）。
 
 它可以从三种来源播放。可选智能体 **Procedural Music** 会加上第四种来源 **Procedural**，它自己作曲。
 
-| 来源 | 需要的账号 | 费用 | 适合 |
+| 来源 | 需要的连接 | 费用 | 适合 |
 |---|---|---|---|
 | **Spotify** | 自己的 Spotify 账号，播放还需要 Spotify Premium | 设置免费，播放需要 Premium | 在自己的设备上播放真实的指定曲目 |
 | **YouTube** | 一个免费的 Google API 密钥 | 免费 | 不用登录、不用 Premium 就能播放 |
@@ -20,7 +20,7 @@ Music DJ 只播放已经存在的歌曲。想让 Marinara 创作新的音乐和�
 
 当前生效的来源会以一个小小的 **Music player**(音乐播放器) 固定在顶栏里。在手机和窄窗口下，它会变成一个可以拖动的圆形浮动小组件。
 
-Music DJ 的设置集中在一个地方。打开右侧的 **Agents** 面板，再打开 **Music DJ**。也可以点迷你播放器上的齿轮图标（提示文字为 **Music DJ setup**）。
+Music DJ 的设置集中在一个地方。打开 **资料库 → 智能体**，再打开 **Music DJ**。也可以点迷你播放器上的齿轮图标（提示文字为 **音乐 DJ 设置**）。
 
 ### 选择音乐来源
 
@@ -124,11 +124,11 @@ Music DJ 使用它找到的第一个文件夹：先是这个聊天的文件夹�
 - **Use default**(使用默认) 会移除这个聊天的文件夹。之后聊天会播放角色的文件夹，没有的话就播放默认文件夹。
 - **Unlink from**(取消关联) 加角色名，会从所有聊天里移除这个角色的文件夹。
 
-把 Music DJ 添加到聊天时，也会出现同样的 **Apply to** 选项。聊天自己的文件夹不会写进聊天导出、设置方案和 **Export profile**(导出档案) 文件。智能体导出则不包含默认文件夹和角色的文件夹。每个路径指向的都是这台服务器上的文件，换到另一台服务器上就没有意义了。
+把 Music DJ 添加到聊天时，也会出现同样的 **应用到** 选项。聊天自己的文件夹不会写进聊天导出、聊天方案和 **导出档案** 文件。智能体导出则不包含默认文件夹和角色的文件夹。每个路径指向的都是这台服务器上的文件，换到另一台服务器上就没有意义了。
 
 ## 使用音乐播放器
 
-**Music player** 在电脑上是顶栏里的一个小胶囊，在手机上是可以拖动的小组件。要显示或隐藏它，打开 **Settings → General → App behavior**(设置 → 常规 → 应用行为)，切换 **Music player**。它默认开启。在安装 Music DJ 或 Procedural Music 之前，这个开关保持关闭，播放器也不显示。
+**音乐播放器** 在电脑上是顶栏里的一个小胶囊，在手机上是可以拖动的小组件。要显示或隐藏它，打开 **设置 → 常规 → 附加功能**，切换 **音乐播放器**。它默认开启。开启后，如果尚未安装 Music DJ，播放器会显示 **下载 Music DJ 智能体以进行配置**，并提供 **浏览智能体** 按钮。
 
 在全新的配置里，来源一开始是 **YouTube**。可以用播放器上的圆形来源切换按钮（提示文字为“Switch to ... player”）、编辑器里的 **Music player** 按钮，或某个聊天的 **Music DJ** 设置来更换。
 
@@ -174,32 +174,32 @@ Game mode 有自己来自 Game assets 的背景音乐。想改用 Music DJ，就
 
 ## 生成音乐和音效
 
-Marinara 还能创作新的纯器乐音乐和音效，不需要 Music DJ。Game mode 和 Gacha Forge 两样都能生成，Roleplay 的 **Sound cues**(音效提示) 生成音效。这需要一个来自 ElevenLabs、SunoAPI 或你自己的兼容服务器的 **Music & sound effects**(音乐与音效) 账号。要添加一个，打开 **Connections → Add account**(连接 → 添加账号)，点击 **Music**。见[添加音乐与音效账号](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)和[生成音效与音乐](../game/game-assets.md#generated-sound-effects-and-music)。
+Marinara 还能创作新的纯器乐音乐和音效，不需要 Music DJ。Game mode 和 Gacha Forge 两样都能生成，Roleplay 的 **音效提示** 生成音效。这需要一个来自 ElevenLabs、SunoAPI 或你自己的兼容服务器的 **音乐与音效** 连接。要添加一个，打开 **资料库 → 连接 → 新建连接**，点击 **音乐**。见[添加音乐与音效连接](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection)和[生成音效与音乐](../game/game-assets.md#generated-sound-effects-and-music)。
 
 <a id="game-music-and-sound-effects-on-a-compatible-audio-server"></a>
 
 ### 在兼容音频服务器上生成游戏音乐和音效
 
-1. 在 **Connections → Add account**(连接 → 添加账号) 中点击 **Music**(音乐)，再点击 **Own music server**(自己的音乐服务器)。填写 **Server address**(服务器地址) 和密钥，再点击 **Connect**(连接)。账号的模型编辑器会打开。要修改已有的 **Music & sound effects** 账号，则通过 **Edit model**(编辑模型) 打开它，选择 **Custom compatible server**(自定义兼容服务器)。
+1. 在 **资料库 → 连接 → 新建连接** 中点击 **音乐**，再点击 **自己的音乐服务器**。填写 **服务器地址** 和密钥，再点击 **连接**。连接的模型编辑器会打开。要修改已有的 **音乐与音效** 连接，则通过 **编辑模型** 打开它，选择 **自定义兼容服务器**。
 2. 检查地址和密钥，填写音乐或音效服务器使用的模型。
 3. 设置 **Generation API format**(生成 API 格式)，填写服务器提供的端点路径。路径留空时，对应功能不可用。
 4. 开启 **Music generation**(音乐生成)、**Sound-effect generation**(音效生成)，或两者都开启。
-5. 在 Game 设置向导或游戏的音频设置中选择这个账号。语音账号仍在 **Voice**(声音) 工作的声音设置中单独选择（见[Text to speech (TTS) 设置](tts-setup.md)）。
+5. 在 Game 设置向导或游戏的音频设置中选择这个连接。语音连接仍在 **语音（语音合成）** 工作的声音设置中单独选择（见[Text to speech (TTS) 设置](tts-setup.md)）。
 
-端点路径会接在账号的 Base URL 后面。地址为 `http://localhost:8002/v1` 时，使用 `chat/completions` 即可访问 `/v1/chat/completions`。本地 HTTP 端点需要在 `.env` 中设置 `TTS_LOCAL_URLS_ENABLED=true`。
+端点路径会接在连接的 Base URL 后面。地址为 `http://localhost:8002/v1` 时，使用 `chat/completions` 即可访问 `/v1/chat/completions`。本地 HTTP 端点需要在 `.env` 中设置 `TTS_LOCAL_URLS_ENABLED=true`。
 
 支持两种 API 格式：
 
 - **Prompt JSON → MP3 audio**(提示词 JSON → MP3 音频) 发送 `{ "model": "your-model", "prompt": "the requested sound", "duration": 5, "response_format": "mp3" }`，要求返回 MP3 字节。游戏音乐使用情境曲目的时长（默认 120 秒）。音效请求 5 秒。使用 NanoGPT 时，地址填 `https://api.nano-gpt.com/api/v1`，端点路径填 `audio/speech`。提示词会放进 NanoGPT 读取的字段。NanoGPT 没有时长字段，所以曲目有多长由它的模型（例如 `google/lyria-4`）决定。
 - **Chat Completions → inline audio (ACE-Step compatible)**(聊天补全 → 内嵌音频，兼容 ACE-Step) 发送 `model`、一条用户 `messages` 条目、`stream: false`，以及包含 `duration`、`instrumental: true` 和 `format: "mp3"` 的 `audio_config`。它接受 `choices[0].message.audio` 中的内嵌 MP3，可以是包含 base64 数据 URL 的 ACE-Step 音频 URL 数组，也可以是带 base64 `data` 的对象。见[兼容 ACE-Step 的 API 约定](https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/Openrouter_API_DOC.md)。不支持远程结果 URL 和异步任务 API。
 
-只开启服务器已实现的功能。有兼容 OpenAI 的语音端点，并不表示它支持音乐或音效。Infermatic 之类的服务必须提供其中一种格式，或提供适配器。要使用原生 ElevenLabs 或 SunoAPI 生成，在 **Music & sound effects** 下选择对应来源。见[账号参考](../connections/providers-reference.md#music--sound-effects)。
+只开启服务器已实现的功能。有兼容 OpenAI 的语音端点，并不表示它支持音乐或音效。Infermatic 之类的服务必须提供其中一种格式，或提供适配器。要使用原生 ElevenLabs 或 SunoAPI 生成，在 **音乐与音效** 下选择对应来源。见[连接参考](../connections/providers-reference.md#music--sound-effects)。
 
 生成的情境音乐会按区域或遭遇等级创作一次，然后复用。重复的音效使用音频缓存。生成出错时，缓存的音频仍然可用，你可以重试。
 
 ## 故障排查
 
-- **迷你播放器不见了**：在 **Settings → General → App behavior** 里打开 **Music player**。
+- **迷你播放器不见了**：在 **设置 → 常规 → 附加功能** 里打开 **音乐播放器**。
 - **Spotify 什么都不播放**：播放需要 Spotify Premium 和一个活动中的 Spotify 设备。在某台设备上打开 Spotify 客户端，或者在电脑上点击 **Enable Marinara player**。
 - **在另一台机器上 Spotify 登录窗口失败**：用“Browser couldn't reach the callback?”粘贴框，或者在服务器上设置 `SPOTIFY_REDIRECT_URI`。
 - **YouTube 搜索失败**：确认项目已启用 **YouTube Data API v3**，并且密钥没有按 HTTP referrer 限制。如果用满了每日配额，第二天再试，或者换一个密钥。

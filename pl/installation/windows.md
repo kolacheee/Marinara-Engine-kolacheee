@@ -38,6 +38,8 @@ Instalator tworzy kopię Git najnowszego stabilnego wydania, więc aplikacja Mar
 
 Jeśli aplikacja Marinara już działa, skrót ponownie otwiera ją w przeglądarce. Jeśli uruchomiona kopia ma inną wersję niż ta w folderze (na przykład po zmianie wersji), program uruchamiający pokazuje komunikat *"A different version of Marinara Engine is still running"* i prosi o zamknięcie starego okna konsoli, żeby nie otworzyć przypadkiem niewłaściwej wersji. Gałąź testowa, taka jak `staging` lub `ui/...`, aktualizuje się ze swojej własnej kopii w serwisie GitHub.
 
+<a id="install-from-source"></a>
+
 ## Instalacja ze źródeł
 
 Użyj tej metody, jeśli wolisz wpisywać polecenia samodzielnie albo chcesz korzystać z wersji testowej (staging).

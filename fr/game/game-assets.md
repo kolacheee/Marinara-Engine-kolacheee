@@ -31,7 +31,7 @@ Les fichiers et dossiers fournis sont protégés. Tu ne peux ni les supprimer ni
 Le panneau **Asset browser** est un gestionnaire de fichiers pour les ressources de jeu. Ouvre-le depuis **Settings** (Paramètres) :
 
 1. Ouvre **Settings**.
-2. Va dans l'onglet **Données**.
+2. Va dans l'onglet **Jeu**.
 3. Repère **Game assets** (ressources de jeu) et clique sur **Asset browser**.
 
 Ou ouvre-le depuis une partie :
@@ -57,7 +57,7 @@ Tu dois te trouver dans un dossier de catégorie. Si tu déposes des fichiers à
 
 ### Téléverser depuis Settings
 
-1. Ouvre **Settings** et va dans l'onglet **Données**.
+1. Ouvre **Paramètres** et va dans l'onglet **Jeu**.
 2. Dans **Game assets**, choisis une catégorie dans le menu **Type** : **Music**, **Ambient**, **Sound effects**, **Sprites** ou **Backgrounds**.
 3. Indique la destination dans le champ **Folder** (dossier), ou garde la valeur par défaut.
 4. Clique sur **Choose files** (choisir des fichiers) et sélectionne tes fichiers.
@@ -98,6 +98,10 @@ Chaque piste de musique doit se trouver dans un chemin à trois niveaux, `state/
 - Intensity : `calm`, `tense`, `intense`.
 
 Les dossiers d'ambiance, d'effets sonores, de sprites et d'arrière-plans n'ont pas cette règle. Nomme leurs sous-dossiers comme tu veux.
+
+### La famille d'un cadre
+
+Le cadre d'une partie appartient à une famille : `fantasy`, `scifi`, `modern`, `wuxia`, `jazz_age` ou `wasteland`. La famille vient du kit de cadre avec lequel la partie a été créée. Une partie créée sans kit prend la famille nommée par son **Genre** ou son **Cadre**, comme "High fantasy" ou "Cyberpunk city". Un dossier nommé d'après une famille et les arrière-plans fournis qui appartiennent à une famille (la ligne d'horizon urbaine est `modern`) ne sont utilisés que par les parties de cette famille : une partie de fantasy ne montre donc jamais de panorama urbain moderne. Tout le reste est partagé. Un genre qui nomme deux familles, comme "Urban fantasy", ou aucune utilise tous les dossiers.
 
 ## Organiser tes ressources
 
@@ -152,30 +156,30 @@ Le réglage est désactivé au départ. Quand tu l'actives, Marinara vectorise c
 
 Marinara compare une demande avec la catégorie de chaque ressource, les noms de ses dossiers, son nom de fichier, les notes de ses dossiers et, pour un son généré, sa description. Avec un modèle d'embedding qui lit les images, comme le modèle intégré Nemotron-3.5-Embed-1B, un arrière-plan est aussi comparé d'après ce que montre son image : un nom de fichier vague a donc moins d'importance. Un fichier doit être assez proche par le sens pour être choisi. Si aucun fichier n'est assez proche, Marinara cherche une correspondance par les mots, comme quand le réglage est désactivé.
 
-Si ça n'a pas marché : teste ton modèle d'embedding avec **Test embedding** (tester l'embedding) dans son compte. **Marinara's own search** ne fonctionne pas sur les builds Lite ni sur Android : choisis-y donc un modèle d'embedding, sinon la correspondance n'utilise que les mots.
+Si ça n'a pas marché : teste ton modèle d'embedding avec **Tester l'embedding** (tester l'embedding) dans sa connexion. **Recherche propre à Marinara** ne fonctionne pas sur les builds Lite ni sur Android : choisis-y donc un modèle d'embedding, sinon la correspondance n'utilise que les mots.
 
 <a id="generated-sound-effects-and-music"></a>
 
 ## Effets sonores et musique générés
 
-Game mode peut générer des effets sonores et de la musique avec un compte **Music & sound effects** (musique et effets sonores). Choisis ElevenLabs, SunoAPI ou un serveur compatible personnalisé. Chaque nouveau son ou nouvelle piste utilise ce compte de service. L'audio fourni reste disponible sans génération.
+Game mode peut générer des effets sonores et de la musique avec une connexion **Musique et effets sonores**. Choisis ElevenLabs, SunoAPI ou un serveur compatible personnalisé. Chaque nouveau son ou nouvelle piste utilise ce compte de service. L'audio fourni reste disponible sans génération.
 
-**Avant de commencer :** tu as besoin d'un compte **Music & sound effects**. Dans **Connections → Add account** (Connexions → ajouter un compte), clique sur **Music**, puis sur ton service. Consulte [Ajouter un compte Music & sound effects](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Sans un tel compte, la carte **Game audio** (audio du jeu) de l'assistant de configuration propose un bouton **Add account** qui ouvre la même fenêtre.
+**Avant de commencer :** tu as besoin d'une connexion **Musique et effets sonores**. Dans **Bibliothèque → Connexions → Nouvelle connexion**, clique sur **Musique**, puis sur ton service. Consulte [Ajouter une connexion Musique et effets sonores](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection). Sans une telle connexion, la carte **Audio du jeu** de l'assistant de configuration propose un bouton **Nouvelle connexion** qui ouvre la même fenêtre.
 
-Pour modifier le compte plus tard :
+Pour modifier la connexion plus tard :
 
-1. Dans **Connections**, ouvre le modèle du compte avec **Edit model** (modifier le modèle).
+1. Dans **Connexions**, ouvre le modèle de la connexion avec **Modifier le modèle**.
 2. Choisis le service, saisis sa clé et sélectionne les modèles de musique et d'effets sonores. La musique SunoAPI nécessite aussi une URL de rappel HTTPS publique. Un serveur personnalisé a besoin des chemins de ses points d'accès.
 3. Active **Sound-effect generation** (génération d'effets sonores), **Music generation** (génération de musique) ou les deux.
-4. Enregistre le compte. Consulte la [configuration des fournisseurs et ses limites](../connections/providers-reference.md#music--sound-effects).
+4. Enregistre la connexion. Consulte la [configuration des fournisseurs et ses limites](../connections/providers-reference.md#music--sound-effects).
 
 Active ensuite la génération quand tu crées une partie :
 
-1. À l'étape **Features** de l'assistant de configuration, repère la carte **Game audio**.
-2. Sous le choix du compte, choisis ton compte ou garde **Use the default music & sound effects account** (utiliser le compte de musique et d'effets sonores par défaut).
+1. Sur la page de configuration **Nouvelle partie**, clique sur **Plus d'options** et repère **Audio du jeu** sous **Fonctionnalités**.
+2. Sous le choix de la connexion, choisis ta connexion ou garde **Utiliser la connexion Musique et effets sonores par défaut**.
 3. Laisse **Sound effects** (effets sonores) et **Music** activés, ou désactive celui dont tu ne veux pas.
 
-Chaque interrupteur nécessite que la fonction correspondante soit activée dans le compte choisi. Un compte Audio réservé à la parole n'est pas utilisé pour la génération.
+Chaque interrupteur nécessite que la fonction correspondante soit activée dans la connexion choisie. Une connexion audio réservée à la parole n'est pas utilisée pour la génération.
 
 Pendant la partie :
 

@@ -101,7 +101,7 @@ Veja [Bloqueado depois de atualizar](../REMOTE_ACCESS.md#locked-out-after-updati
 
 **O Safari continua mostrando uma compilação antiga.** Recarregue a página. Se ela ainda parecer antiga, reinstale o PWA com os passos acima.
 
-**O aplicativo da Tela de Início fecha ou fica em branco durante a geração.** Abra-o de novo e volte ao chat. Um servidor saudável continua trabalhando: as respostas do chat e as solicitações de imagem do Illustrator continuam rodando no servidor, e o chat reaberto se atualiza quando elas terminam. **Stop** (parar) continua cancelando a geração no chat selecionado. Se a tela em branco continuar voltando, informe o problema junto com os seus Support Diagnostics.
+**O aplicativo da Tela de Início fecha ou fica em branco durante a geração.** Abra-o de novo e volte ao chat. Um servidor saudável continua trabalhando: as respostas do chat e as solicitações de imagem do Illustrator continuam rodando no servidor, e o chat reaberto se atualiza quando elas terminam. **Parar** continua cancelando a geração no chat selecionado. Se a tela em branco continuar voltando, informe o problema junto com os seus Support Diagnostics.
 
 **Uma faixa vermelha avisa que os salvamentos vão falhar em silêncio.** Esse é um aviso de confiança de rede vindo do servidor, e não um problema do seu iPhone ou iPad. O dono do servidor precisa confiar no seu endereço. Veja [Acesso remoto](../REMOTE_ACCESS.md#why-is-my-save-blocked-csrf).
 

@@ -10,7 +10,7 @@ Welchen Tarif du brauchst:
 
 ## Eine Abo-Verbindung hinzufügen
 
-Bevor du anfängst: Die CLI muss auf dem Rechner installiert und angemeldet sein, auf dem der Marinara-Server läuft. Das ist nicht das Handy oder der Browser, mit dem du Marinara ansiehst. Läuft Marinara auf einem anderen Rechner oder in Docker, erledige die Schritte 1 und 2 dort. Die `npm`-Befehle brauchen Node.js, das du hast, wenn du Marinara aus dem Quellcode installiert hast. Siehe [Installation](../INSTALLATION.md).
+Bevor du anfängst: Die CLI muss auf dem Rechner installiert und angemeldet sein, auf dem der Marinara-Server läuft. Das ist nicht das Handy oder der Browser, mit dem du Marinara ansiehst. Läuft Marinara auf einem anderen Rechner oder in Docker, erledige die Schritte 1 und 2 dort. In der Desktop-App kannst du für Claude beide Schritte überspringen: Klick stattdessen in Schritt 5 auf **Anmelden**. Die `npm`-Befehle brauchen Node.js, das du hast, wenn du Marinara aus dem Quellcode installiert hast. Siehe [Installation](../INSTALLATION.md).
 
 1. Öffne ein Terminal auf dem Rechner, auf dem Marinara läuft. Ein Terminal ist das Fenster, in das du Befehle eintippst. Unter Windows öffnest du PowerShell, unter macOS das Terminal.
 2. Führ den Installationsbefehl für deinen Dienst aus und danach seinen Anmeldebefehl. Das Programm zeigt seine eigenen Anmeldeschritte, meist eine Webseite, auf der du dich anmeldest.
@@ -30,7 +30,7 @@ curl -fsSL https://x.ai/cli/install.sh | bash
 3. Öffne in Marinara **Bibliothek → Verbindungen** und klick auf **Neue Verbindung**.
 4. Klick im Tab **Text** unter **Subscriptions** (Abonnements) auf deinen Dienst. Diese Dienste tragen die Markierung **Sign in**.
 5. Das Fenster zeigt **Sign in first** und nennt den Befehl. Ein Key-Feld gibt es nicht. Klick auf **Connect** (Verbinden). Marinara testet die Anmeldung. **Connected** bedeutet, dass sie funktioniert.
-6. Wähl ein Modell aus der Liste und klick dann auf **Done** (Fertig). Bei der Grok CLI kannst du das Modell auch leer lassen; dann gilt der eigene Standard der CLI (siehe [Grok CLI (Subscription)](#grok-cli-subscription)).
+6. Setz unter **In … gefunden – verwenden für:** ein Häkchen bei **Main**, damit das von Marinara gefundene Modell deine Chat-Antworten schreibt, und klick auf **Fertig**. Oder klick auf **Überspringen**, um das Konto ohne Aufgabe zu behalten. Um ein weiteres Modell hinzuzufügen, klick beim Konto auf **⋯** und wähle **Modell hinzufügen**. Bei der Grok CLI beginnt die Liste dort mit **Standard**; das nutzt das eigene Standardmodell der CLI (siehe [Grok CLI (Subscription)](#grok-cli-subscription)).
 
 Schick zur Kontrolle eine Nachricht in einem Chat. Kommt eine Antwort, funktioniert es.
 
@@ -55,7 +55,7 @@ Wenn du Marinara aus dem Quellcode auf einem Rechner oder in Docker installierst
 - Der Download ist etwa 190 MB groß und belegt etwa 400 MB Speicherplatz im Datenordner.
 - Er kommt aus der npm-Registry, über deinen [ausgehenden Proxy](../CONFIGURATION.md#outbound-http-proxy), falls du einen eingerichtet hast. Marinara prüft die Datei vor der Verwendung.
 - Bis dahin steht im Fenster, in dem du das Konto hinzufügst, und unter **Provider tests** (Verbindungstests) im Modell-Editor, dass Marinara Claude Code herunterladen wird und wie groß es ist. Während des Downloads zeigen sie den Fortschritt. Eine Nachricht, die du sendest, wartet, bis der Download fertig ist.
-- Anmelden musst du dich trotzdem einmal mit `claude login`, wie in Schritt 2 beim Hinzufügen des Kontos.
+- Anmelden musst du dich trotzdem einmal: mit **Anmelden** im Fenster zum Hinzufügen des Kontos oder mit `claude login`, wie in Schritt 2 beim Hinzufügen des Kontos. Die Schaltfläche erscheint nur im eigenen Fenster der Desktop-App, nicht im Browser.
 
 Schlägt der Download fehl, zeigt der Modell-Editor, was schiefgegangen ist. Klick auf **Try again** (Erneut versuchen) oder installier Claude Code selbst mit `npm i -g @anthropic-ai/claude-code` und teste das Konto noch einmal. Marinara verwendet diese Installation, außer `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` steht auf `false`. Um den Download abzuschalten, setz `CLAUDE_SUBSCRIPTION_DOWNLOAD_CLI=false` (siehe [Integrationen und Extras](../CONFIGURATION.md#integrations-and-extras)).
 
@@ -67,7 +67,7 @@ Ist die Einstellung aus, nutzt Claude seinen eigenen Standard für dein Konto. S
 
 ### Fast mode
 
-**Fast mode → Use Claude Code fast-mode routing** ist standardmäßig aus. Lass es aus. Die Option fragt bei Claude Code eine schnellere Modellklasse an, doch laut App bieten aktuelle Modelle so etwas nicht mehr. Einschalten bringt also nichts und kann zusätzlichen Aufwand verursachen. Versuchst du, sie einzuschalten, erscheint ein Dialogfenster mit dem Titel **Turn on fast mode?**. Klick auf **Keep it off** (ausgeschaltet lassen).
+**Schnellmodus → Fast-Mode-Routing von Claude Code verwenden** ist standardmäßig aus. Lass es aus. Die Option fordert bei Claude Code schnellere Antworten vom selben Modell an. Nicht jedes Modell hat einen Schnellmodus, und dafür können zusätzlich zu deinem Abo Kosten anfallen. Die Antworten werden dadurch nicht besser. Versuchst du, sie einzuschalten, erscheint ein Dialogfenster mit dem Titel **Turn on fast mode?**. Klick auf **Ausgeschaltet lassen**.
 
 ### Modell-Routing prüfen
 
@@ -90,7 +90,7 @@ Wie lange Codex vor der Antwort nachdenkt, stellst du so ein: Öffne **Modell be
 Dieser Dienst führt die Grok CLI auf dem Marinara-Rechner aus. Zwei Dinge sind anders als bei anderen Diensten:
 
 - Er beherrscht kein Streaming. Eine Antwort erscheint am Stück statt Wort für Wort.
-- Sein Kontextfenster liegt standardmäßig bei 32.000 Tokens. Tokens sind kleine Textstücke, die Modelle zählen. Große Prompts können an das eigene Zug-Limit der CLI stoßen, deshalb bleibt der Standard niedrig. Am Modell kannst du ein größeres **Max Context Window** (maximales Kontextfenster) einstellen.
+- Sein Kontextfenster liegt standardmäßig bei 32.000 Tokens. Tokens sind kleine Textstücke, die Modelle zählen. Große Prompts können an das eigene Zug-Limit der CLI stoßen, deshalb bleibt der Standard niedrig. Am Modell kannst du ein größeres **Maximales Kontextfenster** einstellen.
 
 Im Modell-Editor lässt **Use the Grok CLI default** (Standard der Grok CLI verwenden) das Modell leer, sodass die CLI ihr eigenes wählt. Der Editor nennt `grok-composer-2.5-fast` als meist sicherstes Modell für Roleplay, weil Marinara die CLI im Headless-Modus ausführt und Groks eigene Tools, Gedächtnis, Websuche, Pläne und Subagents dabei abgeschaltet sind.
 

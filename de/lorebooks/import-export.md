@@ -49,7 +49,7 @@ Ein importiertes Lorebook funktioniert sofort mit Schlüsselwörtern. Nutzt du d
 
 | Format | Was du bekommst | Wofür |
 | --- | --- | --- |
-| **Marinara Native** | Jedes Feld der Einträge und jeden Ordner. Die Datei endet auf `.marinara.json`. | Ein Lorebook in eine andere Marinara-Installation bringen. |
+| **Marinara-Format** | Jedes Feld der Einträge und jeden Ordner. Die Datei endet auf `.marinara.json`. | Ein Lorebook in eine andere Marinara-Installation bringen. |
 | **Compatible JSON** | Eine ordnerlose World-Info-Datei, die auf `.json` endet. Einige Marinara-eigene Details gehen verloren. | Andere Roleplay-Tools. |
 | **Markdown** | Eine Überschrift `## Name` pro Eintrag mit einer Zeile `Keys:`. | Lesen und Bearbeiten in einem Texteditor. |
 | **CSV** | Eine Tabelle mit den Spalten name, keys, content, folder, enabled, constant und probability. | Viele Einträge in einer Tabellenkalkulation bearbeiten. |
@@ -58,10 +58,10 @@ Ein importiertes Lorebook funktioniert sofort mit Schlüsselwörtern. Nutzt du d
 
 1. Klick auf der Seite **Lorebooks** auf **Auswählen** (das Häkchen neben dem Titel). Im klassischen Panel **Lorebooks** klickst du auf das Häkchen-Symbol.
 2. Hak jedes Lorebook an, das du exportieren willst.
-3. Klick in der Leiste unten auf **Export** (Exportieren). Das Fenster **Lorebook exportieren** öffnet sich.
+3. Klick auf **Exportieren**. Die Schaltfläche zeigt, wie viele du ausgewählt hast. Das Fenster **Lorebook exportieren** öffnet sich.
 4. Wähle ein Format. Dein Browser lädt ein ZIP mit einer Datei pro Lorebook in diesem Format herunter, etwa `marinara-lorebooks.zip`.
 
-Ist nur ein Lorebook ausgewählt, erhältst du dessen Datei ohne ZIP. Um ein ZIP wieder einzulesen, importiere es im Fenster **Lorebook importieren**. Nimm **Marinara Native**, damit alle Felder und Ordner zurückkommen.
+Ist nur ein Lorebook ausgewählt, erhältst du dessen Datei ohne ZIP. Um ein ZIP wieder einzulesen, importiere es im Fenster **Lorebook importieren**. Nimm **Marinara-Format**, damit alle Felder und Ordner zurückkommen.
 
 <a id="import-entries-from-markdown-or-csv"></a>
 

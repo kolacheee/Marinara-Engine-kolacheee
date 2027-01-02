@@ -1,6 +1,6 @@
 # Colores del personaje y Estadísticas de Roleplay
 
-Las pestañas **Colors** (Colores) y **Stats** (Estadísticas) aparecen tanto en el Character Editor como en el Persona Editor. Los colores cambian cómo se ve un personaje o una persona en el chat. Las estadísticas configuran valores que puedes seguir, como la salud o el hambre.
+Las pestañas **Colores** y **Estadísticas** aparecen tanto en el editor de personajes como en el editor de personas. Los colores cambian cómo se ve un personaje o una persona en el chat. Las estadísticas configuran valores que puedes seguir, como la salud o el hambre.
 
 ## La pestaña Colors
 
@@ -10,9 +10,9 @@ La pestaña **Colors** define tres colores: el color del nombre, el color del di
 2. Haz clic en la pestaña **Colors**.
 3. Una tarjeta **Preview** (Vista previa) en vivo muestra un nombre y una burbuja de mensaje de ejemplo, con los campos de color debajo. La vista previa se actualiza a medida que cambias cada color, antes de guardar.
 
-### Extract Colors from Avatar
+### Extraer colores del avatar
 
-**Extract Colors from Avatar** (Extraer colores del avatar) elige los tres colores a partir de la imagen del avatar. Antes de que exista un avatar, el botón está desactivado y dice **Upload an avatar first** (Sube primero un avatar). Después puedes seguir cambiando cualquier color a mano.
+**Extraer colores del avatar** elige los tres colores a partir de la imagen del avatar. Antes de que exista un avatar, el botón está desactivado y dice **Sube primero un avatar**. Después puedes seguir cambiando cualquier color a mano.
 
 <a id="the-three-colors"></a>
 
@@ -68,7 +68,7 @@ Haz clic en **Add** (Agregar) para crear una reserva o un atributo, y en la X de
 
 Los chats de Roleplay y las partidas Legacy usan estas estadísticas. Un chat nuevo de Roleplay inicia las barras de seguimiento del personaje a partir de las reservas, y un encuentro de Roleplay toma sus HP máximos de una reserva de HP. Una tirada de dados de Roleplay añade una bonificación del atributo que nombra, por lo que también cuenta un atributo personalizado como Sanity. Las partidas MRPG nunca crean una ficha a partir de ellas.
 
-En el diseño nuevo, las reservas, los atributos y los campos de seguimiento tienen su propia sección **Roleplay Stats** (Estadísticas de Roleplay), aparte de **Game Mode**. En una tarjeta que todavía no tenga ninguno, añádela con **+ Roleplay Stats** en la barra izquierda del editor. Las barras de estado de una persona también están en su sección **Roleplay Stats**.
+En el diseño nuevo, las reservas, los atributos y los campos de seguimiento tienen su propia sección **Estadísticas de Roleplay**, aparte de **Modo de juego**. En una tarjeta que todavía no tenga ninguno, añádela con **+ Estadísticas de Roleplay** en la barra izquierda del editor. Las barras de estado de una persona también están en su sección **Estadísticas de Roleplay**.
 
 ### Estadísticas de la persona
 
@@ -141,7 +141,7 @@ Un chat que ya tiene campos de la persona conserva su propia lista cuando cambia
 
 ### Elecciones MRPG en una tarjeta
 
-Ambas pestañas **Estadísticas** tienen una sección **Modo de juego** con un bloque **MRPG**, para partidas con clases MRPG (todas las partidas nuevas). Cada partida genera de nuevo las estadísticas MRPG de cada personaje, por lo que la tarjeta no contiene números, solo tres elecciones. Un asistente guiado las pide paso a paso:
+Ambas pestañas **Estadísticas** tienen un bloque **MRPG**, para partidas con clases MRPG (todas las partidas nuevas sin un conjunto de reglas). Cada partida genera de nuevo las estadísticas MRPG de cada personaje, por lo que la tarjeta no contiene números, solo tres elecciones. Un asistente guiado las pide paso a paso:
 
 1. **Tree** (Árbol): el árbol en el que empieza el personaje. **Auto** lo deduce de la descripción y la personalidad de la tarjeta, y muestra qué árbol da como resultado.
 2. **Strong in** (Fuerte en): hasta dos estadísticas que crecen más rápido para este personaje. El asistente muestra qué hace cada estadística.
@@ -152,13 +152,13 @@ Cada elección se conserva en cuanto la haces. Usa **Back** (Atrás), **Next** (
 
 Las opciones **Fuerte en** y **Débil en** hacen que algunas estadísticas tengan más o menos probabilidades de crecer en cada partida. El árbol hermano del personaje depende de su temperamento en la partida, no de la tarjeta. Consulta [Game Mode: clases MRPG](../game/mrpg-classes.md#choose-a-characters-trees).
 
-Las **Roleplay Stats** (Estadísticas de Roleplay) debajo del bloque son las reservas y los atributos descritos arriba. Los chats de Roleplay y las partidas Legacy los usan. Una partida MRPG usa el bloque MRPG en su lugar y nunca crea una ficha a partir de ellos.
+Las **Estadísticas de Roleplay** son las reservas y los atributos descritos arriba. Los chats de Roleplay y las partidas Legacy los usan. Una partida MRPG usa el bloque MRPG en su lugar y nunca crea una ficha a partir de ellos.
 
 <a id="game-mode-icon"></a>
 
-### Icono de Game Mode
+### Icono del modo Game
 
-Ambas pestañas **Stats** tienen un bloque **Icono de Game Mode**. Define la imagen de la ficha redonda de este personaje o persona en el tablero durante un combate de Game Mode. Una ficha pequeña junto a las opciones muestra cómo se verá en el tablero.
+Ambas pestañas **Estadísticas** tienen un bloque **Icono de Game Mode**. Define la imagen de la ficha redonda de este personaje o persona en el tablero durante un combate del modo Game. Una ficha pequeña junto a las opciones muestra cómo se verá en el tablero.
 
 - **Avatar** es la opción predeterminada. Usa el avatar, o las iniciales cuando no hay avatar.
 - **Custom image** (Imagen personalizada) usa una imagen de la galería de la propia tarjeta. Elige una de las que se muestran ahí, o sube una nueva, que se añade a la galería. Guarda la tarjeta una vez antes de usar esta opción.
@@ -170,7 +170,7 @@ La misma imagen se muestra para este personaje en los demás estilos de combate.
 
 ### Fichas de conjuntos de reglas
 
-Cuando hay instalado un conjunto de reglas de Game Mode, como 5e (SRD 5.1), ambas pestañas **Stats** incluyen un bloque **Ruleset sheets** (Fichas de conjuntos de reglas) debajo de las secciones anteriores. Tiene una entrada desplegable por cada conjunto de reglas instalado. También aparece cuando una tarjeta todavía conserva una ficha de un conjunto de reglas que ya no tienes.
+Cuando hay instalado un conjunto de reglas del modo Game, como 5e (SRD 5.1), ambas pestañas **Estadísticas** incluyen un bloque **Fichas de conjuntos de reglas** debajo de las secciones anteriores. Tiene una entrada desplegable por cada conjunto de reglas instalado. También aparece cuando una tarjeta todavía conserva una ficha de un conjunto de reglas que ya no tienes.
 
 Una ficha es la configuración inicial de ese personaje para ese conjunto de reglas. Una partida nueva con ese conjunto de reglas toma una copia. Los cambios hechos dentro de una partida se quedan en esa partida y nunca vuelven a la tarjeta.
 
@@ -201,7 +201,7 @@ La pestaña **Stats** define el estado inicial del chat. Los agentes solo actual
 | **Barras de estado de la persona** | El agente **Persona Stats**, después de cada mensaje. |
 | **Pools** de la persona, como HP | El agente **Persona Stats**, cuando **RPG pools** (Reservas RPG) está activado en sus **Persona fields** (Campos de la persona). Cada chat empieza con los valores de aquí. |
 | **Campos personalizados del tracker** | En los personajes, el agente **Character Tracker**. En tu persona, el agente **Persona Stats**, si **Custom fields** está activado en **Persona fields**. |
-| **Roleplay Stats** (Estadísticas de Roleplay), como STR y DEX | Ningún agente. Se envían con la tarjeta para el combate y Game Mode, y para las tiradas opcionales en Roleplay o Game Mode. |
+| **Estadísticas de Roleplay**, como STR y DEX | Ningún agente. Se envían con la tarjeta para el combate y el modo Game, y para las tiradas opcionales en Roleplay o el modo Game. |
 
 Si no activas el agente correspondiente, los valores de los trackers se quedan en los predeterminados que definiste. La pestaña **Stats** por sí sola no actualiza nada durante el juego. Para activar estos agentes, consulta [Referencia de agentes descargables](../agents/built-in-agents.md).
 

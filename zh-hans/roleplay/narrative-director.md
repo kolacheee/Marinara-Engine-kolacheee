@@ -4,9 +4,9 @@ Narrative Director 是一个智能体（跟着回复一起运行的帮手），�
 
 ## 把 Narrative Director 加进聊天
 
-开始之前：从 **Agents → Agent organizer**(智能体 → Agent organizer) 安装 **Narrative Director**(叙事导演)。
+开始之前：从 **资料库 → 智能体** 安装 **叙事导演**。
 
-1. 用聊天里的滑块按钮打开 **Chat settings**(聊天设置)，进入 **Agents**(智能体)。
+1. 打开右上角的 **聊天设置**，进入 **智能体**。
 2. 开启 **Enable agents**(启用智能体)，然后添加 **Narrative Director** 智能体。
 
 这时消息框上方会出现 **Push story** 按钮，**Agents** 里也会出现一张 **Narrative Director** 卡片。在你使用 **Push story** 或开启 **Secret plot** 之前，这个智能体什么都不做。

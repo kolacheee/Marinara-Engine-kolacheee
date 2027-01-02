@@ -2,7 +2,7 @@
 
 Las expresiones animadas son animaciones cortas en bucle que puedes usar como sprites (imagen del personaje) de retrato de un personaje. Un sprite es la imagen del personaje de pie que Marinara muestra durante un chat. Un sprite de expresión normal es una imagen fija, como una cara feliz. Una expresión animada se reproduce en su lugar y se guarda como un GIF, un archivo de imagen que reproduce una animación corta en bucle por sí solo.
 
-Marinara crea una expresión animada en dos pasos. Le pide a una conexión de **Video generation** (Generación de video) un clip corto de la expresión y luego convierte el clip en un GIF en bucle en tu computadora. Una vez guardada, funciona como cualquier otro sprite. El agente descargable **Expression Engine** la muestra cuando la escena pide esa emoción. Consulta [Sprites de personaje](../characters/sprites.md) y [Referencia de agentes descargables](../agents/built-in-agents.md).
+Marinara crea una expresión animada en dos pasos. Le pide a una conexión de **Generación de video** un clip corto de la expresión y luego convierte el clip en un GIF en bucle en tu computadora. Una vez guardada, funciona como cualquier otro sprite. El agente descargable **Expression Engine** la muestra cuando la escena pide esa emoción. Consulta [Sprites de personaje](../characters/sprites.md) y [Referencia de agentes descargables](../agents/built-in-agents.md).
 
 <a id="before-you-start"></a>
 
@@ -25,14 +25,14 @@ Instala ffmpeg de modo que tu sistema pueda encontrarlo, o define la variable de
 
 Usas el mismo generador de sprites que para los sprites fijos.
 
-1. Abre el **Character Editor** (Editor de personaje) de un personaje, o el **Persona Editor** (Editor de persona) de una persona.
+1. Abre el **Editor de personaje** de un personaje, o el **Editor de persona** de una persona.
 2. Haz clic en la pestaña **Imágenes** y luego en **Sprites** en su parte superior. En **Sprites del personaje**, elige la categoría **Expresiones faciales**.
 3. Haz clic en **Añadir sprites** y luego en **Generar sprite**. El generador se abre en lugar de la lista de sprites.
 4. Marca **Generate animated portraits**. El generador cambia al modo animado. El selector de imagen se convierte en un selector de video, y Marinara crea una expresión a la vez, cada una como un clip independiente.
 5. Elige tu conexión de video.
 6. Rellena **Descripción del aspecto** para que el servicio sepa cómo se ve el personaje.
 7. Elige las expresiones que quieres generar.
-8. Haz clic en **Generate Animated Portrait** para una expresión, o en **Generate Animated Portraits** para varias.
+8. Haz clic en **Generar retrato animado** para una expresión, o en **Generar retratos animados** para varias.
 
 Mientras se ejecuta la generación, ves "Generating animated portrait GIFs...". Cuando termina, revisa los resultados y haz clic en el botón de guardar para añadirlos al personaje o a la persona. Si una expresión falla, Marinara conserva las que se completaron y muestra la lista de los nombres que fallaron para que puedas reintentarlos.
 
@@ -53,8 +53,8 @@ A los sprites fijos se les puede quitar el fondo para que el personaje flote sob
 ## Solución de problemas
 
 - **La generación falla con un mensaje sobre ffmpeg**: instala ffmpeg o define `FFMPEG_PATH`. Consulta [Antes de empezar](#before-you-start).
-- **El selector dice que no se encontraron conexiones de video**: añade una primero. Consulta [Generación de video de escena](scene-video.md).
-- **El botón Generate Sprite está desactivado**: en algunos dispositivos, como algunas instalaciones de Android y Termux, Marinara no puede cargar su biblioteca de imágenes. Eso desactiva toda la generación de sprites, incluidas las expresiones animadas.
+- **La página dice Necesita un modelo de video**: añade primero una conexión de video. Consulta [Generación de video de escena](scene-video.md).
+- **El botón Generar sprite está desactivado**: en algunos dispositivos, como algunas instalaciones de Android y Termux, Marinara no puede cargar su biblioteca de imágenes. Eso desactiva toda la generación de sprites, incluidas las expresiones animadas.
 - **El GIF guardado todavía muestra un fondo**: es lo esperado. Consulta [Los fondos no se quitan](#backgrounds-are-not-removed).
 
 ## Guías relacionadas

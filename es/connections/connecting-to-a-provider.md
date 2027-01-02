@@ -78,7 +78,7 @@ Algunos servicios usan un inicio de sesión en tu computadora en lugar de una cl
 
 <a id="adding-a-music--sound-effects-connection"></a>
 
-### Añadir una conexión de Música y efectos de sonido
+### Añadir una conexión de música y efectos de sonido
 
 Una conexión de **Música y efectos de sonido** compone música y efectos de sonido para Game Mode, las **Señales de sonido** de Roleplay y agentes como Gacha Forge. Es independiente de las conexiones de voz que leen los mensajes en voz alta.
 
@@ -160,7 +160,7 @@ Un chat nuevo usa tu modelo **Main**. Para darle a un chat un modelo distinto, h
 - **Buscar en todas las conexiones o pegar un ID de modelo…** busca en todas las conexiones. **Browse** (Explorar) abre la lista completa de una conexión.
 - **Igual que el principal** quita la elección propia del chat. **Shuffle** (Aleatorio) elige un modelo distinto cada vez.
 
-Una elección cambia solo ese chat. Un modelo que eliges de la lista completa de una conexión (**Todos los modelos**) no se agrega a tus modelos: el chat simplemente lo prueba. Una nota sobre el cuadro de mensaje, en el dispositivo donde lo elegiste, muestra **Probando** y el modelo, con **Marcar con estrella** (agregarlo a tus modelos), **Ajustar** (agregarlo y abrir sus ajustes) y **Deshacer**. La nota desaparece después de la siguiente respuesta del chat o cuando la cierras. Después de elegir uno de tus propios modelos, un mensaje ofrece **Make it my Main model** (Convertirlo en mi modelo principal) y **Undo** (Deshacer). Para dejar de mostrarlo, desactiva **Configuración → Chateando → Información del mensaje → Mostrar aviso de cambio de modelo**. En Game Mode el campo se llama **Game Master model** (Modelo del Game Master).
+Una elección cambia solo ese chat. Un modelo que eliges de la lista completa de una conexión (**Todos los modelos**) no se agrega a tus modelos: el chat simplemente lo prueba. Una nota sobre el cuadro de mensaje, en el dispositivo donde lo elegiste, muestra **Probando** y el modelo, con **Estrella** (agregarlo a tus modelos), **Ajustar** (agregarlo y abrir sus ajustes) y **Deshacer**. La nota desaparece después de la siguiente respuesta del chat o cuando la cierras. Después de elegir uno de tus propios modelos, un mensaje ofrece **Establecer como mi modelo Principal** y **Deshacer**. Para dejar de mostrarlo, desactiva **Configuración → Chateando → Información del mensaje → Mostrar aviso de cambio de modelo**. En Game Mode el campo se llama **Modelo del Game Master**.
 
 ## Errores comunes
 

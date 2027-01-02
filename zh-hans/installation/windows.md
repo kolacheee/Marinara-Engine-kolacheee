@@ -38,6 +38,8 @@
 
 如果 Marinara 已经在运行，快捷方式会在浏览器里重新打开它。如果正在运行的版本与文件夹里的版本不同（比如切换版本之后），启动脚本会显示 *“A different version of Marinara Engine is still running”*，并要求先关闭旧的控制台窗口，避免误打开错误的版本。`staging` 或 `ui/...` 这样的测试分支会从 GitHub 上对应的分支获取更新。
 
+<a id="install-from-source"></a>
+
 ## 从源码安装
 
 如果更愿意自己敲命令，或者想用 staging(测试版) 版本，就选这种方式。

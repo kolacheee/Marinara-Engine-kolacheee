@@ -6,7 +6,7 @@
 
 この連携は、Home Assistantの中にインストールして、Marinaraサーバーと結び付ける小さなソフトウェアです。初回セットアップで、次のものを自動で作ります。ツールのアドレスをコピーしたり、ツールを手作業で設定したりする必要はありません。
 
-- Presetsパネルの**Tools**(ツール)タブに、スマートホーム用のツール。[カスタムツールと関数呼び出し](../extending/custom-tools.md)を参照してください。
+- カスタムツール内のスマートホーム用のツール(チャットの**チャット設定 → 関数呼び出し**の**関数**一覧)。[カスタムツール](../extending/custom-tools.md)を参照してください。
 - **Home Assistant**という名前のエージェント1つ。チャットと並行して動くAIのヘルパーです。[エージェント: チャットを支えるAIヘルパー](../agents/agents-overview.md)を参照してください。
 - Home Assistant側からMarinaraを監視、操作するための、Home Assistantのエンティティー(デバイス、センサー、コントロール)。
 
@@ -54,7 +54,7 @@ WEBHOOK_LOCAL_URLS_ENABLED=true
 
 うまくいかなかった場合: Marinaraに到達できないと、Home Assistantはエラーを表示します。[トラブルシューティング](#troubleshooting)を参照してください。
 
-成功すると、連携はHome Assistantに専用のWebhookを登録します。さらに、そのWebhookを指すツールをMarinaraの**Tools**タブに作り、有効なツールをすべて列挙した**Home Assistant**エージェントを作り、後述のエンティティーを作ります。
+成功すると、連携はHome Assistantに専用のWebhookを登録します。さらに、そのWebhookを指すツールをMarinaraの**ライブラリー → カスタムツール**ページに作り、有効なツールをすべて列挙した**Home Assistant**エージェントを作り、後述のエンティティーを作ります。
 
 ## エージェントをチャットに追加する
 
@@ -162,7 +162,7 @@ Webhookの呼び出しがブロックされている可能性が高いです。`
 
 ### ツールがToolsに出てこない
 
-**Marinara sync HA tools**を押すか、Home Assistantを再起動してから、Presetsパネルの**Tools**タブを確認します。
+**Marinara sync HA tools**を押すか、Home Assistantを再起動してから、チャットの**チャット設定 → 関数呼び出し → 関数を追加**を確認します。
 
 Home Assistantが別のデバイスで動いている場合、正しい管理者用シークレットがないとMarinaraはツールを拒否します。そのときは、Home Assistantの**Settings → System → Repairs**にMarinaraの返答が表示されます。連携の**Configure**をクリックし、**Admin secret**にシークレットを入力して、もう一度**Marinara sync HA tools**を押してください。
 
@@ -180,7 +180,7 @@ http://<homeassistant-ip>:8123/api/webhook/<webhook-id>
 
 ## アンインストール
 
-Home Assistantの**Settings → Devices & Services → Marinara Engine**(設定 → デバイスとサービス → Marinara Engine)で連携を削除します。これでエンティティーは消えます。Marinaraの**Tools**タブにあるツールと**Home Assistant**エージェントは残ります。不要であれば、Marinaraで手動で削除してください。
+Home Assistantの**設定 → Devices & Services → Marinara Engine**で連携を削除します。これでエンティティーは消えます。Marinaraの**ライブラリー → カスタムツール**ページにあるツールと**Home Assistant**エージェントは残ります。不要であれば、Marinaraで手動で削除してください。
 
 ## 関連ガイド
 

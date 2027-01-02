@@ -8,7 +8,7 @@
 
 Gallery에는 하위 탭이 두 개 있습니다.
 
-- **Images**(이미지)에는 업로드한 그림이 들어갑니다.
+- **Images**(이미지)에는 업로드하거나 AI로 만든 그림이 들어갑니다.
 - **Videos**(동영상)에는 업로드한 동영상과 함께, 이 캐릭터와 연결된 장면 동영상과 영상 통화 클립이 들어갑니다.
 
 채팅 자체의 갤러리는 다릅니다. 그쪽에는 해당 채팅 하나에만 속하는 장면 삽화와 생성된 첨부 파일이 들어갑니다. 잠깐 쓰고 마는 장면 그림은 채팅 갤러리에, 오래 두고 쓸 그림은 여기에 보관하세요.
@@ -35,7 +35,7 @@ Gallery의 **Generate with AI**(AI로 생성)는 이미지 생성 연결로 이 
 
 | 유형 | 만들어지는 것 |
 | --- | --- |
-| **Character sheet**(캐릭터 시트) | **Character Sheet**(캐릭터 시트) 섹션에서와 같은 방식으로 저장되는 참조 시트입니다. |
+| **Character sheet**(캐릭터 시트) | **Character sheet**(캐릭터 시트) 섹션에서와 같은 방식으로 저장되는 참조 시트입니다. |
 | **Background**(배경) | 카드의 시나리오를 바탕으로 시작하는 가로로 넓은 장소 그림입니다. Gallery에 저장되고 채팅 배경으로 지정됩니다. |
 | **Sticker sheet**(스티커 시트) | 스티커 여러 개가 담긴 그림 한 장을 스티커마다 별도 그림으로 자릅니다. |
 | **Emoji sheet**(이모지 시트) | 같은 방식으로 작은 얼굴 이모지를 만듭니다. |
@@ -47,7 +47,7 @@ Gallery의 **Generate with AI**(AI로 생성)는 이미지 생성 연결로 이 
 3. 스티커나 이모지 시트라면 **Stickers to draw**(그릴 스티커) 또는 **Emoji to draw**(그릴 이모지)에 이름을 쉼표로 구분해 나열하세요. 시트 하나에 최대 16개까지 들어갑니다.
 4. 스티커와 이모지는 아바타나 [캐릭터 시트](sprites.md#character-sheet)를 바탕으로 그릴 수 있습니다: 원하는 쪽의 체크박스를 켜세요.
 5. **Generate**(생성)를 클릭하세요.
-6. **Save as Background**, **Save Stickers**, **Save Emoji** 또는 **Save as Character Sheet**(캐릭터 시트로 저장)를 클릭하세요.
+6. **Save as background**, **Save stickers**, **Save emoji** 또는 **Save as character sheet**(캐릭터 시트로 저장)를 클릭하세요.
 
 <a id="choose-reference-pictures"></a>
 
@@ -82,7 +82,7 @@ Gallery의 **Generate with AI**(AI로 생성)는 이미지 생성 연결로 이 
 1. **Images → Gallery**를 열고 **Images**를 선택하세요.
 2. 이미지 왼쪽 위 모서리의 작은 태그 버튼을 클릭하세요. 툴팁에는 **Tag as emoji or sticker**(이모지 또는 스티커로 태그 지정)가 표시됩니다.
 3. **Make emoji** 또는 **Make sticker**를 클릭하세요.
-4. **Custom Emoji** 또는 **Custom Sticker** 창에서 이름을 입력하고 확인하세요.
+4. **Custom emoji** 또는 **Custom sticker** 창에서 이름을 입력하고 확인하세요.
 
 이름은 소문자, 숫자, 밑줄로 1자에서 32자까지 쓸 수 있습니다. 다른 문자는 자동으로 변환되므로 "Big Grin"은 `big_grin`이 됩니다.
 
@@ -110,13 +110,13 @@ Gallery의 **Generate with AI**(AI로 생성)는 이미지 생성 연결로 이 
 
 채팅에서 그린 그림은 채팅 Gallery의 사람 모양 버튼으로 이곳에 옮길 수 있습니다. [채팅 갤러리](../chats/chat-gallery.md#per-image-actions)를 참고하세요.
 
-**Marinara Native**로 내보내면 갤러리의 모든 지정 정보(이모지, 스티커, 배경)가 유지됩니다.
+**Marinara native**로 내보내면 갤러리의 모든 지정 정보(이모지, 스티커, 배경)가 유지됩니다.
 
 <a id="describe-pictures"></a>
 
 ## 그림 설명하기
 
-갤러리의 모든 이미지에 어떤 모습인지 짧은 설명을 붙일 수 있습니다. Conversation 채팅은 태그한 이모지와 스티커의 설명을 사용해 어떤 항목을 제시할지 고릅니다([이모지와 스티커에 설명 붙이기](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers) 참고). 설명은 이미지와 함께 저장되며 **Marinara Native** 내보내기에도 포함됩니다.
+갤러리의 모든 이미지에 어떤 모습인지 짧은 설명을 붙일 수 있습니다. Conversation 채팅은 태그한 이모지와 스티커의 설명을 사용해 어떤 항목을 제시할지 고릅니다([이모지와 스티커에 설명 붙이기](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers) 참고). 설명은 이미지와 함께 저장되며 **Marinara native** 내보내기에도 포함됩니다.
 
 - 직접 쓰려면 이미지 왼쪽 위 모서리의 태그 버튼을 클릭하고 **Add description**(설명 추가)을 고르세요. 바꾸려면 **Edit description**(설명 편집)을 고르세요.
 - AI로 쓰려면 **Select images**(이미지 선택)를 클릭하고 그림을 고른 다음 **Describe with AI**(AI로 설명 작성)를 클릭하세요. **Image reading**(이미지 판독) 모델이 각각을 보고 짧은 설명을 씁니다. 이미 설명이 있는 그림이 있으면 설명이 없는 그림만 작성할지, 모두 다시 작성할지 고르세요.
@@ -139,23 +139,23 @@ Gallery의 **Generate with AI**(AI로 생성)는 이미지 생성 연결로 이 
 
 작동하는 곳은 다음과 같습니다.
 
-- 캐릭터 카드의 **First Message**(첫 메시지), **Alternate greetings**, **Example Dialogue**(예시 대화). 편집하는 동안 해당 필드의 Markdown 미리보기에 이미지가 표시됩니다.
+- 캐릭터 카드의 **First message**(첫 메시지), **Alternate greetings**, **Example dialogue**(예시 대화). 편집하는 동안 해당 필드의 Markdown 미리보기에 이미지가 표시됩니다.
 - Roleplay(롤플레이)와 Conversation 모드에서 캐릭터가 보내는 모든 메시지.
 - 그룹 채팅. 여러 화자가 포함된 답변에서는 `self`를 화자마다 해석합니다. 화자의 갤러리에 파일이 없으면 Marinara가 채팅에 있는 다른 캐릭터를 채팅 순서대로 확인합니다. 두 캐릭터가 같은 파일 이름을 가지고 있으면 화자 자신의 이미지가 우선합니다.
 
 작동하지 않는 곳은 다음과 같습니다.
 
-- **내가 쓴 메시지**. 말하는 캐릭터가 없으므로 `self` 참조는 깨진 이미지로 표시됩니다. 캐릭터의 이미지를 직접 올리려면 채팅 에셋 브라우저의 삽입 기능을 쓰세요. 이 기능은 완전한 `card://characters/<id>/...` 형식으로 적어 줍니다.
+- **내가 쓴 메시지**. 말하는 캐릭터가 없으므로 `self` 참조는 깨진 이미지로 표시됩니다. 캐릭터의 이미지를 직접 올리려면 채팅의 **Gallery** 검색란에 입력한 다음 그림을 클릭하세요. 그러면 완전한 `card://characters/<id>/...` 형식으로 적어 줍니다.
 - **시스템 메시지**. Markdown 이미지를 표시하지 않으므로 참조가 글자 그대로 보입니다.
 - **페르소나 갤러리**. 내 메시지에는 화자가 없으므로 페르소나 형식인 `card://personas/<id>/gallery/<file>`을 쓰세요.
 
-완전한 링크에는 캐릭터의 내부 id가 들어 있고, 캐릭터를 가져올 때 id가 새로 생성되므로 캐릭터를 공유받은 사람에게는 완전한 링크가 깨집니다. `self` 형식에는 id가 없습니다. 갤러리 이미지가 파일 이름을 유지한 채 내보내기 안에 함께 들어가므로 **Marinara Native** 내보내기와 가져오기 후에도 작동합니다. **Compatible PNG Card**와 **Compatible JSON** 내보내기에는 갤러리가 들어가지 않으므로, 그렇게 공유하면 어떤 갤러리 참조도 작동하지 않습니다. 캐릭터가 갤러리 이미지를 쓴다면 **Marinara Native**를 사용하세요.
+완전한 링크에는 캐릭터의 내부 id가 들어 있고, 캐릭터를 가져올 때 id가 새로 생성되므로 캐릭터를 공유받은 사람에게는 완전한 링크가 깨집니다. `self` 형식에는 id가 없습니다. 갤러리 이미지가 파일 이름을 유지한 채 내보내기 안에 함께 들어가므로 **Marinara native** 내보내기와 가져오기 후에도 작동합니다. **Compatible PNG card**와 **Compatible JSON** 내보내기에는 갤러리가 들어가지 않으므로, 그렇게 공유하면 어떤 갤러리 참조도 작동하지 않습니다. 캐릭터가 갤러리 이미지를 쓴다면 **Marinara native**를 사용하세요.
 
 <a id="save-web-images-from-greetings"></a>
 
 ### 인사말의 웹 이미지 저장하기
 
-많은 카드가 인사말에 다른 웹사이트의 이미지를 표시하는데, 이런 링크는 깨질 수 있습니다. **First Message**나 **Alternate greetings**에 웹 이미지가 있으면 **Dialogue & greetings**(대화 & 그리팅)에 **Save images locally**(이미지를 로컬에 저장) 버튼이 있습니다.
+많은 카드가 인사말에 다른 웹사이트의 이미지를 표시하는데, 이런 링크는 깨질 수 있습니다. **First message**나 **Alternate greetings**에 웹 이미지가 있으면 **Dialogue & greetings**(대화 & 그리팅)에 **Save images locally**(이미지를 로컬에 저장) 버튼이 있습니다.
 
 1. **Card**(카드) 탭을 열고 **Dialogue & greetings**를 찾으세요.
 2. **Save images locally**를 클릭하세요. Marinara가 이미지를 Gallery로 다운로드하고 각 링크를 `card://self/gallery/...` 참조로 바꿉니다.

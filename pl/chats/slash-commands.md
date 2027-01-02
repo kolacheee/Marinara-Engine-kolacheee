@@ -9,7 +9,7 @@ Komenda slash to skrót wpisywany w polu wiadomości, zaczynający się od `/`, 
 
 Jeśli komendy nie da się wykonać, na przykład z powodu literówki w imieniu, Marinara podaje przyczynę i przywraca w polu wpisany tekst razem z załączonymi plikami. Popraw go i wyślij jeszcze raz.
 
-Zaraz po wpisaniu `/` nad polem pojawia się menu pasujących komend. Każdy wiersz pokazuje format komendy i krótki opis. Kliknij wiersz, aby wstawić komendę do pola, dopisz resztę tekstu i wyślij. Wiersz pozostaje widoczny, gdy wpiszesz spację po nazwie komendy, więc nadal możesz odczytać jej format. Pierwsze naciśnięcie <kbd>Enter</kbd> tylko zamyka wtedy menu. Tekst zastępczy pola też przypomina o komendach: **Write your response, / for commands** w trybie Roleplay i "Message @Alice, / for commands" w trybie Conversation. Menu przycisku plusa obok pola pokazuje najczęstsze komendy, a większość z nich otwiera formularz, który wpisuje komendę za ciebie. Zobacz [Menu przycisku plusa](sending-and-streaming.md#the-plus-menu). W obu trybach są to między innymi `/hide`, `/unhide`, `/goto`, `/scene` i `/prompt`. W Roleplay dochodzą `/as`, `/dm`, `/html` i komendy `/impersonate`.
+Zaraz po wpisaniu `/` nad polem pojawia się menu pasujących komend. Każdy wiersz pokazuje format komendy i krótki opis. Kliknij wiersz, aby wstawić komendę do pola, dopisz resztę tekstu i wyślij. Wiersz pozostaje widoczny, gdy wpiszesz spację po nazwie komendy, więc nadal możesz odczytać jej format. Pierwsze naciśnięcie <kbd>Enter</kbd> tylko zamyka wtedy menu. Tekst zastępczy pola też przypomina o komendach: **Napisz odpowiedź · / – komendy** w trybie Roleplay i "Message @Alice, / for commands" w trybie Conversation. Na telefonie pole jest na to zbyt wąskie, więc jego tekst zastępczy to tylko **Wiadomość…** albo **Napisz**; wpisanie `/` nadal otwiera menu. Menu przycisku plusa obok pola pokazuje najczęstsze komendy, a większość z nich otwiera formularz, który wpisuje komendę za ciebie. Zobacz [Menu przycisku plusa](sending-and-streaming.md#the-plus-menu). W obu trybach są to między innymi `/hide`, `/unhide`, `/goto`, `/scene` i `/prompt`. W Roleplay dochodzą `/as`, `/dm`, `/html` i komendy `/impersonate`.
 
 W tabelach format każdej komendy podano w jej wierszu. Zastąp etykiety w nawiasach kwadratowych, takie jak `[name]` lub `[range]`, własnymi wartościami i nie wpisuj samych nawiasów. Argumenty oznaczone `(optional)` można pominąć. Znak `|` rozdziela alternatywy. Wiele komend ma krótsze aliasy, na przykład `/cont` zamiast `/continue`. Aby zobaczyć wszystkie komendy w aplikacji, wpisz:
 
@@ -17,9 +17,9 @@ W tabelach format każdej komendy podano w jej wierszu. Zastąp etykiety w nawia
 /help
 ```
 
-Część komend działa w przeglądarce i nic nie kosztuje. Inne proszą model o napisanie tekstu, co korzysta z twojego konta i może zużywać tokeny (jednostki, które usługi liczą i rozliczają).
+Część komend działa w przeglądarce i nic nie kosztuje. Inne proszą model o napisanie tekstu, co korzysta z twojego połączenia i może zużywać tokeny (jednostki, które usługi liczą i rozliczają).
 
-Komendy slash działają w polach wiadomości trybów Conversation i Roleplay. W trybie Game działa tylko samo `/illustrate` (lub `/ill`) bez zakresu i promptu, i to tylko wtedy, gdy ilustracje Game są skonfigurowane z kontem do generowania obrazów. Wszystko inne, co zaczyna się od ukośnika, zostaje wysłane jako zwykły tekst. W trybach Roleplay i Conversation komendy `/photo`, `/illustrate`, `/selfie` i `/video` wymagają agenta Illustrator i pojawiają się tylko wtedy, gdy jest zainstalowany.
+Komendy slash działają w polach wiadomości trybów Conversation i Roleplay. W trybie Game działa tylko samo `/illustrate` (lub `/ill`) bez zakresu i promptu, i to tylko wtedy, gdy ilustracje Game są skonfigurowane z połączeniem do generowania obrazów. Wszystko inne, co zaczyna się od ukośnika, zostaje wysłane jako zwykły tekst. W trybach Roleplay i Conversation komendy `/illustrate`, `/selfie` i `/video` wymagają agenta Illustrator i pojawiają się tylko wtedy, gdy jest zainstalowany.
 
 Kilka komend korzysta z numerów wiadomości. Marinara liczy od pierwszej wiadomości w czacie jako numeru 1. Z tych numerów korzystają `/goto`, `/hide` i `/unhide`. Opcja **Show message numbers** (pokazywanie numerów wiadomości) je wyświetla. Zobacz [Działania na wiadomości](messages.md#message-display-toggles).
 
@@ -31,7 +31,9 @@ Te komendy działają w trybach Conversation i Roleplay.
 | --- | --- |
 | `/help` | Wypisuje wszystkie komendy slash. |
 | `/send` | Wysyła wiadomość w imieniu twojej persony, nie prosząc o odpowiedź. Makra zostają wypełnione, tak jak przy **Send**. Format: `/send [message]`. |
-| `/continue` | Dopisuje tekst do ostatniej odpowiedzi AI, bez nowej wiadomości. Także `/cont`. Opcja **Settings → General → Responses → Add a new line before /continue text** (ustawienia, ogólne, odpowiedzi, nowa linia przed tekstem z /continue) decyduje o tym, czy tekst zaczyna się po pustej linii, czy w miejscu przerwania. |
+| `/continue` | Dopisuje tekst do ostatniej odpowiedzi AI, bez nowej wiadomości. Także `/cont`. Opcja **Ustawienia → Czatowanie → Odpowiedzi → Dodawaj nowy wiersz przed tekstem Pisz dalej** decyduje o tym, czy tekst zaczyna się po pustej linii, czy w miejscu przerwania. |
+| `/swipe` | Tworzy nowy swipe ostatniej odpowiedzi AI, tak jak **Wygeneruj ponownie** i `/swipe` w aplikacji SillyTavern. Tekst z pola wiadomości nie służy jako wskazówka. Zobacz [Ponowne generowanie, kontynuowanie i ponawianie](messages.md#regenerate-continue-and-retry). |
+| `/del` | Usuwa ostatnią wiadomość albo kilka ostatnich, tak jak `/del` w aplikacji SillyTavern. Najpierw pyta, tak jak **Usuń**: dla jednej wiadomości otwiera okno **Usuń wiadomość**, a dla większej liczby pasek zaznaczania z zaznaczonymi wiadomościami, na którym klikasz **Usuń zaznaczone**. Format: `/del [count (optional)]`. Zobacz [Usuwanie wiadomości](messages.md#delete-a-message). |
 | `/goto` | Przewija czat do wiadomości o podanym numerze. Także `/jump`, `/scroll`. Format: `/goto [number]`. |
 | `/hide` | Ukrywa wiadomości przed modelem w kolejnych turach. Format: `/hide [range] [name (optional)]`. |
 | `/unhide` | Znowu wysyła ukryte wiadomości do modelu. Format: `/unhide [range] [name (optional)]`. |
@@ -83,6 +85,7 @@ Komenda `/remind` przyjmuje czas z jednostką `h` (godziny), `m` (minuty) lub `s
 | `/impersonate_draft` | Wpisuje odpowiedź persony do pola wiadomości, aby poprawić ją przed wysłaniem. Niczego nie publikuje. Także `/impd`, `/imp_draft`. Format: `/impersonate_draft [direction (optional)]`. |
 | `/impersonate_post` | Od razu pisze i publikuje odpowiedź persony, niezależnie od ustawienia **Result goes to**. Także `/impp`, `/imp_post`. Format: `/impersonate_post [direction (optional)]`. |
 | `/impersonate_prompt` | Ustawia instrukcję, z której `/impersonate` korzysta w tym czacie. Także `/imp_prompt`. Format: `/impersonate_prompt [prompt or reset]`. |
+| `/note` | Tylko Roleplay. Ustawia notatkę autora tego czatu, tak jak `/note` w aplikacji SillyTavern. Bez tekstu pokazuje notatkę. Także `/authors_note`. Format: `/note [text (optional)]`. Zobacz [Notatki autora](../roleplay/getting-started.md#authors-notes). |
 
 Większość z nich sprawdza się najlepiej w trybie Roleplay. Komendy `/impersonate` nie są dostępne w trybie Conversation.
 

@@ -13,7 +13,7 @@ Um card também pode fazer perguntas do personagem. As respostas a elas são sal
 ## Configurar o recurso como autor
 
 1. Abra o personagem no Character editor. Veja [Criando e editando personagens](creating-and-editing-characters.md).
-2. Abra a seção **Player setup**, no grupo **How they talk** (como falam).
+2. Em **Neste card**, clique em **+ Configuração do jogador** (no layout clássico, abra a aba **Configuração do jogador** ao lado de **Card**).
 3. Ative o botão liga/desliga **Ask players these questions** (fazer estas perguntas aos jogadores). Um guia curto, **How player setup works** (como o Player setup funciona), aparece abaixo do botão.
 
 Desativar o botão esconde os campos do Player setup, mas mantém o que você escreveu.
@@ -54,7 +54,7 @@ Use `{{#if}}` para mostrar um texto só para algumas respostas:
 {{#if knowsHer == yes}}Grew up next door to {{char}}. {{relationToAna}}{{/if}}
 ```
 
-Uma pergunta que só aparece dentro de um `{{#if}}` só é feita quando a condição é verdadeira. Aqui, `relationToAna` é uma pergunta de acompanhamento que aparece quando o jogador responde **yes**. As comparações ignoram maiúsculas e minúsculas.
+Uma pergunta que só aparece dentro de um `{{#if}}` só é feita quando a condição é verdadeira. Aqui, `relationToAna` é uma pergunta de acompanhamento que aparece quando o jogador responde **Sim**. As comparações ignoram maiúsculas e minúsculas.
 
 `{{user}}` e `{{char}}` continuam como macros na persona criada. Outras macros (marcadores que Marinara preenche, como `{{random}}` para um número aleatório ou `{{time}}` para a hora) são preenchidas uma única vez, quando a persona é criada, ou ficam vazias se não tiverem valor nesse momento.
 

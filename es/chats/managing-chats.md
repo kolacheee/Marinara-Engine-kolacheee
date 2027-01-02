@@ -33,7 +33,7 @@ Para recuperar un chat, abre **Archived chats**, haz clic en el ⋯ de la fila y
 Antes de empezar: añade al menos una conexión en **Connections** (Conexiones). Consulta [Cómo conectarte a un proveedor de IA](../connections/connecting-to-a-provider.md).
 
 1. Haz clic en la pestaña del modo que quieras.
-2. Haz clic en **New** (Nuevo) en la parte superior de la lista. Su tooltip es **New Conversation**, **New Roleplay** o **New Game**, según la pestaña. También puedes iniciar uno desde **Conversation**, **Roleplay** o **Game** en Home.
+2. Haz clic en **Nuevo** en la parte superior de la lista. Su tooltip es **Nueva conversación**, **Nuevo roleplay** o **Nueva partida**, según la pestaña. También puedes iniciar uno desde **Conversation**, **Roleplay** o **Game** en Home.
 
 Marinara crea el chat y abre su página de configuración en una pestaña nueva: una página con las opciones principales y **Más opciones** para el resto. Consulta [Modo Conversation: primeros pasos](../conversation/getting-started.md), [Modo Roleplay: primeros pasos](../roleplay/getting-started.md) y [Game Mode: primeros pasos](../game/getting-started.md). Hasta que termines la configuración, el chat no aparece en la lista. Si sales de la configuración y eliges conservarlo, aparece como **Configuración sin terminar**, para que puedas volver a él. El chat empieza con el nombre **Nueva conversación**, **Nuevo roleplay** o **Nueva partida**. Una vez que eliges sus personajes, toma sus nombres, como **Luna** o **Luna, Sam**, tanto si lo iniciaste desde la pantalla de inicio como desde la lista de Chats o la página de un personaje. Si otro chat ya tiene ese nombre, el nuevo se numera: **Luna (2)**, **Luna (3)**. El modo no forma parte del nombre, porque todas las listas lo muestran al lado. Si fijaste una configuración de chat predeterminada para Conversation o Roleplay, Marinara la aplica al chat nuevo. Consulta [Configuraciones de chat](settings-profiles.md).
 
@@ -72,8 +72,8 @@ El chat desaparece de la lista de inmediato y aparece durante unos segundos un m
 
 Si el chat tiene varias ramas, un cuadro de diálogo dice cuántas y ofrece dos opciones:
 
-- **Delete This Branch Only** (Eliminar solo esta rama) quita la rama en la que hiciste clic.
-- **Delete All N branches** (Eliminar las N ramas) quita todas las ramas del grupo.
+- **Eliminar solo esta rama** quita la rama en la que hiciste clic.
+- **Eliminar las N ramas** quita todas las ramas del grupo.
 
 Para gestionar las ramas sin eliminar el chat, consulta [Ramas de chat](branches.md).
 
@@ -101,7 +101,7 @@ Las carpetas agrupan chats dentro de una pestaña de modo.
 | Para hacer esto | Haz esto |
 | --- | --- |
 | Renombrar una carpeta | Elige **Cambiar nombre** en el menú ⋯ de la fila de la carpeta (o haz clic derecho en la fila de la carpeta), haz doble clic o doble toque en ella, o enfócala y pulsa <kbd>F2</kbd>. Un nombre vacío se ignora. |
-| Eliminar una carpeta | Elige **Eliminar carpeta** en el menú ⋯ de la fila de la carpeta, o haz clic derecho en la fila de la carpeta. Aparece un cuadro de diálogo **Delete Folder** (Eliminar carpeta) cuando la carpeta contiene chats. Los chats pasan a la carpeta superior, o al nivel superior, y no se eliminan. |
+| Eliminar una carpeta | Elige **Eliminar la carpeta** en el menú ⋯ de la fila de la carpeta, o haz clic derecho en la fila de la carpeta. Aparece un cuadro de diálogo **Eliminar la carpeta** cuando la carpeta contiene chats. Los chats pasan a la carpeta superior, o al nivel superior, y no se eliminan. |
 | Crear una carpeta dentro de otra | Elige **Nueva subcarpeta** en el menú ⋯ de la fila de la carpeta. Las carpetas se pueden anidar hasta seis niveles: consulta [Carpetas dentro de carpetas](../characters/library-organization.md#folders-inside-folders). |
 | Mover una carpeta dentro de otra | Elige **Mover carpeta** en el menú ⋯ de la fila de la carpeta y elige su destino, o arrástrala sobre el nombre de la otra carpeta. |
 | Reordenar las carpetas | Arrastra una carpeta hacia arriba o hacia abajo. El menú de orden cambia a **Custom** (Personalizado). |

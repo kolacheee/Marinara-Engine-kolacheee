@@ -30,7 +30,7 @@ Marinara 会沿用文件自带的日期作为创建日期。
 
 [Chub](https://chub.ai/lorebooks) 上分享的世界书可以直接导入，无需先保存文件。如果手机应用直接在手机上运行 Marinara，**Download** 显示为灰色，请改为导入世界书文件。
 
-1. 打开 **Library → Lorebooks**(资料库 → 世界书)，点击顶部的 **Browse online**(在线浏览)。（在经典布局中，打开 **Lorebooks** 面板，点击 **Download**(下载)。）Card Browser 会打开，标题是 **Browse lorebooks online**(在线浏览世界书)。
+1. 打开 **资料库 → 世界书**，点击顶部的 **在线浏览**。（在经典布局中，打开 **世界书** 面板，点击 **下载**。）Card Browser 会打开，标题是 **在线浏览世界书**。
 2. 搜索、排序或按标签筛选，然后点击一本世界书。它的页面会显示描述和前 30 个条目。点击条目即可阅读。
 3. 在 **Imported tags**(导入的标签) 下选择 **All tags**(全部标签)、**No tags**(无标签) 或 **Existing only**(仅现有标签)（只保留你的世界书已经使用的标签）。
 4. 点击 **Import**。世界书及其全部条目、图片和选定的标签会出现在 **Lorebooks** 页面。
@@ -49,7 +49,7 @@ Chub 无法筛除成人世界书，所以它们始终不会被隐藏。标签中
 
 | 格式 | 得到什么 | 用途 |
 | --- | --- | --- |
-| **Marinara Native**(Marinara 原生格式) | 所有条目字段和文件夹。文件名以 `.marinara.json` 结尾。 | 把世界书搬到另一个 Marinara 安装实例。 |
+| **Marinara 原生** | 所有条目字段和文件夹。文件名以 `.marinara.json` 结尾。 | 把世界书搬到另一个 Marinara 安装实例。 |
 | **Compatible JSON**(兼容 JSON) | 不带文件夹的 World Info 文件，文件名以 `.json` 结尾。部分 Marinara 独有的细节会丢失。 | 其他角色扮演工具。 |
 | **Markdown** | 每个条目一个 `## Name` 标题，下面带一行 `Keys:`。 | 在文本编辑器里阅读和编辑。 |
 | **CSV** | 一张电子表格，包含 name、keys、content、folder、enabled、constant 和 probability 列。 | 在电子表格里编辑大量条目。 |
@@ -58,10 +58,10 @@ Chub 无法筛除成人世界书，所以它们始终不会被隐藏。标签中
 
 1. 在**世界书**页面上，点击**选择**（标题旁的勾选图标）。在经典布局的**世界书**面板里，点击勾选图标。
 2. 勾选每本想导出的世界书。
-3. 点击底部栏里的 **Export**(导出)。**导出世界书** 窗口会打开。
+3. 点击 **导出**，按钮上会显示已选数量。**导出世界书** 窗口会打开。
 4. 选择格式。浏览器会下载一个 zip，例如 `marinara-lorebooks.zip`，里面每本世界书对应一个所选格式的文件。
 
-只选中一本世界书时，下载的是该世界书的文件，不打包成 zip。要把 zip 导入回来，在 **Import lorebook** 窗口中导入它。使用 **Marinara Native**，才能保留所有字段和文件夹。
+只选中一本世界书时，下载的是该世界书的文件，不打包成 zip。要把 zip 导入回来，在 **导入世界书** 窗口中导入它。使用 **Marinara 原生**，才能保留所有字段和文件夹。
 
 <a id="import-entries-from-markdown-or-csv"></a>
 

@@ -33,7 +33,7 @@ Pour rétablir un chat, ouvre **Archived chats**, clique sur le ⋯ de la ligne 
 Avant de commencer : ajoute au moins une connexion dans **Connections** (Connexions). Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
 1. Clique sur l'onglet du mode voulu.
-2. Clique sur **Nouveau** en haut de la liste. Son infobulle est **New Conversation**, **New Roleplay** ou **New Game**, selon l'onglet. Tu peux aussi en lancer un depuis **Conversation**, **Roleplay** ou **Game** sur l'accueil.
+2. Clique sur **Nouveau** en haut de la liste. Son infobulle est **Nouvelle conversation**, **Nouveau roleplay** ou **Nouvelle partie**, selon l'onglet. Tu peux aussi en lancer un depuis **Conversation**, **Roleplay** ou **Game Mode** sur l'accueil.
 
 Marinara crée le chat et ouvre sa page de configuration dans un nouvel onglet : une page avec les choix principaux et **Plus d'options** pour le reste. Voir [Mode Conversation : premiers pas](../conversation/getting-started.md), [Mode Roleplay : premiers pas](../roleplay/getting-started.md) et [Game Mode : premiers pas](../game/getting-started.md). Tant que tu n'as pas terminé la configuration, le chat reste hors de la liste. Si tu quittes la configuration en choisissant de le garder, il apparaît sous **Configuration inachevée**, pour que tu puisses y revenir. Le chat commence avec le nom **Nouvelle conversation**, **Nouveau roleplay** ou **Nouvelle partie**. Une fois ses personnages choisis, il prend leurs noms, par exemple **Luna** ou **Luna, Sam**, que tu l'aies démarré depuis l'accueil, la liste Chats ou la page d'un personnage. Si un autre chat porte déjà ce nom, le nouveau est numéroté : **Luna (2)**, **Luna (3)**. Le mode ne fait pas partie du nom, car chaque liste l'affiche à côté du nom. Si tu as épinglé une configuration de chat par défaut pour Conversation ou Roleplay, Marinara l'applique au nouveau chat. Voir [Configurations de chat](settings-profiles.md).
 
@@ -72,8 +72,8 @@ Le chat disparaît aussitôt de la liste et un message **… déplacé dans Supp
 
 Si le chat a plusieurs branches, la boîte de dialogue indique combien et propose deux choix :
 
-- **Delete This Branch Only** (supprimer seulement cette branche) retire la branche sur laquelle tu as cliqué.
-- **Delete All N branches** (supprimer les N branches) retire toutes les branches du groupe.
+- **Supprimer uniquement cette branche** retire la branche sur laquelle tu as cliqué.
+- **Supprimer les N branches** retire toutes les branches du groupe.
 
 Pour gérer les branches sans supprimer le chat, voir [Branches de chat](branches.md).
 

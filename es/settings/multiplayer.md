@@ -1,6 +1,6 @@
 # Multijugador
 
-Comparte una sesión nueva de Conversation, Roleplay o Game mode con amigos. Cada participante ejecuta su propio Marinara. Solo el anfitrión necesita una cuenta de IA para las respuestas. Puedes usar un chat existente para la configuración, pero sus mensajes, notas y memorias siguen siendo privados.
+Comparte una sesión nueva de Conversation, Roleplay o Game mode con amigos. Cada participante ejecuta su propio Marinara. Solo el anfitrión necesita una conexión de IA para las respuestas. Puedes usar un chat existente para la configuración, pero sus mensajes, notas y memorias siguen siendo privados.
 
 > **Advertencia:** Juega solo con gente en la que confíes. El anfitrión puede ver tu dirección de red, conservar lo que compartes y enviarlo a sus servicios de IA. Nunca compartas datos de inicio de sesión, API keys (claves de API) ni información personal, ni instales archivos, extensiones o clientes que te proporcione un anfitrión.
 

@@ -13,7 +13,7 @@
 ## 작성자로서 설정하기
 
 1. Character editor에서 캐릭터를 여세요. [캐릭터 만들기와 편집](creating-and-editing-characters.md)을 참고하세요.
-2. **How they talk**(말하는 방식) 그룹에서 **Player setup** 섹션을 여세요.
+2. **On this card**(이 카드에 적용)에서 **+ Player setup**(+ 플레이어 설정)을 클릭하세요. 클래식 레이아웃에서는 **Card** 옆의 **Player setup** 탭을 여세요.
 3. **Ask players these questions**(플레이어에게 이 질문 묻기)를 켜세요. 스위치 아래에 짧은 **How player setup works**(Player setup 작동 방식) 안내가 나타납니다.
 
 스위치를 끄면 Player setup 필드가 숨겨지지만 작성한 내용은 유지됩니다.
@@ -54,7 +54,7 @@ Role: {{player}} is a {{class}} sworn to {{faction}}.
 {{#if knowsHer == yes}}Grew up next door to {{char}}. {{relationToAna}}{{/if}}
 ```
 
-`{{#if}}` 안에만 나오는 질문은 그 조건이 참일 때만 묻습니다. 이 예시에서 `relationToAna`는 플레이어가 **yes**라고 답하면 나타나는 후속 질문입니다. 비교할 때는 대소문자를 무시합니다.
+`{{#if}}` 안에만 나오는 질문은 그 조건이 참일 때만 묻습니다. 이 예시에서 `relationToAna`는 플레이어가 **Yes**라고 답하면 나타나는 후속 질문입니다. 비교할 때는 대소문자를 무시합니다.
 
 `{{user}}`와 `{{char}}`는 만들어진 페르소나에 매크로 그대로 남습니다. 다른 매크로(무작위 숫자를 넣는 `{{random}}`이나 시각을 넣는 `{{time}}`처럼 Marinara가 채워 넣는 자리 표시자)는 페르소나를 만들 때 한 번 채워지며, 그때 값이 없으면 비워 둡니다.
 

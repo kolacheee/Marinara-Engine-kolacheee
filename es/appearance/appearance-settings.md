@@ -23,7 +23,7 @@ En un teléfono, **Configuración → Apariencia** es una lista de las secciones
 | --- | --- |
 | **Appearance** | **Theme** (Tema), **Temas CSS**, **Fuentes y tamaño del texto**, **Accessibility** (Accesibilidad), **Colores del texto**, **Layout** (Distribución), **Effects** (Efectos), **Backgrounds** (Fondos), **Botones y ventanas del chat** |
 | **Conversation** | **Distribución de Conversation**, **Horarios y zona horaria**, **Fondo de Conversation** |
-| **Roleplay** | **Panel de trackers**, **Mensajes de Roleplay**, **Avatars** (Avatares), **Visual Novel** (Novela visual) |
+| **Roleplay** | **Panel de trackers**, **Mensajes de Roleplay**, **Avatares**, **Novela visual** |
 | **Game** | **Texto del juego**, **Arte del juego**, **Recursos del juego** |
 
 Para empezar de cero, haz clic en **Restablecer apariencia** en la parte inferior de **Theme**. Restablece el aspecto a los valores predeterminados de Marinara, borra el fondo del chat actual y desactiva cualquier tema personalizado.
@@ -39,7 +39,7 @@ En la distribución clásica, estas secciones están en la pestaña **Appearance
 | **Look on this device** (Aspecto en este dispositivo) | **Same as my other devices** (Igual que en mis otros dispositivos), la opción predeterminada, comparte tu estilo visual, colores, fuente y tema personalizado con todos los dispositivos. **Only this device** (Solo este dispositivo) da a este dispositivo un aspecto propio, por ejemplo, claro en el teléfono y oscuro en la computadora. |
 | **Esquema de color** | **Dark** (el predeterminado), **Light**, **Follow system** (Seguir el sistema) o **Follow time of day** (Seguir la hora del día), que cambia según el reloj de este dispositivo a las horas que elijas. |
 | **Puntero del ratón personalizado** | Está activado de forma predeterminada. Usa el cursor de Marinara con el color de acento. Desactívalo para usar el cursor de tu sistema o para dejar que un tema personalizado lo configure. |
-| **Color de acento** | Botones, iconos activos, anillos de foco, resaltes y contornos. El predeterminado es **Marinara Gradient** (Degradado de Marinara), una mezcla de rosa, naranja y cian. |
+| **Color de acento** | Botones, iconos activos, anillos de foco, resaltes y contornos. El predeterminado es **Degradado de Marinara**, una mezcla de rosa, naranja y cian. |
 | **Pulso del acento** | Hace que el acento se aclare y oscurezca suavemente, o recorra los colores de un degradado. Está activado de forma predeterminada en el escritorio y desactivado en los teléfonos. |
 | **Modo RGB** | Hace que el acento recorra un arcoíris. Tu **Color de acento** guardado se mantiene como está. Está desactivado de forma predeterminada. |
 | **Tint menus with the accent color** (Teñir los menús con el color de acento) | Desactivado de forma predeterminada. Aplica una capa translúcida de tu acento sobre cada menú, lista y ventana emergente, también en teléfonos. Sigue **Pulso del acento** y **Modo RGB**; si ninguno está activado y el acento es un degradado, usa el color principal del degradado. |
@@ -85,6 +85,7 @@ La app guarda esta elección en el dispositivo donde la hiciste. No está en tus
 En un teléfono con los tamaños más grandes, las pantallas dejan espacio para el texto más grande. Los botones de la barra superior dejan de crecer y el título del chat muestra el símbolo del modo sin su código corto (**CO**, **RP** o **GM**). Los botones **Conversation**, **Roleplay** y **Game** de Inicio se distribuyen en más filas en lugar de recortar sus nombres. **Chats recientes** muestra el modo de cada chat con su símbolo, lo que deja espacio para el nombre del chat en hasta dos líneas.
 
 - **Tamaño de letra del chat** es un control deslizante para el texto de los mensajes del chat, de 12 px a 72 px. El predeterminado es 16 px. El tamaño mostrado corresponde al tamaño de visualización Predeterminado; un **Tamaño de visualización** mayor o menor escala el texto del chat junto con el resto de la app.
+- **Tamaño de las imágenes del chat** determina el tamaño de las imágenes en los mensajes de Conversation y Roleplay: **Pequeño**, **Mediano**, **Grande** (el predeterminado) o **Completo**, que no tiene límite de altura. Con **Completo**, las imágenes en el texto del mensaje también ocupan todo su ancho. Para ajustar un chat por separado, coloca el cursor sobre una imagen (en un teléfono, toca el mensaje), selecciona el botón **Tamaño de las imágenes** en su esquina y elige un tamaño. Ese chat conserva entonces su propio tamaño. Si una tarjeta define el estilo de una imagen, se conserva tal como lo escribió la tarjeta.
 
 ## Accesibilidad
 
@@ -103,7 +104,7 @@ En un teléfono con los tamaños más grandes, las pantallas dejan espacio para 
 Cada color tiene su propio valor para Dark y Light, y su nombre termina en **(Oscuro)** o **(Claro)** según el esquema que estés usando.
 
 - **Color del texto del chat** es el color principal del texto de los mensajes. El predeterminado es `#d4d4d4` en Dark y `#1a1025` en Light.
-- **Color de diálogo predeterminado** da color al diálogo entrecomillado cuando un personaje o una persona no tiene su propio Dialogue Highlight Color. Los colores de la tarjeta tienen prioridad. Mientras **Apply preset colors** (aplicar colores del preset) está activado en **Botones y ventanas del chat**, el diálogo usa el color del texto de ese estilo.
+- **Color de diálogo predeterminado** da color al diálogo entrecomillado cuando un personaje o una persona no tiene su propio color de resaltado del diálogo. Los colores de la tarjeta tienen prioridad. Mientras **Aplicar colores del preset** está activado en **Botones y ventanas del chat**, el diálogo usa el color del texto de ese estilo.
 - **Color del texto de la interfaz del chat** fija el texto de los controles alrededor del chat: los widgets del tracker, las etiquetas de las carpetas, las descripciones de la configuración y las ventanas abiertas desde los botones del chat. Tiene los mismos valores predeterminados que **Color del texto del chat**.
 - **Contorno del texto** añade un contorno para que el texto siga siendo legible sobre fondos recargados. Fija el color y un **Width** (ancho) de 0 a 5 px. El predeterminado es 0,5 px, y 0 lo desactiva. En **Claro**, no se dibuja el contorno negro predeterminado (hacía que el texto oscuro pareciera en negrita); elige un color de contorno para Claro si quieres usar uno.
 
@@ -160,13 +161,13 @@ Temas ya preparados y temas que creas o importas. Consulta [Temas de CSS persona
 
 ## Pestaña Conversation
 
-- **Chat Layout** (distribución del chat), en **Distribución de Conversation**, cambia el aspecto de los mensajes de Conversation, con una vista previa en vivo. **Linear** (el predeterminado) muestra filas al estilo de un chat. **Bubbles** muestra burbujas al estilo de una app de mensajería.
+- **Distribución del chat**, en **Distribución de Conversation**, cambia el aspecto de los mensajes de Conversation, con una vista previa en vivo. **Lineal** (el predeterminado) muestra filas al estilo de un chat. **Burbujas** muestra burbujas al estilo de una app de mensajería.
 - **Custom bubble width** (Ancho de burbuja personalizado) (desactivado de forma predeterminada) determina cuánto pueden ensancharse las burbujas en la distribución **Bubbles** en pantallas anchas. Desactivado, una burbuja se limita a un ancho de lectura de unos 65 a 75 caracteres por línea. Actívalo para mostrar un control deslizante de **Bubble width** (Ancho de burbuja) del 40% al 100% del área del chat, que empieza en el 75%; al 100%, las burbujas llenan la fila junto al avatar. Las filas de **Linear** ya usan todo el ancho y no cambian.
 - **Custom message box width** (Ancho del cuadro de mensaje personalizado) (desactivado de forma predeterminada) estrecha el cuadro de mensaje de la parte inferior del chat y lo centra. Actívalo para mostrar un control deslizante de **Message box width** (Ancho del cuadro de mensaje) del 40% al 100% del área del chat, que empieza en el 75%.
 - Los teléfonos y las ventanas de menos de 768 píxeles de ancho conservan los anchos predeterminados en ambos ajustes.
 - **Forma del avatar** es **Circular** o **Square**. El tamaño del avatar no cambia.
 - **Profile pictures on phones** (Fotos de perfil en teléfonos) define las imágenes junto a los mensajes en un teléfono, en todos los modos de chat. **Mini** (el valor predeterminado) coloca una imagen pequeña junto a cada nombre, antes del nombre de un personaje y después del tuyo, para que los mensajes conserven todo el ancho. **Full** (Completa) mantiene la columna de imágenes, y **Off** (Desactivadas) no muestra imágenes. Las tabletas y las computadoras siempre muestran la imagen completa.
-- **Conversation Theme** (tema de Conversation), en **Fondo de Conversation**, fija un degradado de dos colores detrás de cada chat de Conversation. Las pestañas **Dark** y **Light** conservan cada una su propio degradado. Es un valor predeterminado para todos los chats de Conversation, no un ajuste por chat.
+- **Tema de Conversation**, en **Fondo de Conversation**, fija un degradado de dos colores detrás de cada chat de Conversation. Las pestañas **Oscuro** y **Claro** conservan cada una su propio degradado. Es un valor predeterminado para todos los chats de Conversation, no un ajuste por chat.
 
 Los interruptores del menú de swipes están en **Configuración → Chateando → Edición y swipes**.
 
@@ -182,23 +183,23 @@ Los interruptores del menú de swipes están en **Configuración → Chateando �
 | **Custom chat width** (Ancho de chat personalizado) | Fija un ancho propio para la columna de mensajes. | Desactivado |
 | **Opacidad del fondo de los mensajes de Roleplay** | Bájalo para dejar que el fondo se vea a través de las burbujas de mensaje. Tiene prioridad sobre los colores transparentes de las tarjetas y los presets. | 90% |
 | **Expandir mensajes** | Cada mensaje ocupa toda la fila, para que los mensajes cortos se alineen con los largos. | Desactivado |
-| **Hide line under names** (Ocultar la línea bajo los nombres) | Quita la línea fina que hay debajo de los nombres. | Desactivado |
+| **Línea bajo los nombres** | Muestra la línea fina que hay debajo de los nombres. Activado de forma predeterminada. | Desactivado |
 
 **Avatars**
 
 | Ajuste | Qué hace | Predeterminado |
 | --- | --- | --- |
-| Estilo del avatar | **None**, **Small Circles**, **Small Rectangles**, **Glued Side Panel** o **Faded Side Panel** (Panel lateral difuminado), un retrato ancho que se difumina hacia el mensaje. Solo en este dispositivo. | **Small Circles** |
+| Estilo del avatar | **Ninguno**, **Círculos pequeños**, **Rectángulos pequeños**, **Panel lateral pegado** o **Panel lateral difuminado**, un retrato ancho que se difumina hacia el mensaje. Solo en este dispositivo. | **Círculos pequeños** |
 | **Avatares desplazables** | Mantiene los avatares visibles mientras te desplazas por un mensaje largo. | Desactivado |
 | **Avatares rotativos del Narrator**, **Bordes de avatar del Narrator** | El aspecto del avatar del Narrator cuando un narrador habla por un grupo: las imágenes de los miembros se alternan (rotación activada) o aparecen una junto a otra (rotación desactivada). En un teléfono o una tableta en posición vertical, el nombre del Narrator lleva una pequeña imagen con una **N** en su lugar. | |
 | **Message avatar scale** | De 75% a 250%. Solo en este dispositivo. | 100% |
 | **Default sprite scale** | De 50% a 175%. El tamaño de sprite propio de un chat sigue teniendo prioridad. | 100% |
 
-**Visual Novel**
+**Novela visual**
 
-**Visual Novel display** (visualización de novela visual) muestra un párrafo terminado a la vez, con un retrato de diálogo y tus sprites (imágenes del personaje). Fija la visualización de los Roleplays nuevos y de los que no tienen una elección propia. **Auto-play VN paragraphs** (reproducir automáticamente los párrafos de la novela visual), con **Paragraph delay** (pausa entre párrafos), **Dialogue portrait scale** (escala de los retratos de diálogo) y **Full-body sprite scale** (escala de los sprites de cuerpo entero), determina cómo se reproduce.
+**Visualización de novela visual** muestra un párrafo terminado a la vez, con un retrato de diálogo y tus sprites (imágenes del personaje). Fija la visualización de los Roleplays nuevos y de los que no tienen una elección propia. **Reproducir automáticamente los párrafos de la novela visual**, con **Pausa entre párrafos**, **Escala de los retratos de diálogo** y **Escala de los sprites de cuerpo entero**, determina cómo se reproduce.
 
-**Mostrar el razonamiento en los mensajes** y **No contraer el razonamiento** están en **Settings → Chatting → Thinking** (Configuración → Chateando → Razonamiento).
+**Mostrar el razonamiento en los mensajes** y **Mantener el razonamiento desplegado** están en **Configuración → Chateando → Razonamiento**.
 
 ## Pestaña Game
 
@@ -207,10 +208,10 @@ Los interruptores del menú de swipes están en **Configuración → Chateando �
 - **Instantly reveal game text** (Mostrar el texto del juego al instante) omite el efecto de escritura.
 - **Mouse-wheel + click navigation** (Navegación con rueda del ratón y clic) permite avanzar por la historia con el ratón.
 - **Game narration speed** (Velocidad de narración de Game) y **Game auto-play segment delay** (Pausa entre segmentos de la reproducción automática de Game) fijan la velocidad con la que se reproduce y avanza el texto.
-- **Visualización del diálogo de Game**: **Classic Dialogue Box** (el predeterminado) muestra un segmento, con las líneas más antiguas en **Logs**. **History Above Dialogue Box** muestra los segmentos anteriores encima del cuadro.
+- **Visualización del diálogo de Game**: **Cuadro de diálogo clásico** (el predeterminado) muestra un segmento, con las líneas más antiguas en **Registros**. **Historial sobre el cuadro de diálogo** muestra los segmentos anteriores encima del cuadro.
 - **Game text effects** (efectos de texto del juego, activado de forma predeterminada) anima las palabras dramáticas, las MAYÚSCULAS, los apartes y las etiquetas de efectos de texto. Desactívalo para ver el texto sin efectos.
 
-**Arte del juego** tiene dos controles deslizantes: **Dialogue portrait scale** (de 75% a 175%, predeterminado 100%) y **Full-body sprite scale** (de 75% a 275%, predeterminado 135%).
+**Arte del juego** tiene dos controles deslizantes: **Escala de los retratos de diálogo** (de 75% a 175%, predeterminado 100%) y **Escala de los sprites de cuerpo entero** (de 75% a 275%, predeterminado 135%).
 
 **Recursos del juego** se explica en [Recursos del juego](../game/game-assets.md).
 

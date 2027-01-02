@@ -1,6 +1,6 @@
 # Kolory postaci i Statystyki Roleplay
 
-Zakładki **Colors** (kolory) i **Stats** (statystyki) znajdują się zarówno w edytorze postaci, jak i w edytorze persony. Kolory zmieniają wygląd postaci albo persony na czacie. Statystyki ustawiają wartości, które da się śledzić, takie jak zdrowie czy głód.
+Zakładki **Kolory** (kolory) i **Statystyki** (statystyki) znajdują się zarówno w edytorze postaci, jak i w edytorze persony. Kolory zmieniają wygląd postaci albo persony na czacie. Statystyki ustawiają wartości, które da się śledzić, takie jak zdrowie czy głód.
 
 ## Zakładka **Colors**
 
@@ -10,9 +10,9 @@ Zakładka **Colors** ustawia trzy kolory: kolor imienia, kolor dialogu i kolor p
 2. Kliknij zakładkę **Colors**.
 3. Panel **Preview** (podgląd) z podglądem na żywo pokazuje przykładowe imię i dymek wiadomości, a pod nim są pola kolorów. Podgląd odświeża się przy każdej zmianie koloru, jeszcze przed zapisem.
 
-### Przycisk **Extract Colors from Avatar**
+### Przycisk **Pobierz kolory z awatara**
 
-**Extract Colors from Avatar** (pobranie kolorów z awatara) dobiera wszystkie trzy kolory na podstawie obrazka awatara. Zanim awatar zostanie dodany, przycisk jest nieaktywny i ma napis **Upload an avatar first**. Potem każdy kolor nadal da się zmienić ręcznie.
+**Pobierz kolory z awatara** (pobranie kolorów z awatara) dobiera wszystkie trzy kolory na podstawie obrazka awatara. Zanim awatar zostanie dodany, przycisk jest nieaktywny i ma napis **Najpierw prześlij awatar**. Potem każdy kolor nadal da się zmienić ręcznie.
 
 <a id="the-three-colors"></a>
 
@@ -68,7 +68,7 @@ Kliknij **Add** (dodaj), aby dodać pulę albo atrybut, i X w wierszu, aby go us
 
 Z tych statystyk korzystają czaty w trybie Roleplay i gry Legacy. Nowy czat w trybie Roleplay ustawia początkowe paski trackerów postaci na podstawie pul, a starcie w trybie Roleplay bierze jej maksymalne HP z puli HP. Rzut kością w trybie Roleplay dodaje premię z atrybutu wskazanego w rzucie, więc uwzględnia też własne atrybuty, takie jak Poczytalność. Gry MRPG nigdy nie tworzą na ich podstawie arkusza.
 
-W nowym układzie pule, atrybuty i pola trackerów mają własną sekcję **Statystyki Roleplay**, oddzielną od **Game Mode**. Jeśli karta jeszcze jej nie ma, dodaj ją przyciskiem **+ Statystyki Roleplay** na lewym pasku edytora. Paski stanu persony też znajdują się w jej sekcji **Statystyki Roleplay**.
+W nowym układzie pule, atrybuty i pola trackerów mają własną sekcję **Statystyki Roleplay**, oddzielną od **Game**. Jeśli karta jeszcze jej nie ma, dodaj ją przyciskiem **+ Statystyki Roleplay** na lewym pasku edytora. Paski stanu persony też znajdują się w jej sekcji **Statystyki Roleplay**.
 
 ### Statystyki persony
 
@@ -141,7 +141,7 @@ Czat, który ma już pola persony, zachowuje własną listę, gdy zmienisz kart�
 
 ### Wybory MRPG na karcie
 
-Obie zakładki **Statystyki** mają sekcję **Tryb Game** z blokiem **MRPG** dla gier korzystających z klas MRPG (czyli każdej nowej gry). Gra losuje statystyki MRPG każdej postaci od nowa, więc karta nie przechowuje liczb, a tylko trzy wybory. Kreator przeprowadza przez nie krok po kroku:
+Obie zakładki **Statystyki** mają blok **MRPG** dla gier korzystających z klas MRPG (czyli każdej nowej gry bez zestawu zasad). Gra losuje statystyki MRPG każdej postaci od nowa, więc karta nie przechowuje liczb, a tylko trzy wybory. Kreator przeprowadza przez nie krok po kroku:
 
 1. **Tree** (drzewko): drzewko, w którym postać zaczyna. Opcja **Auto** (automatycznie) odczytuje je z opisu i osobowości na karcie oraz pokazuje, które drzewko z nich wynika.
 2. **Strong in** (mocne statystyki): maksymalnie dwie statystyki, które rosną szybciej u tej postaci. Przy każdej statystyce podano jej działanie.
@@ -152,13 +152,13 @@ Każdy wybór jest zachowywany na bieżąco, a przyciski **Back** (wstecz), **Ne
 
 Wybory **Mocne statystyki** i **Słaba statystyka** zwiększają lub zmniejszają szansę wzrostu wybranych statystyk w każdej grze. Siostrzane drzewko postaci zależy od jej temperamentu w grze, a nie od karty. Zobacz [Game Mode: klasy MRPG](../game/mrpg-classes.md#choose-a-characters-trees).
 
-Znajdująca się pod blokiem sekcja **Roleplay Stats** (Statystyki Roleplay) zawiera opisane wyżej pule i atrybuty. Korzystają z nich czaty Roleplay i gry Legacy. Gra MRPG używa zamiast nich bloku MRPG i nigdy nie tworzy na ich podstawie arkusza.
+**Statystyki Roleplay** to opisane wyżej pule i atrybuty. Korzystają z nich czaty Roleplay i gry Legacy. Gra MRPG używa zamiast nich bloku MRPG i nigdy nie tworzy na ich podstawie arkusza.
 
 <a id="game-mode-icon"></a>
 
 ### Ikona trybu Game Mode
 
-Obie zakładki **Stats** mają blok **Ikona trybu Game Mode**. Ustawia on obraz na okrągłym tokenie tej postaci lub persony na planszy podczas walki w trybie Game Mode. Mały token obok opcji pokazuje, co pojawi się na planszy.
+Obie zakładki **Statystyki** mają blok **Ikona trybu Game Mode**. Ustawia on obraz na okrągłym tokenie tej postaci lub persony na planszy podczas walki w trybie Game Mode. Mały token obok opcji pokazuje, co pojawi się na planszy.
 
 - **Avatar** (awatar) to opcja domyślna. Używa awatara, a gdy go nie ma, inicjałów.
 - **Custom image** (własny obraz) używa obrazu z galerii danej karty. Wybierz jeden z pokazanych tam obrazów albo prześlij nowy, który zostanie dodany do galerii. Zanim z tego skorzystasz, zapisz kartę co najmniej raz.
@@ -170,7 +170,7 @@ Ten sam obraz pojawia się dla tej postaci w innych stylach walki. Jeśli usunie
 
 ### Arkusze zestawów zasad
 
-Po instalacji zestawu zasad Game Mode, na przykład 5e (SRD 5.1), obie zakładki **Stats** dostają pod opisanymi wyżej sekcjami blok **Ruleset sheets** (arkusze zestawów zasad). Ma on po jednym rozwijanym wpisie na każdy zainstalowany zestaw. Pojawia się też wtedy, gdy karta nadal przechowuje arkusz zestawu, którego już nie masz.
+Po instalacji zestawu zasad Game Mode, na przykład 5e (SRD 5.1), obie zakładki **Statystyki** dostają pod opisanymi wyżej sekcjami blok **Karty zestawów zasad** (arkusze zestawów zasad). Ma on po jednym rozwijanym wpisie na każdy zainstalowany zestaw. Pojawia się też wtedy, gdy karta nadal przechowuje arkusz zestawu, którego już nie masz.
 
 Arkusz to początkowa konfiguracja tej postaci dla danego zestawu zasad. Nowa gra na tym zestawie bierze jego kopię. Zmiany wprowadzone w grze zostają w tej grze i nigdy nie wracają na kartę.
 
@@ -201,7 +201,7 @@ Zakładka **Stats** ustawia stan początkowy czatu. Agenci aktualizują tylko wa
 | **Paski stanu persony** | Agent **Persona Stats**, po każdej wiadomości. |
 | **Pule** persony, takie jak HP | Agent **Persona Stats**, gdy w jego sekcji **Pola persony** włączona jest opcja **Pule RPG**. Każdy czat zaczyna od wartości zapisanych tutaj. |
 | **Własne pola trackera** | W przypadku postaci agent **Character Tracker**. W przypadku twojej persony agent **Persona Stats**, gdy w **Persona fields** włączone jest **Custom fields**. |
-| **Roleplay Stats** (Statystyki Roleplay), takie jak STR i DEX | Żaden agent. Są wysyłane razem z kartą na potrzeby walki i trybu Game Mode oraz opcjonalnych rzutów w trybie Roleplay lub Game Mode. |
+| **Statystyki Roleplay** (Statystyki Roleplay), takie jak STR i DEX | Żaden agent. Są wysyłane razem z kartą na potrzeby walki i trybu Game Mode oraz opcjonalnych rzutów w trybie Roleplay lub Game Mode. |
 
 Jeśli nie włączysz odpowiedniego agenta, wartości należące do trackerów pozostają na ustawionych przez ciebie wartościach domyślnych. Sama zakładka **Stats** niczego nie aktualizuje w trakcie gry. Sposób włączania tych agentów opisuje przewodnik [Agenci do pobrania: przegląd pakietów](../agents/built-in-agents.md).
 

@@ -7,7 +7,7 @@ Conversation(对话模式) 是即时通讯风格的聊天模式：一个或多�
 **开始之前：** 在 **Connections**(连接) 中添加一个连接（参见[连接 AI 服务商](../connections/connecting-to-a-provider.md)），并至少有一个角色。用户角色是代表你自己的角色卡，可选（参见[用户角色](../characters/personas.md)）。
 
 1. 点击首页的 **Conversation**(对话)。也可以打开聊天列表（右上角的 **Library**(资料库)，再点侧边栏顶部的 **Chats**(聊天)），选择 **Conversation** 选项卡，点击 **New**(新建)。
-2. **New Conversation**(新建对话) 页面会在独立选项卡中打开。点击顶部标题即可为聊天命名（可选）。
+2. **新建对话** 页面会在独立选项卡中打开。点击顶部标题即可为聊天命名（可选）。
 3. 在 **Who**(登场角色) 下，通过 **Messaging**(聊天对象) 选择一个或多个角色，通过 **Your persona**(你的人设) 选择你的用户角色。**Add a random character**(添加随机角色) 会掷骰子，从尚未加入聊天的角色中随机选一个加入。带有问题的角色卡可能会在 **Your persona** 下提供 **Create your persona**(创建你的人设)，并在点击 **开始** 时提问。参见[玩家设置](../characters/interactive-onboarding.md)。
 4. 在 **How they talk**(说话方式) 下，检查 **Model**(模型) 和 **预设**。默认值适用于大多数聊天。
 5. 可选：点击 **More options**(更多选项)，查看 **Messages and commands**(消息与命令)、**Custom prompt**(自定义提示词) 和 **Parameters**(参数)（见下表）。
@@ -29,9 +29,9 @@ Conversation 聊天不会以角色的开场白（**First message**(首条消息)
 | **日程** | 关闭 | 为每个角色生成每周作息，用于决定是否有空和回复延迟。 |
 | **Commands**(命令) | 关闭 | 角色自主行动的总开关。 |
 
-打开 **日程**，然后在出现的字段中选择你的时区。**Chat settings** 中也有同一个开关。日程以及自主消息的每日上限见[角色日程与自主消息](schedules.md)。
+打开 **日程**，然后在出现的字段中选择你的时区。**聊天设置** 中也有同一个开关。日程以及自主消息的每日上限见[角色日程与自主消息](schedules.md)。
 
-之后可以在 **Chat settings → Autonomous messaging**(自主消息设置) 中修改这些选项。如果角色发消息太频繁，请在那里关闭 **Autonomous messages**，或把你的在线状态设为 **Do Not Disturb**(勿扰)。
+之后可以在 **聊天设置 → 自主消息发送** 中修改这些选项。如果角色发消息太频繁，请在那里关闭 **自主消息**，或把你的在线状态设为 **请勿打扰**。
 
 <a id="choose-which-commands-a-character-can-use"></a>
 
@@ -39,34 +39,34 @@ Conversation 聊天不会以角色的开场白（**First message**(首条消息)
 
 命令是角色自己决定执行的动作。你不需要输入它们。设置完成后，打开 **Chat settings → Agents → Commands**。总开关 **Commands** 管控所有命令组：它关闭时，任何命令组都不会生效。
 
-每个命令组都有自己的开关。除 **Videos**(视频) 和 **Gallery Pictures**(图库图片) 需要你自己打开外，其他开关默认都是开启的。属于可选智能体的命令组，只有你在 **Library → Agents** 中安装该智能体后才会显示。
+每个命令组都有自己的开关。除 **视频** 和 **图库图片** 需要你自己打开外，其他开关默认都是开启的。属于可选智能体的命令组，只有你在 **资料库 → 智能体** 中安装该智能体后才会显示。
 
 | 命令组 | 角色可以做什么 | 需要的智能体 |
 | --- | --- | --- |
-| **Schedule Updates**(更新日程) | 更改自己当前的状态。 | 无 |
-| **Cross-Post**(跨聊天转发) | 把消息发送到另一个聊天。 | 无 |
+| **更新日程** | 更改自己当前的状态。 | 无 |
+| **跨聊天转发** | 把消息发送到另一个聊天。 | 无 |
 | **Memories**(记忆) | 为其他角色创建记忆。 | 无 |
 | **Scenes**(场景) | 开启一段沉浸式场景。 | 无 |
 | **Influence**(影响) | 影响一个已连接的聊天。 | 无 |
 | **Notes**(笔记) | 为已连接的聊天保存长期笔记。 | 无 |
 | **Reactions**(表情回应) | 用 emoji 角标回应消息。 | 无 |
-| **Gallery Pictures** | 从自己的 Gallery 发送图片。 | 不需要 |
+| **图库图片** | 从自己的 Gallery 发送图片。 | 不需要 |
 | **Selfies**(自拍) | 请求生成一张自拍。 | Illustrator |
 | **Videos**(视频) | 发送短视频消息。 | Illustrator |
-| **Music**(音乐) | 通过当前的音乐播放器播放歌曲。 | Music DJ |
+| **音乐** | 通过当前的音乐播放器播放歌曲。 | Music DJ |
 | **Haptics**(触感) | 控制已连接的触感设备。 | Haptic Feedback |
 | **Calls**(通话) | 给你打来电话。 | Calls |
 | **Last Card** | 开始或接受一局 Last Card。 | Last Card |
 | **Chess**(国际象棋) | 接受国际象棋挑战。 | Chess |
 | **Poker**(扑克) | 入座参加德州扑克。 | Poker |
 | **8-Ball Pool** | 摆好球，开始一局台球。 | 8-Ball Pool |
-| **Tic-Tac-Toe**(井字棋) | 接受井字棋挑战。 | Tic-Tac-Toe |
-| **Rock-Paper-Scissors**(石头剪刀布) | 接受一场对局。 | Rock-Paper-Scissors |
+| **井字棋** | 接受井字棋挑战。 | Tic-Tac-Toe |
+| **石头剪刀布** | 接受一场对局。 | Rock-Paper-Scissors |
 | 其他游戏，以游戏名命名 | 开始或接受该游戏。 | 对应游戏，例如 Blackjack 或 Five Letters |
 
-**Influence** 和 **Notes** 的说明见[把 Conversation 聊天连接到 Roleplay 或 Game](../chats/connected-chats.md)。表格最后一列写的是需要从 **Library → Agents** 安装的智能体。
+**影响** 和 **笔记** 的说明见[把 Conversation 聊天连接到 Roleplay 或 Game](../chats/connected-chats.md)。表格最后一列写的是需要从 **资料库 → 智能体** 安装的智能体。
 
-**Gallery Pictures** 会通过图片描述向每个角色展示其 Gallery 中最新的最多 20 张图片，角色会在合适时挑选一张。没有描述的图片，以及标记为 emoji 或贴纸的图片，不会提供给角色。添加描述的方法见[描述图片](../characters/galleries.md#describe-pictures)。
+**图库图片** 会通过图片描述向每个角色展示其 Gallery 中最新的最多 20 张图片，角色会在合适时挑选一张。没有描述的图片，以及标记为 emoji 或贴纸的图片，不会提供给角色。添加描述的方法见[描述图片](../characters/galleries.md#describe-pictures)。
 
 <a id="your-presence-status"></a>
 
@@ -78,7 +78,7 @@ Conversation 聊天不会以角色的开场白（**First message**(首条消息)
 | --- | --- |
 | **Active** | 你在线。 |
 | **Idle** | 你暂时离开。 |
-| **Do Not Disturb** | 停止自主消息。 |
+| **请勿打扰** | 停止自主消息。 |
 | **Invisible** | 对模型隐藏你的状态。 |
 
 如果你保持 **Active** 状态且 10 分钟没有操作，Marinara 会把状态设为 **Idle**，你回来后再改回 **Active**。如果你自己选了一个状态，这项自动切换会停止，直到你重新选择 **Active**。**Idle** 不会阻止角色的主动消息。
@@ -101,7 +101,7 @@ Conversation 聊天不使用角色卡的 **开场白**，也不使用 **对白�
 
 | 症状 | 解决方法 |
 | --- | --- |
-| 角色发消息太频繁 | 关闭 **Autonomous messages**，把在线状态设为 **Do Not Disturb**，或在[日程](schedules.md)里把更多时段标为离开。 |
+| 角色发消息太频繁 | 关闭 **自主消息**，把在线状态设为 **请勿打扰**，或在[日程](schedules.md)里把更多时段标为离开。 |
 | 群聊里某个角色什么都要接一句 | 在[群聊](../chats/group-chats.md)中设置谁来发言。 |
 | 角色忘了前面的聊天内容 | 使用上下文窗口更大的模型（即一次能读取的文字量），或把关键事实添加到世界书条目中。 |
 | 自拍不像那个角色 | 参见[自拍](selfies.md)。 |

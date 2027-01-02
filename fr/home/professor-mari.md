@@ -25,7 +25,7 @@ Avant de commencer : ajoute une connexion de génération de texte. Voir [Se con
 6. Quand elle a terminé, clique sur **Open** (ouvrir) sur le résultat pour voir le nouveau personnage.
 7. Si une modification ne te plaît pas, clique sur **Undo** (annuler) sur son encart de modification.
 
-Si ça n'a pas marché : sans connexion ajoutée, la liste **Connections** (Connexions) s'ouvre quand tu appuies sur envoyer. Choisis ou ajoute une connexion dans cette liste.
+Si ça n'a pas marché : sans connexion ajoutée, la liste **Modèle pour Prof. Mari** s'ouvre quand tu appuies sur envoyer. Ajoute une connexion dans cette liste.
 
 ## Ce qu'elle sait faire
 
@@ -33,10 +33,10 @@ Elle lit un élément avant de le modifier, et elle pose des questions quand ta 
 
 - Expliquer un réglage, un mode ou un concept.
 - Créer ou modifier un personnage, un persona ou un lorebook. Une fiche de personnage donne à l'IA un nom, une personnalité et une voix. Un persona est la fiche de personnage qui te représente. Un lorebook est un recueil de faits sur ton univers, que l'IA lit quand leurs mots-clés apparaissent.
-- Écrire le [Player Setup](../characters/interactive-onboarding.md) d'un personnage, et remplir une [fiche d'ensemble de règles](../characters/colors-and-stats.md#ruleset-sheets) pour un ensemble de règles de Game Mode installé. Si une valeur ne respecte pas l'ensemble de règles, Marinara la refuse et explique pourquoi.
-- Créer ou modifier un thème, un agent, un preset de prompt ou un brouillon de Personal Extension. Un brouillon reste désactivé tant que tu n'as pas lu son code et ne l'as pas approuvé dans **Library → Extensions** (Bibliothèque → Extensions).
+- Écrire la [configuration du joueur](../characters/interactive-onboarding.md) d'un personnage, et remplir une [fiche d'ensemble de règles](../characters/colors-and-stats.md#ruleset-sheets) pour un ensemble de règles de Game Mode installé. Si une valeur ne respecte pas l'ensemble de règles, Marinara la refuse et explique pourquoi.
+- Créer ou modifier un thème, un agent, un preset de prompt ou un brouillon de Personal Extension. Un brouillon reste désactivé tant que tu n'as pas lu son code et ne l'as pas approuvé dans **Bibliothèque → Extensions**.
 - Modifier une seule section d'un preset sur place, au lieu de remplacer le preset entier.
-- Comparer les agents à télécharger et te dire lesquels correspondent à ton objectif. En mode Workspace, elle peut lire la présentation d’un agent et demander ses guides thématiques s’ils sont disponibles. Pose une question sur une tâche précise, comme configurer un avatar. Pour les installer, elle t’oriente vers **Bibliothèque → Agents**. Voir la [Référence des agents téléchargeables](../agents/built-in-agents.md).
+- Comparer les agents à télécharger et te dire lesquels correspondent à ton objectif. Elle peut lire la présentation d'un agent et demander ses guides thématiques s'ils sont disponibles. Pose une question sur une tâche précise, comme configurer un avatar. Pour les installer, elle t'oriente vers **Bibliothèque → Agents**. Voir la [Référence des agents téléchargeables](../agents/built-in-agents.md).
 - Générer ou attribuer des images, comme des avatars, des sprites, des arrière-plans et les images d'un thème, et les recadrer, rogner, redimensionner ou en retirer un fond uni. Il te faut d'abord une connexion de génération d'images. Elle n'en crée pas à ta place. Pour les illustrations d'un thème, voir [Demander à Professor Mari de créer les illustrations](../appearance/theme-author-guide.md#ask-professor-mari-to-make-the-art). Clique sur une image qu'elle a créée pour l'ouvrir en taille réelle, lire son prompt, la télécharger, ou modifier le prompt et la régénérer. La nouvelle image remplace l'ancienne dans sa réponse.
 - Consulter les pages publiques des wikis Fandom quand tu te documentes sur un personnage ou un univers.
 
@@ -76,7 +76,7 @@ Avant de commencer : ajoute une connexion de génération de texte. Voir [Se con
 2. Choisis une connexion de génération de texte dans la liste **Connexions**. Si tu as téléchargé **Sidecar**, le modèle intégré, il s'affiche ici aussi, mais il est trop petit pour bien répondre à ses besoins.
 3. Clique sur un modèle de la liste pour l'utiliser. Le modèle est enregistré dans la connexion : tes autres chats qui utilisent cette connexion changent donc aussi de modèle. **Sidecar** n'a pas de liste de modèles.
 
-Sur téléphone, touche une connexion pour l'utiliser, ou touche la flèche au bout de sa ligne pour voir d'abord ses modèles. Tant que tu n'as aucune connexion, la liste affiche **Add a connection** (ajouter une connexion).
+Sur téléphone, touche une connexion pour voir ses modèles, puis touche un modèle. Tant que tu n'as aucune connexion, la liste affiche **Ajouter un compte**.
 
 <a id="reviewing-her-changes"></a>
 
@@ -97,7 +97,7 @@ Un encart appartient au chat dans lequel elle a effectué la modification. Suppr
 
 ### Les modifications qui t'attendent
 
-Une modification retenue n'est pas enregistrée tant que tu ne l'as pas approuvée. Elle affiche **Apply** (appliquer) et **Don't apply** (ne pas appliquer). Une suppression affiche **Delete** (supprimer) et **Put back** (remettre en place). Les modifications sont retenues en mode **Toujours demander d'abord**, ainsi que pour les fichiers sensibles et les dépendances (voir [Modifications retenues pour les fichiers et les bibliothèques](#held-changes-for-files-and-libraries)). Search ne liste pas ses modifications : ouvre Professor Mari pour les appliquer ou les annuler.
+Une modification retenue n'est pas enregistrée tant que tu ne l'as pas approuvée. Elle affiche **Appliquer** et **Ne pas appliquer**. Une suppression affiche **Supprimer** et **Remettre en place**. Les modifications sont retenues en mode **Toujours demander d'abord**, ainsi que pour les fichiers sensibles et les dépendances (voir [Modifications retenues pour les fichiers et les bibliothèques](#held-changes-for-files-and-libraries)). Search ne liste pas ses modifications : ouvre Professor Mari pour les appliquer ou les annuler.
 
 Tant qu'une modification en attente concerne l'élément ouvert, l'éditeur la montre dans le champ lui-même, sous **Professor Mari suggère**. Les anciens et les nouveaux mots sont marqués. Tu peux répondre sur place :
 
@@ -108,7 +108,7 @@ Tant qu'une modification en attente concerne l'élément ouvert, l'éditeur la m
 
 Si tu as écrit dans le même champ, une note indique que **Conserver** remplace ton texte. Après **Conserver**, le champ affiche **Modifié par Professor Mari** avec **Annuler**.
 
-Quand elle crée ou met à jour un personnage, un persona, un lorebook ou un preset, le résultat peut afficher **Open**, qui ouvre cet élément. Un résultat mis à jour peut aussi afficher **Review** (examiner) tant qu'une révision est en attente.
+Quand elle crée ou met à jour un personnage, un persona, un lorebook ou un preset, le résultat peut afficher **Ouvrir**, qui ouvre cet élément.
 
 ## Le menu plus
 
@@ -215,7 +215,7 @@ Les réponses rapides sont désactivées tant que tu n'actives pas **Quick answe
 
 ## Lire la FAQ
 
-Ouvre **Tout voir** dans le widget **À essayer ensuite** de l'accueil et clique sur **Read FAQ** (lire la FAQ), ou sur le marque-page **FAQ** dans la disposition classique, pour ouvrir **Professor Mari's FAQ** (la FAQ de Professor Mari). C'est une liste fixe, rédigée à l'avance, pas le chat avec l'IA : elle ne connaît donc pas ta configuration. Saisis du texte dans **Search FAQ** (rechercher dans la FAQ) pour filtrer. Chaque question porte un tag de catégorie, par exemple **Setup**, **Connections** ou **Game Mode**. Touche une question pour lire la réponse.
+Ouvre **Tout voir** dans le widget **À essayer ensuite** de l'accueil et clique sur **Lire la FAQ**, ou sur le marque-page **FAQ** dans la disposition classique, pour ouvrir **FAQ de Professor Mari**. C'est une liste fixe, rédigée à l'avance, pas le chat avec l'IA : elle ne connaît donc pas ta configuration. Saisis du texte dans **Rechercher dans la FAQ** pour filtrer. Chaque question porte un tag de catégorie, par exemple **Configuration**, **Connexions** ou **Game Mode**. Touche une question pour lire la réponse.
 
 ## Limites et sécurité
 
@@ -261,7 +261,7 @@ Quand les thèmes saisonniers sont activés, Marinara change automatiquement Mar
 
 Si tu choisis une autre Mari pendant un événement, elle reste jusqu'à la fin de celui-ci. Par exemple, quitter **Professor Mari en fête** laisse quand même **Professor Mari au lendemain d'une fête** prendre le relais à 04:00. Ta Mari habituelle revient après Halloween, puis le 4 janvier.
 
-Pour garder ta Mari habituelle et éviter les décorations, active **Thèmes saisonniers** dans **Réglages → Apparence**.
+Pour garder ta Mari habituelle et éviter les décorations, désactive **Thèmes saisonniers** dans **Paramètres → Apparence**.
 
 ### Skills
 
@@ -285,7 +285,7 @@ Un souvenir est une préférence durable qu'elle garde, par exemple les mots-cl�
 
 ## Confiance et reprise après échec
 
-Ouvre **Contexte** dans son en-tête pour voir ce qui est envoyé avec ton prochain message, ce qui reste dans ce chat et comment elle est configurée : le modèle, le budget de contexte et si son shell s'exécute dans un bac à sable. L'en-tête affiche aussi les approbations en attente, les Skills et les souvenirs. **Contexte** n'accorde aucun accès supplémentaire.
+Ouvre **Contexte** dans son en-tête pour voir ce qui est envoyé avec ton prochain message, ce qui reste dans ce chat et comment elle est configurée : le modèle, le budget de contexte et si son shell s'exécute dans un bac à sable. L'en-tête affiche aussi **Modifications**, **Compétences** et **Souvenirs**. **Contexte** n'accorde aucun accès supplémentaire.
 
 Quand une demande échoue, le chat conserve la raison et affiche **Retry** (réessayer) quand tu peux la renvoyer. Corrige d'abord le problème indiqué : connexion, bac à sable ou accès. Si ta question n'a pas été enregistrée, elle revient dans le champ de message avec ses fichiers. **Retry** et **Retry with another model** (réessayer avec un autre modèle) envoient alors ce qui se trouve dans le champ.
 
@@ -318,15 +318,15 @@ Dans l'application de bureau installée, elle ne peut le faire qu'en mode code s
 
 ### Modifications retenues pour les fichiers et les bibliothèques
 
-- **Sensitive files** (fichiers sensibles : fichiers de dépendances, lanceurs, installateurs, workflows CI) affichent le chemin et le nouveau contenu, avec **Apply change** (appliquer la modification) et **Discard** (abandonner).
+- **Fichiers sensibles** (fichiers de dépendances, lanceurs, installateurs, workflows CI) : ils affichent le chemin et le nouveau contenu avec **Appliquer la modification** et **Pas maintenant**.
 - **Dependencies** (dépendances) affichent le paquet npm, la version exacte et l'intégrité du registre, avec **Install** (installer) et **Not now** (pas maintenant). Les commandes d'installation sont bloquées dans son shell. Approuver une bibliothèque, c'est faire confiance à son code quand Marinara l'exécute.
 
 ### Comment elle gère Decisions
 
 Un modèle de décision est un petit modèle qui répond à des questions par oui ou par non. Pour les **Activation questions** (questions d'activation) des agents, les énoncés **Decision** des lorebooks et les prompts conditionnels, elle vérifie d'abord quel modèle de décision tu as choisi.
 
-- Elle demande avant d'ajouter du contenu Decision, et sans modèle de décision, elle garde ses nouveaux travaux sans Decisions, sauf si tu le demandes.
-- Elle préfère un usage limité, avec un contrôle temporel : **Sticky** ou **Cooldown** pour les entrées de lorebook, **Trigger Cadence** pour l'activation des agents, et `sticky`, `cooldown` ou `every` dans les conditions de prompt.
+- Elle demande avant d'ajouter du contenu de décision, et sans modèle de décision, elle garde ses nouveaux travaux sans Decisions, sauf si tu le demandes.
+- Elle préfère un usage limité, avec un contrôle temporel : **Persistant** ou **Temps de recharge** pour les entrées de lorebook, **Fréquence de déclenchement** pour l'activation des agents, et `sticky`, `cooldown` ou `every` dans les conditions de prompt.
 - Elle demande avant d'ajouter du contenu qui change tôt dans un prompt ou dans l'historique du chat, pour que le début du prompt reste stable pour la mise en cache du prompt par le service.
 - Dis-lui "Arrête de me rappeler de configurer un modèle de décision" pour arrêter les rappels.
 

@@ -34,10 +34,10 @@ Marinara Engineは、Conversation、Roleplay、Game modeの3つのモードを�
 - サイドバー(`AppShell.tsx`内の`[data-component="SidebarSlot"]`): デスクトップでは1つのスロットです。スライドするラッパー(`SidebarSlotPanel`)内に、2つのレイヤーが重なっています。`ChatSidebarPanel`は`components/layout/ChatSidebar.tsx`を描画し、フォルダーとモードタブ(Conversation、Roleplay、Game)を備えたチャット一覧を表示します。未読数と通知バブルをここから読み込むため、デスクトップでは常にマウントされています。`RightPanelDesktop`は`components/layout/RightPanel.tsx`を描画し、初めてパネルを開いたときにマウントされます。隠れているレイヤーは`invisible`、`inert`、`aria-hidden`になります。チャットとパネルの切り替えは即座に行われ、サイドバーの開閉時はスライドします。
 - 幅: サイドバーの内側の端にある1つの区切り(aria-label "Resize sidebar")で、`SHARED_SIDEBAR_WIDTH_MIN`(280)から`SHARED_SIDEBAR_WIDTH_MAX`(480)までの共有幅を設定します。読み取りには`selectSharedSidebarWidth`を使ってください。ストアは`sidebarWidth`と`rightPanelWidth`を同じ値に保ちます。
 - 配置側: `sidebarSide: "left"`のとき、スロットにCSSの`order: -1`が適用されます。Reactツリー内の位置は変わらないため、配置側を変更してもパネルは再マウントされません。`--mari-chat-ui-inset-left` / `--mari-chat-ui-inset-right`、固定されたTracker panelのオフセット、モードレスの`Modal`のインセットは、配置側に追従します。
-- スマートフォンとタブレット: `isMobileShellViewport()`がtrueのとき(`MOBILE_SHELL_MEDIA_QUERY`に該当するか、ウィンドウが固定レイアウトには狭すぎる場合)、サイドバーは右から開く全画面シートとなり、`ChatSidebarPanel`または`RightPanelMobile`として描画されます。そこでは`sidebarSide`はトップバーを反転させるだけです。
+- スマートフォンとタブレット: `isMobileShellViewport()`がtrueのとき(`MOBILE_SHELL_MEDIA_QUERY`に該当するか、ウィンドウが固定レイアウトには狭すぎる場合)、サイドバーは右から開く全画面シートとなり、`ChatSidebarPanel`または`RightPanelMobile`として描画されます。そこでは`sidebarSide`は適用されません。
 - 中央ペイン: アクティブなチャット画面か、全画面のエディター(キャラクター、ロアブック、プリセットなど)のどちらかです。エディターを開くとチャット領域と入れ替わります。パソコンでは、セクションエディターをチャットの上に独立したウィンドウとして浮かせることもできます(`components/layout/EditorFloatHost.tsx`)。
 - パネル(`components/layout/RightPanel.tsx`): `rightPanel`に対応するパネルコンポーネントを表示し、訪問済みのパネルはマウントしたままにします。[パネルの仕組み](#panel-system-componentspanels)を参照してください。
-- トップバー(`components/layout/TopBar.tsx`): 片側にホームとチャット情報を配置します。サイドバー側では、`[data-tour="panel-buttons"]`の先頭にチャットボタン(`[data-tour="sidebar-toggle"]`)があり、その後に各パネルのボタンが1つずつ並びます。`sidebarSide: "left"`のときはどのデバイスでもバーが反転し(`flex-row-reverse`)、パネルボタンか**More**(その他)とそのメニューが左、ホームが右端になります。どのデバイスでもチャットはパネルボタンと一緒に置かれ、縦向きのスマートフォンではチャットとパネルボタンが**More**メニューに移ります。ホームのブラウザーのタブ列には、ホーム自体のタブがありません。トップバーのホームボタンを押すと、どのタブからでもホームのメインページに戻ります。タブ列のパスタのロゴは、そのボタンの真下で中央がそろう位置に移しています。
+- トップバー(`components/layout/TopBar.tsx`): 片側にホームとチャット情報を配置します。サイドバー側では、`[data-tour="panel-buttons"]`の先頭にチャットボタン(`[data-tour="sidebar-toggle"]`)があり、その後に各パネルのボタンが1つずつ並びます。`sidebarSide: "left"`のときはバーが反転し(`flex-row-reverse`)、パネルボタンが左、ホームが右端になります。スマートフォンとタブレットではチャットはホームの隣に残り、スマートフォンではチャットとパネルボタンが**その他**メニューに移ります。
 
 ### ナビゲーション
 
@@ -321,6 +321,8 @@ AIゲームマスター(GM)の画面です。chatフォルダーの外、`compon
 | `st-bulk-import`           | `STBulkImportModal`           | SillyTavernのデータを一括インポート             |
 | `about-me-viewer`          | `AboutMeViewerModal`          | ConversationモードのAbout meを表示          |
 | `scene-prompt-preferences` | `ScenePromptPreferencesModal` | シーンプロンプトの設定                     |
+
+モーダルを使う場面: 設定とエディターはインラインに配置し、モーダルにはしません。例外として認める単発のウィンドウは、`DESIGN.md`の「Windows (modals and popovers)」節に記載されています。
 
 ウィンドウの共通パターン: どのウィンドウも`{ open, onClose }`を受け取り、中身を`Modal`ベースコンポーネントで包み、API呼び出しにはミューテーションを使い、`mutation.isPending`から読み込み中の表示を出します。
 

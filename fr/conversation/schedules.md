@@ -4,7 +4,12 @@ Les messages autonomes sont des messages qu'un personnage t'envoie en premier, a
 
 Les emplois du temps sont facultatifs. Quand ils sont désactivés, les personnages te contactent quand même selon leur sociabilité (la fréquence à laquelle un personnage lance une conversation) et ta présence.
 
-Si tu veux seulement un emploi du temps, va à [Activer les emplois du temps](#turn-on-schedules).
+Voici combien de temps dure ce délai :
+
+- **Avec un emploi du temps :** le délai propre au personnage dans son emploi du temps, soit 2 heures sauf indication contraire (trois fois plus longtemps quand le personnage est occupé).
+- **Sans emploi du temps :** d'environ 30 minutes pour un personnage très bavard à 6 heures pour un personnage discret (une sociabilité de 50 correspond à environ 3 heures). Quand ta présence est **Inactif**, le délai est plus court : de 10 minutes à 3 heures.
+
+Va à [Activer les emplois du temps](#turn-on-schedules) si tu veux seulement un emploi du temps.
 
 ## Activer les messages autonomes
 
@@ -41,7 +46,9 @@ Un personnage peut aussi avoir sa propre **Daily safety limit** (définie dans s
 
 ## Activer les emplois du temps
 
-1. Dans **Réglages du chat → Messages autonomes**, active **Emplois du temps**. (Dans l'assistant de nouveau chat, la même option s'appelle **Générer les emplois du temps**.) Les emplois du temps qui existent déjà apparaissent tout de suite.
+Avant de commencer : active **Messages autonomes**.
+
+1. Dans **Réglages du chat → Messages autonomes**, active **Emplois du temps**. Les emplois du temps qui existent déjà apparaissent tout de suite.
 2. Choisis ton fuseau horaire dans le champ en dessous.
 3. Clique sur **Generate** pour créer des emplois du temps pour les personnages qui n'en ont pas. Le bouton affiche **Regenerate** une fois que des emplois du temps existent.
 4. Attends la fin. Une liste **Edit schedules** apparaît alors, avec une ligne par personnage. Une ligne indique combien de jours sont remplis (par exemple **3 days scheduled**) ou **Create schedule**. La liste s'affiche seulement une fois que des emplois du temps existent.
@@ -51,7 +58,7 @@ Un emploi du temps appartient au personnage et sert dans chaque chat Conversatio
 
 Chaque requête d'emploi du temps utilise le modèle de la tâche **Schedules** dans **Connections → Jobs**. Tant que cette tâche n'a pas de modèle, elle utilise le modèle du chat, ou Main quand aucun chat n'est ouvert. Le modèle **If it fails** de la tâche répond une fois quand le premier renvoie une erreur. Le **Character schedule manager** (gestionnaire des emplois du temps des personnages) et l'éditeur d'emploi du temps ont chacun une liste **Generation model** qui remplace la tâche pour cette fenêtre seulement ; ce choix n'est pas enregistré. Les renouvellements et les autres endroits qui génèrent des emplois du temps utilisent la tâche.
 
-Le renouvellement hebdomadaire automatique est désactivé, sauf si tu actives **Renew weekly** (renouveler chaque semaine) pour ce personnage dans le **Character schedule manager**. Ouvre-le avec le bouton calendrier en bas de **Chats**, dans l'onglet **CONVO**, à côté de la zone de statut.
+Le renouvellement hebdomadaire automatique est désactivé, sauf si tu actives **Renouveler chaque semaine** pour ce personnage dans le **Gestionnaire des emplois du temps des personnages**. Ouvre-le avec le bouton calendrier en bas de la liste des chats, à côté de la zone de statut.
 
 Marinara tente un renouvellement une fois pour chaque chat à chaque chargement de la page de l'application. S'il échoue, il ne réessaie pas avant que tu recharges la page. Clique sur **Generate** pour réessayer.
 
@@ -151,22 +158,24 @@ Ouvre **Schedule AI** pour que le modèle réécrive l'emploi du temps. Choisis 
 
 Si ça n'a pas marché : ton brouillon est conservé. Si l'appel échoue encore après le modèle **En cas d'échec**, clique à nouveau sur le bouton. Une réponse que le modèle a écrite dans le mauvais format n'est pas envoyée au modèle **En cas d'échec**. Clique sur **Arrêter** ou ferme l'éditeur pour annuler une requête en cours. Si l'éditeur affiche **Modifier le JSON de l'emploi du temps généré**, le modèle a renvoyé un texte que Marinara n'a pas pu lire. Corrige-le dans ce champ et clique sur **Appliquer au brouillon**.
 
-### Blocs quotidiens
+### Activités quotidiennes
 
-Chaque jour, du lundi au dimanche, a sa propre ligne. Un jour vide affiche **No blocks scheduled for this day**. Chaque bloc a un statut, une plage horaire comme `09:00-11:30` et une courte activité comme `at work`.
+Chaque jour, du lundi au dimanche, a sa propre ligne. Un jour vide affiche **Aucune activité prévue pour ce jour.** Chaque activité a un statut, une plage horaire comme `09:00-11:30` et une courte activité comme `at work`.
 
-1. Clique sur **Add block** sous un jour.
+1. Choisis le jour (sur téléphone, touche sa pastille au-dessus de la vue du jour), puis clique sur **Ajouter une activité** en haut des activités du jour. La page des emplois du temps s'ouvre sur aujourd'hui : tu peux donc modifier les activités du jour sans avoir à choisir une date. La nouvelle activité est ajoutée à la fin de la liste du jour et mise en évidence. Elle commence avec `09:00-10:00`, **En ligne**, `free`. Sur téléphone, **Ajouter une activité** se trouve aussi à côté du nom du jour, au-dessus de la vue du jour, et tu peux toucher une heure vide dans cette vue : une activité `free` d'une heure commençant à cette heure est ajoutée de la même façon. La ligne avec **Enregistrer l'emploi du temps** reste en haut de l'écran pendant le défilement.
 2. Choisis un statut : **Online**, **Away**, **Busy** ou **Offline**.
 3. Saisis la plage horaire et l'activité.
 4. Clique sur **Save schedule**. **Cancel** ferme l'éditeur sans enregistrer.
 
-Utilise l'icône de corbeille pour supprimer un bloc. Pour réécrire un seul jour, saisis une indication dans **Guide Monday** (ou le jour voulu) et clique sur **Regenerate Monday**.
+Utilise l'icône de corbeille pour supprimer une activité. Pour réécrire un seul jour, saisis une indication dans **Guide Monday** (ou le jour voulu) et clique sur **Regenerate Monday**.
 
-Pendant un bloc **Hors ligne**, le personnage n'écrit jamais en premier et laisse tes messages sans réponse. Pendant un bloc **Occupé**, il attend trois fois plus longtemps que d'habitude.
+Pendant une activité **Hors ligne**, le personnage n'écrit jamais en premier et laisse tes messages sans réponse. Pendant une activité **Occupé**, il attend trois fois plus longtemps que d'habitude.
+
+Quand aucune activité ne couvre l'heure actuelle, le personnage est **En ligne** avec l'activité `free`, et le **Gestionnaire des emplois du temps des personnages** affiche **Libre**.
 
 ### Déplacer un emploi du temps entre des personnages
 
-Clique sur **Export schedule** pour télécharger le brouillon comme fichier JSON (blocs hebdomadaires, résumé, sociabilité, moments de check-in et délais). Dans l'éditeur d'un autre personnage, clique sur **Import schedule** pour le charger. Marinara vérifie le fichier et déplace l'emploi du temps vers la semaine en cours. Rien n'est enregistré avant que tu cliques sur **Save schedule**.
+Clique sur **Exporter l'emploi du temps** pour télécharger le brouillon comme fichier JSON (activités hebdomadaires, résumé, sociabilité, moments de check-in et délais). Dans l'éditeur d'un autre personnage, clique sur **Importer un emploi du temps** pour le charger. Marinara vérifie le fichier et déplace l'emploi du temps vers la semaine en cours. Rien n'est enregistré avant que tu cliques sur **Enregistrer l'emploi du temps**.
 
 ## Obtenir une réponse quand un personnage est hors ligne
 

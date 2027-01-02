@@ -104,7 +104,7 @@ Conversation 里不会运行追踪器，也不会多发请求。你在追踪卡�
 
 ### Cross-chat awareness
 
-即使没有连接，Conversation 也可以了解其中角色的其他聊天。**Cross-chat awareness** 是 Conversation 聊天 **Connected chats** 区域里的一个开关，说明文字是“Characters know what happens in their other chats”。当一个角色出现在多个 Conversation 聊天里时，它能记住并提起其他聊天里发生过的事。Marinara 判断这些聊天的依据是共用角色，而不是共用用户。这个开关默认开启。
+**跨聊天感知** 是 Conversation 聊天 **关联聊天** 区域里的一个开关，说明文字是“Characters know what happens in their other chats”。当一个角色出现在多个 Conversation 聊天里时，它能记住并提起其他聊天里发生过的事。Marinara 判断这些聊天的依据是共用角色，而不是共用用户。这个开关默认开启。
 
 在提示词里，来自其他聊天的每一行都会写明是谁说的。**Grouped** 群聊里的一条回复会按角色拆成一行一行，来自 Roleplay 的 **From** 卡片会被当作故事说的话，而一条回复用 `[influence]` 传递的内容会被标明是传递过来的。对某个角色隐藏的消息，在它的其他聊天里也同样保持隐藏。
 
@@ -184,7 +184,7 @@ Conversation 里不会运行追踪器，也不会多发请求。你在追踪卡�
 
 ## 在已连接的聊天之间切换
 
-建立连接后，两个聊天上都会出现一个 **Connected chat**(所连聊天)（双向箭头图标）按钮。在电脑上，它一开始在右上角，可以拖动。在手机上，打开三点 **Chat tools**(聊天工具) 菜单，打开 **Connected chat**，再选择 **Switch to** 加另一个聊天的名称。
+建立连接后，两个聊天上都会出现一个 **关联聊天**（双向箭头图标）按钮。在电脑上，它一开始在右上角，可以拖动。在手机的经典布局中，打开三点 **聊天工具** 菜单，打开 **关联聊天**，再选择 **切换到** 加另一个聊天的名称。
 
 想把这个控件留在 Chat settings 里，就选择 **Put back in Chat settings**(放回聊天设置)。它会变成单独的 **Connected chat** 区域。用该区域的弹出按钮可以再把它变回独立窗口。
 

@@ -33,7 +33,7 @@ El espejo ya está activo para ese chat. Una URL guardada no vuelve a mostrarse 
 
 Si no funcionó: una URL que no es un webhook de Discord válido muestra el texto rojo "Invalid webhook URL format" (Formato de URL de webhook no válido) debajo del cuadro. Corrige la URL y el espejo se guarda. Marinara vuelve a comprobar la URL en el servidor cuando guardas.
 
-La URL del webhook se queda en esta instalación de Marinara. Las exportaciones de chats, los perfiles de ajustes exportados y los archivos de **Export profile** (Exportar perfil) la dejan fuera, e importar cualquiera de ellos nunca activa un espejo. Para reflejar un chat que llevaste a otra instalación, vuelve a pegar allí la URL. Un perfil de ajustes que guardaste en esta instalación sigue configurando tu espejo cuando lo aplicas.
+La URL del webhook se queda en esta instalación de Marinara. Las exportaciones de chats, las configuraciones de chat exportadas y los archivos de **Exportar perfil** la dejan fuera, e importar cualquiera de ellos nunca activa un espejo. Para reflejar un chat que llevaste a otra instalación, vuelve a pegar allí la URL. Una configuración de chat que guardaste en esta instalación sigue configurando tu espejo cuando la aplicas.
 
 ## Qué se envía
 

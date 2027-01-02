@@ -8,7 +8,7 @@ Die Seite **Characters** (Charaktere) in der Bibliothek rechts listet jeden Char
 
 Öffne **Library → Characters** (Bibliothek → Charaktere). Die Seite zeigt deine Charaktere als Porträtkarten. Oben findest du:
 
-- **Browse online** (online durchsuchen) öffnet den [Card Browser](bot-browser.md), in dem du Charaktere auf öffentlichen Seiten findest.
+- **Online suchen** öffnet den [Card Browser](bot-browser.md), in dem du Charaktere auf öffentlichen Seiten findest.
 - **Import** (Importieren) lädt eine Charakterdatei. Siehe [Charakterkarten importieren und exportieren](import-export.md).
 - **Neuer Charakter** öffnet einen neuen, ungespeicherten Charakter als Seite; er wird gespeichert, wenn du auf **Speichern** klickst (siehe [Einen Charakter erstellen](creating-and-editing-characters.md#create-a-character)). Die Karte **Neuer Charakter** im Raster bewirkt dasselbe, leer oder mit einer Vorlage.
 - **Search characters or tag:name** (Charaktere oder tag:name durchsuchen) filtert die Karten (siehe [Suche](#search)).
@@ -80,15 +80,12 @@ Die Sortierung **Favorites first** (Favoriten zuerst) und das Löschen eines Tag
 
 Oben im Panel hast du diese Möglichkeiten:
 
-- Klick auf **Download** (Herunterladen), um den [Card Browser](bot-browser.md) zu öffnen und Charaktere auf öffentlichen Seiten zu finden.
-- Klick auf **Open Library** (Bibliothek öffnen), um dieselben Charaktere in einem größeren Raster über die ganze Seite zu öffnen.
-- Klick auf **New** (Neu, das Plus-Symbol), um das Fenster **Charakter erstellen** zu öffnen.
-- Klick auf **Import** (das Download-Symbol), um eine Charakterdatei zu importieren. Siehe [Charakterkarten importieren und exportieren](import-export.md).
-- Klick auf **Select** (das Haken-Symbol), um den Auswahlmodus für Sammelaktionen einzuschalten.
+- Klick auf **Herunterladen**, um den [Card Browser](bot-browser.md) zu öffnen und Charaktere auf öffentlichen Seiten zu finden.
+- Klick auf **Hinzufügen**, um das Fenster **Charakter erstellen** zu öffnen.
+- Klick auf **Import / Export**, um Charakterdateien zu importieren oder mehrere Charaktere zu exportieren. Siehe [Charakterkarten importieren und exportieren](import-export.md).
+- Klick auf **Weitere Aktionen** (die Schaltfläche **⋯** neben dem Sortiermenü) und wähle **Charaktere auswählen**, um den Auswahlmodus für Sammelaktionen einzuschalten.
 
-Öffnest du einen Charakter zum Bearbeiten und kehrst zurück, behält die vollständige Bibliothek die ausgewählte Karte, die Sortierreihenfolge und die Scroll-Position.
-
-Jede Zeile zeigt den Avatar, den Namen, optional eine Titelzeile, Ersteller und Version, bis zu 3 Tags und eine grobe Token-Schätzung. Ein kleines Stern-Abzeichen kennzeichnet einen Favoriten. Zeigst du auf eine Zeile, erscheinen **Duplicate** und **Delete**. Hast du viele Charaktere, klick unten auf **Load more**, um die nächste Seite zu laden.
+Jede Zeile zeigt den Avatar, den Namen, optional eine Titelzeile, Ersteller und Version, bis zu 3 Tags und eine grobe Token-Schätzung. Ein kleines Stern-Abzeichen kennzeichnet einen Favoriten. Zeigst du auf eine Zeile, erscheinen **Duplizieren** und **Löschen**.
 
 <a id="search"></a>
 
@@ -104,7 +101,7 @@ Tippe in das Suchfeld oben. Der Platzhaltertext lautet **Search characters or ta
 | `-vampire` | Dasselbe für ein Tag aus einem Wort. Die Anführungszeichen kannst du weglassen. |
 | `mage -tag:"villain"` | Karten, die zu „mage“ passen, ohne die mit „villain“ getaggten. |
 
-Gewöhnliche Phrasensuchen funktionieren weiterhin. Dieselbe Suche funktioniert auch in der ganzseitigen Charakter-Bibliothek und für Personas.
+Gewöhnliche Phrasensuchen funktionieren weiterhin. Dieselbe Suche funktioniert auch für Personas.
 
 ## Sortierung (klassisches Layout)
 
@@ -129,8 +126,8 @@ Für eine manuelle Reihenfolge ziehst du eine Zeile nach oben oder unten oder dr
 
 Ordner gruppieren verwandte Charaktere, etwa nach Geschichte oder Serie, sodass sich eine lange Liste leichter überblicken lässt. Sie sind optional, und im neuen Layout siehst du dieselben Ordner.
 
-1. Klick auf **New Folder** (Neuer Ordner). Ein Ordner namens **unnamed** erscheint.
-2. Benenn ihn um: Doppelklick oder doppeltes Tippen darauf, oder wähl ihn aus und drück <kbd>F2</kbd>. Tipp den neuen Namen ein und drück <kbd>Enter</kbd>.
+1. Klick auf **Neuer Ordner**, gib einen Namen ein und klick auf **Erstellen**.
+2. Um ihn später umzubenennen: Doppelklick oder doppeltes Tippen darauf, oder wähl ihn aus und drück <kbd>F2</kbd>. Tipp den neuen Namen ein und drück <kbd>Enter</kbd>.
 3. Zieh eine Charakterzeile auf den Ordner, um den Charakter hineinzulegen. Sobald es einen Ordner gibt, erscheint der Hinweis **Drag and drop characters to folders, double-click or double-tap to rename**.
 
 Um einen Charakter wieder herauszunehmen, zeig im Ordner auf seine Zeile und klick auf die Schaltfläche zum Entfernen aus dem Ordner, oder zieh ihn heraus. Ein Klick auf einen Ordner klappt ihn auf oder zu. Die Zahl neben seinem Namen zeigt, wie viele Charaktere darin liegen.
@@ -159,7 +156,7 @@ Ein Ordner kann nicht in sich selbst oder in einem seiner eigenen Unterordner li
 
 ## Einen Ordner als Besetzungsliste für Gruppenchats nutzen
 
-Jeder Ordner ist zugleich eine gespeicherte Besetzungsliste für Gruppenchats. Richtest du einen Chat mit mehreren Charakteren ein, fügt **Add from Folder** (Aus Ordner hinzufügen) alle Charaktere eines Ordners in einem Schritt hinzu. Siehe [Gruppenchats und Gruppen-Conversations](../chats/group-chats.md).
+Jeder Ordner ist zugleich eine gespeicherte Besetzungsliste für Gruppenchats. Richtest du einen Chat mit mehreren Charakteren ein, fügt **Aus Ordner hinzufügen** alle Charaktere eines Ordners in einem Schritt hinzu. Siehe [Gruppenchats und Gruppen-Conversations](../chats/group-chats.md).
 
 ## Favoriten und Tags
 
@@ -187,22 +184,25 @@ Wenn eine Suche nichts findet, während Tags oder **Favoriten** ausgewählt sind
 
 Die Seiten **Personas** und **Lorebooks** haben dieselbe Schaltfläche **Tags**, ebenso **Presets**. Auf allen funktioniert weiterhin die Eingabe von `tag:name` im Suchfeld.
 
-Haben deine Charaktere im klassischen Panel Tags, erscheint eine Schaltfläche **Tags** mit einer Anzahl, etwa **Tags (12)**. Klick darauf, um die vollständige Liste aufzuklappen:
+Haben deine Charaktere im klassischen Panel Tags, erscheint eine Schaltfläche **Tags** mit einer Anzahl, etwa **Tags (12)**. Klick darauf, um die vollständige Liste zu öffnen:
 
-- Klick auf ein Tag, um es als Filter aufzunehmen. Sind mehrere Tags ausgewählt, passt ein Charakter, wenn er eines davon hat.
-- Klick auf das X an einem Tag, um dieses Tag bei jedem Charakter zu löschen, der es hat. Vorher kommt eine Rückfrage: **Remove tag "name" from all characters?**
+- Klick auf ein Tag, um es als Filter aufzunehmen. Klick erneut darauf, um es auszuschließen, und ein drittes Mal, um den Filter aufzuheben.
+- Bei mehreren eingeschlossenen Tags zeigt **Alle (UND)** (der Standard) Charaktere, die jedes davon haben. **Beliebig (ODER)** zeigt Charaktere, die mindestens eines haben.
+- Klick auf die Papierkorb-Schaltfläche an einem Tag, um dieses Tag bei jedem Charakter zu löschen, der es hat. Vorher kommt eine Rückfrage: **Tag „name“ von allen Charakteren entfernen?**
 - **Clear** (Zurücksetzen) erscheint, sobald ein Tag-Filter aktiv ist. Klick darauf, um die Tag-Filter zu leeren.
 
-Willst du ein Tag stattdessen ausschließen, nutze `-tag:` im Suchfeld, wie unter [Suche](#search) gezeigt.
+Du kannst ein Tag auch ausschließen mit `-tag:` im Suchfeld, wie unter [Suche](#search) gezeigt.
 
 ## Mehrere Charaktere exportieren oder löschen (klassisches Layout)
 
-1. Klick oben im Panel auf **Select**. In jeder Zeile erscheint ein Kontrollkästchen.
+1. Klick auf **Weitere Aktionen** (die Schaltfläche **⋯** neben dem Sortiermenü), dann auf **Charaktere auswählen**. In jeder Zeile erscheint ein Kontrollkästchen.
 2. Klick die gewünschten Charaktere an. Die Panel-Kopfzeile zeigt, wie viele ausgewählt sind.
 3. Nutze die Aktionsleiste am unteren Rand.
 
-Die Aktionsleiste hat zwei Schaltflächen:
+Die Aktionsleiste hat diese Schaltflächen:
 
+- **Verschieben** legt die ausgewählten Charaktere in einen Ordner.
+- **Tags** fügt Tags bei allen hinzu, entfernt sie oder benennt sie um.
 - **Export** lädt die ausgewählten Charaktere als eine ZIP-Datei namens `marinara-characters.zip` herunter, im nativen Format von Marinara.
 - **Delete** entfernt die ausgewählten Charaktere. Vorher kommt eine Rückfrage: **Delete N characters?**
 

@@ -6,9 +6,9 @@ Marinara instaluje oficjalnych agentów z zaufanego katalogu. Ten przewodnik opi
 
 ## Przechowywanie zainstalowanych pakietów agentów
 
-Opcjonalnych agentów od twórców aplikacji zainstalujesz w aplikacji: **Agents → Agent organizer** (Agenci, Agent organizer). Marinara wybiera katalog [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents) pasujący do swojej głównej wersji.
+Opcjonalnych agentów od twórców aplikacji zainstalujesz w aplikacji: **Biblioteka → Agenci**. Marinara wybiera katalog [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents) pasujący do swojej głównej wersji.
 
-- **Aktualizacje:** Marinara pyta przed pobraniem nowej wersji zainstalowanego pakietu. **Nie teraz** zachowuje bieżącą wersję, a przycisk **Aktualizuj** w panelu Agent organizer możesz kliknąć później. Nowa instalacja nie ma żadnych pakietów.
+- **Aktualizacje** Marinara pyta przed pobraniem nowej wersji zainstalowanego pakietu. **Nie teraz** zachowuje bieżącą wersję, a przycisk **Aktualizuj** na stronie Agenci możesz kliknąć później. Nowa instalacja nie ma żadnych pakietów.
 - **Lokalizacja pakietów:** `DATA_DIR/capability-packages`. Wolumeny Docker, niestandardowe foldery danych, kopie zapasowe i zwykłe aktualizacje je zachowują. Dotyczy to aplikacji desktopowej, kontenerów Docker i środowiska Termux. Przeglądarka na innym urządzeniu, na przykład Safari na iPhonie, korzysta z pakietów tej aplikacji Marinara, którą otwiera. Gdy [aplikacja na iPhone'a i iPada](../installation/iphone-app.md) działa samodzielnie, uruchamia tylko pakiety z oficjalnego katalogu pobrane na tym urządzeniu.
 - **Miejsce na dysku:** Marinara zachowuje bieżącą i poprzednią wersję każdego pakietu, a usuwa starsze wersje i tymczasowe kopie w `DATA_DIR/capability-runtime-snapshots`. Dane pakietów nigdy nie są usuwane.
 - **Bez dostępu do sieci:** Zainstalowane pakiety nadal działają w swojej wersji, gdy serwis GitHub jest nieosiągalny, aktualizacja zostanie odrzucona lub weryfikacja się nie powiedzie.
@@ -17,7 +17,7 @@ Opcjonalnych agentów od twórców aplikacji zainstalujesz w aplikacji: **Agents
 
 ## Zezwalanie na import własnych agentów
 
-Zewnętrzne pliki, foldery i repozytoria agentów są zablokowane. Aby na nie zezwolić, włącz **Allow custom agent imports** (Zezwalaj na import własnych agentów) w **Settings → Advanced → Danger zone** (Ustawienia, Zaawansowane, Strefa niebezpieczna). Nie wymaga to zmiennej środowiskowej. Do tego czasu kontrolki importu pozostają nieaktywne.
+Zewnętrzne pliki, foldery i repozytoria agentów są zablokowane. Aby na nie zezwolić, włącz **Zezwalaj na import własnych agentów** w **Ustawienia → Zaawansowane → Bezpieczeństwo**. Nie wymaga to zmiennej środowiskowej. Do tego czasu kontrolki importu pozostają nieaktywne.
 
 Każdy import najpierw pokazuje możliwości, o które prosi agent, a każde uprawnienie wymaga twojej zgody. Wyłączenie przełącznika zatrzymuje importowanych agentów. Nie wpływa na agentów utworzonych w aplikacji Marinara Engine ani na oficjalne pakiety. Kroki importu i informacje o tym, co Marinara usuwa z importowanego agenta, znajdziesz w sekcji [Import i eksport agentów](custom-agents.md#import-and-export-agents).
 
@@ -28,8 +28,8 @@ Każdy import najpierw pokazuje możliwości, o które prosi agent, a każde upr
 Repozytoria są domyślnie wyłączone, bo ich prompty i narzędzia nie zostały sprawdzone.
 
 1. Na komputerze, na którym działa Marinara, ustaw `ENABLE_CUSTOM_AGENT_REPOS=true` w `.env`. Zobacz [Edycja pliku .env](../CONFIGURATION.md#edit-the-env-file).
-2. Włącz **Allow custom agent imports** w **Settings → Advanced → Danger zone**.
-3. Otwórz **Agents → Agent organizer → Custom sources** (Agenci, Agent organizer, Własne źródła) i wpisz adres publicznego repozytorium w serwisie GitHub. Akceptowane są tylko adresy URL głównego katalogu repozytorium w serwisie GitHub.
+2. Włącz **Zezwalaj na import własnych agentów** w **Ustawienia → Zaawansowane → Bezpieczeństwo**.
+3. Otwórz **Biblioteka → Agenci**, wybierz **Własne źródła** w menu **⋯** obok tytułu i wpisz adres publicznego repozytorium w serwisie GitHub. Akceptowane są tylko adresy URL głównego katalogu repozytorium w serwisie GitHub.
 4. Sprawdź podgląd i potwierdź dodanie źródła.
 
 Synchronizacja jest ręczna. Marinara nigdy nie klonuje repozytoriów ani nie sprawdza ich w tle. Wprowadzenie późniejszych zmian ze źródła również wymaga twojego potwierdzenia.
@@ -70,7 +70,7 @@ Własny agent może włączyć **Previous output** (Poprzedni wynik) w **Context
 
 ## Zezwalanie na rozszerzenia zewnętrzne
 
-Import rozszerzeń od innych twórców wymaga dwóch zgód: `ENABLE_EXTERNAL_EXTENSIONS=true` w `.env` (zgoda operatora hosta) i **Allow third-party extension imports** (Zezwalaj na import rozszerzeń innych firm) w **Settings → Advanced → Danger zone** (twoja akceptacja). Wtedy sekcja **External extensions** (Rozszerzenia zewnętrzne) pojawia się w **Settings → Addons** (ustawienia, dodatki). Kroki, formaty plików i ryzyko związane z **Full page access** (Dostęp do całej strony) opisuje sekcja [Zezwalanie na import od innych twórców](../extending/personal-extensions.md#allow-third-party-imports).
+Import rozszerzeń od innych twórców wymaga dwóch zgód: `ENABLE_EXTERNAL_EXTENSIONS=true` w `.env` (zgoda operatora hosta) i **Zezwalaj na import rozszerzeń innych firm** w **Ustawienia → Zaawansowane → Bezpieczeństwo** (twoja akceptacja). Wtedy sekcja **Rozszerzenia zewnętrzne** pojawia się w **Biblioteka → Rozszerzenia**. Kroki, formaty plików i ryzyko związane z **Dostęp do całej strony** opisuje sekcja [Zezwalanie na import od innych twórców](../extending/personal-extensions.md#allow-third-party-imports).
 
 ## Powiązane przewodniki
 

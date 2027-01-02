@@ -9,7 +9,7 @@ Um comando de barra é um atalho que você digita na caixa de mensagem, começan
 
 Se um comando não puder ser executado, por exemplo porque um nome foi digitado errado, Marinara explica o motivo e devolve à caixa o que você digitou, com os arquivos anexados. Corrija e envie de novo.
 
-Assim que você digita `/`, um menu com os comandos correspondentes aparece acima da caixa. Cada linha mostra o formato do comando e uma descrição curta. Clique em uma linha para preenchê-la na caixa, acrescente o texto extra e envie. A linha continua visível quando você digita um espaço depois do nome do comando, para que ainda possa ler o formato. Nesse momento, o primeiro <kbd>Enter</kbd> só fecha o menu. A dica da caixa também menciona os comandos: **Write your response, / for commands** em Roleplay e "Message @Alice, / for commands" em Conversation. O menu do botão de mais, ao lado da caixa, oferece os comandos mais usados em linhas. A maioria abre um formulário que preenche o comando para você. Veja [O menu do botão de mais](sending-and-streaming.md#the-plus-menu). O menu inclui `/hide`, `/unhide`, `/goto`, `/scene` e `/prompt` nos dois modos. Em Roleplay, também inclui `/as`, `/dm`, `/html` e os comandos `/impersonate`.
+Assim que você digita `/`, um menu com os comandos correspondentes aparece acima da caixa. Cada linha mostra o formato do comando e uma descrição curta. Clique em uma linha para preenchê-la na caixa, acrescente o texto extra e envie. A linha continua visível quando você digita um espaço depois do nome do comando, para que ainda possa ler o formato. Nesse momento, o primeiro <kbd>Enter</kbd> só fecha o menu. A dica da caixa também menciona os comandos: **Escreva sua resposta, / para comandos** em Roleplay e "Message @Alice, / for commands" em Conversation. No celular, a caixa é estreita demais para isso, então a dica é apenas **Message…** ou **Write…**; digitar `/` continua abrindo o menu. O menu do botão de mais, ao lado da caixa, oferece os comandos mais usados em linhas. A maioria abre um formulário que preenche o comando para você. Veja [O menu do botão de mais](sending-and-streaming.md#the-plus-menu). O menu inclui `/hide`, `/unhide`, `/goto`, `/scene` e `/prompt` nos dois modos. Em Roleplay, também inclui `/as`, `/dm`, `/html` e os comandos `/impersonate`.
 
 Nas tabelas, o formato de cada comando fica na linha dele. Substitua os rótulos entre colchetes, como `[name]` ou `[range]`, pelos seus próprios valores e não digite os colchetes. As entradas marcadas com `(optional)` podem ser omitidas. O `|` separa alternativas. Muitos comandos têm apelidos mais curtos, como `/cont` para `/continue`. Para ver todos os comandos no aplicativo, digite:
 
@@ -17,9 +17,9 @@ Nas tabelas, o formato de cada comando fica na linha dele. Substitua os rótulos
 /help
 ```
 
-Alguns comandos rodam no navegador e não custam nada. Outros pedem que o modelo escreva texto, o que usa a sua conta e pode consumir tokens (as unidades que os serviços contam e cobram).
+Alguns comandos rodam no navegador e não custam nada. Outros pedem que o modelo escreva texto, o que usa a sua conexão e pode consumir tokens (as unidades que os serviços contam e cobram).
 
-Os comandos de barra funcionam nas caixas de mensagem de Conversation e de Roleplay. Em Game, só funciona `/illustrate` (ou `/ill`) sozinho, sem intervalo nem prompt, e só quando as ilustrações de Game estão configuradas com uma conta de imagem. Qualquer outra coisa que comece com barra é enviada como texto comum. Em Roleplay e em Conversation, os comandos `/photo`, `/illustrate`, `/selfie` e `/video` precisam do agente Illustrator e só aparecem quando ele está instalado.
+Os comandos de barra funcionam nas caixas de mensagem de Conversation e de Roleplay. Em Game, só funciona `/illustrate` (ou `/ill`) sozinho, sem intervalo nem prompt, e só quando as ilustrações de Game estão configuradas com uma conexão de imagem. Qualquer outra coisa que comece com barra é enviada como texto comum. Em Roleplay e em Conversation, os comandos `/illustrate`, `/selfie` e `/video` precisam do agente Illustrator e só aparecem quando ele está instalado.
 
 Vários comandos usam números de mensagem. Marinara conta a partir da primeira mensagem do chat, que é a número 1. `/goto`, `/hide` e `/unhide` usam esses números. **Show message numbers** (mostrar os números das mensagens) os exibe. Veja [Ações de mensagem](messages.md#message-display-toggles).
 
@@ -31,7 +31,9 @@ Estes funcionam em Conversation e em Roleplay.
 |---|---|
 | `/help` | Lista todos os comandos de barra. |
 | `/send` | Publica uma mensagem como a sua persona sem pedir uma resposta. As macros são preenchidas, como no **Send**. Formato: `/send [message]`. |
-| `/continue` | Acrescenta mais texto à última resposta da IA, sem uma mensagem nova. Também `/cont`. **Settings → General → Responses → Add a new line before /continue text** (Configurações → Geral → Respostas → Adicionar uma nova linha antes do texto de /continue) define se o texto começa depois de uma linha em branco ou no ponto em que parou. |
+| `/continue` | Acrescenta mais texto à última resposta da IA, sem uma mensagem nova. Também `/cont`. **Configurações → Conversando → Respostas → Adicionar uma nova linha antes do texto de Continuar escrevendo** define se o texto começa depois de uma linha em branco ou no ponto em que parou. |
+| `/swipe` | Cria um novo swipe da última resposta da IA, como **Gerar novamente** e o `/swipe` do SillyTavern. O texto da caixa de mensagem não é usado como orientação. Veja [Gerar novamente, continuar e tentar novamente](messages.md#regenerate-continue-and-retry). |
+| `/del` | Exclui a última mensagem ou as últimas mensagens, como o `/del` do SillyTavern. Pede confirmação primeiro, como **Excluir**: uma mensagem abre a janela **Excluir mensagem**; várias abrem a barra de seleção com elas selecionadas, e você clica em **Excluir selecionadas**. Formato: `/del [count (optional)]`. Veja [Excluir uma mensagem](messages.md#delete-a-message). |
 | `/goto` | Rola o chat até um número de mensagem. Também `/jump`, `/scroll`. Formato: `/goto [number]`. |
 | `/hide` | Esconde mensagens do modelo nos próximos turnos. Formato: `/hide [range] [name (optional)]`. |
 | `/unhide` | Volta a enviar ao modelo as mensagens escondidas. Formato: `/unhide [range] [name (optional)]`. |
@@ -83,6 +85,7 @@ Coloque entre aspas os nomes que têm espaços. As formas antigas com o nome pri
 | `/impersonate_draft` | Escreve a resposta da persona na caixa para editar antes de enviar. Nada é publicado. Também `/impd`, `/imp_draft`. Formato: `/impersonate_draft [direction (optional)]`. |
 | `/impersonate_post` | Escreve e publica a resposta da persona imediatamente, seja qual for o valor de **Result goes to**. Também `/impp`, `/imp_post`. Formato: `/impersonate_post [direction (optional)]`. |
 | `/impersonate_prompt` | Define a instrução que `/impersonate` usa neste chat. Também `/imp_prompt`. Formato: `/impersonate_prompt [prompt or reset]`. |
+| `/note` | Só em Roleplay. Define a nota do autor deste chat, como o `/note` do SillyTavern. Sem texto, mostra a nota. Também `/authors_note`. Formato: `/note [text (optional)]`. Veja [Notas do autor](../roleplay/getting-started.md#authors-notes). |
 
 A maioria funciona melhor em Roleplay. Os comandos `/impersonate` não estão disponíveis em Conversation.
 

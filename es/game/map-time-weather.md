@@ -35,7 +35,7 @@ Si no funcionó, comprueba que el cuadro esté junto a tu grupo y descubierto, o
 ### Hacer zoom, cambiar y generar mapas
 
 - **Zoom.** Usa **Zoom in** (Acercar, el botón de más) y **Zoom out** (Alejar, el botón de menos) en la esquina superior derecha. El zoom va del 50% al 180%, en pasos de 25%.
-- **Cambiar de mapa.** Cuando un juego tiene más de un mapa o región, un menú desplegable en la parte superior del panel te permite ver otro. El mapa en el que estás se marca como **(Current)** (Actual).
+- **Cambiar de mapa.** Cuando un juego tiene más de un mapa o región, un menú desplegable en la parte superior del panel te permite ver otro. El mapa en el que estás se marca como **Actual**.
 - **Generar un mapa.** Haz clic en el botón de varita **Generate another map** (Generar otro mapa) de la esquina superior izquierda para reemplazar el mapa actual por uno nuevo. Un juego sin mapa muestra **No map yet** (Aún no hay mapa) y un botón **Generate** (Generar) que hace lo mismo.
 
 ## Fijar el día y la hora a mano
@@ -49,24 +49,17 @@ El control de día y hora está en la parte superior del panel de mapa. Muestra 
 
 Esto es una anulación manual, aparte del reloj automático. El reloj también puede mostrar **Noon** (Mediodía) por su cuenta, pero Noon no es una opción manual.
 
+<a id="how-time-passes"></a>
+
 ## Cómo pasa el tiempo
 
-El reloj del juego usa cálculos fijos, no la IA. Cada partida nueva empieza en el Día 1, a las 08:00. Cada acción mueve el reloj hacia adelante:
+Cada partida nueva empieza en el Día 1, a las 08:00. Después de cada turno, el análisis de escena revisa la narración y mueve el reloj cuando la historia llega a otro momento del día, como el anochecer o la mañana después de dormir. Hablar o explorar por sí solos no lo mueven. Cuando pasa a una hora anterior del día, por ejemplo de la noche a la mañana, el número de día sube en uno.
 
-| Acción | Tiempo añadido |
-| --- | --- |
-| Hablar | 15 minutos |
-| Explorar | 30 minutos |
-| Una ronda de combate | 5 minutos |
-| Un descanso corto | 1 hora |
-| Un descanso largo | 8 horas |
-| Viajar | 2 horas |
-
-Cuando el reloj pasa la medianoche, el número de día sube en uno.
+El análisis de escena necesita **Activar agentes** en la partida y una **Conexión de efectos de escena** (consulta [Valores predeterminados que conviene conocer](getting-started.md#defaults-worth-knowing)). Una partida creada a partir de una experiencia no necesita **Activar agentes**. Sin análisis de escena, establece el día y la hora a mano.
 
 ## Clima
 
-El juego registra el clima con cálculos fijos, no con la IA. Algunos ejemplos son despejado, nublado, lluvia, tormenta, nieve, ventisca, niebla, ola de calor y tormenta de arena. El clima da matiz a cómo el GM describe cada escena.
+Marinara determina el clima con cálculos fijos, no con la IA. Con el análisis de escena activado (consulta [Cómo pasa el tiempo](#how-time-passes)), el clima que describe la narración lo reemplaza. Algunos ejemplos son despejado, nublado, lluvia, tormenta, nieve, ventisca, niebla, ola de calor y tormenta de arena. El clima da matiz a cómo el GM describe cada escena.
 
 Cuando la historia o el GM pide un tiempo que el lugar no puede tener en ese momento, como nieve en un desierto caluroso en verano, el juego usa el tiempo más parecido que encaje (un viento frío y fuerte, en ese caso). Se informa al GM del clima y de lo que no puede ocurrir allí.
 
@@ -88,7 +81,7 @@ Para ver el clima en pantalla, activa **Settings → Appearance → Weather effe
 
 El juego mantiene una puntuación oculta de moral del grupo de 0 a 100. Tiene cinco niveles, del más bajo al más alto: Broken (Quebrada), Low (Baja), Steady (Estable), High (Alta) e Inspired (Inspirada).
 
-La moral sube cuando ganas una pelea, completas una misión o encuentras un tesoro. Baja cuando pierdes una pelea, fallas una misión o pierdes a un aliado. Con el tiempo, vuelve poco a poco hacia el punto medio. No se muestra como un número. La moral afecta a cómo el GM describe el ánimo de tu grupo. No cambia tus tiradas de dados.
+Empieza en 50, Estable. Cuando terminas una sesión, la IA que escribe el resumen la establece de nuevo según lo que ocurrió. El número aparece en los datos de la partida, en **Hora, clima y moral** (consulta [Editar los datos de la partida a mano](sessions-and-saves.md#editing-game-data-by-hand)). La moral afecta a cómo el GM describe el ánimo de tu grupo. No cambia tus tiradas de dados.
 
 ## Guías relacionadas
 

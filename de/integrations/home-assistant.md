@@ -6,7 +6,7 @@ Mit dieser Integration steuern deine KI-Charaktere echte Smart-Home-Geräte dire
 
 Die Integration ist ein kleines Programm, das in Home Assistant installiert wird und es mit deinem Marinara-Server verbindet. Beim ersten Einrichten legt sie Folgendes für dich an. Tool-Adressen musst du nie kopieren und Tools nie von Hand einrichten.
 
-- Smart-Home-Tools im Tab **Tools** (Werkzeuge) des Presets-Panels. Siehe [Eigene Tools](../extending/custom-tools.md).
+- Smart-Home-Tools unter deinen eigenen Tools (die Liste **Funktionen** unter **Chat-Einstellungen → Funktionsaufrufe** eines Chats). Siehe [Eigene Tools](../extending/custom-tools.md).
 - Einen Agenten namens **Home Assistant**, einen KI-Helfer, der neben deinem Chat mitläuft. Siehe [Agenten im Überblick](../agents/agents-overview.md).
 - Home-Assistant-Entitäten (Geräte, Sensoren und Bedienelemente), mit denen du Marinara von Home Assistant aus beobachten und steuern kannst.
 
@@ -54,7 +54,7 @@ Welche Option die richtige ist, steht unter [Fernzugriff](../REMOTE_ACCESS.md).
 
 Falls es nicht geklappt hat: Home Assistant zeigt einen Fehler, wenn es Marinara nicht erreicht. Siehe [Fehlerbehebung](#troubleshooting).
 
-Klappt die Einrichtung, registriert die Integration einen privaten Webhook in Home Assistant, legt im Tab **Tools** von Marinara die Tools an, die auf diesen Webhook zeigen, legt den Agenten **Home Assistant** mit allen aktivierten Tools an und erstellt die unten beschriebenen Entitäten.
+Klappt die Einrichtung, registriert die Integration einen privaten Webhook in Home Assistant, legt auf Marinaras Seite **Bibliothek → Eigene Tools** die Tools an, die auf diesen Webhook zeigen, legt den Agenten **Home Assistant** mit allen aktivierten Tools an und erstellt die unten beschriebenen Entitäten.
 
 ## Den Agenten zu einem Chat hinzufügen
 
@@ -161,7 +161,7 @@ Wahrscheinlich wird der Webhook-Aufruf blockiert. Trag `WEBHOOK_LOCAL_URLS_ENABL
 
 ### Die Tools erscheinen nicht unter Tools
 
-Drück auf **Marinara sync HA tools** oder starte Home Assistant neu. Sieh dann im Tab **Tools** des Presets-Panels nach.
+Drück auf **Marinara sync HA tools** oder starte Home Assistant neu. Sieh dann in einem Chat unter **Chat-Einstellungen → Funktionsaufrufe → Funktionen hinzufügen** nach.
 
 Läuft Home Assistant auf einem anderen Gerät, lehnt Marinara die Tools ohne das richtige Admin-Secret ab. Unter **Settings → System → Repairs** in Home Assistant steht dann die Antwort von Marinara. Klick bei der Integration auf **Configure**, trag das Secret unter **Admin secret** ein und drück noch einmal auf **Marinara sync HA tools**.
 
@@ -179,7 +179,7 @@ http://<homeassistant-ip>:8123/api/webhook/<webhook-id>
 
 ## Deinstallieren
 
-Lösch die Integration in Home Assistant unter **Settings → Devices & Services → Marinara Engine**. Damit verschwinden die Entitäten. Die Tools im Tab **Tools** von Marinara und der Agent **Home Assistant** bleiben erhalten. Lösch sie von Hand in Marinara, wenn du sie nicht mehr brauchst.
+Lösch die Integration in Home Assistant unter **Einstellungen → Devices & Services → Marinara Engine**. Damit verschwinden die Entitäten. Die Tools auf Marinaras Seite **Bibliothek → Eigene Tools** und der Agent **Home Assistant** bleiben erhalten. Lösch sie von Hand in Marinara, wenn du sie nicht mehr brauchst.
 
 ## Verwandte Anleitungen
 

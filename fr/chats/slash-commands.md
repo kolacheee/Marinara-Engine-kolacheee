@@ -9,7 +9,7 @@ Une commande slash est un raccourci que tu tapes dans la zone de message, en com
 
 Si une commande ne peut pas s'exécuter, par exemple parce qu'un nom est mal orthographié, Marinara t'explique pourquoi et remet dans la zone ce que tu as tapé, avec les fichiers joints. Corrige, puis envoie à nouveau.
 
-Dès que tu tapes `/`, un menu des commandes correspondantes apparaît au-dessus de la zone. Chaque ligne indique le format de la commande et une courte description. Clique sur une ligne pour la placer dans la zone, ajoute le texte voulu, puis envoie. La ligne reste visible si tu tapes une espace après le nom d'une commande, ce qui te laisse lire son format. Le premier <kbd>Enter</kbd> ferme alors seulement le menu. Le texte indicatif de la zone mentionne aussi les commandes : **Écris ta réponse, / pour les commandes** en Roleplay, et "Message @Alice, / for commands" en Conversation. Le menu plus à côté de la zone propose les commandes les plus utilisées. La plupart ouvrent un formulaire qui remplit la commande à ta place. Voir [Le menu plus](sending-and-streaming.md#the-plus-menu). Le menu propose `/hide`, `/unhide`, `/goto`, `/scene` et `/prompt` dans les deux modes. En Roleplay, il propose aussi `/as`, `/dm`, `/html` et les commandes `/impersonate`.
+Dès que tu tapes `/`, un menu des commandes correspondantes apparaît au-dessus de la zone. Chaque ligne indique le format de la commande et une courte description. Clique sur une ligne pour la placer dans la zone, ajoute le texte voulu, puis envoie. La ligne reste visible si tu tapes une espace après le nom d'une commande, ce qui te laisse lire son format. Le premier <kbd>Enter</kbd> ferme alors seulement le menu. Le texte indicatif de la zone mentionne aussi les commandes : **Écris ta réponse, / pour les commandes** en Roleplay, et "Message @Alice, / for commands" en Conversation. Sur téléphone, la zone est trop étroite pour cela : son texte indicatif est simplement **Message…** ou **Écrire…** ; taper `/` ouvre toujours le menu. Le menu plus à côté de la zone propose les commandes les plus utilisées. La plupart ouvrent un formulaire qui remplit la commande à ta place. Voir [Le menu plus](sending-and-streaming.md#the-plus-menu). Le menu propose `/hide`, `/unhide`, `/goto`, `/scene` et `/prompt` dans les deux modes. En Roleplay, il propose aussi `/as`, `/dm`, `/html` et les commandes `/impersonate`.
 
 Dans les tableaux, le format de chaque commande figure dans sa ligne. Remplace les libellés entre crochets, comme `[name]` ou `[range]`, par tes propres valeurs, et ne tape pas les crochets. Les éléments marqués `(optional)` peuvent être omis. Un `|` sépare les alternatives. Beaucoup de commandes ont des alias plus courts, comme `/cont` pour `/continue`. Pour voir toutes les commandes dans l'application, tape :
 
@@ -17,9 +17,9 @@ Dans les tableaux, le format de chaque commande figure dans sa ligne. Remplace l
 /help
 ```
 
-Certaines commandes s'exécutent dans ton navigateur et ne coûtent rien. D'autres demandent au modèle d'écrire du texte, ce qui utilise ton compte et peut consommer des tokens (les unités que les services comptent et facturent).
+Certaines commandes s'exécutent dans ton navigateur et ne coûtent rien. D'autres demandent au modèle d'écrire du texte, ce qui utilise ta connexion et peut consommer des tokens (les unités que les services comptent et facturent).
 
-Les commandes slash fonctionnent dans les zones de message Conversation et Roleplay. En Game, seule `/illustrate` (ou `/ill`) employée seule, sans plage ni prompt, fonctionne, et uniquement quand les illustrations de Game sont configurées avec un compte d'images. Tout autre texte qui commence par une barre oblique est envoyé comme du texte normal. En Roleplay et en Conversation, les commandes `/photo`, `/illustrate`, `/selfie` et `/video` ont besoin de l'agent Illustrator et n'apparaissent que s'il est installé.
+Les commandes slash fonctionnent dans les zones de message Conversation et Roleplay. En Game, seule `/illustrate` (ou `/ill`) employée seule, sans plage ni prompt, fonctionne, et uniquement quand les illustrations de Game sont configurées avec une connexion d'images. Tout autre texte qui commence par une barre oblique est envoyé comme du texte normal. En Roleplay et en Conversation, les commandes `/illustrate`, `/selfie` et `/video` ont besoin de l'agent Illustrator et n'apparaissent que s'il est installé.
 
 Plusieurs commandes utilisent des numéros de message. Marinara compte à partir du premier message du chat, qui porte le numéro 1. `/goto`, `/hide` et `/unhide` utilisent ces numéros. **Show message numbers** (afficher les numéros des messages) les affiche. Voir [Actions sur les messages](messages.md#message-display-toggles).
 
@@ -31,7 +31,9 @@ Elles fonctionnent en Conversation et en Roleplay.
 | --- | --- |
 | `/help` | Liste toutes les commandes slash. |
 | `/send` | Publie un message au nom de ton persona sans demander de réponse. Les macros sont remplacées, comme avec **Send**. Format : `/send [message]`. |
-| `/continue` | Ajoute du texte à la dernière réponse de l'IA, sans nouveau message. Alias : `/cont`. **Settings → General → Responses → Add a new line before /continue text** (Paramètres → Général → Réponses → ajouter une nouvelle ligne avant le texte de /continue) détermine si le texte commence après une ligne vide ou juste à la coupure. |
+| `/continue` | Ajoute du texte à la dernière réponse de l'IA, sans nouveau message. Alias : `/cont`. **Paramètres → Chat → Réponses → Ajouter une nouvelle ligne avant le texte de Continuer** détermine si le texte commence après une ligne vide ou juste à la coupure. |
+| `/swipe` | Crée un nouveau swipe de la dernière réponse de l'IA, comme **Régénérer** et comme `/swipe` dans SillyTavern. Le texte de la zone de message ne sert pas de consigne. Voir [Régénérer, continuer et réessayer](messages.md#regenerate-continue-and-retry). |
+| `/del` | Supprime le dernier message, ou les derniers, comme `/del` dans SillyTavern. La commande demande d'abord confirmation, comme **Supprimer** : pour un message, elle ouvre la boîte de dialogue **Supprimer le message** ; pour plusieurs, elle ouvre la barre de sélection avec ces messages sélectionnés, puis tu appuies sur **Supprimer la sélection**. Format : `/del [count (optional)]`. Voir [Supprimer un message](messages.md#delete-a-message). |
 | `/goto` | Fait défiler le chat jusqu'à un numéro de message. Alias : `/jump`, `/scroll`. Format : `/goto [number]`. |
 | `/hide` | Masque des messages au modèle pour les tours suivants. Format : `/hide [range] [name (optional)]`. |
 | `/unhide` | Envoie de nouveau au modèle les messages masqués. Format : `/unhide [range] [name (optional)]`. |
@@ -83,6 +85,7 @@ Mets entre guillemets les noms qui contiennent des espaces. Les anciennes formes
 | `/impersonate_draft` | Écrit la réponse de ton persona dans la zone de message pour la modifier avant l’envoi. Rien n’est publié. Aussi `/impd`, `/imp_draft`. Format : `/impersonate_draft [direction (optional)]`. |
 | `/impersonate_post` | Écrit et publie immédiatement la réponse de ton persona, quel que soit le réglage **Result goes to**. Aussi `/impp`, `/imp_post`. Format : `/impersonate_post [direction (optional)]`. |
 | `/impersonate_prompt` | Définit l'instruction qu'utilise `/impersonate` dans ce chat. Alias : `/imp_prompt`. Format : `/impersonate_prompt [prompt or reset]`. |
+| `/note` | Roleplay uniquement. Définit la note de l'auteur de ce chat, comme `/note` dans SillyTavern. Sans texte, affiche la note. Alias : `/authors_note`. Format : `/note [text (optional)]`. Voir [Notes de l'auteur](../roleplay/getting-started.md#authors-notes). |
 
 La plupart donnent le meilleur résultat en Roleplay. Les commandes `/impersonate` ne sont pas disponibles en Conversation.
 

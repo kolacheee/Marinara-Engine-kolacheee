@@ -29,6 +29,8 @@ Faça um backup antes de qualquer salto grande entre versões, e sempre que houv
 4. Clique em **Download backup** (baixar o backup).
 5. Salve o arquivo `.zip` em um lugar seguro.
 
+No celular ou tablet: **Biblioteca → Configurações → Dados → Backup e restauração**, depois **Baixar o backup**.
+
 O botão mostra **Creating backup…** enquanto trabalha. Quando termina, o navegador salva um `.zip` com os seus dados. Para restaurar, veja [Fazer backup e restaurar o Marinara](data/backup-and-restore.md).
 
 ## Atualização por plataforma
@@ -68,7 +70,7 @@ O inicializador atualiza Marinara toda vez que você o inicia.
 
 O inicializador busca o código mais novo, reinstala o que mudou, recompila e inicia a nova versão. Se você mesmo alterou o código, ele deixa as suas alterações de lado e as devolve depois da atualização. Se não conseguir, ele mantém a versão atual e mostra um aviso. Ele copia os seus dados antes de atualizar e pula uma atualização que instalaria uma versão antiga demais para ler os seus dados (veja [Como voltar para uma versão anterior](#downgrading-to-an-older-version)). A cópia deixa de fora os seus backups automáticos (os arquivos zip `marinara-automatic-backup` na pasta `backups/`, dentro da pasta de dados). Os outros backups dessa pasta continuam sendo copiados.
 
-Para pular a atualização uma vez, execute `start.bat --skip-update`. Para manter a versão instalada em todas as inicializações, defina `AUTO_UPDATE_ENABLED=false` no `.env` do projeto. Isso desativa só as atualizações automáticas. Os comandos manuais e **Settings → Advanced → Server & updates → Check for updates** (Configurações → Avançado → Servidor e atualizações → Verificar atualizações) continuam funcionando.
+Para pular a atualização uma vez, execute `start.bat --skip-update`. Para manter a versão instalada em todas as inicializações, defina `AUTO_UPDATE_ENABLED=false` no `.env` do projeto. Isso desativa só as atualizações automáticas. Os comandos manuais e **Configurações → Avançado → Atualizações → Verificar atualizações** continuam funcionando.
 
 Se o inicializador avisar que o Node.js está velho demais, instale o Node.js 24 LTS (Long Term Support, ou suporte de longo prazo: a versão estável recomendada) e inicie Marinara de novo. Você também pode baixar o instalador mais novo na página de Releases do GitHub e executá-lo.
 
@@ -180,7 +182,7 @@ Os aplicativos copiam os seus dados. A sua instalação existente fica como est�
 Uma instalação na versão 3.0 continua funcionando, mas não recebe as versões seguintes.
 
 - O inicializador mostra um aviso no terminal a cada início. Ele diz onde obter o aplicativo e traz um link para esta seção.
-- No Marinara, o dono vê o banner **Marinara Engine is an app now** (Marinara Engine agora é um aplicativo) e pode fechá-lo. **Settings → Advanced → Server & updates** mantém os links para o aplicativo e para esta seção.
+- No Marinara, o dono vê o banner **Marinara Engine agora é um aplicativo** e pode fechá-lo. **Configurações → Avançado → Atualizações** mantém os links para o aplicativo e para esta seção.
 - Quando uma versão mais nova não tem mais o seu inicializador, ele não atualiza. Ele inicia a versão que você tem. **Check for updates** continua mostrando a versão mais nova, mas diz "No further updates for this way of installing" (não há mais atualizações para este jeito de instalar) no lugar de **Apply update**.
 
 ### Do instalador do Windows ou de um inicializador para o aplicativo para computador
@@ -217,7 +219,7 @@ Marinara pode consultar o GitHub para ver se existe uma versão mais nova. Algum
 
 1. Abra **Settings**.
 2. Vá até a aba **Advanced**.
-3. Localize a seção **Server & updates** (servidor e atualizações).
+3. Localize a seção **Atualizações**.
 
 ### Escolha um canal de versão
 
@@ -225,6 +227,7 @@ Marinara pode consultar o GitHub para ver se existe uma versão mais nova. Algum
 
 - **Latest stable:** as versões marcadas como `vX.Y.Z`. É a escolha normal.
 - **Staging/UAT:** compilações de teste, anteriores ao lançamento, que podem estar inacabadas. Ao escolher esse canal, aparece o aviso "Staging builds are pre-release tester builds. Back up your app data before applying them."
+- **ui/kolacheee:** branch alternativa de interface e experiência de uso de kolacheee, com o layout descrito nestes guias. Ela recebe atualizações diárias de staging e pode ter algumas diferenças próprias. Faça backup dos dados do aplicativo antes: depois que ela atualizar os dados, **Última versão estável** pode não conseguir lê-los até a próxima versão. Instalações via Git (Windows, macOS, Linux e Termux) podem mudar para ela aqui.
 - Outros branches de pré-lançamento também aparecem aqui quando a equipe do Marinara os inclui, cada um com seu próprio aviso. A lista é o `release-channels.json` do repositório. Instalações em contêiner mostram só Latest stable e Staging/UAT, porque só esses dois têm imagens.
 
 O aplicativo para desktop tem seu próprio seletor de **Release channel**. Veja [Trocar para um canal de pré-lançamento](installation/desktop-app.md#switch-to-a-pre-release-channel). Para todos os tipos de instalação, incluindo os aplicativos para celular e os comandos do Git, veja [Canais de versão](installation/release-channels.md).
@@ -263,7 +266,7 @@ Aplicar a atualização de outro dispositivo vem desativado por padrão. Isso ex
 
 - `UPDATES_ALLOW_REMOTE_APPLY=true` no `.env` do servidor.
 - `ADMIN_SECRET` definido no `.env` do servidor. É uma segunda senha para ações arriscadas.
-- O mesmo segredo salvo no seu dispositivo em **Settings → Advanced → Server & updates → Admin access**.
+- O mesmo segredo salvo no seu dispositivo em **Configurações → Avançado → Segurança**.
 
 Clique em **Apply update**. O botão mostra **Updating…** enquanto o servidor busca o código, reinstala, recompila e se desliga. Em seguida aparece "Update applied successfully. Please relaunch the app to use the new version." Inicie Marinara de novo para concluir.
 
@@ -278,7 +281,7 @@ Se não funcionou: quando **Apply update** não aparece, Marinara mostra o motiv
 
 ## Recarregar o aplicativo no navegador
 
-O botão **Refresh app** (atualizar o aplicativo) fica na mesma seção **Server & updates**. Ele não atualiza o servidor. Ele remove o service worker (um pequeno script que o navegador usa para mostrar notificações) e tudo o que uma versão mais antiga do Marinara guardou para o aplicativo, depois carrega a versão atual da página. Os seus chats e configurações continuam no lugar.
+O botão **Atualizar o aplicativo** fica na mesma seção **Atualizações**. Ele não atualiza o servidor. Ele remove o service worker (um pequeno script que o navegador usa para mostrar notificações) e tudo o que uma versão mais antiga do Marinara guardou para o aplicativo, depois carrega a versão atual da página. Os seus chats e configurações continuam no lugar.
 
 Use esse botão quando o aplicativo parecer desatualizado ou ficar em branco depois de o servidor já ter sido atualizado. O botão mostra **Refreshing…** enquanto trabalha.
 
@@ -290,7 +293,7 @@ A atualização troca o código do aplicativo, e não a sua pasta de dados nem o
 
 - **Idade e termos de uso.** Uma instalação que ainda não perguntou pergunta uma vez, depois da atualização, se você tem 18 anos ou mais, e mostra os termos de uso. Veja [Confirme a sua idade e aceite os termos](home/welcome.md#confirm-your-age-and-accept-the-terms). Até você responder, só a página do aplicativo espera. O servidor continua rodando, com as atualizações automáticas e as conexões dos convidados do multijogador.
 - **Pacotes opcionais.** Quando você atualiza a partir de uma versão que já vinha com agentes próprios, mapas, chamadas ou jogos de Conversation embutidos, a primeira inicialização baixa os pacotes opcionais correspondentes. As suas escolhas, as configurações e o histórico continuam. Mantenha o servidor online nessa primeira inicialização. Se a origem do download estiver inacessível, Marinara tenta de novo na próxima inicialização e não exclui nada.
-- **Idioma dos guias.** Se você usa um idioma de documentação baixado (**Settings → General → Documentation language**), a primeira inicialização depois de uma atualização atualiza esse pacote. Se a origem estiver inacessível, Marinara mantém o pacote instalado, mostra em inglês os guias que faltam e tenta de novo na próxima inicialização.
+- **Idioma dos guias.** Se você usa um idioma de documentação baixado (**Configurações → Geral → Idioma → Idioma da documentação**), a primeira inicialização depois de uma atualização atualiza esse pacote. Se a origem estiver inacessível, Marinara mantém o pacote instalado, mostra em inglês os guias que faltam e tenta de novo na próxima inicialização.
 - **Contas Music & sound effects.** Quando você atualiza de uma versão sem esse tipo de conta, cada conta de Audio com geração ativada ganha uma conta separada de Music & sound effects. As configurações antigas e independentes da ElevenLabs para Game podem criar uma conta própria, então pode aparecer mais de uma. As contas de fala e as vozes atribuídas não mudam, e os IDs de conta salvos de Game também não. A geração só funciona quando a conta migrada correspondente está disponível e tem a opção de música ou de efeitos sonoros ativada. Caso contrário, escolha outra conta adequada. Remover uma conta migrada não a recria na próxima inicialização. Endpoints restaurados de um perfil ficam indisponíveis até que você os revise e salve localmente.
 - **Chats conectados.** Os vínculos criados antes da escolha entre **Out of character** (fora do personagem) e **Part of the story** (parte da história) continuam funcionando. Eles contam como parte da história se **Time together** ou **Allow character DMs** estava ativado, e como fora do personagem caso contrário. Veja [Chats conectados](chats/connected-chats.md).
 - **Idioma da interface.** Os pacotes de idioma da interface são um download separado e manual. Na primeira atualização a partir de uma versão com as traduções embutidas, a interface volta ao inglês. Escolha o seu idioma de novo em **Settings → General → Language** (Configurações → Geral → Idioma). As atualizações posteriores mantêm os pacotes baixados. Use **Refresh language pack** (atualizar o pacote de idioma) para obter traduções novas. As traduções que faltam aparecem em inglês.
@@ -304,7 +307,7 @@ Os passos de atualização são os mesmos para um servidor usado por outros disp
 - **Um proxy reverso ou túnel no mesmo computador.** Os visitantes que nginx, Caddy, Cloudflare Tunnel, Tailscale Serve ou ngrok repassam ao Marinara contam como remotos. Sem um login, eles veem a página de configuração, e os backups e outras ações protegidas exigem o segredo de administrador. Veja [Proxies reversos e túneis no mesmo computador](REMOTE_ACCESS.md#reverse-proxies-and-tunnels-on-the-same-computer).
 - **Liberação de login do Tailscale.** As conexões diretas ao endereço Tailscale deste computador ainda pulam o login. Outras conexões de `100.64.0.0/10` não o pulam mais, e os visitantes do Tailscale Serve e do Funnel precisam de um login. Veja [Liberação para Tailscale e Docker](REMOTE_ACCESS.md#tailscale-and-docker-bypass).
 - **Docker com uma senha ou uma lista de IPs permitidos.** Com um login definido (um login do aplicativo ou Basic Auth), o navegador no computador host também precisa informá-lo. O mesmo acontece com `TRUSTED_AUTH_PROXY`, a menos que o proxy seja quem se conecta. Com só `IP_ALLOWLIST` definido, o navegador do host é recusado, a não ser que você inclua o gateway do contêiner na lista; por isso, use um login. Veja [Liberação para Tailscale e Docker](REMOTE_ACCESS.md#tailscale-and-docker-bypass).
-- **Chats e perfis levados para outra instalação.** Um registro de chat, um perfil de configurações ou um perfil completo não leva mais o seu **Discord mirror**, a **DeepLX URL**, a **DeepL API key** (chave de API do DeepL) ou a **Intiface URL** para outra instalação. Digite esses dados de novo lá. Os seus próprios perfis, e um perfil completo restaurado na mesma instalação, mantêm esses dados.
+- **Chats e perfis levados para outra instalação.** Um registro de chat, uma configuração de chat ou um perfil completo não leva mais o seu **Discord Mirror**, a **URL do DeepLX**, a **Chave de API do DeepL** ou a **URL do Intiface** para outra instalação. Digite esses dados de novo lá. As suas próprias configurações de chat, e um perfil completo restaurado na mesma instalação, mantêm esses dados.
 - **Bloqueado depois de atualizar?** Veja [Bloqueado depois de atualizar](REMOTE_ACCESS.md#locked-out-after-updating).
 
 <a id="downgrading-to-an-older-version"></a>

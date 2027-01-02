@@ -35,7 +35,7 @@ Wenn es nicht funktioniert hat, prüf, ob das Quadrat an deine Party grenzt und 
 ### Karten zoomen, wechseln und generieren
 
 - **Zoomen.** Nutze **Zoom in** (Plus) und **Zoom out** (Minus) oben rechts. Der Zoom reicht von 50 % bis 180 % in Schritten von 25 %.
-- **Karten wechseln.** Hat ein Spiel mehr als eine Karte oder Region, kannst du über ein Dropdown-Menü oben im Panel eine andere aufrufen. Die Karte, auf der du bist, ist mit **(Current)** markiert.
+- **Karten wechseln.** Hat ein Spiel mehr als eine Karte oder Region, kannst du über ein Dropdown-Menü oben im Panel eine andere aufrufen. Die Karte, auf der du bist, ist mit **(Aktuell)** markiert.
 - **Eine Karte generieren.** Klick oben links auf die Zauberstab-Schaltfläche **Generate another map** (weitere Karte generieren), um die aktuelle Karte durch eine neue zu ersetzen. Ein Spiel ohne Karte zeigt **No map yet** und eine Schaltfläche **Generate** (Generieren), die dasselbe tut.
 
 ## Tag und Uhrzeit von Hand setzen
@@ -49,24 +49,17 @@ Oben im Karten-Panel sitzt die Steuerung für Tag und Uhrzeit. Sie zeigt **Day**
 
 Das ist eine manuelle Übersteuerung, unabhängig von der automatischen Uhr. Die Uhr kann von sich aus auch **Noon** anzeigen, doch Noon lässt sich nicht von Hand wählen.
 
+<a id="how-time-passes"></a>
+
 ## Wie die Zeit vergeht
 
-Die Spieluhr rechnet mit festen Werten, nicht mit der KI. Jedes neue Spiel startet an Tag 1 um 08:00 Uhr. Jede Aktion stellt die Uhr vor:
+Jedes neue Spiel startet an Tag 1 um 08:00 Uhr. Nach jedem Zug prüft die Szenenanalyse die Erzählung und stellt die Uhr weiter, wenn die Geschichte eine andere Tageszeit erreicht, etwa den Einbruch der Nacht oder den Morgen nach einer Nacht Schlaf. Reden oder Erkunden allein stellt sie nicht weiter. Wechselt sie zu einer früheren Tageszeit, etwa von der Nacht zum Morgen, steigt die Tageszahl um eins.
 
-| Aktion | Zeit, die vergeht |
-| --- | --- |
-| Reden | 15 Minuten |
-| Erkunden | 30 Minuten |
-| Eine Kampfrunde | 5 Minuten |
-| Eine kurze Rast | 1 Stunde |
-| Eine lange Rast | 8 Stunden |
-| Reisen | 2 Stunden |
-
-Sobald die Uhr Mitternacht überschreitet, steigt die Tageszahl um eins.
+Die Szenenanalyse braucht im Spiel **Agenten aktivieren** und ein **Scene effects model** (siehe [Wichtige Standardeinstellungen](getting-started.md#defaults-worth-knowing)). Ein aus einem Erlebnis erstelltes Spiel braucht **Agenten aktivieren** nicht. Ohne Szenenanalyse stellst du Tag und Uhrzeit von Hand ein.
 
 ## Wetter
 
-Das Spiel führt das Wetter mit festen Werten, nicht mit der KI. Beispiele sind klar, bewölkt, Regen, Sturm, Schnee, Blizzard, Nebel, Hitzewelle und Sandsturm. Es färbt darauf ab, wie der GM jede Szene beschreibt.
+Marinara würfelt das Wetter mit festen Berechnungen aus, nicht mit der KI. Ist die Szenenanalyse an (siehe [Wie die Zeit vergeht](#how-time-passes)), ersetzt das in der Erzählung beschriebene Wetter dieses Ergebnis. Beispiele sind klar, bewölkt, Regen, Sturm, Schnee, Blizzard, Nebel, Hitzewelle und Sandsturm. Es färbt darauf ab, wie der GM jede Szene beschreibt.
 
 Verlangt die Geschichte oder der GM nach einem Wetter, das am Ort gerade nicht möglich ist, etwa Schnee in einer heißen Wüste im Sommer, nutzt das Spiel stattdessen das nächstliegende passende Wetter (in diesem Fall einen kalten, scharfen Wind). Der GM erfährt, welches Klima herrscht und was dort nicht möglich ist.
 
@@ -88,7 +81,7 @@ Damit du das Wetter auf dem Bildschirm siehst, schalte **Einstellungen → Ersch
 
 Das Spiel führt im Verborgenen einen Moralwert der Party von 0 bis 100. Er hat fünf Stufen, von der niedrigsten zur höchsten: Broken, Low, Steady, High und Inspired.
 
-Die Moral steigt, wenn du einen Kampf gewinnst, eine Quest abschließt oder einen Schatz findest. Sie sinkt, wenn du einen Kampf verlierst, bei einer Quest scheiterst oder einen Verbündeten verlierst. Mit der Zeit driftet sie wieder zur Mitte zurück. Als Zahl wird sie nicht angezeigt. Die Moral beeinflusst, wie der GM die Stimmung deiner Party beschreibt. Auf deine Würfelwürfe wirkt sie sich nicht aus.
+Die Moral beginnt bei 50, Stabil. Wenn du eine Sitzung beendest, legt die KI, die die Zusammenfassung schreibt, sie anhand der Ereignisse neu fest. Die Zahl steht in den Spieldaten unter **Zeit, Wetter & Moral** (siehe [Spieldaten von Hand bearbeiten](sessions-and-saves.md#editing-game-data-by-hand)). Die Moral beeinflusst, wie der GM die Stimmung deiner Party beschreibt. Auf deine Würfelwürfe wirkt sie sich nicht aus.
 
 ## Verwandte Anleitungen
 

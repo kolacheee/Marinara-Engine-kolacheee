@@ -400,6 +400,7 @@ Genesys 先用一项特征值和一项技能等级组建骰池，再加入对立
 **消耗写在检定本身。** Game Master 写 `[skill_check: skill="Nerve" dc="2" spend="resolve:1"]`，而非独立 `[sheet:]` 命令，因为骰子在应用人物卡命令之前就已掷出，另写命令将无从改变。一次结算同时掷骰并支付改变骰子的费用。
 
 <a id="checks-that-move-the-sheet"></a>
+
 ## 会修改人物卡的检定
 
 有些系统让掷骰本身带来代价：抵抗后果会增加压力，目睹某些事物会损失理智，暗骰点数最高时会增加毁灭值。另一些系统允许玩家在掷骰失败后付出资源来改变结果。`resolution.marks` 和 `resolution.buys` 就用来声明这些规则，Engine 会自动修改计数值，不必指望游戏主持人记得处理。Capability API 1.880。

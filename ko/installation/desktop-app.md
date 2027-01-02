@@ -121,13 +121,13 @@ AppImage는 앱 전체가 들어 있는 파일 하나입니다. 시스템에는 
 | **Move data folder…**(데이터 폴더 이동…) | 데이터를 다른 폴더나 드라이브로 옮깁니다. |
 | **Quit Marinara Engine** | Marinara를 멈춥니다. |
 
-이 컴퓨터에서 모델을 실행한다면 **Hardware acceleration**을 꺼서 그래픽 카드의 메모리를 모델에 남겨 두세요. 그러면 프로세서가 창을 그리므로, 앱이 [**Reduce motion and effects**](../appearance/appearance-settings.md#other-app-style-controls)(앰비언트 애니메이션 및 효과 줄이기)도 켭니다. 이 Marinara를 여는 다른 기기도 이 설정을 함께 씁니다.
+이 컴퓨터에서 모델을 실행한다면 **Hardware acceleration**을 꺼서 그래픽 카드의 메모리를 모델에 남겨 두세요. 그러면 프로세서가 창을 그리므로, 앱이 [**Reduce ambient effects**](../appearance/appearance-settings.md#effects)(앰비언트 효과 줄이기)도 켭니다. 이 Marinara를 여는 다른 기기도 이 설정을 함께 씁니다.
 
-효과를 유지하려면 **Settings → Appearance → App style**(설정 → 모양 → 앱 스타일)에서 **Reduce motion and effects**를 끄세요. 앱은 다음에 **Hardware acceleration**을 끌 때만 이 설정을 다시 켭니다. **Hardware acceleration**을 다시 켜면 효과도 돌아옵니다. 단, 설정을 직접 바꾼 경우에는 그대로 둡니다.
+효과를 유지하려면 **Settings → Appearance → Effects**(설정 → 모양 → 효과)에서 **Reduce ambient effects**를 끄세요. 앱은 다음에 **Hardware acceleration**을 끌 때만 이 설정을 다시 켭니다. **Hardware acceleration**을 다시 켜면 효과도 돌아옵니다. 단, 설정을 직접 바꾼 경우에는 그대로 둡니다.
 
 Linux 데스크톱에 아이콘이 보이지 않는다면 앱을 한 번 더 시작하세요. 그러면 창이 다시 나타납니다. 종료하려면 <kbd>Ctrl</kbd>+<kbd>Q</kbd>를 누르세요.
 
-앱 아이콘을 바꾸려면 **Settings → Appearance → App style**의 [**App icon**](../appearance/appearance-settings.md#app-icon)(앱 아이콘)을 쓰세요. macOS 메뉴 막대의 아이콘은 바뀌지 않습니다.
+앱 아이콘을 바꾸려면 **Settings → Appearance → Theme**(설정 → 모양 → 테마)의 [**App icon**](../appearance/appearance-settings.md#app-icon)(앱 아이콘)을 쓰세요. macOS 메뉴 막대의 아이콘은 바뀌지 않습니다.
 
 메뉴와 앱 자체 메시지는 **Settings → General → App behavior → Language**(설정 → 일반 → 앱 동작 → 언어)에서 고른 언어로 표시됩니다.
 
@@ -148,9 +148,9 @@ Linux 데스크톱에 아이콘이 보이지 않는다면 앱을 한 번 더 시
 
 ## 프리릴리스 채널로 바꾸기
 
-앱에는 최신 릴리스인 **Latest stable**이 들어 있습니다. **Staging/UAT** 같은 프리릴리스 브랜치로 바꾸면 새 기능을 출시 전에 써 볼 수 있습니다. 프리릴리스 빌드는 완성되지 않았을 수 있습니다.
+앱에는 최신 릴리스인 **Latest stable**이 들어 있습니다. **Staging/UAT**나 **ui/kolacheee** 같은 프리릴리스 브랜치로 바꾸면 새 기능을 출시 전에 써 볼 수 있습니다. 프리릴리스 빌드는 완성되지 않았을 수 있습니다.
 
-1. **Settings → Advanced → Server & updates**(설정 → 고급 → 서버 및 업데이트)를 열고 **Release channel**(릴리스 채널)을 찾습니다.
+1. **Settings → Advanced → Updates**(설정 → 고급 → 업데이트)를 열고 **Release channel**(릴리스 채널)을 찾습니다.
 2. 채널을 고릅니다. 아래 줄에 그 채널이 무엇인지 나옵니다.
 3. **Switch channel**(채널 바꾸기)을 클릭한 다음, 앱의 질문에서 **Accept**(수락)를 클릭합니다.
 4. **Restart now**(지금 다시 시작)를 클릭합니다. 다음에 앱을 시작할 때 바꾸려면 **Later**(나중에)를 클릭합니다.
@@ -228,7 +228,7 @@ Windows에서는 두 번째 드라이브에 만든 새 폴더가 그 위치의 �
    HOST=0.0.0.0
    ```
 
-3. Marinara의 **Settings → Advanced → Server & updates**(설정 → 고급 → 서버 및 업데이트)에서 **Restart server**(서버 재시작)를 클릭하세요.
+3. Marinara의 **Settings → Advanced → Server**(설정 → 고급 → 서버)에서 **Restart server**(서버 재시작)를 클릭하세요.
 4. 로그인을 설정하세요. [원격 접근](../REMOTE_ACCESS.md#option-1-login-recommended)을 참고하세요.
 
 그러면 **Settings → Advanced → Access**(설정 → 고급 → 접근)에 휴대폰에서 열 주소와 그 주소의 QR 코드가 표시됩니다. 나머지 단계는 [휴대폰이나 태블릿에서 접속하기](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet)를 참고하세요.

@@ -2,7 +2,7 @@
 
 Animierte Gesichtsausdrücke sind kurze Animationen in Endlosschleife, die du als Porträt-Sprites eines Charakters verwenden kannst. Ein Sprite ist das stehende Charakterbild, das Marinara während eines Chats anzeigt. Ein normales Sprite für einen Gesichtsausdruck ist ein Standbild, etwa ein fröhliches Gesicht. Ein animierter Gesichtsausdruck läuft an seiner Stelle und wird als GIF gespeichert, eine Bilddatei, die eine kurze Animation von allein wiederholt.
 
-Marinara erstellt einen animierten Gesichtsausdruck in zwei Schritten. Es bittet eine Verbindung für **Video generation** (Videogenerierung) um einen kurzen Clip des Gesichtsausdrucks und wandelt den Clip dann auf deinem Computer in ein GIF in Endlosschleife um. Einmal gespeichert, verhält er sich wie jedes andere Sprite. Der herunterladbare Agent **Expression Engine** zeigt ihn, sobald die Szene diese Emotion verlangt. Siehe [Charakter-Sprites](../characters/sprites.md) und [Referenz der herunterladbaren Agenten](../agents/built-in-agents.md).
+Marinara erstellt einen animierten Gesichtsausdruck in zwei Schritten. Es bittet eine Verbindung für **Videogenerierung** um einen kurzen Clip des Gesichtsausdrucks und wandelt den Clip dann auf deinem Computer in ein GIF in Endlosschleife um. Einmal gespeichert, verhält er sich wie jedes andere Sprite. Der herunterladbare Agent **Expression Engine** zeigt ihn, sobald die Szene diese Emotion verlangt. Siehe [Charakter-Sprites](../characters/sprites.md) und [Referenz der herunterladbaren Agenten](../agents/built-in-agents.md).
 
 <a id="before-you-start"></a>
 
@@ -25,14 +25,14 @@ Installiere ffmpeg so, dass dein System es findet, oder setz die Umgebungsvariab
 
 Du nutzt denselben Sprite-Generator wie für statische Sprites.
 
-1. Öffne den **Character Editor** (Charakter-Editor) für einen Charakter oder den **Persona Editor** (Persona-Editor) für eine Persona.
+1. Öffne den **Charakter-Editor** für einen Charakter oder den **Persona-Editor** für eine Persona.
 2. Klick auf den Tab **Bilder** und dann oben darin auf **Sprites**. Wähle unter **Charakter-Sprites** die Kategorie **Gesichtsausdrücke**.
 3. Klick auf **Sprites hinzufügen** und dann auf **Sprite generieren**. Der Generator öffnet sich anstelle der Sprite-Liste.
 4. Setz das Häkchen bei **Animierte Porträts generieren**. Der Generator schaltet in den Animationsmodus um. Die Bildauswahl wird zur Videoauswahl, und Marinara erstellt einen Gesichtsausdruck nach dem anderen, jeden als eigenen Clip.
 5. Wähl deine Videoverbindung.
 6. Füll **Aussehensbeschreibung** aus, damit der Dienst weiß, wie der Charakter aussieht.
 7. Wähl die Gesichtsausdrücke aus, die entstehen sollen.
-8. Klick auf **Generate Animated Portrait** für einen Gesichtsausdruck oder auf **Generate Animated Portraits** für mehrere.
+8. Klick auf **Animiertes Porträt generieren** für einen Gesichtsausdruck oder auf **Animierte Porträts generieren** für mehrere.
 
 Während der Generierung siehst du „Animierte Porträt-GIFs werden generiert…“. Ist sie abgeschlossen, prüf die Ergebnisse und klick auf die Speichern-Schaltfläche, um sie dem Charakter oder der Persona hinzuzufügen. Scheitert ein Gesichtsausdruck, behält Marinara die fertigen und listet die gescheiterten Namen auf, damit du sie erneut versuchen kannst.
 
@@ -53,8 +53,8 @@ Bei statischen Sprites lässt sich der Hintergrund entfernen, sodass der Charakt
 ## Fehlerbehebung
 
 - **Die Generierung bricht mit einer Meldung zu ffmpeg ab**: Installiere ffmpeg oder setz `FFMPEG_PATH`. Siehe [Bevor du loslegst](#before-you-start).
-- **Die Auswahl meldet, dass keine Videoverbindungen gefunden wurden**: Füge zuerst eine hinzu. Siehe [Szenenvideos generieren](scene-video.md).
-- **Die Schaltfläche Generate Sprite ist deaktiviert**: Auf manchen Geräten, etwa bei einigen Android- und Termux-Installationen, kann Marinara seine Bildbibliothek nicht laden. Damit ist die gesamte Sprite-Generierung abgeschaltet, animierte Gesichtsausdrücke eingeschlossen.
+- **Die Seite zeigt „Videomodell erforderlich“**: Füge zuerst eine Videoverbindung hinzu. Siehe [Szenenvideos generieren](scene-video.md).
+- **Die Schaltfläche Sprite generieren ist deaktiviert**: Auf manchen Geräten, etwa bei einigen Android- und Termux-Installationen, kann Marinara seine Bildbibliothek nicht laden. Damit ist die gesamte Sprite-Generierung abgeschaltet, animierte Gesichtsausdrücke eingeschlossen.
 - **Das gespeicherte GIF zeigt weiterhin einen Hintergrund**: Das ist so vorgesehen. Siehe [Hintergründe werden nicht entfernt](#backgrounds-are-not-removed).
 
 ## Verwandte Anleitungen

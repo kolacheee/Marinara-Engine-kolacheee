@@ -2,7 +2,7 @@
 
 Un preset (ajuste guardado) es un plano guardado del prompt, el texto que Marinara envía al modelo en cada respuesta. Decide qué entra y en qué orden: tus instrucciones, la tarjeta de personaje, tu persona, el historial del chat, las entradas de lorebook (libro de trasfondo) y más. Usa el **Preset editor** (Editor de presets) para construir uno y después asígnalo a un chat.
 
-Los presets construyen el prompt en los chats de **Roleplay**. Los chats de **Conversation** y **Game** usan en su lugar un solo cuadro de prompt (consulta [Chats de Conversation y Game](#conversation-and-game-chats)). Los presets no necesitan una API key (clave de API), pero aún necesitas una cuenta que funcione para enviar el prompt. Consulta [Conectar con un proveedor de IA](../connections/connecting-to-a-provider.md).
+Los presets construyen el prompt completo a partir de secciones en los chats de **Roleplay**. Los chats de **Conversation** y **Game** también usan un preset, pero solo para un texto de prompt: su prompt de Conversation o de Game (los cuadros **Modo Conversation** y **Modo Game** del editor), además de sus **Parámetros**. Ese es el **Preset** que eliges al iniciar una Conversation. Consulta [Chats de Conversation y Game](#conversation-and-game-chats). Los presets no necesitan una API key (clave de API), pero aún necesitas una conexión que funcione para enviar el prompt. Consulta [Conectar con un proveedor de IA](../connections/connecting-to-a-provider.md).
 
 ## Asignar un preset a un chat
 
@@ -25,55 +25,85 @@ Si el preset tiene variables, se abre la ventana **Configure preset variables** 
 
 ## Crear un preset
 
-1. Abre el panel **Presets** desde la barra superior.
-2. Haz clic en **Add** (Añadir; el icono de más). Se abre la ventana **Create preset** (Crear preset).
+1. Abre **Biblioteca → Presets**. La Biblioteca está a la derecha.
+2. Haz clic en **Nuevo preset**. Se abre como página un preset nuevo, sin guardar.
 3. Escribe un **Name** (Nombre). Es obligatorio. Agrega una **Description** (Descripción) si quieres.
-4. Haz clic en **Create** (Crear). El preset se abre en el **Preset editor**.
-5. Arma el prompt en la pestaña **Sections** (Secciones).
+4. Haz clic en **Guardar**, arriba. No se guarda nada antes de esto. El preset se abre en el **Editor de presets** con el orden del prompt predeterminado.
+5. Arma el prompt en **Orden del prompt**, a la izquierda.
 6. Si cambiaste algo en las otras pestañas, haz clic en **Save** (Guardar) en la esquina superior derecha.
 
 La pestaña **Sections** (Secciones) guarda por su cuenta: las secciones, los grupos y las variables se guardan mientras los editas. En las otras pestañas, haz clic en **Save** después de un cambio. **Revert** (Revertir) vuelve a la última versión guardada. Si sales del editor con ediciones sin guardar, Marinara las guarda.
 
-Para exportar un preset, haz clic en **More** (Más; los tres puntos) en la barra superior y luego en **Export preset** (Exportar el preset). Marinara te pide guardar primero si tienes ediciones sin guardar. Para borrarlo, haz clic en **More** y luego en **Delete preset** (Eliminar preset).
+Para exportar un preset, abre el menú **⋯** de la parte superior y elige **Exportar**. Marinara te pide guardar primero si tienes ediciones sin guardar. Para crear un archivo que SillyTavern pueda importar, elige **Exportar para SillyTavern** en el mismo menú. Consulta [Exportar para SillyTavern](#export-for-sillytavern). Para eliminarlo, abre el menú **⋯** de la parte superior y elige **Eliminar preset**. En el diseño clásico, exportar es el icono de flecha hacia arriba (texto de ayuda **Exportar el preset**) y eliminar es el icono de papelera.
 
-## El panel Presets
+<a id="export-for-sillytavern"></a>
 
-El panel tiene cuatro pestañas: **Prompts**, **Regexes**, **Tools** (Herramientas) y **Profiles** (Perfiles). Cada pestaña tiene la misma fila de botones arriba y un campo de búsqueda. En **Prompts**, usa **Add** para crear un preset, o **Import / Export** (Importar / Exportar) para cargar un archivo `.json` o `.zip` o guardar presets como archivos. Para mover, exportar o eliminar varios a la vez, haz clic en **More actions** (Más acciones; los tres puntos junto al campo de búsqueda) y luego en **Select presets** (Seleccionar presets). **Select all** (Seleccionar todo) marca todos los presets que muestra la búsqueda. La pestaña **Regexes** contiene tus scripts regex. Consulta [Scripts regex](../extending/regex-scripts.md#manage-your-scripts). La pestaña **Tools** contiene tus herramientas personalizadas. Consulta [Herramientas personalizadas](../extending/custom-tools.md). La pestaña **Profiles** contiene tus perfiles de ajustes de chat. Consulta [Perfiles de ajustes](../chats/settings-profiles.md#the-profiles-tab).
+### Exportar para SillyTavern
+
+**Exportar para SillyTavern** guarda el preset como un preset de completado de chat de SillyTavern. Impórtalo en el panel **AI Response Configuration** de SillyTavern. El archivo conserva:
+
+- el orden del prompt, el rol de cada prompt, su estado de activación y las inyecciones por profundidad,
+- la envoltura XML o Markdown, escrita dentro del texto del prompt. Un grupo se convierte en un prompt de apertura y otro de cierre alrededor de sus prompts,
+- los marcadores de Personaje, Persona, World Info, Ejemplos de chat e historial del chat, como marcadores propios de SillyTavern,
+- las variables del preset, como `{{POV}}`, rellenadas con la opción predeterminada del preset,
+- la temperatura, Top P, Top K, Min P, las penalizaciones y el prellenado del asistente,
+- los scripts regex vinculados al preset.
+
+Los marcadores para los que SillyTavern no tiene lugar, como Resumen del chat, recuperación de memoria y datos de agentes, se omiten. **Exportar** (el archivo propio de Marinara) conserva todo.
+
+## La página Presets
+
+**Biblioteca → Presets** enumera tus presets en una tabla con las columnas **Descripción**, **Secciones**, **Autor**, **Predeterminado** y **Actualizado**. En la parte superior están **Importar** (cargar un archivo `.json`) y **Nuevo preset**. **Todos** / **Predeterminados** limita la lista, **Etiquetas** junto a la búsqueda muestra solo los presets con las etiquetas que elijas (los presets importados llevan **Importado** y su origen, como **ST**), **Lista** / **Galería** cambia la vista, y el menú de orden ofrece **Editados recientemente**, **De A a Z**, **De Z a A** y **Mi orden**. Haz clic en un preset para abrirlo.
+
+Para organizar presets:
+
+- **⋯** al final de una fila (o hacer clic derecho sobre ella) ofrece **Duplicar**, **Mover a carpeta**, **Exportar**, **Exportar para SillyTavern**, **Seleccionar** y **Eliminar**. **Duplicar** crea una copia editable y la abre; así puedes personalizar un preset integrado. El preset predeterminado no se puede eliminar.
+- Arrastra una fila encima o debajo de otra para establecer tu propio orden. El menú de orden cambia a **Mi orden**.
+- **Nueva carpeta** (el icono de carpeta junto al título) agrupa presets. Arrastra un preset a una carpeta o usa **Mover a carpeta**.
+- **Eliminar** mueve un preset que creaste a **Eliminados recientemente**, con **Deshacer** en el mensaje de confirmación. Restáuralo allí antes de que pasen 30 días. Al eliminar un preset integrado se restauran sus valores predeterminados. Consulta [Eliminados recientemente](../chats/managing-chats.md#recently-deleted).
+- **Seleccionar** (el icono de marca junto al título) te permite elegir varios presets y luego usar **Mover a carpeta**, **Exportar** (un archivo `marinara-presets.zip`) o **Eliminar** desde la barra inferior.
+
+Los scripts regex tienen su propia página, [Biblioteca → Scripts regex](../extending/regex-scripts.md), al igual que las herramientas personalizadas, [Biblioteca → Herramientas personalizadas](../extending/custom-tools.md).
+
+## En el diseño clásico: el panel Presets
+
+El panel tiene cuatro pestañas: **Prompts**, **Expresiones regulares**, **Herramientas** y **Configuraciones de chat**. Cada pestaña tiene la misma fila de botones arriba y un campo de búsqueda. En **Prompts**, usa **Agregar** para crear un preset, o **Importar / Exportar** para cargar un archivo `.json` o `.zip` o guardar presets como archivos. Para mover, exportar o eliminar varios a la vez, haz clic en **Más acciones** (los tres puntos junto al campo de búsqueda) y luego en **Seleccionar presets**; **Seleccionar todo** marca todos los presets que muestra la búsqueda. La pestaña **Expresiones regulares** contiene tus scripts regex; consulta [Scripts regex](../extending/regex-scripts.md#manage-your-scripts). La pestaña **Herramientas** contiene tus herramientas personalizadas; consulta [Herramientas personalizadas](../extending/custom-tools.md). La pestaña **Configuraciones de chat** contiene tus configuraciones de chat; consulta [Configuraciones de chat](../chats/settings-profiles.md#the-chat-setups-tab).
 
 - **Search presets** (Buscar presets) filtra la lista.
 - El menú de orden ofrece **Manual order** (Orden manual), **A-Z**, **Z-A**, **Newest** , **Oldest**, **Most tokens** (Más tokens) y **Fewest tokens** (Menos tokens). El tamaño corresponde al texto propio de las secciones activadas, es decir, las instrucciones que el preset envía siempre. Las secciones de marcador, como el personaje, el lorebook y el historial del chat, se rellenan por chat y no cuentan. Cada fila muestra la estimación. Con **Manual order**, arrastra una fila, o pulsa <kbd>Alt</kbd>+<kbd>Up</kbd> o <kbd>Alt</kbd>+<kbd>Down</kbd> en una fila con el foco. En una pantalla táctil, mantén pulsada una fila para tomarla.
 - **New folder** agrupa presets. Arrastra un preset sobre una carpeta, y haz doble clic o doble toque en una carpeta para cambiarle el nombre. Las carpetas pueden contener carpetas: consulta [Carpetas dentro de carpetas](../characters/library-organization.md#folders-inside-folders).
 
-Cada fila muestra el nombre, el formato de envoltura, el número de secciones y el autor. Una insignia **DEFAULT** marca el predeterminado con estrella. Haz clic en una fila para abrirla.
+Cada fila muestra el nombre, el formato de envoltura, el número de secciones y el autor. Una insignia **PREDETERMINADO** marca el predeterminado. Haz clic en una fila para abrirla.
 
-### Hacer flotar el panel Presets (computadora)
+## Las páginas del editor de presets
 
-Haz clic en **Float Presets** (Hacer flotar Presets) en la cabecera del panel, el botón de imagen en imagen, o tira con firmeza de la cabecera, para abrir el panel en su propia ventana junto a tu trabajo. Si lo ensanchas, la lista de cada pestaña muestra sus filas en dos columnas, y en tres en una ventana muy ancha. Mover, acoplar y cerrar funcionan como en Settings: consulta [Hacer flotar un panel junto a tu trabajo](../chats/windows-and-layouts.md#float-a-panel-beside-your-work-computer).
+La columna izquierda del editor enumera las páginas del preset bajo **preset** y, debajo, **Orden del prompt**, la lista de sus secciones. Haz clic en una página o sección para abrirla a la derecha. En un teléfono, el editor se abre en una lista de las mismas páginas; allí **Resumen** se llama **Detalles**. En el diseño clásico, las páginas son pestañas en la parte superior, y **Orden del prompt** es la pestaña **Secciones**.
 
-## Las pestañas del Preset editor
-
-| Pestaña | Qué contiene |
+| Página | Qué contiene |
 | --- | --- |
 | **Overview** (Resumen) | Nombre, autor, descripción, imagen y formato de envoltura. |
-| **Parameters** (Parámetros) | Los ajustes de generación iniciales. Consulta [Parámetros de generación](generation-parameters.md). |
-| **Sections** | La estructura del prompt, construida a partir de bloques y marcadores. |
+| **Prompts de modo** | Los prompts de modo para chats de Conversation y Game, y **Ajustes de historia de Game**. La pestaña **Prompts** del diseño clásico. |
+| **Variables** | Las variables del preset. Consulta [Variables de preset](preset-variables.md). |
 | **Prompts** | Los prompts de modo de los chats de Conversation y Game. |
 | **Regex** | Los scripts de regex vinculados a este preset y el **Scoped regex default** (Valor predeterminado de los regex limitados). Consulta [Scripts de regex](../extending/regex-scripts.md). |
+| **Orden del prompt** | La estructura del prompt, construida a partir de bloques y marcadores. Consulta [Secciones y marcadores](#sections-and-markers). |
 
-### Pestaña Overview
+### Descripción general
 
 - **Name** es el título en el panel **Presets**.
 - **Description** es un resumen corto.
 - **Wrap format** (Formato de envoltura) controla cómo se formatean las secciones (consulta [Formatos de envoltura](#wrap-formats)).
 - **Author** (Autor) es un nombre de creador opcional, útil cuando compartes un preset.
+- **Etiquetas** organiza los presets para el filtro **Etiquetas** de la página Presets. Escribe una etiqueta y pulsa Enter, o haz clic en la **×** de una etiqueta para quitarla.
 
 Dos tarjetas de solo lectura muestran los recuentos de **Sections** y **Groups** (Grupos).
 
-### Pestaña Prompts
+### Prompts de modo
 
 - **Conversation mode** (Modo Conversation) es un cuadro de texto para el prompt de Conversation de este preset. Déjalo vacío para usar el prompt integrado.
 - **Roleplay mode** (Modo Roleplay) no se edita aquí. Roleplay usa el prompt ensamblado a partir de tus **Sections**.
 - **Game mode** (Modo Game) es un cuadro de texto para el prompt de Game de este preset. Déjalo vacío para usar el prompt integrado.
+- **Ajustes de historia de Game** aporta un estilo de historia, violencia y límites de contenido al modo Game. Consulta [Ajustes de historia de la partida](#game-story-settings).
 
 <a id="game-story-settings"></a>
 
@@ -81,12 +111,12 @@ Dos tarjetas de solo lectura muestran los recuentos de **Sections** y **Groups**
 
 Un preset puede incluir un estilo de historia, un nivel de violencia y límites de contenido para Game mode, para que no tengas que configurarlos en cada partida. Consulta [Estilo de historia, violencia y límites de contenido](../game/story-settings.md#story-style-violence-and-content-boundaries).
 
-1. En la pestaña **Prompts**, bajo **Game story settings** (Ajustes de historia de la partida), activa **Bring story settings to games that use this preset** (Aplicar los ajustes de historia a las partidas que usen este preset).
+1. En **Prompts de modo**, bajo **Ajustes de historia de Game**, activa **Llevar los ajustes de historia a los juegos que usen este preset**.
 2. Elige un **Story style** (Estilo de historia) y un nivel de **Violence** (Violencia). **Follow rating** (Seguir la clasificación) mantiene la violencia de cada partida en el valor predeterminado de su clasificación.
 3. Opcional: escribe **Content boundaries** (Límites de contenido), uno por línea.
 4. Haz clic en **Save**.
 
-Cuando eliges el preset para una partida, en el asistente de configuración o en **Chat settings → Prompt preset** (Ajustes del chat → Preset de prompt), la partida adopta el estilo de historia y la violencia del preset. Los límites del preset se añaden a los que ya tiene la partida, así que no se elimina ninguno de sus propios límites. Las ediciones posteriores del preset no cambian las partidas que ya lo eligieron. El ajuste se conserva al duplicar, exportar o importar el preset.
+Cuando eliges el preset para una partida, en la página de configuración o en **Ajustes del chat → Preset de prompt**, la partida adopta el estilo de historia y la violencia del preset. Los límites del preset se añaden a los que ya tiene la partida, así que no se elimina ninguno de sus propios límites. Las ediciones posteriores del preset no cambian las partidas que ya lo eligieron. El ajuste se conserva al duplicar, exportar o importar el preset.
 
 <a id="edit-marinaras-universal-preset"></a>
 
@@ -103,13 +133,13 @@ Borrar el preset desde el panel **Presets** también restaura sus valores predet
 
 Cuando una actualización trae una versión nueva del preset, Marinara la aplica solo si no has editado el preset. Si lo has editado, tus ediciones se conservan, y **Restore defaults** sustituye tu preset por la versión nueva.
 
-El preset aporta el texto del prompt, pero ningún parámetro de generación, así que su pestaña **Parameters** no tiene ajustes. Sus ajustes antiguos guardados de muestreo, razonamiento, formato y tokens se ignoran, y en su lugar se aplican los ajustes de tu modelo, las sustituciones del chat y los valores predeterminados de la app.
+El preset aporta el texto del prompt, pero ningún parámetro de generación, así que su página **Parámetros** no tiene ajustes. Sus ajustes antiguos guardados de muestreo, razonamiento, formato y tokens se ignoran, y en su lugar se aplican los ajustes de tu conexión, las sustituciones del chat y los valores predeterminados de la app.
 
 <a id="sections-and-markers"></a>
 
 ## Secciones y marcadores
 
-La pestaña **Sections** es donde construyes el prompt. Las secciones se ensamblan de arriba hacia abajo.
+En **Orden del prompt** construyes el prompt. Las secciones se ensamblan de arriba hacia abajo.
 
 1. Haz clic en **Add section** (Agregar sección).
 2. Elige **Prompt block** (Bloque de prompt), un marcador o una sección de agente. La lista está agrupada según lo que inserta cada sección, y el cuadro de búsqueda encuentra una por su nombre o descripción. **In preset** (En el preset) muestra lo que el preset ya tiene.
@@ -135,7 +165,7 @@ La fila de un marcador muestra una insignia **MARKER**. No puedes escribir en la
 Cinco marcadores menos comunes:
 
 - **Current scene summary** y **Recalled scenes** colocan los resúmenes que crea Advanced memory recall. Sin un marcador **Recalled scenes**, aparecen antes del historial del chat. Consulta [Advanced memory recall](../agents/advanced-memory.md#preset-placement).
-- **Others' public faces** (Imágenes públicas de los demás) coloca las imágenes públicas de los demás personajes en un chat grupal de Roleplay en modo Individual con **Others' public faces** activado. Ponlo junto a **Character info** o **Persona** para mantener juntas las descripciones de los personajes. Sin este marcador, o con el marcador oculto, van justo después del primer mensaje de sistema. Consulta [Chats grupales y conversaciones grupales](../chats/group-chats.md).
+- **Resúmenes públicos de los demás** coloca los resúmenes públicos de los demás personajes en un chat grupal de Roleplay en modo Individual con **Resúmenes públicos de los demás** activado. Ponlo junto a **Información del personaje** o **Persona** para mantener juntas las descripciones de los personajes. Sin este marcador, o con el marcador oculto, van justo después del primer mensaje de sistema. Consulta [Chats grupales](../chats/group-chats.md).
 - **Current wardrobe** (Vestuario actual) coloca la nota que indica lo que lleva puesto cada personaje en este chat. Sin este marcador, va justo después del historial del chat. Oculta el marcador para omitir la nota. Consulta [Crear y editar personajes](../characters/creating-and-editing-characters.md).
 - **ID macro cards** coloca las tarjetas de personaje que traes a un prompt escribiendo el ID de la tarjeta de un personaje entre llaves dobles. Sin este marcador, van en el lugar predeterminado. Consulta [Macros de prompt](macros.md).
 
@@ -164,7 +194,7 @@ Los controles de la fila:
 
 Un grupo envuelve varias secciones en un contenedor.
 
-1. En la pestaña **Sections**, haz clic en **Groups** y luego en **New group** (Nuevo grupo).
+1. En **Orden del prompt**, haz clic en **Grupos** y luego en **Nuevo grupo**.
 2. Haz clic en el nombre del grupo para cambiarlo.
 3. Expande una sección y elige el grupo en su menú desplegable **Group**.
 
@@ -175,13 +205,13 @@ Con **XML**, un grupo se convierte en una etiqueta padre. Con **Markdown**, se c
 Cada sección tiene un ajuste **Position** (Posición) en su editor.
 
 - **Ordered (in sequence)** (Ordenado: en secuencia) coloca la sección donde está en la lista. Esta es la opción normal.
-- **Depth (from end of chat)** (Profundidad: desde el final del chat) la coloca un número fijo de mensajes hacia arriba desde el final del chat, según el número **Depth** (Profundidad). Una profundidad de 0 va después del último mensaje. Úsalo para recordatorios que el modelo debe ver cerca de los mensajes más nuevos.
+- **Profundidad (desde el final del chat)** la coloca un número fijo de mensajes hacia arriba desde el final del chat, según el número **Profundidad**. Una profundidad de 0 va después del último mensaje. Úsalo para recordatorios que el modelo debe ver cerca de los mensajes más nuevos. Con **Posprocesamiento de mensajes** en **Combinar mensajes del mismo rol** (el valor predeterminado), una sección de sistema colocada así, o después de **Historial del chat**, se envía dentro del mensaje que la precede, ya sea tuyo o de la IA.
 
 <a id="wrap-formats"></a>
 
 ## Formatos de envoltura
 
-**Wrap format**, en la pestaña **Overview**, fija cómo se envuelve cada sección.
+**Formato de envoltura**, en la página **Resumen**, fija cómo se envuelve cada sección.
 
 | Formato | Resultado |
 | --- | --- |
@@ -197,7 +227,7 @@ Para enviar un solo **Prompt block** sin su etiqueta ni su encabezado, expándel
 
 ## Chats de Conversation y Game
 
-Estos chats no construyen un prompt a partir de Sections. Usan un solo prompt de modo. En **Chat settings**, la sección **Prompt preset** tiene un menú desplegable **Prompt source** (Fuente del prompt) con tus presets. Empieza en **Default conversation prompt** o **Default game prompt**, o dice **No presets available** (No hay presets disponibles) cuando no tienes ninguno. Mientras hay un chat de Conversation abierto, el panel **Presets** no tiene ningún botón para agregar un preset al chat.
+Estos chats no construyen un prompt a partir de secciones. Usan un solo prompt de modo, tomado del cuadro **Modo Conversation** o **Modo Game** del preset, o el prompt integrado cuando ese cuadro está vacío. El selector **Preset** de la pantalla Nueva conversación lo elige, y puedes cambiarlo después en Ajustes del chat. En **Ajustes del chat**, la sección **Preset de prompt** tiene un menú desplegable **Fuente del prompt** con tus presets. Empieza en **Prompt de conversación predeterminado** o **Prompt de juego predeterminado**, o dice **No hay presets disponibles** cuando no tienes ninguno. Mientras hay un chat de Conversation abierto, el panel **Presets** no tiene ningún botón para agregar un preset al chat.
 
 Debajo del menú desplegable, una insignia muestra de dónde viene el prompt.
 
@@ -226,7 +256,7 @@ Texto que suele cambiar de un mensaje al siguiente:
 - **Bloques de decisión y variables de preset.** Un cambio de rama de decisión, o de un valor de variable que modifica una decisión, detiene la reutilización a partir de ese punto. Una parte anterior sin cambios se puede seguir reutilizando. Consulta [Bloques de decisión y caché de prompts](#decision-blocks-and-prompt-caching).
 - **Historial del chat recortado.** Cuando **Limit context messages** (Limitar mensajes de contexto) elimina el mensaje más antiguo en cada turno, el principio del historial cambia en cada turno. Consulta [Descartar mensajes antiguos por etapas](generation-parameters.md#drop-old-messages-in-steps).
 
-En una cuenta directa de Anthropic con **Enable prompt caching** (Activar caché de prompts) activado, Marinara marca el final del prompt del sistema y un mensaje del chat situado **Cache depth** (Profundidad de caché) mensajes antes del más reciente (5 de forma predeterminada). Un cambio antes del historial puede invalidar el límite del sistema y el historial posterior. Un cambio después del límite marcado del historial puede conservar la parte en caché. Consulta la [guía de caché de prompts de Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) o la [guía de caché de prompts de OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching) actuales del proveedor.
+En una cuenta directa de Anthropic con **Activar caché de prompts** activado, Marinara marca el final del prompt del sistema y un mensaje del chat situado **Profundidad de caché** mensajes antes del más reciente (5 de forma predeterminada). Un cambio antes del historial puede invalidar el límite del sistema y el historial posterior. Un cambio después del límite marcado del historial puede conservar la parte en caché. Cuando el chat tiene un resumen, se añade una tercera marca justo antes de **Eventos pasados**: el turno en que se guarda un resumen nuevo vuelve a enviar Eventos pasados y el historial, mientras que el prompt del sistema que los precede se sigue leyendo desde la caché. Los modelos Claude de OpenRouter reciben la misma marca. Consulta la [guía de caché de prompts de Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) o la [guía de caché de prompts de OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching) actuales del proveedor.
 
 <a id="decision-blocks-and-prompt-caching"></a>
 
@@ -248,7 +278,7 @@ Las declaraciones en secciones y grupos desactivados nunca se preguntan y no cue
 
 **Recent history** inserta los mensajes más nuevos del chat en su posición de la lista, y **Chat history** inserta los más antiguos. Las secciones que coloques entre los dos marcadores van entre los mensajes antiguos y los nuevos. Úsalo para detalles que cambian durante la historia, como dónde ocurre la escena o quién está presente. Los detalles que nunca cambian se quedan encima de **Chat history**.
 
-1. En la pestaña **Sections**, haz clic en **Add section** y luego en **Recent history**. Se coloca justo después de **Chat history**.
+1. En **Orden del prompt**, haz clic en **Agregar sección** y luego en **Historial reciente**. Se coloca justo después de **Historial del chat**.
 2. Expándelo y establece **Recent messages** (Mensajes recientes). El valor predeterminado es 4.
 3. Arrastra las secciones que cambian, como un **Lorebook marker** o una sección de agente, entre **Chat history** y **Recent history**.
 
@@ -292,6 +322,6 @@ Para agregarlo, haz clic en **Add section** y luego en **Older summaries**. Se c
 - [Variables de preset](preset-variables.md)
 - [Macros de prompt](macros.md)
 - [Parámetros de generación](generation-parameters.md)
-- [Perfiles de ajustes](../chats/settings-profiles.md)
+- [Configuraciones de chat](../chats/settings-profiles.md)
 - [Introducción a Chat settings](../chats/chat-settings.md)
 - [Peek prompt: ver qué recibió la IA](../chats/peek-prompt.md)

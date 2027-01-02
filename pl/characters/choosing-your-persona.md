@@ -4,7 +4,7 @@ Każdy czat ma własną personę, czyli kartę postaci, która cię reprezentuje
 
 Zanim zaczniesz: utwórz personę. Zobacz [Persony](personas.md).
 
-Wybór dotyczy tylko tego czatu, więc różne czaty mogą używać różnych person. Wybierz **None** (brak), żeby nie używać persony. AI nazywa cię wtedy "User" i nie dostaje żadnych szczegółów persony. Dotyczy to trybów Conversation, Roleplay i Game Mode.
+Wybór dotyczy tylko tego czatu, więc różne czaty mogą używać różnych person. Wybierz **Brak** (brak), żeby nie używać persony. AI nazywa cię wtedy "User" i nie dostaje żadnych szczegółów persony. Dotyczy to trybów Conversation, Roleplay i Game Mode.
 
 ## Szybkie przełączanie w otwartym czacie
 
@@ -30,13 +30,13 @@ Przełączenie persony w trakcie czatu nie zmienia wcześniejszych wiadomości. 
 
 Jeśli to nie zadziałało: możesz wybrać tylko te persony, które już utworzono. Najpierw utwórz personę albo użyj opcji **Utwórz swoją personę** w oknie wyboru (zobacz [Konfiguracja gracza](interactive-onboarding.md)).
 
-W trybie Game Mode ta sekcja opisuje twoją drużynę w grze, ale nadal ma etykietę **Persona**.
+W trybie Game Mode wybierasz personę w sekcji **Drużyna**, razem z postaciami drużyny.
 
 <a id="color-your-name-in-messages"></a>
 
 ### Kolor imienia w wiadomościach
 
-W czacie Roleplay sekcja **Persona** ma opcję **Koloruj imię persony w tekście**. Nadaje ona imieniu persony, jej nazwie wyświetlanej w trybie Conversation oraz wpisom **Other names** (inne nazwy) w wiadomościach kolor imienia persony. Dopóki nie zmienisz tej opcji, dziedziczy ustawienie **Koloruj imiona postaci w tekście** z sekcji **Postacie**. Postać o tym samym imieniu zachowuje swój kolor. Żeby zobaczyć efekt, ustaw kolor imienia persony w sekcji **Colors** (kolory) edytora persony.
+W czacie Roleplay sekcja **Persona** ma opcję **Koloruj imię persony w tekście**. Nadaje ona imieniu persony, jej nazwie wyświetlanej w trybie Conversation oraz wpisom **Inne imiona** (inne nazwy) w wiadomościach kolor imienia persony. Dopóki nie zmienisz tej opcji, dziedziczy ustawienie **Koloruj imiona postaci w tekście** z sekcji **Postacie**. Postać o tym samym imieniu zachowuje swój kolor. Żeby zobaczyć efekt, ustaw kolor imienia persony w sekcji **Kolory** (kolory) edytora persony.
 
 <a id="send-only-your-public-summary"></a>
 
@@ -59,7 +59,7 @@ W czacie w trybie Roleplay albo Conversation okno wyboru może też oferować op
 
 ## Granie jako postać
 
-Żeby użyć karty postaci jako swojej tożsamości, włącz **Show characters in Persona pickers** (pokaż postacie w wyborze persony) w sekcji **Ustawienia → Czatowanie → Pole wiadomości**. Okna wyboru pokazują wtedy grupę **Play as a character** (granie jako postać) z listą twoich postaci.
+Żeby użyć karty postaci jako swojej tożsamości, włącz **Pokazuj postacie w wyborze persony** (pokaż postacie w wyborze persony) w sekcji **Ustawienia → Czatowanie → Pole wiadomości**. Okna wyboru pokazują wtedy grupę **Graj jako postać** (granie jako postać) z listą twoich postaci.
 
 ## Powiązane przewodniki
 

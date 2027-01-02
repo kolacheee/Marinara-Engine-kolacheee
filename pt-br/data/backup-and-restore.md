@@ -64,7 +64,7 @@ Cada execução precisa de espaço livre para mais um arquivo completo, porque o
 3. Escolha um formato.
 4. O seu navegador baixa o arquivo.
 
-- **Marinara Native** mantém os seus personagens, personas, chats, lorebooks, presets, agentes, temas, o código de Personal Extension e a mídia. Ele não restaura chaves de API, links de webhook nem algumas configurações de chat (veja [Informe as suas chaves de novo](#enter-your-keys-again)). Você pode restaurá-lo no Marinara.
+- **Nativo do Marinara** mantém os seus personagens, personas, chats, lorebooks, presets, agentes, temas, o código de Personal Extension e a mídia. Ele não restaura chaves de API, links de webhook nem algumas configurações de chat (veja [Informe as suas chaves de novo](#enter-your-keys-again)). Você pode restaurá-lo no Marinara.
 - **Compatible JSON** gera um `.zip` de arquivos simples de personagens, personas e lorebooks, para outras ferramentas. Você não pode restaurá-lo no Marinara.
 
 Um perfil nativo é baixado como `marinara-profile.json`. Se ele for grande demais, o Marinara oferece um arquivo ZIP no lugar. Clique em **Export ZIP** para baixar `marinara-profile.zip`.
@@ -80,7 +80,7 @@ Um perfil nativo mantém o código de Personal Extension, mas não mantém o est
 1. Abra **Configurações → Dados → Backup e restauração**.
 2. Abaixo do botão, deixe **Tag de importado** e **Tag de origem** marcadas para adicionar as tags **Imported** e **Backup** aos personagens, personas, lorebooks, presets e chats que ele traz. Desmarque-as para restaurar tudo exatamente como estava.
 3. Clique em **Importar perfil (JSON/ZIP)**.
-4. Escolha `marinara-profile.json`, `marinara-profile.zip` ou um `.zip` de backup. O botão mostra **Scanning Profile...**.
+4. Escolha `marinara-profile.json`, `marinara-profile.zip` ou um `.zip` de backup. O botão mostra **Analisando o perfil...**.
 5. Leia a janela **Importar perfil**. Ela lista o que o Marinara encontrou. Os itens que já estão no Marinara são substituídos pelas versões do arquivo, a menos que você [adicione só o que falta](#only-add-whats-missing).
 6. Clique em **Importar**, ou em **Cancelar** para parar. O botão mostra **Importando o perfil...**. Marinara primeiro salva uma cópia de segurança dos seus dados, depois uma barra de progresso aparece. Quando a importação termina, uma mensagem diz que o perfil foi importado.
 
@@ -175,7 +175,7 @@ Use isto só se **Importar perfil** não puder ser usado. O `.zip` tem uma pasta
 
 Mantenha o arquivo `.encryption-key` na pasta `storage`, ou as chaves de API salvas não podem ser lidas. Um backup do aplicativo para iPhone ou iPad não tem esse arquivo, então informe as suas chaves de API de novo.
 
-A lista **Existing backups** em **Backup e restauração** normalmente fica vazia. Você não precisa dela.
+A lista **Backups existentes** em **Backup e restauração** mostra as pastas de backup que **Salvar um backup primeiro** criou quando você [limpou os dados](clearing-data.md). Marinara mantém essas pastas até você excluí-las ali.
 
 ## Guias relacionados
 

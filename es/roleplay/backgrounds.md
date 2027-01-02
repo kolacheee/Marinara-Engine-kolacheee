@@ -141,7 +141,7 @@ Un fondo que Illustrator creó en un chat puede pasar a pertenecer a un personaj
 1. Abre **Ajustes del chat → Galería** en el chat.
 2. En la imagen, haz clic en el botón de silueta (**Add to a character's or persona's gallery**, Añadir a la galería de un personaje o una persona) y elige a quién pertenece.
 
-Su etiqueta de fondo y sus lugares se conservan. La imagen no se copia y permanece en su galería cuando se elimina el chat. Exportar un personaje como **Marinara Native** conserva estas etiquetas.
+Su etiqueta de fondo y sus lugares se conservan. La imagen no se copia y permanece en su galería cuando se elimina el chat. Exportar un personaje como **Nativo de Marinara** conserva estas etiquetas.
 
 Los fondos de galería también reciben versiones según el clima. La versión de lluvia o nieve se guarda en tu biblioteca de fondos como `gallery-…--wx-rain.png`.
 

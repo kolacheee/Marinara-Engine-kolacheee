@@ -1,6 +1,6 @@
 # Multijoueur
 
-Partage une nouvelle session Conversation, Roleplay ou Game mode avec des amis. Chacun fait tourner son propre Marinara. Seul l'hôte a besoin d'un compte IA pour les réponses. Tu peux utiliser un chat existant pour la configuration, mais ses messages, ses notes et ses souvenirs restent privés.
+Partage une nouvelle session Conversation, Roleplay ou Game mode avec des amis. Chacun fait tourner son propre Marinara. Seul l'hôte a besoin d'une connexion IA pour les réponses. Tu peux utiliser un chat existant pour la configuration, mais ses messages, ses notes et ses souvenirs restent privés.
 
 > **Attention :** Joue uniquement avec des personnes de confiance. L'hôte peut voir ton adresse réseau, conserver ce que tu partages et l'envoyer à ses services d'IA. Ne partage jamais d'identifiants, de clés API ni d'informations personnelles, et n'installe jamais de fichier, d'extension ou de client provenant d'un hôte.
 

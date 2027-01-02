@@ -16,7 +16,7 @@ Illustrator는 프롬프트를 쓰지만, 그림은 별도의 이미지 모델�
 
 이미지 모델을 지정하는 방법은 다음과 같습니다.
 
-1. **Connections**(연결) 패널의 **Jobs**(작업) 탭에서 **Images**(이미지) 작업을 설정하세요.
+1. **Jobs**(작업) 탭에서 **Images**(이미지) 작업을 설정하세요(**Library → Connections**(라이브러리 → 연결)를 열고 **Main model**(메인 모델) 아래의 **Jobs ›**(작업 ›)를 클릭하세요).
 2. 또는 Illustrator의 **Open setup**(설정 열기) 화면에서 Illustrator 전용 이미지 모델을 지정하세요.
 3. 또는 **Chat settings**의 Illustrator 카드에 있는 **Image model**(이미지 모델)에서 이 채팅에만 쓸 모델을 고르세요.
 
@@ -24,12 +24,12 @@ Illustrator는 프롬프트를 쓰지만, 그림은 별도의 이미지 모델�
 
 ## Illustrator 켜기
 
-시작하기 전에 **Agent organizer**에서 **Illustrator**를 설치하세요. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
+시작하기 전에 **Library → Agents**(라이브러리 → 에이전트)에서 **Illustrator**를 설치하세요. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
 
 1. 그림을 넣을 Roleplay 채팅을 여세요.
 2. **Chat settings**(채팅 설정)를 열고 **Agents**(에이전트)를 찾으세요.
 3. **Enable agents**(에이전트 활성화)를 켜세요.
-4. **Misc agents**(기타 에이전트) 그룹에서 **Illustrator**를 찾아 더하기 버튼으로 추가하세요.
+4. **Pictures & sound**(그림 및 사운드) 그룹에서 **Illustrator**를 찾아 더하기 버튼으로 추가하세요.
 
 자체 옵션이 있는 **Illustrator** 카드가 나타납니다. 에이전트는 토큰을 더 쓰며 턴마다 모델 호출을 늘릴 수 있습니다. 토큰 추정치에는 에이전트 지시문만 포함됩니다.
 
@@ -37,7 +37,20 @@ Illustrator는 프롬프트를 쓰지만, 그림은 별도의 이미지 모델�
 
 ### Game mode: Game Illustrator 토글
 
-Game mode에는 **Prompt mode**(프롬프트 모드) 목록이 없습니다. 게임의 **Chat settings**를 열고 **Agents**(에이전트) 아래에서 **Illustrator**를 찾아 **Game Illustrator**(게임 Illustrator)를 켜세요. 플레이하는 동안 장면 일러스트, 캐릭터 초상화, 장소 배경을 만듭니다. 켜면 그 아래에 **Automatic visuals**(자동 비주얼), **Prompt model**(프롬프트 모델) 같은 나머지 옵션이 나타납니다.
+Game mode에는 **Prompt mode**(프롬프트 모드)나 **Prompt model**(프롬프트 모델) 옵션이 없습니다. 게임의 **Chat settings**에서 **Agents**(에이전트)를 열고 **Illustrator** 카드의 **Game Illustrator**(게임 Illustrator)를 켜세요("플레이 중 장면 일러스트, NPC 초상화, 장소 배경 자동 생성").
+
+에이전트를 다운로드하지 않았어도 이 스위치가 표시됩니다. 그런 다음 같은 카드에서 **Image model**을 고르세요. 둘 다 설정하기 전까지 게임의 **Game assets**(게임 에셋) 창에서 **Generate background**(배경 생성)가 비활성화되며 빠진 설정이 표시됩니다. **Open Illustrator settings**(Illustrator 설정 열기) 링크를 누르면 해당 카드로 이동합니다.
+
+## 다음 그림에 쓰이는 설정 확인하기
+
+Roleplay 채팅의 **Illustrator** 카드 맨 위에는 **Next image in this chat**(이 채팅의 다음 이미지)라는 요약이 있습니다. 비용을 쓰기 전에 "어떤 모델이 그리나요?"라는 질문에 답해 줍니다.
+
+- **Image model**은 그림을 그립니다. **If it fails**(실패 시)는 실패했을 때 대신하는 모델입니다.
+- **Prompt writer**(프롬프트 작성 모델)는 프롬프트를 쓰는 모델입니다.
+- **Style**(스타일)은 스타일 프로필입니다.
+- **References**(참조 이미지)는 캐릭터 그림을 이미지 모델과 프롬프트 작성 모델 중 어디에 보내는지, 둘 다에 보내는지, 둘 다에 보내지 않는지 표시합니다. ComfyUI 워크플로라면 워크플로의 그림 슬롯 수도 표시합니다.
+
+각 값 옆에는 **This chat**(이 채팅), **Illustrator setup**(Illustrator 설정), **Images default**(이미지 기본값)처럼 출처가 표시됩니다. 클릭하면 해당 설정이 열립니다. 셀카가 켜진 Conversation 채팅에도 **Next selfie in this chat**(이 채팅의 다음 셀카)라는 같은 요약이 표시됩니다.
 
 ## 그림체 고르기
 
@@ -64,7 +77,7 @@ Game mode에는 **Prompt mode**(프롬프트 모드) 목록이 없습니다. 게
 
 ## 캐릭터를 일관되게 유지하기
 
-카드의 설정 두 개가 그림마다 캐릭터가 같은 모습으로 보이도록 돕습니다. 둘 다 처음에는 꺼져 있습니다.
+카드의 설정 두 개가 그림마다 캐릭터가 같은 모습으로 보이도록 돕습니다. **Attach card appearance**는 텍스트만 추가해 별도 비용이 들지 않으므로 이미지에 대해 기본적으로 켜져 있습니다. **Send avatar references**는 기본적으로 꺼져 있습니다. 이전 기본값으로 설정된 Illustrator에서는 손대지 않은 꺼짐과 직접 고른 꺼짐을 구별할 수 없어 Marinara가 한 번 켰습니다. 끄고 싶으면 에이전트나 채팅에서 다시 끄세요. 그 뒤에는 꺼진 상태로 유지됩니다.
 
 **Attach card appearance**(카드 외형 첨부)는 보이는 캐릭터마다 저장된 외형 텍스트를 이미지 프롬프트에 덧붙입니다. Roleplay 채팅에서는 선택지가 네 개인 목록입니다.
 
@@ -121,7 +134,7 @@ Roleplay 채팅의 **Chat settings → Agents → Illustrator**에는 **Illustra
 - **Clips only**에서는 모든 실행이 클립이 되고, **Video run interval**이 Illustrator의 실행 빈도를 정하며, **Image run interval**은 숨겨집니다.
 - 값이 없는 채팅은 **Open setup** 화면의 **Video run interval**을 쓰고, 거기에도 없으면 5를 씁니다.
 - **0**: Illustrator가 자동으로 클립을 만들지 않습니다. `[illustrate]` 요청도 마찬가지이며, 대신 그림이 나옵니다.
-- 답변 하나가 받는 클립은 최대 **Max videos per reply**(응답당 동영상 수)개입니다. 이 값은 **Settings → Images & video → Video generation**(설정 → 이미지 및 동영상 → 동영상 생성)에 있습니다.
+- 답변 하나가 받는 클립은 최대 **Videos per reply**(응답당 동영상 수)개입니다. 이 값은 **Settings → Media → Video generation**(설정 → 미디어 → 동영상 생성)에 있습니다.
 - Gallery에서 그림을 애니메이션으로 만드는 기능은 계속 쓸 수 있습니다. **Clips only**에서는 메시지의 **Illustrate** 버튼이 클립을 만듭니다.
 - 클립을 받은 답변을 스와이프하면 새 답변으로 계산되어 자체 클립을 받을 수 있습니다. 이전 스와이프는 기존 클립을 유지합니다.
 
@@ -146,7 +159,7 @@ Illustrator는 배경도 그립니다. **Chat settings → Agents**(채팅 설�
 - **배경 시간대 버전**은 이야기의 시간대가 바뀌면 배경을 새벽, 낮, 일몰, 밤으로 다시 그립니다.
 - **결정 모델 확인**은 답변마다 판단 모델로 새 장소, 날씨, 시간대를 확인하여 배경이 실행 주기를 기다리지 않게 합니다.
 
-모두 기본값은 꺼짐입니다. [배경의 날씨 버전](../roleplay/backgrounds.md#weather-versions-of-backgrounds)을 참고하세요.
+모두 기본값은 꺼짐입니다. [Illustrator가 만드는 배경](scene-backgrounds.md)을 참고하세요.
 
 <a id="check-pictures-with-a-decision-model"></a>
 
@@ -157,7 +170,7 @@ Illustrator는 배경도 그립니다. **Chat settings → Agents**(채팅 설�
 - **이미지 확인**은 새 그림, 날씨 버전, 셀카마다 요청한 내용이 그려졌는지 확인합니다. 셀카는 캐릭터의 아바타와도 비교합니다. **일치하지 않으면 다시 생성**은 확인을 통과하지 못하면 그림을 한 번 더 그립니다. **항상 2개를 만들고 더 나은 이미지 유지**는 두 장을 그려 더 나은 그림을 남깁니다. 그림을 추가할 때마다 이미지 생성이 한 번 더 필요합니다.
 - **Also check**(추가 확인 사항)는 **Picture check** 아래에 있으며, `Kaelen has short red hair`처럼 직접 정한 확인 사항을 한 줄에 하나씩, 최대 6개 추가합니다. `not: The picture has writing or a watermark`처럼 그림에 나오면 안 되는 내용은 줄 앞에 `not:`를 붙이세요.
 - **Skip a picture the newest one already shows**(최신 이미지에 이미 나온 내용은 생성 건너뛰기)는 채팅의 최신 이미지와 그리려는 내용을 비교해, 최신 이미지를 반복하게 되면 새 그림을 그리지 않습니다. 직접 요청한 그림은 항상 만듭니다.
-- **Reuse a library background that looks like the place**(장소와 비슷한 라이브러리 배경 재사용)는 **Generate scene backgrounds**(장면 배경 생성) 기능을 돕습니다. 라이브러리에 새 장소의 이름으로 된 배경이 없으면 판단 모델이 장소와 같은 단어가 들어간 라이브러리 배경을 최대 4개까지 보고, 일치하는 라이브러리 배경이 있으면 새로 그리는 대신 그 배경을 표시합니다. 내장 Nemotron-3.5-Embed-1B처럼 **Embeddings**(임베딩) 모델이 이미지를 읽으면, 같은 단어가 없어도 판단 모델이 장소와 가장 비슷하게 보이는 배경 2개를 먼저 살펴봅니다([내장 임베딩 모델](../connections/providers-reference.md#built-in-embedding-model) 참고).
+- **Reuse a library background that looks like the place**(장소와 비슷한 라이브러리 배경 재사용)는 새 장소에 맞는 라이브러리 배경을 찾아 새로 그리는 대신 표시합니다. 내장 Nemotron-3.5-Embed-1B처럼 **Embeddings**(임베딩) 모델이 이미지를 읽으면, 같은 단어가 없어도 장소와 가장 비슷하게 보이는 배경 2개를 먼저 살펴봅니다. [이미 있는 그림 재사용하기](scene-backgrounds.md#reusing-pictures-you-already-have)를 참고하세요.
 
 Conversation 채팅에서는 셀카용 **Picture check**가 Illustrator 카드에 있습니다.
 
@@ -173,15 +186,15 @@ V5는 최대 22명, V4와 V4.5는 최대 6명을 받습니다. 보이는 캐릭�
 
 **Attach card appearance**를 켜면 작성 모델은 채팅에 있는 모든 카드와 페르소나의 Appearance 전문도 받으므로, 긴 카드와 여러 캐릭터를 담은 카드(캐릭터 여러 명을 설명하는 카드)의 텍스트가 잘리지 않습니다. 여러 캐릭터를 `[NAME] tags | [NAME] tags` 형식으로 설명한 카드는 캐릭터별로 나뉘어 나열됩니다. 작성 모델은 고정된 특징을 해당 캐릭터의 설명에 복사하고, 카드의 의상 태그는 트래커나 장면이 덮어쓰는 기본값으로 취급하며, 장면에 없는 캐릭터는 무시합니다. 설명이 돌아오면 Marinara는 작성 모델이 설명을 붙이지 않은 보이는 캐릭터에 대해서만 외형 줄을 메인 프롬프트에 추가합니다. 작성 모델이 설명을 아예 건너뛰면, Marinara는 보이는 캐릭터로 나열된 캐릭터에 대해서만 이 줄을 추가하고, 태그가 이미 메인 프롬프트에 있는 캐릭터는 뺍니다.
 
-별도 설정은 필요 없습니다. 캐릭터별 설명은 NovelAI 자체 호스트를 쓸 때만 나타나므로 프록시나 다른 서비스는 영향을 받지 않습니다. **Review image and video prompts**(전송 전에 미디어 프롬프트 표시)를 켜면 검토 창이 메인 프롬프트 아래에 설명을 읽기 전용으로 나열합니다. 메인 프롬프트는 평소처럼 편집하세요.
+별도 설정은 필요 없습니다. 캐릭터별 설명은 NovelAI 자체 호스트를 쓸 때만 나타나므로 프록시나 다른 서비스는 영향을 받지 않습니다. **Review prompts before sending**(전송 전 프롬프트 검토)를 켜면 검토 창이 메인 프롬프트 아래에 설명을 읽기 전용으로 나열합니다. 메인 프롬프트는 평소처럼 편집하세요.
 
 ## 갤러리 저장과 프롬프트 확인
 
-**Settings → Images & video → Overall generations**(설정 → 이미지 및 동영상 → 전체 생성)의 **Save generated images to character galleries**(생성한 이미지를 캐릭터 갤러리에 저장)는 기본적으로 켜져 있습니다. 끄면 채팅 일러스트와 셀카가 이미지에 나온 캐릭터와 페르소나의 갤러리에 더 이상 추가되지 않습니다. 이미지는 대화와 채팅 Gallery에 계속 표시되며, 갤러리에 직접 저장하는 기능도 계속 동작합니다. 기존 항목은 바뀌지 않습니다. 갤러리는 이미지 파일을 공유하므로 이 설정은 어느 갤러리에 이미지가 나열되는지만 정합니다. 파일은 삭제하지 않습니다.
+**Library → Chat setups → Image settings → Defaults**(라이브러리 → 채팅 구성 → 이미지 설정 → 기본값)의 **Automatically save generated images to character galleries**(생성한 이미지를 캐릭터 갤러리에 자동 저장)는 기본적으로 켜져 있습니다. 끄면 채팅 일러스트와 셀카가 이미지에 나온 캐릭터와 페르소나의 갤러리에 더 이상 추가되지 않습니다. 이미지는 대화와 채팅 Gallery에 계속 표시되며, 갤러리에 직접 저장하는 기능도 계속 동작합니다. 기존 항목은 바뀌지 않습니다. 갤러리는 이미지 파일을 공유하므로 이 설정은 어느 갤러리에 이미지가 나열되는지만 정합니다. 파일은 삭제하지 않습니다.
 
 새 NovelAI 일러스트의 경우 이미지 검사기에 장면 및 스타일 프롬프트가 표시되고, 그 뒤에 캐릭터별 긍정 설명이 ` | `로 구분되어 이어집니다. 갤러리에 저장되는 프롬프트도 같습니다.
 
-답변을 재생성하지 않고 프롬프트를 바꿔 일러스트를 다시 그리려면 일러스트를 열고 **Regenerate image**(이미지 재생성)를 사용하세요. [이미지 다시 만들기](scene-backgrounds.md#regenerating-an-image)를 참고하세요.
+답변을 재생성하지 않고 프롬프트를 바꿔 일러스트를 다시 그리려면 일러스트를 열고 **Regenerate image**(이미지 재생성)를 사용하세요. [이미지 다시 만들기](../chats/chat-gallery.md#regenerating-an-image)를 참고하세요.
 
 Roleplay의 이전 메시지나 범위를 그림으로 만들려면 `/illustrate range=12` 또는 `/illustrate range=12-18`을 사용하세요. [슬래시 명령어](../chats/slash-commands.md)를 참고하세요.
 
@@ -189,6 +202,7 @@ Roleplay의 이전 메시지나 범위를 그림으로 만들려면 `/illustrate
 
 - [이미지 생성 제공자와 설정](image-providers.md)
 - [이미지 스타일 프로필](style-profiles.md)
-- [장면 배경과 Gallery](scene-backgrounds.md)
+- [Illustrator가 만드는 배경](scene-backgrounds.md)
+- [채팅 갤러리](../chats/chat-gallery.md)
 - [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)
 - [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)

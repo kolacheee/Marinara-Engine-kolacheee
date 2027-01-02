@@ -6,7 +6,7 @@ Cette intégration permet à tes personnages IA de piloter de vrais appareils de
 
 L'intégration est un petit logiciel qui s'installe dans Home Assistant et le relie à ton serveur Marinara. À la première configuration, elle crée pour toi les éléments suivants. Tu n'as jamais à copier d'adresse d'outil ni à configurer d'outil à la main.
 
-- Des outils de maison connectée dans l'onglet **Tools** (outils) du panneau Presets. Voir [Outils personnalisés](../extending/custom-tools.md).
+- Des outils de maison connectée parmi tes outils personnalisés (la liste **Fonctions** dans **Réglages du chat → Appel de fonctions** d'un chat). Voir [Outils personnalisés](../extending/custom-tools.md).
 - Un agent nommé **Home Assistant**, une aide IA qui tourne en parallèle de ton chat. Voir [Agents : des aides IA pour tes chats](../agents/agents-overview.md).
 - Des entités Home Assistant (appareils, capteurs et commandes), pour que tu puisses surveiller et piloter Marinara depuis Home Assistant.
 
@@ -54,7 +54,7 @@ Voir [Accès à distance](../REMOTE_ACCESS.md) pour savoir quelle option choisir
 
 Si ça n'a pas marché : Home Assistant affiche une erreur quand il n'arrive pas à joindre Marinara. Voir [Dépannage](#troubleshooting).
 
-Quand la configuration aboutit, l'intégration enregistre un webhook privé dans Home Assistant, crée les outils dans l'onglet **Tools** de Marinara, déjà pointés vers ce webhook, crée l'agent **Home Assistant** avec la liste de tous les outils activés, et crée les entités décrites plus bas.
+Quand la configuration aboutit, l'intégration enregistre un webhook privé dans Home Assistant, crée les outils sur la page **Bibliothèque → Outils personnalisés** de Marinara, déjà pointés vers ce webhook, crée l'agent **Home Assistant** avec la liste de tous les outils activés, et crée les entités décrites plus bas.
 
 ## Ajouter l'agent à un chat
 
@@ -162,7 +162,7 @@ L'appel du webhook est probablement bloqué. Ajoute `WEBHOOK_LOCAL_URLS_ENABLED=
 
 ### Les outils n'apparaissent pas dans Tools
 
-Appuie sur **Marinara sync HA tools**, ou redémarre Home Assistant, puis consulte l'onglet **Tools** du panneau Presets.
+Appuie sur **Marinara sync HA tools**, ou redémarre Home Assistant, puis consulte **Réglages du chat → Appel de fonctions → Ajouter des fonctions** dans un chat.
 
 Si Home Assistant tourne sur un autre appareil, Marinara refuse les outils sans le bon secret d'administration. **Settings → System → Repairs** dans Home Assistant affiche alors la réponse de Marinara. Clique sur **Configure** pour l'intégration, saisis le secret dans **Admin secret** et appuie de nouveau sur **Marinara sync HA tools**.
 
@@ -180,7 +180,7 @@ http://<homeassistant-ip>:8123/api/webhook/<webhook-id>
 
 ## Désinstaller
 
-Supprime l'intégration dans **Settings → Devices & Services → Marinara Engine** dans Home Assistant. Les entités disparaissent alors. Les outils de l'onglet **Tools** de Marinara et l'agent **Home Assistant** restent. Supprime-les à la main dans Marinara si tu n'en veux plus.
+Supprime l'intégration dans **Settings → Devices & Services → Marinara Engine** dans Home Assistant. Les entités disparaissent alors. Les outils de la page **Bibliothèque → Outils personnalisés** de Marinara et l'agent **Home Assistant** restent. Supprime-les à la main dans Marinara si tu n'en veux plus.
 
 ## Guides associés
 

@@ -4,11 +4,11 @@
 
 ## 找到 Gallery
 
-每个角色和用户角色都有自己的图库。在 Character Editor(角色编辑器) 里打开角色，或者在 Persona Editor(用户角色编辑器) 里打开用户角色。点击 **Images** 选项卡，再点击顶部的 **Gallery**。角色的图库标题是 **Character gallery**(角色图库)，用户角色的是 **Persona gallery**(用户角色图库)。两者的用法相同。
+每个角色和用户角色都有自己的图库。在 Character Editor(角色编辑器) 里打开角色，或者在 Persona Editor(用户角色编辑器) 里打开用户角色。点击 **图片** 选项卡，再点击顶部的 **图库**。角色的图库标题是 **角色图库**，用户角色的是 **人设图库**。两者的用法相同。
 
 Gallery 下面有两个子选项卡：
 
-- **Images**(图片) 存放你上传的图片。
+- **图片** 存放你上传或用 AI 制作的图片。
 - **Videos**(视频) 存放你上传的视频，外加与这个角色相关的场景视频和视频通话片段。
 
 聊天自己的图库则不同。它存放这一个聊天的场景插图和生成的附件。临时的场景图放在那里，长期保留的图片放在这里。
@@ -35,7 +35,7 @@ Gallery 里的 **使用 AI 生成** 会通过图像生成连接，为这个角�
 
 | 类型 | 得到什么 |
 | --- | --- |
-| **Character sheet**(角色设定图) | 一张参考图，保存方式与 **Character Sheet** 区域相同。 |
+| **角色设定图** | 一张参考图，保存方式与 **角色设定图** 区域相同。 |
 | **Background**(背景) | 一张地点的宽幅图片，以角色卡的场景设定为起点。它会保存到 Gallery，并标记为聊天背景。 |
 | **Sticker sheet**(贴纸表) | 一张包含多个贴纸的图片，会切分成每张图片一个贴纸。 |
 | **Emoji sheet**(表情表) | 同样的做法，但生成的是小型面部 Emoji。 |
@@ -43,11 +43,13 @@ Gallery 里的 **使用 AI 生成** 会通过图像生成连接，为这个角�
 开始之前：添加一个图像生成连接。
 
 1. 打开 **Images → Gallery**，点击 **使用 AI 生成**。
-2. 选择 **Type**；想换一种外观或地点，就修改提示词。图像模型下方的 **风格** 一行显示图片采用的美术风格。选择 **更改**，即可只为这张图片使用其他风格。见[单张图片的风格](../media/style-profiles.md#style-for-one-picture)。如果模型可以参考图片作画，**参考图** 里就是会发送给它的图片。见[选择参考图](#choose-reference-pictures)。
+2. 选择 **Type**；想换一种外观或地点，就修改提示词。
+   图像模型下方的 **风格** 一行显示图片采用的美术风格。选择 **更改**，即可只为这张图片使用其他风格。见[单张图片的风格](../media/style-profiles.md#style-for-one-picture)。
+   如果模型可以参考图片作画，**参考图** 里就是会发送给它的图片。见[选择参考图](#choose-reference-pictures)。
 3. 制作贴纸表或表情表时，在 **Stickers to draw**(要画的贴纸) 或 **Emoji to draw**(要画的表情) 里列出名称，用逗号分隔。一张表最多放 16 个。
 4. 贴纸和表情可以依照头像或[角色设定图](sprites.md#character-sheet)绘制：勾选你想用的那一项。
 5. 点击 **Generate**(生成)。
-6. 点击 **Save as Background**(保存为背景)、**Save Stickers**(保存贴纸) 或 **Save Emoji**(保存 Emoji)，或者 **Save as Character Sheet**(保存为角色设定图)。
+6. 点击 **保存为背景**、**保存贴纸** 或 **保存表情**，或者 **保存为角色设定图**。
 
 <a id="choose-reference-pictures"></a>
 
@@ -82,7 +84,7 @@ Gallery 里的 **使用 AI 生成** 会通过图像生成连接，为这个角�
 1. 打开 **Images → Gallery**，选中 **Images**。
 2. 点击图片左上角的小标记按钮（提示文字是 **Tag as emoji or sticker**）。
 3. 点击 **Make emoji** 或 **Make sticker**。
-4. 在 **Custom Emoji** 或 **Custom Sticker** 窗口里输入名称，然后确认。
+4. 在 **自定义表情** 或 **自定义贴纸** 窗口里输入名称，然后确认。
 
 名称由 1 到 32 个小写字母、数字和下划线组成。其他字符会自动转换，比如“Big Grin”会变成 `big_grin`。
 
@@ -110,13 +112,13 @@ Gallery 里的 **使用 AI 生成** 会通过图像生成连接，为这个角�
 
 聊天中绘制的图片可以通过聊天图库里的人形按钮移到这里。见[聊天图库](../chats/chat-gallery.md#per-image-actions)。
 
-导出为 **Marinara Native** 时，会随图库保留所有标记（Emoji、贴纸和背景）。
+导出为 **Marinara 原生** 时，会随图库保留所有标记（emoji、贴纸和背景）。
 
 <a id="describe-pictures"></a>
 
 ## 描述图片
 
-图库中的任何图片都可以添加一段简短描述，说明图片展示的内容。Conversation 聊天会根据已标记的表情和贴纸的描述来挑选候选项（参见[描述表情和贴纸](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)）。描述随图片一起保存，也会包含在 **Marinara Native** 导出中。
+图库中的任何图片都可以添加一段简短描述，说明图片展示的内容。Conversation 聊天会根据已标记的表情和贴纸的描述来挑选候选项（参见[描述表情和贴纸](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)）。描述随图片一起保存，也会包含在 **Marinara 原生** 导出中。
 
 - 要自己编写，点击图片左上角的标记按钮，选择 **Add description**(添加描述)；要修改则选择 **Edit description**(编辑描述)。
 - 要让 AI 编写，点击 **Select images**(选择图像)，选好图片后点击 **Describe with AI**(用 AI 描述)。**Image reading**(读取图片) 模型会逐张查看并写一段简短描述。如果有些图片已经有描述，可以选择只描述尚无描述的图片，或者全部重新描述。
@@ -139,23 +141,23 @@ Gallery 里的 **使用 AI 生成** 会通过图像生成连接，为这个角�
 
 适用的地方：
 
-- 角色卡上的 **First Message**(首条消息)、**Alternate greetings**(备选开场白) 和 **Example Dialogue**(对话示例)。编辑时，字段的 Markdown 预览会显示这张图片。
+- 角色卡上的 **开场白**、**备选开场白** 和 **示例对话**。编辑时，字段的 Markdown 预览会显示这张图片。
 - 角色发送的任何消息，Roleplay(角色扮演) 和 Conversation 模式都一样。
 - 群聊。在包含多个说话者的回复中，`self` 会针对每位说话者分别解析。如果说话者的图库里没有该文件，Marinara 会按聊天中的顺序检查其他角色。如果两个角色有相同的文件名，说话者自己的图片优先。
 
 不适用的地方：
 
-- **你自己的消息**。这类消息没有正在说话的角色，所以 `self` 引用会显示成一张损坏的图片。要自己发出某个角色的图片，请使用聊天资源浏览器的插入功能，它会写入完整的 `card://characters/<id>/...` 形式。
+- **你自己的消息**。这类消息没有正在说话的角色，所以 `self` 引用会显示成一张损坏的图片。要自己发出某个角色的图片，在聊天的 **图库** 搜索框里输入内容，再点击图片。这会写入完整的 `card://characters/<id>/...` 形式。
 - **系统消息**。它们不显示 Markdown 图片，所以引用会显示为文字。
 - **用户角色图库**。你的消息没有说话者，所以请改用用户角色的写法 `card://personas/<id>/gallery/<file>`。
 
-完整链接包含角色的内部 id，而导入角色时会重新生成 id，所以你把角色分享给任何人，完整链接都会失效。`self` 形式不包含 id。它能经受 **Marinara Native** 导出和导入，因为图库图片会保留文件名，随导出一起传递。**Compatible PNG Card** 和 **Compatible JSON** 导出不包含图库，所以这样分享之后，任何图库引用都无法生效。角色用到图库图片时，请使用 **Marinara Native**。
+完整链接包含角色的内部 id，而导入角色时会重新生成 id，所以你把角色分享给任何人，完整链接都会失效。`self` 形式不包含 id。它能经受 **Marinara 原生** 导出和导入，因为图库图片会保留文件名，随导出一起传递。**兼容 PNG 卡** 和 **兼容 JSON** 导出不包含图库，所以这样分享之后，任何图库引用都无法生效。角色用到图库图片时，请使用 **Marinara 原生**。
 
 <a id="save-web-images-from-greetings"></a>
 
 ### 保存开场白中的网络图片
 
-很多角色卡会在开场白里显示其他网站上的图片，而这些链接可能失效。当 **First Message** 或 **Alternate greetings** 显示了网络图片时，**Dialogue & greetings**(对白与开场白) 里会有一个 **Save images locally**(保存图片到本地) 按钮。
+很多角色卡会在开场白里显示其他网站上的图片，而这些链接可能失效。当 **开场白** 或 **备选开场白** 显示了网络图片时，**对白与开场白** 里会有一个 **Save images locally**(保存图片到本地) 按钮。
 
 1. 打开 **Card**(卡片) 选项卡，找到 **Dialogue & greetings**。
 2. 点击 **Save images locally**。Marinara 会把图片下载到 Gallery，并把每个链接换成 `card://self/gallery/...` 引用。

@@ -1,6 +1,6 @@
 # Card browser：查找并导入角色
 
-**Card browser**(角色卡浏览器) 可以在公开网站上查找角色卡，并在 Marinara 里直接把它们导入角色库，不用手动下载再上传文件。
+**角色卡浏览器** 就是资料库里的 **在线浏览** 页面，可以在公开网站上查找角色卡，并在 Marinara 里直接把它们导入角色库，不用手动下载再上传文件。
 
 角色卡是一个文件，里面存着一个角色的名字、性格、开场白和其他细节。在默认设置下，浏览和导入都不需要账号，也不需要 API 密钥。
 
@@ -8,29 +8,29 @@
 
 ## 打开 Card browser
 
-1. 点击顶部导航栏里的 **Characters**(角色) 或 **Personas**(用户角色)。如果看不到它们，先打开 **More**(更多)。
-2. 点击顶部的 **Download**(下载) 按钮。它的悬停提示写着 **Download character cards**(下载角色卡)。
+1. 打开 **资料库**，再打开 **角色**。
+2. 点击顶部的 **在线浏览**（地球图标）。
 
-Card browser 会占满整个内容区，标题是 **Browse character cards online**(在线浏览角色卡)。想离开，点击左上角的返回箭头。
+角色卡浏览器会作为一个页面打开，标题是 **在线浏览**，旁边显示来源，例如 **正在浏览 ChubAI**。顶部路径为 **资料库 › 角色 › 在线浏览**；点击 **角色** 返回。
 
-**Lorebooks**(世界书) 面板中的 **Download** 按钮也会打开这个浏览器，显示可下载的世界书。见[从 Chub 下载世界书](../lorebooks/import-export.md#download-a-lorebook-from-chub)。
+**世界书** 页面上的 **在线浏览** 也会打开这个浏览器，显示可下载的世界书。见[从 Chub 下载世界书](../lorebooks/import-export.md#download-a-lorebook-from-chub)。
 
 关掉再打开，上次的搜索、筛选条件和选中的角色都还在。重新加载应用会把它们清空。
 
 ## 选择来源
 
-点击标题栏里的来源按钮。菜单按这个顺序列出：**ChubAI**、**JannyAI**、**CharacterTavern**、**Pygmalion**、**Wyvern**、**DataCat**、**PlotLight** 和 **PlotLight personas**(PlotLight 用户角色)。第一次默认选中 **ChubAI**。切换来源会清空搜索词、标签和筛选条件。每个来源的成人内容设置和登录状态各自独立。
+点击右上角的来源按钮（显示当前来源，例如 **ChubAI**）。菜单按这个顺序列出：**ChubAI**、**JannyAI (JanitorAI cards)**、**CharacterTavern**、**Pygmalion**、**Wyvern**、**DataCat**、**PlotLight** 和 **PlotLight personas**(PlotLight 用户角色)。第一次默认选中 **ChubAI**。切换来源会清空搜索词、标签和筛选条件。每个来源的成人内容设置和登录状态各自独立。
 
 | 来源 | 成人内容（NSFW） |
 | --- | --- |
-| **ChubAI** | **NSFW** 复选框直接生效。默认关闭。 |
-| **JannyAI** | **NSFW** 复选框直接生效。默认关闭。 |
+| **ChubAI** | **NSFW** 开关直接生效。默认关闭。 |
+| **JannyAI** | **NSFW** 开关直接生效。默认关闭。 |
 | **Pygmalion** | [登录](#log-in-to-pygmalion)之前是灰的。登录之后跟随你的 Pygmalion 账号设置。 |
 | **Wyvern** | 始终是灰的。改选 **🔞 Popular NSFW** 排序。 |
-| **DataCat** | 每张卡都带成人标记，所以复选框被锁定为开启。 |
+| **DataCat** | 每张卡都带成人标记，所以开关被锁定为开启。 |
 | **PlotLight** 和 **PlotLight personas** | 始终是灰的。PlotLight 有自己的规则。带成人标记的结果会显示 **NSFW** 角标。 |
 
-不知道从哪里开始？就用第一个来源 **ChubAI**。每个来源都有自己的初始排序，可以在排序下拉菜单里更改。
+**JannyAI** 列出 JanitorAI 的角色，想找 JanitorAI 角色卡就选它。不知道从哪里开始？就用第一个来源 **ChubAI**。每个来源都有自己的初始排序，可以在排序下拉菜单里更改。
 
 成人角色卡的缩略图上有一个红色的 **NSFW** 小角标。菜单里写的是 **ChubAI**，但角色卡的站外链接写的是 **View on Chub**，这是那个网站自己的名字。
 
@@ -60,9 +60,15 @@ PlotLight 会限制应用向它发请求的速度。太快的话，Marinara 会�
 
 ## 搜索、排序与翻页
 
-在 **Search characters**(搜索角色) 里输入内容，不用按 <kbd>Enter</kbd>。停止输入片刻后，Marinara 就会搜索；清空输入框或改动筛选条件时也会重新搜索。每个来源都有自己的排序下拉菜单。点击 **Refresh**(刷新) 按钮（圆形箭头）可以再搜索一次。
+在搜索框里输入内容，不用按 <kbd>Enter</kbd>。停止输入片刻后，Marinara 就会搜索；清空输入框或改动筛选条件时也会重新搜索。每个来源都有自己的排序下拉菜单。点击 **刷新** 按钮（圆形箭头）可以再搜索一次。
 
 结果下方是 **Previous**(上一页) 和 **Next**(下一页)，以及形如 **Page 2** 的页码。来源报不出总数时，只显示当前页。**PlotLight** 从不报告总数，所以标题栏显示 **Browsing PlotLight**。PlotLight 的某一页可能只有几张卡，甚至一张都没有，但后面仍可能还有更多页。**Next** 会保持可用，可以继续往下翻。
+
+<a id="open-a-card-from-a-link"></a>
+
+### 通过链接打开角色卡
+
+在 **ChubAI** 或 **JannyAI** 上，把角色页面链接粘贴到搜索框（**搜索，或粘贴 Chub 或 JannyAI 链接**）里，例如 `chub.ai/characters/…` 或 `jannyai.com/characters/…`。角色卡会在详情视图中打开，点击 **导入** 即可添加。**导入角色** 窗口中的 **链接** 字段也有同样的作用。如果链接不是角色页面，会显示相应提示。
 
 ## 按标签筛选
 

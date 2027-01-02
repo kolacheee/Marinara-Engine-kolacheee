@@ -62,7 +62,7 @@ Marinara는 이 기능을 켠 직후에 첫 백업을 만듭니다. 실행이 �
 3. 형식을 고르세요.
 4. 브라우저가 파일을 다운로드합니다.
 
-- **Marinara Native**는 캐릭터, 페르소나, 채팅, 로어북, 프리셋, 에이전트, 테마, Personal Extension 코드, 미디어를 유지합니다. API 키, 웹훅 주소, 일부 채팅 설정은 복원하지 않습니다([API 키 다시 입력하기](#enter-your-keys-again) 참고). Marinara에서 복원할 수 있습니다.
+- **Marinara native**는 캐릭터, 페르소나, 채팅, 로어북, 프리셋, 에이전트, 테마, Personal Extension 코드, 미디어를 유지합니다. API 키, 웹훅 주소, 일부 채팅 설정은 복원하지 않습니다([API 키 다시 입력하기](#enter-your-keys-again) 참고). Marinara에서 복원할 수 있습니다.
 - **Compatible JSON**은 다른 도구용으로 일반 캐릭터, 페르소나, 로어북 파일을 담은 `.zip`을 만듭니다. Marinara에서는 복원할 수 없습니다.
 
 네이티브 프로필은 `marinara-profile.json`으로 다운로드됩니다. 너무 크면 Marinara가 대신 ZIP 파일을 제안합니다. **Export ZIP**(ZIP 추출)을 클릭하면 `marinara-profile.zip`을 다운로드합니다.
@@ -78,9 +78,9 @@ Marinara는 이 기능을 켠 직후에 첫 백업을 만듭니다. 실행이 �
 1. **Settings → Data → Backup & restore**를 여세요.
 2. 가져오는 캐릭터, 페르소나, 로어북, 프리셋, 채팅에 **Imported**(가져옴)와 **Backup** 태그를 붙이려면 버튼 아래의 **Tag imported**(가져옴 태그 지정)와 **Tag source**(출처 태그 지정)를 체크한 채로 두세요. 모든 것을 원래 그대로 복원하려면 체크를 해제하세요.
 3. **Import profile (JSON/ZIP)**(프로필 가져오기 (JSON/ZIP))을 클릭하세요.
-4. `marinara-profile.json`, `marinara-profile.zip`, 백업 `.zip` 중 하나를 고르세요. 버튼에 **Scanning Profile...**(프로필 스캔 중...)이 표시됩니다.
+4. `marinara-profile.json`, `marinara-profile.zip`, 백업 `.zip` 중 하나를 고르세요. 버튼에 **Scanning profile...**(프로필 스캔 중...)이 표시됩니다.
 5. **Import profile** 창을 읽으세요. Marinara가 찾은 내용을 보여 줍니다. [빠진 항목만 추가하기](#only-add-whats-missing)를 선택하지 않으면 Marinara에 이미 있는 항목은 파일의 버전으로 교체됩니다.
-6. **Import**(가져오기)를 클릭하세요. 중단하려면 **Cancel**(취소)을 클릭하세요. 버튼에 **Importing Profile...**(프로필 가져오는 중...)이 표시됩니다. Marinara가 먼저 데이터의 안전 사본을 저장한 뒤 진행 막대가 따라옵니다. 끝나면 프로필을 가져왔다는 메시지가 나타납니다.
+6. **Import**(가져오기)를 클릭하세요. 중단하려면 **Cancel**(취소)을 클릭하세요. 버튼에 **Importing profile...**(프로필 가져오는 중...)이 표시됩니다. Marinara가 먼저 데이터의 안전 사본을 저장한 뒤 진행 막대가 따라옵니다. 끝나면 프로필을 가져왔다는 메시지가 나타납니다.
 
 작동하지 않는 경우:
 
@@ -144,7 +144,7 @@ Marinara는 이 기능을 켠 직후에 첫 백업을 만듭니다. 실행이 �
 
 - 푸시 알림: **Send push notifications**(푸시 알림 보내기), **ntfy server**(ntfy 서버), **Topic**(토픽)([알림](../settings/settings-overview.md#notifications) 참고);
 - Professor Mari의 **Permissions mode**(권한 모드), **Runtime**(런타임), **Read the handbook before the first write**(처음 쓰기 전에 핸드북 읽기);
-- **Allow custom Agent imports**(사용자 지정 에이전트 가져오기 허용), **Allow third-party extension imports**(서드파티 확장 가져오기 허용);
+- **Allow custom agent imports**(사용자 지정 에이전트 가져오기 허용), **Allow third-party extension imports**(서드파티 확장 가져오기 허용);
 - 텍스트 음성 변환 서비스와 음성 텍스트 변환 서버의 주소 및 API 키. 음성과 다른 음성 설정은 프로필에 그대로 포함됩니다.
 
 가져오기를 해도 같은 설치에 이미 설정해 둔 키는 지워지지 않습니다.
@@ -173,7 +173,7 @@ Marinara는 이 기능을 켠 직후에 첫 백업을 만듭니다. 실행이 �
 
 `.encryption-key` 파일은 `storage` 폴더와 함께 두세요. 그렇지 않으면 저장된 API 키를 읽을 수 없습니다. iPhone 또는 iPad 앱에서 만든 백업에는 이 파일이 없으므로 API 키를 다시 입력하세요.
 
-**Backup & restore**(백업 및 복원)의 **Existing backups**(기존 백업) 목록은 평소에 비어 있습니다. 이 목록은 필요하지 않습니다.
+**Backup & restore**(백업 및 복원)의 **Existing backups**(기존 백업) 목록에는 [데이터를 지울](clearing-data.md) 때 **Save a backup first**(먼저 백업 저장)로 만든 백업 폴더가 표시됩니다. 그곳에서 삭제할 때까지 Marinara가 보관합니다.
 
 ## 관련 가이드
 

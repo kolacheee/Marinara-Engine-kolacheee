@@ -23,12 +23,12 @@ Aktywność w zakładce Noodle jest domyślnie wyłączona. Nic się nie generuj
 
 Noodle to pakiet agenta do pobrania. Wystarczy zainstalować go raz.
 
-1. Otwórz panel **Agents** (agenci) ikoną Sparkles na górnym pasku i kliknij **Agent organizer** (organizowanie agentów).
+1. Otwórz **Biblioteka → Agenci** i przejdź do zakładki **Wszystkie**.
 2. Znajdź **Noodle** i kliknij **Get** (pobranie).
 3. Gdy pojawi się prośba, uruchom aplikację Marinara Engine ponownie, żeby wczytał się kod serwerowy pakietu. Aby to zrobić, zamknij aplikację i uruchom ją tak jak zwykle. Zobacz [Instalacja aplikacji Marinara Engine](../INSTALLATION.md).
-4. Otwórz ekran **Home** (ekran główny) i kliknij zakładkę **Noodle** obok zakładki **Professor**.
+4. Otwórz **Strona główna** i kliknij **Noodle** obok **Professor Mari**. Otworzy się we własnej zakładce.
 
-Oś czasu Noodle otwiera się wewnątrz przeglądarki ekranu głównego aplikacji Marinara Engine. Aby wyjść z zakładki Noodle, kliknij **Home** na górnym pasku, wybierz inną zakładkę albo otwórz czat. Na telefonie i w wąskim oknie Noodle używa układu mobilnego (zobacz [Noodle na telefonie](#noodle-on-a-phone)).
+Oś czasu Noodle otwiera się wewnątrz przeglądarki ekranu głównego aplikacji Marinara Engine. Aby wyjść z zakładki Noodle, wybierz inną zakładkę ekranu głównego albo otwórz czat. Na telefonie i w wąskim oknie Noodle używa układu mobilnego (zobacz [Noodle na telefonie](#noodle-on-a-phone)).
 
 ## Oś czasu
 
@@ -80,7 +80,7 @@ Powiadomienia wymagają aktywnej persony. Bez niej panel jest pusty.
 
 Otwórz **Profile** (profil) na lewym pasku bocznym albo kliknij nazwę lub awatar dowolnego konta.
 
-We własnym profilu masz przycisk **Edit profile** (edycja profilu). Zmień pola **Display name**, **@name**, **Bio** i **Location**, a potem kliknij **Save**. Możesz też kliknąć baner albo awatar, żeby wgrać obraz. Profil postaci pisze AI, a po zaproszeniu postaci możesz go edytować w ten sam sposób.
+We własnym profilu masz przycisk **Edytuj profil**. Zmień pola **Nazwa wyświetlana**, **@nazwa**, **Biogram** i **Lokalizacja**, a potem kliknij **Zapisz**. Możesz też kliknąć baner albo awatar, żeby wgrać obraz. Profil postaci pisze AI, a po zaproszeniu postaci możesz go edytować w ten sam sposób.
 
 Podczas edycji profilu postaci pod polami pojawiają się jeszcze dwa ustawienia, które zapisują się od razu.
 

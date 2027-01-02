@@ -47,7 +47,7 @@
 }
 ```
 
-`:root { … }` 存放适用于所有配色方案的设置。`[data-theme="dark"] { … }` 只用于 Dark(深色)，`[data-theme="light"] { … }` 只用于 Light(浅色)。制作时要查看完整 Token 列表，可以打开编辑器下方的 **CSS Variable Reference**(CSS 变量参考)，或阅读下面的[颜色 Token](#colour-tokens)。
+`:root { … }` 存放适用于所有配色方案的设置。`[data-theme="dark"] { … }` 只用于 Dark(深色)，`[data-theme="light"] { … }` 只用于 Light(浅色)。制作时要查看完整 Token 列表，可以打开编辑器下方的 **CSS 变量参考**，或阅读下面的[颜色 Token](#colour-tokens)。
 
 ### 添加图片和字体
 
@@ -158,7 +158,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 
 | Token | 用途 |
 | --- | --- |
-| `--mari-text-outline` | 消息文字的描边，例如用 `0` 关闭，或设为 `1px #3b2a1a`。否则使用用户的 Text Outline(文本轮廓/描边) 设置。 |
+| `--mari-text-outline` | 消息文字的描边，例如用 `0` 关闭，或设为 `1px #3b2a1a`。否则使用用户的 Text outline(文本轮廓/描边) 设置。 |
 | `--mari-dialogue-color` | 角色或用户角色没有自己的对白颜色时使用的颜色（仍优先使用它们自己的颜色） |
 | `--mari-chat-font-size` | 消息文字大小。Accessibility(无障碍) 的最小值仍然适用。 |
 | `--mari-composer-placeholder` | 消息框占位文字，以带引号的字符串表示：`"> waiting for user input..."`。可设在 `:root` 上，也可设在某个输入框上，例如 `[data-composer="game"]`。索要密钥或密码的文字会被忽略。 |
@@ -577,7 +577,7 @@ Chat settings > Theme(聊天设置 → 主题) 可以为单个聊天设置主题
 
 `labels` 最多包含四个短标签（每个 40 个字符），显示在主题名称下方。使用 `OFL-1.1` 许可证的字体或鸣谢条目会链接到应用附带的 SIL Open Font License 正文。宽度超过 1920 px(或最长边超过 2560 px) 的图片会在导入主题时缩小。
 
-只有 `kind`、`name` 和 `css` 必填。`templates` 见“消息模板”。`settings` 的键包括：`colorScheme`(`dark`、`light`、`time` 或 `system`)、`dayStart`、`nightStart`、`visualStyle`、`accent`、`accentLight`、`background`、`backgroundLight`、`fontFamily`、`accentPulse`、`fontSize`(Display Size(显示大小)，单位 px：12、14、16、17、19、22、26、30 或 34) 和 `reduceMotion`(true 或 false)。导入时会先显示预览，默认勾选建议的设置，但 Visual Style(视觉风格)、Accent Pulse、Display Size 和 Reduce motion 需要用户自己勾选；用户还可以决定是否将背景添加到图库。小于 4 KiB 的图片保持内嵌，以一个“small icons”标签显示。字体随主题加载（以 `@font-face` 规则形式），也随主题移除。导入与已安装主题同名的主题时，会提供更新选项；更新不会把同一背景重复添加到图库。CSS 文本上限为 256 KiB；图片、缩略图、字体和背景共用 6 MiB。如果某张图片超出限制，只会略过该图片并标出大小，其余主题内容仍可安装。普通 `.css` 文件、`{ "name", "css" }` 和旧的 `marinara.theme-folder` 导出文件仍可导入。
+只有 `kind`、`name` 和 `css` 必填。`templates` 见“消息模板”。`settings` 的键包括：`colorScheme`(`dark`、`light`、`time` 或 `system`)、`dayStart`、`nightStart`、`visualStyle`、`accent`、`accentLight`、`background`、`backgroundLight`、`fontFamily`、`accentPulse`、`fontSize`(Display size(显示大小)，单位 px：12、14、16、17、19、22、26、30 或 34) 和 `reduceMotion`(true 或 false)。导入时会先显示预览，默认勾选建议的设置，但 visual style(视觉风格)、Accent Pulse、Display size 和 Reduce motion 需要用户自己勾选；用户还可以决定是否将背景添加到图库。小于 4 KiB 的图片保持内嵌，以一个“small icons”标签显示。字体随主题加载（以 `@font-face` 规则形式），也随主题移除。导入与已安装主题同名的主题时，会提供更新选项；更新不会把同一背景重复添加到图库。CSS 文本上限为 256 KiB；图片、缩略图、字体和背景共用 6 MiB。如果某张图片超出限制，只会略过该图片并标出大小，其余主题内容仍可安装。普通 `.css` 文件、`{ "name", "css" }` 和旧的 `marinara.theme-folder` 导出文件仍可导入。
 
 <a id="keeping-a-theme-fast"></a>
 

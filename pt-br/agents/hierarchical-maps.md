@@ -1,6 +1,6 @@
 # World Maps: instalação, criação e viagem
 
-O World Maps dá à sua história um mapa de lugares que podem ficar uns dentro dos outros, como um litoral, uma cidade, um bairro e uma estalagem. Funciona em chats de Roleplay e Game. Marinara sempre sabe onde a equipe está, e a IA usa isso para se manter coerente. Para experimentar: instale o **World Maps** no **Agent organizer** (organizador de agentes), reinicie e siga o [Início rápido](#quick-start).
+O World Maps dá à sua história um mapa de lugares que podem ficar uns dentro dos outros, como um litoral, uma cidade, um bairro e uma estalagem. Funciona em chats de Roleplay e Game. Marinara sempre sabe onde a equipe está, e a IA usa isso para se manter coerente. Para experimentar: instale o **World Maps** em **Biblioteca → Agentes**, reinicie e siga o [Início rápido](#quick-start).
 
 Em vez de um único local em texto livre, o mundo é um conjunto de lugares aninhados:
 
@@ -15,7 +15,7 @@ The Shattered Coast
 
 Marinara mantém um local atual oficial dentro dessa hierarquia. A trilha de navegação atual, os detalhes exatos do local, os destinos próximos e o lore vinculado elegível podem servir de contexto para a próxima resposta. O mapa também pode acompanhar o movimento explícito ou a descoberta estabelecidos na última mensagem do usuário. A narração visível da IA pode descrever o resultado, mas não move o mapa nem inventa locais sozinha.
 
-Os mapas podem ser independentes em cada chat ou ficar vinculados a um mundo compartilhado da conta. Os modelos criam cópias independentes que você pode alterar separadamente. Já um mundo compartilhado mantém uma única hierarquia oficial e um único conjunto de artes, enquanto cada chat vinculado guarda o próprio local atual, o histórico de viagem, os instantâneos e os vínculos com o Game.
+Os mapas podem ser independentes em cada chat ou ficar vinculados a um mundo compartilhado da conexão. Os modelos criam cópias independentes que você pode alterar separadamente. Já um mundo compartilhado mantém uma única hierarquia oficial e um único conjunto de artes, enquanto cada chat vinculado guarda o próprio local atual, o histórico de viagem, os instantâneos e os vínculos com o Game.
 
 ## Visão geral do recurso
 
@@ -25,7 +25,7 @@ O World Maps oferece:
 - visualização em lista, em mapa posicionado e em camadas ordenadas, viagem entre pai e filho e ligações diretas;
 - viagem até qualquer lugar conectado, uma parada por turno ou a rota inteira em um turno só;
 - movimento validado e descoberta estabelecidos na sua última mensagem;
-- modelos da conta e mundos compartilhados que você pode vincular a chats de Roleplay e Game, com rascunhos revisados por chat;
+- modelos da conexão e mundos compartilhados que você pode vincular a chats de Roleplay e Game, com rascunhos revisados por chat;
 - rascunhos e expansões de mapa feitos com IA, descrições públicas, memória privada do modelo e lore do local exato;
 - importação e exportação portáteis, com lore vinculado e artes opcionais;
 - imagens de referência e planos de fundo para os locais, com geração em lote revisada das artes que faltam; e
@@ -35,7 +35,7 @@ Os destinos disponíveis estão no contexto do modelo. Com as escolhas CYOA ativ
 
 ## Escolher a relação certa entre o chat e o mapa
 
-A biblioteca guarda dois recursos reutilizáveis que pertencem à conta, enquanto cada chat mantém o próprio local em tempo de execução e o próprio histórico. O World Maps distingue os recursos por um ID interno, não pelo nome. Quando um recurso recém-salvo teria o mesmo nome de outro, o World Maps acrescenta **(copy)** ou um número.
+A biblioteca guarda dois recursos reutilizáveis que pertencem à conexão, enquanto cada chat mantém o próprio local em tempo de execução e o próprio histórico. O World Maps distingue os recursos por um ID interno, não pelo nome. Quando um recurso recém-salvo teria o mesmo nome de outro, o World Maps acrescenta **(copy)** ou um número.
 
 | Recurso ou estado | Pertence a | Escolha quando | O que as edições posteriores afetam |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ Copiar não é vincular. As opções **Use template**, **Add to chat** e **Indep
 
 ## Início rápido
 
-1. Abra **Agents** (Agentes), clique em **Agent organizer** e instale o **World Maps**. Reinicie Marinara quando o aviso aparecer, porque o pacote tem código de servidor.
+1. Abra **Biblioteca → Agentes**, encontre **World Maps** na aba **Todos** e clique em **Obter**. Reinicie Marinara quando o aviso aparecer, porque o pacote tem código de servidor.
 2. Abra um chat de Roleplay ou Game.
 3. Abra **Agents → World Maps** e ative-o para o chat. Você também pode ativá-lo em **Chat settings → Agents** (configurações do chat → agentes).
 4. Crie o mapa com **Use template**, **Create with AI** ou **Build manually**. Chats já existentes também podem importar um arquivo de mapa.
@@ -65,13 +65,13 @@ Se não funcionou, veja [World Maps não aparece no Chat settings](#world-maps-i
 
 ## Instalar e ativar o pacote
 
-A página do World Maps mostra a versão instalada e se está tudo pronto, a biblioteca de mapas do mundo da conta, o chat de destino e o status do mapa nesse chat. Instalar o pacote deixa o recurso disponível. Isso não o ativa em todos os chats.
+A página do World Maps mostra a versão instalada e se está tudo pronto, a biblioteca de mapas do mundo da conexão, o chat de destino e o status do mapa nesse chat. Instalar o pacote deixa o recurso disponível. Isso não o ativa em todos os chats.
 
 ### Roleplay
 
 1. Abra o chat de Roleplay e clique em **Chat settings**.
 2. Ative **Enable agents**.
-3. Em **Tracker agents**, ative **World Maps**.
+3. Em **Ferramentas de aventura**, ative **World Maps**.
 4. Abra **Edit world map** (editar o mapa do mundo) ou a **World map library** (biblioteca de mapas do mundo).
 
 A biblioteca funciona igual, onde quer que você a abra. Use **Add to chat** (adicionar ao chat) para uma cópia independente do modelo, ou **Link to chat** (vincular ao chat) para um mundo compartilhado duradouro.
@@ -86,8 +86,8 @@ Durante a configuração do Game, escolha World Maps e depois selecione um dos c
 
 Depois de escolher **Use template**, o seletor mostra primeiro a seção **Shared worlds** e depois **Independent templates**:
 
-- **Use shared world** vincula o novo Game àquele mundo oficial que pertence à conta. O Game continua com o próprio local atual, o próprio histórico, os próprios instantâneos, os próprios vínculos e as próprias descobertas não publicadas.
-- **Use template** cria uma cópia de trabalho pertencente ao Game para revisão. O modelo da conta nunca é editado.
+- **Use shared world** vincula o novo Game àquele mundo oficial que pertence à conexão. O Game continua com o próprio local atual, o próprio histórico, os próprios instantâneos, os próprios vínculos e as próprias descobertas não publicadas.
+- **Usar o modelo de imagem final** cria uma cópia de trabalho pertencente ao Game para revisão. O modelo da conexão nunca é editado.
 
 Os locais do recurso selecionado viram o mundo hierárquico inicial. Nenhum mapa comum de Game entra como alternativa no lugar dele.
 
@@ -101,7 +101,7 @@ Pela biblioteca, você pode criar um modelo manualmente ou com **Create with AI*
 
 Cada uso cria uma cópia de trabalho independente. Edições posteriores no modelo não mudam os chats que já o copiaram, e as edições feitas no chat não mudam o modelo.
 
-Os modelos mantêm as referências de arte da Global gallery (a galeria global da conta), que valem para a conta inteira. Ao usar **Save as template** (salvar como modelo) em um chat, o Maps promove para a Global gallery a arte do chat que estiver referenciada e reaproveita uma imagem compartilhada idêntica, quando existir uma. Só a arte é compartilhada. Cada mapa aplicado continua sendo uma cópia independente.
+Os modelos mantêm as referências de arte da Global gallery (a galeria global da conexão), que valem para a conta inteira. Ao usar **Salvar como modelo** em um chat, o Maps promove para a Global gallery a arte do chat que estiver referenciada e reaproveita uma imagem compartilhada idêntica, quando existir uma. Só a arte é compartilhada. Cada mapa aplicado continua sendo uma cópia independente.
 
 ## Vincular chats a um mundo compartilhado
 
@@ -360,7 +360,7 @@ Os prompts positivo e negativo exatos, já editados, que aparecem na revisão s�
 
 ## Personalizar o prompt automático de arte
 
-Abra **Settings → Images & video → Prompt overrides** (Configurações → Gerações → Substituições de prompt) e selecione **Maps location artwork**. Esse é o modelo de prompt global usado quando o Maps pré-visualiza e gera a arte automática de local. As variáveis usam a sintaxe `${variableName}` e podem ser inseridas pelo editor.
+Abra **Biblioteca → Configurações de chat → Configurações de imagem → Prompts** (Configurações → Gerações → Substituições de prompt) e selecione **Maps location artwork**. Esse é o modelo de prompt global usado quando o Maps pré-visualiza e gera a arte automática de local. As variáveis usam a sintaxe `${variableName}` e podem ser inseridas pelo editor.
 
 | Variável | Significado |
 | --- | --- |
@@ -465,7 +465,7 @@ A exclusão permanente tira o local do rascunho de trabalho e limpa as referênc
 
 ### World Maps não aparece no Chat settings
 
-Instale o pacote e reinicie Marinara. O chat precisa ser de Roleplay ou Game. Ative **Enable agents** e depois ative **World Maps** em **Tracker agents**.
+Instale o pacote e reinicie Marinara. O chat precisa ser de Roleplay ou Game. Ative **Ativar agentes** e depois ative **World Maps** em **Ferramentas de aventura**.
 
 ### As opções Add to chat e Link to chat não aparecem na biblioteca de mundos
 
@@ -516,7 +516,7 @@ Nenhum caminho de pais e filhos ativos e de ligações diretas disponíveis liga
 
 ### Os prompts automáticos de arte incluem material indesejado
 
-- O gênero do Game sempre aparece: abra **Settings → Images & video → Prompt overrides → Maps location artwork**, remova `${genreLine}` e salve.
+- O gênero do Game sempre aparece: abra **Configurações → Mídia → Substituições de prompt → Maps location artwork**, remova `${genreLine}` e salve.
 - O estilo da campanha aparece quando deveria estar desativado: verifique **Chat settings → Illustrator → Use campaign art style**. Com a opção desativada, `${campaignArtStyle}` e `${campaignArtStyleLine}` ficam vazios.
 - Um marco do pai aparece em toda imagem de filho: evite `${parentLocationDescription}` e `${locationPath}` no modelo, a não ser que sejam necessários.
 - O prompt negativo tem texto inesperado: edite o campo negativo antes de confirmar e depois verifique a configuração global de imagem negativa. O modelo do Maps monta só o prompt positivo.

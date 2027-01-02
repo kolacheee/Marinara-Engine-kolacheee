@@ -1,6 +1,6 @@
 # Card browser: encontrar e importar personagens
 
-O **Card browser** (navegador de cards) encontra cards de personagem em sites públicos e os importa para a sua biblioteca de dentro do Marinara, então você não precisa baixar e fazer upload de arquivos à mão.
+O **Navegador de cards**, a página **Navegar on-line** da Biblioteca, encontra cards de personagem em sites públicos e os importa para a sua biblioteca de dentro do Marinara, então você não precisa baixar e fazer upload de arquivos à mão.
 
 O card de personagem é um arquivo que contém o nome, a personalidade, a saudação e outros detalhes de um personagem. Nas configurações padrão, você não precisa de conta nem de chave de API para navegar e importar.
 
@@ -8,29 +8,29 @@ Quando o aplicativo do celular roda Marinara no próprio celular, ele não tem o
 
 ## Abra o Card browser
 
-1. Clique em **Characters** (personagens) ou **Personas** na barra de navegação superior. Se não os encontrar, abra **More** (mais) primeiro.
-2. Clique no botão **Download** (baixar), no topo. A dica dele diz **Download character cards** (baixar cards de personagem).
+1. Abra **Biblioteca** e depois **Personagens**.
+2. Clique em **Navegar on-line** (o globo) no topo.
 
-O Card browser ocupa toda a área de conteúdo, com o título **Browse character cards online**. Para sair, clique na seta para trás, no canto superior esquerdo.
+O navegador de cards abre como uma página com o título **Navegar on-line**, com a fonte ao lado, como **Navegando em ChubAI**. O caminho no topo mostra **Biblioteca › Personagens › Navegar on-line**; clique em **Personagens** para voltar.
 
-O botão **Download** no painel **Lorebooks** (lorebooks) abre o mesmo navegador com lorebooks disponíveis para baixar. Veja [Baixar um lorebook do Chub](../lorebooks/import-export.md#download-a-lorebook-from-chub).
+**Navegar on-line** na página **Lorebooks** abre o mesmo navegador com lorebooks disponíveis para baixar. Veja [Baixar um lorebook do Chub](../lorebooks/import-export.md#download-a-lorebook-from-chub).
 
 Se você fechar e abrir de novo, a última busca, os filtros e o personagem selecionado continuam lá. Recarregar o aplicativo zera tudo isso.
 
 ## Escolha uma fonte
 
-Clique no botão de fonte no cabeçalho. O menu lista, nesta ordem: **ChubAI**, **JannyAI**, **CharacterTavern**, **Pygmalion**, **Wyvern**, **DataCat**, **PlotLight** e **PlotLight personas**. **ChubAI** vem selecionada na primeira vez. Trocar de fonte limpa o texto de busca, as tags e os filtros. Cada fonte guarda a própria configuração de conteúdo adulto e o próprio login.
+Clique no botão de fonte no canto superior direito (ele mostra a fonte atual, como **ChubAI**). O menu lista, nesta ordem: **ChubAI**, **JannyAI (cards do JanitorAI)**, **CharacterTavern**, **Pygmalion**, **Wyvern**, **DataCat**, **PlotLight** e **Personas do PlotLight**. **ChubAI** vem selecionada na primeira vez. Trocar de fonte limpa o texto de busca, as tags e os filtros. Cada fonte guarda a própria configuração de conteúdo adulto e o próprio login.
 
 | Fonte | Conteúdo adulto (NSFW) |
 | --- | --- |
-| **ChubAI** | A caixa de seleção **NSFW** funciona. Vem desmarcada por padrão. |
-| **JannyAI** | A caixa de seleção **NSFW** funciona. Vem desmarcada por padrão. |
+| **ChubAI** | O botão liga/desliga **NSFW** funciona. Vem desativado por padrão. |
+| **JannyAI** | O botão liga/desliga **NSFW** funciona. Vem desativado por padrão. |
 | **Pygmalion** | Fica esmaecida até você [fazer login](#log-in-to-pygmalion). Depois, segue as configurações da sua conta no Pygmalion. |
 | **Wyvern** | Sempre esmaecida. Em vez disso, escolha a ordenação **🔞 Popular NSFW**. |
-| **DataCat** | Todo card tem marcação adulta, então a caixa fica travada como marcada. |
+| **DataCat** | Todo card tem marcação adulta, então o botão fica travado como ativado. |
 | **PlotLight** e **PlotLight personas** | Sempre esmaecida. PlotLight aplica as próprias regras. Os resultados com marcação adulta recebem o selo **NSFW**. |
 
-Não sabe por onde começar? Use **ChubAI**, a primeira fonte. Cada fonte começa com a própria ordenação, e você pode mudá-la no menu suspenso de ordenação.
+**JannyAI** lista personagens do JanitorAI, então é lá que você encontra cards do JanitorAI. Não sabe por onde começar? Use **ChubAI**, a primeira fonte. Cada fonte começa com a própria ordenação, e você pode mudá-la no menu suspenso de ordenação.
 
 Os cards adultos exibem um pequeno selo vermelho **NSFW** na miniatura. O menu diz **ChubAI**, mas o link externo de um card diz **View on Chub**, que é o nome que o próprio site usa.
 
@@ -60,9 +60,15 @@ Alguns cards não podem ser baixados, por exemplo quando o criador não permite.
 
 ## Busca, ordenação e páginas
 
-Digite em **Search characters**. Não precisa apertar <kbd>Enter</kbd>. Marinara busca um instante depois que você para de digitar, e de novo quando você limpa a caixa ou muda um filtro. Cada fonte tem o próprio menu suspenso de ordenação. Clique no botão **Refresh** (atualizar), com a seta circular, para rodar a busca de novo.
+Digite na caixa de busca. Não precisa apertar <kbd>Enter</kbd>. Marinara busca um instante depois que você para de digitar, e de novo quando você limpa a caixa ou muda um filtro. Cada fonte tem o próprio menu suspenso de ordenação. Clique no botão **Atualizar**, com a seta circular, para rodar a busca de novo.
 
 Abaixo dos resultados ficam **Previous** (anterior) e **Next** (próxima), com uma etiqueta como **Page 2**. Quando a fonte não consegue informar um total, aparece só a página atual. **PlotLight** nunca informa um total, então o cabeçalho mostra **Browsing PlotLight**. Uma página do PlotLight pode mostrar só alguns cards, ou nenhum, e ainda ter mais páginas depois dela. **Next** continua ativado, para você poder continuar navegando.
+
+<a id="open-a-card-from-a-link"></a>
+
+### Abrir um card por um link
+
+No **ChubAI** ou **JannyAI**, cole um link de página de personagem na caixa de busca (**Busque ou cole um link do Chub ou JannyAI**), como `chub.ai/characters/…` ou `jannyai.com/characters/…`. O card abre na visualização de detalhes, onde **Importar** o adiciona. O campo **Link** da janela **Importar personagem** faz o mesmo. Um link que não é de uma página de personagem mostra um aviso.
 
 ## Filtre por tags
 

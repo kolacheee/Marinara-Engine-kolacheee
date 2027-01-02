@@ -24,17 +24,18 @@
 | **Delete** | 删除这条消息。 |
 | **Translate**(翻译) / **Hide translation**(隐藏译文) | 把消息翻译成你的语言，之后再隐藏译文。 |
 | **Add reaction**(添加表情反应) | 打开表情选择器。仅限 Conversation。 |
-| **Change speaker**(更改发言者) | 仅限群聊。把一条 AI 消息改归另一个角色，在 Roleplay 中也可以改归旁白。见[更改消息的发言者](#change-who-said-a-message)。 |
+| **更改发言者** | 仅限群聊。把一条 AI 消息改归另一个角色，在 Roleplay 中也可以改归旁白。见[更改消息的发言者](#change-who-said-a-message)。 |
 | **Hide from AI**(对 AI 隐藏) / **Unhide from AI**(恢复对 AI 显示) | 停止或恢复把这条消息发给模型。在 Roleplay 群聊里，它显示为 **选择要对谁隐藏**，点击会打开一个角色选择器。 |
 | **Bookmark, pin or note**(添加书签、固定或记笔记) | 给消息加书签；或者固定它，让它超出历史上限后仍留在提示词里（每个聊天最多 10 条）；或者添加一条 **Private note**(私人笔记)。除非开启 **Narrator sees the note**(旁白可见备注)，否则模型永远看不到笔记。这个开关适用于单角色聊天，以及角色各自回复的群聊。 |
+| **面具** | 仅限 Roleplay，且需要开启 **面具** 命令。显示消息中戴面具的说法背后的真相，方便阅读、修改或移除。见[把真相藏在说法背后](../roleplay/commands.md#hide-a-truth-behind-a-phrase)。 |
 | **Branch from here**(从这里分支) | 把截至这条消息的聊天复制成一个新分支。场景聊天里没有。 |
 | **Clone from here**(从这里克隆) | 把截至这条消息的场景聊天复制成一段新的 Roleplay。仅限场景聊天。 |
 | **Peek prompt**(查看提示词) | 显示这条回复实际使用的提示词。仅限最新一条 AI 消息。 |
 | **Stored guidance**(已保存的引导) | 显示引导这条回复的方向说明。仅限用引导方向或 Impersonate 生成的回复。 |
 | **View model thoughts**(查看模型思考过程) | 打开模型隐藏的推理内容。仅限模型返回了推理内容时。 |
 | **Show original before rewrite**(显示改写前的原文) / **Show rewritten version**(显示改写后的版本) | 当某个智能体（随回复一起运行的辅助程序）改写过这条消息时，在原文和改写后的文字之间切换。 |
-| **Mark as new start**(标记为新起点) | 仅限 Roleplay。开启 Advanced Memory(Marinara 的长期记忆功能) 时，让模型对这个聊天的记忆从这条消息开始。见 [Advanced Memory](../agents/memory.md)。 |
-| **Pause speaking**(暂停朗读) / **Resume speaking**(继续朗读) / **Restart speaking**(重新朗读) | 在 Text to Speech(语音合成，用声音把消息朗读出来) 开启并正在朗读时，控制语音播放。 |
+| **标记为新起点** | 仅限 Roleplay。开启 Advanced Memory(Marinara 的长期记忆功能) 时，让模型对这个聊天的记忆从这条消息开始。见 [Advanced Memory](../agents/memory.md)。 |
+| **暂停朗读** / **继续朗读** / **重新开始朗读** | 在 Text to Speech(语音合成，用声音把消息朗读出来) 开启并正在朗读时，控制语音播放。 |
 
 更多内容：[Peek Prompt](peek-prompt.md)、[聊天分支](branches.md)、[场景](../roleplay/scenes.md)（场景聊天是从某个聊天分支出来的一段简短 Roleplay）、[消息翻译](../integrations/message-translation.md)、[Text to Speech (TTS) 设置](../media/tts-setup.md)、[引导生成与 Impersonate](guided-and-impersonate.md)、[私人笔记](../roleplay/commands.md#your-private-notes)。
 
@@ -68,15 +69,13 @@
 | **Delete more**(删除更多) | 选中这条消息和它下面的每条消息，并打开选择栏。 |
 | **Cancel** | 关闭对话框。 |
 
-在选择栏里，点击消息就能把它们加进选择范围。**Select all messages above**(选择上方所有消息) 和 **Select all messages below**(选择下方所有消息) 用来扩大选择范围，**Unselect all**(取消全选) 清空选择，**Delete selected**(删除所选消息) 则把选中的消息删掉。选择栏会显示已选中多少条。
-
-系统消息（比如一行“joined the chat”）点一下就会删除，不会弹出对话框。
+在选择栏里，点击消息即可把它们加进来。**选择上方所有消息** 和 **选择下方所有消息** 会扩展选择范围，**取消全选** 会清空选择，**删除所选** 会删除选中的消息。栏里会显示已选中的数量。
 
 删除的消息会进入聊天的回收站。要找回消息，可以点击提示中的 **撤销**，也可以在 30 天内到聊天消息搜索的 **回收站** 选项卡里点击 **还原**。
 
 ## 备选回复：同一轮的其他版本
 
-备选回复就是 AI 回复的一个版本。一条消息可以存好几条，方便对比不同的答案，留下喜欢的那条。消息有两条或更多备选回复时，会出现一组备选回复控件，显示当前是第几条和总共几条，比如“2/4”。
+备选回复就是 AI 回复的一个版本。一条消息可以存好几条，方便对比不同的答案，留下喜欢的那条。在 Conversation 和 Roleplay 中，AI 回复带有备选回复控件，显示当前是第几条和总共几条，比如“2/4”。如果想让控件只在消息有两条或更多备选回复时出现，在 **设置 → 外观** 中关闭 **始终显示候选回复菜单**。
 
 - **Previous swipe**(上一条备选回复) 和 **Next swipe**(下一条备选回复) 在备选回复之间前后翻。
 - 数字输入框可以直接跳到某条备选回复。输入序号后按 <kbd>Enter</kbd>。它的标签是 **Jump to swipe 1-N**。
@@ -99,6 +98,12 @@
 在手机的 **设置 › 触控手势** 中，或平板的 **设置 › 常规** 末尾，用 **触屏滑动手势** 关闭滑动操作。无论是否关闭，长按都能使用。见[快捷键与手势](../home/shortcuts-and-gestures.md#turning-swipes-off)。
 
 第一次在手机、平板或电脑上打开 Marinara 时，会有一段简短的操作引导，介绍这类设备上各功能的位置；触摸屏的引导也包含这些手势。聊天收到第一条回复后，可能会显示一条小提示；每次进入一个聊天最多显示一条。各聊天模式的帮助可以通过聊天设置里的 **这个界面上有什么？** 打开（见[各聊天模式的帮助](../home/tutorial.md#help-for-each-chat-mode)）。可以在 **设置 › 常规 › 确认提示与帮助 › 操作指引** 中重看操作引导，或重置提示。
+
+## 阅读较早的消息
+
+聊天打开时显示最新的消息。在 Conversation 和 Roleplay 中，向上滚到顶部，会自动加载更早的消息，连续两次。之后继续向上滚过顶部，或用手指往下拉。**继续下拉** 旁的圆环会逐渐填满，显示 **松开加载** 时松手。也可以点击顶部的 **加载更多**。阅读位置会保持不变。
+
+在长聊天中，Marinara 每次只绘制其中一部分。翻到很早的消息后，可以用底部的 **显示更新内容** 和 **最新** 回到后面的消息。在 **设置 → 聊天** 中用 **每页消息数** 调整每次加载的消息数量。
 
 <a id="regenerate-continue-and-retry"></a>
 
@@ -140,7 +145,7 @@ Marinara 会在新文字前面加一个空行。想让新文字直接紧接上�
 
 要隐藏一段范围的消息，用 `/hide` 和 `/unhide`。见[斜杠命令](slash-commands.md)。消息编号从第一条消息开始，从 1 算起。
 
-开启 Advanced Memory 的 **Decide who sees new messages**(决定谁能看到新消息) 后，在角色逐个回复的群聊里，新消息会自动对不在场的角色隐藏。你自己的选择始终优先。见[决定谁能看到新消息](../agents/advanced-memory.md#deciding-who-sees-new-messages)。
+开启 Advanced Memory 的 **决定谁能看到新消息** 后，在角色逐个回复的群聊里，新消息会自动对不在场的角色隐藏。你自己的选择始终优先。见[决定谁能看到新消息](../agents/advanced-memory.md#deciding-who-sees-new-messages)。
 
 <a id="change-who-said-a-message"></a>
 

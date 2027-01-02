@@ -25,7 +25,7 @@ Wybierz **Gentle**, jeśli chcesz cieszyć się historią i jej postaciami bez k
 - GM prosi o test umiejętności tylko wtedy, gdy liczy się umiejętność lub wybór twojej postaci. Nigdy nie wykonuje rzutu przeciwko czemuś poza jej kontrolą, takiemu jak niepełnosprawność, dolegliwość, ciało lub pochodzenie. Zobacz [Testy umiejętności w łagodnej grze](dice-and-skill-checks.md#skill-checks-in-a-gentle-game).
 - Świat jest planowany z ciepłem: wątki wyrastają z nadziei i relacji równie często jak z bólu z przeszłości, a zwroty akcji zaskakują cię, zamiast zdradzać twoje zaufanie.
 
-Styl **Łagodny** zastępuje tylko wbudowane instrukcje GM. Jeśli napiszesz własny **GM Prompt**, GM zachowa twój tekst. Walka, obrażenia i ustawienie trudności działają tak samo w obu stylach.
+Styl **Łagodny** zastępuje tylko wbudowane instrukcje GM. Jeśli napiszesz własny **Prompt mistrza gry**, GM zachowa twój tekst. Walka, obrażenia i ustawienie trudności działają tak samo w obu stylach.
 
 <a id="content-boundaries"></a>
 

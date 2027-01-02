@@ -121,13 +121,13 @@ Pendant que l'application tourne, son icône se trouve dans la zone de notificat
 | **Move data folder…** (déplacer le dossier de données…) | Déplace tes données vers un autre dossier ou un autre disque. |
 | **Quit Marinara Engine** | Arrête Marinara. |
 
-Si tu fais tourner un modèle sur cet ordinateur, désactive **Accélération matérielle** pour lui laisser la mémoire de la carte graphique. C'est alors ton processeur qui dessine la fenêtre, donc l'application active aussi [**Réduire les animations et les effets**](../appearance/appearance-settings.md#other-app-style-controls) (réduire les animations et effets d'ambiance). Les autres appareils qui ouvrent ce Marinara partagent ce réglage.
+Si tu fais tourner un modèle sur cet ordinateur, désactive **Accélération matérielle** pour lui laisser la mémoire de la carte graphique. C'est alors ton processeur qui dessine la fenêtre, donc l'application active aussi [**Réduire les effets d'ambiance**](../appearance/appearance-settings.md#effects). Les autres appareils qui ouvrent ce Marinara partagent ce réglage.
 
-Pour garder les effets, désactive **Reduce motion and effects** dans **Settings → Appearance → App style** (Paramètres → Apparence → Style de l'application). L'application ne le réactive que la prochaine fois que tu désactives **Hardware acceleration**. Quand tu réactives **Hardware acceleration**, les effets reviennent aussi, sauf si tu as changé le réglage toi-même.
+Pour garder les effets, désactive **Réduire les effets d'ambiance** dans **Paramètres → Apparence → Effets**. L'application ne le réactive que la prochaine fois que tu désactives **Accélération matérielle**. Quand tu réactives **Accélération matérielle**, les effets reviennent aussi, sauf si tu as changé le réglage toi-même.
 
 Si ton bureau Linux n'affiche pas d'icône, relance l'application pour faire revenir la fenêtre. Pour quitter, appuie sur <kbd>Ctrl</kbd>+<kbd>Q</kbd>.
 
-Pour donner une autre icône à l'application, utilise [**App icon**](../appearance/appearance-settings.md#app-icon) (icône de l'application) dans **Settings → Appearance → App style**. L'icône de la barre des menus de macOS ne change pas.
+Pour donner une autre icône à l'application, utilise [**Icône de l'application**](../appearance/appearance-settings.md#app-icon) dans **Paramètres → Apparence → Thème**. L'icône de la barre des menus de macOS ne change pas.
 
 Le menu et les messages de l'application elle-même utilisent la langue que tu choisis dans **Settings → General → App behavior → Language** (Paramètres → Général → Comportement de l'application → Langue).
 
@@ -148,9 +148,9 @@ L'installation `.deb` ne peut pas se remplacer toute seule, et une AppImage plac
 
 ## Passer à un canal de préversion
 
-L'application est fournie avec **Latest stable**, la dernière version publiée. Tu peux la faire passer sur une branche de préversion, comme **Staging/UAT**, pour essayer de nouvelles fonctions avant leur sortie. Les préversions peuvent être inachevées.
+L'application est fournie avec **Dernière version stable**, la dernière version publiée. Tu peux la faire passer sur une branche de préversion, comme **Staging/UAT** ou **ui/kolacheee**, pour essayer de nouvelles fonctions avant leur sortie. Les préversions peuvent être inachevées.
 
-1. Ouvre **Settings → Advanced → Server & updates** (paramètres → avancé → serveur et mises à jour) et trouve **Release channel** (canal de publication).
+1. Ouvre **Paramètres → Avancé → Mises à jour** et trouve **Canal de publication**.
 2. Choisis un canal. La ligne en dessous indique ce qu'est ce canal.
 3. Clique sur **Switch channel** (changer de canal), puis sur **Accept** (accepter) dans la question de l'application.
 4. Clique sur **Restart now** (redémarrer maintenant), ou sur **Later** (plus tard) pour changer au prochain démarrage de l'application.
@@ -228,7 +228,7 @@ L'application de bureau ne répond qu'à son propre ordinateur, sauf si la ligne
    HOST=0.0.0.0
    ```
 
-3. Dans Marinara, clique sur **Restart server** (redémarrer le serveur) dans **Settings → Advanced → Server & updates** (Paramètres → Avancé → Serveur et mises à jour).
+3. Dans Marinara, clique sur **Redémarrer le serveur** dans **Paramètres → Avancé → Serveur**.
 4. Définis une connexion, c'est-à-dire un nom d'utilisateur et un mot de passe. Voir [Accès à distance](../REMOTE_ACCESS.md#option-1-login-recommended).
 
 **Settings → Advanced → Access** (Paramètres → Avancé → Accès) affiche ensuite l'adresse à utiliser sur ton téléphone et son QR code. Pour la suite des étapes, consulte [Accès depuis un téléphone ou une tablette](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet).

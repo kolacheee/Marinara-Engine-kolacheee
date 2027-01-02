@@ -6,9 +6,9 @@ Un encuentro de combate le da a una escena de Roleplay una pantalla de batalla p
 
 Un agente es un ayudante que se ejecuta junto con las respuestas. El agente **Combat** añade la función de batalla. Está desactivado de forma predeterminada, así que lo activas en cada chat.
 
-Antes de empezar: instala **Combat** desde **Agents → Agent organizer** (Agentes → Organizador de agentes).
+Antes de empezar: instala **Combat** desde **Biblioteca → Agentes**.
 
-1. Abre el chat. Abre **Chat settings** (Ajustes del chat) con el botón de controles deslizantes del chat.
+1. Abre el chat. Abre **Ajustes del chat** (arriba a la derecha).
 2. Ve a **Agents**.
 3. Activa **Enable agents** si está desactivado.
 4. Añade el agente **Combat** desde las listas que hay debajo del interruptor.
@@ -54,7 +54,7 @@ Si no funcionó: si la IA devuelve datos que la app no puede leer, aparece una p
 
 - **Conclude** en la barra superior termina la pelea antes de tiempo. Una caja pide confirmación y luego se escribe un resumen del combate en el chat.
 - La **X** de la barra superior cierra y descarta la pelea, después de una caja de confirmación titulada **End combat**. No se escribe ningún resumen.
-- Cuando un bando gana, un banner muestra **VICTORY**, **DEFEAT**, **FLED** o **INTERRUPTED**. Se escribe un resumen en el chat con tu estilo de **Summary narration**. Cuando esté listo, haz clic en **Close combat window**.
+- Cuando un bando gana, un banner muestra **Victoria**, **Derrota**, **HUYÓ** o **INTERRUMPIDO**. Se escribe un resumen en el chat con tu estilo de **Narración resumida**. Cuando esté listo, haz clic en **Cerrar la ventana de combate**.
 
 Si el resumen falla, el botón dice **Close anyway**. Haz clic en él para volver a la escena sin resumen.
 

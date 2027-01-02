@@ -1,10 +1,10 @@
 # 可下载智能体参考
 
-本指南按 **Chat settings → Agents**(聊天设置 → 智能体) 中的分组，列出 **Agents → Agent organizer**(智能体 → 智能体管理器) 里的官方第一方智能体。**Agent organizer** 则把这些智能体放在自己的分区里，例如 **Chat games**(聊天游戏) 和 **Adventure tools**(冒险工具)。全新安装并不自带智能体。它们的源码和目录公开在 [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents)。每个条目都会说明这个智能体做什么、什么时候运行、在哪里可用，以及主要设置。安装和启用智能体的步骤，请先看[智能体](agents-overview.md)。
+本指南按 **聊天设置 → 智能体** 中的分组，列出 **资料库 → 智能体** 里的官方第一方智能体。资料库页面则把这些智能体放在自己的分区里，例如 **聊天游戏** 和 **冒险工具**。全新安装并不自带智能体。它们的源码和目录公开在 [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents)。每个条目都会说明这个智能体做什么、什么时候运行、在哪里可用，以及主要设置。安装和启用智能体的步骤，请先看[智能体](agents-overview.md)。
 
 ## 如何阅读本参考
 
-先从 **Agent organizer** 安装智能体，再把它添加到你想用的每个聊天里。智能体按聊天设置，而不是按角色卡设置。安装、更新、按聊天设置和费用，见[智能体](agents-overview.md)。
+先从 **资料库 → 智能体** 安装智能体，再把它添加到你想用的每个聊天里。智能体按聊天设置，而不是按角色卡设置。安装、更新、按聊天设置和费用，见[智能体](agents-overview.md)。
 
 每个条目都列出同样几条速查信息。
 
@@ -12,7 +12,9 @@
 - **适用范围**：哪些聊天模式接受这个智能体。多数智能体用在 Roleplay(角色扮演) 里。
 - **主要设置**：最可能需要改动的设置，位于 **Chat settings**(聊天设置) 里这个智能体的卡片上。
 
-运行间隔让智能体每隔几条用户消息和 AI 回复才运行一次，而不是每条消息之后都运行。最大可以设为 100。Illustrator 的间隔按聊天设置；见[控制绘图频率](../media/illustrator-agent.md#control-how-often-it-draws)。
+运行间隔让智能体每隔几条用户消息和 AI 回复才运行一次，而不是每条消息之后都运行。最大可以设为 100。
+
+在 Roleplay 中，Illustrator 的运行间隔按聊天设置，位于 **聊天设置** 里的 Illustrator 卡片上。它的初始设置值会用作未单独设置的聊天的默认值。Illustrator 也接受 **0**：这时它不会自动运行，但仍可用于图库操作。
 
 <a id="activation-keywords-and-questions"></a>
 
@@ -34,7 +36,7 @@
 
 - **集成方式**：功能包，带有本地路由、生成与媒体流程以及后台调度器。
 - **适用范围**：Home，可选择带入 Conversation、Roleplay 和 Game 聊天中的上下文。
-- **主要设置**：从 **Agents → Agent organizer** 安装，并在提示时重启。在 Noodle 里可以设置受邀账号、文本与图像连接、时间线刷新、随机用户和聊天内容延续。
+- **主要设置**：从 **资料库 → 智能体** 安装，并在提示时重启。在 Noodle 里可以设置受邀账号、文本与图像连接、时间线刷新、随机用户和聊天内容延续。
 - **数据**：卸载后，重启时会移除这个标签页并停止调度器。你的 Noodle 数据会保留，供以后重装。
 - **完整指南**：[Noodle：应用内的社交时间线](noodle.md)。
 
@@ -125,6 +127,7 @@
 - **阶段**：Post-processing。
 - **适用范围**：Roleplay。
 - **主要设置**：默认每 8 条用户消息和 AI 回复运行一次。见[智能体审批与 Agent suite](approvals-and-agent-suite.md)。
+- **与摘要一起运行**（Roleplay，位于聊天的 Card Evolution Auditor 卡片上）：开启自动摘要后，它会和每次摘要在同一条回复运行，不再单独计数。如果在发送下一条消息前批准修改，卡片会在摘要回合更新；之后才批准的修改会留在聊天里，等到下次摘要回合再应用，卡片会显示等待中的修改数量。这样，角色卡会在提示词本就要变化的回合更新，提示词缓存只会失效一次，而不是两次。关闭自动摘要时，它会按自己的计数运行，批准的修改立即生效。
 
 ### Narrative Director
 
@@ -204,7 +207,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-processing。
 - **适用范围**：仅 Roleplay。
-- **主要设置**：在 **Chat settings → Agents → Tracker agents**(聊天设置 → 智能体 → 追踪类智能体) 下添加它，然后打开 **Configure Beholder**，选择它的连接、模型、提示词、上下文和输出限制。**Add as prompt section** 默认开启。
+- **主要设置**：在 **聊天设置 → 智能体 → 追踪器** 下添加它，然后打开 **Configure Beholder**，选择它的连接、模型、提示词、上下文和输出限制。**添加为提示词区段** 默认开启。
 - **提示词模板**：选择与 Beholder 连接背后的模型相匹配的模板。Marinara 无法检测是哪种模型，所以只能手动选择。选错不会造成致命问题，但效果会变差。
   - **SOTA model — one prompt**(高性能模型，单次提示词)（默认）：一次调用覆盖所有追踪字段。请使用强大的通用模型。
   - **Beholder local model — five passes**(Beholder 本地模型，五次处理)：五次范围较窄的调用，每个追踪类别一次，供在你的电脑上运行、专门训练过的 [Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF) 提取模型使用（例如通过 koboldcpp 或 llama.cpp 运行的 `Beholder-Q8_0.gguf`）。该模型一次只回答一个类别，所以单提示词模板只会返回部分状态。它离线运行，不产生费用。
@@ -241,7 +244,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 - **阶段**：Post-processing，并为后续回复提供物品栏上下文。
 - **适用范围**：Roleplay。它追踪当前用户角色，不追踪队友或 NPC。
 - **可用性**：需要 Engine **2.5.3+**。
-- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat settings → Agents**(聊天设置 → 智能体) 中开启智能体，再在 **Tracker agents** 下添加 Quartermaster，并选择它的模型连接。用 Tracker panel 上方的启动按钮打开浮动面板。
+- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **聊天设置 → 智能体** 中开启智能体，再在 **追踪器** 下添加 Quartermaster，并选择它的模型连接。用 Tracker panel 上方的启动按钮打开浮动面板。
 - **主要操作**：装备和存放物品、保存服装搭配、恢复物品栏或撤销最近的追踪器改动，以及导出或导入一个聊天的配置。图像生成使用它自己的图像连接。开启外观宏或头像替换之前，先看 [Quartermaster 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md)。
 
 ### Relationship Tracker
@@ -251,8 +254,8 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 - **阶段**：Post-processing，并为后续回复提供关系上下文。
 - **适用范围**：Roleplay 群聊。
 - **可用性**：需要 Engine **2.4.4+**(低于 4.0.0)。
-- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat settings → Agents** 中开启智能体，再在 **Tracker agents** 下添加它，并选择它的模型连接。关系网显示在 Tracker panel 里。在那里选择一次 **All relationships**(所有关系) 或 **Scene-only relationships**(仅场景内关系)，为这个聊天完成初始化。
-- **主要操作**：用 **All relationships** 或 **Scene-only relationships** 选择提示词上下文，用 **Update from history**(从历史更新) 扫描最近的消息，还可以手动编辑和锁定，以及使用 **Resume automatic updates**(恢复自动更新)。**Context size**(上下文大小，默认 5 条消息)、**Presence lookback**(出场回溯范围，默认 15) 和历史扫描的消息数量是各自独立的设置。见 [Relationship Tracker 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)。
+- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **聊天设置 → 智能体** 中开启智能体，再在 **追踪器** 下添加它，并选择它的模型连接。关系网显示在 Tracker panel 里。在那里选择一次 **All relationships**(所有关系) 或 **Scene-only relationships**(仅场景内关系)，为这个聊天完成初始化。
+- **主要操作**：用 **All relationships** 或 **Scene-only relationships** 选择提示词上下文，用 **Update from history**(从历史更新) 扫描最近的消息，还可以手动编辑和锁定，以及使用 **Resume automatic updates**(恢复自动更新)。**聊天历史**（默认 5 条消息）、**Presence lookback**(出场回溯范围，默认 15) 和历史扫描的消息数量是各自独立的设置。见 [Relationship Tracker 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)。
 
 ### Memory Nag
 
@@ -262,7 +265,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-processing。
 - **适用范围**：仅 Roleplay。
-- **主要设置**：**Vault scan connection**(默认使用 Agent 连接)、**Messages per batch**(20)、**Maximum memories created per character**(10)、**Maximum memories considered per character**(5) 和 **Maximum memories injected**(3)。用 **Create memories**(创建记忆) 完成首次回填，用 **Open vault** 搜索、添加、编辑、解决、恢复或删除记忆。
+- **主要设置**：**Vault sca connection**(默认使用 Agent 连接)、**Messages per batch**(20)、**Maximum memories created per character**(10)、**Maximum memories considered per character**(5) 和 **Maximum memories injected**(3)。用 **创建记忆** 完成首次回填，用 **Open vault** 搜索、添加、编辑、解决、恢复或删除记忆。
 - **提示词位置**：没有预设标记时，选中的提醒会放在 `<context><memory_nags>…</memory_nags></context>` 里加入下一次回复的提示词。添加一个 Memory Nag Agent 段落，就能自己决定它们的位置。
 - **数据**：记忆库只属于一个聊天；停用或卸载这个包后，它仍会保留。删除记忆是永久性的，并且总会先询问。
 
@@ -277,7 +280,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 ## 杂项类智能体
 
-杂项类智能体提供图像、音乐、观众反应、角色卡更新之类的附加功能。这组还包括 Calls、Storyboard、2D 和 3D Avatars 等功能包，以及 Conversation 聊天游戏（从 Last Card 到 Five Letters）；**Agent organizer** 把这些游戏列在 **Chat games** 下。
+杂项类智能体提供图像、音乐、观众反应、角色卡更新之类的附加功能。这组还包括 Calls、Storyboard、2D 和 3D Avatars 等功能包，以及 Conversation 聊天游戏（从 Last Card 到 Five Letters）；**资料库 → 智能体** 把这些游戏列在 **聊天游戏** 下。
 
 ### Echo Chamber
 
@@ -296,6 +299,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 - **主要设置**：召回 Token 预算（128-16,384）、分数阈值、近期消息上下文（1-20）、召回风格、搜索权重、是否纳入已解决的记忆、召回前言、提取设置、来源上限、提示词模板、AI 关键词提取，以及 Game mode 提取。
 - **数据**：用 Memory vault 的 **⋯** 菜单里的 **Back up**(备份) 和 **Restore a backup**(恢复备份) 导出或替换记忆库、草稿和设置。**Delete all data**(删除全部数据) 会永久清除记忆、草稿、活动记录和索引，但保留设置。卸载时记忆库会保留下来，供以后重装。安装、更新或移除之后需要重启。
 - **兼容性**：Engine `2.5.3` 起，`4.0.0` 之前。权限：`agent-runtime`、`chat-read`、`chat-write`、`routes`、`storage`、`ui`。
+- **从聊天历史中排除已存储消息**（Roleplay，位于聊天的 Long-Term Memory 卡片上）：包保存消息后，这些消息便不再加入聊天历史，只保留最新的几条（默认 10 条）。它们仍然留在聊天和记忆库里。这需要包的版本能够报告已保存到哪里；旧版本下，这个开关不起作用。
 
 ### Illustrator
 
@@ -312,6 +316,8 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 - **阶段**：Post-processing。
 - **适用范围**：Roleplay。在 Game mode 里，名为 **Game session keeper** 的会话结束版本会做同样的事。
 - **主要设置**：默认每 8 条用户消息和 AI 回复运行一次。**Target lorebook**(目标世界书) 决定条目写到哪里，并提供自动选择选项。高级提示词可以返回一个可写世界书的名称，或者 `world`、`npc`、`scene` 或 `player` 这类别名。别名对应的目标不存在时，会自动创建并关联到这个聊天。不指定目标时，Lorebook Keeper 会和以前一样写入一本世界书。
+- **从聊天历史中排除已存储消息**（位于聊天的 Lorebook Keeper 卡片上）：截至 Keeper 上次成功运行时的消息不再加入聊天历史，只保留最新的几条（默认 10 条）。它们仍然留在聊天里，其中的事实通过世界书进入提示词。开启 **分批移除旧消息** 后，每次会按一整个批次移出。
+- **与摘要一起运行**（位于聊天的 Lorebook Keeper 卡片上）：开启自动摘要后，Keeper 会和每次摘要在同一条回复运行，不再单独计数。新增条目和不再加入聊天历史的消息都会在摘要回合改变提示词，因此提示词缓存只会失效一次，而不是两次。关闭自动摘要时，它会按自己的计数运行。
 
 ### Combat
 
@@ -351,7 +357,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-processing。
 - **适用范围**：Roleplay。
-- **主要设置**：**Edit**(编辑) 用来改写选项，**Re-roll**(重掷) 用来生成一批新的。**Guided**(引导) 会打开一个窗口，让你输入新选项要做什么，然后按你写的内容生成一批新的选项。在 **Settings → General → Input & editing**(设置 → 常规 → 输入与编辑) 中开启 **Add CYOA choices to draft**(把 CYOA 选项放进消息框，而不是直接发送)，点击的选项就会进入你的消息框。
+- **主要设置**：**编辑** 用来改写选项，**重新生成** 用来生成一批新的。**引导** 会打开一个窗口，让你输入新选项要做什么，然后按你写的内容生成一批新的选项。在 **设置 → 聊天中 → 消息输入框** 中开启 **将 CYOA 选项添加到消息框，而不是直接发送**，点击的选项就会进入你的消息框。
 
 ### Storyboard
 
@@ -369,7 +375,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **集成方式**：智能体包。虚拟形象由 Engine 绘制。聊天时它不会向你的 AI 连接发送额外请求。
 - **适用范围**：Roleplay 和 Game，适用于角色和用户角色。
-- **可用性**：所有安装都能在 **Agent organizer** 里找到。需要 Marinara Engine 2.5.1 或更新版本。
+- **可用性**：所有安装都能在 **资料库 → 智能体** 里找到。需要 Marinara Engine 2.5.1 或更新版本。
 - **主要设置**：在 **Agents**(智能体) 里这个智能体的页面上设置每个虚拟形象。这个智能体还带有提示词，用来根据一张立绘生成眨眼和说话图片以及网格虚拟形象。
 - **兼容性**：Engine `2.5.1` 起，`4.0.0` 之前，Capability API 1.73。权限：`agent-runtime`、`chat-read`、`storage`、`ui`。不需要重启。
 - **完整指南**：[2D 和 3D 虚拟形象](avatars.md)。
@@ -380,7 +386,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **集成方式**：智能体包。虚拟形象由 Engine 绘制。聊天时它不会向你的 AI 连接发送额外请求。
 - **适用范围**：Roleplay 和 Game，适用于角色和用户角色。
-- **可用性**：所有安装都能在 **Agent organizer** 里找到。需要 Marinara Engine 2.5.1 或更新版本。
+- **可用性**：所有安装都能在 **资料库 → 智能体** 里找到。需要 Marinara Engine 2.5.1 或更新版本。
 - **主要设置**：在 **Agents** 里这个智能体的页面上设置每个虚拟形象。
 - **兼容性**：与 2D Avatars 相同。
 - **完整指南**：[2D 和 3D 虚拟形象](avatars.md)。

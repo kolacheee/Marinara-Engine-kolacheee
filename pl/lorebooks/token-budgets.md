@@ -1,6 +1,6 @@
 # Limity tokenów i rekurencja w lorebookach
 
-Limity ograniczają, ile tekstu z lorebooków trafia do AI, żeby lorebooki nie zajmowały miejsca potrzebnego na czat. Ten przewodnik omawia pola **Token Budget** (limit tokenów) i **Limit wpisów** każdego lorebooka, pole **Budżet tokenów lorebooków** czatu, sposób, w jaki Marinara przycina wpisy, oraz skanowanie **Recursive** (rekurencyjne).
+Limity ograniczają, ile tekstu z lorebooków trafia do AI, żeby lorebooki nie zajmowały miejsca potrzebnego na czat. Ten przewodnik omawia pola **Budżet tokenów** (limit tokenów) i **Limit wpisów** każdego lorebooka, pole **Budżet tokenów lorebooków** czatu, sposób, w jaki Marinara przycina wpisy, oraz skanowanie **Rekurencyjny** (rekurencyjne).
 
 Tokeny to małe kawałki tekstu, które liczą modele. Okno kontekstu modelu to ilość tekstu, jaką model potrafi przeczytać naraz, liczona w tokenach. Tekst z lorebooków dzieli to okno z resztą promptu (tekstu, który Marinara wysyła do AI).
 
@@ -8,10 +8,10 @@ Tokeny to małe kawałki tekstu, które liczą modele. Okno kontekstu modelu to 
 
 Marinara stosuje dwa limity przy każdym budowaniu promptu. Wpis zostaje pominięty, jeśli przekroczyłby którykolwiek z nich.
 
-- Każdy lorebook ma własne pole **Token Budget**: największa liczba tokenów, jaką ten lorebook może dodać do jednej odpowiedzi.
+- Każdy lorebook ma własne pole **Budżet tokenów**: największa liczba tokenów, jaką ten lorebook może dodać do jednej odpowiedzi.
 - Każdy czat ma jedno pole **Budżet tokenów lorebooków**: największa liczba tokenów, jaką wszystkie aktywne lorebooki mogą dodać łącznie.
 
-## Ustawianie pól Token Budget i Entry Limit w lorebooku
+## Ustawianie budżetu tokenów i limitu wpisów lorebooka
 
 1. Otwórz lorebook z **Biblioteka → Księgi wiedzy**.
 2. Kliknij **Ustawienia lorebooka** (zakładka **Przegląd** w klasycznym układzie).
@@ -19,12 +19,12 @@ Marinara stosuje dwa limity przy każdym budowaniu promptu. Wpis zostaje pomini�
 
 | Ustawienie | Domyślnie | Co robi |
 | --- | --- | --- |
-| **Token Budget** | 2048 | Największa liczba tokenów, jaką ten lorebook dodaje w jednej odpowiedzi. 0 oznacza brak limitu. |
+| **Budżet tokenów** | 2048 | Największa liczba tokenów, jaką ten lorebook dodaje w jednej odpowiedzi. 0 oznacza brak limitu. |
 | **Limit wpisów** | 100 | Największa liczba wpisów, jaką ten lorebook dodaje w jednej odpowiedzi. Zakres od 1 do 1000. |
 
 Pole **Limit wpisów** liczy wpisy, a nie tokeny. Lorebook przestaje dodawać wpisy, gdy osiągnie którykolwiek z limitów.
 
-Przykładowo przy polu **Token Budget** ustawionym na 2048 pojedynczy wpis o długości 3000 tokenów nigdy nie zostanie dodany. Zmniejsz limit, jeśli lorebook zajmuje za dużo miejsca. Zwiększ go, jeśli ważne wpisy stale są pomijane.
+Przykładowo przy polu **Budżet tokenów** ustawionym na 2048 pojedynczy wpis o długości 3000 tokenów nigdy nie zostanie dodany. Zmniejsz limit, jeśli lorebook zajmuje za dużo miejsca. Zwiększ go, jeśli ważne wpisy stale są pomijane.
 
 ## Ustawianie pola Budżet tokenów lorebooków w czacie
 
@@ -32,7 +32,7 @@ Przykładowo przy polu **Token Budget** ustawionym na 2048 pojedynczy wpis o dł
 2. Otwórz **Ustawienia czatu**.
 3. Znajdź sekcję **Księgi wiedzy** i ustaw pole **Budżet tokenów lorebooków**.
 
-Domyślna wartość to 8192, a 0 oznacza brak limitu. To łączny limit dla wszystkich lorebooków aktywnych w tym czacie, działający dodatkowo, obok własnego pola **Token Budget** każdego lorebooka.
+Domyślna wartość to 8192, a 0 oznacza brak limitu. To łączny limit dla wszystkich lorebooków aktywnych w tym czacie, działający dodatkowo, obok własnego pola **Budżet tokenów** każdego lorebooka.
 
 ## Jak przebiega przycinanie wpisów
 
@@ -55,12 +55,11 @@ Jeśli pominięto jakieś pasujące wpisy, na górze pojawia się komunikat "N m
 
 | Powód | Znaczenie |
 | --- | --- |
-| **lorebook budget** | Wpis nie zmieścił się w polu **Token Budget** tego lorebooka. |
+| **Maksymalna liczba tokenów lorebooka na odpowiedź** | Wpis nie zmieścił się w polu **Budżet tokenów** tego lorebooka. |
 | **chat budget** | Wpis nie zmieścił się w polu **Budżet tokenów lorebooków** czatu. |
 | **lorebook and chat budgets** | Oba limity były już wyczerpane. |
-| **current-location context cap** | Wpis jest przypięty do bieżącej lokalizacji na mapie, która ma własny, stały limit 2 048 tokenów. |
 
-Wpis z pustą treścią albo z treścią, którą makra zamieniają w nic, nie trafia na tę listę. Jego makra nadal się wykonują, więc `{{setvar}}` w takim wpisie wciąż ustawia zmienną. Gdy oba limity mają wartość 0, pominięte wpisy może tu pokazać tylko limit lokalizacji.
+Wpis z pustą treścią albo z treścią, którą makra zamieniają w nic, nie trafia na tę listę. Jego makra nadal się wykonują, więc `{{setvar}}` w takim wpisie wciąż ustawia zmienną. Gdy oba limity mają wartość 0, żaden wpis nie jest pomijany.
 
 Jeśli duże lorebooki stale są pomijane, **Aktywny kontekst** proponuje agentów **Knowledge Retrieval** lub **Knowledge Router**. Zobacz [Źródła wiedzy](../agents/knowledge-sources.md). Często radzą sobie z dużymi lorebookami lepiej niż wyższy limit.
 
@@ -87,7 +86,7 @@ Każdy wpis ma też w swoim panelu trzy przełączniki w sekcji **Zachowanie**, 
 
 Tak więc przy włączonej opcji **Rekurencyjny** żaden wpis nie wyzwala kolejnych, dopóki nie wyłączysz **Zapobiegaj rekursji** w co najmniej jednym wpisie. Wpisy zaimportowane z aplikacji SillyTavern zachowują swoje ustawienia rekurencji. W klasycznym układzie każdy wpis ma zamiast tego jeden przełącznik **Rekurencja**, domyślnie wyłączony, który działa odwrotnie niż **Zapobiegaj rekursji**. Zobacz [Wpisy lorebooka: słowa kluczowe, pozycja i czas działania](entries.md#groups-filters-and-other-options).
 
-Rekurencja nie omija limitów. Wpisy znalezione w przebiegu rekurencyjnym liczą się do pól **Token Budget** i **Limit wpisów** oraz do pola **Budżet tokenów lorebooków** czatu.
+Rekurencja nie omija limitów. Wpisy znalezione w przebiegu rekurencyjnym liczą się do pól **Budżet tokenów** i **Limit wpisów** oraz do pola **Budżet tokenów lorebooków** czatu.
 
 ## Powiązane przewodniki
 

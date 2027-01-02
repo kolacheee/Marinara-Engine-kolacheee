@@ -60,7 +60,7 @@ Graf aktualizuje się po utworzeniu gałęzi, zmianie nazwy lub usunięciu czatu
 ### Zmiana nazwy gałęzi
 
 1. W sekcji **Gałęzie czatu** kliknij przycisk z ołówkiem w wierszu gałęzi.
-2. W oknie **Rename Branch** (zmiana nazwy gałęzi) z komunikatem "Set a display name for this chat branch." wpisz nową nazwę.
+2. W oknie **Zmień nazwę gałęzi** (zmiana nazwy gałęzi) z komunikatem "Set a display name for this chat branch." wpisz nową nazwę.
 3. Kliknij **Rename** (zmień nazwę).
 
 Pusta albo niezmieniona nazwa jest ignorowana.

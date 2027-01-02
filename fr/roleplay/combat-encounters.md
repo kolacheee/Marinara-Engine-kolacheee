@@ -6,9 +6,9 @@ Une rencontre de combat ajoute à une scène Roleplay un écran de bataille tour
 
 Un agent est un assistant qui travaille en parallèle des réponses. L'agent **Combat** ajoute la fonctionnalité de bataille. Il est désactivé par défaut : tu l'actives donc chat par chat.
 
-Avant de commencer : installe **Combat** depuis **Agents → Agent organizer**.
+Avant de commencer : installe **Combat** depuis **Bibliothèque → Agents**.
 
-1. Ouvre le chat. Ouvre **Chat settings** (réglages du chat) avec le bouton de curseurs dans le chat.
+1. Ouvre le chat. Ouvre **Réglages du chat** (en haut à droite).
 2. Va dans **Agents**.
 3. Active **Enable agents** (activer les agents) s'il est désactivé.
 4. Ajoute l'agent **Combat** depuis les listes sous l'interrupteur.
@@ -54,7 +54,7 @@ Si ça n'a pas marché : si l'IA renvoie des données que l'application ne peut 
 
 - Le bouton **Conclude** (conclure), dans la barre supérieure, met fin à l'affrontement avant son terme. Une fenêtre demande confirmation, puis un résumé de combat est écrit dans le chat.
 - Le **X** de la barre supérieure ferme et abandonne l'affrontement, après une fenêtre de confirmation intitulée **End combat**. Aucun résumé n'est écrit.
-- Quand un camp l'emporte, une bannière affiche **VICTORY**, **DEFEAT**, **FLED** ou **INTERRUPTED**. Un résumé est écrit dans le chat dans ton style **Summary narration**. Quand il est prêt, clique sur **Close combat window** (fermer la fenêtre de combat).
+- Quand un camp l'emporte, une bannière affiche **Victoire**, **Défaite**, **FUITE** ou **INTERROMPU**. Un résumé est écrit dans le chat dans ton style **📜 Narration du résumé**. Quand il est prêt, clique sur **Fermer la fenêtre de combat**.
 
 Si le résumé échoue, le bouton affiche **Close anyway** (fermer quand même). Clique dessus pour revenir à la scène sans résumé.
 

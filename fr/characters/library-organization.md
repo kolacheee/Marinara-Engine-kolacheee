@@ -8,7 +8,7 @@ La page **Characters** (personnages) de la Library, à droite, liste tous les pe
 
 Ouvre **Library → Characters** (Bibliothèque → Personnages). La page affiche tes personnages sous forme de fiches avec portrait. En haut :
 
-- **Browse online** (parcourir en ligne) ouvre le [Card Browser](bot-browser.md) pour trouver des personnages sur des sites publics.
+- **Parcourir en ligne** ouvre le [Card Browser](bot-browser.md) pour trouver des personnages sur des sites publics.
 - **Import** (importer) récupère un fichier de personnage. Voir [Importer et exporter des fiches de personnage](import-export.md).
 - **Nouveau personnage** ouvre un nouveau personnage non enregistré sous forme de page ; il est enregistré quand tu cliques sur **Enregistrer** (voir [Créer un personnage](creating-and-editing-characters.md#create-a-character)). La fiche **Nouveau personnage** de la grille fait la même chose, vide ou à partir d'un modèle.
 - **Search characters or tag:name** (rechercher des personnages ou tag:nom) filtre les fiches (voir [Recherche](#search)).
@@ -80,15 +80,12 @@ Le tri **Favorites first** (favoris en premier) et la suppression d'un tag sur t
 
 Depuis le haut du panneau, tu peux :
 
-- Cliquer sur **Download** (télécharger) pour ouvrir le [Card Browser](bot-browser.md) et trouver des personnages sur des sites publics.
-- Cliquer sur **Open Library** (ouvrir la bibliothèque) pour ouvrir une grille plus grande, en pleine page, des mêmes personnages.
-- Cliquer sur **New** (nouveau), l'icône plus, pour ouvrir la fenêtre **Créer un personnage**.
-- Cliquer sur **Import** (importer), l'icône de téléchargement, pour importer un fichier de personnage. Voir [Importer et exporter des fiches de personnage](import-export.md).
-- Cliquer sur **Select** (sélectionner), l'icône de coche, pour activer le mode sélection et agir en bloc.
+- Cliquer sur **Télécharger** pour ouvrir le [Card Browser](bot-browser.md) et trouver des personnages sur des sites publics.
+- Clique sur **Ajouter** pour ouvrir la fenêtre **Créer un personnage**.
+- Clique sur **Import / Export** pour importer des fichiers de personnage ou exporter plusieurs personnages. Voir [Importer et exporter des fiches de personnage](import-export.md).
+- Clique sur **Plus d'actions** (le bouton **⋯** à côté du menu de tri) et choisis **Sélectionner des personnages** pour activer le mode sélection et agir en bloc.
 
-La bibliothèque complète conserve la fiche sélectionnée, l'ordre de tri et la position de défilement quand tu ouvres un personnage pour le modifier, puis que tu reviens.
-
-Chaque ligne affiche l'avatar, le nom, une ligne de titre facultative, le créateur et la version, jusqu'à 3 tags et une estimation approximative du nombre de tokens (un token est un petit morceau de texte). Une petite étoile signale un favori. Passe le pointeur sur une ligne pour voir **Duplicate** (dupliquer) et **Delete** (supprimer). Si tu as beaucoup de personnages, clique sur **Load more** (charger plus) en bas pour charger la page suivante.
+Chaque ligne affiche l'avatar, le nom, une ligne de titre facultative, le créateur et la version, jusqu'à 3 tags et une estimation approximative du nombre de tokens (un token est un petit morceau de texte). Une petite étoile signale un favori. Passe le pointeur sur une ligne pour voir **Dupliquer** et **Supprimer**.
 
 <a id="search"></a>
 
@@ -104,7 +101,7 @@ Saisis du texte dans le champ de recherche en haut. Son texte indicatif est **Re
 | `-vampire` | La même chose, pour un tag d'un seul mot. Tu peux omettre les guillemets. |
 | `mage -tag:"villain"` | Les fiches correspondant à "mage", sans celles taguées "villain". |
 
-Les recherches de phrases habituelles fonctionnent toujours. La même recherche fonctionne dans la Character Library en pleine page et pour les personas.
+Les recherches de phrases habituelles fonctionnent toujours. La même recherche fonctionne pour les personas.
 
 ## Tri (disposition classique)
 
@@ -129,8 +126,8 @@ Pour définir un ordre manuel, fais glisser une ligne vers le haut ou vers le ba
 
 Les dossiers regroupent des personnages liés, par exemple par histoire ou par série, pour qu'une longue liste soit plus facile à parcourir. Ils sont facultatifs, et la nouvelle disposition affiche les mêmes dossiers.
 
-1. Clique sur **New Folder** (nouveau dossier). Un dossier nommé **unnamed** apparaît.
-2. Renomme-le : double-clique ou double-tape dessus, ou sélectionne-le et appuie sur <kbd>F2</kbd>. Saisis le nouveau nom et appuie sur <kbd>Enter</kbd>.
+1. Clique sur **Nouveau dossier**, saisis un nom et clique sur **Créer**.
+2. Pour le renommer plus tard, double-clique ou double-tape dessus, ou sélectionne-le et appuie sur <kbd>F2</kbd>. Saisis le nouveau nom et appuie sur <kbd>Enter</kbd>.
 3. Fais glisser une ligne de personnage sur le dossier pour l'y ranger. Dès que tu as un dossier, une ligne d'aide indique **Drag and drop characters to folders, double-click or double-tap to rename**.
 
 Pour ressortir un personnage, passe le pointeur sur sa ligne dans le dossier et clique sur le bouton de retrait du dossier, ou fais-le glisser en dehors. Clique sur un dossier pour le déplier ou le replier. Le nombre à côté de son nom indique combien de personnages il contient.
@@ -159,7 +156,7 @@ Un dossier ne peut pas être placé dans lui-même, dans l'un de ses propres sou
 
 ## Utiliser un dossier comme liste de participants d'un chat de groupe
 
-Chaque dossier est aussi une liste de participants enregistrée pour les chats de groupe. Quand tu configures un chat avec plusieurs personnages, **Add from Folder** (ajouter depuis un dossier) ajoute en une étape tous les personnages d'un dossier. Voir [Chats de groupe et conversations de groupe](../chats/group-chats.md).
+Chaque dossier est aussi une liste de participants enregistrée pour les chats de groupe. Quand tu configures un chat avec plusieurs personnages, **Ajouter depuis un dossier** ajoute en une étape tous les personnages d'un dossier. Voir [Chats de groupe et conversations de groupe](../chats/group-chats.md).
 
 ## Favoris et tags
 
@@ -189,20 +186,23 @@ Les pages **Personas** et **Lorebooks** ont le même bouton **Tags**, et **Prese
 
 Dans le panneau classique, dès que tes personnages ont des tags, un bouton **Tags** apparaît avec un nombre, par exemple **Tags (12)**. Clique dessus pour déplier la liste complète :
 
-- Clique sur un tag pour l'ajouter comme filtre. Avec plusieurs tags sélectionnés, un personnage correspond s'il porte au moins l'un d'eux.
-- Clique sur le X d'un tag pour supprimer ce tag de tous les personnages qui le portent. Une confirmation t'est demandée : **Remove tag "name" from all characters?**
+- Clique sur un tag pour l'inclure comme filtre. Clique à nouveau pour l'exclure, puis une troisième fois pour effacer ce filtre.
+- Avec plusieurs tags inclus, **Tous (ET)** (par défaut) affiche les personnages qui les portent tous. **Au moins un (OU)** affiche ceux qui en portent au moins un.
+- Clique sur le bouton de corbeille d'un tag pour supprimer ce tag de tous les personnages qui le portent. Une confirmation t'est demandée : **Retirer le tag "name" de tous les personnages ?**
 - **Clear** (effacer) apparaît dès qu'un filtre de tag est actif. Clique dessus pour effacer les filtres de tag.
 
-Pour exclure un tag à la place, utilise `-tag:` dans le champ de recherche, comme le montre [Recherche](#search).
+Tu peux aussi exclure un tag avec `-tag:` dans le champ de recherche, comme le montre [Recherche](#search).
 
 ## Exporter ou supprimer plusieurs personnages (disposition classique)
 
-1. Clique sur **Select** en haut du panneau. Une case à cocher apparaît sur chaque ligne.
+1. Clique sur **Plus d'actions** (le bouton **⋯** à côté du menu de tri), puis sur **Sélectionner des personnages**. Une case à cocher apparaît sur chaque ligne.
 2. Clique sur les personnages voulus. L'en-tête du panneau indique combien sont sélectionnés.
 3. Sers-toi de la barre d'actions en bas.
 
-La barre d'actions comporte deux boutons :
+La barre d'actions comporte ces boutons :
 
+- **Déplacer** place les personnages sélectionnés dans un dossier.
+- **Tags** ajoute, retire ou renomme des tags sur tous ces personnages.
 - **Export** (exporter) télécharge les personnages sélectionnés dans un seul zip nommé `marinara-characters.zip`, au format natif de Marinara.
 - **Delete** supprime les personnages sélectionnés. Une confirmation t'est d'abord demandée : **Delete N characters?**
 

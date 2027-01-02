@@ -1,6 +1,6 @@
 # Card browser: wyszukiwanie i importowanie postaci
 
-Panel **Card browser** (przeglądarka kart) wyszukuje karty postaci na publicznych stronach i importuje je do biblioteki bez wychodzenia z aplikacji Marinara Engine, więc nie trzeba ręcznie pobierać i wgrywać plików.
+**Przeglądarka kart**, czyli strona **Przeglądaj online** w bibliotece, wyszukuje karty postaci na publicznych stronach i importuje je do biblioteki bez wychodzenia z aplikacji Marinara Engine, więc nie trzeba ręcznie pobierać i wgrywać plików.
 
 Karta postaci to plik z imieniem jednej postaci, jej osobowością, powitaniem i innymi szczegółami. Przy ustawieniach domyślnych przeglądanie i importowanie nie wymaga konta ani klucza API.
 
@@ -8,29 +8,29 @@ Gdy Marinara działa w aplikacji mobilnej na samym telefonie, aplikacja nie ma p
 
 ## Otwieranie panelu Card browser
 
-1. Kliknij **Characters** (postacie) albo **Personas** (persony) na górnym pasku nawigacji. Jeśli tych pozycji nie widzisz, najpierw otwórz **More** (więcej).
-2. Kliknij przycisk **Download** (pobranie) u góry. Jego podpowiedź brzmi **Download character cards** (pobieranie kart postaci).
+1. Otwórz **Biblioteka**, a potem **Postacie**.
+2. Kliknij **Przeglądaj online** (globus) u góry.
 
-Panel Card browser wypełnia cały obszar treści i ma tytuł **Browse character cards online** (przeglądanie kart postaci online). Aby wyjść, kliknij strzałkę wstecz w lewym górnym rogu.
+Przeglądarka kart otwiera się jako strona **Przeglądaj online**, ze źródłem obok tytułu, na przykład **Przeglądanie ChubAI**. Ścieżka u góry to **Biblioteka › Postacie › Przeglądaj online**; kliknij **Postacie**, żeby wrócić.
 
-Przycisk **Download** w panelu **Lorebooks** (lorebooki) otwiera tę samą przeglądarkę z lorebookami do pobrania. Zobacz [Pobieranie lorebooka z serwisu Chub](../lorebooks/import-export.md#download-a-lorebook-from-chub).
+**Przeglądaj online** na stronie **Lorebooki** otwiera tę samą przeglądarkę z lorebookami do pobrania. Zobacz [Pobieranie lorebooka z serwisu Chub](../lorebooks/import-export.md#download-a-lorebook-from-chub).
 
 Po zamknięciu i ponownym otwarciu ostatnie wyszukiwanie, filtry i wybrana postać nadal tam są. Przeładowanie aplikacji je resetuje.
 
 ## Wybór źródła
 
-Kliknij przycisk źródła w nagłówku. Menu wymienia po kolei: **ChubAI**, **JannyAI**, **CharacterTavern**, **Pygmalion**, **Wyvern**, **DataCat**, **PlotLight** i **PlotLight personas**. Za pierwszym razem wybrane jest źródło **ChubAI**. Zmiana źródła czyści wpisany tekst wyszukiwania, tagi i filtry. Każde źródło pamięta własne ustawienie treści dla dorosłych i własne logowanie.
+Kliknij przycisk źródła w prawym górnym rogu (pokazuje bieżące źródło, na przykład **ChubAI**). Menu wymienia po kolei: **ChubAI**, **JannyAI (karty JanitorAI)**, **CharacterTavern**, **Pygmalion**, **Wyvern**, **DataCat**, **PlotLight** i **PlotLight personas**. Za pierwszym razem wybrane jest źródło **ChubAI**. Zmiana źródła czyści wpisany tekst wyszukiwania, tagi i filtry. Każde źródło pamięta własne ustawienie treści dla dorosłych i własne logowanie.
 
 | Źródło | Treści dla dorosłych (NSFW) |
 | --- | --- |
-| **ChubAI** | Pole wyboru **NSFW** działa. Domyślnie wyłączone. |
-| **JannyAI** | Pole wyboru **NSFW** działa. Domyślnie wyłączone. |
+| **ChubAI** | Przełącznik **NSFW** działa. Domyślnie wyłączony. |
+| **JannyAI** | Przełącznik **NSFW** działa. Domyślnie wyłączony. |
 | **Pygmalion** | Wyszarzone, dopóki się nie [zalogujesz](#log-in-to-pygmalion). Potem aplikacja stosuje ustawienia twojego konta w serwisie Pygmalion. |
 | **Wyvern** | Zawsze wyszarzone. Zamiast tego wybierz sortowanie **🔞 Popular NSFW**. |
-| **DataCat** | Każda karta ma tag treści dla dorosłych, więc pole wyboru jest zablokowane we włączonej pozycji. |
+| **DataCat** | Każda karta ma tag treści dla dorosłych, więc przełącznik jest zablokowany we włączonej pozycji. |
 | **PlotLight** i **PlotLight personas** | Zawsze wyszarzone. Serwis PlotLight stosuje własne zasady. Wyniki z tagiem treści dla dorosłych dostają plakietkę **NSFW**. |
 
-Nie wiesz, od czego zacząć? Użyj pierwszego źródła, **ChubAI**. Każde źródło startuje z własną kolejnością sortowania, którą można zmienić na liście rozwijanej sortowania.
+**JannyAI** zawiera postacie z serwisu JanitorAI, więc to tam znajdziesz karty JanitorAI. Nie wiesz, od czego zacząć? Użyj pierwszego źródła, **ChubAI**. Każde źródło startuje z własną kolejnością sortowania, którą można zmienić na liście rozwijanej sortowania.
 
 Karty dla dorosłych mają małą czerwoną plakietkę **NSFW** na miniaturze. Menu wymienia **ChubAI**, ale link zewnętrzny karty nosi nazwę **View on Chub** (wyświetlenie w serwisie Chub), bo tak nazywa siebie sama strona.
 
@@ -60,9 +60,15 @@ Niektórych kart nie da się pobrać, na przykład wtedy, gdy autor na to nie po
 
 ## Wyszukiwanie, sortowanie i strony
 
-Wpisz tekst w polu **Search characters** (wyszukiwanie postaci). Nie trzeba naciskać <kbd>Enter</kbd>. Marinara wyszukuje chwilę po tym, jak przestaniesz pisać, i ponownie, gdy wyczyścisz pole albo zmienisz filtr. Każde źródło ma własną listę rozwijaną sortowania. Kliknij przycisk **Refresh** (odświeżenie, okrągła strzałka), żeby uruchomić wyszukiwanie ponownie.
+Wpisz tekst w polu wyszukiwania. Nie trzeba naciskać <kbd>Enter</kbd>. Marinara wyszukuje chwilę po tym, jak przestaniesz pisać, i ponownie, gdy wyczyścisz pole albo zmienisz filtr. Każde źródło ma własną listę rozwijaną sortowania. Kliknij przycisk **Odśwież** (odświeżenie, okrągła strzałka), żeby uruchomić wyszukiwanie ponownie.
 
 Pod wynikami są przyciski **Previous** (poprzednia) i **Next** (następna) z etykietą w rodzaju **Page 2**. Kiedy źródło nie potrafi podać sumy, widać tylko bieżącą stronę. Źródło **PlotLight** nigdy nie podaje sumy, więc nagłówek pokazuje napis **Browsing PlotLight** (przeglądanie serwisu PlotLight). Strona z serwisu PlotLight może pokazywać tylko kilka kart albo żadnej, a mimo to mieć po sobie kolejne strony. Przycisk **Next** pozostaje włączony, więc możesz przeglądać dalej.
+
+<a id="open-a-card-from-a-link"></a>
+
+### Otwieranie karty z linku
+
+W źródle **ChubAI** lub **JannyAI** wklej link do strony postaci w polu wyszukiwania (**Wyszukaj lub wklej link z Chub lub JannyAI**), na przykład `chub.ai/characters/…` albo `jannyai.com/characters/…`. Karta otworzy się w widoku szczegółów, w którym **Importuj** ją dodaje. Pole **Link** w oknie **Importuj postać** robi to samo. Jeśli link nie prowadzi do strony postaci, pojawi się odpowiedni komunikat.
 
 ## Filtrowanie po tagach
 

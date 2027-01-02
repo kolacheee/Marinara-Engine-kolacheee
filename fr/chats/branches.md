@@ -60,7 +60,7 @@ Le graphe s'actualise quand tu crées une branche, renommes ou supprimes un chat
 ### Renommer une branche
 
 1. Dans **Branches du chat**, clique sur le bouton en forme de crayon sur la ligne de la branche.
-2. Dans la boîte de dialogue **Rename Branch** ("Set a display name for this chat branch."), saisis un nouveau nom.
+2. Dans la boîte de dialogue **Renommer la branche** ("Set a display name for this chat branch."), saisis un nouveau nom.
 3. Clique sur **Rename** (renommer).
 
 Un nom vide ou inchangé est ignoré.
@@ -68,11 +68,11 @@ Un nom vide ou inchangé est ignoré.
 ### Supprimer une branche
 
 1. Dans **Branches du chat**, clique sur le bouton en forme de corbeille sur la ligne de la branche.
-2. Dans la boîte de dialogue **Supprimer la branche** ("Supprimer cette branche ? Elle va dans Suppressions récentes, où tu peux la restaurer pendant 30 jours."), clique sur **Delete** (supprimer).
+2. Dans la boîte de dialogue **Supprimer la branche** ("Supprimer cette branche ? Elle va dans Suppressions récentes, où tu peux la restaurer pendant 30 jours."), clique sur **Supprimer**.
 
 Cela retire uniquement cette branche et ses messages. Les autres branches restent en place.
 
-Avec deux branches ou plus, **Delete All Branches** (supprimer toutes les branches) apparaît en bas de la section. Il demande "Supprimer les N branches ? Elles vont dans Suppressions récentes, où tu peux les restaurer pendant 30 jours." Confirme avec **Tout supprimer**. Tu peux aussi partir de la liste des chats : supprimer un chat qui a des branches propose **Delete This Branch Only** (supprimer seulement cette branche) et **Delete All N branches** (supprimer les N branches). Voir [Gérer la liste des chats](managing-chats.md#delete-a-chat).
+Avec deux branches ou plus, **Supprimer toutes les branches** apparaît en bas de la section. Il demande "Supprimer les N branches ? Elles vont dans Suppressions récentes, où tu peux les restaurer pendant 30 jours." Confirme avec **Tout supprimer**. Tu peux aussi partir de la liste des chats : supprimer un chat qui a des branches propose **Supprimer uniquement cette branche** et **Supprimer les N branches**. Voir [Gérer la liste des chats](managing-chats.md#delete-a-chat).
 
 ### Importer un fichier comme nouvelle branche
 

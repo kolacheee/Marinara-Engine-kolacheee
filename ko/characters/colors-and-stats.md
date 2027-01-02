@@ -12,7 +12,7 @@
 
 ### Extract Colors from Avatar
 
-**Extract Colors from Avatar**(아바타에서 색상 추출)는 아바타 이미지에서 3가지 색상을 모두 뽑아냅니다. 아바타가 생기기 전에는 버튼이 꺼져 있고 **Upload an avatar first**(먼저 아바타를 업로드하세요)라고 표시됩니다. 추출한 뒤에도 어떤 색상이든 직접 바꿀 수 있습니다.
+**Extract colors from avatar**(아바타에서 색상 추출)는 아바타 이미지에서 3가지 색상을 모두 뽑아냅니다. 아바타가 생기기 전에는 버튼이 꺼져 있고 **Upload an avatar first**(먼저 아바타를 업로드하세요)라고 표시됩니다. 추출한 뒤에도 어떤 색상이든 직접 바꿀 수 있습니다.
 
 <a id="the-three-colors"></a>
 
@@ -34,7 +34,7 @@ linear-gradient(90deg, #f59e0b, #ef4444)
 
 **Other names**(다른 이름)는 **Details**(세부 정보) 섹션에서 **Name**(이름) 아래에 있습니다. `Clark Kent, Kal-El, Mr. Kent`처럼 별명, 전체 이름, 호칭을 입력할 수 있습니다. Roleplay 채팅 메시지에서 기본 이름과 같은 색상으로 표시됩니다. 채팅별로 **Chat settings → Characters**(채팅 설정 → 캐릭터)의 **Color character names in text**(본문의 캐릭터 이름에 색상 적용)와 **Chat settings → Persona**(채팅 설정 → 페르소나)의 **Color persona name in text**(본문의 페르소나 이름에 색상 적용)를 켜세요.
 
-투명도를 바꾸려면 **Settings → Roleplay → Roleplay messages → Roleplay messages Background Opacity**(설정 → 롤플레이 → 롤플레이 메시지 → 롤플레이 메시지 배경 불투명도)를 사용하세요.
+투명도를 바꾸려면 **Settings → Roleplay → Roleplay messages → Roleplay messages background opacity**(설정 → 롤플레이 → 롤플레이 메시지 → 롤플레이 메시지 배경 불투명도)를 사용하세요.
 
 이 슬라이더는 캐릭터와 페르소나의 메시지 말풍선 색상에 저장된 투명도에 슬라이더 값을 곱합니다. `rgba(255, 255, 255, 0.25)`나 `#FFFFFF40`처럼 색상에 자체 알파(투명도) 값이 있으면, 말풍선에는 그 값에 슬라이더 값을 곱한 값이 적용됩니다. 저장된 색상 값 자체는 그대로 유지됩니다. 이름 색상과 대사 색상에는 영향을 주지 않습니다.
 
@@ -68,7 +68,7 @@ linear-gradient(90deg, #f59e0b, #ef4444)
 
 Roleplay 채팅과 Legacy 게임은 이 스탯을 사용합니다. 새 Roleplay 채팅에서는 풀의 값으로 캐릭터의 트래커 막대를 시작하고, 롤플레이 인카운터에서는 HP 풀에서 최대 HP를 가져옵니다. 롤플레이 주사위 굴림은 지정한 속성의 보너스를 더하므로 Sanity 같은 사용자 지정 속성도 반영됩니다. MRPG 게임은 이 값으로 시트를 만들지 않습니다.
 
-새 레이아웃에서는 풀, 속성, 트래커 필드가 **Game Mode**와 별개인 **Roleplay Stats** 섹션에 있습니다. 아직 이 항목들이 없는 카드에서는 편집기 왼쪽 메뉴의 **+ Roleplay Stats**로 추가하세요. 페르소나의 상태 막대도 **Roleplay Stats** 섹션에 있습니다.
+새 레이아웃에서는 풀, 속성, 트래커 필드가 **Game mode**와 별개인 **Roleplay stats** 섹션에 있습니다. 아직 이 항목들이 없는 카드에서는 편집기 왼쪽 메뉴의 **+ Roleplay Stats**로 추가하세요. 페르소나의 상태 막대도 **Roleplay stats** 섹션에 있습니다.
 
 ### 페르소나 스탯
 
@@ -141,7 +141,7 @@ JSON은 데이터를 표현하는 일반 텍스트 형식입니다. 상태 바 �
 
 ### 카드의 MRPG 선택 사항
 
-두 **Stats**(스탯) 탭에는 MRPG 클래스를 쓰는 게임(모든 새 게임)을 위한 **MRPG** 블록이 있는 **Game Mode**(게임 모드) 섹션이 있습니다. 게임마다 각 캐릭터의 MRPG 스탯을 새로 굴리므로 카드에는 숫자가 없고 3가지 선택 사항만 있습니다. 안내형 빌더가 한 번에 한 단계씩 묻습니다.
+두 **Stats**(스탯) 탭에는 MRPG 클래스를 쓰는 게임(규칙 집합이 없는 모든 새 게임)을 위한 **MRPG** 블록이 있습니다. 게임마다 각 캐릭터의 MRPG 스탯을 새로 굴리므로 카드에는 숫자가 없고 3가지 선택 사항만 있습니다. 안내형 빌더가 한 번에 한 단계씩 묻습니다.
 
 1. **Tree**(트리): 캐릭터가 시작하는 트리입니다. **Auto**(자동)는 카드의 설명과 성격에서 트리를 읽어 오고, 그 결과로 정해지는 트리를 표시합니다.
 2. **Strong in**(강한 능력치): 이 캐릭터에게서 더 빠르게 성장하는 능력치를 최대 2개까지 고릅니다. 빌더에는 각 스탯의 역할이 표시됩니다.
@@ -152,13 +152,13 @@ JSON은 데이터를 표현하는 일반 텍스트 형식입니다. 상태 바 �
 
 **Strong in**과 **Weak in** 선택에 따라 게임에서 특정 스탯이 성장할 가능성이 높아지거나 낮아집니다. 자매 트리는 카드가 아니라 게임 속 성향에서 정해집니다. [Game Mode: MRPG 클래스](../game/mrpg-classes.md#choose-a-characters-trees)를 참고하세요.
 
-블록 아래의 **Roleplay Stats**(롤플레이 스탯)는 위에서 설명한 풀과 속성입니다. Roleplay 채팅과 Legacy 게임에서 이 값을 사용합니다. MRPG 게임은 대신 MRPG 블록을 사용하며 이 값으로 시트를 만들지 않습니다.
+**Roleplay stats**(롤플레이 스탯)는 위에서 설명한 풀과 속성입니다. Roleplay 채팅과 Legacy 게임에서 이 값을 사용합니다. MRPG 게임은 대신 MRPG 블록을 사용하며 이 값으로 시트를 만들지 않습니다.
 
 <a id="game-mode-icon"></a>
 
 ### Game Mode 아이콘
 
-두 **Stats** 탭 모두 **Game Mode icon**(Game Mode 아이콘) 블록이 있습니다. Game Mode(게임 모드) 전투에서 보드 위에 놓이는 이 캐릭터나 페르소나의 원형 토큰 그림을 정합니다. 선택 항목 옆의 작은 토큰에서 보드에 그려질 모습을 확인할 수 있습니다.
+두 **Stats** 탭 모두 **Game mode icon**(Game Mode 아이콘) 블록이 있습니다. Game Mode(게임 모드) 전투에서 보드 위에 놓이는 이 캐릭터나 페르소나의 원형 토큰 그림을 정합니다. 선택 항목 옆의 작은 토큰에서 보드에 그려질 모습을 확인할 수 있습니다.
 
 - **Avatar**(아바타)가 기본값입니다. 아바타를 사용하며, 아바타가 없으면 이름의 머리글자를 표시합니다.
 - **Custom image**(사용자 지정 이미지)는 카드 자체 갤러리의 그림을 사용합니다. 갤러리에 표시된 그림 중 하나를 고르거나 새 그림을 업로드하세요. 업로드한 그림은 갤러리에 추가됩니다. 이 기능을 쓰기 전에 카드를 한 번 저장하세요.
@@ -201,7 +201,7 @@ Professor Mari에게 시트를 채우거나 바꿔 달라고 요청할 수도 �
 | **Persona status bars** | **Persona Stats**(페르소나 스탯) 에이전트가 매 메시지 후에 바꿉니다. |
 | HP 같은 페르소나 **Pools** | **Persona Stats** 에이전트의 **Persona fields**에서 **RPG pools**를 켜면 이 에이전트가 갱신합니다. 각 채팅은 여기의 값에서 시작합니다. |
 | **Tracker custom fields**(트래커 사용자 지정 필드) | 캐릭터의 필드는 **Character Tracker** 에이전트가 바꿉니다. 페르소나의 필드는 **Persona Stats** 에이전트의 **Persona fields** 아래 **Custom fields**가 켜져 있으면 이 에이전트가 바꿉니다. |
-| STR, DEX 같은 **Roleplay Stats**(롤플레이 스탯) | 어떤 에이전트도 바꾸지 않습니다. 전투와 Game Mode, 그리고 Roleplay나 Game Mode의 선택적 굴림에 쓰도록 카드와 함께 전송됩니다. |
+| STR, DEX 같은 **Roleplay stats**(롤플레이 스탯) | 어떤 에이전트도 바꾸지 않습니다. 전투와 Game Mode, 그리고 Roleplay나 Game Mode의 선택적 굴림에 쓰도록 카드와 함께 전송됩니다. |
 
 짝이 되는 에이전트를 켜지 않으면 트래커 소유 값은 지정한 기본값 그대로 머무릅니다. **Stats** 탭만으로는 플레이 중에 아무것도 갱신되지 않습니다. 이 에이전트를 켜는 방법은 [다운로드 가능한 에이전트 레퍼런스](../agents/built-in-agents.md)를 참고하세요.
 

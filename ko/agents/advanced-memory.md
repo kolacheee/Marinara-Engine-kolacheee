@@ -1,11 +1,11 @@
 # Advanced memory recall
 
-Advanced memory recall은 현재 기록 창, 연속성 요약, 오래된 발췌를 함께 관리하는 선택 모드입니다. 채팅을 장면으로 나누고, 끝난 장면마다 요약하며, 응답마다 중요한 장면과 정확한 메시지를 회상합니다. Agents 스위치 없이 작동하며 다운로드 에이전트가 필요하지 않습니다. **Roleplay**(롤플레이)와 **Game mode**(게임 모드)에서 작동합니다. 더 간단한 기억 기능은 [Memory recall과 채팅 요약](memory.md)을 참고하세요.
+Advanced memory recall은 현재 기록 창, 연속성 요약, 오래된 발췌를 함께 관리하는 선택 모드입니다. **Memory**(기억)에서 **Simple**(단순)(Memory Recall) 대신 **Advanced**(고급)를 고르는 방식입니다. 채팅을 장면으로 나누고, 끝난 장면마다 요약하며, 응답마다 중요한 장면과 정확한 메시지를 회상합니다. Agents 스위치 없이 작동하며 다운로드 에이전트가 필요하지 않습니다. **Roleplay**(롤플레이)와 **Game mode**(게임 모드)에서 작동합니다. 더 간단한 기억 기능은 [Memory recall과 채팅 요약](memory.md)을 참고하세요.
 
 ## Advanced memory recall 켜기
 
 1. **Chat settings → Memory recall**(채팅 설정 → 기억 회상)을 여세요.
-2. **Advanced memory recall**(고급 기억 회상)을 켜세요. Roleplay 설정 마법사의 Agents 아래에 있는 **Automatic context and memory handling**(자동 컨텍스트 및 기억 관리)을 켜도 됩니다.
+2. **Memory**를 **Advanced**로 설정하세요. 아래에 관련 설정이 표시됩니다. Roleplay 설정 페이지의 Agents 아래에서도 **Memory**를 설정할 수 있습니다.
 3. 모델의 컨텍스트 창 안에서 **Maximum allowed context before compression (tokens)**(압축 전 최대 허용 컨텍스트, 토큰)를 설정하세요.
 4. 그 상한 안에서 **Summary and recall budget (tokens)**(요약 및 회상 예산, 토큰)를 설정하세요.
 5. 선택 사항: **Helper model**(보조 모델)을 고르세요.
@@ -18,7 +18,7 @@ Advanced memory recall은 현재 기록 창, 연속성 요약, 오래된 발췌�
 | --- | --- | --- |
 | **Maximum allowed context before compression (tokens)** | 65,000 | 송신 프롬프트가 이 크기에 도달하면 오래된 컨텍스트를 잘라내고 회상용으로 요약합니다. |
 | **Summary and recall budget (tokens)** | 6,500 | 컨텍스트 중 기억에 쓸 양입니다. 최대값의 10% 이상을 권장합니다. |
-| **Helper model** | 에이전트 계정, 없으면 채팅 계정 | 장면 판단, 요약, 연속성을 담당합니다. |
+| **Helper model** | 에이전트 연결, 없으면 채팅 연결 | 장면 판단, 요약, 연속성을 담당합니다. |
 | **Maximum recalled scenes**(최대 회상 장면 수) | 3 | 응답마다 회상하는 장면 수의 상한입니다. 0은 선택적 장면 회상을 끕니다. |
 | **Moving context**(이동 컨텍스트) | 메시지 3개에서 5개 | 회상된 발췌 하나에 들어가는 메시지 수입니다. 둘 다 0이면 발췌 없이 요약만 제공합니다. |
 | **Standalone scene check interval (messages)**(단독 장면 검사 주기, 메시지 수) | 5 | 장면 검사와 장면 검사 사이에 지나가는 새 메시지 수입니다. |
@@ -28,7 +28,7 @@ Advanced memory recall은 현재 기록 창, 연속성 요약, 오래된 발췌�
 
 기본 예산은 기본 최대값의 10%입니다. 나중에 최대값을 바꿔도 예산은 바뀌지 않습니다. 상한은 지침, 메시지, 회상된 컨텍스트, 도구, 첨부 파일을 포함한 예상 송신 프롬프트 전체에 적용됩니다. 응답 토큰과 안전 여유분은 별도입니다. 이 값은 추정치이며, 정확한 토크나이저 수치나 과금 한도가 아닙니다.
 
-모든 기억 요약 호출은 **Chat summary → Maximum output size**(채팅 요약 → 최대 출력 크기)를 사용하며, 추론할 공간을 남기기 위해 출력 토큰을 최소 8,196개 확보합니다.
+모든 기억 요약 호출은 **Summaries → Maximum output size**(요약 → 최대 출력 크기)(Roleplay)를 사용하며, 추론할 공간을 남기기 위해 출력 토큰을 최소 8,196개 확보합니다.
 
 <a id="prepare-existing-history"></a>
 
@@ -85,13 +85,13 @@ Advanced memory는 그 메시지에서 장면 변화를 다시 찾고, 바뀐 �
 Decision 모델은 예/아니요 질문에 답하는 작은 모델입니다. 기본값은 꺼짐이며 채팅마다 저장됩니다.
 
 1. Advanced memory에서 **Use decision model**을 켜세요.
-2. **Memory decision model**(기억용 결정 모델)에서 모델을 고르세요. 목록에는 답할 수 있는 내장 Decision 모델과 저장해 둔 Decision 계정이 표시됩니다. 중지된 내장 모델은 필요할 때 시작됩니다. [Decision 모델](../connections/decision-models.md)을 참고하세요.
+2. **Memory decision model**(기억용 결정 모델)에서 모델을 고르세요. **Built-in model**(내장 모델) 아래에는 전역 **Decision model**(결정 모델)과 같은 모델이 표시됩니다. 아직 답할 수 없는 모델은 이유와 함께 회색으로 표시되며, 중지된 모델은 필요할 때 시작됩니다. **Connections**(연결) 아래에는 저장해 둔 Decision 연결이 표시됩니다. [Decision 모델](../connections/decision-models.md)을 참고하세요.
 
 이 선택은 전역 Decision 기본값과 별개입니다.
 
 이 모델은 기록을 준비할 때와 진행 중인 장면을 검사할 때 장면 경계를 찾습니다. 새 응답 전에는 두 단계에 걸쳐 기억을 고릅니다. 자세한 내용은 [Decision 회상의 작동 방식](#how-decision-recall-works)을 참고하세요.
 
-호스팅 계정에는 최근 대화 텍스트와, 평가 대상으로 추린 장면 요약이나 메시지가 전송되며, 응답 하나에 여러 요청의 요금이 청구될 수 있습니다. 회상은 후보를 보내기 전에 캐릭터 접근 권한으로 걸러 냅니다.
+호스팅 연결에는 최근 대화 텍스트와, 평가 대상으로 추린 장면 요약이나 메시지가 전송되며, 응답 하나에 여러 요청의 요금이 청구될 수 있습니다. 회상은 후보를 보내기 전에 캐릭터 접근 권한으로 걸러 냅니다.
 
 <a id="deciding-who-sees-new-messages"></a>
 
@@ -151,7 +151,7 @@ Advanced memory가 켜져 있으면 새 캐릭터 답변이 `***`, `---`, `* * *
 
 ## Game mode에서 사용하기
 
-Game mode 채팅도 같은 방식으로 **Chat settings → Memory recall**에서 Advanced memory recall을 켭니다. 이 기능이 없으면 Game 세션은 컨텍스트 한도에 이를 때까지 매 턴 전체 기록을 보내므로, 긴 세션일수록 턴마다 입력 토큰이 훨씬 많이 듭니다. 이 기능을 켜면 프롬프트가 **Maximum allowed context before compression** 아래로 유지됩니다. 현재 장면은 원본 메시지로 보내고, 이전 장면은 요약과 회상이 고른 순간으로 보냅니다.
+Game mode 채팅도 같은 방식으로 고급 기억 회상을 켭니다. **Chat settings → Memory recall**에서 **Memory**를 **Advanced**로 설정하세요. 이 기능이 없으면 Game 세션은 컨텍스트 한도에 이를 때까지 매 턴 전체 기록을 보내므로, 긴 세션일수록 턴마다 입력 토큰이 훨씬 많이 듭니다. 이 기능을 켜면 프롬프트가 **Maximum allowed context before compression** 아래로 유지됩니다. 현재 장면은 원본 메시지로 보내고, 이전 장면은 요약과 회상이 고른 순간으로 보냅니다.
 
 - **게임 마스터가 모든 기억을 읽습니다.** Narrator 선택, 지식 범위, 자동 메시지 가시성, 캐릭터 회고가 없습니다.
 - **위치.** 요약과 회상된 장면은 기록 뒤, GM의 턴 지침 바로 앞에 들어갑니다. 앞쪽의 지침과 기록은 턴이 바뀌어도 그대로이므로, 프롬프트 캐싱을 지원하는 연결은 이를 재사용할 수 있습니다. 장면이 끝나면 요청 한 번이 캐시를 사용하지 못합니다.
@@ -233,7 +233,7 @@ Memory recall과 요약 문제는 [Memory recall과 채팅 요약](memory.md#tro
 - 요청 하나가 실패하거나, 시간 초과되거나, 너무 크면 해당 기억만 일반 회상으로 골라 모델이 고른 장면 뒤에 두며, 회상 기록에 그렇게 표시됩니다. 연결이 없거나 한 단계에서 답이 하나도 오지 않으면 완전히 후보 목록의 순위와 텍스트 검색으로 전환합니다. 장면 판단을 사용할 수 없으면 기본 장면 검사로 전환합니다.
 - 이 모드에서도 임베딩을 만듭니다. 새로 요약된 장면은 바로 임베딩을 받습니다. 오래된 장면과 다른 임베딩 모델로 만든 장면은 응답 후에 몇 개씩 임베딩을 받습니다. **Reindex**는 한 번에 모두 만듭니다.
 - **Peek prompt → Decision diagnostics → Advanced memory activity**(프롬프트 미리보기 → 결정 진단 → 고급 기억 활동)에는 최근 회상과 장면 검사의 저장된 결과가 표시됩니다. 모델, 시간, 점수, 선택된 기억이나 장면 시작 지점, 대체 처리 상태, 장면에 발췌가 없는 이유를 볼 수 있습니다. 최대 128개 결과를 보관합니다. 예측이 아니라 과거 활동입니다. 열어도 판단을 다시 실행하지 않습니다. 호환되는 스와이프는 저장된 선택을 재사용합니다. 이어 쓰기는 기억을 다시 고릅니다.
-- 호스팅 Decision 계정은 컨텍스트 예산 안에서 제한된 묶음을 받습니다. 관리형 Open-Jev 모델은 측정한 질문당 시간을 사용하며, Decision 계정은 한 요청의 질문에 한꺼번에 답하므로 시간을 요청마다 한 번만 계산합니다.
+- 호스팅 Decision 연결은 컨텍스트 예산 안에서 제한된 묶음을 받습니다. 관리형 Open-Jev 모델은 측정한 질문당 시간을 사용하며, Decision 연결은 한 요청의 질문에 한꺼번에 답하므로 시간을 요청마다 한 번만 계산합니다.
 
 <a id="preset-placement"></a>
 

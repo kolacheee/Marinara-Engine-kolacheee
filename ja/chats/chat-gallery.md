@@ -14,9 +14,9 @@
 - **Selfie**(自撮り): Conversationモードでキャラクターの自撮りを生成します。
 - **Background**(背景): 現在のシーンの背景を生成して適用します。[Illustratorが作る背景](../media/scene-backgrounds.md#paint-a-background-now)を参照してください。
 - **Video**(動画): 最新のイラストからシーン動画を作ります。Conversationモードでは、代わりにキャラクターからビデオメッセージを送ります。[ビデオメッセージ](../conversation/selfies.md#video-messages)を参照してください。
-- **Create storyboard**(ストーリーボードを作成): Storyboardが有効なときに、最新のGame Modeのターン、または完了したRoleplayのエピソードのキーフレームを生成します。
+- **ストーリーボードを作成**: Storyboardが有効なときに、最新のGame Modeのターン、または完了したRoleplayのエピソードのキーフレームを生成します。
 - **Browse Images**(画像を参照): 挿入する保存済み画像を探す画面を開きます。
-- **View storyboard**(ストーリーボードを表示): 最新のGame Modeのストーリーボードを開きます。
+- **ストーリーボードを表示**: 最新のGame Modeのストーリーボードを開きます。
 
 ボタンの下には、**Upload images**(画像をアップロード)のドロップ領域があります。ここに画像をドラッグすると、自分の画像をこのチャットのギャラリーに追加できます。
 

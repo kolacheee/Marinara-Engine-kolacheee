@@ -23,7 +23,7 @@
 | --- | --- |
 | **Appearance** | **Theme**(테마), **CSS themes**(CSS 테마), **Fonts & text size**(글꼴 및 텍스트 크기), **Accessibility**(접근성), **Text colors**(텍스트 색상), **Layout**(레이아웃), **Effects**(효과), **Backgrounds**(배경), **Chat buttons & windows**(채팅 버튼 및 창) |
 | **Conversation** | **Conversation layout**(대화 레이아웃), **Schedules & time zone**(스케줄 및 시간대), **Conversation background**(대화 배경) |
-| **Roleplay** | **Tracker panel**(트래커 패널), **Roleplay messages**(롤플레이 메시지), **Avatars**(아바타), **Visual Novel**(비주얼 노벨) |
+| **Roleplay** | **Tracker panel**(트래커 패널), **Roleplay messages**(롤플레이 메시지), **Avatars**(아바타), **Visual novel**(비주얼 노벨) |
 | **Game** | **Game text**(게임 텍스트), **Game art**(게임 아트), **Game assets**(게임 에셋) |
 
 처음부터 다시 시작하려면 **Theme** 맨 아래의 **Reset appearance**(외형 초기화)를 클릭하세요. 겉모습이 Marinara 기본값으로 돌아가고, 현재 채팅의 배경이 지워지며, 사용자 지정 테마도 꺼집니다.
@@ -39,7 +39,7 @@
 | **Look on this device**(이 기기의 모양) | 기본값인 **Same as my other devices**(다른 기기와 동일)는 비주얼 스타일, 색상, 폰트, 사용자 지정 테마를 모든 기기에서 공유합니다. **Only this device**(이 기기만)를 고르면 휴대폰은 밝게, 컴퓨터는 어둡게 쓰는 것처럼 이 기기만 다른 모습으로 설정할 수 있습니다. |
 | **Color scheme**(색상 구성) | **Dark**(어둡게, 기본값), **Light**(라이트), **Follow system**(시스템 설정 따르기), **Follow time of day**(시간대 따르기) 중에서 고릅니다. 마지막 옵션은 이 기기의 시계를 기준으로 지정한 시간에 전환합니다. |
 | **Custom mouse pointer**(사용자 지정 마우스 포인터) | 기본값은 켜짐입니다. Marinara의 강조 색상 커서를 사용합니다. 시스템 커서를 쓰거나 사용자 지정 테마에 커서를 맡기려면 끄세요. |
-| **Accent color**(강조 색상) | 버튼, 활성 아이콘, 포커스 링, 하이라이트, 외곽선의 색상입니다. 기본값은 분홍, 주황, 청록이 섞인 **Marinara Gradient**(Marinara 그라디언트)입니다. |
+| **Accent color**(강조 색상) | 버튼, 활성 아이콘, 포커스 링, 하이라이트, 외곽선의 색상입니다. 기본값은 분홍, 주황, 청록이 섞인 **Marinara gradient**(Marinara 그라디언트)입니다. |
 | **Accent pulse**(강조 효과) | 강조 색상이 부드럽게 밝아졌다 어두워지거나 그라데이션의 색 사이를 순환하게 합니다. 기본값은 데스크톱에서 켜짐, 휴대폰에서 꺼짐입니다. |
 | **RGB mode**(RGB 모드) | 강조 색상이 무지개 색을 따라 순환하게 합니다. 저장해 둔 **Accent color**는 바뀌지 않습니다. 기본값은 꺼짐입니다. |
 | **Tint menus with the accent color** | 기본값은 꺼짐입니다. 휴대폰을 포함해 모든 메뉴, 목록, 팝업에 강조 색상을 반투명하게 입힙니다. **Accent pulse**와 **RGB mode**를 따릅니다. 둘 다 꺼져 있고 강조 색상이 그라데이션이면 그라데이션의 주 색상을 씁니다. |
@@ -85,6 +85,7 @@
 휴대폰에서 큰 크기를 선택하면 화면이 큰 글자를 위한 공간을 확보합니다. 상단 막대의 버튼은 더 커지지 않고, 채팅 제목에는 모드의 약어(**CO**, **RP**, **GM**) 없이 기호만 표시됩니다. Home의 **Conversation**, **Roleplay**, **Game** 버튼은 이름을 잘라내는 대신 여러 줄에 걸쳐 배치됩니다. **Recent chats**(최근 채팅)는 각 채팅의 모드를 기호로 표시해 채팅 이름을 최대 두 줄로 보여 줄 공간을 확보합니다.
 
 - **Chat font size**(채팅 폰트 사이즈)는 채팅 메시지 글자 크기를 정하는 슬라이더입니다. 범위는 12 px에서 72 px까지이고, 기본값은 16 px입니다. 표시된 크기는 Default 디스플레이 사이즈를 기준으로 합니다. **Display size**를 키우거나 줄이면 채팅 텍스트도 앱의 나머지 부분과 함께 조정됩니다.
+- **Chat picture size**(채팅 이미지 크기)는 Conversation과 Roleplay 메시지의 이미지 크기를 정합니다. **Small**(작게), **Medium**(중간), **Large**(크게, 기본값), 높이 제한이 없는 **Full**(전체) 중에서 고르세요. **Full**에서는 메시지 본문의 이미지가 메시지 너비도 채웁니다. 채팅 하나의 크기만 바꾸려면 이미지에 마우스를 올리고(휴대폰에서는 메시지를 탭하세요), 모서리의 **Picture size**(이미지 크기) 버튼을 선택한 다음 크기를 고르세요. 그 채팅은 자체 크기를 유지합니다. 카드에서 직접 스타일을 지정한 이미지는 카드에 작성된 그대로 유지됩니다.
 
 ## 접근성
 
@@ -103,7 +104,7 @@
 색상마다 Dark와 Light 값이 따로 있으며, 사용 중인 색상 구성에 따라 이름 끝에 **(Dark)** 또는 **(Light)** 가 붙습니다.
 
 - **Chat text color**(채팅 글자색)는 메시지 본문의 기본 글자 색입니다. 기본값은 Dark에서 `#d4d4d4`, Light에서 `#1a1025`입니다.
-- **Default dialogue color**(기본 대사 색상)는 캐릭터나 페르소나에 자체 Dialogue Highlight Color가 없을 때 따옴표 안의 대사에 쓰입니다. 카드에 지정된 색상이 우선합니다. **Chat buttons & windows**에서 **Apply preset colors**(프리셋 색상 적용)가 켜져 있는 동안에는 대사에 그 스타일의 글자 색상이 쓰입니다.
+- **Default dialogue color**(기본 대사 색상)는 캐릭터나 페르소나에 자체 dialogue highlight color가 없을 때 따옴표 안의 대사에 쓰입니다. 카드에 지정된 색상이 우선합니다. **Chat buttons & windows**에서 **Apply preset colors**(프리셋 색상 적용)가 켜져 있는 동안에는 대사에 그 스타일의 글자 색상이 쓰입니다.
 - **Chat interface text color**(채팅 UI 텍스트 색상)는 트래커 위젯, 폴더 라벨, 설정 설명문, 채팅 버튼으로 여는 창처럼 채팅 주변 컨트롤의 글자 색을 정합니다. 기본값은 **Chat text color**와 같습니다.
 - **Text outline / stroke**(텍스트 윤곽선 / 스트로크)는 글자에 윤곽선을 넣어 복잡한 배경 위에서도 읽기 쉽게 합니다. 색상을 정하고 **Width**(굵기)를 0에서 5 px 사이로 지정하세요. 기본값은 0.5 px이고, 0으로 두면 윤곽선이 꺼집니다. **Light**에서는 어두운 글자가 굵어 보이는 것을 막기 위해 기본 검은색 윤곽선을 그리지 않습니다. 윤곽선을 쓰려면 Light용 윤곽선 색상을 고르세요.
 
@@ -160,13 +161,13 @@ Professor Mari에게 사용자 지정 채팅 스타일을 만들어 달라고 �
 
 ## Conversation 탭
 
-- **Conversation layout**에 있는 **Chat Layout**(채팅 레이아웃)은 Conversation 메시지의 표시 방식을 바꾸며, 실시간 미리보기를 보여 줍니다. **Linear**(기본값)는 채팅 형식의 행으로, **Bubbles**는 메신저 형식의 말풍선으로 표시합니다.
+- **Conversation layout**에 있는 **Chat layout**(채팅 레이아웃)은 Conversation 메시지의 표시 방식을 바꾸며, 실시간 미리보기를 보여 줍니다. **Linear**(기본값)는 채팅 형식의 행으로, **Bubbles**는 메신저 형식의 말풍선으로 표시합니다.
 - **Custom bubble width**(기본 꺼짐)는 넓은 화면의 **Bubbles** 레이아웃에서 말풍선이 커질 수 있는 너비를 정합니다. 끄면 말풍선이 한 줄에 약 65~75자가 들어가는 읽기 편한 너비까지만 커집니다. 켜면 채팅 영역의 40%~100%를 설정하는 **Bubble width** 슬라이더가 나타나며, 시작값은 75%입니다. 100%에서는 말풍선이 아바타 옆의 행을 채웁니다. **Linear**의 행은 이미 전체 너비를 사용하므로 바뀌지 않습니다.
 - **Custom message box width**(기본 꺼짐)는 채팅 아래쪽의 메시지 입력란 너비를 줄이고 가운데에 배치합니다. 켜면 채팅 영역의 40%~100%를 설정하는 **Message box width** 슬라이더가 나타나며, 시작값은 75%입니다.
 - 휴대폰과 너비가 768픽셀 미만인 창에서는 두 설정 모두 기본 너비를 유지합니다.
 - **Avatar shape**(아바타 모양)는 **Circular**(원형) 또는 **Square**(사각형)입니다. 아바타 크기는 그대로입니다.
 - **Profile pictures on phones**(휴대폰 프로필 사진)는 모든 채팅 모드에서 휴대폰의 메시지 옆에 표시할 사진을 정합니다. 기본값인 **Mini**(미니)는 캐릭터 이름 앞과 내 이름 뒤에 작은 사진을 배치해 메시지가 전체 너비를 유지하게 합니다. **Full**(전체)은 사진 열을 유지하고, **Off**(끔)는 사진을 숨깁니다. 태블릿과 컴퓨터에서는 항상 전체 사진을 표시합니다.
-- **Conversation background**에 있는 **Conversation Theme**(대화 테마)는 모든 Conversation 채팅 뒤에 깔리는 두 색상 그라데이션을 정합니다. **Dark** 탭과 **Light** 탭은 각자 그라데이션을 따로 가집니다. 채팅별 설정이 아니라 모든 Conversation 채팅에 적용되는 기본값입니다.
+- **Conversation background**에 있는 **Conversation theme**(대화 테마)는 모든 Conversation 채팅 뒤에 깔리는 두 색상 그라데이션을 정합니다. **Dark** 탭과 **Light** 탭은 각자 그라데이션을 따로 가집니다. 채팅별 설정이 아니라 모든 Conversation 채팅에 적용되는 기본값입니다.
 
 스와이프 메뉴 스위치는 **Settings → Chatting → Editing & swipes**(설정 → 채팅 → 편집 및 스와이프)에 있습니다.
 
@@ -182,23 +183,23 @@ Professor Mari에게 사용자 지정 채팅 스타일을 만들어 달라고 �
 | **Custom chat width**(사용자 지정 채팅 너비) | 메시지 열의 너비를 직접 정합니다. | 꺼짐 |
 | **Roleplay messages background opacity**(롤플레이 메시지 배경 불투명도) | 값을 낮추면 말풍선 너머로 배경이 비쳐 보입니다. 카드와 프리셋의 반투명 색상보다 우선합니다. | 90% |
 | **Stretch messages**(메시지 너비 늘리기) | 모든 메시지가 행 전체를 채워 짧은 메시지도 긴 메시지와 나란히 정렬됩니다. | 꺼짐 |
-| **Hide line under names**(이름 아래 선 숨기기) | 이름 아래의 가는 선을 없앱니다. | 꺼짐 |
+| **Line under names**(이름 아래 선) | 이름 아래의 가는 선을 표시합니다. 기본값은 켜짐입니다. | 꺼짐 |
 
 **Avatars**
 
 | 설정 | 하는 일 | 기본값 |
 | --- | --- | --- |
-| 아바타 스타일 | **None**(없음), **Small Circles**(작은 원형), **Small Rectangles**(작은 직사각형), **Glued Side Panel**, **Faded Side Panel**(페이드 사이드 패널) 중에서 고릅니다. 마지막 옵션은 넓은 초상화가 메시지 안으로 서서히 흐려지도록 표시합니다. 이 기기에만 적용됩니다. | **Small Circles** |
+| 아바타 스타일 | **None**(없음), **Small circles**(작은 원형), **Small rectangles**(작은 직사각형), **Glued side panel**, **Faded side panel**(페이드 사이드 패널) 중에서 고릅니다. 마지막 옵션은 넓은 초상화가 메시지 안으로 서서히 흐려지도록 표시합니다. 이 기기에만 적용됩니다. | **Small circles** |
 | **Scrollable avatars**(스크롤 가능한 아바타) | 긴 메시지를 스크롤하는 동안에도 아바타가 계속 보이게 합니다. | 꺼짐 |
 | **Narrator's cycling avatars**(내레이터 아바타 순환), **Narrator's avatar borders**(내레이터 아바타 테두리) | 한 명의 Narrator가 그룹을 대신해 말할 때의 아바타 표시 방식입니다. 순환을 켜면 멤버들의 그림이 번갈아 나타나고, 끄면 나란히 표시됩니다. 휴대폰이나 세로로 놓은 태블릿에서는 대신 Narrator 이름에 작은 **N** 그림이 붙습니다. | |
 | **Message avatar scale**(메시지 아바타 크기) | 75%에서 250%까지입니다. 이 기기에만 적용됩니다. | 100% |
 | **Default sprite scale**(기본 스프라이트 배율) | 50%에서 175%까지입니다. 채팅별로 지정한 스프라이트 크기가 계속 우선합니다. | 100% |
 
-**Visual Novel**
+**Visual novel**
 
-**Visual Novel display**(비주얼 노벨 표시)는 완성된 문단을 한 번에 하나씩, 대화 초상화와 설정해 둔 스프라이트와 함께 보여 줍니다. 새 Roleplay 채팅과 별도 설정이 없는 채팅의 표시 방식을 정합니다. **Auto-play VN paragraphs**(VN 문단 자동 재생), **Paragraph delay**(문단 지연 시간), **Dialogue portrait scale**(대화 초상화 배율), **Full-body sprite scale**(전신 스프라이트 크기)로 재생 방식을 정합니다.
+**Visual novel display**(비주얼 노벨 표시)는 완성된 문단을 한 번에 하나씩, 대화 초상화와 설정해 둔 스프라이트와 함께 보여 줍니다. 새 Roleplay 채팅과 별도 설정이 없는 채팅의 표시 방식을 정합니다. **Auto-play VN paragraphs**(VN 문단 자동 재생), **Paragraph delay**(문단 지연 시간), **Dialogue portrait scale**(대화 초상화 배율), **Full-body sprite scale**(전신 스프라이트 크기)로 재생 방식을 정합니다.
 
-**Show thinking in messages**(메시지에 추론 표시)와 **Don't collapse thinking**(생각 접지 않기)은 **Settings → Chatting → Thinking**(설정 → 채팅 → 추론)에 있습니다.
+**Show thinking in messages**(메시지에 추론 표시)와 **Keep thinking expanded**(생각 펼친 상태 유지)는 **Settings → Chatting → Thinking**(설정 → 채팅 → 추론)에 있습니다.
 
 ## Game 탭
 
@@ -207,10 +208,10 @@ Professor Mari에게 사용자 지정 채팅 스타일을 만들어 달라고 �
 - **Instantly reveal game text**(게임 텍스트 즉시 표시)는 타이핑 효과를 건너뜁니다.
 - **Mouse-wheel + click navigation**(마우스 휠 + 클릭 탐색)은 마우스로 이야기를 넘길 수 있게 합니다.
 - **Game narration speed**(게임 내레이션 속도)와 **Game auto-play segment delay**(게임 자동 재생 구간 간격)는 글이 나타나고 다음으로 넘어가는 속도를 정합니다.
-- **Game dialogue display**(게임 대사 화면): 기본값인 **Classic Dialogue Box**는 구간 하나를 보여 주며, 지난 대사는 **Logs**(로그)에 있습니다. **History Above Dialogue Box**는 이전 구간을 대화 상자 위쪽에 표시합니다.
+- **Game dialogue display**(게임 대사 화면): 기본값인 **Classic dialogue box**는 구간 하나를 보여 주며, 지난 대사는 **Logs**(로그)에 있습니다. **History above dialogue box**는 이전 구간을 대화 상자 위쪽에 표시합니다.
 - **Game text effects**(게임 텍스트 효과, 기본값 켜짐)는 극적인 단어, 모두 대문자로 쓴 강조, 괄호 속 방백, 텍스트 효과 태그에 애니메이션을 적용합니다. 평범한 텍스트로 보려면 끄세요.
 
-**Game art**에는 슬라이더가 두 개 있습니다. **Dialogue portrait scale**(75%에서 175%, 기본값 100%)과 **Full-body sprite scale**(75%에서 275%, 기본값 135%)입니다.
+**Game art**에는 슬라이더가 두 개 있습니다. **dialogue portrait scale**(75%에서 175%, 기본값 100%)과 **Full-body sprite scale**(75%에서 275%, 기본값 135%)입니다.
 
 **Game assets**는 [게임 에셋](../game/game-assets.md)에서 설명합니다.
 

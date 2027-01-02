@@ -2,7 +2,7 @@
 
 Niektóre zachowania serwera są opcjonalne. Wszystkie przełączniki są początkowo wyłączone z wyjątkiem **Odzyskuj usunięte wiadomości czatu**, który jest włączony, aby usuniętą wiadomość można było przywrócić przyciskiem **Cofnij**. Znajdują się w różnych miejscach w **Ustawieniach**:
 
-- **Stabilne wybory lorebooka**, **Statystyki aktywacji lorebooka** i **Wektory włączone dla nowych lorebooków**: **Ustawienia → Zaawansowane → Księgi wiedzy**.
+- **Stabilne wybory lorebooka**, **Statystyki lorebooków i narzędzi** i **Wektory włączone dla nowych lorebooków**: **Ustawienia → Zaawansowane → Lorebooki**.
 - **Ponawiaj nieudane wywołania dostawcy** i **Shuffle z wagami**: **Ustawienia → Zaawansowane → Limity czasu i ponawianie**.
 - **Odzyskuj usunięte wiadomości czatu**: **Ustawienia → Dane → Ostatnio usunięte**.
 
@@ -22,7 +22,7 @@ To jedyna lista przełączników. Inne przewodniki odsyłają tutaj.
 | --- | --- | --- | --- | --- |
 | **Stabilne wybory lorebooka** | Wyłączony | **Ustawienia → Zaawansowane → Księgi wiedzy** | `LOREBOOK_STABLE_GROUP_WINNERS` | Nie |
 | **Ponawiaj nieudane wywołania dostawcy** | Wyłączony | **Ustawienia → Zaawansowane → Limity czasu i ponawianie** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | Nie |
-| **Statystyki aktywacji lorebooka** | Wyłączony | **Ustawienia → Zaawansowane → Księgi wiedzy** | brak | Nie |
+| **Statystyki lorebooków i narzędzi** | Wyłączony | **Ustawienia → Zaawansowane → Lorebooki** | brak | Nie |
 | **Odzyskuj usunięte wiadomości czatu** | Włączone | **Ustawienia → Dane → Ostatnio usunięte** | brak | Nie |
 | **Wektory włączone dla nowych lorebooków** | Wyłączony | **Ustawienia → Zaawansowane → Księgi wiedzy** | `LOREBOOK_NEW_BOOK_VECTORS` | Nie |
 | **Shuffle z wagami** | Wyłączone | **Ustawienia → Zaawansowane → Limity czasu i ponawianie** | brak | Nie |
@@ -68,13 +68,15 @@ Włączony: odmowa lub nieosiągalność połączenia albo błąd bramy 502/503 
 
 Wyłączony: ponawiane są tylko ograniczenia częstotliwości.
 
-### Statystyki aktywacji lorebooków
+### Statystyki lorebooków i narzędzi
 
 Klucz: `usageAndActivationStats`. Bez zmiennej środowiskowej.
 
 Włączony: po pomyślnym zapisaniu odpowiedzi Marinara rejestruje, które wpisy lorebooka zostały aktywowane, więc w edytorze lorebooka można sortować i filtrować wpisy według użycia. Tekst dodany funkcją **Kontynuuj** nie dodają zapisów aktywacji.
 
-Wyłączony: nic nie jest zapisywane, a edytor lorebooka ukrywa statystyki aktywacji.
+Marinara liczy też, jak często każde własne narzędzie jest wywoływane i jak często wywołanie kończy się błędem. Edytor narzędzia pokazuje te liczby i pięć ostatnich błędów. Zobacz [Sprawdzanie działania narzędzia w czatach](../extending/custom-tools.md#see-how-a-tool-does-in-your-chats).
+
+Wyłączone: nic nie jest zapisywane, a edytory lorebooków i narzędzi ukrywają swoje statystyki.
 
 <a id="keep-deleted-conversation-messages"></a>
 
@@ -124,7 +126,7 @@ Zmienne są odczytywane przy każdej kontroli, więc zmiana `.env` nie wymaga re
 
 Wszystkie przełączniki są zapisywane razem w ustawieniu aplikacji `features`, jako obiekt JSON wartości logicznych. Zapisywane są tylko odstępstwa od wartości domyślnej. Brak klucza, pusty obiekt lub nieczytelna wartość oznaczają domyślne zachowanie: wszystko wyłączone z wyjątkiem **Odzyskuj usunięte wiadomości czatu**. Serwer trzyma kopię w pamięci, a dowolny zapis wiersza `features` od razu ją odświeża. API to `GET` oraz `PUT /api/app-settings/features`. `PUT` zastępuje cały obiekt i odrzuca nieznane klucze oraz wartości inne niż logiczne.
 
-Rejestr to `packages/shared/src/schemas/feature-settings.schema.ts`: nazwy i wartości domyślne. Dodaj przełącznik do `FEATURE_SWITCH_NAMES`, `FEATURE_SWITCH_DEFAULTS` i `featureSettingsSchema`, nadaj etykietę i opis pod `settings.features.<key>` w angielskim katalogu, a potem dopisz go do `SERVER_SWITCHES` w `packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx`, aby pojawił się w Settings. Na serwerze sprawdzaj go przez `isFeatureEnabled("<key>")` z `packages/server/src/services/features/feature-settings.ts`. W kliencie używaj `useFeatureEnabled("<key>")` z `packages/client/src/hooks/use-feature-settings.ts`.
+Rejestr to `packages/shared/src/schemas/feature-settings.schema.ts`: nazwy i wartości domyślne. Dodaj przełącznik do `FEATURE_SWITCH_NAMES`, `FEATURE_SWITCH_DEFAULTS` i `featureSettingsSchema`, nadaj etykietę i opis pod `settings.features.<key>` w angielskim katalogu (albo pod inną nazwą wymienioną w `TEXT_KEYS` w `FeatureSwitchesSettings.tsx`), a potem dopisz go do `SERVER_SWITCHES` w `packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx`, aby pojawił się w Ustawieniach. Na serwerze sprawdzaj go przez `isFeatureEnabled("<key>")` z `packages/server/src/services/features/feature-settings.ts`. W kliencie używaj `useFeatureEnabled("<key>")` z `packages/client/src/hooks/use-feature-settings.ts`.
 
 ## Powiązane przewodniki
 

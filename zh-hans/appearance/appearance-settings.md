@@ -23,7 +23,7 @@
 | --- | --- |
 | **Appearance** | **Theme**(主题)、**CSS themes**(CSS 主题)、**Fonts & text size**(字体与文字大小)、**Accessibility**(无障碍)、**Text colors**(文字颜色)、**Layout**(布局)、**Effects**(效果)、**Backgrounds**(背景)、**Chat buttons & windows**(聊天按钮与窗口) |
 | **Conversation** | **Conversation layout**(对话布局)、**Schedules & time zone**(日程与时区)、**Conversation background**(对话背景) |
-| **Roleplay** | **Tracker panel**(追踪器面板)、**Roleplay messages**(角色扮演消息)、**Avatars**(头像)、**Visual Novel**(视觉小说) |
+| **角色扮演** | **追踪器面板**、**角色扮演消息**、**头像**、**视觉小说** |
 | **Game** | **Game text**(游戏文本)、**Game art**(游戏美术)、**Game assets**(游戏素材) |
 
 想从头再来，就点击 **Theme** 底部的 **Reset appearance**(重置外观)。它会把外观恢复成 Marinara 的默认设置，清除当前聊天的背景，并关闭自定义主题。
@@ -39,7 +39,7 @@
 | **Look on this device**(本设备外观) | **Same as my other devices**(与其他设备相同)（默认）会在所有设备间共享视觉风格、颜色、字体和自定义主题。**Only this device**(仅此设备) 让这台设备使用独立的外观，例如手机用浅色，电脑用深色。 |
 | **Color scheme**(配色方案) | 可选 **Dark**(深色)（默认）、**Light**(浅色)、**Follow system**(跟随系统) 或 **Follow time of day**(跟随时段)，最后一项会根据这台设备的时钟，在指定时间切换。 |
 | **Custom mouse pointer**(自定义鼠标指针) | 默认开启，使用 Marinara 的强调色光标。关闭它就改用系统光标，也可以把光标交给自定义主题设置。 |
-| **Accent color**(强调色) | 用于按钮、激活状态的图标、聚焦边框、高亮和描边。默认是 **Marinara Gradient**(Marinara 渐变)，一种粉、橙、青三色混合的渐变。 |
+| **强调色** | 用于按钮、激活状态的图标、聚焦边框、高亮和描边。默认是 **Marinara 渐变**，一种粉、橙、青三色混合的渐变。 |
 | **Accent pulse**(强调色脉动) | 让强调色柔和地明暗交替，或在渐变的几种颜色之间循环。桌面端默认开启，手机上默认关闭。 |
 | **RGB mode**(RGB 模式) | 让强调色在彩虹色里循环。已保存的 **Accent color** 保持不变。默认关闭。 |
 | **Tint menus with the accent color**(用强调色为菜单着色) | 默认关闭。为所有菜单、列表和弹出窗口叠加一层半透明的强调色，手机上也一样。它会跟随 **Accent pulse** 和 **RGB mode**；两者都关闭且强调色是渐变色时，使用渐变的主色。 |
@@ -85,6 +85,7 @@
 在手机上使用较大的显示大小时，界面会为大字腾出空间。顶栏按钮不再继续放大，聊天标题只显示模式符号，不显示缩写（**CO**、**RP** 或 **GM**）。Home 的 **Conversation**、**Roleplay** 和 **Game** 按钮会分成更多行显示，不会截短名称。**最近聊天** 用符号表示各聊天的模式，让聊天名称最多可以显示两行。
 
 - **Chat font size**(聊天字号) 是一个滑块，控制聊天消息正文的大小，范围从 12 px 到 72 px，默认 16 px。显示的字号对应默认显示大小；调大或调小 **Display size** 会让聊天文字随应用其他部分一起缩放。
+- **聊天图片大小** 设置 Conversation 和 Roleplay 消息中图片的显示大小：**小**、**中**、**大**（默认）或不限制高度的 **完整大小**。选择 **完整大小** 时，消息正文中的图片还会填满消息宽度。要单独调整一个聊天，把鼠标移到图片上（手机上点一下消息），选择图片角落的 **图片大小** 按钮，再选择大小。这个聊天之后会保留自己的大小设置。角色卡自行设置了样式的图片仍按卡片的样式显示。
 
 ## 无障碍
 
@@ -103,7 +104,7 @@
 每种颜色在 Dark 和 Light 下各有自己的值，名称末尾会根据当前配色方案显示 **(Dark)**(深色) 或 **(Light)**(浅色)。
 
 - **Chat text color**(聊天文字颜色) 是消息正文的主色。默认值在 Dark 下是 `#d4d4d4`，在 Light 下是 `#1a1025`。
-- **Default dialogue color**(默认对话颜色) 决定引号内对白的颜色，前提是角色或用户角色没有自己的 Dialogue Highlight Color(对话高亮颜色)。卡片上的颜色优先。开启 **Chat buttons & windows** 里的 **Apply preset colors**(应用预设颜色) 时，对白使用该样式的文字颜色。
+- **默认对话颜色** 决定引号内对白的颜色，前提是角色或用户角色没有自己的 Dialogue Highlight Color(对话高亮颜色)。卡片上的颜色优先。开启 **聊天按钮与窗口** 里的 **应用预设颜色** 时，对白使用该样式的文字颜色。
 - **Chat interface text color**(聊天界面文字颜色) 决定聊天周围各控件的文字：追踪器小组件、文件夹标签、设置项说明，以及通过聊天按钮打开的窗口。它的默认值与 **Chat text color** 相同。
 - **Text outline / stroke**(文字描边) 会加一圈描边，背景再花也能看清文字。可以设置颜色和 **Width**(宽度)，范围 0 到 5 px。默认 0.5 px，设为 0 就是关闭描边。在 **Light** 模式里，默认的黑色描边不会绘制（它会让深色文字显得加粗）；想使用描边，可以为浅色模式选择一种描边颜色。
 
@@ -160,13 +161,13 @@ Professor Mari 可以帮你制作自定义聊天样式，在聊天里告诉她�
 
 ## Conversation 选项卡
 
-- **Chat Layout**(聊天布局)（在 **Conversation layout** 里）改变 Conversation 消息的样子，并带实时预览。**Linear**(线性)（默认）显示聊天记录式的逐行排列。**Bubbles**(气泡) 显示即时通讯式的气泡。
+- **聊天布局**（在 **对话布局** 里）改变 Conversation 消息的样子，并带实时预览。**线性**（默认）显示聊天记录式的逐行排列。**气泡** 显示即时通讯式的气泡。
 - **Custom bubble width**(自定义气泡宽度) 默认关闭，用来设置宽屏上 **Bubbles** 布局中气泡的最大宽度。关闭时，气泡最多扩展到每行约 65 至 75 个字符的阅读宽度。开启后会显示 **Bubble width**(气泡宽度) 滑块，范围为聊天区域的 40% 至 100%，初始值为 75%；设为 100% 时，气泡会填满头像旁的整行。**Linear** 行原本就占满宽度，不受影响。
 - **Custom message box width**(自定义消息框宽度) 默认关闭，用来缩窄聊天底部的消息框并使其居中。开启后会显示 **Message box width**(消息框宽度) 滑块，范围为聊天区域的 40% 至 100%，初始值为 75%。
 - 手机上以及宽度不足 768 像素的窗口中，这两项设置都保持默认宽度。
 - **Avatar shape**(头像形状) 可选 **Circular**(圆形) 或 **Square**(方形)。头像大小不变。
 - **Profile pictures on phones**(手机上的头像) 设置手机上所有聊天模式中消息旁的头像。**Mini**(迷你)（默认）在每个名字旁放一个小头像，角色的放在名字前，你的放在名字后，让消息保持完整宽度。**Full**(完整) 保留头像栏，**Off** 则不显示头像。平板和电脑始终显示完整头像。
-- **Conversation Theme**(Conversation 主题)（在 **Conversation background** 里）为每个 Conversation 聊天设置背后的双色渐变。**Dark** 和 **Light** 两个选项卡各自保留自己的渐变。这是所有 Conversation 聊天的默认设置，不是针对单个聊天的设置。
+- **Conversation 主题**（在 **对话背景** 里）为每个 Conversation 聊天设置背后的双色渐变。**深色** 和 **浅色** 两个选项卡各自保留自己的渐变。这是所有 Conversation 聊天的默认设置，不是针对单个聊天的设置。
 
 备选回复菜单的开关在 **Settings → Chatting → Editing & swipes**(设置 → 聊天中 → 编辑与备选回复) 里。
 
@@ -182,23 +183,23 @@ Professor Mari 可以帮你制作自定义聊天样式，在聊天里告诉她�
 | **Custom chat width**(自定义聊天宽度) | 自定义消息栏的宽度。 | 关闭 |
 | **Roleplay messages background opacity**(角色扮演消息背景不透明度) | 调低它，背景就会透过消息气泡显出来。它会覆盖卡片和预设里颜色的透明度。 | 90% |
 | **Stretch messages**(拉伸消息) | 让每条消息占满整行，使短消息与长消息对齐。 | 关闭 |
-| **Hide line under names**(隐藏名字下方的线) | 去掉名字下方的细线。 | 关闭 |
+| **名字下方的线** | 显示名字下方的细线。默认开启。 | 关闭 |
 
 **Avatars**
 
 | 设置 | 作用 | 默认值 |
 | --- | --- | --- |
-| 头像样式 | **None**(无)、**Small Circles**(小圆形)、**Small Rectangles**(小矩形)、**Glued Side Panel**(贴合侧面板) 或 **Faded Side Panel**(渐隐侧面板)，最后一种是逐渐淡入消息的宽幅肖像。仅限此设备。 | **Small Circles** |
+| 头像样式 | **无**、**小圆形**、**小矩形**、**贴合侧面板** 或 **渐隐侧面板**，最后一种是逐渐淡入消息的宽幅肖像。仅限此设备。 | **小圆形** |
 | **Scrollable avatars**(可滚动头像) | 滚动阅读长消息时，让头像一直留在视野内。 | 关闭 |
 | **Narrator's cycling avatars**(旁白头像轮换)、**Narrator's avatar borders**(旁白头像边框) | 设置一位旁白替整个群聊发言时的头像外观：开启轮换时，成员图片轮流显示；关闭时，则并排显示。在手机或竖屏平板上，旁白名字旁会改为显示一张小小的 **N** 图片。 | |
 | **Message avatar scale**(消息头像缩放) | 75% 到 250%。仅限此设备。 | 100% |
 | **Default sprite scale**(默认立绘缩放) | 50% 到 175%。聊天自己设置的立绘尺寸依然优先。 | 100% |
 
-**Visual Novel**
+**视觉小说**
 
-**Visual Novel display**(视觉小说显示) 每次显示一个写完的段落，配上对白半身像和你的立绘。它会设置新建 Roleplay 聊天以及尚未自行选择显示方式的聊天的显示方式。**Auto-play VN paragraphs**(自动播放视觉小说段落) 及其 **Paragraph delay**(段落间隔)、**Dialogue portrait scale**(对话肖像缩放) 和 **Full-body sprite scale**(全身立绘缩放) 决定播放方式。
+**视觉小说显示** 每次显示一个写完的段落，配上对白半身像和你的立绘。它会设置新建 Roleplay 聊天以及尚未自行选择显示方式的聊天的显示方式。**自动播放视觉小说段落** 及其 **段落间隔**、**对话肖像缩放** 和 **全身立绘缩放** 决定播放方式。
 
-**Show thinking in messages**(在消息中显示思考过程) 和 **Don't collapse thinking**(不折叠思考过程) 在 **Settings → Chatting → Thinking**(设置 → 聊天中 → 思考) 里。
+**在消息中显示思考过程** 和 **保持思考过程展开** 在 **设置 → 聊天 → 思考** 里。
 
 ## Game 选项卡
 
@@ -207,10 +208,10 @@ Professor Mari 可以帮你制作自定义聊天样式，在聊天里告诉她�
 - **Instantly reveal game text**(立即显示游戏文本) 会跳过打字效果。
 - **Mouse-wheel + click navigation**(滚轮与点击导航) 让你用鼠标浏览故事。
 - **Game narration speed**(游戏旁白速度) 和 **Game auto-play segment delay**(游戏自动播放片段间隔) 设置文字播放和推进的速度。
-- **Game dialogue display**(游戏对话显示)：**Classic Dialogue Box**(经典对话框)（默认）一次显示一个段落，更早的内容在 **Logs**(日志) 里。**History Above Dialogue Box**(对话框上方的历史记录) 会把之前的段落显示在对白框上方。
+- **游戏对话显示**：**经典对话框**（默认）一次显示一个段落，更早的内容在 **记录** 里。**对话框上方显示历史** 会把之前的段落显示在对白框上方。
 - **Game text effects**(游戏文本特效) 默认开启，会给富有戏剧性的词语、全大写字母、插入语和文字特效标签加上动画。关闭它就显示纯文本。
 
-**Game art** 有两个滑块：**Dialogue portrait scale**(75% 到 175%，默认 100%) 和 **Full-body sprite scale**(75% 到 275%，默认 135%)。
+**游戏美术** 有两个滑块：**对话肖像缩放** 和 **全身立绘缩放**。
 
 **Game assets** 的说明见[游戏素材](../game/game-assets.md)。
 

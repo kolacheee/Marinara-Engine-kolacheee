@@ -50,13 +50,13 @@ Le choix appartient à cet agent dans ce chat. Les entrées correspondantes suiv
 
 ## Quand les agents s'exécutent
 
-Chaque agent s'exécute à un moment précis autour de la réponse, appelé sa **phase du pipeline**. Chaque agent intégré a une valeur par défaut. Tu peux la changer dans l'éditeur d'agent.
+Chaque agent s'exécute à un moment précis autour de la réponse, appelé sa **Phase du pipeline**. Chaque agent intégré a une valeur par défaut. Tu peux la changer dans l'éditeur d'agent.
 
 | Phase | Quand elle a lieu | Exemples |
 | --- | --- | --- |
 | **Pre-generation** | Avant la réponse. L'agent peut ajouter du contexte au prompt. | Recherche de connaissances |
 | **Parallel** | En même temps que la réponse. L'agent ne peut pas modifier la réponse. | Réactions du public en direct |
-| **Post-Processing** | Après la réponse. L'agent peut lire la réponse, et les agents de réécriture peuvent la modifier. | La plupart des trackers, nettoyage du style, images |
+| **Post-traitement** | Après la réponse. L'agent peut lire la réponse, et les agents de réécriture peuvent la modifier. | La plupart des trackers, nettoyage du style, images |
 
 Quand tu relances un agent sur une réponse antérieure, le moteur remonte depuis les [variables du chat](../prompts/macros.md#chat-variables) enregistrées, en utilisant les changements consignés avec chaque réponse. Une modification manuelle dans les paramètres du chat ne correspond à aucune réponse et peut donc rester visible lors du nouvel essai.
 
@@ -78,7 +78,7 @@ Certains modèles réfléchissent avant de répondre. Leurs pensées montrent po
 3. Ouvre l'onglet **Injections** de la section **Agent activity**.
 4. Sous **Agent thoughts** (pensées des agents), clique sur un agent. S'il a fait plusieurs appels, chaque appel a son propre libellé.
 
-Si la liste indique qu'un agent n'a pas envoyé de pensées, son modèle n'a pas réfléchi ou n'a pas transmis ses pensées. La plupart des agents ne réfléchissent que si le compte qu'ils utilisent a un niveau de **Reasoning Effort** (effort de raisonnement). Voir [Paramètres des agents](../prompts/generation-parameters.md#parameters-for-agents).
+Si la liste indique qu'un agent n'a pas envoyé de pensées, son modèle n'a pas réfléchi ou n'a pas transmis ses pensées. La plupart des agents ne réfléchissent que si le compte qu'ils utilisent a un niveau de **Effort de raisonnement**. Voir [Paramètres des agents](../prompts/generation-parameters.md#parameters-for-agents).
 
 Marinara affiche les 20 000 derniers caractères des pensées de chaque appel et ne les enregistre pas avec le chat. Elles disparaissent quand la réponse suivante commence, quand tu utilises **Clear all** (tout effacer), quand tu ouvres un autre chat et quand tu recharges la page. La console du serveur les affiche aussi.
 
@@ -114,12 +114,12 @@ Ouvre **Library → Agents**. Cette page fonctionne sur ordinateur comme sur mob
 - **All sections** (toutes les sections) limite la liste à une section, comme **Apps** (applications), **Chat games** (jeux de chat), **Writing help** (aide à l'écriture) ou **Trackers**, tandis que **All modes** (tous les modes) la limite à un mode de chat. **Search agents** (rechercher des agents), le menu de tri et **List** (liste) / **Gallery** (galerie) fonctionnent sur toutes les listes.
 - **Starter kits** (kits de démarrage) installe un ensemble prêt à l'emploi d'agents en une fois. **New agent** (nouvel agent) démarre un [agent personnalisé](custom-agents.md).
 - Sélectionne un agent pour voir sa description, la taille du téléchargement, ses permissions, sa compatibilité et **Version history** (historique des versions). Clique sur **Get** pour l'installer. Le menu **⋯** propose **Uninstall** (désinstaller).
-- Un agent conçu pour une version plus récente de Marinara affiche **Mise à jour de l'application nécessaire** au lieu de **Obtenir**. Mets l'application à jour, puis récupère-le. **Tout installer** l'ignore.
+- Un agent conçu pour une version plus récente de Marinara affiche **Mise à jour de l'application requise** au lieu de **Obtenir**. Mets l'application à jour, puis récupère-le. **Tout installer** l'ignore.
 - Le menu **⋯** à côté du titre propose **Tout mettre à jour** (quand des mises à jour sont disponibles), **Tout installer**, **Sources personnalisées** (quand ton serveur les autorise, voir [Dépôts d'agents et extensions externes](agent-repositories.md)), **Actualiser le catalogue** et **Tout désinstaller**.
 
 Le formulaire de nouveau chat et **Réglages du chat → Agents** regroupent les agents installés dans ces mêmes sections, avec en plus **Agents personnalisés** pour ceux que tu crées. Les **Applications** sont des packages avec leur propre onglet d'accueil, comme Noodle et Slurp. Tu les utilises seuls plutôt que de les ajouter à un chat.
 
-Un package marqué **Rules** (règles) n'est pas un agent. Il ajoute un ensemble de règles de Game Mode, comme 5e (SRD 5.1), que tu choisis sous **Rules** à la création d'une partie. Voir [Jouer avec un ensemble de règles](../game/rulesets.md). Le package 5e est en aperçu : seul un Engine sur la branche `staging` le liste.
+Un package marqué **Règles** n'est pas un agent. Il ajoute un ensemble de règles de Game Mode, comme 5e (SRD 5.1), que tu choisis sous **Règles** à la création d'une partie. Voir [Jouer avec un ensemble de règles](../game/rulesets.md). Le package 5e est en aperçu : seul un Engine sur la branche `staging` le liste.
 
 Désinstaller un package retire son code et ses réglages, mais garde les messages et l'historique de tes chats. Supprimer un agent personnalisé le supprime définitivement.
 

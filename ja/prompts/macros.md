@@ -8,7 +8,7 @@ MarinaraはAIに送るテキストを組み立てるときに、`{{tag}}`を1つ
 
 マクロは次の場所で入力できます。
 
-- **Character editor**(キャラクターエディター)のキャラクターの各欄: Description、Personality、Backstory、Appearance、Scenario、Public face、Example dialogue、System prompt、Post-history instructions、そして**Depth prompt**。
+- **キャラクターエディター**のキャラクターの各欄: Description、Personality、Backstory、Appearance、Scenario、公開用の要約、Example dialogue、System prompt、Post-history instructions、そして**深さ指定プロンプト**。
 - **Persona editor**(ペルソナエディター)のペルソナの各欄(カードの同じ欄。ただし、ペルソナにないSystem prompt、Post-history instructions、**Depth prompt**は除きます)。
 - ロアブックのエントリーのDescription欄とContent欄。
 - **Preset editor**(プリセットエディター)のプロンプトプリセットのセクション。
@@ -37,14 +37,14 @@ MarinaraはAIに送るテキストを組み立てるときに、`{{tag}}`を1つ
 | `{{charNamePhonetic}}` | キャラクターのPhonetic name。空のときは`{{char}}`と同じです。 |
 | `{{characters}}` | 無効にしたキャラクターも含め、チャット内のすべてのキャラクターをカンマ区切りで並べます。このマクロが追加するのは名前だけで、無効なキャラクターのカードをプロンプトに追加することはありません。 |
 | `{{group}}` | グループチャットで有効なキャラクターのうち、今返事をしているキャラクターを除いた全員。ペルソナはこの一覧に入りません。 |
-| `{{persona}}` | ペルソナのDescription、Personality、Backstory、Appearance、Scenario、Example dialogueを改行でつないだもの。空の欄は省略されます。Public faceは含まれません。 |
+| `{{persona}}` | ペルソナのDescription、Personality、Backstory、Appearance、Scenario、Example dialogueを改行でつないだもの。空の欄は省略されます。公開用の要約は含まれません。 |
 | `{{personaDescription}}` | ペルソナのDescription欄。 |
 | `{{personaPersonality}}` | ペルソナのPersonality欄。 |
 | `{{personaBackstory}}` | ペルソナのBackstory欄。 |
 | `{{personaAppearance}}` | ペルソナのAppearance欄。 |
 | `{{personaScenario}}` | ペルソナのScenario欄。 |
 | `{{personaOutfit}}` | このチャットの**Wardrobe**(ワードローブ)でペルソナが着用している衣装。何も着用していないときは空です。 |
-| `{{personaPublicFace}}` | ペルソナのPublic face欄。周囲の人がそのペルソナについて知り得る情報です。 |
+| `{{personaPublicFace}}` | ペルソナの公開用の要約欄。周囲の人がそのペルソナについて知り得る情報です。 |
 
 次のマクロは、現在のキャラクターのカードから内容を読み取ります。
 
@@ -56,7 +56,7 @@ MarinaraはAIに送るテキストを組み立てるときに、`{{tag}}`を1つ
 | `{{appearance}}` | Appearance |
 | `{{outfit}}` | このチャットの**Wardrobe**(ワードローブ)でキャラクターが着用している衣装。何も着用していないときは空です。[チャットでアイテムを着用する](../characters/wardrobe.md#wear-an-item-in-a-chat)を参照してください。 |
 | `{{scenario}}` | Scenario |
-| `{{publicFace}}` | Public face |
+| `{{publicFace}}` | 公開用の要約 |
 | `{{example}}` | Example dialogue |
 | `{{charSysInfo}}` | System prompt |
 | `{{charPostHistory}}` | Post-history instructions |
@@ -78,7 +78,7 @@ Phonetic name欄には2つの役割があります。1つは音声合成での�
 | `{{persona_about}}` | ペルソナの現在のAbout me。 |
 | `{{convo_behavior}}` | キャラクターの**Convo behavior**のテキスト。ただし挿入位置の設定がこのマクロの場所になっているときだけです。 |
 
-これらの欄は、**Character editor**と**Persona editor**の**Conversation**セクションで編集します。設定の全体像は[Conversationモードのプロフィール(表示名、About me、振る舞い)](../conversation/profiles.md)を参照してください。
+これらの欄は、**キャラクターエディター**と**ペルソナエディター**の**会話プロファイル**の部分で編集します。設定の全体像は[Conversationモードのプロフィール(表示名、About me、振る舞い)](../conversation/profiles.md)を参照してください。
 
 ## Conversationの配置マクロ
 
@@ -110,7 +110,7 @@ Conversation modeは、いくつかのブロックを自動でプロンプトに
 | `{{gameStoryboardKeyframeCount}}` | Game modeの現在の**Keyframes per turn**(1ターンあたりのキーフレーム数)の目標値。1から200までで、デフォルトは`3`です。 |
 | `{{agent::TYPE}}` | 指定した種類のエージェントの保存済み出力。 |
 
-`{{reasoning}}`は、プリセット、モデル、チャットの設定を重ねたあとに、モデルに送られるレベルを表します。**Maximum**は、そのモデルが受け付ける最も高いレベルとして表示されるため、`max`、`xhigh`、`high`のいずれかになりえます。`off`は偽として扱われるので、`{{#if reasoning}}`はモデルが考えている間だけブロックを残します。プリセットやチャットに`reasoning`という名前の独自の変数がすでにある場合は、その変数が名前を優先します。
+`{{reasoning}}`は、プリセット、接続、チャットの設定を重ねたあとに、モデルに送られるレベルを表します。**最大**は、そのモデルが受け付ける最も高いレベルとして表示されるため、`max`、`xhigh`、`high`のいずれかになりえます。`off`は偽として扱われるので、`{{#if reasoning}}`はモデルが考えている間だけブロックを残します。プリセットやチャットに`reasoning`という名前の独自の変数がすでにある場合は、その変数が名前を優先します。
 
 `{{lastGenerationType}}`の値は単純なラベルです。アプリで実際に見られる値には`normal`、`continue`、`regenerate`、`impersonate`、`guided`、`autonomous`、`turn_game`、`preview`、`game_setup`、`lorebook_scan`、`retry_agents`などがあります。今後増える可能性があるので、固定の一覧ではなく例として考えてください。
 
@@ -190,6 +190,8 @@ Outletマクロは、プリセットのプロンプトのセクションと、Co
 | `{{random:X:Y}}` | XからYまでのランダムな整数。両端を含みます。 |
 | `{{random::A::B::C}}` | 選択肢を1つランダムに選び、選ばれたものの中だけマクロを展開します。 |
 | `{{random::A@2::B@0.5}}` | 重み付きのランダム選択。重みの規則は下記のとおりです。 |
+| `{{random:A,B,C}}` | SillyTavern形式です。カンマ区切りの選択肢から1つ選びます。選択肢の中のカンマは`\,`と書きます。 |
+| `{{pick::A::B}}`または`{{pick:A,B}}` | ランダムな選択と同様ですが、チャット全体で同じ選択を保ちます。 |
 | `{{roll:XdY}}` | ダイスロールの合計。たとえば`{{roll:2d6}}`は6面ダイスを2個振って合計します。`{{roll:d20}}`はダイスを1個振り、`{{roll:1d8+3}}`はロールに3を足します。 |
 
 そのままコピーして使える簡単な例です。

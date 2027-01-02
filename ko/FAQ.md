@@ -55,9 +55,9 @@ Conversation을 열고 Chat settings(채팅 설정)에서 **Schedule timezone**(
 
 ## Marinara를 쓰려면 API 키가 필요한가요?
 
-네, 온라인 AI 서비스를 쓰려면 필요합니다. **API 키**는 AI 서비스에서 받는 비밀 코드로, Marinara가 그 서비스의 내 계정을 쓸 수 있게 해 줍니다. 채팅을 시작하려면 연결이 하나 이상 있어야 합니다. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)을 클릭한 다음, 서비스를 고르고 키를 붙여넣고 **Connect**(연결)를 클릭하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
+네, 대부분의 온라인 AI 서비스를 쓰려면 필요합니다. **API 키**는 AI 서비스에서 받는 비밀 코드로, Marinara가 그 서비스의 내 계정을 쓸 수 있게 해 줍니다. 채팅을 시작하려면 연결이 하나 이상 있어야 합니다. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)을 클릭한 다음, 서비스를 고르고 키를 붙여넣고 **Connect**(연결)를 클릭하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
 
-키가 필요 없는 선택지도 있습니다. **AI Horde**는 계정 없이 사용할 수 있으며, Marinara가 익명 키를 채웁니다. 구독형 옵션(Claude, ChatGPT, Grok)은 명령줄 도구로 로그인합니다. 내장 모델인 **Sidecar**는 Marinara가 실행되는 컴퓨터에서 실행되지만, 채팅이 아닌 보조 작업용으로 만들어졌습니다. [Sidecar 설정](connections/local-model.md)을 참고하세요.
+자신의 키가 필요 없는 선택지도 있습니다. **AI Horde**는 무료이며 해당 서비스의 계정 없이도 사용할 수 있습니다. **AI Horde**는 계정 없이 사용할 수 있으며, Marinara가 익명 키를 채웁니다. 구독형 옵션(Claude, ChatGPT, Grok)은 명령줄 도구로 로그인합니다. 내장 모델인 **Sidecar**는 Marinara가 실행되는 컴퓨터에서 실행되지만, 채팅이 아닌 보조 작업용으로 만들어졌습니다. [Sidecar 설정](connections/local-model.md)을 참고하세요.
 
 ## 어떤 AI 제공자를 지원하나요?
 
@@ -79,13 +79,13 @@ Marinara는 무료입니다. AI 서비스는 대개 유료이므로 서비스가
 
 ## 캐릭터 카드란 무엇인가요?
 
-캐릭터 카드는 AI 캐릭터의 프로필을 저장해 둔 것으로, 이름, 아바타, 성격, 배경 이야기, 인사말이 담깁니다. 카드는 **Character Editor**에서 만들거나 다른 앱에서 가져옵니다. [캐릭터 만들기와 편집](characters/creating-and-editing-characters.md)을 참고하세요.
+캐릭터 카드는 AI 캐릭터의 프로필을 저장해 둔 것으로, 이름, 아바타, 성격, 배경 이야기, 인사말이 담깁니다. 카드는 **Character editor**에서 만들거나 다른 앱에서 가져옵니다. [캐릭터 만들기와 편집](characters/creating-and-editing-characters.md)을 참고하세요.
 
 ## 로어북이란 무엇이며, 여러 캐릭터에 함께 쓰려면 어떻게 하나요?
 
 로어북은 세계 설정을 모아 둔 것입니다. 각 항목은 채팅에 트리거 단어가 나올 때만 프롬프트에 들어갑니다. 다음과 같이 쓸 수 있습니다.
 
-1. 로어북 편집기에서 **Linked Characters**(연결된 캐릭터)나 **Linked Personas**(연결된 페르소나)를 채우세요. 그러면 그 캐릭터나 페르소나가 있는 모든 채팅에서 로어북이 작동합니다.
+1. 로어북 편집기에서 **Linked characters**(연결된 캐릭터)나 **Linked personas**(연결된 페르소나)를 채우세요. 그러면 그 캐릭터나 페르소나가 있는 모든 채팅에서 로어북이 작동합니다.
 2. 채팅 하나에 붙이려면 **Chat settings → Lorebooks → Add lorebook**(채팅 설정 → 로어북 → 로어북 추가)을 여세요.
 3. 개별 항목을 특정 캐릭터에게만 적용되도록 제한하세요.
 
@@ -105,7 +105,7 @@ Noodle은 캐릭터들을 위한 가상의 로컬 소셜 네트워크입니다. 
 
 ## 캐릭터가 왜 이전 메시지를 기억하지 못하나요?
 
-모델이 한 번에 읽을 수 있는 글의 양은 정해져 있어서, 채팅이 길어지면 오래된 메시지가 빠집니다. 이를 돕는 도구가 두 가지 있습니다. **Memory Recall**(기억 회상)은 관련된 이전 메시지를 다시 불러오고, 요약은 오래된 메시지를 짧은 줄거리로 압축합니다. 둘 다 **Chat settings**에 있습니다. 긴 Roleplay 채팅에는 **Chat settings → Memory Recall**의 **Memory**(기억)를 **Advanced**(고급)로 설정하세요. [Memory Recall과 채팅 요약](agents/memory.md)을 참고하세요.
+모델이 한 번에 읽을 수 있는 글의 양은 정해져 있어서, 채팅이 길어지면 오래된 메시지가 빠집니다. 이를 돕는 도구가 두 가지 있습니다. **Memory recall**(기억 회상)은 관련된 이전 메시지를 다시 불러오고, 요약은 오래된 메시지를 짧은 줄거리로 압축합니다. 둘 다 **Chat settings**에 있습니다. 긴 Roleplay 채팅에는 **Chat settings → Memory recall**의 **Memory**(기억)를 **Advanced**(고급)로 설정하세요. [Memory Recall과 채팅 요약](agents/memory.md)을 참고하세요.
 
 ## 데이터는 어떻게 백업하나요?
 
@@ -133,7 +133,7 @@ Professor Mari는 홈 화면에 있는 내장 어시스턴트입니다. 앱을 �
 
 ## 통화에서 캐릭터가 소리 내어 말할 수 있나요?
 
-네, Conversation 모드에서 됩니다. **Connections**의 **Voice**(음성) 작업에 모델이 설정되어 있어야 합니다. 마이크 음성 인식을 포함한 단계는 [Conversation 음성 통화와 영상 통화](conversation/calls.md)를 참고하세요.
+네, Conversation 모드에서 됩니다. **Agents → Agent organizer**(에이전트 → Agent Organizer)에서 **Calls**(통화)를 설치하세요. 또한 **Connections**의 **Voice**(음성) 작업에 모델이 설정되어 있어야 합니다. 마이크 음성 인식을 포함한 단계는 [Conversation 음성 통화와 영상 통화](conversation/calls.md)를 참고하세요.
 
 ## Marinara로 이미지를 만들 수 있나요?
 
@@ -141,7 +141,7 @@ Professor Mari는 홈 화면에 있는 내장 어시스턴트입니다. 앱을 �
 
 ## 앱 안에서 문서를 읽으려면 어떻게 하나요?
 
-위쪽 막대에서 **Docs**(문서)를 클릭하세요. 휴대폰에서는 Library 페이지(오른쪽 위의 겹친 모양 버튼) 맨 아래에 문서가 있습니다. 클래식 레이아웃에서는 Home의 북마크에서 **Documentation**(문서)을 클릭하세요. 홈의 FAQ에서 **Open Documentation**(문서 열기)을 클릭해도 됩니다.
+위쪽 막대에서 **Docs**(문서)를 클릭하세요. 휴대폰에서는 Library 페이지(오른쪽 위의 겹친 모양 버튼) 맨 아래에 문서가 있습니다. 클래식 레이아웃에서는 Home의 북마크에서 **Documentation**(문서)을 클릭하세요. 홈의 FAQ에서 **Open documentation**(문서 열기)을 클릭해도 됩니다.
 
 - 문서 페이지 위쪽의 **Search all guides**(모든 가이드 검색)는 모든 가이드를 검색하고 가이드마다 일치하는 줄을 보여 줍니다. 연 가이드에서는 일치하는 부분이 모두 강조되며, <kbd>Enter</kbd>나 화살표로 차례로 이동할 수 있습니다.
 - **On this page**(이 페이지에서)에는 열린 가이드의 섹션이 나옵니다. 하나를 클릭하면 그곳으로 이동합니다.
@@ -163,7 +163,7 @@ Professor Mari는 홈 화면에 있는 내장 어시스턴트입니다. 앱을 �
 
 ## 도움을 받거나 버그를 신고하려면 어디로 가야 하나요?
 
-[문제 해결](TROUBLESHOOTING.md)부터 확인하세요. 홈에서 **Discord**를 누르면 커뮤니티 채팅이, **Support**(지원)를 누르면 프로젝트 지원 페이지가 열립니다. 버그 신고와 기능 요청은 프로젝트의 GitHub 페이지에서 하세요. [Android 앱](installation/android-app.md#report-a-problem)과 [iPhone 및 iPad 앱](installation/iphone-app.md#report-a-problem)에서는 GitHub 계정 없이도 문제를 신고할 수 있습니다.
+[문제 해결](TROUBLESHOOTING.md)부터 확인하세요. 홈에서 **Discord**를 누르면 커뮤니티 채팅이, **Support**(지원)를 누르면 프로젝트 지원 페이지가 열립니다. 버그 신고와 기능 요청은 프로젝트의 GitHub 페이지에서 하세요. GitHub 계정 없이도 [앱에서 문제를 신고](TROUBLESHOOTING.md#report-a-problem-in-the-app)할 수 있지만, 그 신고에는 누구도 답변할 수 없습니다.
 
 ## 관련 가이드
 

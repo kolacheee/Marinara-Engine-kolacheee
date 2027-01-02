@@ -1,6 +1,6 @@
 # Charakterfarben und Roleplay-Werte
 
-Die Tabs **Colors** (Farben) und **Stats** (Werte) gibt es sowohl im Charakter-Editor als auch im Persona-Editor. Über die Farben legst du fest, wie ein Charakter oder eine Persona im Chat aussieht. Über die Werte richtest du Größen ein, die du mitverfolgen kannst, etwa Gesundheit oder Hunger.
+Die Tabs **Farben** und **Statistik** gibt es sowohl im Charakter-Editor als auch im Persona-Editor. Über die Farben legst du fest, wie ein Charakter oder eine Persona im Chat aussieht. Über die Werte richtest du Größen ein, die du mitverfolgen kannst, etwa Gesundheit oder Hunger.
 
 ## Der Tab „Colors“
 
@@ -10,9 +10,9 @@ Der Tab **Colors** stellt drei Farben ein: die Namensfarbe, die Dialogfarbe und 
 2. Klick auf den Tab **Colors**.
 3. Eine Live-Karte **Preview** (Vorschau) zeigt einen Beispielnamen und eine Beispiel-Sprechblase, darunter stehen die Farbfelder. Die Vorschau aktualisiert sich bei jeder Farbänderung, noch bevor du speicherst.
 
-### Extract Colors from Avatar
+### Farben aus dem Avatar übernehmen
 
-**Extract Colors from Avatar** (Farben aus dem Avatar übernehmen) wählt alle drei Farben aus dem Avatarbild. Solange noch kein Avatar vorhanden ist, ist die Schaltfläche deaktiviert und trägt die Beschriftung **Upload an avatar first**. Danach kannst du jede Farbe trotzdem von Hand ändern.
+**Farben aus dem Avatar übernehmen** wählt alle drei Farben aus dem Avatarbild. Solange noch kein Avatar vorhanden ist, ist die Schaltfläche deaktiviert und trägt die Beschriftung **Lade zuerst einen Avatar hoch**. Danach kannst du jede Farbe trotzdem von Hand ändern.
 
 <a id="the-three-colors"></a>
 
@@ -68,7 +68,7 @@ Klick auf **Add** (Hinzufügen), um einen Pool oder ein Attribut anzulegen, und 
 
 Roleplay-Chats und Legacy-Spiele verwenden diese Werte. Ein neuer Roleplay-Chat übernimmt die Pools als Ausgangswerte für die Tracker-Leisten des Charakters, und eine Roleplay-Begegnung übernimmt seine maximalen HP aus einem HP-Pool. Ein Roleplay-Würfelwurf addiert einen Bonus aus dem genannten Attribut, sodass auch ein eigenes Attribut wie Sanity zählt. MRPG-Spiele erstellen daraus nie einen Bogen.
 
-Im neuen Layout haben Pools, Attribute und Tracker-Felder einen eigenen Abschnitt **Roleplay Stats**, getrennt von **Game Mode**. Hat eine Karte noch keine, füg sie im linken Bereich des Editors mit **+ Roleplay Stats** hinzu. Auch die Statusleisten einer Persona stehen in ihrem Abschnitt **Roleplay Stats**.
+Im neuen Layout haben Pools, Attribute und Tracker-Felder einen eigenen Abschnitt **Roleplay-Werte**, getrennt von **Game Mode**. Hat eine Karte noch keine, füg sie im linken Bereich des Editors mit **+ Roleplay-Werte** hinzu. Auch die Statusleisten einer Persona stehen in ihrem Abschnitt **Roleplay-Werte**.
 
 ### Persona-Werte
 
@@ -113,7 +113,8 @@ Wird die Bezeichnung des Bereichs nicht angezeigt, prüf, ob die Leiste im Chat 
 JSON ist ein Klartextformat für Daten. Damit kannst du einen ganzen Satz Statusleisten in eine andere Persona kopieren oder einen Satz aus einer Anleitung einfügen.
 
 1. Schalte im Tab **Statistik** der Persona **Persona-Werte aktivieren** ein.
-2. Klick neben **Statusleisten** auf **JSON**. Die Leisten erscheinen als Liste, jeweils mit `name`, `value`, `max` und `color`. `value` ist der Startwert der Leiste in einem neuen Chat. Eine Leiste mit [weiteren Optionen](#say-what-a-status-bar-means) hat außerdem `min`, `direction` (`low_bad`, `high_bad` oder `neutral`), `trackingNote` oder `ranges`. Ein Bereich hat `min`, `max` und `label` und kann `color` und `effect` haben.
+2. Klick neben **Statusleisten** auf **JSON**. Die Leisten erscheinen als Liste, jeweils mit `name`, `value`, `max` und `color`. `value` ist der Startwert der Leiste in einem neuen Chat.
+   Eine Leiste mit [weiteren Optionen](#say-what-a-status-bar-means) hat außerdem `min`, `direction` (`low_bad`, `high_bad` oder `neutral`), `trackingNote` oder `ranges`. Ein Bereich hat `min`, `max` und `label` und kann `color` und `effect` haben.
 3. Kopiere den Text oder ersetze ihn durch die gewünschte Liste.
 4. Klick in der Kopfzeile auf **Speichern**.
 
@@ -141,7 +142,7 @@ Ein Chat, der schon Persona-Felder hat, behält seine eigene Liste, wenn du die 
 
 ### MRPG-Auswahl auf einer Karte
 
-Beide Tabs **Statistik** haben einen Abschnitt **Game Mode** mit einem Block **MRPG** für Spiele mit MRPG-Klassen (also jedes neue Spiel). Die MRPG-Werte jedes Charakters werden in jedem Spiel neu ausgewürfelt. Deshalb stehen auf der Karte keine Zahlen, sondern nur drei Festlegungen. Ein Assistent fragt sie Schritt für Schritt ab:
+Beide Tabs **Statistik** haben einen **MRPG**-Block für Spiele mit MRPG-Klassen (jedes neue Spiel ohne Regelsatz). Jedes Spiel würfelt die MRPG-Werte eines Charakters neu aus, deshalb speichert die Karte keine Zahlen, sondern nur drei Entscheidungen. Ein geführter Baukasten fragt sie Schritt für Schritt ab:
 
 1. **Tree** (Baum): der Baum, in dem der Charakter beginnt. **Auto** leitet ihn aus Beschreibung und Persönlichkeit der Karte ab und zeigt den daraus ermittelten Baum an.
 2. **Stark in**: bis zu zwei Werte, die bei diesem Charakter schneller steigen. Der Assistent zeigt, was jeder Wert bewirkt.
@@ -152,13 +153,13 @@ Jede Festlegung bleibt erhalten, sobald du sie triffst. Mit **Zurück**, **Weite
 
 Die Auswahl unter **Stark in** und **Schwach in** macht es in jedem Spiel wahrscheinlicher oder unwahrscheinlicher, dass bestimmte Werte steigen. Sein Schwesterbaum ergibt sich im Spiel aus seinem Temperament, nicht aus der Karte. Siehe [Game Mode: MRPG-Klassen](../game/mrpg-classes.md#choose-a-characters-trees).
 
-Die **Roleplay-Werte** unter dem Block sind die oben beschriebenen Ressourcen und Attribute. Roleplay-Chats und Legacy-Spiele verwenden sie. Ein MRPG-Spiel verwendet stattdessen den MRPG-Block und erstellt nie einen Bogen aus den Roleplay-Werten.
+**Roleplay-Werte** sind die oben beschriebenen Vorräte und Attribute. Roleplay-Chats und Legacy-Spiele nutzen sie. Ein MRPG-Spiel verwendet stattdessen den MRPG-Block und baut daraus nie einen Bogen.
 
 <a id="game-mode-icon"></a>
 
 ### Symbol für Game Mode
 
-Beide **Stats**-Tabs haben einen Block **Game-Mode-Symbol**. Er legt das Bild auf dem runden Token dieses Charakters oder dieser Persona fest, das bei einem Kampf in Game Mode auf dem Spielfeld erscheint. Ein kleines Token neben den Optionen zeigt als Vorschau, wie es auf dem Spielfeld aussehen wird.
+Beide **Statistik**-Tabs haben einen Block **Game-Mode-Symbol**. Er legt das Bild auf dem runden Token dieses Charakters oder dieser Persona fest, das bei einem Kampf in Game Mode auf dem Spielfeld erscheint. Ein kleines Token neben den Optionen zeigt als Vorschau, wie es auf dem Spielfeld aussehen wird.
 
 - **Avatar** ist der Standard. Es verwendet den Avatar oder, wenn keiner vorhanden ist, die Initialen.
 - **Custom image** (eigenes Bild) verwendet ein Bild aus der Galerie der Karte. Wähle eines der dort angezeigten Bilder oder lade ein neues hoch, das der Galerie hinzugefügt wird. Speichere die Karte einmal, bevor du diese Option nutzt.
@@ -170,7 +171,7 @@ Dasselbe Bild erscheint für diesen Charakter auch in den anderen Kampfstilen. L
 
 ### Regelsatzbögen
 
-Ist ein Game-Mode-Regelsatz installiert, etwa 5e (SRD 5.1), bekommen beide **Stats**-Tabs unter den Bereichen oben einen Block **Ruleset sheets** (Regelsatzbögen). Er hat einen aufklappbaren Eintrag je installiertem Regelsatz. Er erscheint auch, wenn eine Karte noch einen Bogen für einen Regelsatz enthält, den du nicht mehr hast.
+Ist ein Game-Mode-Regelsatz installiert, etwa 5e (SRD 5.1), bekommen beide **Statistik**-Tabs unter den Bereichen oben einen Block **Regelsatz-Bögen**. Er hat einen aufklappbaren Eintrag je installiertem Regelsatz. Er erscheint auch, wenn eine Karte noch einen Bogen für einen Regelsatz enthält, den du nicht mehr hast.
 
 Ein Bogen ist die Startkonfiguration dieses Charakters für diesen Regelsatz. Ein neues Spiel mit dem Regelsatz übernimmt eine Kopie davon. Änderungen im Spiel bleiben in diesem Spiel und gelangen nie zurück auf die Karte.
 

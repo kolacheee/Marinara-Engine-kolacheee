@@ -1,6 +1,6 @@
 # Tryb wieloosobowy
 
-Rozpocznij ze znajomymi nową wspólną sesję w trybie Conversation, Roleplay lub Game mode. Każdy uruchamia własną aplikację Marinara Engine. Tylko host potrzebuje konta AI do odpowiedzi. Możesz użyć istniejącego czatu jako źródła konfiguracji, ale jego wiadomości, notatki i wspomnienia pozostają prywatne.
+Rozpocznij ze znajomymi nową wspólną sesję w trybie Conversation, Roleplay lub Game mode. Każdy uruchamia własną aplikację Marinara Engine. Tylko host potrzebuje połączenia AI do odpowiedzi. Możesz użyć istniejącego czatu jako źródła konfiguracji, ale jego wiadomości, notatki i wspomnienia pozostają prywatne.
 
 > **Ostrzeżenie:** Graj tylko z osobami, którym ufasz. Host widzi twój adres sieciowy, może zachować to, co udostępniasz, i wysłać to do swoich usług AI. Nigdy nie udostępniaj danych logowania, kluczy API ani danych osobowych i nie instaluj plików, rozszerzeń ani klientów od hosta.
 

@@ -60,7 +60,7 @@ O gráfico se atualiza quando você cria uma ramificação, renomeia ou exclui u
 ### Renomear uma ramificação
 
 1. Em **Ramificações do chat**, clique no botão de lápis na linha da ramificação.
-2. Na caixa de diálogo **Rename Branch** (renomear ramificação), com o texto "Set a display name for this chat branch.", digite um nome novo.
+2. Na caixa de diálogo **Renomear ramificação**, com o texto "Set a display name for this chat branch.", digite um nome novo.
 3. Clique em **Rename** (renomear).
 
 Um nome vazio ou não alterado é ignorado.
@@ -72,7 +72,7 @@ Um nome vazio ou não alterado é ignorado.
 
 Isso remove apenas essa ramificação e as mensagens dela. As outras ramificações continuam lá.
 
-Com duas ou mais ramificações, **Delete All Branches** (excluir todas as ramificações) aparece na parte de baixo da seção. Ele pergunta "Excluir todas as N ramificações? Elas vão para Excluídos recentemente, onde você pode restaurá-las por 30 dias." Confirme com **Excluir tudo**. Você também pode começar pela lista de chats, em que excluir um chat com ramificações oferece **Delete This Branch Only** (excluir só esta ramificação) e **Delete All N branches** (excluir todas as N ramificações). Veja [Como gerenciar a lista de chats](managing-chats.md#delete-a-chat).
+Com duas ou mais ramificações, **Excluir todas as ramificações** aparece na parte de baixo da seção. Ele pergunta "Excluir todas as N ramificações? Elas vão para Excluídos recentemente, onde você pode restaurá-las por 30 dias." Confirme com **Excluir tudo**. Você também pode começar pela lista de chats, em que excluir um chat com ramificações oferece **Excluir só esta ramificação** e **Excluir todas as N ramificações**. Veja [Como gerenciar a lista de chats](managing-chats.md#delete-a-chat).
 
 ### Importar um arquivo como nova ramificação
 

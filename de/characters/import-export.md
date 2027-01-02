@@ -48,7 +48,7 @@ Wenn es nicht funktioniert hat: Lies die rote Meldung neben der Datei. Die übri
 | **Import tags** (Tags importieren) | **Tag imported** (standardmäßig an): fügt das Tag **Imported** hinzu. |
 | | **Tag source** (standardmäßig an): fügt ein Tag für die Herkunft der Datei hinzu: **ST** bei einer SillyTavern-Karte, **CharX** bei einer `.charx` und **Marinara** bei einem Marinara-Export. |
 
-Eine Karte, die Marinara selbst exportiert hat (jede Datei im Format **Compatible** oder **Marinara Native**), bekommt beim erneuten Import keines der beiden Tags, da deine eigene Karte zurückkehrt. Der Hinweis unter den Kästchen erklärt das. Karten aus dem [Bot Browser](bot-browser.md) erhalten weiterhin das Tag ihrer Website.
+Eine Karte, die Marinara selbst exportiert hat (jede Datei im Format **Compatible** oder **Marinara-Format**), bekommt beim erneuten Import keines der beiden Tags, da deine eigene Karte zurückkehrt. Der Hinweis unter den Kästchen erklärt das. Karten aus dem [Bot Browser](bot-browser.md) erhalten weiterhin das Tag ihrer Website.
 
 Importierte Objekte behalten ihren eigenen Namen und ihre eigene Beschreibung. Um alles zu finden, was du importiert hast, wähl im Filter **Tags** neben der Suche **Imported**. Jede Importleiste der Bibliothek (Characters, Personas, Lorebooks, Presets) und der Chat-Import haben dieselben beiden Kästchen unter **Import tags**. Der [Bot Browser](bot-browser.md) verwendet den Namen der Website als Quelle, zum Beispiel **Chub**.
 
@@ -101,7 +101,7 @@ Bei einem Charakter aus dem [Card Browser](bot-browser.md) bietet dasselbe Menü
 
 ### Notizen des Erstellers
 
-Die Notizen des Erstellers sind der kurze Text unter jeder Karte in **Charaktere**; manche hinterlegen dort eigenes CSS. Wähl eine Möglichkeit:
+Die Notizen des Erstellers sind Anmerkungen des Autors zur Karte; manche hinterlegen dort eigenes CSS. Wähl eine Möglichkeit:
 
 | Auswahl | Was passiert |
 | --- | --- |
@@ -123,13 +123,13 @@ Bei Karten, die vor dieser Funktion importiert wurden, sind die ursprünglichen 
 
 | Format | Was du bekommst | Am besten für |
 | --- | --- | --- |
-| **Marinara Native** | Eine `.marinara.json`-Datei mit Marinara-Metadaten, Sprites, Galeriebildern und angehängten Lorebooks. | Einen Charakter mit allen Details zwischen Marinara-Installationen umziehen. |
+| **Marinara-Format** | Eine `.marinara.json`-Datei mit Marinara-Metadaten, Sprites, Galeriebildern und angehängten Lorebooks. | Einen Charakter mit allen Details zwischen Marinara-Installationen umziehen. |
 | **Compatible JSON** | Eine einfache Kartendatei, die andere Apps lesen können. Marinara-eigene Extras wie Sprites und Galeriebilder fehlen darin. | Andere Apps, die JSON-Karten lesen. |
-| **Compatible PNG Card** | Ein Kartenbild mit den Daten im Bild. Sprites und Galeriebilder bleiben außen vor, außer du hakst **Include sprites** an (siehe unten). | Apps und Seiten, die eine PNG-Karte erwarten, etwa SillyTavern, Chub und Risu. |
+| **Kompatible PNG-Karte** | Ein Kartenbild mit den Daten im Bild. Sprites und Galeriebilder bleiben außen vor, außer du hakst **Sprites in kompatible PNG-Karten einschließen** an (siehe unten). | Apps und Seiten, die eine PNG-Karte erwarten, etwa SillyTavern, Chub und Risu. |
 
-Hat der Charakter Sprites, zeigt das Fenster unter den Formaten ein Kontrollkästchen **Include sprites** mit deren zusätzlicher Dateigröße (zum Beispiel „etwa 7,5 MB mehr“). Es ist anfangs nicht angehakt: Andere Apps ignorieren Marinara-Sprites, und sie können eine PNG-Karte um ein Vielfaches vergrößern. Hak es an, wenn die PNG-Datei an einen anderen Marinara-Nutzer geht, der die Sprites dann beim Import erhält. **Marinara Native** behält sie immer.
+Hat der Charakter Sprites, zeigt das Fenster unter den Formaten ein Kontrollkästchen **Sprites in kompatible PNG-Karten einschließen** mit deren zusätzlicher Dateigröße (zum Beispiel „etwa 7,5 MB mehr“). Es ist anfangs nicht angehakt: Andere Apps ignorieren Marinara-Sprites, und sie können eine PNG-Karte um ein Vielfaches vergrößern. Hak es an, wenn die PNG-Datei an einen anderen Marinara-Nutzer geht, der die Sprites dann beim Import erhält. **Marinara-Format** behält sie immer.
 
-**Compatible PNG Card** verwendet den Avatar so, wie du ihn im Editor zugeschnitten hast. Der Bildausschnitt ist dadurch in anderen Apps derselbe. Ohne Zuschnitt wird das ganze Bild verwendet.
+**Kompatible PNG-Karte** verwendet den Avatar so, wie du ihn im Editor zugeschnitten hast. Der Bildausschnitt ist dadurch in anderen Apps derselbe. Ohne Zuschnitt wird das ganze Bild verwendet.
 
 Jedes Format wird aus der gespeicherten Karte erstellt. Bei ungespeicherten Änderungen im Editor, etwa einem gerade festgelegten Bildausschnitt, weist das Fenster **Charakter exportieren** darauf hin und bietet **Änderungen speichern** an. Speichere vor der Formatwahl, damit die Änderungen enthalten sind.
 
@@ -144,7 +144,7 @@ Beide **Compatible**-Formate hängen nicht leere Felder **Backstory** (Vorgeschi
 
 Alle drei Formate behalten das Feld **Title / comment** des Charakters, die kurze Notiz unter seinem Namen. Wenn du oder jemand, mit dem du die Karte teilst, die Datei als neuen Charakter in Marinara importiert, hat der neue Charakter dieselbe Notiz. Andere Apps ignorieren sie.
 
-Die [Spielervorbereitung](interactive-onboarding.md) einer Karte bleibt bei **Marinara Native** und **Compatible PNG Card** erhalten. So stellt die Karte ihre Fragen weiterhin, wenn jemand sie in Marinara importiert. **Compatible JSON** lässt sie weg.
+Die [Spielervorbereitung](interactive-onboarding.md) einer Karte bleibt bei **Marinara-Format** und **Kompatible PNG-Karte** erhalten. So stellt die Karte ihre Fragen weiterhin, wenn jemand sie in Marinara importiert. **Kompatibles JSON** lässt sie weg.
 
 ## Viele Charaktere auf einmal exportieren
 
@@ -152,7 +152,7 @@ Die [Spielervorbereitung](interactive-onboarding.md) einer Karte bleibt bei **Ma
 2. Klick neben dem Seitentitel auf **Select** (Auswählen, das Häkchen-Symbol) und dann auf die gewünschten Charaktere.
 3. Klick in der Leiste unten auf **Export** (Exportieren). Marinara lädt `marinara-characters.zip` herunter.
 
-Das ZIP enthält pro Charakter eine **Marinara Native**-Datei. Der Massenexport bietet weder PNG noch JSON an. Dafür exportierst du die Charaktere einzeln. Weitere Wege, Charaktere auszuwählen, stehen unter [Die Charakter-Bibliothek organisieren](library-organization.md#export-or-delete-many-characters).
+Das ZIP enthält pro Charakter eine **Marinara-Format**-Datei. Der Massenexport bietet weder PNG noch JSON an. Dafür exportierst du die Charaktere einzeln. Weitere Wege, Charaktere auszuwählen, stehen unter [Die Charakter-Bibliothek organisieren](library-organization.md#export-or-delete-many-characters).
 
 ## Verwandte Anleitungen
 

@@ -89,7 +89,7 @@ Sidecar와 채팅하려면 다음과 같이 하세요.
 
 1. 채팅을 열고 채팅 입력란의 모델 버튼(칩 아이콘)을 클릭하세요.
 2. **Model for this chat**(이 채팅의 모델)에서 **Sidecar (on device)**(Sidecar, 기기에서)를 고르세요. 목록 맨 아래에 있으며, 모델을 다운로드한 뒤에 나타납니다.
-3. 메시지를 보내세요. 모델이 작아서 답변이 느리거나 짧거나 품질이 낮을 수 있다는 경고가 표시됩니다.
+3. 메시지를 보내세요. 모델이 작아서 답변이 느리거나 짧거나 품질이 낮을 수 있습니다.
 
 ## 런타임 설정
 
@@ -124,13 +124,13 @@ Sidecar와 채팅하려면 다음과 같이 하세요.
 | --- | --- | --- |
 | **Native tool calls**(네이티브 도구 호출) | 켜짐 | 모델이 도구를 쓸 수 있게 합니다. Professor Mari와 사용자 지정 에이전트를 쓰려면 켜 두어야 합니다. |
 | **Max parallel agent jobs**(최대 병렬 에이전트 작업 수) | 2 | 동시에 실행할 작업 수입니다. 1~16입니다. |
-| **Pooling type**(풀링 타입) | None | 로어북 검색을 위해 모델이 글을 숫자로 바꾸는 방식입니다. 로어북 임베딩에는 **Mean**(평균)을 고르세요. |
+| **Embedding endpoint**(임베딩 엔드포인트) | None | 로어북 검색을 위해 모델이 글을 숫자로 바꾸는 방식입니다. 로어북 임베딩에는 **Mean**(평균)을 고르세요. |
 | **Physical batch size** | 512 | 로어북 임베딩 배치 하나에 들어가는 글의 양입니다. 128~32768입니다. 긴 항목이 실패하면 값을 올리세요. Gemma는 1024에서 잘 작동하는 경우가 많습니다. |
 
 일부 설정은 시스템에 따라 다릅니다.
 
 - Windows와 Linux(x64)의 **Runtime target**에는 Auto detect, NVIDIA GPU, AMD GPU, Intel GPU, Vulkan GPU, CPU only, System llama-server가 있습니다. 다른 시스템에서는 선택지가 더 적습니다.
-- Apple Silicon에서는 MLX가 가속기를 알아서 고릅니다. **Runtime target**, **GPU offload**, **KV cache type**, **Native tool calls**, **Pooling type**, **Physical batch size**는 표시되지 않습니다.
+- Apple Silicon에서는 MLX가 가속기를 알아서 고릅니다. **Runtime target**과 **GPU offload**에는 안내만 표시되고, **KV cache type**, **Native tool calls**, **Embedding endpoint**, **Physical batch size**는 표시되지 않습니다.
 - **Max response tokens**는 Game Mode의 장면 분석을 제한하지 않습니다. 장면 분석에는 별도의 상한이 있습니다.
 - **Expert**의 **Diagnostics**(진단)에는 런타임 빌드, 감지된 그래픽 카드, 마지막 실행 명령이 표시됩니다.
 
@@ -163,7 +163,7 @@ Marinara는 현재 릴리스에 승인된 llama.cpp, MLX, uv 버전만 다운로
 
 휴대전화나 오래된 컴퓨터라면 Tiny부터 써 보는 것이 가장 좋습니다. Base는 알아듣기 어려운 말을 더 정확하게 옮기지만 시작이 느립니다. 다운로드한 모델을 지우려면 휴지통 버튼인 **Delete Local Whisper**(로컬 Whisper 삭제)를 클릭하세요. Calls를 제거해도 모델이 지워집니다.
 
-오디오는 내 컴퓨터를 떠나지 않습니다. 채팅 모델로 가는 것은 텍스트뿐입니다. 통화에서 쓰려면 통화의 오디오 입력을 Local Whisper로 설정하세요. [Conversation 음성 통화와 영상 통화](../conversation/calls.md)를 참고하세요. 대신 **Speech to text** 서버를 켜면 통화가 음성을 그 서버로 보냅니다. [직접 운영하는 음성 인식 서버 사용하기](../conversation/calls.md#use-your-own-speech-to-text-server)를 참고하세요.
+오디오는 내 컴퓨터를 떠나지 않습니다. 채팅 모델로 가는 것은 텍스트뿐입니다. 통화에서 쓰려면 통화의 오디오 입력을 Local Whisper로 설정하세요. [Conversation 음성 통화와 영상 통화](../conversation/calls.md)를 참고하세요. 대신 **Dictation**(받아쓰기) 작업의 설정에 자체 음성 인식 서버를 입력하면 통화가 음성을 그 서버로 보냅니다. [직접 운영하는 음성 인식 서버 사용하기](../conversation/calls.md#use-your-own-speech-to-text-server)를 참고하세요.
 
 <a id="troubleshooting"></a>
 
@@ -175,7 +175,7 @@ Marinara는 현재 릴리스에 승인된 llama.cpp, MLX, uv 버전만 다운로
 | **Local runtime failed to start.** 창에 오류와 로그 파일 경로가 표시됩니다. 카드에는 **Local runtime unavailable**(로컬 런타임을 사용할 수 없음)이 표시됩니다. | **Retry startup**(시작 재시도)을 클릭하세요. 그래도 안 되면 **Reinstall runtime**(런타임 다시 설치)을 클릭하거나 다른 **Runtime target**을 고르세요. **Continue without local AI**(로컬 AI 없이 계속)는 보조 스위치를 끄고, 모델 없이도 Marinara를 계속 쓸 수 있게 합니다. |
 | 런타임 다운로드에서 크기나 SHA-256이 맞지 않는다고 나옵니다. | Marinara가 파일을 폐기했습니다. Marinara를 업데이트한 다음 다시 시도하세요. 그래도 실패하면 파일을 직접 열지 마세요. 런타임 대상과 오류 내용을 알려 주세요. |
 | 로어북 검색에서 로컬 모델이 활성화되지 않았다고 나옵니다. | **Use for tracker agents (roleplay)** 나 **Use for game scene analysis**를 켠 다음 다시 벡터화하세요. |
-| Game Mode 배너에 **Local scene helper failed to start**(로컬 장면 도우미를 시작하지 못했습니다)라고 나옵니다. | 배너의 **Open Local AI Model**(로컬 AI 모델 열기)을 클릭해 다시 시도하거나, 모델을 바꾸거나, 로컬 장면 분석을 끄세요. |
+| Game Mode 배너에 **Local scene helper failed to start**(로컬 장면 도우미를 시작하지 못했습니다)라고 나옵니다. | 배너의 **Open Built-in model**(내장 모델 열기)을 클릭해 다시 시도하거나, 모델을 바꾸거나, 로컬 장면 분석을 끄세요. |
 
 더 자세한 도움말은 [Marinara Engine 문제 해결](../TROUBLESHOOTING.md)을 참고하세요.
 

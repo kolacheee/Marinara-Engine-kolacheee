@@ -33,7 +33,7 @@ Le miroir est maintenant actif pour ce chat. Une URL enregistrée ne s'affiche p
 
 Si ça n'a pas marché : une URL qui n'est pas un webhook Discord valide affiche le texte rouge "Invalid webhook URL format" sous le champ. Corrige l'URL et le miroir s'enregistre. Marinara vérifie de nouveau l'URL côté serveur au moment de l'enregistrement.
 
-L'URL du webhook reste sur cette installation de Marinara. Les exports de chat, les profils de réglages exportés et les fichiers **Export profile** (exporter le profil) la laissent de côté, et l'import de l'un d'eux n'active jamais de miroir. Pour recopier un chat que tu as déplacé vers une autre installation, colle de nouveau l'URL là-bas. Un profil de réglages enregistré sur cette installation règle toujours ton miroir quand tu l'appliques.
+L'URL du webhook reste sur cette installation de Marinara. Les exports de chat, les configurations de chat exportées et les fichiers **Exporter le profil** la laissent de côté, et l'import de l'un d'eux n'active jamais de miroir. Pour recopier un chat que tu as déplacé vers une autre installation, colle de nouveau l'URL là-bas. Une configuration de chat enregistrée sur cette installation règle toujours ton miroir quand tu l'appliques.
 
 ## Ce qui part vers Discord
 

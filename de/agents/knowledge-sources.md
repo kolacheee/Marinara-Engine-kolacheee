@@ -24,11 +24,11 @@ Du kannst beide einem Chat hinzufügen, aber sie überschneiden sich und treiben
 
 ## Einen Wissens-Agenten zu einem Chat hinzufügen
 
-Bevor du anfängst: Installiere den Agenten über den **Agent organizer** (Agentenverwaltung). Siehe [Agenten im Überblick](agents-overview.md).
+Bevor du anfängst: Installiere den Agenten über **Bibliothek → Agenten**. Siehe [Agenten im Überblick](agents-overview.md).
 
 1. Öffne in einem Roleplay-Chat **Chat settings** (Chat-Einstellungen).
 2. Such den Bereich **Agents** und schalte **Enable agents** (Agenten aktivieren) ein.
-3. Öffne die Gruppe **Writer agents** und klick auf **Knowledge Retrieval** oder **Knowledge Router**.
+3. Öffne die Gruppe **Erinnerungen & Weltwissen** und klick auf **Wissensabruf** oder **Knowledge Router**.
 4. Wähle im Einrichtungsfenster deine Quellen (siehe unten) und klick dann auf **Agent hinzufügen**.
 
 Danach erscheint die Einstellungskarte des Agenten unter **Agents**, und er läuft bei jedem neuen Zug mit. Während Knowledge Retrieval arbeitet, kann die Fortschrittsanzeige **Retrieving knowledge…** zeigen.
@@ -88,8 +88,8 @@ Wählst du Quell-Lorebooks für den Router, erscheint neben **Fixed source overr
 Knowledge Router kann infrage kommende Einträge auch nach Bedeutung finden, nicht nur nach Schlüsselwort. Dafür nutzt er einen Embedder, ein kleines Modell, das Text in Zahlen umwandelt, damit Marinara Bedeutungen vergleichen kann. Der Router funktioniert auch ohne ihn.
 
 1. Öffne den Lorebook-Editor und such **Semantic search (embeddings)** (semantische Suche).
-2. Wähl ein Konto mit einem Embedding-Modell. Hast du auf dem Tab **Jobs** (Aufgaben) von **Connections** (Verbindungen) die Aufgabe **Embeddings** festgelegt, ist sie bereits ausgewählt, sofern du nicht vorher eine andere Quelle gewählt hast.
-3. Nutze dieselbe Embedding-Quelle wie dein Chat-Konto. Vektoren mit einer anderen Größe werden übersprungen.
+2. Wähl eine Verbindung mit einem Embedding-Modell. Hast du auf dem Tab **Aufgaben** von **Verbindungen** die Aufgabe **Embeddings** festgelegt, ist sie bereits ausgewählt, sofern du nicht vorher eine andere Quelle gewählt hast.
+3. Nutze dieselbe Embedding-Quelle wie deine Chat-Verbindung. Vektoren mit einer anderen Größe werden übersprungen.
 4. Klick auf die Schaltfläche zum Vektorisieren. Sie zeigt, wie vielen Einträgen noch Vektoren fehlen. **Re-vectorize all** (alle neu vektorisieren) berechnet jeden Eintrag neu.
 
 Hat ein Lorebook keine Vektoren oder ist kein Embedder verfügbar, stellt der Router seine Kandidatenliste allein aus Schlüsselwörtern zusammen. Kaputt geht dabei nichts. Siehe [Semantische Suche für Lorebooks](../lorebooks/semantic-search.md).

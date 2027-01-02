@@ -58,7 +58,7 @@ KokoroやAllTalkなど、自分で動かす音声サーバーについては、[
 
 `.local`で終わる名前(`http://gpu-box.local:11434/v1`など)は、`localhost`と同じように設定なしで使えます。
 
-**Edit model**(モデルの編集)では、アドレス欄に「Only use URLs from providers you trust. A malicious endpoint could intercept your messages and API keys.」という警告が表示されます。自分で用意したアドレス、または完全に信頼できるアドレスだけを入力してください。
+自分で設定したか、完全に信頼できるアドレスだけを入力してください。悪意のあるサーバーは、メッセージやAPIキーを傍受する可能性があります。
 
 Windowsでは、サーバーが動いていても遮断されることがあります。Marinaraがサーバーを検出できない場合は、Windows Defender Firewallが遮断している可能性があります。**Windows Security → Firewall & network protection → Allow an app through firewall**(Windowsセキュリティ → ファイアウォールとネットワーク保護 → ファイアウォールによるアプリケーションの許可)を開き、Node.jsまたは使っているサーバーのプログラムを追加してください。
 
@@ -68,7 +68,7 @@ Windowsでは、サーバーが動いていても遮断されることがあり�
 
 **Connect**(接続)の時点で、アドレスはすでに確認されています。モデルが応答するかどうかを確認するには、次のようにします。
 
-1. **Connections**(接続)パネルでモデルをクリックします。モデルエディターが開きます。
+1. **接続**パネルでアカウントの**⋯**をクリックし、**テスト**を選びます。アドレスに到達できるかを確認し、かかった時間を表示します。
 2. **Provider tests**(プロバイダーのテスト)で**Send test message**(テストメッセージを送信)をクリックします。短いメッセージを送り、返信と、使ったトークン数、終了した理由を表示します。**Cut off at the output limit**は、**Max output tokens**(最大出力トークン)によって止まったことを示します。
 
 成功したら、チャットを開き、**Model for this chat**(このチャットのモデル)でそのモデルを選びます。[1つのチャットで使うモデルを選ぶ](connecting-to-a-provider.md#choosing-a-model-for-one-chat)を参照してください。
@@ -103,7 +103,7 @@ Androidでは、この設定を指定しない場合はデフォルトでオン�
 
 自分のコンピューターやホームネットワーク上のサーバーへのOpenAI互換接続では、Marinaraは同時に2件までリクエストを送り、処理の種類に応じた順番で実行します。返信前に動くエージェント、返信、返信と並行して動くエージェントや返信後に動くエージェント、その他すべての処理の順です。2つの実行枠のうち1つは返信用に空けておくため、トラッカーや記憶を補助する処理のせいで返信が後回しになることはありません。
 
-サーバーが同時に実行するリクエスト数の設定(Ollamaの`OLLAMA_NUM_PARALLEL`や、LM StudioまたはKoboldCppの並列実行の設定など)がこれと異なる場合は、接続のカードで**Key, address, balance**(キー、アドレス、残高)をクリックして**Edit connection**(接続を編集)を開き、**More options**(その他のオプション)を開いて、**Parallel requests**(並列リクエスト数)を同じ数に設定してください(空の場合は2と表示されます)。2以上にすると、トラッカーやバックグラウンド処理は返信用の実行枠を1つ空けておきます。1にすると、Marinaraはリクエストを1件ずつ送るため、実行中のトラッカーが終わるまで返信が待つことがあります。
+サーバーが同時に処理するリクエスト数が異なる場合(Ollamaの`OLLAMA_NUM_PARALLEL`や、LM Studio、KoboldCppの並列設定など)、接続カードの**キー、アドレス、残高**をクリックして**接続を編集**を開きます。**その他のオプション**を開き、**並列リクエスト**を同じ数に設定してください(空欄では2と表示されます)。2以上では、トラッカーやバックグラウンドの処理が返信用に1枠空けます。1では、Marinaraはリクエストを1つずつ送るため、返信が実行中のトラッカーの終了を待つ場合があります。OpenAIなどのサービス名を指定したアカウントがコンピューター上のプロキシを経由する場合、ここで設定するまでは上限がありません。
 
 ## Treat as local/custom endpoint
 
@@ -123,21 +123,21 @@ Marinaraは、すべてのリクエストをメッセージのリストとして
 
 | Marinaraの設定 | リクエストのキー | 補足 |
 | --- | --- | --- |
-| **Temperature**(温度)、**Top P**、**Max Output Tokens**(最大出力トークン) | `temperature`, `top_p`, `max_tokens` | すべてのサーバーに送信します。 |
+| **温度**、**Top P**、**最大出力トークン** | `temperature`, `top_p`, `max_tokens` | すべてのサーバーに送信します。 |
 | **Frequency penalty**(頻度ペナルティ)、**Presence penalty**(存在ペナルティ) | `frequency_penalty`, `presence_penalty` | 0以外の場合に送信します。 |
 | **Top K**、**Min P** | `top_k`, `min_p` | 0以外の場合にカスタムエンドポイントに送信します。 |
 | **詳しさ** | `verbosity` | モデルIDがGPT-5またはGPT-6のモデルの場合だけ送信します。ほかのモデルには送信しません。 |
 | **Stop sequences**(停止シーケンス) | `stop` | **詳細パラメーター**で1行に1つずつ指定します。改行は`\n`と書きます。 |
 | **Samplers for your own server**(自分のサーバー用サンプラー) | 下記参照 | それぞれのスイッチをオンにするまでオフです。 |
-| **Custom Parameters**(カスタムパラメーター) | 任意 | ほかの設定を指定するための生のJSONです。 |
+| **カスタムパラメーター** | 任意 | ほかの設定を指定するための生のJSONです。 |
 
-**Samplers for your own server**は、自分のコンピューター、ネットワーク、インターネット上(レンタルGPUやトンネル)にある自分のサーバーの場合に、**詳細パラメーター**(チャットの設定、またはモデルの**デフォルトのチャットパラメーター**)に表示されます。OpenRouter、DeepSeek、Chutesなど、既知のオンラインサービスでは表示されません。**Repetition penalty**(繰り返しペナルティ)(`repetition_penalty`)、**Repetition penalty range**(繰り返しペナルティの範囲)(`repetition_penalty_range`)、**DRY multiplier**(DRY倍率)、**DRY base**(DRYベース)、**DRY allowed length**(DRY許容長)(`dry_multiplier`, `dry_base`, `dry_allowed_length`)、**XTC threshold**(XTCしきい値)と**XTC probability**(XTC確率)(`xtc_threshold`, `xtc_probability`)、**Typical P**(`typical_p`)、**Mirostat mode**(Mirostatモード)、**tau**(Mirostat tau)、**eta**(Mirostat eta)(`mirostat`, `mirostat_tau`, `mirostat_eta`)、**Smoothing factor**(平滑化係数)(`smoothing_factor`)があります。サーバーは認識しないキーを無視します。また、一部のサンプラーはサーバーによって名前が異なります。llama.cppでは`repeat_penalty`と`repeat_last_n`、KoboldCppでは`rep_pen`と`rep_pen_range`、TabbyAPIとtext-generation-webuiでは`mirostat_mode`を使います。これらの名前は**Custom Parameters**に指定してください。
+**自分のサーバー用サンプラー**は、自分のコンピューター、ネットワーク、インターネット上(レンタルGPUやトンネル)にある自分のサーバーの場合に、**詳細パラメーター**(チャットの設定、またはモデルの**デフォルトのチャットパラメーター**)に表示されます。OpenRouter、DeepSeek、Chutesなど、既知のオンラインサービスでは表示されません。**繰り返しペナルティ**(`repetition_penalty`)、**繰り返しペナルティの範囲**(`repetition_penalty_range`)、**DRY倍率**、**DRYベース**、**DRY許容長**(`dry_multiplier`, `dry_base`, `dry_allowed_length`)、**XTCしきい値**と**XTC確率**(`xtc_threshold`, `xtc_probability`)、**Typical P**(`typical_p`)、**Mirostatモード**、**Mirostat tau**、**残り時間**(`mirostat`, `mirostat_tau`, `mirostat_eta`)、**平滑化係数**(`smoothing_factor`)があります。サーバーは認識しないキーを無視します。また、一部のサンプラーはサーバーによって名前が異なります。llama.cppでは`repeat_penalty`と`repeat_last_n`、KoboldCppでは`rep_pen`と`rep_pen_range`、TabbyAPIとtext-generation-webuiでは`mirostat_mode`を使います。これらの名前は**カスタムパラメーター**に指定してください。
 
 ```json
 { "repeat_penalty": 1.1, "repeat_last_n": 256 }
 ```
 
-DRYの区切りシーケンスはリストなので、これも**Custom Parameters**に指定します。
+DRYの区切りシーケンスはリストなので、これも**カスタムパラメーター**に指定します。
 
 ```json
 { "dry_multiplier": 0.8, "dry_base": 1.75, "dry_allowed_length": 2, "dry_sequence_breakers": ["\n", ":", "\"", "*"] }
@@ -182,7 +182,7 @@ Professor Mariは質問の前に約15,000トークン(自身の指示とツー�
 
 ### 推論モデル
 
-モデルの推論が`reasoning_content`、`<think>`、`<thinking>`、`<thought>`タグの中、またはGemmaのチャンネルマーカーで届く場合、Marinaraは**View model thoughts**(モデルの思考を表示)の中に隠します。ほかの囲みは、**詳細パラメーター**の**思考のタグ**に追加してください。**Reasoning Effort: Off**(推論の度合い: オフ)では、`reasoning_effort: "none"`と`chat_template_kwargs: {"enable_thinking": false}`を送信し、Qwen 3などのチャットテンプレートで推論をオフにします。それ以外のレベルは、どこで動かしていても受け付ける一部のモデル系統(Kimi K3、OpenAIのGPT-5以降など)を除き、自分のサーバー上のモデルには送信しません。そのため、**詳細パラメーター**ではReasoning Effortが送信されないと表示されます。
+モデルの推論が`reasoning_content`、`<think>`、`<thinking>`、`<thought>`タグの中、またはGemmaのチャンネルマーカーで届く場合、Marinaraは**モデルの思考を表示**の中に隠します。ほかの囲みは、**詳細パラメーター**の**思考のタグ**に追加してください。**Reasoning Effort: Off**(推論の度合い: オフ)では、`reasoning_effort: "none"`と`chat_template_kwargs: {"enable_thinking": false}`を送信し、Qwen 3などのチャットテンプレートで推論をオフにします。それ以外のレベルは、どこで動かしていても受け付ける一部のモデル系統(Kimi K3、OpenAIのGPT-5以降など)を除き、自分のサーバー上のモデルには送信しません。そのため、**詳細パラメーター**ではReasoning Effortが送信されないと表示されます。
 
 <a id="marinara-in-docker"></a>
 

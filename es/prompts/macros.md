@@ -8,7 +8,7 @@ Cuando Marinara arma el texto que envía a la IA, cambia cada `{{tag}}` por su v
 
 Puedes escribir macros en estos lugares:
 
-- Campos de personaje en el **Character editor** (Editor de personaje): Description, Personality, Backstory, Appearance, Scenario, Public face (Imagen pública), Example dialogue, System prompt, Post-history instructions y el **Depth prompt**.
+- Campos de personaje en el **Editor de personaje**: Descripción, Personalidad, Trasfondo, Apariencia, Escenario, Resumen público, Diálogo de ejemplo, Prompt del sistema, Instrucciones posteriores al historial y el **Prompt de profundidad**.
 - Campos de persona en el **Persona editor** (Editor de persona) (los mismos campos de la tarjeta, excepto System prompt, Post-history instructions y **Depth prompt**, que las personas no tienen).
 - Los campos Description y Content de las entradas de lorebook (libro de trasfondo).
 - Secciones del preset de prompt en el **Preset editor** (Editor de presets).
@@ -37,14 +37,14 @@ Estas macros traen los nombres y los campos de la tarjeta de la persona que habl
 | `{{charNamePhonetic}}` | El nombre Phonetic del personaje, o `{{char}}` cuando está vacío. |
 | `{{characters}}` | Todos los personajes del chat, incluidos los inactivos, unidos por comas. Esta macro solo agrega nombres; no agrega al prompt las tarjetas de personajes inactivos. |
 | `{{group}}` | Todos los demás personajes activos del chat grupal, excluyendo al que responde en ese momento. La persona no forma parte de esta lista de personajes. |
-| `{{persona}}` | Los campos Description, Personality, Backstory, Appearance, Scenario y Example dialogue de tu persona, unidos por saltos de línea. Se omiten los campos vacíos. No se incluye Public face. |
+| `{{persona}}` | Los campos Descripción, Personalidad, Trasfondo, Apariencia, Escenario y Diálogo de ejemplo de tu persona, unidos por saltos de línea. Se omiten los campos vacíos. No se incluye Resumen público. |
 | `{{personaDescription}}` | El campo Description de tu persona. |
 | `{{personaPersonality}}` | El campo Personality de tu persona. |
 | `{{personaBackstory}}` | El campo Backstory de tu persona. |
 | `{{personaAppearance}}` | El campo Appearance de tu persona. |
 | `{{personaScenario}}` | El campo Scenario de tu persona. |
 | `{{personaOutfit}}` | El atuendo que lleva tu persona en este chat, del **Wardrobe** (Vestuario) del chat. Vacío cuando no lleva nada puesto. |
-| `{{personaPublicFace}}` | El campo Public face de tu persona: lo que los demás podrían saber de ti. |
+| `{{personaPublicFace}}` | El campo Resumen público de tu persona: lo que los demás podrían saber de ti. |
 
 Las macros de campos de personaje leen la tarjeta de personaje actual:
 
@@ -56,7 +56,7 @@ Las macros de campos de personaje leen la tarjeta de personaje actual:
 | `{{appearance}}` | Appearance |
 | `{{outfit}}` | El atuendo que lleva el personaje en este chat, del **Wardrobe** del chat. Vacío cuando no lleva nada puesto. Consulta [Llevar un elemento en un chat](../characters/wardrobe.md#wear-an-item-in-a-chat). |
 | `{{scenario}}` | Scenario |
-| `{{publicFace}}` | Public face |
+| `{{publicFace}}` | Resumen público |
 | `{{example}}` | Example dialogue |
 | `{{charSysInfo}}` | System prompt |
 | `{{charPostHistory}}` | Post-history instructions |
@@ -78,7 +78,7 @@ Estas cuatro macros solo funcionan en Conversation mode. En todos los demás mod
 | `{{persona_about}}` | El About me actual de tu persona. |
 | `{{convo_behavior}}` | El texto **Convo behavior** del personaje, pero solo cuando su ajuste de inserción está configurado para colocarlo en esta macro. |
 
-Editas estos campos en la sección **Conversation** (Conversación) del **Character editor** y del **Persona editor**. Para la configuración completa, consulta [Perfiles del modo de conversación](../conversation/profiles.md).
+Editas estos campos en la parte **Perfil de Conversation** del **Editor de personaje** y del **Editor de persona**. Para la configuración completa, consulta [Perfiles del modo de conversación](../conversation/profiles.md).
 
 ## Macros de colocación en la conversación
 
@@ -110,7 +110,7 @@ Estas macros describen el chat actual y la solicitud actual.
 | `{{gameStoryboardKeyframeCount}}` | El objetivo actual de **Keyframes per turn** de Game mode, de 1 a 200. El valor predeterminado es `3`. |
 | `{{agent::TYPE}}` | La salida guardada de un agente del tipo indicado. |
 
-`{{reasoning}}` indica el nivel que recibe el modelo, una vez combinados los ajustes de tu preset, de tu modelo y del chat. **Maximum** aparece como el nivel más alto que admite el modelo, así que puede leerse `max`, `xhigh` o `high`. Como `off` se lee como falso, `{{#if reasoning}}` conserva un bloque solo mientras el modelo piensa. Si tu preset o tu chat ya tiene una variable propia llamada `reasoning`, esa variable conserva el nombre.
+`{{reasoning}}` indica el nivel que recibe el modelo, una vez combinados los ajustes de tu preset, de tu conexión y del chat. **Máximo** aparece como el nivel más alto que admite el modelo, así que puede leerse `max`, `xhigh` o `high`. Como `off` se lee como falso, `{{#if reasoning}}` conserva un bloque solo mientras el modelo piensa. Si tu preset o tu chat ya tiene una variable propia llamada `reasoning`, esa variable conserva el nombre.
 
 El valor de `{{lastGenerationType}}` es una etiqueta simple. Los valores de ejemplo que se ven en la app incluyen `normal`, `continue`, `regenerate`, `impersonate`, `guided`, `autonomous`, `turn_game`, `preview`, `game_setup`, `lorebook_scan` y `retry_agents`. Esta lista puede crecer, así que trátala como ejemplos, no como un conjunto fijo.
 
@@ -190,6 +190,8 @@ Estas macros añaden azar a tus prompts. Usa la macro aleatoria (`{{random}}`) p
 | `{{random:X:Y}}` | Un número entero aleatorio entre X e Y, ambos incluidos. |
 | `{{random::A::B::C}}` | Elige una opción al azar y luego resuelve las macros solo dentro de la opción elegida. |
 | `{{random::A@2::B@0.5}}` | Una elección aleatoria ponderada. Consulta las reglas de ponderación más abajo. |
+| `{{random:A,B,C}}` | La forma de SillyTavern: elige una de las opciones separadas por comas. Escribe `\,` para incluir una coma dentro de una opción. |
+| `{{pick::A::B}}` o `{{pick:A,B}}` | Como una elección aleatoria, pero mantiene la misma elección durante todo el chat. |
 | `{{roll:XdY}}` | El total de una tirada de dados. Por ejemplo, `{{roll:2d6}}` tira dos dados de seis caras y los suma. `{{roll:d20}}` tira un solo dado, y `{{roll:1d8+3}}` suma 3 a la tirada. |
 
 Aquí tienes una elección aleatoria simple que puedes copiar:

@@ -23,7 +23,7 @@ Sur téléphone, **Paramètres → Apparence** présente une liste des sections.
 | --- | --- |
 | **Apparence** | **Thème**, **Thèmes CSS**, **Polices et taille du texte**, **Accessibilité**, **Couleurs du texte**, **Disposition**, **Effets**, **Arrière-plans**, **Boutons et fenêtres du chat** |
 | **Conversation** | **Disposition Conversation**, **Emplois du temps et fuseau horaire**, **Arrière-plan Conversation** |
-| **Roleplay** | **Panneau des trackers**, **Messages Roleplay**, **Avatars**, **Visual Novel** |
+| **Roleplay** | **Panneau des trackers**, **Messages Roleplay**, **Avatars**, **Roman visuel** |
 | **Game** | **Texte du jeu**, **Illustrations du jeu**, **Ressources du jeu** |
 
 Pour repartir de zéro, clique sur **Réinitialiser l'apparence** en bas de **Thème**. Ce bouton ramène l'apparence aux valeurs par défaut de Marinara, efface l'arrière-plan du chat en cours et désactive tout thème personnalisé.
@@ -39,7 +39,7 @@ Dans la disposition classique, ces sections se trouvent dans l'onglet **Appearan
 | **Look on this device** (apparence sur cet appareil) | **Same as my other devices** (comme sur mes autres appareils, valeur par défaut) partage ton style visuel, tes couleurs, ta police et ton thème personnalisé avec tous tes appareils. **Only this device** (uniquement cet appareil) donne à cet appareil sa propre apparence, par exemple un thème clair sur ton téléphone et sombre sur ton ordinateur. |
 | **Jeu de couleurs** | **Dark** (valeur par défaut), **Light**, **Follow system** ou **Follow time of day**, qui change selon l'horloge de cet appareil aux heures que tu choisis. |
 | **Curseur de souris personnalisé** | Activé par défaut. Affiche le curseur aux couleurs d'accentuation de Marinara. Désactive-le pour retrouver le curseur du système, ou pour laisser un thème personnalisé le définir. |
-| **Couleur d'accentuation** | Les boutons, les icônes actives, les contours de focus, les surbrillances et les bordures. Par défaut : **Marinara Gradient**, un dégradé de rose, d'orange et de cyan. |
+| **Couleur d'accentuation** | Les boutons, les icônes actives, les contours de focus, les surbrillances et les bordures. Par défaut : **Dégradé Marinara**, un dégradé de rose, d'orange et de cyan. |
 | **Pulsation de l'accent** | Éclaircit et assombrit doucement l'accentuation, ou fait défiler les couleurs d'un dégradé. Activé par défaut sur ordinateur et désactivé sur téléphone. |
 | **Mode RGB** | Fait défiler l'accentuation dans une palette arc-en-ciel. La couleur enregistrée dans **Couleur d'accentuation** ne change pas. Désactivé par défaut. |
 | **Tint menus with the accent color** | Désactivé par défaut. Applique un voile transparent de ta couleur d'accentuation sur chaque menu, liste et fenêtre contextuelle, sur téléphone aussi. Il suit **Pulsation de l'accent** et **Mode RGB** ; si aucun des deux n'est activé et que l'accent est un dégradé, il utilise sa couleur principale. |
@@ -85,6 +85,7 @@ L'application garde ce choix sur l'appareil où tu l'as fait. Il n'est ni dans t
 Sur un téléphone, avec les grandes tailles, les écrans font de la place au texte agrandi. Les boutons de la barre supérieure cessent de grandir et le titre du chat affiche le symbole du mode sans son code court (**CO**, **RP** ou **GM**). Les boutons **Conversation**, **Roleplay** et **Game Mode** de l'accueil se répartissent sur plusieurs lignes au lieu de tronquer leur nom. **Chats récents** affiche le mode de chaque chat par son symbole, ce qui laisse jusqu'à deux lignes pour le nom du chat.
 
 - **Taille de police du chat** est un curseur qui règle la taille du texte des messages, de 12 px à 72 px. Par défaut : 16 px. La taille affichée correspond à la taille d'affichage Par défaut ; une **Taille d'affichage** plus grande ou plus petite redimensionne le texte du chat avec le reste de l'application.
+- **Taille des images du chat** règle la taille des images dans les messages Conversation et Roleplay : **Petite**, **Moyenne**, **Grande** (par défaut) ou **Pleine taille**, sans limite de hauteur. Avec **Pleine taille**, les images dans le texte occupent aussi toute la largeur du message. Pour régler un seul chat, pointe une image (sur téléphone, touche le message), sélectionne le bouton **Taille des images** dans son coin et choisis une taille. Ce chat conserve alors sa propre taille. Une image dont la fiche définit elle-même le style reste telle que la fiche l'a prévue.
 
 ## Accessibilité
 
@@ -103,7 +104,7 @@ Sur un téléphone, avec les grandes tailles, les écrans font de la place au te
 Chaque couleur a sa propre valeur pour les modes sombre et clair, et son nom se termine par **(Sombre)** ou **(Clair)** selon le jeu de couleurs utilisé.
 
 - **Couleur du texte du chat** est la couleur principale du texte des messages. Par défaut : `#d4d4d4` en mode sombre et `#1a1025` en mode clair.
-- **Couleur des dialogues par défaut** colore les dialogues entre guillemets quand un personnage ou un persona n'a pas sa propre Dialogue Highlight Color. Les couleurs des fiches ont la priorité. Tant que **Apply preset colors** (appliquer les couleurs du preset) est activé dans **Boutons et fenêtres du chat**, les dialogues prennent la couleur de texte de ce style.
+- **Couleur des dialogues par défaut** colore les dialogues entre guillemets quand un personnage ou un persona n'a pas sa propre Dialogue Highlight Color. Les couleurs des fiches ont la priorité. Tant que **Appliquer les couleurs du preset** est activé dans **Boutons et fenêtres du chat**, les dialogues prennent la couleur de texte de ce style.
 - **Couleur du texte de l'interface du chat** définit le texte des contrôles autour du chat : les widgets de tracker, les libellés de dossier, les descriptions de réglages et les fenêtres ouvertes depuis les boutons du chat. Mêmes valeurs par défaut que **Couleur du texte du chat**.
 - **Contour du texte** ajoute un contour pour que le texte reste lisible sur les arrière-plans chargés. Règle la couleur et une largeur (**Width**) de 0 à 5 px. Par défaut : 0,5 px, et 0 supprime le contour. En mode **Clair**, le contour noir par défaut n'est pas dessiné (il donnait au texte sombre un aspect gras) ; choisis une couleur de contour pour ce mode pour en utiliser un.
 
@@ -160,13 +161,13 @@ Des thèmes tout faits, ainsi que ceux que tu crées ou importes. Voir [Thèmes 
 
 ## Onglet Conversation
 
-- **Chat Layout** (disposition du chat, dans **Disposition Conversation**) change l'aspect des messages en mode Conversation, avec un aperçu en direct. **Linear** (valeur par défaut) affiche des lignes façon chat. **Bubbles** affiche des bulles façon messagerie.
+- **Disposition du chat** (disposition du chat, dans **Disposition Conversation**) change l'aspect des messages en mode Conversation, avec un aperçu en direct. **Linéaire** (valeur par défaut) affiche des lignes façon chat. **Bulles** affiche des bulles façon messagerie.
 - **Custom bubble width** (largeur personnalisée des bulles, désactivé par défaut) définit la largeur maximale des bulles de la disposition **Bubbles** sur les grands écrans. Désactivé, une bulle s'arrête à une largeur de lecture d'environ 65 à 75 caractères par ligne. Active-le pour afficher le curseur **Bubble width** (largeur des bulles), de 40% à 100% de la zone de chat, avec 75% au départ ; à 100%, les bulles remplissent la ligne à côté de l'avatar. Les lignes **Linear** occupent déjà toute la largeur et ne changent pas.
 - **Custom message box width** (largeur personnalisée de la zone de message, désactivé par défaut) réduit la largeur de la zone de message en bas du chat et la centre. Active-le pour afficher le curseur **Message box width** (largeur de la zone de message), de 40% à 100% de la zone de chat, avec 75% au départ.
 - Les téléphones et les fenêtres de moins de 768 pixels de large conservent les largeurs par défaut pour ces deux réglages.
 - **Forme de l'avatar** vaut **Circular** ou **Square**. La taille de l'avatar ne change pas.
 - **Photos de profil sur téléphone** définit les images à côté des messages sur téléphone, dans tous les modes de chat. **Mini** (par défaut) place une petite image près de chaque nom, avant le nom d'un personnage et après le tien, pour que les messages gardent toute la largeur. **Complètes** conserve la colonne d'images, et **Désactivées** n'affiche aucune image. Les tablettes et les ordinateurs affichent toujours l'image complète.
-- **Conversation Theme** (thème de Conversation, dans **Arrière-plan Conversation**) définit un dégradé de deux couleurs derrière tous les chats Conversation. Les onglets **Dark** et **Light** gardent chacun leur propre dégradé. C'est la valeur par défaut de tous les chats Conversation, pas un réglage chat par chat.
+- **Thème de Conversation** (thème de Conversation, dans **Arrière-plan Conversation**) définit un dégradé de deux couleurs derrière tous les chats Conversation. Les onglets **Sombre** et **Clair** gardent chacun leur propre dégradé. C'est la valeur par défaut de tous les chats Conversation, pas un réglage chat par chat.
 
 Les interrupteurs du menu des swipes se trouvent dans **Paramètres → En discussion → Modification et swipes**.
 
@@ -182,23 +183,23 @@ Les interrupteurs du menu des swipes se trouvent dans **Paramètres → En discu
 | **Custom chat width** (largeur de chat personnalisée) | Définit ta propre largeur pour la colonne des messages. | Désactivé |
 | **Opacité du fond des messages de roleplay** | Baisse-la pour laisser l'arrière-plan transparaître à travers les bulles de message. Elle prend le pas sur les couleurs transparentes des fiches et des presets. | 90 % |
 | **Étirer les messages** | Chaque message occupe toute la largeur de la ligne, pour aligner les messages courts sur les longs. | Désactivé |
-| **Hide line under names** (masquer la ligne sous les noms) | Retire la fine ligne sous les noms. | Désactivé |
+| **Ligne sous les noms** | Affiche la fine ligne sous les noms. Activé par défaut. | Désactivé |
 
 **Avatars**
 
 | Réglage | Rôle | Par défaut |
 | --- | --- | --- |
-| Style d'avatar | **None**, **Small Circles**, **Small Rectangles**, **Glued Side Panel** ou **Faded Side Panel**, un portrait large qui se fond dans le message. Sur cet appareil uniquement. | **Small Circles** |
+| Style d'avatar | **Aucun**, **Petits cercles**, **Petits rectangles**, **Panneau latéral collé** ou **Panneau latéral estompé**, un portrait large qui se fond dans le message. Sur cet appareil uniquement. | **Petits cercles** |
 | **Avatars défilants** | Garde les avatars visibles pendant que tu fais défiler un long message. | Désactivé |
 | **Avatars alternés du narrateur**, **Bordures d'avatar du narrateur** | Règlent l'apparence de l'avatar du narrateur quand un seul narrateur parle pour un groupe : les images des membres défilent (alternance activée) ou s'affichent côte à côte (alternance désactivée). Sur un téléphone ou une tablette en orientation portrait, le nom du narrateur porte plutôt une petite image **N**. | |
 | **Échelle des avatars des messages** | De 75 % à 250 %. Sur cet appareil uniquement. | 100 % |
 | **Default sprite scale** (échelle par défaut des sprites) | De 50 % à 175 %. La taille de sprite propre à un chat reste prioritaire. | 100 % |
 
-**Visual Novel**
+**Roman visuel**
 
-**Visual Novel display** (affichage visual novel) affiche un paragraphe terminé à la fois, avec un portrait de dialogue et tes sprites (les images des personnages sur le plateau). Il définit l'affichage des nouveaux Roleplays et de ceux qui n'ont pas leur propre choix. **Auto-play VN paragraphs** (lecture automatique des paragraphes VN), avec le réglage **Paragraph delay** (délai entre paragraphes), **Dialogue portrait scale** (échelle du portrait de dialogue) et **Full-body sprite scale** (échelle des sprites en pied), règle la lecture.
+**Affichage Visual Novel** affiche un paragraphe terminé à la fois, avec un portrait de dialogue et tes sprites (les images des personnages sur le plateau). Il définit l'affichage des nouveaux Roleplays et de ceux qui n'ont pas leur propre choix. **Lecture automatique des paragraphes VN**, avec le réglage **Délai entre les paragraphes**, **Échelle du portrait de dialogue** et **Échelle des sprites en pied**, règle la lecture.
 
-**Afficher la réflexion dans les messages** et **Ne pas replier la réflexion** se trouvent dans **Settings → Chatting → Thinking** (Paramètres → Chat → Raisonnement).
+**Afficher la réflexion dans les messages** et **Ne pas replier la réflexion** se trouvent dans **Paramètres → En discussion → Raisonnement**.
 
 ## Onglet Game
 
@@ -207,10 +208,10 @@ Les interrupteurs du menu des swipes se trouvent dans **Paramètres → En discu
 - **Instantly reveal game text** (afficher instantanément le texte du jeu) supprime l'effet de saisie progressive.
 - **Mouse-wheel + click navigation** (navigation à la molette et au clic) permet d'avancer dans l'histoire avec la souris.
 - **Game narration speed** (vitesse de narration du jeu) et **Game auto-play segment delay** (délai entre les segments en lecture automatique) règlent la vitesse d'affichage et de progression du texte.
-- **Affichage des dialogues du jeu** : **Classic Dialogue Box** (valeur par défaut) affiche un segment, les lignes plus anciennes se trouvant dans **Logs** (journaux). **History Above Dialogue Box** affiche les segments précédents au-dessus de la boîte.
+- **Affichage des dialogues du jeu** : **Boîte de dialogue classique** (valeur par défaut) affiche un segment, les lignes plus anciennes se trouvant dans **Journaux**. **Historique au-dessus de la boîte de dialogue** affiche les segments précédents au-dessus de la boîte.
 - **Game text effects** (effets de texte du jeu, activé par défaut) anime les mots dramatiques, l'emphase en MAJUSCULES, les apartés et les balises d'effet de texte. Désactive-le pour un texte simple.
 
-La section **Illustrations du jeu** propose deux curseurs : **Dialogue portrait scale** (de 75 % à 175 %, 100 % par défaut) et **Full-body sprite scale** (de 75 % à 275 %, 135 % par défaut).
+La section **Illustrations du jeu** propose deux curseurs : **Échelle du portrait de dialogue** (de 75 % à 175 %, 100 % par défaut) et **Échelle des sprites en pied** (de 75 % à 275 %, 135 % par défaut).
 
 La section **Ressources du jeu** est décrite dans [Ressources de jeu](../game/game-assets.md).
 

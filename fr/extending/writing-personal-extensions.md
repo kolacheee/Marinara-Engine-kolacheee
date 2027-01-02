@@ -6,9 +6,9 @@ Le code que tu écris et importes toi-même est traité comme une **External ext
 
 ## Avant de commencer
 
-Les External extensions restent masquées tant que tu n'as pas franchi les deux étapes de sécurité décrites dans [Autoriser les imports tiers](personal-extensions.md#allow-third-party-imports) : `ENABLE_EXTERNAL_EXTENSIONS=true` dans `.env`, et **Allow third-party extension imports** (autoriser les imports d'extensions tierces) sous **Settings → Advanced → Danger zone** (Paramètres → Avancé → Zone de danger).
+Les External extensions restent masquées tant que tu n'as pas franchi les deux étapes de sécurité décrites dans [Autoriser les imports tiers](personal-extensions.md#allow-third-party-imports) : `ENABLE_EXTERNAL_EXTENSIONS=true` dans `.env`, et **Autoriser l'import d'extensions tierces** sous **Paramètres → Avancé → Sécurité**.
 
-L'importation et la gestion des extensions nécessitent aussi un accès localhost ou le secret d'administration. Depuis un téléphone, une adresse LAN ou un navigateur distant, définis `ADMIN_SECRET` sur le serveur et saisis la même valeur dans **Settings → Advanced → Server & updates → Admin access** (Paramètres → Avancé → Serveur et mises à jour → Accès administrateur).
+L'importation et la gestion des extensions nécessitent aussi un accès localhost ou le secret d'administration. Depuis un téléphone, une adresse LAN ou un navigateur distant, définis `ADMIN_SECRET` sur le serveur et saisis la même valeur dans **Paramètres → Avancé → Sécurité**.
 
 Choisis l'environnement le moins puissant qui suffit à la tâche :
 
@@ -94,10 +94,10 @@ Utilise ce fichier `extension.css` pour mettre en forme la fenêtre iframe restr
 
 Importe ensuite l'extension et exécute-la :
 
-1. Ouvre **Settings → Addons → External extensions** (Paramètres → Modules complémentaires → Extensions externes).
+1. Ouvre **Bibliothèque → Extensions → Extensions externes**.
 2. Choisis **Import extension folder** (importer un dossier d'extension) et sélectionne `Hello Panel`, ou compresse le dossier et importe le fichier ZIP avec **Import extension file** (importer un fichier d'extension).
 3. Ouvre le brouillon désactivé et examine son manifeste et son code JavaScript.
-4. Choisis **Enable** (activer), vérifie l'empreinte affichée et choisis **Run exact code** (exécuter ce code exact).
+4. Choisis **Examiner et exécuter** et approuve l'empreinte exacte affichée.
 5. Ouvre le menu Extensions et sélectionne **Hello Panel**.
 
 Le même exemple exécutable se trouve dans le dépôt, sous `docs/examples/personal-extensions/browser-minimal/`.
@@ -325,7 +325,7 @@ Si une External extension dépend d'un accès au DOM de l'hôte, elle peut deman
 
 **Full page access n'est pas une capacité du bac à sable.** Le JavaScript et le CSS approuvés s'exécutent à l'intérieur de la page de Marinara. Ce code peut lire ou modifier tout ce qui est visible dans la session de navigateur en cours, inspecter les chats et les fiches, utiliser le stockage du navigateur, lancer des requêtes réseau et appeler les API de Marinara de même origine. Ses pouvoirs sur la page équivalent en pratique à du code collé dans la console du navigateur. Les brouillons de Professor Mari ne peuvent pas le demander.
 
-Les extensions avec accès complet à la page devraient utiliser `marinara.fetch(...)` pour les requêtes réseau. Cette fonction a la même signature et le même résultat que `window.fetch`, tout en permettant à **Paramètres → Modules → Extensions externes** d'afficher le nombre de requêtes de l'extension pour la session, les octets transférés rapportés par les réponses, le débit récent de requêtes et un avertissement de trafic élevé prolongé. L'appel direct à `window.fetch` reste disponible, car l'accès complet à la page est du code de page de confiance, mais ces requêtes ne peuvent pas être attribuées à l'extension.
+Les extensions avec accès complet à la page devraient utiliser `marinara.fetch(...)` pour les requêtes réseau. Cette fonction a la même signature et le même résultat que `window.fetch`, tout en permettant à **Bibliothèque → Extensions → Extensions externes** d'afficher le nombre de requêtes de l'extension pour la session, les octets transférés rapportés par les réponses, le débit récent de requêtes et un avertissement de trafic élevé prolongé. L'appel direct à `window.fetch` reste disponible, car l'accès complet à la page est du code de page de confiance, mais ces requêtes ne peuvent pas être attribuées à l'extension.
 
 Marinara traite l'ancienne enveloppe v1 `kind: "marinara.extension"`, dépourvue de champ `capabilities` explicite, comme un package antérieur au bac à sable et lui attribue **Full page access** à l'importation. Les packages anciens comme WeatherTweaker rejoignent ainsi le bon parcours d'examen, au lieu d'échouer en silence dans un Worker. Un package moderne qui emploie cette enveloppe mais veut l'environnement sûr doit inclure `"capabilities": []`.
 
@@ -436,13 +436,13 @@ L'historique des révisions, la restauration, la suppression et la récupératio
 | Symptôme | Vérification |
 | --- | --- |
 | Les contrôles d'importation externe sont absents | Effectue les deux étapes de sécurité External extension décrites plus haut |
-| La gestion indique que localhost ou Admin access est requis | Configure `ADMIN_SECRET` et enregistre-le sous **Admin access** |
+| La gestion indique que localhost ou Admin access est requis | Configure `ADMIN_SECRET` et enregistre-le sous **Paramètres → Avancé → Sécurité** |
 | L'importation ne trouve aucune extension | Vérifie `manifest.json` et ses chemins relatifs ; Server nécessite du JS, tandis que Browser nécessite du CSS ou du JS |
 | L'extension se désactive après une modification | C'est normal : examine et approuve la nouvelle empreinte exacte |
 | Le code Browser ne peut pas utiliser `document`, `window`, `fetch` ou le stockage local | C'est normal dans le bac à sable sûr ; utilise les API intermédiaires documentées |
 | Server extension est indisponible | Utilise Seatbelt sous macOS ou Linux avec Bubblewrap, ou passe à une Browser extension |
 | Browser extension lève une exception | Ouvre les outils de développement du navigateur ; `marinara.log` et les erreurs de démarrage portent le nom de l'extension |
-| Server extension lève une exception | Vérifie son état dans **Settings → Addons** et le journal du serveur Marinara |
+| Server extension lève une exception | Vérifie son état dans **Bibliothèque → Extensions** et le journal du serveur Marinara |
 
 Le CSS, le stockage privé, les archives importées et les messages d'exécution conservent des limites de sécurité distinctes. Marinara devrait signaler la limite qui a rejeté un package au lieu de présenter le problème comme un échec d'exécution.
 

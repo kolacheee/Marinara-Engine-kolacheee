@@ -70,7 +70,7 @@ Zwei Schaltflächen helfen bei der Verwaltung:
 - **Hybrid**: eine Mischung aus Sätzen und Tags. Eine sichere Allroundwahl.
 - **Danbooru tags**: kurze, kommagetrennte Tags im Danbooru-Stil. Ideal für Anime-Checkpoints auf SDXL-Basis wie Illustrious, Pony und NovelAI.
 - **Tags**: kurze, kommagetrennte Schlüsselwörter ohne die Danbooru-Konvention.
-- **Natural language**: schlichte Sätze. Ideal für Modelle, die Fließtext lesen, etwa DALL-E und Z-Image-Turbo-Modelle.
+- **Natürliche Sprache**: schlichte Sätze. Ideal für Modelle, die Fließtext lesen, etwa GPT Image und Z-Image-Turbo-Modelle.
 - **Aus**: behält den zusammengesetzten Prompt-Text in seiner ursprünglichen Reihenfolge bei, auch wiederholte Tags. Wähle dies, wenn dein Bildmodell genaue Tag-Abfolgen braucht.
 
 ### Prompt-Grammatik: Aus
@@ -89,9 +89,9 @@ Mit **Aus** behält Illustrator deine eingestellten **Illustration**-Tags bei, a
 
 Du kannst die Grammatik **Aus** auch für ein Profil wählen, das Stil-Tags hinzufügt. Das eingebaute Profil **Aus** lässt außerdem seine Stilfelder leer. Deine gespeicherten Profile behalten ihre bisherige Grammatik, bis du sie änderst.
 
-## Die Test bench
+## Die Testumgebung
 
-Die **Test bench** (Testlabor) im Editor für Style Profiles zeigt dir vorab genau, was Marinara verschicken würde, ohne dass ein echtes Bild entsteht.
+Die **Testumgebung** im Editor für Style Profiles zeigt dir vorab genau, was Marinara verschicken würde, ohne dass ein echtes Bild entsteht.
 
 1. Wähl eine **Image kind** (Bildart, zum Beispiel Porträt oder Hintergrund).
 2. Tipp einen groben Prompt in **Sample input** (Beispieleingabe).
@@ -105,7 +105,7 @@ Bevor eine Bildanfrage Marinara verlässt, stellt es deinen Prompt mit dem aktiv
 
 - entfernt beinahe doppelte Tags, etwa ein wiederholtes Qualitäts-Tag;
 - verschiebt einfache Negativ-Formulierungen wie „avoid text“ oder „no watermark“ in den negativen Prompt;
-- behält bei Hintergrund-, Illustrations- und Selfie-Bildern deine eigene Formulierung bei, destilliert deine Wörter bei Porträt-, Avatar- und Sprite-Bildern aber zu kurzen visuellen Tags, die er erkennt; und
+- behält deine eigene Formulierung bei, außer bei Avatar-Bildern: Dort bleiben nur kurze visuelle Tags erhalten, die er erkennt, sofern die Grammatik nicht **Natürliche Sprache** ist; und
 - fügt die Tags des Profils für die Bildart hinzu, die gerade entsteht.
 
 ## Beispiel: vorher und nachher
@@ -119,16 +119,16 @@ masterpiece, masterpiece, red-haired knight, no watermark
 Die Test bench zeigt daraufhin diesen **Final positive prompt**:
 
 ```
-detailed eyes, solo, upper body, portrait, looking at viewer, anime screencap, masterpiece, best quality, absurdres
+masterpiece, best quality, absurdres, anime screencap, detailed eyes, solo, portrait, upper body, looking at viewer, red-haired knight
 ```
 
 Drei Dinge sind passiert:
 
 - „no watermark“ ist aus dem positiven Prompt in den **Final negative prompt** gewandert. Der Bereinigungshinweis zählt diese Änderung mit.
-- Das Profil hat seine eigenen Stil-Tags, seine Porträt-Tags pro Bildart und seine Qualitäts-Tags ergänzt. Das „masterpiece“ im Ergebnis stammt aus den Tags des Profils, nicht aus deiner Eingabe.
-- Deine Wörter wurden destilliert. Bei Porträts behält der Compiler nur Fragmente, die er als eindeutige visuelle Hinweise erkennt. „red-haired knight“ gehört nicht dazu und fiel deshalb weg.
+- Das Profil hat seine eigenen Qualitäts- und Stil-Tags ergänzt, dann seine Porträt-Tags für die Bildart. Das „masterpiece“ im Ergebnis stammt aus den Tags des Profils. Deine beiden eingegebenen Kopien wurden als Duplikate entfernt.
+- Deine eigenen Wörter „red-haired knight“ blieben so erhalten, wie du sie eingegeben hast.
 
-Verschwinden bei Porträt, Avatar oder Sprite die Wörter zum Motiv, probier stattdessen die Bildart **illustration**. Sie behält deine eigene Formulierung bei.
+Verschwinden bei einem Avatar die Wörter zum Motiv, probier stattdessen ein Profil mit der Grammatik **Natürliche Sprache**. Diese Grammatik behält deine eigene Formulierung bei.
 
 ## Rangfolge der Einstellungen: Chat, Verbindung, dann global
 

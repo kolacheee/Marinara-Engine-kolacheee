@@ -1,6 +1,6 @@
 # Criando e editando personagens
 
-O card de personagem é o arquivo que define um personagem de IA: quem ele é, como fala, qual é a aparência dele e como começa um chat com ele. Você escreve o card no Character Editor (editor de personagem). A IA lê os campos do card a cada resposta, então um texto claro e específico deixa o personagem mais coerente.
+O card de personagem é o arquivo que define um personagem de IA: quem ele é, como fala, qual é a aparência dele e como começa um chat com ele. Você escreve o card no editor de personagem. A IA lê os campos do card a cada resposta, então um texto claro e específico deixa o personagem mais coerente.
 
 <a id="create-a-character"></a>
 
@@ -13,11 +13,11 @@ O card de personagem é o arquivo que define um personagem de IA: quem ele é, c
 5. Escreva uma **Descrição** (quem o personagem é) e uma **Primeira mensagem** (como um chat de Roleplay começa). Ambas são opcionais aqui.
 6. Clique em **Salvar** no topo. Nada é salvo antes disso.
 
-O personagem é salvo, e o Character Editor completo abre no lugar dele para todo o resto: saudações, lorebook, imagens e mais. Clique em **Salvar** de novo depois de mudar qualquer coisa ali.
+O personagem é salvo, e o editor de personagem completo abre no lugar dele para todo o resto: saudações, lorebook, imagens e mais. Clique em **Salvar** de novo depois de mudar qualquer coisa ali.
 
 Se você sair do personagem novo antes de clicar em **Salvar**, o aplicativo pergunta se deseja salvá-lo. No layout clássico, **Novo personagem** abre a janela **Criar personagem**.
 
-Se você já tem um arquivo de card, clique em **Importar** em vez disso. Veja [Importar e exportar cards de personagem](import-export.md). Para encontrar personagens feitos por outras pessoas, clique em **Navegar on-line**. Veja [Card Browser](bot-browser.md).
+Se você já tem um arquivo de card, clique em **Importar / Exportar** em vez disso. Veja [Importar e exportar cards de personagem](import-export.md). Para encontrar personagens feitos por outras pessoas, clique em **Navegar on-line**. Veja [Card Browser](bot-browser.md).
 
 <a id="start-a-chat-with-your-character"></a>
 
@@ -29,9 +29,9 @@ Se o topo mostrar **Alterações não salvas**, **Chat** salva o card primeiro, 
 
 Você também pode escolher o personagem quando começar um chat. Veja [Roleplay Mode: primeiros passos](../roleplay/getting-started.md) ou [Conversation Mode: primeiros passos](../conversation/getting-started.md).
 
-## O Character Editor de relance
+## O editor de personagem de relance
 
-O Character Editor abre como uma página em sua própria aba. O caminho no topo mostra **Biblioteca › Personagens ›** e o nome do personagem; clique em **Personagens** para voltar à biblioteca.
+O editor de personagem abre como uma página em sua própria aba. O caminho no topo mostra **Biblioteca › Personagens ›** e o nome do personagem; clique em **Personagens** para voltar à biblioteca.
 
 O topo da página contém os controles que você mais usa:
 
@@ -58,7 +58,7 @@ No tablet ou em uma janela estreita, a imagem fica pequena, ao lado do comentár
 
 <a id="the-inspector-on-a-very-wide-window"></a>
 
-### O Inspetor em uma janela muito larga
+### O inspetor em uma janela muito larga
 
 Em uma janela muito larga (cerca de 2.560 pixels ou mais, com a barra lateral direita aberta), os campos do card mantêm uma largura confortável para leitura, e um **Inspetor** aparece ao lado deles. Ele tem quatro abas:
 
@@ -89,7 +89,7 @@ As seções abaixo explicam **Detalhes**, **Card**, **Imagens**, **Voz** e **Ava
 
 **Imagens** reúne as opções de aparência do personagem nas imagens. Os botões no topo levam a cada parte:
 
-- **Ficha de personagem**: uma imagem de referência do personagem. Clique em **Gerenciar** para criar, enviar ou escolher uma e ative **Usar como imagem de referência** para dar preferência a ela em vez do avatar ao gerar imagens. Veja [Ficha de personagem](sprites.md#character-sheet).
+- **Ficha de personagem**: uma imagem de referência do personagem. Clique em **Gerenciar** para criar, enviar ou escolher uma e ative **Usar como referência para ilustrações** para dar preferência a ela em vez do avatar ao gerar imagens. Veja [Ficha de personagem](sprites.md#character-sheet).
 - **Instruções para selfies**: orientações opcionais para as selfies deste personagem no Conversation, como estilo de câmera ou expressões. Noodle e Slurp também podem usá-las quando você ativa essa opção nas configurações deles. Veja [Selfies](../conversation/selfies.md).
 - **Sprites**: expressões, sprites de corpo inteiro e clipes de chamada. Veja [Sprites de personagem](sprites.md).
 - **Galeria**: imagens e vídeos guardados com o personagem. Veja [Galerias de personagem e de persona](galleries.md).
@@ -173,12 +173,22 @@ Antes de começar: configure uma conexão de texto que funcione. Veja [Conectand
 
 1. Escreva no campo as ideias que deseja manter, como `smart, scientist, handsome`, ou deixe-o vazio.
 2. Preencha os outros campos do card que a IA deve usar como referência. Você não precisa salvar antes.
-3. Clique na varinha do campo. Marinara pede de 100 a 300 palavras para esse campo (de 40 a 150 para **Personalidade**, que é um resumo conciso), usando o seu texto como ponto de partida. A dica da varinha mostra a faixa. Exemplo de diálogo pede trocas de exemplo. **Primeira mensagem** e cada **Saudação alternativa** pedem uma mensagem de abertura que deixa a sua resposta em aberto. **Resumo público** não tem faixa de palavras: a varinha reescreve o restante do card sem as partes privadas, então o tamanho acompanha o do card. Na aba **Tags de imagem** de **Aparência**, a varinha transforma a aparência do card em uma linha de tags de imagem. Veja [Tags de imagem com a varinha](#image-tags-from-the-wand).
-4. Edite o resultado e clique em **Save**.
+3. Clique na varinha do campo. Marinara escreve esse campo usando o seu texto como ponto de partida. O tamanho acompanha a quantidade de informações do seu texto e do card. Se o campo tem um formato, como uma lista ou linhas com rótulos, ou se o texto pede um formato, a varinha o segue.
+4. Edite o resultado e clique em **Salvar**. Para recuperar o texto anterior, clique em **Desfazer** na mensagem que aparece quando a varinha termina.
 
-A varinha usa a sua conexão de texto padrão para agentes ou, se não houver uma, a sua conexão de texto padrão. Uma conexão de reserva de agentes configurada continua valendo.
+Algumas varinhas escrevem outra coisa:
 
-A varinha substitui apenas o campo escolhido no seu rascunho não salvo. Se a geração falhar, o seu texto continua lá. Se você editar esse campo enquanto espera, ou mudar para outro card, um resultado atrasado não sobrescreve o seu trabalho. Você não precisa da Professor Mari para usar a varinha.
+| Campo | O que a varinha escreve |
+| --- | --- |
+| **Resumo** | Uma ou duas frases a partir do nome, da **Descrição**, da **Personalidade**, da **História do personagem** e do **Cenário** do card. Elas substituem o texto do campo. |
+| **Exemplo de diálogo** | Duas ou três trocas curtas de exemplo. |
+| **Primeira mensagem** e **Saudação alternativa** | Uma mensagem de abertura de um a três parágrafos que deixa a sua resposta em aberto. Em uma **Saudação alternativa** vazia, ela começa em uma situação diferente das outras saudações. |
+| **Resumo público** | O restante do card sem as partes privadas. |
+| **Tags de imagem** em **Aparência** | Uma linha de tags de imagem. Veja [Tags de imagem com a varinha](#image-tags-from-the-wand). |
+
+A varinha usa o modelo com a tarefa **Agentes** em **Conexões** ou o modelo **Principal** se não houver um. Se esse modelo falhar, o que você definiu em **Se falhar** assume.
+
+A varinha substitui apenas o campo escolhido no seu rascunho não salvo. Se a geração falhar, o seu texto continua lá. Se você editar esse campo enquanto espera, ou mudar para outro card, um resultado atrasado não sobrescreve o seu trabalho. **Desfazer** também não altera um campo que você mudou depois da varinha. Você não precisa da Professor Mari para usar a varinha.
 
 <a id="image-tags-from-the-wand"></a>
 
@@ -208,31 +218,31 @@ Assim que o personagem tem um avatar, uma ferramenta de recorte do avatar aparec
 
 Antes de começar: adicione uma conexão de geração de imagens. O botão de avatar por IA só aparece quando você tem uma. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
-1. Passe o mouse sobre o quadro do avatar e clique no botão de varinha. A janela **Generate Character avatar** abre.
-2. Escolha uma **Image Generation Connection** (conexão de geração de imagens).
-3. Confira ou edite o **Avatar Prompt**. Ele parte das **Tags de imagem** de **Appearance** quando **Usar nos prompts de imagem** está marcado e elas estão preenchidas. Caso contrário, usa **Appearance**, depois **Description** e depois **Personality**, o primeiro que tiver texto.
-4. Se o card já tiver um avatar, você pode marcar **Use current avatar as a reference**. Se ele tiver uma [ficha de personagem](sprites.md#character-sheet), você pode marcar **Usar a ficha de personagem como referência** e deixar o prompt vazio.
+1. Passe o mouse sobre o quadro do avatar e clique no botão de varinha. A janela **Gerar o avatar do personagem** abre.
+2. Escolha uma **Conexão de geração de imagens**.
+3. Confira ou edite o **Prompt do avatar**. Ele parte das **Tags de imagem** de **Aparência** quando **Usar nos prompts de imagem** está marcado e elas estão preenchidas. Caso contrário, usa **Aparência**, depois **Descrição** e depois **Personalidade**, o primeiro que tiver texto.
+4. Se o card já tiver um avatar, você pode marcar **Usar o avatar atual como referência**. Se ele tiver uma [ficha de personagem](sprites.md#character-sheet), você pode marcar **Usar a ficha de personagem como referência** e deixar o prompt vazio.
 5. Clique em **Generate**. Para tentar de novo, clique em **Regenerate**.
-6. Clique em **Use Avatar** quando gostar do resultado.
+6. Clique em **Usar o avatar** quando gostar do resultado.
 
 O tamanho da imagem vem da tela **Retratos** em **Biblioteca → Configurações de chat → Configurações de imagem → Telas**. O padrão é 1024 por 1024. Se **Revisar prompts antes de enviar** estiver ativado, uma etapa de revisão do prompt aparece antes de cada pedido.
 
 ## Voz
 
-**Voz** define como o personagem soa quando o Text to Speech (texto para fala) lê as mensagens dele em voz alta.
+**Voz** define como o personagem soa quando a conversão de texto em fala lê as mensagens dele em voz alta.
 
 - **Voice**. A voz deste personagem. Uma mudança é salva na hora, sem **Save**. É a mesma configuração da linha deste personagem nas configurações da tarefa **Voice** em **Connections**. Deixe em branco para usar a voz padrão. Se outro card com nome correspondente tem uma voz (por exemplo, se este card é uma cópia dele em um universo alternativo, ou AU), o campo vazio mostra o nome dessa voz, porque este card também a usa.
 - **Preview** (ouvir). Toca uma frase curta com essa voz. A frase diz o nome do personagem, ou o **Phonetic name**, quando houver um definido.
 - **Phonetic name**. Uma grafia opcional, usada apenas para corrigir a pronúncia. Ele faz parte do card, então clique em **Save** para mantê-lo.
 
-Se o Text to Speech estiver desligado, ou se todos os personagens compartilharem uma única voz, uma observação curta substitui o campo **Voice**. Com uma única voz compartilhada, a observação oferece **Use a voice per character** (usar uma voz por personagem). **Open Text to Speech settings** (abrir as configurações de Text to Speech) abre as configurações da tarefa **Voice** em **Connections**. Veja [Configuração de Text to Speech (TTS)](../media/tts-setup.md).
+Se a conversão de texto em fala estiver desligada, ou se todos os personagens compartilharem uma única voz, uma observação curta substitui o campo **Voz**. Com uma única voz compartilhada, a observação oferece **Usar uma voz por personagem**. **Abrir as configurações de Conversão de texto em voz** abre as configurações da tarefa **Voz** em **Conexões**. Veja [Configuração de Text to Speech (TTS)](../media/tts-setup.md).
 
 ## Avançado
 
 **Avançado** reúne controles de prompt. Deixe-os vazios em um personagem comum. Eles valem nos modos Conversation, Roleplay e Game. No Conversation e no Game, o preset fornece só o prompt do modo (o prompt de Conversation ou de Game). Ele não desativa as Instruções pós-histórico nem o Prompt de profundidade do personagem.
 
 - **Prompt de sistema**. Instruções específicas do personagem, acrescentadas pelo bloco de personagem do preset ativo, pelo contexto de personagem de Conversation ou pelo card de personagem de Game. Isso não substitui o prompt de sistema principal do chat, exceto como no SillyTavern: em um chat de Roleplay com um personagem, um Prompt do sistema que contém `{{original}}` substitui o **Prompt principal** do preset, com `{{original}}` representando o texto do Prompt principal.
-- **Post-History Instructions**. Texto colocado depois do histórico do chat, logo antes de a IA escrever, como "Stay in character".
+- **Instruções pós-histórico**. Texto colocado depois do histórico do chat, logo antes de a IA escrever, como "Stay in character".
 - **Prompt de profundidade**. Texto inserido no histórico do chat. **Profundidade** é quantas mensagens para trás: 0 fica logo depois da mensagem mais recente. O padrão é 4. **Papel** é **Sistema**, **Usuário** ou **Assistente**. O padrão é Sistema. Com **Pós-processamento de mensagens** em **Mesclar mensagens do mesmo papel** (o padrão), um prompt de profundidade de Sistema é enviado dentro da mensagem depois da qual ele fica, sua ou da IA; veja [Espiar o prompt](../chats/peek-prompt.md).
 
 A seção **Regex scripts** guarda scripts de busca e substituição só deste personagem. Veja [Scripts de regex](../extending/regex-scripts.md).
@@ -241,11 +251,11 @@ A seção **Regex scripts** guarda scripts de busca e substituição só deste p
 
 ## Use um campo alternativo em chats selecionados
 
-Um campo alternativo dá ao mesmo personagem outra descrição, aparência, história ou outro detalhe nos chats escolhidos, enquanto todos os outros mantêm o original. Cada um dos oito campos do card tem **Adicionar campo alternativo** abaixo dele. Um campo que você ainda não adicionou não tem esse botão: primeiro clique no botão **+** dele no fim da seção **Card** (por exemplo, **+ História do personagem**).
+Um campo alternativo dá ao mesmo personagem outra descrição, aparência, história ou outro detalhe nos chats escolhidos, enquanto todos os outros mantêm o original. **Descrição**, **Personalidade**, **História do personagem**, **Cenário**, **Resumo público**, **Aparência** e **Exemplo de diálogo** têm **Adicionar campo alternativo** abaixo dele. Um campo que você ainda não adicionou não tem esse botão: primeiro clique no botão **+** dele no fim da seção **Card** (por exemplo, **+ História do personagem**).
 
 1. Clique em **Adicionar campo alternativo** abaixo do campo que deseja variar. Marinara copia o texto do campo para uma nova alternativa.
 2. Opcional: clique no título dela, como **Alternativa 1 de História do personagem**, e digite um nome, como `Young`. Os nomes têm até 60 caracteres. Deixe o nome vazio para manter o título numerado.
-3. Edite a alternativa. Ela tem a própria varinha, que usa o texto da alternativa como ponto de partida e não muda o campo original.
+3. Edite a alternativa. Ela tem a própria varinha, que usa o texto e o nome da alternativa como ponto de partida e não muda o campo original. Sem texto nem nome, ela escreve uma versão diferente do original e das outras alternativas.
 4. Abra **Active in 0 chats** (ativo em 0 chats) e marque os chats que devem usá-la. Só aparecem os chats que incluem este personagem.
 5. Clique em **Save**.
 
@@ -258,7 +268,7 @@ Regras:
 - Uma alternativa vazia limpa esse campo nos chats dela.
 - Uma alternativa de **Aparência** tem as próprias abas **Prosa** e **Tags de imagem**, com suas próprias **Tags a evitar**. Nos chats dela, suas tags e tags a evitar substituem as do card. Com as tags vazias ou desmarcadas, os prompts de imagem usam a prosa da alternativa, nunca as tags do card. Uma alternativa nova também copia as tags do card. A aba **Tags de imagem** tem sua própria varinha, que lê a prosa e as tags da alternativa.
 - As substituições de cenário e de aparência para imagens específicas do chat continuam tendo prioridade.
-- Alternativas de **Summary** continuam sendo metadados e não são enviadas para a IA.
+- **Resumo** não tem alternativas. As que você criou em uma versão anterior continuam no card e nas exportações dele, mas nada as usa.
 - Se o personagem sair de um chat, a atribuição naquele chat fica suspensa e volta a valer quando você adicionar o personagem de novo.
 - Exportar, importar e duplicar cards e converter entre personagens e personas mantém o texto alternativo, mas limpa as marcações de chats. Backups do perfil completo mantêm as marcações.
 
@@ -296,7 +306,7 @@ Outros controles do painel:
 
 ## Revise as atualizações de card propostas por um agente
 
-Em um chat de Roleplay, um agente opcional pode sugerir pequenas edições nos campos do card com base na cena. A janela **Review Character Card Updates** abre para você decidir o que fica. Para cada edição proposta:
+Em um chat de Roleplay, um agente opcional pode sugerir pequenas edições nos campos do card com base na cena. A janela **Revisar as atualizações do card de personagem** abre para você decidir o que fica. Para cada edição proposta:
 
 - **Aprovar** aplica a edição e acrescenta uma entrada ao histórico de versões. O número de versão continua como está.
 - **Regenerate** pede ao agente que tente de novo.

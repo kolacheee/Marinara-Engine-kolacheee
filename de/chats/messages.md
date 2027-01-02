@@ -24,17 +24,18 @@ Die Schaltflächen sind Symbole. Ihre Beschriftungen stehen unten. Manche ersche
 | **Delete** | Löscht die Nachricht. |
 | **Translate** / **Hide translation** (Übersetzen / Übersetzung ausblenden) | Übersetzt die Nachricht in deine Sprache und blendet die Übersetzung danach wieder aus. |
 | **Add reaction** (Reaktion hinzufügen) | Öffnet eine Emoji-Auswahl. Nur in Conversation. |
-| **Change speaker** (Sprecher ändern) | Nur in Gruppenchats. Ordnet eine KI-Nachricht einem anderen Charakter zu, in Roleplay auch dem Erzähler. Siehe [Ändern, wer eine Nachricht gesagt hat](#change-who-said-a-message). |
+| **Sprecher ändern** | Nur in Gruppenchats. Ordnet eine KI-Nachricht einem anderen Charakter zu, in Roleplay auch dem Erzähler. Siehe [Ändern, wer eine Nachricht gesagt hat](#change-who-said-a-message). |
 | **Hide from AI** / **Unhide from AI** (vor der KI verbergen / wieder für die KI sichtbar machen) | Schickt diese Nachricht nicht mehr an das Modell oder wieder mit. In einem Roleplay-Gruppenchat heißt der Eintrag **Wähle, vor wem dies verborgen wird** und öffnet eine Charakterauswahl. |
 | **Bookmark, pin or note** (Lesezeichen, anheften oder Notiz) | Setzt ein Lesezeichen auf die Nachricht, heftet sie an, damit sie auch jenseits des Verlaufslimits im Prompt bleibt (bis zu 10 pro Chat), oder fügt eine **Private note** (private Notiz) hinzu. Das Modell sieht eine Notiz nie, es sei denn, du schaltest **Erzähler sieht die Notiz** ein. Das funktioniert in Chats mit einem Charakter und in Gruppenchats mit einzelnen Antworten. |
+| **Masken** | Nur in Roleplay, wenn der Befehl **Masken** eingeschaltet ist. Zeigt die Wahrheit hinter den maskierten Formulierungen der Nachricht, damit du sie lesen, ändern oder entfernen kannst. Siehe [Eine Wahrheit hinter einer Formulierung verbergen](../roleplay/commands.md#hide-a-truth-behind-a-phrase). |
 | **Branch from here** (ab hier verzweigen) | Kopiert den Chat bis zu dieser Nachricht in eine neue Verzweigung. Nicht in Szenen-Chats. |
 | **Clone from here** (ab hier klonen) | Kopiert einen Szenen-Chat bis zu dieser Nachricht in ein neues Roleplay. Nur in Szenen-Chats. |
 | **Peek prompt** (Prompt einsehen) | Zeigt genau den Prompt für diese Antwort. Nur bei der neuesten KI-Nachricht. |
 | **Stored guidance** (gespeicherte Vorgabe) | Zeigt die Vorgabe, die diese Antwort gelenkt hat. Nur bei Antworten, die mit einer Vorgabe oder per Impersonate entstanden sind. |
 | **View model thoughts** (Gedanken des Modells anzeigen) | Öffnet die verborgene Gedankenspur des Modells. Nur wenn das Modell eine zurückgegeben hat. |
 | **Show original before rewrite** / **Show rewritten version** (Original vor der Überarbeitung anzeigen / überarbeitete Fassung anzeigen) | Wechselt zwischen ursprünglichem und überarbeitetem Text, wenn ein Agent (ein Helfer, der neben den Antworten mitläuft) die Nachricht umgeschrieben hat. |
-| **Mark as new start** (als neuen Anfang markieren) | Nur in Roleplay. Lässt das Gedächtnis des Modells für diesen Chat bei dieser Nachricht beginnen, wenn Advanced Memory (die Langzeitgedächtnis-Funktion von Marinara) eingeschaltet ist. Siehe [Advanced Memory](../agents/memory.md). |
-| **Pause speaking** / **Resume speaking** / **Restart speaking** (Sprachausgabe anhalten / fortsetzen / neu starten) | Steuert die gesprochene Audioausgabe, wenn Text to Speech (eine Stimme liest Nachrichten vor) eingeschaltet ist und gerade spricht. |
+| **Als neuen Anfang markieren** | Nur in Roleplay. Lässt das Gedächtnis des Modells für diesen Chat bei dieser Nachricht beginnen, wenn Advanced Memory (die Langzeitgedächtnis-Funktion von Marinara) eingeschaltet ist. Siehe [Advanced Memory](../agents/memory.md). |
+| **Sprechen pausieren** / **Sprechen fortsetzen** / **Sprechen neu starten** (Sprachausgabe anhalten / fortsetzen / neu starten) | Steuert die gesprochene Audioausgabe, wenn Text to Speech (eine Stimme liest Nachrichten vor) eingeschaltet ist und gerade spricht. |
 
 Mehr dazu: [Peek Prompt](peek-prompt.md), [Chat-Verzweigungen](branches.md), [Szenen](../roleplay/scenes.md) (ein Szenen-Chat ist ein kurzes Roleplay, das von einem Chat abzweigt), [Nachrichtenübersetzung](../integrations/message-translation.md), [Text to Speech (TTS) einrichten](../media/tts-setup.md), [Geführte Generierung und Impersonate](guided-and-impersonate.md), [private Notizen](../roleplay/commands.md#your-private-notes).
 
@@ -68,15 +69,13 @@ Mit zwei Einstellungen unter **Einstellungen → Chatten → Bearbeiten & Swipes
 | **Delete more** (mehr löschen) | Wählt diese Nachricht und alle darunter aus und öffnet die Auswahlleiste. |
 | **Cancel** | Schließt das Dialogfenster. |
 
-In der Auswahlleiste fügst du Nachrichten per Klick hinzu. **Select all messages above** (alle Nachrichten darüber auswählen) und **Select all messages below** (alle Nachrichten darunter auswählen) erweitern die Auswahl, **Unselect all** (Auswahl aufheben) leert sie, und **Delete selected** (ausgewählte löschen) entfernt die ausgewählten Nachrichten. Die Leiste zeigt, wie viele ausgewählt sind.
-
-Systemnachrichten wie die Zeile „joined the chat“ löschst du mit einem Klick, ganz ohne Dialogfenster.
+Klick in der Auswahlleiste auf Nachrichten, um sie hinzuzufügen. **Alle Nachrichten darüber auswählen** und **Alle Nachrichten darunter auswählen** erweitern die Auswahl, **Auswahl aufheben** leert sie, und **Ausgewählte löschen** löscht die ausgewählten Nachrichten. Die Leiste zeigt, wie viele ausgewählt sind.
 
 Gelöschte Nachrichten landen im Papierkorb des Chats. Um eine zurückzuholen, klick im Hinweis auf **Rückgängig** oder nutze innerhalb von 30 Tagen **Wiederherstellen** im Tab **Papierkorb** der Nachrichtensuche des Chats.
 
 ## Swipes: alternative Antworten
 
-Ein Swipe ist eine Fassung einer KI-Antwort. Eine Nachricht kann mehrere davon enthalten, sodass du Antworten vergleichen und die behalten kannst, die dir gefällt. Sobald eine Nachricht zwei oder mehr hat, erscheint eine Swipe-Steuerung. Sie zeigt den aktiven Swipe und die Gesamtzahl, etwa „2/4“.
+Ein Swipe ist eine Version einer KI-Antwort. Eine Nachricht kann mehrere enthalten, damit du Antworten vergleichen und die behalten kannst, die dir gefällt. In Conversation und Roleplay haben KI-Antworten eine Swipe-Steuerung, die den aktiven Swipe und die Gesamtzahl anzeigt, etwa „2/4“. Soll sie erst erscheinen, wenn eine Nachricht mindestens zwei Swipes hat, schalte **Swipe-Menü immer anzeigen** unter **Einstellungen → Darstellung** aus.
 
 - **Previous swipe** (voriger Swipe) und **Next swipe** (nächster Swipe) blättern durch die Swipes.
 - Das Zahlenfeld springt zu einem Swipe. Tipp eine Nummer ein und drück <kbd>Enter</kbd>. Seine Beschriftung lautet **Jump to swipe 1-N**.
@@ -99,6 +98,12 @@ Im neuen Layout auf einem Handy oder Tablet ersetzen Swipes und langes Drücken 
 Schalte die Wischgesten mit **Wischgesten auf Touchscreens** auf einem Handy unter **Einstellungen › Touch-Gesten** oder auf einem Tablet am Ende von **Einstellungen › Allgemein** aus. Langes Drücken funktioniert in beiden Fällen weiter. Siehe [Tastenkürzel und Gesten](../home/shortcuts-and-gestures.md#turning-swipes-off).
 
 Beim ersten Öffnen von Marinara auf einem Telefon, Tablet oder Computer zeigt eine kurze Tour, wo du auf diesem Gerät was findest, einschließlich der Gesten auf Touchscreens. Nach der ersten Antwort eines Chats kann ein kleiner Tipp erscheinen; pro Besuch zeigt ein Chat höchstens einen. Die Hilfe des jeweiligen Chat-Modus öffnest du über **What's on this screen?** in den Chat-Einstellungen (siehe [Hilfe für jeden Chat-Modus](../home/tutorial.md#help-for-each-chat-mode)). Unter **Einstellungen › Allgemein › Bestätigungen & Hilfe › Einführungen** kannst du die Tour erneut starten oder die Tipps zurücksetzen.
+
+## Ältere Nachrichten lesen
+
+Ein Chat öffnet sich bei seinen neuesten Nachrichten. Scroll in Conversation und Roleplay ganz nach oben: Die nächsten älteren Nachrichten werden zweimal von selbst geladen. Scroll danach weiter über den oberen Rand hinaus oder zieh mit dem Finger nach unten. Neben **Weiterziehen** füllt sich ein Ring. Sobald dort **Zum Laden loslassen** steht, lass los. Du kannst auch oben auf **Mehr laden** klicken. Deine Leseposition bleibt erhalten.
+
+In einem langen Chat stellt Marinara immer nur einen Teil dar. Wenn du weit zurückgegangen bist, bringen dich **Neuere anzeigen** und **Neueste** unten wieder nach vorn. Wie viele Nachrichten auf einmal geladen werden, stellst du mit **Nachrichten pro Seite** unter **Einstellungen → Chatten** ein.
 
 <a id="regenerate-continue-and-retry"></a>
 
@@ -140,7 +145,7 @@ Verbirgst du eine Nachricht vor einem Charakter, und enthält sie eine Flüstern
 
 Einen Bereich verbirgst du mit `/hide` und `/unhide`. Siehe [Slash-Befehle](slash-commands.md). Die Nachrichtennummern beginnen bei 1 mit der ersten Nachricht.
 
-Ist in Advanced Memory **Decide who sees new messages** (entscheiden, wer neue Nachrichten sieht) eingeschaltet, werden neue Nachrichten in einem Gruppenchat, in dem die Charaktere einzeln nacheinander antworten, automatisch vor abwesenden Charakteren verborgen. Deine eigene Auswahl hat immer Vorrang. Siehe [Entscheiden, wer neue Nachrichten sieht](../agents/advanced-memory.md#deciding-who-sees-new-messages).
+Ist in Advanced Memory **Entscheiden, wer neue Nachrichten sieht** eingeschaltet, werden neue Nachrichten in einem Gruppenchat, in dem die Charaktere einzeln nacheinander antworten, automatisch vor abwesenden Charakteren verborgen. Deine eigene Auswahl hat immer Vorrang. Siehe [Entscheiden, wer neue Nachrichten sieht](../agents/advanced-memory.md#deciding-who-sees-new-messages).
 
 <a id="change-who-said-a-message"></a>
 

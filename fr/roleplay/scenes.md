@@ -14,7 +14,7 @@ Avant de commencer : ouvre un chat Conversation qui contient déjà quelques mes
 2. Appuie sur <kbd>Enter</kbd>. **Configuration du prompt de scène** s'ouvre.
 3. Si tu vois **Scene persona** (persona de la scène), choisis le persona qui te représente. **Use the conversation persona** (utiliser le persona de la Conversation) garde le persona de la Conversation.
 4. Si tu vois **Scene characters** (personnages de la scène), laisse **Let the scene planner choose characters** (laisser le planificateur de scène choisir les personnages) activé pour que Marinara choisisse. Ou désactive-le et choisis au moins un personnage.
-5. Choisis un **Prompt preset** (preset de prompt). Laisse-le sur **None** (aucun) pour utiliser le preset de ton [profil de réglages](../chats/settings-profiles.md#choosing-the-default-profile) Roleplay par défaut. Marinara mémorise ton choix pour la scène suivante.
+5. Choisis un **Preset de prompt**. Laisse-le sur **Aucun** pour utiliser le preset de ta [configuration de chat](../chats/settings-profiles.md#choosing-the-default-chat-setup) Roleplay par défaut. Marinara mémorise ton choix pour la scène suivante.
 6. Sous **POV** (point de vue), choisis **First person**, **Second person** ou **Third person**.
 7. Sous **Tense** (temps), choisis **Past**, **Present** ou **Future**.
 8. Facultatif : tape des notes dans **Extra instructions** (instructions supplémentaires) pour orienter la scène.
@@ -28,10 +28,10 @@ Un personnage peut aussi demander à lancer une scène. Une invitation **Set up 
 
 Comment la scène s'ouvre :
 
-- Elle part de ton profil de réglages Roleplay par défaut, comme tout nouveau chat Roleplay. Un [profil de réglages](../chats/settings-profiles.md) est un ensemble enregistré de réglages de chat.
+- Elle part de ta configuration de chat Roleplay par défaut, comme tout nouveau chat Roleplay. Une [configuration de chat](../chats/settings-profiles.md) est un ensemble enregistré de réglages de chat.
 - Marinara publie d'abord jusqu'à deux messages du narrateur : une courte note sur la façon de jouer la scène, puis la description de la scène. Si le plan de la scène n'a pas de note ou pas de description, le message correspondant est omis.
 - Avec un seul personnage, l'ouverture est écrite dans la voix de ce personnage, avec les paroles entre guillemets doubles, sauf si tes instructions d'écriture demandent un autre style.
-- Dans une scène de groupe, l'ouverture suit le mode de groupe du profil. **Merged (narrator)** (fusionné, avec narrateur) est le mode par défaut : une seule réponse fait parler tous les personnages. En mode **Individual** (individuel), le personnage qui ouvre la scène l'écrit. Voir [Chats de groupe](../chats/group-chats.md#choose-who-speaks).
+- Dans une scène de groupe, l'ouverture suit le mode de groupe de la configuration de chat. **Fusionné (narrateur)** est le mode par défaut : une seule réponse fait parler tous les personnages. En mode **Individuel**, le personnage qui ouvre la scène l'écrit. Voir [Chats de groupe](../chats/group-chats.md#choose-who-speaks).
 
 ## Utiliser la barre de scène
 
@@ -40,21 +40,20 @@ Dans une scène, les boutons d'une barre au-dessus de la zone de saisie permette
 | Bouton | Ce qu'il fait |
 | --- | --- |
 | **Retour à la conversation** | Revient au chat Conversation qui a lancé la scène. La scène reste ouverte. Affiché uniquement si la scène a été lancée depuis un chat Conversation. |
-| **End scene** (terminer la scène) | Enregistre un résumé et termine la scène. Ouvre d'abord la fenêtre **End scene**. |
+| **Terminer la scène** | Enregistre un résumé et termine la scène. Clique sur **Oui** à **Terminer et enregistrer le résumé ?**. |
 | **Discard** (abandonner) | Supprime la scène sans rien enregistrer. Clique sur **Discard scene** (abandonner la scène) pour confirmer. |
 | **Convert** (convertir) | Transforme la scène en Roleplay indépendant. Voir plus bas. |
 
-Pour terminer la scène, clique sur **End scene** dans la fenêtre **End scene**. Le bouton affiche **Saving...** pendant que Marinara écrit un court résumé dans la conversation sous forme de souvenir, puis t'y ramène. **Cancel** laisse la scène ouverte. **Discard** ne garde rien. Terminer et abandonner retirent tous deux la scène de ta conversation.
+Pour terminer la scène, clique sur **Terminer la scène**, puis sur **Oui** à **Terminer et enregistrer le résumé ?**. Le bouton affiche **Enregistrement...** pendant que Marinara écrit un court résumé dans la conversation sous forme de souvenir, puis t'y ramène. **Non** laisse la scène ouverte. **Abandonner** ne garde rien. Terminer et abandonner retirent tous deux la scène de ta conversation.
 
 ## Modifier la façon dont le résumé de scène est écrit
 
-Le résumé suit le **Scene summary prompt** (prompt de résumé de scène) : les instructions envoyées au modèle après les messages de la scène. Par défaut, il demande un résumé vivant mais concis d'au plus 200 mots. Ces réglages s'appliquent à toutes les scènes et sont distincts des prompts **Chat summary** (résumé du chat) de Roleplay. Voir [Mémoire et résumés de chat](../agents/memory.md#chat-summary-roleplay).
+Le résumé suit le **Prompt du résumé de scène** : les instructions envoyées au modèle après les messages de la scène. Par défaut, il demande un résumé vivant mais concis d'au plus 200 mots. Ces réglages s'appliquent à toutes les scènes et sont distincts des prompts **Résumé du chat** de Roleplay. Voir [Mémoire et résumés de chat](../agents/memory.md#summaries-in-roleplay).
 
-1. Dans la barre de scène, clique sur **End scene**.
+1. Ouvre **Réglages du chat** dans la scène et va à la section **Prompt du résumé de scène**. L'engrenage à côté de **Oui** et **Non** dans **Terminer et enregistrer le résumé ?** l'ouvre aussi.
 2. Clique sur **Save as template** (enregistrer comme modèle), tape un nom, puis clique sur **Save as template** dans la boîte de dialogue qui s'ouvre. La valeur par défaut intégrée ne peut pas être modifiée : tu modifies donc ta propre copie.
 3. Modifie le texte sous **Scene summary prompt**. Les modifications sont enregistrées quand tu cliques en dehors du champ.
 4. Tape un nombre dans **Maximum words** (nombre maximal de mots). `{{maxWords}}` dans les instructions est remplacé par ce nombre.
-5. Clique sur **End scene** pour écrire le résumé tout de suite, ou sur **Cancel**. Tes réglages restent enregistrés dans les deux cas.
 
 Pour changer de prompt, choisis un modèle enregistré ou **Built-in default** (valeur par défaut intégrée) dans la liste à côté de **Scene summary prompt**. **Delete template** (supprimer le modèle) retire le modèle sélectionné. **Restore defaults** (rétablir les valeurs par défaut) revient à la valeur par défaut intégrée et à 200 mots, et garde tes modèles.
 

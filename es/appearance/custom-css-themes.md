@@ -10,7 +10,7 @@ Un tema es un bloque de CSS, el código que usan las páginas web para los color
 
 ## Dónde encontrar los temas
 
-Abre **Library → Settings → Appearance** (Biblioteca → Configuración → Apariencia) y haz clic en **Temas CSS** en la fila de secciones. En el diseño clásico, la ruta es **Settings → Addons → Theme Library** (Configuración → Complementos → Biblioteca de temas).
+Abre **Biblioteca → Configuración → Apariencia** y haz clic en **Temas CSS** en la fila de secciones. En el diseño clásico, la ruta es **Configuración → Complementos → Biblioteca de temas**.
 
 La sección contiene:
 
@@ -162,7 +162,7 @@ Puedes cambiar estos por separado:
 - **Font** y **Shape** siguen el estilo (**Preset font**, **Preset shape**) hasta que elijas otra.
 - **Color de bordes y botones** cambia los contornos y los iconos de los botones. Los iconos usan el primer color de un degradado.
 - **Color de fondo** rellena los botones, las ventanas, las secciones desplegables y los campos editables.
-- **Text Color** cambia el texto de los widgets. Los degradados aparecen en títulos y etiquetas, y los campos editables usan el primer color.
+- **Color del texto** cambia el texto de los widgets. Los degradados aparecen en títulos y etiquetas, y los campos editables usan el primer color.
 
 Cada color tiene un selector de color para un color sólido y una opción de degradado. **Reset color**, junto a un control, vuelve a seguir los colores claros u oscuros del estilo. Los emblemas decorativos conservan sus colores originales.
 
@@ -174,9 +174,9 @@ Tres interruptores debajo de los selectores de color extienden el estilo. Cada u
 | --- | --- |
 | **Use widget font in chat** (Aplicar fuente del preset) | La fuente de los widgets, para los mensajes, los campos de entrada y los controles del chat. |
 | **Use widget shape in chat** (Aplicar forma del preset) | La forma del marco, para los mensajes de Roleplay (clásico y novela visual), el cuadro de diálogo de Game, los campos de entrada y los controles. Los mensajes de Conversation conservan su propia forma. |
-| **Use widget colors in chat** (Aplicar colores del preset) | Los colores del borde, el fondo y el texto en esas áreas, incluidos los mensajes de Conversation. También se aplican tus colores y degradados personalizados. El diálogo entrecomillado conserva el Dialogue Highlight Color propio de cada personaje o persona. Un mensaje hecho de HTML, como la tarjeta con estilo de un agente, conserva los colores de texto que fija por sí mismo. |
+| **Aplicar colores del preset** | Los colores del borde, el fondo y el texto en esas áreas, incluidos los mensajes de Conversation. También se aplican tus colores y degradados personalizados. El diálogo entrecomillado conserva el color de resaltado del diálogo propio de cada personaje o persona. Un mensaje hecho de HTML, como la tarjeta con estilo de un agente, conserva los colores de texto que fija por sí mismo. |
 
-Los botones del historial —**Load More** (Cargar más), **Show older** (Mostrar anteriores)— siguen los interruptores igual que los demás controles del chat. En Game Mode también se aplican a los comentarios al margen, los widgets del HUD, el panel del mapa, las fichas de personaje, los registros, el inventario, los paneles de combate y los cuadros de diálogo. Professor Mari también puede crear temas personalizados para estas áreas.
+Los botones del historial —**Cargar más**, **Mostrar más antiguos**, **Mostrar más recientes**— siguen los interruptores igual que los demás controles del chat. En Game Mode también se aplican a los comentarios al margen, los widgets del HUD, el panel del mapa, las fichas de personaje, los registros, el inventario, los paneles de combate y los cuadros de diálogo. Professor Mari también puede crear temas personalizados para estas áreas.
 
 Un tema personalizado puede seguir anulando los estilos. Las variables de ventanas y secciones de [Dar estilo a ventanas y secciones del chat](#styling-chat-windows-and-drawers) tienen prioridad sobre los colores del estilo. Usa `--mari-window-font-family` para las letras de las ventanas, `--mari-drawer-radius` para las esquinas de las secciones y `--mari-window-ornament: none` para ocultar el adorno del título. Para quitar toda la decoración del estilo, elige primero **Default**.
 
@@ -197,7 +197,7 @@ El nombre de un tema puede tener hasta 200 caracteres. El CSS puede tener hasta 
 
 ## La referencia de variables de CSS
 
-El editor de temas tiene una sección plegable **CSS Variable Reference**. Haz clic en ella para ver las variables más útiles que puedes sobrescribir. Un tema cambia la app al definir estas variables en un bloque `:root`. La referencia enumera estas variables:
+El editor de temas tiene una sección plegable **Referencia de variables CSS**. Haz clic en ella para ver las variables más útiles que puedes sobrescribir. Un tema cambia la app al definir estas variables en un bloque `:root`. La referencia enumera estas variables:
 
 | Variable | Qué controla |
 | --- | --- |
@@ -250,7 +250,7 @@ Algunas variables dan color a más partes de lo que sugiere su nombre en la tabl
 
 En una computadora, **Ajustes del chat** se abre como ventana móvil. Sus secciones plegables se llaman **drawers**. Una sección puede salir a su propia ventana y luego minimizarse a un botón pequeño que puedes mover, llamado **bubble**.
 
-Otras herramientas del chat también usan estas ventanas y botones, como Game controls, Session, Volume, Game Assets, los chats conectados y los controles de paquetes. En un teléfono, la mayoría de las ventanas se abren como paneles de ancho completo; Echo Chamber sigue siendo una ventana compacta que puedes mover y redimensionar. Las herramientas que sacas de Ajustes del chat aparecen en el menú móvil de tres puntos **Chat tools** (Herramientas del chat); los botones de los trackers siguen separados.
+Otras herramientas del chat también usan estas ventanas y botones, como Game controls, Session, Volume, Game Assets, los chats conectados y los controles de paquetes. En un teléfono, la mayoría de las ventanas se abren como paneles de ancho completo; Echo Chamber sigue siendo una ventana compacta que puedes mover y redimensionar. Las herramientas que sacas de Ajustes del chat aparecen en el menú móvil de tres puntos **Herramientas del chat**; los botones de los trackers siguen separados.
 
 Las clases, los atributos de datos y las variables siguientes permiten dar estilo a estas partes juntas. Las reglas del tema reemplazan los valores predeterminados sin `!important`.
 
@@ -284,7 +284,7 @@ Las clases, los atributos de datos y las variables siguientes permiten dar estil
 - `data-drawer` identifica una sección, por ejemplo `chat-name`. Algunos nombres empiezan con el modo del chat, como `roleplay-agents` o `conversation-agents`. Los trackers usan `tracker-world`, `tracker-persona`, `tracker-characters`, `tracker-quests`, `tracker-inventory`, `tracker-custom` y `agent-activity`.
 - `data-presentation` es `"window"` en una ventana de computadora o `"sheet"` en un panel de teléfono.
 - `data-pinned` y `data-locked` valen `"true"` mientras la ventana está fijada o bloqueada.
-- `data-window-control` identifica cada botón de la barra de título: `"pin"`, `"lock"`, `"close"` o `"put-back"`. Un botón de fijar o bloquear pulsado también tiene `aria-pressed="true"`.
+- `data-window-control` identifica cada botón de la barra de título: `"pop-out"`, `"pin"`, `"lock"`, `"close"` o `"put-back"`. Un botón de fijar o bloquear pulsado también tiene `aria-pressed="true"`.
 - `data-chat-settings-control` identifica los botones adicionales de la barra de título de Ajustes del chat: `"reset-view"`, `"favorite-layout"` y `"tracker-panel"`. La chincheta del favorito tiene `aria-pressed="true"` y un icono relleno cuando el diseño actual coincide con el favorito guardado.
 - `data-edge` vale `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"` o `"sw"` en cada tirador de redimensionado.
 - El botón de una sección abierta dentro de `.mari-drawer__header` tiene `aria-expanded="true"`.
@@ -296,7 +296,7 @@ Las clases, los atributos de datos y las variables siguientes permiten dar estil
 - Una burbuja tiene el `data-window` de su ventana y `data-minimized="true"`, por ejemplo `.mari-window-bubble[data-window="control:volume"]`. Las ventanas de controles se llaman `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>` y `control:beholder:<package>`. `data-dragging` vale `"true"` en una burbuja mientras se arrastra. Una burbuja que muestra un resumen en vivo en lugar de su icono, como un tracker World State minimizado, tiene `data-banner="true"` y se ensancha hasta el ancho del resumen.
 - Una burbuja bloqueada tiene `data-locked="true"`, incluido el botón Ajustes del chat. Sigue abriendo su ventana, pero no se puede mover hasta desbloquearla. Usa `.mari-window-bubble[data-locked="true"]` para dar a estos botones un aspecto distinto.
 - En un teléfono, las ventanas tienen `data-presentation="sheet"`, al igual que sus burbujas, que son algo mayores. La burbuja del panel de trackers es `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
-- El botón Ajustes del chat también es una burbuja: `.mari-window-bubble[data-chat-settings-button]`, con `data-open="true"` mientras Ajustes del chat está abierto.
+- El botón Ajustes del chat también es una burbuja: `.mari-window-bubble[data-chat-settings-button]`, con `data-open="true"` mientras Ajustes del chat está abierto. Con **Ajustes del chat en la barra superior** activado, el teléfono lo muestra como un botón de la barra superior, que tiene los mismos dos atributos pero no la clase.
 - Una sección separada se reduce a una burbuja con `data-drawer-host` (su ventana de origen), y el botón **Put back** de su ventana es `[data-window-control="put-back"]`.
 
 ### Variables
@@ -371,7 +371,7 @@ Cuando **Tint menus with the accent color** (teñir los menús con el color de a
 - Con **Use widget colors in chat** activado, los menús del chat toman los colores del estilo de widgets del chat cuando el tema no define ninguna de las dos variables. Las variables `--mari-chat-*` dan color a mensajes y campos de entrada, no menús.
 - Donde los efectos están reducidos no hay desenfoque, así que un fondo de menú translúcido queda sobre el color opaco de la página.
 - La fila bajo el puntero recibe un tono tenue del color del texto del menú, para adaptarse a cualquier fondo de menú. `--accent` no lo cambia.
-- Un fondo establecido para **Menus and pop-ups** (Menús y ventanas emergentes) en el UI Editor reemplaza todo el fondo del menú, incluidos los fondos opacos anteriores y el tinte de acento. Un color transparente allí también hace transparente **Model for this chat**.
+- Un fondo establecido para **Menús y ventanas emergentes** en el UI Editor reemplaza todo el fondo del menú, incluidos los fondos opacos anteriores y el tinte de acento. Un color transparente allí también hace transparente **Modelo para este chat**.
 - En el teléfono, muchos menús se abren como un panel que sube desde la parte inferior de la pantalla. Usan las mismas variables, salvo que el panel tiene su propio redondeo arriba. En iPhone y iPad, la mayoría de estos paneles no tienen desenfoque, así que un fondo de menú translúcido queda también sobre el color opaco de la página.
 
 ## Dar estilo a los paneles flotantes
@@ -413,7 +413,7 @@ Los tres interruptores **Use widget … in chat** también permiten que un tema 
 | Mensajes de Conversation (solo fuente y colores) | `.mari-chat-style-conversation` |
 | Texto de mensajes de Conversation sin recuadro | `.mari-chat-style-text` |
 | Controles del chat, incluidos Calls y los controles de grupo de Conversation | `.mari-chat-style-control` |
-| Botones del historial: **Load More**, **Show older**, **Show newer**, **Latest** y, en los registros de Game, **Older**, **All** y **Show more older logs**. También tienen `.mari-chat-style-control` | `.mari-chat-history-pager` |
+| Botones del historial: **Cargar más**, **Mostrar más antiguos** (el chat de Professor Mari), **Mostrar más recientes**, **Más reciente** y, en los registros de Game, **Anteriores**, **Todos** y **Mostrar más registros anteriores**. También tienen `.mari-chat-style-control` | `.mari-chat-history-pager` |
 | Un mensaje hecho de HTML, como la tarjeta con estilo de un agente. Los colores de texto fijados dentro de él se conservan cuando **Use widget colors in chat** está activado | `.mari-html-content` |
 
 | Variable | Qué controla |

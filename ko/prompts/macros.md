@@ -8,7 +8,7 @@ Marinara는 AI에 보낼 텍스트를 만들 때 각 `{{tag}}`를 현재 값으�
 
 다음 위치에서 매크로를 입력할 수 있습니다.
 
-- **Character editor**(캐릭터 편집기)의 캐릭터 필드: Description, Personality, Backstory, Appearance, Scenario, Public face, Example dialogue, System prompt, Post-history instructions, 그리고 **Depth prompt**(깊이 주입 프롬프트).
+- **Character editor**(캐릭터 편집기)의 캐릭터 필드: Description, Personality, Backstory, Appearance, Scenario, Public summary, Example dialogue, System prompt, Post-history instructions, 그리고 **Depth prompt**(깊이 주입 프롬프트).
 - **Persona editor**(페르소나 편집기)의 페르소나 필드(카드 필드와 같지만, 페르소나에 없는 System prompt, Post-history instructions, **Depth prompt**는 제외됩니다).
 - 로어북 항목의 Description 및 Content 필드.
 - **Preset editor**(프리셋 편집기)의 프롬프트 프리셋 섹션.
@@ -37,14 +37,14 @@ Marinara는 AI에 보낼 텍스트를 만들 때 각 `{{tag}}`를 현재 값으�
 | `{{charNamePhonetic}}` | 캐릭터의 Phonetic 이름. 비어 있으면 `{{char}}`입니다. |
 | `{{characters}}` | 비활성화한 캐릭터를 포함해 채팅에 있는 모든 캐릭터를 쉼표로 이어 붙입니다. 이 매크로는 이름만 추가하며, 비활성화한 캐릭터 카드를 프롬프트에 추가하지 않습니다. |
 | `{{group}}` | 그룹 채팅에서 지금 응답 중인 캐릭터를 뺀 나머지 활성 캐릭터 전부. 페르소나는 이 캐릭터 명단에 포함되지 않습니다. |
-| `{{persona}}` | 페르소나의 Description, Personality, Backstory, Appearance, Scenario, Example dialogue를 줄바꿈으로 이어 붙입니다. 비어 있는 필드는 건너뜁니다. Public face는 포함하지 않습니다. |
+| `{{persona}}` | 페르소나의 Description, Personality, Backstory, Appearance, Scenario, Example dialogue를 줄바꿈으로 이어 붙입니다. 비어 있는 필드는 건너뜁니다. Public summary는 포함하지 않습니다. |
 | `{{personaDescription}}` | 페르소나의 Description 필드. |
 | `{{personaPersonality}}` | 페르소나의 Personality 필드. |
 | `{{personaBackstory}}` | 페르소나의 Backstory 필드. |
 | `{{personaAppearance}}` | 페르소나의 Appearance 필드. |
 | `{{personaScenario}}` | 페르소나의 Scenario 필드. |
 | `{{personaOutfit}}` | 이 채팅에서 페르소나가 입은 의상으로, 채팅의 **Wardrobe**(옷장)에서 가져옵니다. 아무것도 입지 않았다면 비어 있습니다. |
-| `{{personaPublicFace}}` | 페르소나의 Public face 필드. 다른 사람이 나에 대해 알 수 있는 정보입니다. |
+| `{{personaPublicFace}}` | 페르소나의 Public summary 필드. 다른 사람이 나에 대해 알 수 있는 정보입니다. |
 
 다음 캐릭터 필드 매크로는 현재 캐릭터의 카드를 읽습니다.
 
@@ -56,7 +56,7 @@ Marinara는 AI에 보낼 텍스트를 만들 때 각 `{{tag}}`를 현재 값으�
 | `{{appearance}}` | Appearance |
 | `{{outfit}}` | 이 채팅에서 캐릭터가 입은 의상으로, 채팅의 **Wardrobe**에서 가져옵니다. 아무것도 입지 않았다면 비어 있습니다. [채팅에서 의상 착용하기](../characters/wardrobe.md#wear-an-item-in-a-chat)를 참고하세요. |
 | `{{scenario}}` | Scenario |
-| `{{publicFace}}` | Public face |
+| `{{publicFace}}` | Public summary |
 | `{{example}}` | Example dialogue |
 | `{{charSysInfo}}` | System prompt |
 | `{{charPostHistory}}` | Post-history instructions |
@@ -78,7 +78,7 @@ Phonetic 이름 필드는 2가지 역할을 합니다. 음성 합성이 이름�
 | `{{persona_about}}` | 페르소나의 현재 About me. |
 | `{{convo_behavior}}` | 캐릭터의 **Convo behavior**(대화(콘보) 동작) 텍스트. 단, 삽입 설정이 이 매크로 위치에 넣도록 되어 있을 때만 나옵니다. |
 
-이 필드들은 **Character editor**와 **Persona editor**의 **Conversation**(대화) 섹션에서 편집합니다. 전체 설정 방법은 [Conversation mode 프로필(Display name, About me, Behavior)](../conversation/profiles.md)를 참고하세요.
+이 필드들은 **Character editor**와 **Persona editor**의 **Convo profile**(대화 프로필) 부분에서 편집합니다. 전체 설정 방법은 [Conversation mode 프로필(Display name, About me, Behavior)](../conversation/profiles.md)를 참고하세요.
 
 ## Conversation 배치 매크로
 
@@ -110,7 +110,7 @@ Conversation mode는 여러 블록을 프롬프트에 자동으로 넣어 줍니
 | `{{gameStoryboardKeyframeCount}}` | Game mode의 현재 **Keyframes per turn**(턴당 키프레임 수) 목표값. 1에서 200까지이며 기본값은 `3`입니다. |
 | `{{agent::TYPE}}` | 지정한 종류의 에이전트가 저장한 출력. |
 
-`{{reasoning}}`은 프리셋, 모델, 채팅 설정을 겹쳐 적용한 뒤 모델이 받는 수준을 나타냅니다. **Maximum**(최대)은 모델이 받아들이는 가장 높은 수준으로 표시되므로 `max`, `xhigh`, `high` 중 하나로 읽힐 수 있습니다. `off`는 거짓으로 읽히므로 `{{#if reasoning}}`은 모델이 생각하는 동안에만 블록을 남깁니다. 프리셋이나 채팅에 이미 `reasoning`이라는 이름의 자체 변수가 있다면, 그 변수가 이름을 유지합니다.
+`{{reasoning}}`은 프리셋, 연결, 채팅 설정을 겹쳐 적용한 뒤 모델이 받는 수준을 나타냅니다. **Maximum**(최대)은 모델이 받아들이는 가장 높은 수준으로 표시되므로 `max`, `xhigh`, `high` 중 하나로 읽힐 수 있습니다. `off`는 거짓으로 읽히므로 `{{#if reasoning}}`은 모델이 생각하는 동안에만 블록을 남깁니다. 프리셋이나 채팅에 이미 `reasoning`이라는 이름의 자체 변수가 있다면, 그 변수가 이름을 유지합니다.
 
 `{{lastGenerationType}}`의 값은 단순한 라벨입니다. 앱에서 볼 수 있는 값의 예로는 `normal`, `continue`, `regenerate`, `impersonate`, `guided`, `autonomous`, `turn_game`, `preview`, `game_setup`, `lorebook_scan`, `retry_agents`가 있습니다. 이 목록은 늘어날 수 있으므로 고정된 집합이 아니라 예시로 봐 주세요.
 
@@ -190,6 +190,8 @@ Outlet 매크로는 프리셋의 프롬프트 섹션과 Conversation 채팅의 �
 | `{{random:X:Y}}` | X와 Y 사이의 무작위 정수. 양 끝값을 포함합니다. |
 | `{{random::A::B::C}}` | 선택지 하나를 무작위로 고른 뒤, 고른 선택지 안의 매크로만 치환합니다. |
 | `{{random::A@2::B@0.5}}` | 가중치를 준 무작위 선택. 아래 가중치 규칙을 참고하세요. |
+| `{{random:A,B,C}}` | SillyTavern 형식입니다. 쉼표로 구분한 선택지 중 하나를 고릅니다. 선택지 안에 쉼표를 넣으려면 `\,`를 쓰세요. |
+| `{{pick::A::B}}` 또는 `{{pick:A,B}}` | 무작위 선택과 비슷하지만 채팅 내내 같은 선택을 유지합니다. |
 | `{{roll:XdY}}` | 주사위 굴림 합계. 예를 들어 `{{roll:2d6}}`은 6면체 주사위 2개를 굴려 더합니다. `{{roll:d20}}`은 주사위 1개를 굴리고, `{{roll:1d8+3}}`은 굴림에 3을 더합니다. |
 
 그대로 복사해 쓸 수 있는 간단한 무작위 선택 예시입니다.

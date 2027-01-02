@@ -13,7 +13,7 @@ Eine Karte kann außerdem Charakterfragen stellen. Die Antworten darauf werden i
 ## Als Autor einrichten
 
 1. Öffne den Charakter im Charakter-Editor. Siehe [Charaktere anlegen und bearbeiten](creating-and-editing-characters.md).
-2. Öffne den Abschnitt **Player setup** in der Gruppe **How they talk**.
+2. Klick unter **Auf dieser Karte** auf **+ Spieler-Einrichtung** (im klassischen Layout öffnest du den Tab **Spieler-Einrichtung** neben **Karte**).
 3. Schalte **Ask players these questions** (diese Fragen an Spieler stellen) ein. Unter dem Schalter erscheint eine kurze Anleitung **How player setup works** (so funktioniert Player setup).
 
 Schaltest du den Schalter aus, werden die Player-Setup-Felder ausgeblendet, dein Text bleibt aber erhalten.
@@ -54,7 +54,7 @@ Mit `{{#if}}` zeigst du Text nur bei bestimmten Antworten an:
 {{#if knowsHer == yes}}Grew up next door to {{char}}. {{relationToAna}}{{/if}}
 ```
 
-Eine Frage, die nur innerhalb eines `{{#if}}` vorkommt, wird nur gestellt, wenn die Bedingung erfüllt ist. Hier ist `relationToAna` eine Anschlussfrage, die erscheint, sobald der Spieler **yes** antwortet. Vergleiche ignorieren Groß- und Kleinschreibung.
+Eine Frage, die nur innerhalb eines `{{#if}}` vorkommt, wird nur gestellt, wenn die Bedingung erfüllt ist. Hier ist `relationToAna` eine Anschlussfrage, die erscheint, sobald der Spieler **Ja** antwortet. Vergleiche ignorieren Groß- und Kleinschreibung.
 
 `{{user}}` und `{{char}}` bleiben in der erstellten Persona als Makros stehen. Andere Makros (Platzhalter, die Marinara ausfüllt, etwa `{{random}}` für eine Zufallszahl oder `{{time}}` für die Uhrzeit) werden beim Erstellen der Persona einmalig ausgefüllt oder bleiben leer, wenn sie zu diesem Zeitpunkt keinen Wert haben.
 

@@ -4,7 +4,12 @@ Los mensajes autónomos son mensajes que un personaje te envía primero, cuando 
 
 Los horarios son opcionales. Con los horarios desactivados, los personajes igualmente te contactan según su locuacidad (con qué frecuencia un personaje inicia una conversación) y tu presencia.
 
-Si solo quieres un horario, ve a [Activar los horarios](#turn-on-schedules).
+Cuánto dura "un tiempo":
+
+- **Con un horario:** el tiempo de espera propio del personaje en su horario, 2 horas salvo que el horario indique otra cosa (tres veces más cuando el personaje está ocupado).
+- **Sin un horario:** desde unos 30 minutos para un personaje muy hablador hasta 6 horas para uno callado (con una locuacidad de 50 espera unas 3 horas). Mientras tu presencia sea **Inactivo**, la espera es más corta: de 10 minutos a 3 horas.
+
+Ve a: [Activar los horarios](#turn-on-schedules) si solo quieres un horario.
 
 ## Activar los mensajes autónomos
 
@@ -41,7 +46,9 @@ Un personaje también puede tener su propio **Daily safety limit** (se define en
 
 ## Activar los horarios
 
-1. En **Chat settings → Autonomous messaging**, activa **Schedules**. (En el asistente de chat nuevo, la misma opción se llama **Generate schedules**.) Los horarios que ya existen aparecen de inmediato.
+Antes de empezar: activa **Mensajes autónomos**.
+
+1. En **Ajustes del chat → Mensajería autónoma**, activa **Horarios**. Los horarios que ya existen aparecen de inmediato.
 2. Elige tu zona horaria en el campo de debajo.
 3. Haz clic en **Generate** para crear horarios para los personajes que no tienen ninguno. El botón dice **Regenerate** cuando ya existen horarios.
 4. Espera a que termine. Entonces aparece una lista **Edit schedules** con una fila por personaje. Una fila indica cuántos días están completos (por ejemplo **3 days scheduled**) o **Create schedule**. La lista solo se muestra cuando ya existen horarios.
@@ -51,7 +58,7 @@ Un horario pertenece al personaje y se reutiliza en todos los chats de Conversat
 
 Cada solicitud de horario usa el modelo de la tarea **Schedules** en **Connections → Jobs**. Mientras esa tarea no tenga modelo, usa el modelo del chat, o Main cuando no hay ningún chat abierto. El modelo **If it fails** de la tarea responde una vez cuando el primero devuelve un error. El **Character schedule manager** (Gestor de horarios de personajes) y el editor de horarios tienen cada uno una lista **Generation model** que reemplaza la tarea solo para esa ventana; no se guarda. Las renovaciones y los demás lugares que generan horarios usan la tarea.
 
-La renovación semanal automática está desactivada a menos que actives **Renew weekly** (Renovar cada semana) para ese personaje en el **Character schedule manager**. Ábrelo con el botón de calendario de la parte inferior de **Chats**, en la pestaña **CONVO**, junto al cuadro de estado.
+La renovación semanal automática está desactivada a menos que actives **Renovar cada semana** para ese personaje en el **Gestor de horarios de personajes**. Ábrelo con el botón de calendario de la parte inferior de la lista de chats, junto al cuadro de estado.
 
 Marinara intenta una renovación una vez por chat cada vez que carga la página de la app. Si falla, no lo intenta de nuevo hasta que recargues la página. Haz clic en **Generate** para intentarlo otra vez.
 
@@ -151,22 +158,24 @@ Abre **Schedule AI** para que el modelo reescriba el horario. Elige una **Week a
 
 Si no funcionó: tu borrador se conserva. Si la llamada sigue fallando después del modelo **If it fails**, haz clic en el botón de nuevo. Una respuesta que el modelo escribió en el formato equivocado no se envía al modelo **If it fails**. Haz clic en **Stop** o cierra el editor para cancelar una solicitud en curso. Si el editor muestra **Edit generated schedule JSON**, el modelo devolvió texto que Marinara no pudo leer. Corrige el texto allí y haz clic en **Apply to draft**.
 
-### Bloques diarios
+### Actividades diarias
 
-Cada día, de lunes a domingo, tiene su propia fila. Un día vacío muestra **No blocks scheduled for this day**. Cada bloque tiene un estado, un intervalo de tiempo como `09:00-11:30` y una actividad corta como `at work`.
+Cada día, de lunes a domingo, tiene su propia fila. Un día vacío muestra **No hay actividades programadas para este día.** Cada actividad tiene un estado, un intervalo de tiempo como `09:00-11:30` y una actividad corta como `at work`.
 
-1. Haz clic en **Add block** debajo de un día.
+1. Elige el día (en un teléfono, toca su ficha encima de la vista del día) y haz clic en **Añadir actividad** encima de las actividades de ese día. La página de horarios se abre en el día actual, así que puedes editar sus actividades sin elegir primero un día. La actividad nueva se añade al final de la lista del día y queda resaltada. Empieza como `09:00-10:00`, **En línea**, `free`. En un teléfono, **Añadir actividad** también aparece junto al nombre del día, encima de la vista del día, y puedes tocar una hora vacía en esa vista: se añade del mismo modo una actividad `free` de una hora que empieza a esa hora. La fila con **Guardar horario** permanece en la parte superior de la pantalla mientras te desplazas.
 2. Elige un estado: **Online**, **Away**, **Busy** u **Offline**.
 3. Escribe el intervalo de tiempo y la actividad.
 4. Haz clic en **Save schedule**. **Cancel** cierra el editor sin guardar.
 
-Usa el icono de la papelera para quitar un bloque. Para rehacer un solo día, escribe una indicación en **Guide Monday** (o el día que quieras) y haz clic en **Regenerate Monday**.
+Usa el icono de la papelera para quitar una actividad. Para rehacer un solo día, escribe una indicación en **Guiar lunes** (o el día que quieras) y haz clic en **Regenerar lunes**.
 
-Durante un bloque **Offline** el personaje nunca escribe primero y deja tus mensajes sin responder. Durante un bloque **Busy** espera tres veces más de lo habitual.
+Durante una actividad **Desconectado** el personaje nunca escribe primero y deja tus mensajes sin responder. Durante una actividad **Ocupado** espera tres veces más de lo habitual.
+
+Cuando ninguna actividad cubre la hora actual, el personaje está **En línea** con la actividad `free`, y el **Gestor de horarios de personajes** muestra **Libre**.
 
 ### Mover un horario entre personajes
 
-Haz clic en **Export schedule** para descargar el borrador como un archivo JSON (bloques semanales, resumen, locuacidad, momentos de contacto y tiempos). En el editor de otro personaje, haz clic en **Import schedule** para cargarlo. Marinara revisa el archivo y mueve el horario a la semana actual. No se guarda nada hasta que hagas clic en **Save schedule**.
+Haz clic en **Exportar horario** para descargar el borrador como un archivo JSON (actividades semanales, resumen, locuacidad, momentos de contacto y tiempos). En el editor de otro personaje, haz clic en **Importar horario** para cargarlo. Marinara revisa el archivo y mueve el horario a la semana actual. No se guarda nada hasta que hagas clic en **Guardar horario**.
 
 ## Obtener una respuesta cuando un personaje está desconectado
 

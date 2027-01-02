@@ -11,11 +11,10 @@ Oba tryby zapisują obrazy klatek kluczowych w zakładce **Images** (obrazy) pan
 
 ## Instalacja agenta
 
-1. Kliknij ikonę Sparkles, żeby otworzyć panel **Agents** (agenci).
-2. Wybierz **Agent organizer** (organizowanie agentów).
-3. Otwórz pakiet **Storyboard** i kliknij **Install** (instalacja).
-4. Otwórz czat w trybie Game mode albo Roleplay, a potem **Chat settings → Agents** (ustawienia czatu, agenci).
-5. Włącz **Enable agents** (włączenie agentów), a potem **Enable storyboards** (włączenie storyboardów) na karcie agenta Storyboard.
+1. Otwórz **Biblioteka → Agenci** i kliknij **Wszystkie**.
+2. Znajdź **Storyboard** i kliknij **Pobierz**.
+3. Otwórz czat w trybie Game albo Roleplay, a potem **Ustawienia czatu → Agenci**.
+4. Włącz **Włącz agentów**, a potem **Włącz scenorysy** na karcie Storyboard.
 
 Instalacja udostępnia agenta, ale nie włącza go w każdym czacie. Ponowne uruchomienie aplikacji Marinara Engine nie jest potrzebne.
 
@@ -27,7 +26,7 @@ Storyboard w trybie Game mode bierze za źródło fabuły dokładnie jedną zako
 
 ### Tworzenie storyboardu w grze
 
-**Zanim zaczniesz:** gra potrzebuje konta do generowania obrazów (własnego konta gry albo konta z globalnej konfiguracji agenta Storyboard). Zobacz [Dostawcy generowania obrazów i konfiguracja](../media/image-providers.md).
+**Zanim zaczniesz:** gra potrzebuje połączenia do generowania obrazów (własnego połączenia gry albo połączenia z globalnej konfiguracji agenta Storyboard). Zobacz [Dostawcy generowania obrazów i konfiguracja](../media/image-providers.md).
 
 1. Zainstaluj agenta Storyboard i otwórz czat w trybie Game mode.
 2. Otwórz **Chat settings → Agents**, włącz **Enable agents**, a potem **Enable storyboards**.
@@ -47,7 +46,7 @@ Karta agenta Storyboard ma dwa przełączniki:
 
 Generowanie automatyczne działa tylko wtedy, gdy agent jest aktywny w danej grze, i nie tworzy ponownie storyboardu dla tury, która już go ma. Jeśli chcesz kolejny storyboard dla ostatniej tury, użyj ręcznego działania w panelu Gallery.
 
-Jeśli włączona jest opcja **Przeglądaj prompty obrazów i wideo** (**Ustawienia → Obrazy i wideo → Ogólne generowanie**), ręczny storyboard w grze może pokazać gotowe prompty obrazów do sprawdzenia. Storyboardy automatyczne pomijają to sprawdzenie, żeby rozgrywka się nie zatrzymywała.
+Jeśli opcja **Przeglądaj prompty przed wysłaniem** jest włączona w **Ustawienia → Media → Domyślne ustawienia generowania**, ręczny storyboard w grze może pokazać gotowe prompty obrazów do sprawdzenia. Storyboardy automatyczne pomijają to sprawdzenie, żeby rozgrywka się nie zatrzymywała.
 
 ### Ustawienia gry
 
@@ -67,7 +66,7 @@ Otwórz **Chat settings → Agents → Storyboards** (ustawienia czatu, agenci, 
 | **Storyboard illustration prompt** | Game scene illustration | Formatuje zaplanowaną klatkę pod usługę obrazów. |
 | **Storyboard video prompt** | Cinematic scene video | Formatuje pierwszą klatkę i plan ruchu pod usługę wideo. |
 
-Pakiet dostarcza też planery NovelAI, komiksowe, mangowe, anime oraz nastawione na LTX. Sam wybór planera animacji nie włącza generowania wideo. Nadal potrzebne są opcja **Automatic storyboard animations** i konto wideo.
+Pakiet dostarcza też planery NovelAI, komiksowe, mangowe, anime oraz nastawione na LTX. Sam wybór planera animacji nie włącza generowania wideo. Nadal potrzebne są opcja **Automatyczne animacje scenorysu** i połączenie wideo.
 
 Każdy czat może nadpisać ustawienia domyślne agenta. Panel Chat settings oznacza wartości odziedziczone jako **Using agent default** (używana wartość domyślna agenta), a po nadpisaniu wartości pokazuje przycisk przywracania.
 
@@ -79,9 +78,9 @@ Tryb Game mode ma osobne planery dla obrazów nieruchomych i animacji.
 completed GM narration
   -> still or animation planner
   -> Storyboard illustration prompt
-  -> image account
+  -> image connection
   -> optional storyboard video prompt
-  -> video account
+  -> video connection
 ```
 
 Planer wybiera momenty fabularne i układa je w kolejności. Prompt ilustracji to formater pod usługę, a nie kolejny planer. Przy włączonych animacjach planer animacji tworzy dokładny opis pierwszej klatki i wskazówkę ruchu, a prompt wideo zamienia tę wskazówkę w końcowe żądanie.
@@ -91,11 +90,11 @@ Planer wybiera momenty fabularne i układa je w kolejności. Prompt ilustracji t
 - **Floating viewer** (pływający podgląd) to przeciągany panel o zmiennym rozmiarze, wyświetlany nad grą. Podąża za miejscem czytania w narracji i pokazuje odpowiadającą mu klatkę. Wideo odtwarza się, gdy jest gotowe, a w przeciwnym razie widać obraz klatki. Zamknięcie podglądu ukrywa go na czas bieżącej tury. Do ponownego otwarcia służy **Gallery → View storyboard**.
 - **Game background** (tło gry) umieszcza aktywną klatkę za resztą ekranu. Gdy jest włączone, zastępuje generowane tło sceny, więc przycisk **Generate background** (generowanie tła) jest niedostępny. Klipy w tle odtwarzają się raz i zostają na ostatniej klatce.
 
-Pływający podgląd ma własne przyciski ponownego odtwarzania, odtwarzania i wstrzymywania oraz wyciszania. Dla klipów w tle otwórz **Game controls** (sterowanie grą), czyli przycisk z kontrolerem do gier blisko prawego górnego rogu czatu. Na komputerze otwiera się w oknie, a na telefonie jako panel. Jeśli przeniesiono go do Chat settings, otwórz tam sekcję **Game controls**.
+Pływający podgląd ma własne przyciski ponownego odtwarzania, odtwarzania i wstrzymywania oraz wyciszania. Dla klipów w tle otwórz sekcję **Sesja** w **Ustawienia czatu**. W klasycznym układzie otwórz **Sterowanie grą**, czyli przycisk z kontrolerem do gier blisko prawego górnego rogu czatu. Na komputerze otwiera się w oknie, a na telefonie jako panel. Jeśli przeniesiono go do Chat settings, otwórz tam sekcję **Sterowanie grą**.
 
 ### Prezentacja Storyboard optimized to nie przełącznik agenta
 
-Prezentacja **Storyboard optimized** z kreatora zmienia prompt narracji GM tak, żeby tury zawierały wyraźniejsze punkty zaczepienia dla obrazu, nadające się do sfilmowania. Nie instaluje ani nie włącza agenta Storyboard, nie włącza automatycznych materiałów i nie wybiera kont obrazów ani wideo. Agenta można używać zarówno z prezentacją **Standard**, jak i **Storyboard optimized**. Zainstaluj i włącz agenta osobno.
+Prezentacja **Zoptymalizowany pod scenorys** ze strony konfiguracji zmienia prompt narracji GM tak, żeby tury zawierały wyraźniejsze punkty zaczepienia dla obrazu, nadające się do sfilmowania. Nie instaluje ani nie włącza agenta Storyboard, nie włącza automatycznych materiałów i nie wybiera połączeń obrazów ani wideo. Agenta można używać zarówno z prezentacją **Standardowy**, jak i **Zoptymalizowany pod scenorys**. Zainstaluj i włącz agenta osobno.
 
 ### Przepisy dla trybu Game mode
 
@@ -107,14 +106,14 @@ Każdy przepis łączy łańcuch agenta Storyboard z pozostałymi ustawieniami g
 
 Lista kontrolna gry:
 
-- **Illustrator**: On (krok Features kreatora)
-- Konto obrazów: Google/Nano Banana, **Image style**: Default; zostaw styl artystyczny wygenerowany przy konfiguracji
+- **Illustrator**: On (strona konfiguracji, **Więcej opcji → Funkcje**)
+- Połączenie obrazów: Google/Nano Banana, **Styl obrazów**: Default; zostaw styl artystyczny wygenerowany przy konfiguracji
 - **Automatic storyboard illustrations**: On
 - **Automatic storyboard animations**: Off
 - **Keyframes per turn**: 3
-- Konto wideo: None
+- Połączenie wideo: None
 
-Powstają wtedy zwykłe storyboardy z obrazów nieruchomych. Zapisany łańcuch animacji Comic page zaczyna działać dopiero wtedy, gdy później wybierzesz konto wideo i włączysz **Automatic storyboard animations**.
+Powstają wtedy zwykłe storyboardy z obrazów nieruchomych. Zapisany łańcuch animacji Comic page zaczyna działać dopiero wtedy, gdy później wybierzesz połączenie wideo i włączysz **Automatyczne animacje scenorysu**.
 
 #### NovelAI Direct Tags
 
@@ -126,7 +125,7 @@ ${scenePrompt}
 
 Lista kontrolna gry:
 
-- **Image style**: Danbooru; usuń opisowy tekst z pola **Style text** w profilu Danbooru
+- **Styl obrazu**: Danbooru. Pole **Tekst stylu** zawiera zdanie opisujące wygląd; wyczyść je, jeśli chcesz mieć w prompcie tylko tagi
 - **Use campaign art style**: Off
 - **Attach card appearance**: Off
 - **Send avatar references**: Off
@@ -140,7 +139,7 @@ Szablon przepuszczający wysyła zwięzłe tagi NovelAI z planera i nie opakowuj
 
 Łańcuch: **Still planner** Still keyframes jako rozwiązanie zapasowe dla samych obrazów nieruchomych, **Animation planner** LTX simple image-to-video, **Storyboard illustration prompt** Storyboard first frame, **Storyboard video prompt** Narration passthrough, **Use storyboard template** On.
 
-Na karcie GPU z 8 GB pamięci VRAM zacznij od jednej klatki kluczowej w 480p. Gdy to zadziała, przechodź stopniowo do trzech klatek kluczowych i większych rozmiarów. Konto ComfyUI, symbole zastępcze i pełny test opisuje przewodnik [Storyboardy LTX 2.3 w Game mode](../media/ltx-2-3-storyboards.md).
+Na karcie GPU z 8 GB pamięci VRAM zacznij od jednej klatki kluczowej w 480p. Gdy to zadziała, przechodź stopniowo do trzech klatek kluczowych i większych rozmiarów. Połączenie ComfyUI, symbole zastępcze i pełny test opisuje przewodnik [Storyboardy LTX 2.3 w Game mode](../media/ltx-2-3-storyboards.md).
 
 <a id="roleplay-storyboards"></a>
 
@@ -155,7 +154,7 @@ Storyboardy w trybie Roleplay łączą zakończone wymiany wiadomości w odcinek
 3. Wybierz **Automatic mode** (tryb automatyczny):
    - **Manual only**: bez odcinków automatycznych. **Create storyboard** tworzy na żądanie odcinek z obrazów nieruchomych.
    - **Still images**: automatycznie tworzy odcinek z ilustracjami.
-   - **Animations**: automatycznie tworzy obrazy klatek kluczowych i klip do każdej klatki. Wymaga konta wideo.
+   - **Animacje**: automatycznie tworzy obrazy klatek kluczowych i klip do każdej klatki. Wymaga połączenia wideo.
 4. Ustaw **Messages per episode** (wiadomości na odcinek) i **Keyframes per episode** (klatki kluczowe na odcinek).
 5. Doprowadź do końca nową odpowiedź AI albo otwórz **Chat settings → Gallery** i kliknij **Create storyboard**.
 
@@ -186,12 +185,12 @@ Storyboard to agent osobny od agenta Illustrator, a ręczne działania agenta Il
 
 ## Ustawienia agenta Storyboard
 
-Otwórz panel **Agents**, wybierz **Storyboard** i otwórz jego konfigurację. Te wartości są domyślne dla czatów, które nie mają własnych ustawień.
+Otwórz **Biblioteka → Agenci**, kliknij **Storyboard** i otwórz jego konfigurację. Te wartości są domyślne dla czatów, które nie mają własnych ustawień.
 
 | Ustawienie | Domyślnie | Do czego służy |
 | --- | --- | --- |
-| Agent connection | Wybrane przez ciebie konto agenta | Planuje storyboard za pomocą modelu. |
-| **Image model** | **Use the chat image connection** | Tworzy każdą klatkę kluczową. Gdzieś w łańcuchu zapasowym musi być konto do generowania obrazów. |
+| Agent connection | Wybrane przez ciebie połączenie agenta | Planuje storyboard za pomocą modelu. |
+| **Model obrazów** | **Użyj połączenia obrazów czatu** | Tworzy każdą klatkę kluczową. Gdzieś w łańcuchu zapasowym musi być połączenie do generowania obrazów. |
 | **Video connection** | **Use the chat video connection** | Tworzy klipy, gdy animacje są włączone. |
 | **Automatic generation** | Still images | Początkowe zachowanie automatyczne w nowo aktywowanych czatach. |
 | **Keyframes per turn** | 3, zakres 1-200 | Docelowa liczba uporządkowanych klatek. |
@@ -207,9 +206,9 @@ W trybie Game mode biblioteka ma dwa ustawienia planerów, a Marinara wybiera je
 
 Po planowaniu wspólne formatery tworzą końcowe żądania: **Default image prompt** (domyślnie Game scene illustration) i **Default video prompt** (domyślnie Cinematic scene video). Każdy numerowany etap ma własną zwiniętą **Prompt library**: Stage 2 zawiera formatery obrazu, Stage 3 planery ruchu uwzględniające obraz, a Stage 4 formatery przekazujące prompt wideo. Wśród opcji obrazu są też **Storyboard illustration** i **Storyboard first frame**. Wśród opcji wideo są **Anime Game video**, **Comic page video** i **Narration passthrough**. Czaty gry i czaty Roleplay mogą wybrać różne formatery.
 
-Opcja **Image-aware shot planning** (planowanie ujęć z uwzględnieniem obrazu) w Stage 3 uwzględnia też pole **Video prompting instructions** (instrukcje do promptów wideo) konta wideo. Wpisz w tym polu w edytorze konta, czego oczekuje twój model wideo, na przykład sposób opisywania pracy kamery, długość promptu albo wskazówki dotyczące dźwięku.
+Opcja **Planowanie ujęć z analizą obrazu** (planowanie ujęć z uwzględnieniem obrazu) w Stage 3 uwzględnia też pole **Instrukcje promptów wideo** (instrukcje do promptów wideo) połączenia wideo. Wpisz w tym polu w edytorze połączenia, czego oczekuje twój model wideo, na przykład sposób opisywania pracy kamery, długość promptu albo wskazówki dotyczące dźwięku.
 
-Konta wybiera się w każdym trybie nieco inaczej. Tryb Roleplay ma dla każdego czatu osobne selektory promptu, obrazu i wideo, a **Use global default** dziedziczy konfigurację agenta Storyboard. Tryb Game mode korzysta z własnych kont planowania, obrazu i wideo, jeśli są ustawione, a w przeciwnym razie sięga po wartości domyślne agenta. Obrazy nieruchome wymagają konta do generowania obrazów. Animacje wymagają udanego obrazu klatki kluczowej i konta wideo.
+Połączenia wybiera się w każdym trybie nieco inaczej. Tryb Roleplay ma dla każdego czatu osobne selektory promptu, obrazu i wideo, a **Użyj globalnego ustawienia domyślnego** dziedziczy konfigurację agenta Storyboard. Tryb Game mode korzysta z własnych połączeń planowania, obrazu i wideo, jeśli są ustawione, a w przeciwnym razie sięga po wartości domyślne agenta. Obrazy nieruchome wymagają połączenia do generowania obrazów. Animacje wymagają udanego obrazu klatki kluczowej i połączenia wideo.
 
 ## Prompty obrazów i spójność postaci
 
@@ -235,7 +234,7 @@ Każda klatka kluczowa to osobne zadanie generowania obrazu. Storyboardy animowa
 ### Przycisk Create storyboard jest dostępny, ale generowanie się nie udaje
 
 - Włącz w czacie **Enable agents** i **Enable storyboards**.
-- Wybierz poprawne konto do generowania obrazów na karcie Storyboard w trybie Roleplay, w ustawieniach gry albo w globalnej konfiguracji agenta Storyboard.
+- Wybierz poprawne połączenie do generowania obrazów na karcie Storyboard w trybie Roleplay, w ustawieniach gry albo w globalnej konfiguracji agenta Storyboard.
 - Poczekaj, aż odpowiedź AI albo GM się zakończy, i spróbuj ponownie.
 
 ### Tryb Roleplay nie utworzył odcinka automatycznego
@@ -248,7 +247,7 @@ Każda klatka kluczowa to osobne zadanie generowania obrazu. Storyboardy animowa
 ### Obrazy się pojawiają, ale wideo nie
 
 - W trybie Roleplay wybierz **Animations**. W trybie Game mode włącz **Automatic storyboard animations**.
-- Wybierz konto typu Video generation, które obsługuje wejście image-to-video.
+- Wybierz połączenie typu Video generation, które obsługuje wejście image-to-video.
 - Sprawdź zakładkę **Videos** w panelu Gallery. Klip może być gotowy później niż obraz jego klatki kluczowej.
 - Jeśli po błędzie modelu planowanie przeszło na ścieżkę zapasową, Marinara może zachować obrazy zapasowe i pominąć wideo w tym uruchomieniu.
 

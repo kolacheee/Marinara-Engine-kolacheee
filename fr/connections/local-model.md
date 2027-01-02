@@ -68,7 +68,7 @@ Clique sur **Sidecar** sous **Sur cet appareil** après son téléchargement. Sa
 | Contrôle | Ce qu'il fait |
 | --- | --- |
 | **Use for tracker agents (roleplay)** (utiliser pour les agents trackers, roleplay) | Garde le modèle en fonctionnement pour les agents trackers. Désactivé par défaut. |
-| **Use for game scene analysis** (utiliser pour l'analyse des scènes de jeu) | Le garde en fonctionnement pour les effets de scène de Game Mode, comme les arrière-plans, la musique et la météo. Activé par défaut. |
+| **Utiliser pour l'analyse des scènes Game** | Le garde en fonctionnement pour les effets de scène de Game Mode, comme les arrière-plans, la musique et la météo. Activé par défaut. |
 | **Use the built-in model for all tracker agents** (utiliser le modèle intégré pour tous les agents trackers) | Fait pointer tous les agents trackers intégrés vers ce modèle. Cela ne les active pas. |
 
 Si les deux interrupteurs sont désactivés, le modèle ne démarre pas tout seul. Il démarre quand tu en actives un, ou quand un chat ou une tâche l'utilise. Pour lui attribuer d'autres tâches, ouvre **Tâches ›** sur la page Connexions (voir [Choisir le modèle de chaque tâche](connecting-to-a-provider.md#choosing-the-model-for-each-job)). Voir [Rappel de mémoire et résumés de chat](../agents/memory.md) pour activer des agents.
@@ -89,7 +89,7 @@ Pour discuter avec Sidecar :
 
 1. Ouvre un chat et clique sur le bouton du modèle dans la zone de saisie du chat (l'icône de puce).
 2. Dans **Modèle pour ce chat**, choisis **Sidecar (sur l'appareil)**. Il se trouve en bas de la liste et apparaît une fois le modèle téléchargé.
-3. Envoie un message. Un avertissement indique que le modèle est petit : les réponses peuvent donc être lentes, courtes ou de qualité médiocre.
+3. Envoie un message. Le modèle est petit : les réponses peuvent donc être lentes, courtes ou de qualité médiocre.
 
 ## Réglages du runtime
 
@@ -124,14 +124,14 @@ Pour les ouvrir, clique sur **Réglages de l'environnement d'exécution** sur la
 | --- | --- | --- |
 | **Native tool calls** (appels d'outils natifs) | On | Permet au modèle d'utiliser des outils. Professor Mari et les agents personnalisés ont besoin qu'il soit activé. |
 | **Max parallel agent jobs** (nombre maximal de tâches d'agent en parallèle) | 2 | Le nombre de tâches exécutées en même temps. De 1 à 16. |
-| **Pooling type** (type de pooling) | None | La façon dont le modèle transforme le texte en nombres pour la recherche dans les lorebooks. Choisis **Mean** pour les embeddings des lorebooks. |
+| **Point de terminaison d'embedding** | None | La façon dont le modèle transforme le texte en nombres pour la recherche dans les lorebooks. Choisis **Mean** pour les embeddings des lorebooks. |
 | **Physical batch size** (taille de lot physique) | 512 | La quantité de texte par lot d'embeddings de lorebook. De 128 à 32 768. Augmente-la quand de longues entrées échouent. Gemma fonctionne souvent avec 1024. |
 
 Certains réglages varient selon le système :
 
 - **Runtime target**, sous Windows et Linux (x64), propose Auto detect, NVIDIA GPU, AMD GPU, Intel GPU, Vulkan GPU, CPU only et System llama-server. Les autres systèmes proposent moins de choix.
-- Sur Apple Silicon, MLX choisit l'accélérateur à ta place. **Runtime target**, **GPU offload**, **KV cache type**, **Native tool calls**, **Pooling type** et **Physical batch size** ne s'affichent pas.
-- **Max response tokens** ne limite pas l'analyse de scène de Game Mode, qui a sa propre limite.
+- Sur Apple Silicon, MLX choisit l'accélérateur à ta place. **Cible du runtime** et **Déchargement GPU** affichent seulement une note, et **Type de cache KV**, **Appels d'outils natifs**, **Point de terminaison d'embedding** et **Taille de lot physique** ne s'affichent pas.
+- **Nombre max. de tokens de réponse** ne limite pas l'analyse de scène de Game Mode, qui a sa propre limite.
 - **Diagnostics** (diagnostic), dans **Expert**, affiche la build du runtime, la carte graphique détectée et la dernière commande de lancement.
 
 <a id="allow-runtime-installs"></a>
@@ -163,7 +163,7 @@ Avant de commencer : installe le package d'agent **Calls** dans **Bibliothèque 
 
 Tiny est le meilleur premier choix pour les téléphones et les ordinateurs anciens. Base est plus précis sur une parole confuse, mais plus lent à démarrer. Clique sur **Delete Local Whisper** (supprimer Local Whisper, le bouton corbeille) pour retirer le modèle téléchargé. La désinstallation de Calls le supprime aussi.
 
-Ton audio reste sur ton ordinateur. Seul le texte part vers ton modèle de chat. Pour t'en servir pendant un appel, règle l'entrée audio de l'appel sur Local Whisper. Voir [Appels audio et vidéo en Conversation](../conversation/calls.md). Si tu actives plutôt le serveur **Speech to text**, les appels y envoient ta voix. Voir [Utiliser ton propre serveur de reconnaissance vocale](../conversation/calls.md#use-your-own-speech-to-text-server).
+Ton audio reste sur ton ordinateur. Seul le texte part vers ton modèle de chat. Pour t'en servir pendant un appel, règle l'entrée audio de l'appel sur Local Whisper. Voir [Appels audio et vidéo en Conversation](../conversation/calls.md). Si tu saisis plutôt ton propre serveur de reconnaissance vocale dans les réglages de la tâche **Dictée**, les appels y envoient ta voix. Voir [Utiliser ton propre serveur de reconnaissance vocale](../conversation/calls.md#use-your-own-speech-to-text-server).
 
 <a id="troubleshooting"></a>
 
@@ -175,7 +175,7 @@ Ton audio reste sur ton ordinateur. Seul le texte part vers ton modèle de chat.
 | **Local runtime failed to start.** La fenêtre affiche l'erreur et le chemin d'un fichier de log (un journal). La carte affiche **Local runtime unavailable**. | Clique sur **Retry startup** (relancer le démarrage). Si ça échoue, clique sur **Reinstall runtime** (réinstaller le runtime), ou choisis une autre valeur de **Runtime target**. **Continue without local AI** (continuer sans IA locale) désactive les interrupteurs d'assistance et garde Marinara en état de marche sans le modèle. |
 | Le téléchargement du runtime signale une taille ou une somme de contrôle SHA-256 qui ne correspond pas. | Marinara a écarté le fichier. Mets Marinara à jour et réessaie. Si ça échoue encore, n'ouvre pas le fichier toi-même. Signale la cible du runtime et l'erreur. |
 | La recherche dans les lorebooks indique que le modèle local n'est pas activé. | Active **Use for tracker agents (roleplay)** ou **Use for game scene analysis**, puis relance la vectorisation. |
-| Un bandeau de Game Mode affiche **Local scene helper failed to start**. | Clique sur **Open Local AI Model** (ouvrir le modèle d'IA local) dans le bandeau pour réessayer, changer de modèle ou désactiver l'analyse de scène locale. |
+| Un bandeau de Game Mode affiche **L'assistant de scène local n'a pas pu démarrer**. | Clique sur **Ouvrir le modèle intégré** dans le bandeau pour réessayer, changer de modèle ou désactiver l'analyse de scène locale. |
 
 Pour plus d'aide, voir [Résoudre les problèmes de Marinara Engine](../TROUBLESHOOTING.md).
 

@@ -25,7 +25,7 @@ Wähle **Behutsam**, wenn du die Geschichte und ihre Charaktere genießen möcht
 - Der GM fordert nur dann eine Fertigkeitsprobe, wenn das eigene Können oder die Entscheidung deines Charakters zählt. Er würfelt nie gegen etwas, das dein Charakter nicht kontrollieren kann, etwa eine Behinderung, eine Erkrankung, seinen Körper oder seine Herkunft. Siehe [Fertigkeitsproben in einem sanften Spiel](dice-and-skill-checks.md#skill-checks-in-a-gentle-game).
 - Die Welt wird mit Wärme geplant: Handlungsbögen entstehen aus Hoffnungen und Beziehungen ebenso wie aus schmerzhaften Erfahrungen der Vergangenheit, und Wendungen überraschen dich, statt dich zu hintergehen.
 
-**Sanft** ersetzt nur die eingebauten GM-Anweisungen. Hast du einen eigenen **GM Prompt** geschrieben, behält der GM deinen Text. Kampf, Schaden und die Schwierigkeitseinstellung funktionieren in beiden Stilen gleich.
+**Sanft** ersetzt nur die eingebauten GM-Anweisungen. Hast du einen eigenen **GM-Prompt** geschrieben, behält der GM deinen Text. Kampf, Schaden und die Schwierigkeitseinstellung funktionieren in beiden Stilen gleich.
 
 <a id="content-boundaries"></a>
 

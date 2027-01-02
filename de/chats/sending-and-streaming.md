@@ -47,7 +47,7 @@ Mit **Generate a picture** (Ein Bild generieren) im Abschnitt **Anhängen** des 
 
 1. Beschreib das Bild unter **What it shows** (Was zu sehen ist). Die Beschreibung geht unverändert mit dem Stilprofil und dem Zeichenstil des Chats an das Bildmodell.
 2. Optional: Markiere unter **Wer ist auf dem Bild** die Charaktere im Bild und **Me** (Ich) für deine Persona. Ihr Aussehen kommt zur Beschreibung hinzu.
-3. Optional: Schalte **Write the prompt for me** (Prompt für mich schreiben) ein. Das Prompt-Modell des Chats erstellt dann aus deiner Beschreibung und dem Aussehen der ausgewählten Personen den Bild-Prompt. Es liest nur diese Angaben und keinen Chatverlauf. Die App merkt sich die Einstellung für alle Chats. Fehlt im Chat ein Prompt-Modell oder schlägt es fehl, nennt das Formular den Grund und es wird kein Bild erstellt.
+3. Optional: Schalte **Prompt für mich schreiben** ein. Das Prompt-Modell des Chats erstellt dann aus deiner Beschreibung und dem Aussehen der ausgewählten Personen den Bild-Prompt. Es liest nur diese Angaben und keinen Chatverlauf. Die App merkt sich die Einstellung für alle Chats. Fehlt im Chat ein Prompt-Modell oder schlägt es fehl, nennt das Formular den Grund und es wird kein Bild erstellt.
 4. Wähle eine **Shape**: **Square**, **Wide** oder **Tall**. Die drei Formate nutzen die Größen **Porträts**, **Hintergründe** und **Illustrationen** unter **Bibliothek → Chat-Setups → Bildeinstellungen → Leinwände**, angepasst an das gewählte Format.
 5. Wähle **Generieren**. Ein Bild kann eine Minute dauern. Ist **Prompts vor dem Senden prüfen** in den Einstellungen eingeschaltet, siehst du zuerst den Prompt und kannst ihn bearbeiten.
 6. Wähle unter **How it's sent** (Wie es gesendet wird), wie das Modell das Bild einordnet. Bei **Sent in the chat** (Im Chat gesendet) liest es, dass du das Bild geschickt hast. Bei **Reference for the narrator** (Vorlage für den Erzähler) liest es, dass du das Bild als Vorlage außerhalb der Geschichte bereitstellst. In Conversation startet das Formular immer mit **Sent in the chat**, in Roleplay mit **Reference for the narrator**. Was das Bild zeigt, erfährt das Modell aus deiner Beschreibung.
@@ -57,7 +57,7 @@ Vor dem Anhängen öffnet **Bearbeiten** das Bild in der vollständigen Bildansi
 
 Alle Bilder, die du nicht anhängst, werden beim Schließen des Formulars gelöscht, auch wenn du den Chat wechselst oder die Seite neu lädst. So füllen verworfene Versuche die Chat-Galerie nicht. Das angehängte Bild bleibt in der Galerie.
 
-Bei einem NovelAI-Bildmodell bekommt jede ausgewählte Person mit Bild-Tags eine eigene Figurenbeschreibung im Bild-Prompt. Wenn **Write the prompt for me** an ist, schreibt das Prompt-Modell auch diese Beschreibungen. In der Vorschau siehst du sie und sie werden mit dem bestätigten Prompt mitgesendet.
+Bei einem NovelAI-Bildmodell bekommt jede ausgewählte Person mit Bild-Tags eine eigene Figurenbeschreibung im Bild-Prompt. Wenn **Prompt für mich schreiben** an ist, schreibt das Prompt-Modell auch diese Beschreibungen. In der Vorschau siehst du sie und sie werden mit dem bestätigten Prompt mitgesendet.
 
 Ob die Avatare der Personen als Referenzbilder an das Bildmodell gesendet werden, richtet sich nach der eigenen Einstellung des Chats: nach der Selfie-Einstellung in Conversation, der Einstellung von Illustrator in Roleplay und der eigenen Einstellung in Game. Ein [Charakterbogen](../characters/sprites.md#character-sheet) mit eingeschaltetem **Als Referenz für Illustrationen verwenden** wird auch dann gesendet, wenn diese Einstellung aus ist. Eine Zeile unter dem Bild zeigt an, wenn Avatare oder Bögen als Referenz mitgesendet wurden.
 
@@ -120,7 +120,7 @@ Anhänge sind dafür da, dass das Modell sie sieht. Ein Galerie-Link zeigt dir e
 ![a caption](card://characters/<character-id>/gallery/<filename>.png)
 ```
 
-In Roleplay kann der Asset-Browser des Chats einen solchen Link für dich einfügen. Du kannst ihn auch selbst in Nachrichten, Begrüßungen und Beispieldialoge einfügen.
+In Conversation und Roleplay kann die **Galerie** des Chats einen solchen Link für dich einfügen: Gib etwas in ihr Suchfeld ein und klick auf ein Bild in den Ergebnissen. Du kannst ihn auch selbst in Nachrichten, Begrüßungen und Beispieldialoge einfügen.
 
 Für die eigene Galerie eines Charakters nimm die portable Form `card://self/gallery/<filename>`. Sie funktioniert auch nach Export und Import des Charakters weiter. Die Schaltfläche **Copy image reference** (Bildverweis kopieren) der Galerie erzeugt sie. Siehe [Charaktergalerien](../characters/galleries.md#reuse-a-gallery-image-in-messages-and-greetings).
 
@@ -138,13 +138,13 @@ Beim Streaming erscheint die Antwort Wort für Wort statt auf einmal. Diese Eins
 
 Bevor das erste Wort eintrifft, siehst du den Namen des Charakters mit drei animierten Punkten. In einem Gruppenchat erscheint der Name jedes antwortenden Charakters. Während der Server den Prompt vorbereitet, läuft eine Fortschrittszeile durch diese Beschriftungen. Manche Schritte laufen nur, wenn der Chat die jeweilige Funktion nutzt – du siehst also womöglich nicht alle.
 
-- **Preparing context...**
-- **Building prompt...**
-- **Scanning lorebooks...**
-- **Recalling memories...**
-- **Running agents...**
-- **Retrieving knowledge...**
-- **Generating...**
+- **Kontext wird vorbereitet…**
+- **Prompt wird erstellt…**
+- **Lorebooks werden durchsucht…**
+- **Erinnerungen werden abgerufen…**
+- **Agenten laufen…**
+- **Wissen wird abgerufen…**
+- **Wird generiert…**
 
 Steht der Status eines Charakters auf beschäftigt oder abwesend, erscheint statt der Punkte eine Warteanzeige. Die Antwort startet, sobald der Charakter verfügbar ist.
 
@@ -170,7 +170,7 @@ In Roleplay startet ein leeres **Send** auch dann eine komplett neue Antwort, we
 
 ## Wenn ein Fehler bei der Generierung erscheint
 
-Schlägt eine Antwort fehl, erscheint unten am Bildschirm für ein paar Sekunden ein Toast (eine kurze Pop-up-Nachricht), und deine Nachricht bekommt die Zeile **Fehlgeschlagen · Wiederholen**. Klick auf **Fehlgeschlagen**, um den Grund noch einmal zu sehen, oder auf **Wiederholen**, um die Antwort erneut anzufordern. Du kannst den Text des Toasts kopieren.
+Schlägt eine Antwort fehl, erscheint oben am Bildschirm für ein paar Sekunden ein Toast (eine kurze Pop-up-Nachricht), und deine Nachricht bekommt die Zeile **Fehlgeschlagen · Wiederholen**. Klick auf **Fehlgeschlagen**, um den Grund noch einmal zu sehen, oder auf **Wiederholen**, um die Antwort erneut anzufordern. Du kannst den Text des Toasts kopieren.
 
 Liegt das Problem bei der Verbindung des Chats (ihr Server ist nicht erreichbar, hat den Key abgewiesen oder die Verbindung hat kein Guthaben mehr), erklärt der Toast das in einem Satz. Seine Schaltfläche **Verbindung öffnen** öffnet die Seite dieser Verbindung.
 
@@ -188,7 +188,7 @@ Tritt ein Fehler immer wieder auf, siehe [Fehlerbehebung](../TROUBLESHOOTING.md)
 
 ## Langsame Verbindungen und Tabs auf dem Handy
 
-Eine lange Antwort kann eine Weile dauern. Du kannst sie jederzeit stoppen. Auf dem Handy pausiert der Browser einen Chat-Tab womöglich, wenn du zu etwas anderem wechselst. Streamte gerade eine Antwort, zeigt Marinara **Finishing in background...** und prüft dann, ob die Antwort auf dem Server fertig geworden ist. Ist sie nicht aufgetaucht, lade den Chat kurz darauf neu. Ist die Antwort fehlgeschlagen, während du weg warst, nennt dir die Fehlermeldung den Grund.
+Eine lange Antwort kann eine Weile dauern. Du kannst sie jederzeit stoppen. Auf dem Handy pausiert der Browser einen Chat-Tab womöglich, wenn du zu etwas anderem wechselst. Streamte gerade eine Antwort, zeigt Marinara **Wird im Hintergrund abgeschlossen…** und prüft dann, ob die Antwort auf dem Server fertig geworden ist. Ist sie nicht aufgetaucht, lade den Chat kurz darauf neu. Ist die Antwort fehlgeschlagen, während du weg warst, nennt dir die Fehlermeldung den Grund.
 
 ## Verwandte Anleitungen
 

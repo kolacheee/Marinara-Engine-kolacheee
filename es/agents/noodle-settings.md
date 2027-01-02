@@ -14,7 +14,7 @@ Si es la primera vez que usas Noodle, lee primero [Noodle: la línea de tiempo s
 | --- | --- |
 | **General** | [Refresh](#refresh), [Translation](#translation) |
 | **Timeline** (Línea de tiempo) | [Activity](#activity), [Image generation](#image-generation) |
-| **Participants** (Participantes) | [Invites](#invites), [Random users](#random-users) (**Ambient profiles**, Perfiles ambientales), [Active accounts](#active-accounts) |
+| **Participantes** | [Invitaciones](#invites), [Usuarios aleatorios](#random-users) (**Perfiles Ambient**), [Cuentas activas](#active-accounts) |
 | **Advanced** (Avanzado) | **Noodle prompt**, [Image understanding](#image-understanding), [Timeline writing](#timeline-writing), [World / lore](#world--lore), [Carryover](#carryover), [Reset Noodle](#reset-noodle) |
 
 Todos los ajustes de Noodle son globales. Se aplican a todas las personas y a todos los chats. Los cambios se guardan en cuanto los haces. Tienes la lista completa de valores predeterminados en [Ajustes y valores predeterminados](#settings-and-defaults).
@@ -36,14 +36,14 @@ Los refrescos automáticos se ejecutan dentro del servidor, así que la página 
 
 **Translate posts automatically** (Traducir publicaciones automáticamente) está **desactivado** de forma predeterminada. Muestra una traducción bajo cada publicación y cada comentario que no hayan escrito tus personas, sin hacer clic en **Translate** (Traducir) en cada uno. Noodle usa los valores predeterminados del traductor guardados desde los ajustes de **Translation** (Traducción) de un chat, con **Save translator defaults** (Guardar valores predeterminados del traductor). Sin valores predeterminados guardados, usa Google Translate para traducir al inglés. Consulta [Traducción de mensajes](../integrations/message-translation.md). El texto que ya está en el idioma de destino no recibe una copia extra, una traducción que ocultas sigue oculta, y desactivar el interruptor detiene las traducciones que aún están pendientes.
 
-Las traducciones se guardan en este navegador, tanto las automáticas como las que haces con **Translate**. Vuelven a aparecer después de un refresco, al salir de Noodle o al recargar la página. En otro dispositivo, o en un navegador con los datos borrados, se vuelven a traducir. **Reset Noodle timeline** (Restablecer la línea de tiempo de Noodle) también las olvida.
+Las traducciones se guardan en este navegador, tanto las automáticas como las que haces con **Traducir**. Vuelven a aparecer después de un refresco, al salir de Noodle o al recargar la página. En otro dispositivo, o en un navegador con los datos borrados, se vuelven a traducir. **Restablecer la línea de tiempo de Noodle** también las olvida.
 
 ## Invites
 
 **Invites** (Invitaciones) elige qué personajes pueden participar en un refresco.
 
 - **Professor Mari participates** (Professor Mari participa): **activado** de forma predeterminada. Desactívalo para ocultarla del descubrimiento de cuentas y excluirla de nuevas publicaciones, respuestas, reacciones, menciones, generación de perfiles y traspaso al chat. El historial existente se conserva, y volver a activarlo restaura su cuenta.
-- **Characters to invite** (Personajes para invitar): un cuadro de búsqueda que filtra tanto la lista de carpetas como la lista de personajes.
+- **Personajes para invitar**: un cuadro de búsqueda que filtra tanto la lista de carpetas como la lista de personajes.
 - **Add from folder** (Añadir desde carpeta): despliega tus carpetas de personajes. Marca una o más y luego haz clic en el botón de invitar de abajo. Su etiqueta dice **Select folders to invite** (Selecciona carpetas para invitar) cuando no hay nada marcado, **Selected folder characters are invited** (Los personajes de las carpetas seleccionadas están invitados) cuando todos ya están invitados, e **Invite N characters** (Invitar N personajes) cuando hay personajes nuevos.
 - **Characters** (Personajes): cada personaje de tu biblioteca. Cada fila tiene un botón de invitar o quitar y un estado: **Invited** (Invitado), **Included by folder** (Incluido por carpeta) o **Not invited** (No invitado).
 
@@ -55,11 +55,11 @@ Los usuarios aleatorios son seis cuentas ambientales integradas que no vienen de
 
 Actívalos con la fila **Random users** (Usuarios aleatorios) en la parte superior de la lista **Characters** de **Invites**. Está **desactivada** de forma predeterminada y dice **Ambient fake profiles** (Perfiles falsos ambientales) cuando está desactivada y **Enabled** (Activado) cuando está activada. Cuando están activados, pueden publicar, dar like, hacer repost, responder y seguir durante un refresco. Nunca se les puede seguir.
 
-**Ambient profiles**, en la página **Participants**, te permite editar estas identidades o generar un conjunto distinto. Volver a generarlas conserva las publicaciones y las relaciones, pero quita las imágenes de perfil.
+**Perfiles Ambient**, en la página **Participantes**, te permite editar estas identidades o generar un conjunto distinto. Volver a generarlas conserva las publicaciones y las relaciones, pero quita las imágenes de perfil.
 
 ## Active accounts
 
-**Active accounts** (Cuentas activas) define cuántas cuentas elegibles participan en un refresco. Las cuentas elegibles son tus personajes invitados, los personajes incluidos por carpeta y los usuarios aleatorios, si están activados. Tu persona activa siempre es elegible además de estas, y también Professor Mari mientras participa.
+**Cuentas activas** define cuántas cuentas elegibles participan en un refresco. Las cuentas elegibles son tus personajes invitados, los personajes incluidos por carpeta y los usuarios aleatorios, si están activados. Tu persona activa siempre es elegible además de estas, y también Professor Mari mientras participa.
 
 - **Active selection** (Selección activa), predeterminado **Random range** (Rango aleatorio): **Random range**, **Exact count** (Recuento exacto) o **All invited** (Todos los invitados).
 - **Random range** muestra **Min active** (Mínimo activo: de 1 a 100, predeterminado 2) y **Max active** (Máximo activo: de 1 a 100, predeterminado 5). Cada refresco elige un recuento entre ellos.
@@ -96,7 +96,7 @@ Esta sección permite a Noodle adjuntar imágenes hechas por IA a algunas public
 
 Si no funcionó: con la generación de imágenes activada pero sin un modelo de imagen usable, un refresco se bloquea con "Choose an image generation connection for Noodle first." (Elige primero una conexión de generación de imágenes para Noodle). Una imagen fallida se reintenta una vez. Si vuelve a fallar, el refresco continúa y publica una publicación limpia de solo texto.
 
-La plantilla de estos prompts de imagen es **Noodle post image**. Edítala en **Settings → Images & video → Prompt overrides → Image prompt templates** (Configuración → Imágenes y video → Anulaciones de prompts → Plantillas de prompts de imagen). Tus instrucciones de imagen entran en esa plantilla, y el resultado pasa por tu perfil de estilo. Consulta [Sobrescrituras de prompt para imagen y video](../media/prompt-overrides.md) y [Perfiles de estilo de imagen](../media/style-profiles.md). Professor Mari no tiene tarjeta de personaje, así que sus publicaciones con imagen usan su avatar integrado y su arte de referencia.
+La plantilla de estos prompts de imagen es **Noodle post image**. Edítala en **Configuración → Medios → Anulaciones de prompts**. Tus instrucciones de imagen entran en esa plantilla, y el resultado pasa por tu perfil de estilo. Consulta [Sobrescrituras de prompt para imagen y video](../media/prompt-overrides.md) y [Perfiles de estilo de imagen](../media/style-profiles.md). Professor Mari no tiene tarjeta de personaje, así que sus publicaciones con imagen usan su avatar integrado y su arte de referencia.
 
 ## Image understanding
 
@@ -117,7 +117,7 @@ Esta sección ajusta el tono y la memoria del escritor del refresco.
 
 ### Personalizar la voz del escritor
 
-Puedes reescribir las instrucciones integradas de tono y libertad creativa del escritor en **Settings → Images & video → Prompt overrides → Image prompt templates → Noodle timeline voice & tone**. La lista se titula "Image", pero contiene todos los prompts de texto personalizables de Noodle y Conversation. El texto predeterminado que se muestra ahí sigue **Enhanced tone & continuity** hasta que guardes tu propio texto; a partir de entonces se usa el tuyo sin importar ese ajuste.
+Puedes reescribir las instrucciones integradas de tono y libertad creativa del escritor en **Configuración → Medios → Anulaciones de prompts → Noodle timeline voice & tone**. La sección se titula "Imagen", pero la lista contiene todos los prompts de texto personalizables de Noodle y Conversation. El texto predeterminado que se muestra ahí sigue **Tono y continuidad mejorados** hasta que guardes tu propio texto; a partir de entonces se usa el tuyo sin importar ese ajuste.
 
 Esta sobrescritura solo cubre voz y tono. Las reglas que mantienen válido un refresco, como qué acciones estructuradas están permitidas, están en el **Noodle prompt** de la página **Advanced**.
 
@@ -139,7 +139,7 @@ El traspaso solo trae actividad de los personajes invitados en Noodle, más la p
 
 Esto borra la línea de tiempo y conserva tus cuentas y ajustes.
 
-1. Haz clic en **Reset Noodle timeline**.
+1. Haz clic en **Restablecer la línea de tiempo de Noodle**.
 2. Lee el cuadro de diálogo: "This removes all posts, replies, likes, reposts, activity digests, and refresh records. Profiles, follows, invites, and settings stay."
 3. Haz clic en **Reset timeline** (Restablecer línea de tiempo) para confirmar.
 

@@ -10,7 +10,7 @@ Begriffe, die in dieser Anleitung vorkommen:
 - **Card CSS** ist CSS, das in einer Karte steckt. Es gestaltet die Nachrichten dieser Karte.
 - **Card theming** ist das Bedienelement pro Chat, das Card CSS einschaltet. Du findest es unter **Chat settings → Characters** (Chat-Einstellungen → Charaktere), in Game unter **Party** (Gruppe).
 - Ein **Selektor** ist der Teil einer CSS-Regel, der bestimmt, welche Elemente gestaltet werden. Ein Leerzeichen zwischen zwei Selektoren bedeutet „innerhalb“: `.a .b` trifft ein `.b`, das in einem `.a` liegt.
-- Ein **Layout** bestimmt, wie Nachrichten angeordnet sind. Conversation kennt das Zeilen-Layout **Linear** und das Layout **Bubbles**.
+- Ein **Layout** bestimmt, wie Nachrichten angeordnet sind. Conversation kennt das Zeilen-Layout **Linear** und das Layout **Sprechblasen**.
 
 ## Schnellstart
 
@@ -45,7 +45,7 @@ Du fügst das CSS in die Karte ein und schaltest es dann im Chat ein.
 
 Die Nachrichten des Charakters ändern sich sofort.
 
-Wenn es nicht funktioniert hat: Die Schaltflächen **Disabled**, **Exclusive** und **Chat** erscheinen nur, wenn ein aktiver Charakter im Chat CSS in seinen **Creator notes** hat. Persona-CSS allein bringt sie nicht zum Vorschein. Für das Theme einer Persona braucht also auch ein Charakter im Chat einen `<style>`-Block. Prüfe, ob dein `<style>`-Block gespeichert wurde.
+Wenn es nicht funktioniert hat: Die Schaltflächen **Deaktiviert**, **Exklusiv** und **Chat** erscheinen nur, wenn ein aktiver Charakter im Chat CSS in seinen **Notizen des Erstellers** hat. Persona-CSS allein bringt sie nicht zum Vorschein. Für das Theme einer Persona braucht also auch ein Charakter im Chat einen `<style>`-Block. Prüfe, ob dein `<style>`-Block gespeichert wurde. In Roleplay-Chats findest du **Charakternamen im Text einfärben** unter **Charaktere**, unterhalb von **Charakter hinzufügen**.
 
 Der Name leuchtet pink, und der Text wird in jedem Layout zart rosa. Die Bubble-Regel ergänzt einen lila Verlauf mit pinkem Rahmen. `.mari-message-bubble` gibt es nur im Layout **Bubbles** und im Roleplay. Im Standard-Layout **Linear** von Conversation bewirkt die Bubble-Regel deshalb nichts.
 
@@ -140,7 +140,7 @@ Roleplay und Conversation teilen dasselbe Grundgerüst. Halte dich an die `mari-
 | `[data-card-css] p`, `[data-card-css] span` | Absätze und Inline-Spans im Text. |
 | `[data-grouped]` | Folgenachrichten desselben Charakters. Nur in Conversation. Für die erste Nachricht einer Gruppe nimm `[data-card-css]:not([data-grouped])`. |
 
-Um das Layout zu wechseln, öffne **Settings → Appearance → Conversation presentation → Chat layout** (Einstellungen → Erscheinungsbild → Conversation-Darstellung → Chat-Layout). In **Linear** gestaltest du `.mari-message-content` (den Text) und `[data-card-css]` (die Zeile), weil es dort keine Bubble gibt.
+Um das Layout zu wechseln, öffne **Einstellungen → Conversation → Conversation-Layout → Chat-Layout**. In **Linear** gestaltest du `.mari-message-content` (den Text) und `[data-card-css]` (die Zeile), weil es dort keine Bubble gibt.
 
 Eine gestaltete Bubble:
 
@@ -209,7 +209,7 @@ Die Popout-Karte ist das Scope-Element. Sprich sie mit `[data-card-css].mari-abo
 | `[data-card-css] .mari-about-me-avatar` | Der Wrapper des vergrößerten Avatars. Für den Kreis nimm `... > div`. |
 | `[data-card-css] .mari-about-me-status` | Der Punkt für den Anwesenheitsstatus (nur Charaktere). |
 | `[data-card-css] .mari-about-me-name` | Die Überschrift mit dem angezeigten Namen. |
-| `[data-card-css] .mari-about-me-handle` | Die zweite Zeile mit @Name, die erscheint, wenn ein Convo-Anzeigename abweicht. |
+| `[data-card-css] .mari-about-me-handle` | Die zweite Zeile mit @Name, die erscheint, wenn ein Conversation-Anzeigename abweicht. |
 | `[data-card-css] .mari-about-me-presence` | Die Zeile mit Status oder Aktivität (nur Charaktere). |
 | `[data-card-css] .mari-about-me-box` | Der Container-Kasten von About me. |
 | `[data-card-css] .mari-about-me-label` | Die Beschriftung „ABOUT ME“. |
@@ -426,5 +426,5 @@ Output a single <style> block I can paste into Creator Notes.
 ## Verwandte Anleitungen
 
 - [Darstellungseinstellungen](appearance-settings.md)
-- [Eigene CSS-Themes (Theme library)](custom-css-themes.md)
+- [Eigene CSS-Themes](custom-css-themes.md)
 - [Charaktere anlegen und bearbeiten](../characters/creating-and-editing-characters.md)

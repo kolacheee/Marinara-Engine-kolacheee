@@ -6,12 +6,12 @@ Las selfies provienen del paquete opcional **Illustrator** y usan la generación
 
 ## Activar las selfies
 
-Antes de empezar: instala **Illustrator** desde **Agents → Agent organizer** (Organizador de agentes) y añade una cuenta de imágenes, que es una cuenta de un servicio que hace imágenes (consulta [Proveedores de imágenes y configuración](../media/image-providers.md)).
+Antes de empezar: instala **Illustrator** desde **Biblioteca → Agentes** y añade una conexión de imágenes, que es una clave o dirección guardada de un servicio que hace imágenes (consulta [Proveedores de imágenes y configuración](../media/image-providers.md)).
 
 1. Abre un chat de Conversation y luego abre **Chat settings** (Ajustes del chat).
 2. Busca la sección **Agents** y abre **Illustrator settings**.
 3. Activa **Generated selfies**. Los ajustes de selfies aparecen debajo.
-4. En **Selfie model**, elige una cuenta de imágenes, o déjalo vacío para usar tu modelo de imágenes predeterminado (**Connections → Jobs**).
+4. En **Conexión de selfie**, elige una conexión de imágenes, o déjalo vacío para usar tu modelo de imágenes predeterminado (**Conexiones → Tareas**).
 
 Activar **Generated selfies** también activa el interruptor general **Commands** del chat.
 
@@ -23,8 +23,8 @@ Si no funcionó: **Illustrator settings** solo se muestra cuando Illustrator est
 
 Todos estos están en **Illustrator settings** y se aplican solo a este chat.
 
-- **Selfie model**: la cuenta de imágenes que dibuja la imagen. El valor predeterminado es **Default Images model**: tu modelo de imágenes predeterminado de **Connections → Jobs**. El campo indica el modelo que usará. Si no hay un modelo de imágenes predeterminado, dice **None (no default Images model)**.
-- **Prompt model**: el modelo de texto que escribe la descripción de la imagen. El valor predeterminado es **Agent default** (Predeterminado del agente): el modelo propio del Illustrator; si no, tu modelo de Agents; si no, el modelo del chat. El campo indica el modelo que usará.
+- **Conexión de selfie**: la conexión de imágenes que dibuja la imagen. El valor predeterminado es **Modelo predeterminado de Imágenes**: tu modelo de imágenes predeterminado de **Conexiones → Tareas**. Si no hay un modelo de imágenes predeterminado, dice **Ninguno (sin modelo predeterminado de Imágenes)**.
+- **Modelo de prompts**: el modelo de texto que escribe la descripción de la imagen. El valor predeterminado es **Predeterminado del agente**: el modelo propio del Illustrator; si no, tu modelo de Agents; si no, el modelo del chat.
 - **Image style**: un conjunto guardado de palabras de estilo artístico, como "anime". El valor predeterminado es el estilo predeterminado de **Settings → Images & video → Style profiles** (Configuración → Imágenes y video → Perfiles de estilo). Consulta [Perfiles de estilo de imagen](../media/style-profiles.md).
 - **Images per generation**: cuántas variantes hacer para cada ilustración o selfie.
 - **Resolution**: el tamaño de la imagen. Se muestra cuando las selfies tienen un modelo de imágenes. El valor predeterminado es 896x1152.
@@ -50,8 +50,8 @@ Escribe `/selfie` en el cuadro de mensaje o haz clic en **Selfie** en la **Galle
    - `/selfie Emma at the beach`: el personaje Emma. Basta el nombre de pila si solo un personaje lo tiene. En caso contrario, escribe el nombre completo.
    - `/selfie me in the rain`: tu persona. También puedes usar `myself` o el nombre de tu persona.
    - `/selfie Emma with="James, me" at the beach`: una selfie grupal. Emma la toma, y James y tú aparecen. `with=` va después del nombre y admite hasta 6 personas. Escríbelas con el nombre completo, un nombre de pila que solo tenga un personaje o `me`.
-2. Haz clic en **Send**, o pulsa <kbd>Enter</kbd> si **Send on Enter** está activado para tu modo de chat. Si el menú de comandos sigue abierto, pulsa <kbd>Enter</kbd> de nuevo para enviar.
-3. Si **Review image and video prompts** (Mostrar los prompts de medios antes de enviar) está activado (**Settings → Images & video → Overall generations**), revisa o edita el prompt y haz clic en **Generate**. Si cancelas, no se envía ninguna solicitud de imagen.
+2. Haz clic en **Send**, o pulsa <kbd>Enter</kbd> si **Send on Enter** está activado para tu modo de chat.
+3. Si **Revisar los prompts antes de enviarlos** está activado (**Configuración → Medios → Valores predeterminados de generación**), revisa o edita el prompt y haz clic en **Generar**. Si cancelas, no se envía ninguna solicitud de imagen.
 
 La selfie llega como un mensaje nuevo de quien aparece en ella y se guarda en la Gallery. Tu propia selfie se publica como un mensaje tuyo y no pide una respuesta. Envía un mensaje cuando quieras que los personajes respondan. Las respuestas posteriores reciben una nota breve de lo que muestra la imagen, como cuando un personaje envía una selfie.
 
@@ -83,7 +83,7 @@ Si el chat tiene [agentes personalizados](../agents/custom-agents.md) que se eje
 
 En un chat grupal con **Character exchanges** activado (**Chat settings → Autonomous messaging**), un personaje también puede tomarse una selfie con otros personajes del chat. Sus nombres aparecen en la etiqueta y todos salen en la imagen. Si **Character exchanges** está desactivado o el nombre no corresponde a ningún personaje del chat, solo aparece el personaje que la envía. Con **Character exchanges** desactivado, esto también se aplica cuando un personaje pide una "selfie grupal con todos" en su propia respuesta. Esa frase sigue incluyendo a todo el chat si la pides a mano.
 
-Si no funcionó: cuando veas el texto literal `[selfie...]` en un mensaje, comprueba que el chat está en Conversation mode, que **Commands** y **Selfies** están activados, que **Generated selfies** está activado y que **Selfie model** o tu modelo de imágenes predeterminado está definido. Si la generación empieza pero falla, lee el error sobre la cuenta de imágenes.
+Si no funcionó: cuando veas el texto literal `[selfie...]` en un mensaje, comprueba que el chat está en Conversation mode, que **Comandos** y **Selfies** están activados, que **Selfies generados** está activado y que **Conexión de selfie** o tu modelo de imágenes predeterminado está definido. Si la generación empieza pero falla, lee el error sobre la conexión de imágenes.
 
 ## Hacer una selfie de nuevo
 
@@ -92,7 +92,7 @@ Si no funcionó: cuando veas el texto literal `[selfie...]` en un mensaje, compr
 3. Edita los prompts si quieres, incluidos los **Character prompts**. Elige un **Image model**, o conserva el **Chat's image provider**.
 4. Haz clic en **Generate image**.
 
-La imagen nueva reemplaza a la anterior en el mensaje. La anterior se queda en la Gallery. Cada intento es una solicitud de imagen.
+La imagen nueva reemplaza a la anterior en el mensaje. La anterior se queda en la Gallery. Si dejas el prompt sin cambios, la imagen nueva conserva la frase que describe lo que muestra. Después de editar el prompt o los **Prompts de personajes**, o de usar **Aplicar inpainting a la imagen**, ya no la tiene. Cada intento es una solicitud de imagen. Las imágenes creadas antes de que existiera esta opción usan la conexión de selfies del chat, y sus prompts negativos y de personaje no se guardaron.
 
 <a id="video-messages"></a>
 
@@ -110,10 +110,10 @@ Abre **Chat settings → Agents → Illustrator settings**, **Video messages**.
 
 - **Generated videos**: deja que los personajes envíen mensajes de video por su cuenta. Desactivado de forma predeterminada en los chats nuevos, porque cada clip es una solicitud de video. También aparece como **Videos** en la lista de **Commands**.
 - **Video run interval**: se muestra una vez que **Generated videos** está activado. Cuántos mensajes deben pasar entre clips. Establécelo en **0** para detener los clips automáticos.
-- **Video model**: la cuenta de video. **Default video provider** usa tu valor predeterminado.
+- **Conexión de video**: la conexión de video. **Conexión de video predeterminada** usa tu valor predeterminado.
 - **First frame**: la imagen desde la que empieza el clip (abajo).
 
-`/video` y el botón **Video** de la Gallery funcionan de ambas formas e ignoran el intervalo. Hacer swipe en una respuesta que envió un clip permite que el nuevo swipe envíe el suyo. En un chat grupal cada personaje puede enviar un clip por respuesta, hasta **Max videos per reply** (Videos por respuesta) (3 de forma predeterminada) en **Settings → Images & video → Video generation**.
+`/video` y el botón **Video** de la Gallery funcionan de ambas formas e ignoran el intervalo. Hacer swipe en una respuesta que envió un clip permite que el nuevo swipe envíe el suyo. En un chat grupal cada personaje puede enviar un clip por respuesta, hasta **Videos por respuesta** (3 de forma predeterminada) en **Configuración → Medios → Generación de video**.
 
 Opciones de **First frame**:
 
@@ -122,9 +122,9 @@ Opciones de **First frame**:
 - **Avatar or sprite**: el avatar, o un sprite de cuerpo completo si no hay avatar.
 - **Prompt only (no picture)**: sin imagen. Algunos flujos de trabajo de ComfyUI fallan sin una. Si **Send avatar references** incluye videos, esto lee **Prompt only (avatar from Send avatar references)** y empieza desde el avatar.
 
-Con **Review image and video prompts** activado, revisas el prompt de la selfie junto con el prompt del clip.
+Con **Revisar los prompts antes de enviarlos** activado, revisas el prompt de la selfie junto con el prompt del clip.
 
-Las imágenes en otros formatos, como WebP, se convierten para el servicio de video. Un mensaje de video es una solicitud de video, más una solicitud de imagen cuando empieza desde una selfie nueva. Tu **Prompt model** escribe el prompt del video, y sus instrucciones están en **Settings → Images & video → Prompt overrides** (Configuración → Imágenes y video → Anulaciones de prompts), en **Video prompt templates** (Plantillas de prompts de video) (consulta [Anulaciones de prompts para imágenes y video](../media/prompt-overrides.md)).
+Las imágenes en otros formatos, como WebP, se convierten para el servicio de video. Un mensaje de video es una solicitud de video, más una solicitud de imagen cuando empieza desde una selfie nueva. Tu **Modelo de prompts** escribe el prompt del video, y sus instrucciones están en **Configuración → Medios → Anulaciones de prompts → Mensaje de video de Conversation**.
 
 ## Referencia: la etiqueta de selfie
 

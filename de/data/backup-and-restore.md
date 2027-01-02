@@ -64,23 +64,23 @@ Für jeden Durchlauf muss Platz für ein weiteres vollständiges Archiv frei sei
 3. Wähle ein Format.
 4. Dein Browser lädt die Datei herunter.
 
-- **Marinara Native** behält Charaktere, Personas, Chats, Lorebooks, Presets, Agenten, Themes, den Code von Personal Extensions und Medien. API-Keys, Webhook-Links und manche Chat-Einstellungen werden nicht wiederhergestellt (siehe [Keys erneut eingeben](#enter-your-keys-again)). Du kannst das Profil in Marinara wiederherstellen.
+- **Marinara-Format** behält Charaktere, Personas, Chats, Lorebooks, Presets, Agenten, Themes, den Code von Personal Extensions und Medien. API-Keys, Webhook-Links, manche Chat-Einstellungen und Einstellungen, die nur zu einer Installation gehören, werden nicht wiederhergestellt (siehe [Keys erneut eingeben](#enter-your-keys-again)). Du kannst das Profil in Marinara wiederherstellen.
 - **Compatible JSON** erstellt eine `.zip` mit einfachen Charakter-, Persona- und Lorebook-Dateien für andere Tools. Du kannst sie nicht in Marinara wiederherstellen.
 
 Ein natives Profil wird als `marinara-profile.json` heruntergeladen. Ist es zu groß, bietet Marinara stattdessen eine ZIP-Datei an. Klick auf **Export ZIP**, um `marinara-profile.zip` herunterzuladen.
 
 Ein natives Profil bewahrt Regex-Skripte, ihre Ordner und die Pauseneinstellung jedes Ordners auf. Wie du einzelne Skripte als JSON teilst, steht unter [Regex-Skripte](../extending/regex-scripts.md#import-and-replace-scripts).
 
-Ein natives Profil behält den Code von Personal Extensions, aber nicht den Aktivierungs- oder Freigabestatus. Jede wiederhergestellte Erweiterung ist deaktiviert. Prüfe sie erneut unter **Library → Extensions** (Bibliothek → Erweiterungen).
+Ein natives Profil behält den Code von Personal Extensions, aber nicht den Aktivierungs- oder Freigabestatus. Jede wiederhergestellte Erweiterung ist deaktiviert. Prüfe sie erneut unter **Bibliothek → Erweiterungen**.
 
-## Mit Import Profile wiederherstellen
+## Mit „Profil importieren“ wiederherstellen
 
 **Profil importieren** lädt eine Profildatei oder eine `.zip` von **Backup herunterladen**.
 
 1. Öffne **Einstellungen → Daten → Backup & Wiederherstellung**.
 2. Lass unter der Schaltfläche **Tag imported** (als importiert markieren) und **Tag source** (Quelle markieren) angehakt, damit die importierten Charaktere, Personas, Lorebooks, Presets und Chats die Tags **Imported** und **Backup** erhalten. Entferne die Häkchen, um alles genau so wiederherzustellen, wie es war.
 3. Klick auf **Profil importieren (JSON/ZIP)**.
-4. Wähle `marinara-profile.json`, `marinara-profile.zip` oder eine Backup-`.zip`. Die Schaltfläche zeigt **Scanning Profile...**.
+4. Wähle `marinara-profile.json`, `marinara-profile.zip` oder eine Backup-`.zip`. Die Schaltfläche zeigt **Profil wird gescannt…**.
 5. Lies den Dialog **Profil importieren**. Er listet die gefundenen Daten auf. Bereits in Marinara vorhandene Elemente werden durch die Versionen aus der Datei ersetzt, sofern du nicht [nur Fehlendes hinzufügst](#only-add-whats-missing).
 6. Klick auf **Importieren** oder zum Abbrechen auf **Abbrechen**. Die Schaltfläche zeigt **Profil wird importiert…**. Marinara speichert zuerst eine Sicherheitskopie deiner Daten, danach folgt ein Fortschrittsbalken. Nach Abschluss bestätigt eine Meldung den Import.
 
@@ -175,7 +175,7 @@ Nutze diesen Weg nur, wenn **Profil importieren** nicht verfügbar ist. Die `.zi
 
 Bewahre die Datei `.encryption-key` zusammen mit dem Ordner `storage` auf. Sonst können die gespeicherten API-Keys nicht gelesen werden. Ein Backup aus der App für iPhone oder iPad enthält diese Datei nicht. Gib deine API-Keys dann neu ein.
 
-Die Liste **Existing backups** unter **Backup & Wiederherstellung** ist normalerweise leer. Du brauchst sie nicht.
+Die Liste **Vorhandene Backups** unter **Backup & Wiederherstellung** zeigt die Backup-Ordner, die **Zuerst ein Backup speichern** beim [Löschen von Daten](clearing-data.md) erstellt hat. Marinara behält sie, bis du sie dort löschst.
 
 ## Verwandte Anleitungen
 

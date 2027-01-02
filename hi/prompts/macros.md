@@ -8,7 +8,7 @@ AI को भेजा जाने वाला टेक्स्ट बना
 
 आप इन जगहों पर मैक्रो लिख सकते हैं:
 
-- **Character editor** (कैरेक्टर एडिटर) की कैरेक्टर फ़ील्ड: Description, Personality, Backstory, Appearance, Scenario, Public face, Example dialogue, System prompt, Post-history instructions, और **Depth prompt**।
+- **कैरेक्टर एडिटर** की कैरेक्टर फ़ील्ड: Description, Personality, Backstory, Appearance, Scenario, Public summary, Example dialogue, System prompt, Post-history instructions, और **डेप्थ प्रॉम्प्ट**।
 - **Persona editor** (पर्सोना एडिटर) की पर्सोना फ़ील्ड (कार्ड की वही फ़ील्ड, सिवाय System prompt, Post-history instructions और **Depth prompt** के, जो पर्सोना में नहीं होतीं)।
 - लोरबुक एंट्री की Description और Content फ़ील्ड।
 - **Preset editor** (प्रीसेट एडिटर) में प्रॉम्प्ट प्रीसेट के सेक्शन।
@@ -37,14 +37,14 @@ AI को भेजा जाने वाला टेक्स्ट बना
 | `{{charNamePhonetic}}` | कैरेक्टर का Phonetic नाम, और खाली होने पर `{{char}}`। |
 | `{{characters}}` | चैट का हर कैरेक्टर, निष्क्रिय कैरेक्टर समेत, कॉमा से जुड़े हुए। यह मैक्रो सिर्फ़ नाम जोड़ता है; निष्क्रिय कैरेक्टर के कार्ड प्रॉम्प्ट में नहीं जोड़ता। |
 | `{{group}}` | ग्रुप चैट के बाकी सभी सक्रिय कैरेक्टर, अभी जवाब दे रहे कैरेक्टर को छोड़कर। पर्सोना इस कैरेक्टर सूची में नहीं आता। |
-| `{{persona}}` | आपके पर्सोना की Description, Personality, Backstory, Appearance, Scenario और Example dialogue, नई पंक्तियों से जुड़ी हुई। खाली फ़ील्ड छोड़ दी जाती हैं। Public face शामिल नहीं है। |
+| `{{persona}}` | आपके पर्सोना की Description, Personality, Backstory, Appearance, Scenario और Example dialogue, नई पंक्तियों से जुड़ी हुई। खाली फ़ील्ड छोड़ दी जाती हैं। Public summary शामिल नहीं है। |
 | `{{personaDescription}}` | आपके पर्सोना की Description फ़ील्ड। |
 | `{{personaPersonality}}` | आपके पर्सोना की Personality फ़ील्ड। |
 | `{{personaBackstory}}` | आपके पर्सोना की Backstory फ़ील्ड। |
 | `{{personaAppearance}}` | आपके पर्सोना की Appearance फ़ील्ड। |
 | `{{personaScenario}}` | आपके पर्सोना की Scenario फ़ील्ड। |
 | `{{personaOutfit}}` | इस चैट में आपके पर्सोना की पहनी पोशाक, चैट के **Wardrobe** से। कुछ न पहना हो तो खाली। |
-| `{{personaPublicFace}}` | आपके पर्सोना की Public face फ़ील्ड: दूसरे आपके बारे में क्या जान सकते हैं। |
+| `{{personaPublicFace}}` | आपके पर्सोना की Public summary फ़ील्ड: दूसरे आपके बारे में क्या जान सकते हैं। |
 
 कैरेक्टर फ़ील्ड वाले मैक्रो मौजूदा कैरेक्टर का कार्ड पढ़ते हैं:
 
@@ -56,7 +56,7 @@ AI को भेजा जाने वाला टेक्स्ट बना
 | `{{appearance}}` | Appearance |
 | `{{outfit}}` | इस चैट में कैरेक्टर की पहनी पोशाक, चैट के **Wardrobe** से। कुछ न पहना हो तो खाली। देखें [चैट में कोई आइटम पहनना](../characters/wardrobe.md#wear-an-item-in-a-chat)। |
 | `{{scenario}}` | Scenario |
-| `{{publicFace}}` | Public face |
+| `{{publicFace}}` | Public summary |
 | `{{example}}` | Example dialogue |
 | `{{charSysInfo}}` | System prompt |
 | `{{charPostHistory}}` | Post-history instructions |
@@ -78,7 +78,7 @@ Phonetic नाम वाली फ़ील्ड के दो काम ह�
 | `{{persona_about}}` | आपके पर्सोना का मौजूदा About me। |
 | `{{convo_behavior}}` | कैरेक्टर का **Convo behavior** टेक्स्ट, पर सिर्फ़ तब जब उसकी इंसर्शन सेटिंग इसी मैक्रो पर रखने के लिए सेट हो। |
 
-ये फ़ील्ड **Character editor** और **Persona editor** के **Conversation** सेक्शन में एडिट होती हैं। पूरी सेटअप जानकारी के लिए देखें [Conversation मोड की प्रोफ़ाइल (Display name, About me, Behavior)](../conversation/profiles.md)।
+ये फ़ील्ड **कैरेक्टर एडिटर** और **पर्सोना एडिटर** के **Conversation प्रोफ़ाइल** हिस्से में एडिट होती हैं। पूरी सेटअप जानकारी के लिए देखें [Conversation मोड की प्रोफ़ाइल](../conversation/profiles.md)।
 
 ## Conversation प्लेसमेंट मैक्रो
 
@@ -110,7 +110,7 @@ Conversation मोड कई ब्लॉक अपने आप प्रॉ�
 | `{{gameStoryboardKeyframeCount}}` | Game mode का मौजूदा **Keyframes per turn** लक्ष्य, 1 से 200 तक। डिफ़ॉल्ट `3` है। |
 | `{{agent::TYPE}}` | दिए गए टाइप वाले एजेंट का सेव किया हुआ आउटपुट। |
 
-`{{reasoning}}` वह लेवल बताता है जो मॉडल को भेजा जाता है, आपके प्रीसेट, मॉडल और चैट की सेटिंग्स को परत-दर-परत लागू करने के बाद। **Maximum** (अधिकतम) मॉडल के लिए सबसे ऊँचे स्वीकार्य लेवल के रूप में दिखता है, इसलिए वह `max`, `xhigh` या `high` पढ़ा जा सकता है। चूँकि `off` को गलत (false) माना जाता है, `{{#if reasoning}}` किसी ब्लॉक को तभी रखता है जब मॉडल सोच रहा हो। अगर आपके प्रीसेट या चैट में पहले से `reasoning` नाम का अपना वेरिएबल है, तो नाम उसी वेरिएबल के पास रहता है।
+`{{reasoning}}` वह लेवल बताता है जो मॉडल को भेजा जाता है, आपके प्रीसेट, कनेक्शन और चैट की सेटिंग्स को परत-दर-परत लागू करने के बाद। **अधिकतम** मॉडल के लिए सबसे ऊँचे स्वीकार्य लेवल के रूप में दिखता है, इसलिए वह `max`, `xhigh` या `high` पढ़ा जा सकता है। चूँकि `off` को गलत (false) माना जाता है, `{{#if reasoning}}` किसी ब्लॉक को तभी रखता है जब मॉडल सोच रहा हो। अगर आपके प्रीसेट या चैट में पहले से `reasoning` नाम का अपना वेरिएबल है, तो नाम उसी वेरिएबल के पास रहता है।
 
 `{{lastGenerationType}}` की वैल्यू एक सादा लेबल होती है। ऐप में दिखने वाली मिसालें हैं `normal`, `continue`, `regenerate`, `impersonate`, `guided`, `autonomous`, `turn_game`, `preview`, `game_setup`, `lorebook_scan` और `retry_agents`। यह सूची आगे बढ़ सकती है, इसलिए इसे उदाहरण मानें, तय सूची नहीं।
 
@@ -190,6 +190,8 @@ Outlet मैक्रो का इस्तेमाल प्रीसेट 
 | `{{random:X:Y}}` | X और Y के बीच कोई पूर्णांक, दोनों सिरे शामिल। |
 | `{{random::A::B::C}}` | कोई एक विकल्प रैंडम चुनता है, फिर मैक्रो सिर्फ़ चुने हुए विकल्प के अंदर हल करता है। |
 | `{{random::A@2::B@0.5}}` | वज़न वाला रैंडम चुनाव। नीचे वज़न के नियम देखें। |
+| `{{random:A,B,C}}` | SillyTavern वाला फ़ॉर्म: कॉमा से अलग किए गए विकल्पों में से एक चुनता है। किसी विकल्प के अंदर कॉमा के लिए `\,` लिखें। |
+| `{{pick::A::B}}` या `{{pick:A,B}}` | रैंडम चुनाव जैसा, लेकिन पूरी चैट में वही चुनाव बनाए रखता है। |
 | `{{roll:XdY}}` | डाइस रोल का कुल जोड़। मिसाल के तौर पर, `{{roll:2d6}}` छह पहलू वाले दो डाइस रोल करके उनका जोड़ देता है। `{{roll:d20}}` एक डाइस रोल करता है, और `{{roll:1d8+3}}` रोल में 3 जोड़ता है। |
 
 यह एक आसान रैंडम चुनाव है, इसे कॉपी कर सकते हैं:
@@ -343,4 +345,4 @@ Individual ग्रुप में कोई ज़िक्र कार्�
 - [Preset editor और प्रॉम्प्ट मैनेजर](presets.md)
 - [Peek prompt](../chats/peek-prompt.md)
 - [कैरेक्टर बनाना और एडिट करना](../characters/creating-and-editing-characters.md)
-- [Conversation मोड की प्रोफ़ाइल (Display name, About me, Behavior)](../conversation/profiles.md)
+- [Conversation मोड की प्रोफ़ाइल](../conversation/profiles.md)

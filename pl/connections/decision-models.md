@@ -71,19 +71,19 @@ Zanim zaczniesz, przeczytaj sekcję [Co wybrać](#which-one-to-pick).
 
 1. Otwórz **Biblioteka → Połączenia** i kliknij **Zadania ›** pod **Model Main**.
 2. Kliknij **Decyzje**. Otworzy się okno **Model dla: Decyzje**.
-3. Wybierz model. Lista ma trzy grupy:
-   - **None (decisions off)** (brak, decyzje wyłączone) to ustawienie domyślne. Żadne pytania nie są wysyłane, a pola pytań aktywacyjnych w edytorze agenta pozostają wyłączone.
-   - **Built-in model** (model wbudowany) wymienia modele, które Marinara uruchamia na twoim komputerze: **Built-in model**, **Built-in model (utility)** (model wbudowany, pomocniczy) i **Built-in model (decisions)** (model wbudowany, decyzje). Nic nie opuszcza twojego komputera.
-   - **Connections** wymienia twoje połączenia, które mogą odpowiadać na pytania decyzyjne: hostowane albo z modelem czatu na serwerze, który już uruchamiasz.
+3. Wybierz model:
+   - **Brak (decyzje wyłączone)**, przycisk u dołu, to ustawienie domyślne. Żadne pytania nie są wysyłane, a pola pytań aktywacyjnych w edytorze agenta pozostają wyłączone.
+   - Modele, które Marinara uruchamia na twoim komputerze, są u góry listy: **Model wbudowany**, **Wbudowany model (pomocniczy)** i **Wbudowany model (decyzje)**. Nic nie opuszcza twojego komputera.
+   - Pod nimi są twoje połączenia: hostowane albo z modelem czatu na serwerze, który już uruchamiasz. Marinara testuje model konta, gdy wybierasz go z listy tego konta, i używa go tylko wtedy, gdy przejdzie test.
 
    Kliknij połączenie po lewej, żeby przeglądać jego modele. Połączenie NanoGPT, OpenRouter lub Google Gemini pokazuje najpierw własne modele decyzyjne pod **Modele decyzyjne**, a poniżej modele czatu pod **Modele czatu**. Konto Google Gemini pokazuje tylko modele decyzyjne, bo jego modele czatu nie mogą odpowiadać na pytania decyzyjne. Wcześniej wybrany model decyzyjny pojawia się nad **Oznaczone gwiazdką**, z nazwą połączenia pod nim.
-4. Żeby go przetestować, kliknij ikonę zębatki **Decision settings** (ustawienia decyzji) w tym wierszu, a potem **Test** (test). Ten przycisk pojawia się przy pozycjach modelu wbudowanego. Przy modelu decyzyjnym TypeSafe, OpenRouter, NanoGPT lub Google Gemini otwórz **Edytuj model** i kliknij **Test provider** (test dostawcy). Przy połączeniu **Own decision server** (własny serwer decyzyjny) użyj opcji **Test** w menu **⋯** połączenia.
+4. Żeby go przetestować, kliknij ikonę suwaków **Ustawienia: Decyzje** w tym wierszu, a potem **Testuj**. Ten przycisk pojawia się przy pozycjach modelu wbudowanego. Przy modelu decyzyjnym TypeSafe, OpenRouter, NanoGPT lub Google Gemini otwórz **Edytuj model** i kliknij **Testuj dostawcę**. Przy połączeniu **Własny serwer decyzyjny** użyj opcji **Testuj** w menu **⋯** połączenia.
 
 Udany test pokazuje prawdopodobieństwo odpowiedzi tak i czas odpowiedzi. Przy modelu na twoim komputerze podaje też, czy dostępne były logarytmy prawdopodobieństw i czy model odpowiada bezpośrednio. Logarytmy prawdopodobieństw to liczby, którymi model wyraża pewność co do każdego słowa, jakie mógłby napisać. Test wysyła stały przykład, a nie twój czat.
 
 Jeśli test się nie uda, komunikat podaje przyczynę. Częste przyczyny: odrzucony klucz, ograniczanie liczby żądań przez usługę, nieuruchomiony model wbudowany albo odpowiedź po przekroczeniu limitu czasu. Zobacz [Rozwiązywanie problemów](#troubleshooting).
 
-Pozycje, które nie mogą teraz odpowiadać, pozostają na liście, wyszarzone, wraz z przyczyną. Wybór **None** wyłącza decyzje bez usuwania pytań aktywacyjnych ani stwierdzeń decyzyjnych.
+Modele, które nie mogą teraz odpowiadać, nie pojawiają się na liście. Wybór **Brak** wyłącza decyzje bez usuwania pytań aktywacyjnych ani stwierdzeń decyzyjnych.
 
 <a id="which-one-to-pick"></a>
 
@@ -108,7 +108,7 @@ Jeśli masz pobrany Sidecar, możesz używać go do decyzji bez konta i bez kosz
 
 1. Kliknij **Decyzje** na stronie **Zadania** (**Zadania ›** na stronie Połączenia).
 2. Wybierz **Built-in model** (albo **Built-in model (utility)**, jeśli go masz).
-3. Kliknij zębatkę **Decision settings**, a potem **Test**.
+3. Kliknij ikonę suwaków (**Ustawienia: Decyzje**), a potem **Testuj**.
 
 Marinara zadaje modelowi jedno pytanie tak/nie, pozwala mu napisać jeden token i odczytuje odpowiedź z prawdopodobieństw tego tokenu. Żadna odpowiedź czatu nie powstaje, więc żądanie jest krótkie. Wybór spośród kilku odpowiedzi jest zadawany jako osobne pytanie tak/nie dla każdej z nich.
 
@@ -164,7 +164,7 @@ Model decyzyjny ma te pola. Kliknij model w panelu, żeby otworzyć **Edytuj mod
 | **Time limit (seconds)** (limit czasu w sekundach) | Jak długo czekać na każde stwierdzenie podczas czatu. Od 0,5 do 30. Domyślnie 1,5, a dla NanoGPT i modelu czatu zgodnego z OpenAI 4. Zobacz [Limity czasu](#time-limits). |
 | **Własne nagłówki żądań** | Dodatkowe nagłówki wysyłane z każdym żądaniem decyzyjnym jako obiekt JSON, np. `{"x-billing-mode": "paygo"}`. Nie służą do kluczy: nagłówki uwierzytelniania są odrzucane. |
 
-TypeSafe wysyła żądania do `https://api.typesafe.ai`. Jego pole **Base URL** (adres bazowy) możesz zastąpić adresem innego serwera, który udostępnia API firmy TypeSafe, bez `/v1/systemone`. Nadal potrzebny jest twój klucz TypeSafe, który trafia do tego serwera. **Custom System One endpoint** przyjmuje uruchomiony przez ciebie serwer System One, na przykład Open-Jev albo [Strands decider](#run-strands-decider-yourself). Wpisz jego adres bez `/v1/systemone`. Serwer modeli czatu, taki jak Ollama, nie obsługuje System One. Użyj dla niego **OpenAI-compatible chat model**.
+TypeSafe wysyła żądania do `https://api.typesafe.ai`. Jego pole **Bazowy URL** możesz zastąpić adresem innego serwera, który udostępnia API firmy TypeSafe, bez `/v1/systemone`. Nadal potrzebny jest twój klucz TypeSafe, który trafia do tego serwera. **Własny punkt końcowy System One** przyjmuje uruchomiony przez ciebie serwer System One, na przykład Open-Jev albo [Strands decider](#run-strands-decider-yourself). Wpisz jego adres bez `/v1/systemone`. Serwer modeli czatu, taki jak Ollama, nie obsługuje System One. Zobacz dla niego [Na serwerze, który już uruchamiasz](#on-a-server-you-already-run).
 
 <a id="through-nanogpt"></a>
 
@@ -204,13 +204,13 @@ Usunięcie połączenia, którego klucz służy do decyzji, pokazuje ostrzeżeni
 
 ## Gdzie Marinara go używa
 
-- [Pytania aktywacyjne](../agents/custom-agents.md#activation-questions) decydują, czy niestandardowy agent się uruchomi. Bez odpowiedzi: pytanie nie blokuje uruchomienia agenta. Nadal obowiązują słowa kluczowe i **Trigger Cadence** (częstotliwość uruchamiania).
+- [Pytania aktywacyjne](../agents/custom-agents.md#activation-questions) decydują, czy niestandardowy agent się uruchomi. Bez odpowiedzi: pytanie nie blokuje uruchomienia agenta. Nadal obowiązują słowa kluczowe i **Częstotliwość wyzwalania**.
 - [Stwierdzenia w promptach](../prompts/conditional-prompts.md#asking-the-decision-model) wybierają tekst podczas budowania promptu czatu lub agenta. Bez odpowiedzi: decyzja oznacza nie, więc blok decyzyjny używa swojej gałęzi `{{else}}`, jeśli ją ma.
 - [Pola Decision w lorebooku](../lorebooks/entries.md#decision-activation) sprawdzają Require lub Trigger podczas skanowania lorebooka. Bez odpowiedzi: wpis Require nie może się na nowo aktywować, a stwierdzenie Trigger nie aktywuje wpisu. Wpis utrzymywany już przez **Przyklejony** pozostaje aktywny, a wpis Trigger nadal może się aktywować dzięki słowom kluczowym.
 - [Smart response order](../chats/group-chats.md#response-order-individual-only) ocenia, kto mówi następny w czacie grupowym, jeśli ta opcja jest włączona. Bez odpowiedzi: kolejność Smart wykonuje zwykłe wywołanie AI.
 - [Automate active characters](../chats/group-chats.md#automate-active-characters-merged-only) przed każdą odpowiedzią w grupie Merged w trybie Roleplay pyta, kto jest w scenie, jeśli ustawiono **Decision model** (model decyzyjny). Bez odpowiedzi: jeśli żadna postać nie dostanie odpowiedzi, Marinara używa ostatniej sceny agenta Character Tracker albo zachowuje bieżącą listę.
 - [Sprawdzanie modelem decyzyjnym w Illustrator](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model) sprawdza każdą odpowiedź w trybie Roleplay pod kątem nowego miejsca lub pogody, jeśli włączysz je w ustawieniach Illustrator danego czatu. Bez odpowiedzi: tła zmieniają się tylko wtedy, gdy zażąda tego Illustrator albo World State, tak jak wcześniej.
-- [Advanced Memory Recall](../agents/memory.md#optional-decision-model) może używać własnego modelu decyzyjnego do wykrywania granic scen i wybierania wspomnień w trybie Roleplay. Włącz **Use Decision model** (używaj modelu decyzyjnego) w ustawieniach Advanced Memory tego czatu. Bez odpowiedzi: nieudane decyzje przechodzą na zwykłe przywoływanie lub sprawdzenia scen. Podsumowania nadal pisze model pomocniczy.
+- [Advanced Memory Recall](../agents/memory.md#optional-decision-model) może używać własnego modelu decyzyjnego do wykrywania granic scen i wybierania wspomnień w trybie Roleplay. Włącz **Używaj modelu decyzyjnego** w ustawieniach Advanced Memory tego czatu. Bez odpowiedzi: nieudane decyzje przechodzą na zwykłe przywoływanie lub sprawdzenia scen. Podsumowania nadal pisze model pomocniczy.
 
 - [Funkcje oglądające obrazy](#features-that-look-at-pictures) sprawdzają nowe obrazy, pomijają powtórki, używają ponownie teł i oznaczają twarze sprite'ów, jeśli je włączysz. Wymagają modelu decyzyjnego odczytującego obrazy.
 
@@ -239,19 +239,19 @@ Sprawdzenie, którego nie da się wykonać, bo model jest wyłączony, wolny alb
 Przy pytaniach aktywacyjnych oraz stwierdzeniach w promptach i lorebookach model dostaje stwierdzenie i ostatnie wiadomości w postaci zapisanej na czacie. Nie dostaje twojego presetu, karty postaci, persony, wpisów lorebooka (także Constant), podsumowań ani wyników agentów. Pomijany jest też tekst wstawiony między wiadomości, na przykład wpis ustawiony na **@ Depth** (na wskazanej głębokości). Stwierdzenie zależne od jednej z tych rzeczy musi samo podawać ten fakt.
 
 - Stwierdzenia w promptach i lorebookach, Smart response order i Automate active characters czytają ostatnie 5 wiadomości. Ta liczba jest stała.
-- Pytania aktywacyjne czytają tyle wiadomości, ile wynosi **Scan Depth** (głębokość skanowania) agenta, domyślnie 5.
+- Pytania aktywacyjne czytają tyle wiadomości, ile wynosi **Głębokość skanowania** agenta, domyślnie 5.
 - Każda wiadomość ma imię swojego autora. Wiadomości ukryte przed AI są pomijane.
 - Sprawdzenie wykonywane po odpowiedzi, na przykład pytanie agenta przetwarzania końcowego, widzi także napisaną odpowiedź.
 - Makra w stwierdzeniu są najpierw rozwijane, więc `{{char}}` dociera jako imię postaci.
 - Gdy wiadomości nie mieszczą się w limicie modelu, najpierw odrzucane są starsze.
 
-**Smart response order** wysyła też listę postaci: imię, status, aktywność i rozmowność każdego kandydata, jeśli są znane, oraz do 300 znaków osobowości albo, jeśli jest pusta, opisu.
+**Inteligentna kolejność odpowiedzi** wysyła też listę postaci: imię, status, aktywność i rozmowność każdego kandydata, jeśli są znane, oraz osobowość albo, jeśli jest pusta, opis. Gdy te teksty nie mieszczą się w budżecie modelu, każdy kandydat dostaje równą część miejsca.
 
-**Automate active characters** wysyła też listę postaci: imię każdej postaci i do 300 znaków opisu albo, jeśli jest pusty, osobowości, skrócone do 100 znaków albo do samych imion, gdy duża obsada się nie mieści, a do tego imiona, które Character Tracker ostatnio widział. Jeśli nawet same imiona zostawiają za mało miejsca na wiadomości, model nie jest pytany, a jego miejsce zajmuje Character Tracker. Odpowiedzi w grupie Merged są oznaczane jako "the narrator", ponieważ jedna odpowiedź mówi głosem wszystkich.
+**Automatyzuj aktywne postacie** wysyła też listę postaci: imię każdej postaci i opis albo, jeśli jest pusty, osobowość, a do tego imiona, które Character Tracker ostatnio widział. Gdy limit wejścia modelu jest za mały na listę i wiadomości, opisy dzielą po równo połowę tego miejsca albo wysyłane są tylko imiona. Jeśli nawet same imiona zostawiają za mało miejsca na wiadomości, model nie jest pytany, a jego miejsce zajmuje Character Tracker. Odpowiedzi w grupie Merged są oznaczane jako "the narrator", ponieważ jedna odpowiedź mówi głosem wszystkich.
 
 Hostowana usługa decyzyjna otrzymuje te listy postaci razem z wiadomościami.
 
-**Advanced Memory** używa własnego modelu decyzyjnego ustawianego dla każdego czatu i nie stosuje reguły ostatnich 5 wiadomości. Sprawdzenia scen czytają odpowiednie okno transkryptu. Przywoływanie wysyła tekst niedawnej rozmowy i do 24 wstępnie wybranych archiwalnych podsumowań – więcej, jeśli **Maximum recalled scenes** (maksymalna liczba przywołanych scen) ma wyższą wartość – a potem oryginalne wiadomości ze scen wybranych przez model, po sprawdzeniu dostępu postaci. Usługi hostowane otrzymują te teksty, czasem w kilku partiach. Każdy przebieg przywoływania dostaje zwykle od 10 do 25 sekund, zależnie od szybkości modelu. Oba przebiegi dzielą 40 sekund na odpowiedź, więc przebieg może dostać mniej niż 10 sekund. Wspomnienia bez odpowiedzi na czas przechodzą na zwykłe przywoływanie. Zobacz [Opcjonalny model decyzyjny](../agents/memory.md#optional-decision-model).
+**Zaawansowane przywoływanie pamięci** używa własnego modelu decyzyjnego ustawianego dla każdego czatu i nie stosuje reguły ostatnich 5 wiadomości. Sprawdzenia scen czytają odpowiednie okno transkryptu. Przywoływanie wysyła tekst niedawnej rozmowy i do 24 wstępnie wybranych archiwalnych podsumowań – więcej, jeśli **Maksymalna liczba przywołanych scen** ma wyższą wartość – a potem oryginalne wiadomości ze scen wybranych przez model, po sprawdzeniu dostępu postaci. Usługi hostowane otrzymują te teksty, czasem w kilku partiach. Każdy przebieg przywoływania dostaje zwykle od 10 do 25 sekund, zależnie od szybkości modelu. Oba przebiegi dzielą 40 sekund na odpowiedź, więc przebieg może dostać mniej niż 10 sekund. Wspomnienia bez odpowiedzi na czas przechodzą na zwykłe przywoływanie. Zobacz [Opcjonalny model decyzyjny](../agents/memory.md#optional-decision-model).
 
 <a id="thresholds"></a>
 
@@ -285,7 +285,7 @@ Anulowanie generowania zatrzymuje żądania decyzyjne.
 
 Te ustawienia znajdują się pod zębatką **Decision settings**:
 
-- **Also use it to pick who speaks in Smart response order** (używaj także do wyboru mówiącego w kolejności Smart) jest domyślnie wyłączone. Zobacz [Czaty grupowe](../chats/group-chats.md#response-order-individual-only).
+- **Używaj go też do wybierania, kto mówi przy kolejności odpowiedzi "Inteligentnie"** jest domyślnie wyłączone. Zobacz [Czaty grupowe](../chats/group-chats.md#response-order-individual-only).
 - **Decision statements per turn** (stwierdzenia decyzyjne na turę) ogranicza planowanie stwierdzeń w promptach i lorebookach. Domyślnie 32, maksymalnie 255. Limit działa na kilku etapach i nie jest jednym limitem wszystkich żądań ani wydatków w turze. Pytania aktywacyjne agentów i Smart response order są liczone osobno. Zobacz [Limity i koszty](../prompts/conditional-prompts.md#limits-and-cost).
 - **Also gate agents that run before the reply** i **Thinking** pojawiają się przy pozycjach modelu wbudowanego, które potrafią rozumować. **Built-in decision model** nigdy nie rozumuje, więc nie ma żadnej z tych opcji.
 
@@ -305,7 +305,7 @@ Każdy model może odpowiedzieć błędnie, a poprawne odpowiedzi tak mogą wypa
 
 - **Test kończy się błędem.** Komunikat podaje przyczynę: odrzucony klucz, ograniczanie liczby żądań przez usługę, nieuruchomiony model wbudowany, niezainstalowany model decyzyjny, odpowiedź inna niż tak lub nie albo przekroczony czas.
 - **Połączenie nie pokazuje modeli decyzyjnych w oknie wyboru.** Jego zapisana lista modeli jest starsza od modeli decyzyjnych. Kliknij przycisk odświeżania obok nazwy połączenia w oknie wyboru.
-- **Serwer nie ma takiego punktu końcowego.** Źródło Decision nie pasuje do serwera. Ollama, LM Studio i inne serwery modeli czatu wymagają **OpenAI-compatible chat model**. **Custom System One endpoint** jest tylko dla serwerów System One, takich jak Open-Jev.
+- **Serwer nie ma takiego punktu końcowego.** Źródło modelu decyzyjnego nie pasuje do serwera. **Własny punkt końcowy System One** jest tylko dla serwerów System One, takich jak Open-Jev. Połącz Ollama, LM Studio i inne serwery modeli czatu jak zwykle, a potem zobacz [Na serwerze, który już uruchamiasz](#on-a-server-you-already-run).
 - **Odpowiedź przekroczyła limit czasu albo decyzje działają tylko czasami.** Usługa czasem odpowiada wolniej, niż pozwala **Time limit**. Przetestuj kilka razy i podnieś limit powyżej najwolniejszej odpowiedzi.
 - **Agent z pytaniem aktywacyjnym działa w każdej turze.** Model decyzyjny nie jest ustawiony albo nie odpowiada, więc agent działa tak, jakby nie miał pytania. Uruchom test.
 - **Gałąź decyzyjna w prompcie nigdy się nie pojawia.** Zobacz [Gdy gałąź decyzyjna nigdy się nie pojawia](../prompts/conditional-prompts.md#when-a-decision-branch-never-appears).
@@ -315,7 +315,7 @@ Każdy model może odpowiedzieć błędnie, a poprawne odpowiedzi tak mogą wypa
 - **Model informuje, że nie może tu działać.** Przyczyna pod listą podaje, czego brakuje, na przykład funkcji procesora, odpowiedniej generacji karty graficznej albo biblioteki. Wybierz inny model; Liquid d1 i JevK5 działają na prawie każdym komputerze.
 - **Automate active characters idzie za agentem Character Tracker.** Model nie odpowiedział dla każdej postaci, najpierw rozumuje, a **Also gate agents that run before the reply** jest wyłączone, albo obsada jest zbyt duża na dane wejściowe modelu nawet w postaci samych imion.
 
-Żeby zobaczyć wyniki i dane wyjściowe decyzji podczas generowania, włącz Debug Mode albo ustaw poziom logowania na debug. Zobacz [Poziomy logowania](../CONFIGURATION.md#logging-levels). Żeby przetestować własne stwierdzenia bez generowania odpowiedzi, otwórz **Peek Prompt → Decision diagnostics → Test decisions** (Peek Prompt, diagnostyka decyzji, testowanie decyzji). Jawne testy wywołują wybrany model i w usłudze hostowanej mogą kosztować. Zobacz [Testowanie stwierdzeń decyzyjnych](../chats/peek-prompt.md#testing-decision-statements).
+Żeby zobaczyć wyniki i dane wyjściowe decyzji podczas generowania, włącz Debug Mode albo ustaw poziom logowania na debug. Zobacz [Poziomy logowania](../CONFIGURATION.md#logging-levels). Żeby przetestować własne stwierdzenia bez generowania odpowiedzi, otwórz **Podejrzyj prompt → Diagnostyka decyzji → Testuj decyzje**. Jawne testy wywołują wybrany model i w usłudze hostowanej mogą kosztować. Zobacz [Testowanie stwierdzeń decyzyjnych](../chats/peek-prompt.md#testing-decision-statements).
 
 <a id="let-marinara-install-a-decision-model"></a>
 

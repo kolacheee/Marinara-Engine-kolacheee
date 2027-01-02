@@ -68,12 +68,12 @@ Haz clic en **Sidecar** en **En este dispositivo** cuando el modelo esté descar
 | Control | Qué hace |
 | --- | --- |
 | **Use for tracker agents (roleplay)** | Mantiene el modelo en ejecución para los agentes de seguimiento. Desactivado de forma predeterminada. |
-| **Use for game scene analysis** | Lo mantiene en ejecución para los efectos de escena del Game Mode, como fondos, música y clima. Activado de forma predeterminada. |
+| **Usar para el análisis de escenas de Game** | Lo mantiene en ejecución para los efectos de escena del Game Mode, como fondos, música y clima. Activado de forma predeterminada. |
 | **Use the built-in model for all tracker agents** | Apunta todos los agentes de seguimiento integrados a este modelo. No activa los agentes. |
 
 Si ambos interruptores están desactivados, el modelo no se inicia por sí solo. Se inicia cuando activas uno, o cuando un chat o una tarea lo usa. Para darle otras tareas, abre **Tareas ›** en la página Connections (consulta [Elegir el modelo para cada tarea](connecting-to-a-provider.md#choosing-the-model-for-each-job)). Consulta [Memory Recall y resúmenes de chat](../agents/memory.md) para activar agentes.
 
-En la configuración del Game Mode, **Scene effects model** (Modelo de efectos de escena) puede usar Sidecar. Consulta [Game Mode: primeros pasos](../game/getting-started.md).
+En la configuración del Game Mode, **Conexión de efectos de escena** puede usar Sidecar. Consulta [Game Mode: primeros pasos](../game/getting-started.md).
 
 ### Embeddings de lorebooks
 
@@ -81,7 +81,7 @@ Los embeddings son números que permiten que un lorebook busque por significado.
 
 ### Modelo de decisión
 
-También puedes elegir Sidecar como tu Decision model (modelo de decisión). Consulta [Modelos de decisión](decision-models.md).
+También puedes elegir Sidecar como tu modelo de decisión. Consulta [Modelos de decisión](decision-models.md).
 
 ### Modelo de chat
 
@@ -89,7 +89,7 @@ Para chatear con Sidecar:
 
 1. Abre un chat y haz clic en el botón de modelo de la entrada del chat (el icono de chip).
 2. En **Model for this chat** (Modelo para este chat), elige **Sidecar (en el dispositivo)**. Está al final de la lista y aparece cuando el modelo ya está descargado.
-3. Envía un mensaje. Un aviso dice que el modelo es pequeño, así que las respuestas pueden ser lentas, cortas o de baja calidad.
+3. Envía un mensaje. El modelo es pequeño, así que las respuestas pueden ser lentas, cortas o de baja calidad.
 
 ## Ajustes del runtime
 
@@ -124,14 +124,14 @@ Para abrirlos, haz clic en **Runtime settings** (Ajustes del runtime) en la pág
 | --- | --- | --- |
 | **Native tool calls**       | Activado      | Permite que el modelo use herramientas. Professor Mari y los agentes personalizados lo necesitan activado.                                         |
 | **Max parallel agent jobs** | 2       | Cuántas tareas se ejecutan a la vez. De 1 a 16.                                                                            |
-| **Pooling type**            | None    | Cómo convierte el modelo el texto en números para la búsqueda en lorebooks. Elige **Mean** para los embeddings de lorebooks.            |
+| **Endpoint de embeddings**            | Ninguno | Cómo convierte el modelo el texto en números para la búsqueda en lorebooks. Elige **Media** para los embeddings de lorebooks.            |
 | **Physical batch size**     | 512     | Texto por lote de embeddings de lorebooks. De 128 a 32.768. Súbelo cuando fallen las entradas largas. Gemma suele funcionar con 1024. |
 
 Algunos ajustes cambian según el sistema:
 
 - **Runtime target** en Windows y Linux (x64) ofrece Auto detect, NVIDIA GPU, AMD GPU, Intel GPU, Vulkan GPU, CPU only y System llama-server. Los demás sistemas ofrecen menos opciones.
-- En Apple Silicon, MLX elige el acelerador por ti. **Runtime target**, **GPU offload**, **KV cache type**, **Native tool calls**, **Pooling type** y **Physical batch size** no aparecen.
-- **Max response tokens** no limita el análisis de escena del Game Mode, que tiene su propio tope.
+- En Apple Silicon, MLX elige el acelerador por ti. **Destino del entorno de ejecución** y **Descarga en la GPU** solo muestran una nota, y **Tipo de caché KV**, **Llamadas a herramientas nativas**, **Endpoint de embeddings** y **Tamaño de lote físico** no aparecen.
+- **Máximo de tokens de respuesta** no limita el análisis de escena del Game Mode, que tiene su propio tope.
 - **Diagnostics** (Diagnóstico), en **Expert**, muestra la compilación del runtime, la tarjeta gráfica detectada y el último comando de inicio.
 
 <a id="allow-runtime-installs"></a>
@@ -163,7 +163,7 @@ Antes de empezar: instala el paquete de agente **Calls** en **Biblioteca → Age
 
 Tiny es la mejor primera opción para teléfonos y computadoras más antiguas. Base es más preciso con el habla desordenada, pero tarda más en arrancar. Haz clic en **Delete Local Whisper** (Borrar Local Whisper; el botón de papelera) para quitar el modelo descargado. Desinstalar Calls también lo quita.
 
-Tu audio se queda en tu computadora. Solo el texto va a tu modelo de chat. Para usarlo en una llamada, ajusta la entrada de audio de la llamada a Local Whisper. Consulta [Llamadas de audio y video de Conversation](../conversation/calls.md). Si en su lugar activas el servidor **Speech to text**, las llamadas envían tu voz allí. Consulta [Usar tu propio servidor de voz a texto](../conversation/calls.md#use-your-own-speech-to-text-server).
+Tu audio se queda en tu computadora. Solo el texto va a tu modelo de chat. Para usarlo en una llamada, ajusta la entrada de audio de la llamada a Local Whisper. Consulta [Llamadas de audio y video de Conversation](../conversation/calls.md). Si en su lugar introduces tu propio servidor de voz a texto en los ajustes de la tarea **Dictado**, las llamadas envían tu voz allí. Consulta [Usar tu propio servidor de voz a texto](../conversation/calls.md#use-your-own-speech-to-text-server).
 
 <a id="troubleshooting"></a>
 
@@ -175,7 +175,7 @@ Tu audio se queda en tu computadora. Solo el texto va a tu modelo de chat. Para 
 | **Local runtime failed to start.** La ventana muestra el error y la ruta de un archivo de registro. La tarjeta muestra **Local runtime unavailable**. | Haz clic en **Retry startup** (Reintentar el inicio). Si eso falla, haz clic en **Reinstall runtime** (Reinstalar el runtime) o elige otro **Runtime target**. **Continue without local AI** (Continuar sin IA local) desactiva los interruptores de ayudante y mantiene Marinara funcionando sin el modelo. |
 | La descarga del runtime informa de una discrepancia de tamaño o de SHA-256.                                                                         | Marinara desechó el archivo. Actualiza Marinara e inténtalo de nuevo. Si sigue fallando, no abras el archivo tú mismo. Informa del runtime target y del error.                                                                 |
 | La búsqueda de lorebooks dice que el modelo local no está activado.                                                                             | Activa **Use for tracker agents (roleplay)** o **Use for game scene analysis**, y luego vuelve a vectorizar.                                                                                                                |
-| Un banner del Game Mode dice **Local scene helper failed to start**.                                                                  | Haz clic en **Open Local AI Model** en el banner para reintentar, cambiar de modelo o desactivar el análisis de escena local.                                                                                                                 |
+| Un banner del Game Mode dice **No se pudo iniciar el ayudante de escena local**.                                                                  | Haz clic en **Abrir el modelo integrado** en el banner para reintentar, cambiar de modelo o desactivar el análisis de escena local.                                                                                                                 |
 
 Para más ayuda, consulta [Solución de problemas de Marinara Engine](../TROUBLESHOOTING.md).
 

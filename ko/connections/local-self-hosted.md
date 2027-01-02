@@ -58,7 +58,7 @@ Kokoro나 AllTalk처럼 직접 운영하는 음성 서버는 [자체 음성 서�
 
 `.local`로 끝나는 이름(예: `http://gpu-box.local:11434/v1`)은 `localhost`처럼 별도 설정 없이 작동합니다.
 
-**Edit model**(모델 편집)의 주소 입력란에는 "Only use URLs from providers you trust. A malicious endpoint could intercept your messages and API keys."라는 경고가 표시됩니다. 직접 준비했거나 완전히 믿을 수 있는 주소만 입력하세요.
+직접 준비했거나 완전히 믿을 수 있는 주소만 입력하세요. 악의적인 서버가 메시지와 API 키를 가로챌 수 있습니다.
 
 Windows에서는 서버가 실행 중이어도 차단될 수 있습니다. Marinara가 서버를 감지하지 못한다면 Windows Defender 방화벽이 막고 있을 수 있습니다. **Windows Security → Firewall & network protection → Allow an app through firewall**(Windows 보안 → 방화벽 및 네트워크 보호 → 방화벽을 통해 앱 허용)을 열고 Node.js나 사용 중인 서버 프로그램을 추가하세요.
 
@@ -68,7 +68,7 @@ Windows에서는 서버가 실행 중이어도 차단될 수 있습니다. Marin
 
 **Connect**가 이미 주소를 확인했습니다. 모델이 답하는지 확인하려면 다음과 같이 하세요.
 
-1. **Connections** 패널에서 내 모델을 클릭하세요. 모델 편집기가 열립니다.
+1. **Connections** 패널에서 계정의 **⋯**를 클릭하고 **Test**(테스트)를 선택하세요. 주소에 연결할 수 있는지 확인하고 걸린 시간을 보여 줍니다.
 2. **Provider tests**(연결 테스트) 아래에서 **Send test message**(테스트 메시지 전송)를 클릭하세요. 짧은 메시지를 보내고 답변, 사용한 토큰 수, 종료 이유를 보여 줍니다. **Cut off at the output limit**(출력 한도에서 잘림)는 **Max output tokens**(최대 출력 토큰)에 도달해 멈췄다는 뜻입니다.
 
 테스트를 통과하면 채팅을 열고 **Model for this chat**(이 채팅의 모델)에서 모델을 고르세요. [한 채팅에 쓸 모델 고르기](connecting-to-a-provider.md#choosing-a-model-for-one-chat)를 참고하세요.
@@ -103,7 +103,7 @@ Android에서는 이 설정을 따로 지정하지 않으면 기본적으로 켜
 
 내 컴퓨터나 홈 네트워크의 서버에 대한 OpenAI 호환 연결은 Marinara의 요청을 한 번에 2개씩 받습니다. 처리 순서는 답변 전에 실행되는 에이전트, 답변, 답변과 함께 또는 답변 후에 실행되는 에이전트, 그 밖의 모든 작업입니다. 두 자리 중 하나는 답변용으로 비워 두므로, 트래커나 기억 보조 작업 때문에 답변이 뒤에서 기다리는 일이 없습니다.
 
-서버가 동시에 처리하는 요청 수가 다르면(예: Ollama의 `OLLAMA_NUM_PARALLEL`, LM Studio나 KoboldCpp의 병렬 설정), 연결 카드의 **Key, address, balance**(키, 주소, 잔액)을 클릭해 **Edit connection**(연결 편집)을 열고 **More options**(추가 옵션)을 연 다음 **Parallel requests**(병렬 요청)을 같은 수로 설정하세요(비어 있으면 2로 표시됩니다). 2 이상이면 트래커와 백그라운드 작업이 답변을 위해 하나를 비워 둡니다. 1이면 Marinara가 요청을 한 번에 하나씩 보내므로 실행 중인 트래커가 끝날 때까지 답변이 기다릴 수 있습니다.
+서버가 동시에 처리하는 요청 수가 다르면(예: Ollama의 `OLLAMA_NUM_PARALLEL`, LM Studio나 KoboldCpp의 병렬 설정), 연결 카드의 **Key, address, balance**(키, 주소, 잔액)을 클릭해 **Edit connection**(편집)을 열고 **More options**(추가 옵션)을 연 다음 **Parallel requests**(병렬 요청)을 같은 수로 설정하세요(비어 있으면 2로 표시됩니다). 2 이상이면 트래커와 백그라운드 작업이 답변을 위해 하나를 비워 둡니다. 1이면 Marinara가 요청을 한 번에 하나씩 보내므로 실행 중인 트래커가 끝날 때까지 답변이 기다릴 수 있습니다. OpenAI처럼 이름이 지정된 서비스의 계정이 내 컴퓨터의 프록시를 거치는 경우에는 여기서 제한을 설정하기 전까지 한도가 없습니다.
 
 ## Treat as local/custom endpoint 토글
 
@@ -123,21 +123,21 @@ Marinara는 모든 요청을 메시지 목록으로 서버의 채팅 완성 엔�
 
 | Marinara의 설정 | 요청 키 | 참고 |
 | --- | --- | --- |
-| **Temperature**(온도), **Top P**, **Max Output Tokens**(최대 출력 토큰) | `temperature`, `top_p`, `max_tokens` | 모든 서버에 보냅니다. |
+| **Temperature**(온도), **Top P**, **Max output tokens**(최대 출력 토큰) | `temperature`, `top_p`, `max_tokens` | 모든 서버에 보냅니다. |
 | **Frequency penalty**(빈도 패널티), **Presence penalty**(존재 패널티) | `frequency_penalty`, `presence_penalty` | 0이 아닐 때 보냅니다. |
 | **Top K**, **Min P** | `top_k`, `min_p` | 0이 아닐 때 사용자 지정 엔드포인트에 보냅니다. |
 | **Verbosity**(상세도) | `verbosity` | 모델 ID가 GPT-5 또는 GPT-6 모델일 때만 보냅니다. 다른 모델에는 보내지 않습니다. |
 | **Stop sequences**(중지 시퀀스) | `stop` | **Advanced parameters**(고급 매개변수)에 한 줄에 하나씩 입력하세요. 줄바꿈은 `\n`으로 쓰세요. |
 | **Samplers for your own server**(자체 서버용 샘플러) | 아래 참고 | 각 스위치를 켜기 전까지 꺼져 있습니다. |
-| **Custom Parameters**(사용자 지정 매개변수) | 원하는 키 | 그 밖의 설정을 위한 원시 JSON입니다. |
+| **Custom parameters**(사용자 지정 매개변수) | 원하는 키 | 그 밖의 설정을 위한 원시 JSON입니다. |
 
-내 컴퓨터, 네트워크 또는 인터넷(대여한 GPU나 터널)에 있는 자체 서버에서는 채팅의 **Advanced parameters** 또는 모델의 **Default chat parameters**(기본 채팅 파라미터)에 있는 **Advanced parameters**에 **Samplers for your own server**가 표시됩니다. OpenRouter, DeepSeek, Chutes 같은 알려진 온라인 서비스에서는 표시되지 않습니다. 여기에는 **Repetition penalty**(반복 페널티)(`repetition_penalty`), **Repetition penalty range**(반복 페널티 범위)(`repetition_penalty_range`), **DRY multiplier**(DRY 배수), **DRY base**(DRY 밑값), **DRY allowed length**(DRY 허용 길이)(`dry_multiplier`, `dry_base`, `dry_allowed_length`), **XTC threshold**(XTC 임계값)와 **XTC probability**(XTC 확률)(`xtc_threshold`, `xtc_probability`), **Typical P**(`typical_p`), **Mirostat mode**(Mirostat 모드), **tau**(Mirostat tau), **eta**(Mirostat eta)(`mirostat`, `mirostat_tau`, `mirostat_eta`), **Smoothing factor**(평활화 계수)(`smoothing_factor`)가 있습니다. 서버는 모르는 키를 무시하며, 일부 샘플러는 서버마다 이름이 다릅니다. llama.cpp는 `repeat_penalty`와 `repeat_last_n`, KoboldCpp는 `rep_pen`과 `rep_pen_range`, TabbyAPI와 text-generation-webui는 `mirostat_mode`를 받습니다. 이런 이름은 **Custom Parameters**에 넣으세요.
+내 컴퓨터, 네트워크 또는 인터넷(대여한 GPU나 터널)에 있는 자체 서버에서는 채팅의 **Advanced parameters** 또는 모델의 **Default chat parameters**(기본 채팅 파라미터)에 있는 **Advanced parameters**에 **Samplers for your own server**가 표시됩니다. OpenRouter, DeepSeek, Chutes 같은 알려진 온라인 서비스에서는 표시되지 않습니다. 여기에는 **Repetition penalty**(반복 페널티)(`repetition_penalty`), **Repetition penalty range**(반복 페널티 범위)(`repetition_penalty_range`), **DRY multiplier**(DRY 배수), **DRY base**(DRY 밑값), **DRY allowed length**(DRY 허용 길이)(`dry_multiplier`, `dry_base`, `dry_allowed_length`), **XTC threshold**(XTC 임계값)와 **XTC probability**(XTC 확률)(`xtc_threshold`, `xtc_probability`), **Typical P**(`typical_p`), **Mirostat mode**(Mirostat 모드), **tau**(Mirostat tau), **eta**(Mirostat eta)(`mirostat`, `mirostat_tau`, `mirostat_eta`), **Smoothing factor**(평활화 계수)(`smoothing_factor`)가 있습니다. 서버는 모르는 키를 무시하며, 일부 샘플러는 서버마다 이름이 다릅니다. llama.cpp는 `repeat_penalty`와 `repeat_last_n`, KoboldCpp는 `rep_pen`과 `rep_pen_range`, TabbyAPI와 text-generation-webui는 `mirostat_mode`를 받습니다. 이런 이름은 **Custom parameters**에 넣으세요.
 
 ```json
 { "repeat_penalty": 1.1, "repeat_last_n": 256 }
 ```
 
-DRY의 시퀀스 구분자는 목록이므로 **Custom Parameters**에 넣으세요.
+DRY의 시퀀스 구분자는 목록이므로 **Custom parameters**에 넣으세요.
 
 ```json
 { "dry_multiplier": 0.8, "dry_base": 1.75, "dry_allowed_length": 2, "dry_sequence_breakers": ["\n", ":", "\"", "*"] }
@@ -182,7 +182,7 @@ Professor Mari는 질문 앞에 약 15,000토큰(자신의 지침과 도구)을 
 
 ### 추론 모델
 
-Marinara는 모델의 추론이 `reasoning_content`, `<think>`, `<thinking>`, `<thought>` 태그 또는 Gemma의 채널 마커로 전달되면 **View model thoughts**(모델의 생각 보기) 안에 숨깁니다. 다른 래퍼는 **Advanced parameters**의 **Thinking tags**(추론 태그)에 추가하세요. **Reasoning Effort: Off**(추론 강도: 꺼짐)는 `reasoning_effort: "none"`과 `chat_template_kwargs: {"enable_thinking": false}`를 보내 Qwen 3와 비슷한 채팅 템플릿의 추론을 끕니다. 어디서 실행하든 추론 강도를 받는 일부 모델 계열(Kimi K3, OpenAI의 GPT-5 이상 등)을 제외하면 다른 단계는 자체 서버의 모델에 전송되지 않으므로, **Advanced parameters**에 Reasoning Effort가 전송되지 않는 것으로 표시됩니다.
+Marinara는 모델의 추론이 `reasoning_content`, `<think>`, `<thinking>`, `<thought>` 태그 또는 Gemma의 채널 마커로 전달되면 **View model thoughts**(모델의 생각 보기) 안에 숨깁니다. 다른 래퍼는 **Advanced parameters**의 **Thinking tags**(추론 태그)에 추가하세요. **Reasoning Effort: Off**(추론 강도: 꺼짐)는 `reasoning_effort: "none"`과 `chat_template_kwargs: {"enable_thinking": false}`를 보내 Qwen 3와 비슷한 채팅 템플릿의 추론을 끕니다. 어디서 실행하든 추론 강도를 받는 일부 모델 계열(Kimi K3, OpenAI의 GPT-5 이상 등)을 제외하면 다른 단계는 자체 서버의 모델에 전송되지 않으므로, **Advanced parameters**에 Reasoning effort가 전송되지 않는 것으로 표시됩니다.
 
 <a id="marinara-in-docker"></a>
 

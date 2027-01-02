@@ -501,7 +501,7 @@ abilities 步骤的 `methods.rolls` 按顺序为每项分值掷骰，各自使�
 - `countFrom: Ref`，带明确的 `max`(1–20，属性最多 6)。没有 `countFrom` 时，`count` 仍是固定数量。动态数量向下取整，并限制在零到 `max` 之间。它读取现有的派生运算，从不读取可执行表达式。
 - `excludeChoices: ["background/restricted"]`：同类更早选择的 ID，写作 `source_step/choice_id`。它们排除更早选择的有效答案，包括替换项。引用必须能在定义或同一个目录文件中验证。因此，内联的更早加成选择或明确的 trained 步骤可以为之后的目录文件提供内容；指向另一个外部目录文件的引用会被拒绝。一个步骤中各个可选条目之间的选择 ID 也必须唯一。
 
-属性选择还接受 `from`，与人物卡的属性和 `except` 取交集。对于互不相同的 PF2e 提升，`restricted` 选择可以提供 `["str", "dex"]`，后面接一个排除 `background/restricted` 的 `free_boost` 选择。条目选择接受与目录步骤相同的 `quotas`、`distinctBy` 和 `quotaBelow`，受 `max` 或 `count` 约束；它们仍只写入行，不应用所选条目自身的 grants。
+属性选择还接受 `from`，与人物卡的属性和 `except` 取交集。对于互不相同的 PF2e 提升，`restricted` 选择可以提供 `["str", "dex"]`，后面接一个排除 `background/restricted` 的 `free_boost` 选择。条目选择接受与目录步骤相同的 `quotas`、`distinctBy` 和 `quotaBelow`，受 `max` 或 `count` 约束；它们会写入行，只有带 `applyGrants` 时才应用所选条目自身的加成。
 
 训练选择还接受 `tier`(高于未受训练的某个提供档位，覆盖加成或构建器的档位)、`only: "any" | "trained" | "untrained"` 和 `onDuplicate: "replace"`。资格读取手动训练和更早的有效加成，不包括构建器自己之前的写入。已经被这些来源训练过的所选技能，会在同类未受训练的技能中打开一个单独的替换选择位，并保留原来的答案。替换项遵循该选择的排除项和档位。其保存的键是原选择位的键加上 `/replacement`。Human 的非职业等级可以排除更早的职业选择，并使用 `only: "untrained"`；更改职业会保留之后变得无效的答案。
 

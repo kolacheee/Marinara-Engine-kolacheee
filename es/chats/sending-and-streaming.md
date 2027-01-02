@@ -47,7 +47,7 @@ Un modelo solo puede ver una imagen si admite visión. Para un modelo de solo te
 
 1. En **What it shows** (Qué muestra), describe la imagen. Marinara envía tu descripción al modelo de imágenes tal como la escribiste, con el perfil de estilo y el estilo artístico del chat.
 2. Opcional: en **Who's in the picture** (Quién aparece en la imagen), marca los personajes que quieres en la imagen y **Me** (Yo) para incluir a tu persona. Sus aspectos se añaden a la descripción.
-3. Opcional: activa **Write the prompt for me** (Escribe el prompt por mí). El Prompt Model del chat redacta el prompt de imagen a partir de tu descripción y del aspecto de quienes elegiste, en lugar de enviar tus palabras tal como están. Solo lee esos datos, sin leer el chat. Marinara recuerda el interruptor para todos los chats. Si el chat no tiene Prompt Model o el modelo falla, el formulario indica el motivo y no se genera la imagen.
+3. Opcional: activa **Escribir el prompt por mí**. El Prompt Model del chat redacta el prompt de imagen a partir de tu descripción y del aspecto de quienes elegiste, en lugar de enviar tus palabras tal como están. Solo lee esos datos, sin leer el chat. Marinara recuerda el interruptor para todos los chats. Si el chat no tiene Prompt Model o el modelo falla, el formulario indica el motivo y no se genera la imagen.
 4. Elige una **Forma**: **Cuadrada**, **Horizontal** o **Vertical**. Las tres formas toman sus tamaños de **Retratos**, **Fondos** e **Ilustraciones** en **Biblioteca → Configuraciones de chat → Ajustes de imagen → Lienzos**, ajustados para mantener la forma.
 5. Elige **Generar**. Una imagen puede tardar un minuto. Con **Revisar los prompts antes de enviarlos** activado en Configuración, primero ves el prompt y puedes editarlo.
 6. En **How it's sent** (Cómo se envía), elige cómo interpreta la imagen el modelo. Con **Sent in the chat** (Enviada en el chat), lee que tú la enviaste. Con **Reference for the narrator** (Referencia para el narrador), la lee como una referencia tuya que queda fuera de la historia. Cada vez que abres el formulario, Conversation empieza con **Sent in the chat** y Roleplay con **Reference for the narrator**. El modelo lee tu descripción para saber qué muestra la imagen.
@@ -57,7 +57,7 @@ Antes de adjuntar, **Edit** abre la imagen en el visor completo. Allí puedes re
 
 Al cerrar el formulario, cambiar de chat o recargar la página, se borran todas las imágenes que no adjuntaste. Así los intentos descartados no llenan la galería del chat. La imagen adjunta se conserva en la galería.
 
-Con un modelo de imágenes de NovelAI, el prompt de imagen incluye una descripción de personaje para cada persona seleccionada que tenga etiquetas de imagen. Si **Write the prompt for me** está activado, el Prompt Model redacta esas descripciones también. La revisión del prompt muestra estas descripciones, y Marinara las envía con el prompt que confirmas.
+Con un modelo de imágenes de NovelAI, el prompt de imagen incluye una descripción de personaje para cada persona seleccionada que tenga etiquetas de imagen. Si **Escribir el prompt por mí** está activado, el Prompt Model redacta esas descripciones también. La revisión del prompt muestra estas descripciones, y Marinara las envía con el prompt que confirmas.
 
 El envío de los avatares como imágenes de referencia al modelo de imágenes depende del ajuste propio del chat: en Conversation se usa el ajuste de selfies, en Roleplay el de Illustrator y en el modo Game el de la propia partida. Una [hoja del personaje](../characters/sprites.md#character-sheet) con **Usar como referencia para las ilustraciones** activado se envía aunque ese ajuste esté desactivado. Si los avatares o las hojas se enviaron como referencia, se indica debajo de la imagen.
 
@@ -120,7 +120,7 @@ Los adjuntos sirven para que el modelo los vea. Un enlace de galería te muestra
 ![a caption](card://characters/<character-id>/gallery/<filename>.png)
 ```
 
-En Roleplay, el navegador de recursos del chat puede insertar un enlace por ti. También puedes pegar uno en mensajes, saludos y diálogos de ejemplo.
+En Conversation y Roleplay, la **Galería** del chat puede insertar un enlace por ti: escribe en su cuadro de búsqueda y haz clic en una imagen de los resultados. También puedes pegar uno en mensajes, saludos y diálogos de ejemplo.
 
 Para la propia galería de un personaje, usa la forma portátil `card://self/gallery/<filename>`. Sigue funcionando después de exportar e importar el personaje. El botón **Copy image reference** (Copiar referencia de imagen) de la galería la genera. Consulta [Galerías de personajes](../characters/galleries.md#reuse-a-gallery-image-in-messages-and-greetings).
 
@@ -138,13 +138,13 @@ El streaming muestra la respuesta palabra por palabra en lugar de toda de una ve
 
 Antes de que llegue la primera palabra, ves el nombre del personaje con tres puntos animados. En un chat grupal, aparece el nombre de cada personaje que responde. Mientras el servidor prepara el prompt (las instrucciones enviadas a la IA), una línea de progreso pasa por estas etiquetas. Algunos pasos solo se ejecutan cuando el chat usa esa función, así que puede que no las veas todas.
 
-- **Preparing context...**
-- **Building prompt...**
-- **Scanning lorebooks...**
-- **Recalling memories...**
-- **Running agents...**
-- **Retrieving knowledge...**
-- **Generating...**
+- **Preparando el contexto…**
+- **Creando el prompt…**
+- **Analizando lorebooks…**
+- **Recuperando recuerdos…**
+- **Ejecutando agentes…**
+- **Recuperando conocimiento…**
+- **Generando…**
 
 Si el estado de un personaje es ocupado o ausente, aparece un indicador de espera en lugar de los puntos. La respuesta empieza cuando el personaje está disponible.
 
@@ -170,7 +170,7 @@ En Roleplay, un **Send** vacío también empieza una respuesta completamente nue
 
 ## Cuando aparece un error de generación
 
-Una respuesta fallida muestra un aviso (un mensaje emergente breve) en la parte inferior de la pantalla durante unos segundos, y tu mensaje muestra una línea **Falló · Reintentar**. Haz clic en **Falló** para volver a ver el motivo o en **Reintentar** para solicitar la respuesta de nuevo. Puedes copiar el texto del aviso.
+Una respuesta fallida muestra un aviso (un mensaje emergente breve) en la parte superior de la pantalla durante unos segundos, y tu mensaje muestra una línea **Falló · Reintentar**. Haz clic en **Falló** para volver a ver el motivo o en **Reintentar** para solicitar la respuesta de nuevo. Puedes copiar el texto del aviso.
 
 Cuando el problema es la conexión del chat (no se puede contactar con su servidor, rechazó la clave o la conexión no tiene crédito), el aviso lo explica en una frase y tiene un botón **Abrir conexión** que abre la página de esa conexión.
 
@@ -188,7 +188,7 @@ Si un error sigue ocurriendo, consulta [Solución de problemas](../TROUBLESHOOTI
 
 ## Conexiones lentas y pestañas en el teléfono
 
-Una respuesta larga puede tardar un rato. Puedes detenerla en cualquier momento. En un teléfono, el navegador puede pausar una pestaña de chat cuando cambias a otra. Si una respuesta estaba en streaming, Marinara muestra **Finishing in background...** (Terminando en segundo plano) y luego comprueba si la respuesta terminó en el servidor. Si no ha aparecido, actualiza el chat en un momento. Si la respuesta falló mientras no estabas, el error te dice por qué.
+Una respuesta larga puede tardar un rato. Puedes detenerla en cualquier momento. En un teléfono, el navegador puede pausar una pestaña de chat cuando cambias a otra. Si una respuesta estaba en streaming, Marinara muestra **Terminando en segundo plano…** y luego comprueba si la respuesta terminó en el servidor. Si no ha aparecido, actualiza el chat en un momento. Si la respuesta falló mientras no estabas, el error te dice por qué.
 
 ## Guías relacionadas
 

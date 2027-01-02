@@ -25,14 +25,14 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 
 정지 스프라이트를 만들 때와 같은 스프라이트 생성기를 사용합니다.
 
-1. 캐릭터는 **Character Editor**(캐릭터 편집기)를, 페르소나는 **Persona Editor**(페르소나 편집기)를 여세요.
-2. **Images**(이미지) 탭을 클릭한 다음 그 위쪽의 **Sprites**(스프라이트)를 클릭하세요. **Character sprites**(캐릭터 스프라이트)에서 **Facial Expressions**(표정) 카테고리를 고르세요.
+1. 캐릭터는 **Character editor**(캐릭터 편집기)를, 페르소나는 **Persona editor**(페르소나 편집기)를 여세요.
+2. **Images**(이미지) 탭을 클릭한 다음 그 위쪽의 **Sprites**(스프라이트)를 클릭하세요. **Character sprites**(캐릭터 스프라이트)에서 **Facial expressions**(표정) 카테고리를 고르세요.
 3. **Add sprites**(스프라이트 추가)를 클릭한 다음 **Generate sprite**(스프라이트 생성)를 클릭하세요. 스프라이트 목록 대신 생성기가 열립니다.
 4. **Generate animated portraits**(애니메이션 초상화 생성)를 체크하세요. 생성기가 애니메이션 모드로 바뀝니다. 이미지 선택기가 동영상 선택기로 바뀌고, Marinara가 표정을 하나씩 별도의 클립으로 만듭니다.
 5. 동영상 연결을 고르세요.
 6. 서비스가 캐릭터의 생김새를 알 수 있도록 **Appearance description**(외형 설명)을 채우세요.
 7. 생성할 표정을 고르세요.
-8. 표정이 하나면 **Generate Animated Portrait**(애니메이션 초상화 생성)를, 여러 개면 **Generate Animated Portraits**(애니메이션 초상화 생성)를 클릭하세요.
+8. 표정이 하나면 **Generate animated portrait**(애니메이션 초상화 생성)를, 여러 개면 **Generate animated portraits**(애니메이션 초상화 생성)를 클릭하세요.
 
 생성하는 동안 "Generating animated portrait GIFs..."가 표시됩니다. 끝나면 결과를 확인하고 저장 버튼을 클릭해 캐릭터나 페르소나에 추가하세요. 표정 하나가 실패해도 Marinara는 완성된 표정을 남겨 두고 실패한 표정의 이름을 보여 주므로, 그 표정만 다시 시도할 수 있습니다.
 
@@ -53,7 +53,7 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 ## 문제 해결
 
 - **ffmpeg 관련 메시지와 함께 생성이 실패하는 경우**: ffmpeg을 설치하거나 `FFMPEG_PATH`를 지정하세요. [시작하기 전에](#before-you-start)를 참고하세요.
-- **선택기에 동영상 연결이 없다고 표시되는 경우**: 먼저 연결을 추가하세요. [장면 동영상 생성](scene-video.md)을 참고하세요.
+- **페이지에 Needs a video model이 표시되는 경우**: 먼저 동영상 연결을 추가하세요. [장면 동영상 생성](scene-video.md)을 참고하세요.
 - **Generate Sprite 버튼이 비활성화된 경우**: 일부 Android나 Termux 설치처럼 일부 기기에서는 Marinara가 이미지 라이브러리를 불러오지 못합니다. 그러면 애니메이션 표정을 포함한 모든 스프라이트 생성이 꺼집니다.
 - **저장된 GIF에 배경이 그대로 보이는 경우**: 정상입니다. [배경은 제거되지 않음](#backgrounds-are-not-removed)을 참고하세요.
 

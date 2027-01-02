@@ -18,7 +18,7 @@ Un conjunto de reglas que usa su ficha de personaje en las batallas propias de M
 
 ## Elegir un sistema de batalla
 
-Eliges entre Turn-based, Tactical, Choose Your Action y Narrated con **Combat preference** (Preferencia de combate) en el paso **World** (Mundo) del asistente de configuración. Para cambiarlo más tarde, abre **Chat settings** (Ajustes del chat), expande **Combat style** (Estilo de combate) y elige un **Battle system** (Sistema de batalla). Un conjunto de reglas que resuelve sus propias peleas puede limitar las opciones. Choose Your Action se ofrece en una partida con clases MRPG sin conjunto de reglas y en una partida cuyo conjunto de reglas tenga reglas para este tipo de combate. En una batalla Narrated, escribes lo que hace tu personaje y el GM narra la pelea. Consulta [Batallas Choose Your Action](#choose-your-action-battles) y [Batallas Narrated](#narrated-battles).
+Eliges entre Turn-based, Tactical, Choose Your Action y Narrated con **Combate**, bajo **Mundo**, en la página de configuración de **Nueva partida**. Para cambiarlo más tarde, abre **Ajustes del chat**, expande **Estilo de combate** y elige un **Sistema de batalla**. Un conjunto de reglas que resuelve sus propias peleas puede limitar las opciones. Choose Your Action se ofrece en una partida con clases MRPG sin conjunto de reglas y en una partida cuyo conjunto de reglas tenga reglas para este tipo de combate. En una batalla Narrated, escribes lo que hace tu personaje y el GM narra la pelea. Consulta [Batallas Choose Your Action](#choose-your-action-battles) y [Batallas Narrated](#narrated-battles).
 
 ## Iniciar un encuentro
 
@@ -57,7 +57,7 @@ En una batalla Turn-based, **Registro de combate** describe cada ataque con una 
 
 Primero aparece la línea simple y poco después la sustituye la narración. Marinara pide toda la ronda en una sola solicitud, no una por ataque. Las líneas vienen de la primera fuente disponible:
 
-1. El modelo integrado, que funciona gratis en tu propia computadora. Consulta [Configurar el modelo integrado](../connections/local-model.md).
+1. Sidecar, el modelo integrado que se ejecuta sin costo en la computadora donde se ejecuta Marinara. Consulta [Configurar Sidecar](../connections/local-model.md).
 2. El modelo de la partida seleccionado en **Conexión de efectos de escena**.
 3. Líneas que escribe Marinara sin costo.
 
@@ -92,7 +92,7 @@ Quién actúa y cuándo depende de **Turn order** (Orden de turnos). Consulta [O
 
 Una batalla Choose Your Action tiene una pantalla de batalla, pero no un tablero. En el turno de un personaje eliges una acción y a quién va dirigida, y ves las probabilidades antes de decidir. El juego tira los dados y dice qué ocurre. Va bien para historias donde una pelea consiste en unas pocas decisiones importantes y donde hablar es tan buena salida como ganar.
 
-- **En una partida nueva**, elige **Choose Your Action** en **Combat preference**, en el paso **World** del asistente.
+- **En una partida nueva**, elige **Elige tu acción** en **Mundo** → **Combate**, en la página de configuración de **Nueva partida**.
 - **En una partida que ya juegas**, abre **Chat settings**, expande **Combat style** y pon **Battle system** en **Choose Your Action: pick each action, and the rules roll the dice** (Elige tu acción: elige cada acción y las reglas tiran los dados). El cambio se aplica a partir de la siguiente batalla.
 
 En una partida sin conjunto de reglas, tu grupo pelea con las mismas clases, habilidades, estadísticas y equipo que en cualquier otra [batalla MRPG](#battles-in-an-mrpg-game). Estas partes son diferentes:
@@ -128,13 +128,13 @@ En una sala multijugador, una partida configurada con Choose Your Action juega s
 
 Elige **Narrated** (Narrada) para escribir tu paso por una pelea en lugar de jugarla en una pantalla de batalla. El GM empieza y termina la pelea en la historia. Sigues escribiendo en el mismo cuadro de texto: di qué hace tu personaje, y el GM narra lo que ocurre y decide el resultado. Si tu partida tiene música, suena música de batalla durante la pelea.
 
-- **En una partida nueva**, elige **Narrated** en **Combat preference**, en el paso **World** del asistente.
+- **En una partida nueva**, elige **Narrado** en **Combate**, bajo **Mundo**, en la página de configuración de **Nueva partida**.
 - **En una partida que ya juegas**, abre **Chat settings**, expande **Combat style** y pon **Battle system** en **Narrated: no battle screen, told in the story** (sin pantalla de batalla, el Game Master narra las peleas). El cambio se aplica a partir de la siguiente batalla.
 
 Una batalla Narrated deja fuera todo lo que pertenece a la pantalla de batalla:
 
 - **La pantalla.** No hay barras de vida, menú de acciones, tablero ni registro de combate.
-- **Battle narration** (Narración de batalla) y **Turn order** (Orden de turnos). Los dos ajustes se ocultan mientras Narrated está elegido.
+- **Narración de combate** y **Orden de turnos**. Los dos ajustes se ocultan mientras Narrado está elegido, igual que las opciones de jefes y compañeros en la página **Nueva partida**.
 - **Recompensas.** Marinara no suelta botín ni da experiencia, así que los personajes con clases MRPG no suben de nivel con estas peleas. El GM sí puede dar objetos en la historia.
 
 Si la música de batalla sigue sonando después de una pelea, el GM todavía no ha terminado la pelea. Escribe lo que termina la pelea, por ejemplo: "El último bandido huye y recuperamos el aliento".
@@ -197,6 +197,8 @@ Los enemigos fuertes pueden tener mecánicas de jefe, reglas especiales que el G
 
 En una partida MRPG, cada jefe también cambia una sola vez durante la pelea. Cuando su HP baja de la mitad, elimina sus estados alterados y cambia su forma de luchar. Un jefe rápido se vuelve más rápido pero tiene menos defensa, y un jefe con armadura se desprende de ella para ganar velocidad. Un jefe que usa ataques a distancia o conjuros dedica un turno a preparar un ataque contra todo el grupo, para que puedas defenderte o derrotar antes al jefe. Un jefe sanador levanta un escudo.
 
+Cuando ganas, los enemigos sueltan botín que va directamente a las bolsas del grupo. Los objetos tienen una rareza: común, poco común, raro, épico o legendario. Una dificultad mayor favorece los objetos más raros y da un poco más de botín. Una notificación indica qué objetos cayeron, y se informa al GM de que ya están en tus bolsas.
+
 Cuando ganas, los enemigos sueltan botín, que va directamente a las bolsas del grupo. Los objetos tienen una rareza, que va de common a uncommon, rare, epic y legendary. Una dificultad más alta inclina los objetos que caen hacia los más raros y reparte un poco más de ellos. Una notificación indica lo que cayó, y al GM se le dice que el botín ya está en tus bolsas.
 
 Los objetos que caen dependen de tu partida. En una partida cuyo conjunto de reglas tiene sus propias tablas de botín, los enemigos sueltan en su lugar los objetos del conjunto, y un conjunto que desactiva los objetos propios de Game mode suelta solo los objetos del conjunto.
@@ -205,7 +207,7 @@ Los objetos que caen dependen de tu partida. En una partida cuyo conjunto de reg
 
 El GM puede activar un Quick-time event (QTE) para momentos rápidos como esquivar o perseguir. Aparece un panel sobre la pantalla con una barra de cuenta atrás que se encoge, un aviso **React quickly!** (¡Reacciona rápido!) y un botón numerado por cada opción. Haz clic en la acción que quieras antes de que se acabe el tiempo para ganar un bono. Cuanto más rápido reacciones, mayor será el bono. Si se acaba el tiempo, recibes una penalización en su lugar. Un QTE no usa dados.
 
-Para desactivar los QTE, si juegas con un lector de pantalla o sin límite de tiempo, desactiva **Quick time events** en el paso **Features** (Funciones) del asistente.
+Para desactivar los QTE, si juegas con un lector de pantalla o sin límite de tiempo, desactiva **Eventos de reacción rápida** en la página de configuración, bajo **Más opciones → Funciones**.
 
 ## Combate en el teléfono
 
@@ -238,7 +240,7 @@ Cada ronda se decide con matemáticas de dados fijas, no con la IA. Esto hace qu
 
 #### Escalado de dificultad
 
-En una partida Legacy, a continuación el daño se escala según la **Difficulty** que fijas en el asistente de configuración. Después se aplican los modificadores del clima y de los efectos de estado. El multiplicador solo se aplica a los ataques de los enemigos, así que en una partida más difícil los enemigos golpean más fuerte mientras el daño de tu grupo sigue igual.
+En una partida Legacy, a continuación el daño se escala según la **Dificultad** que fijas en la página de configuración. Después se aplican los modificadores del clima y de los efectos de estado. El multiplicador solo se aplica a los ataques de los enemigos, así que en una partida más difícil los enemigos golpean más fuerte mientras el daño de tu grupo sigue igual.
 
 | Dificultad | Multiplicador de daño enemigo |
 | --- | --- |

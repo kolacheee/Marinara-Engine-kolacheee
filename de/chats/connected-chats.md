@@ -47,7 +47,6 @@ Manche Verknüpfungen beginnen anders oder lassen keine Wahl:
 - Eine Verknüpfung mit einem Game bietet keine Wahl, ebenso wenig eine laufende Szene.
 
 <a id="count-the-roleplay-as-time-together"></a>
-
 <a id="time-together"></a>
 
 ## Gemeinsame Zeit
@@ -104,7 +103,7 @@ In der Conversation läuft kein Tracker. Es fällt keine zusätzliche Anfrage an
 
 ### Cross-chat awareness
 
-Auch ohne Verknüpfung kann eine Conversation von den anderen Chats ihrer Charaktere wissen. **Cross-chat awareness** ist ein Schalter im Abschnitt **Connected chats** einer Conversation. Seine Beschreibung lautet „Characters know what happens in their other chats“. Ist ein Charakter in mehr als einem Conversation-Chat, kann er sich an das Geschehen in den anderen erinnern und es erwähnen. Marinara ordnet diese Chats über den gemeinsamen Charakter zu, nicht über den gemeinsamen Nutzer. Der Schalter ist standardmäßig an.
+**Chat-übergreifendes Wissen** ist ein Schalter im Abschnitt **Verknüpfte Chats** einer Conversation. Seine Beschreibung lautet „Characters know what happens in their other chats“. Ist ein Charakter in mehr als einem Conversation-Chat, kann er sich an das Geschehen in den anderen erinnern und es erwähnen. Marinara ordnet diese Chats über den gemeinsamen Charakter zu, nicht über den gemeinsamen Nutzer. Der Schalter ist standardmäßig an.
 
 Im Prompt nennt jede Zeile aus einem anderen Chat, wer gesprochen hat. Eine Antwort in einem Gruppenchat im Modus **Grouped** wird in eine Zeile pro Charakter aufgeteilt, eine **From**-Karte aus einem Roleplay liest sich als das, was die Story gesagt hat, und Informationen, die eine Antwort mit `[influence]` weitergereicht hat, sind als weitergereicht markiert. Nachrichten, die vor einem Charakter verborgen sind, bleiben auch in seinen anderen Chats vor ihm verborgen.
 
@@ -184,7 +183,7 @@ Mit `group` geht der Text an alle im verknüpften Chat, ohne dass ein Charakter 
 
 ## Zwischen verknüpften Chats wechseln
 
-Steht eine Verknüpfung, erscheint in beiden Chats eine Schaltfläche **Connected chat** (verknüpfter Chat) mit einem Doppelpfeil-Symbol. Am Computer sitzt sie anfangs oben rechts, und du kannst sie an eine andere Stelle ziehen. Auf dem Handy öffnest du das Drei-Punkte-Menü **Chat tools** (Chat-Tools), dann **Connected chat**, und wählst **Switch to** und den Namen des anderen Chats.
+Steht eine Verknüpfung, erscheint in beiden Chats eine Schaltfläche **Verknüpfter Chat** mit einem Doppelpfeil-Symbol. Am Computer sitzt sie anfangs oben rechts, und du kannst sie an eine andere Stelle ziehen. Im klassischen Layout auf dem Handy öffnest du das Drei-Punkte-Menü **Chat-Tools**, dann **Verknüpfter Chat**, und wählst **Zu … wechseln** und den Namen des anderen Chats.
 
 Um die Steuerung in den Chat settings zu behalten, wähle **Put back in Chat settings** (zurück in die Chat-Einstellungen). Sie erscheint dann als eigener Abschnitt **Connected chat**. Mit der Schaltfläche zum Herauslösen in diesem Abschnitt machst du sie wieder zu einem eigenen Fenster.
 

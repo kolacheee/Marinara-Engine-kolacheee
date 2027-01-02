@@ -30,7 +30,7 @@ Separe uma seção de Chat Settings para dar a ela uma janela própria.
 
 O **X** reduz a seção a um pequeno botão com o ícone dela. Arraste o botão para onde quiser e clique nele para reabrir a janela. Os trackers saem da janela Trackers da mesma maneira, e o botão de retorno deles é **Put back in Trackers**.
 
-No celular, separar fecha Chat Settings e adiciona a seção ao menu **Chat tools** (ferramentas do chat). Toque nos três pontos e depois no ícone redondo da seção. Toque em **Devolver para Configurações do chat** para devolvê-la.
+No celular, separar fecha Chat Settings e adiciona a seção ao menu **Ferramentas do chat**. Toque nos três pontos e depois no ícone redondo da seção. Toque em **Devolver para Configurações do chat** para devolvê-la.
 
 <a id="the-phones-chat-tools-menu"></a>
 
@@ -50,7 +50,7 @@ No computador, esses botões começam perto do canto superior direito do chat. C
 
 Para guardar um deles dentro de Configurações do chat, abra a janela e escolha **Devolver para Configurações do chat**. Use o botão de destacar da seção para separá-lo de novo. **Redefinir visualização** restaura a disposição inicial.
 
-Arraste um botão para movê-lo. Botões próximos se alinham enquanto você arrasta. Segure <kbd>Alt</kbd> para posicioná-lo livremente, ou use as setas do teclado enquanto ele estiver com o foco. **Calls** (chamadas) de Conversation continua sendo um botão comum. No Game, **Character Profiles** (perfis dos personagens) e o botão **Map** (mapa) do celular são móveis, e o cadeado deles mantém as posições de cada jogo. Para os painéis do HUD do Game, veja [Mover e travar painéis](../game/hud-widgets.md#move-and-lock-panels).
+Arraste um botão para movê-lo. Botões próximos se alinham enquanto você arrasta. Segure <kbd>Alt</kbd> para posicioná-lo livremente, ou use as setas do teclado enquanto ele estiver com o foco. **Calls** (chamadas) de Conversation continua sendo um botão comum. No Game, **Perfis dos personagens** e o botão **Mapa** do celular são móveis, e o cadeado deles mantém as posições de cada jogo. Para os painéis do HUD do Game, veja [Mover e travar painéis](../game/hud-widgets.md#move-and-lock-panels).
 
 <a id="each-chat-keeps-its-own-layout"></a>
 
@@ -58,7 +58,7 @@ Arraste um botão para movê-lo. Botões próximos se alinham enquanto você arr
 
 Cada chat lembra tamanhos e posições de janelas, fixações e travas, seções separadas e posições de botões. As posições no celular e a ordem e a trava de Chat tools são salvas separadamente das posições no computador.
 
-Para recomeçar em um chat, clique em **Reset view** (a seta circular) na barra de título de Chat Settings e confirme. As seções separadas voltam ao lugar, e tamanhos, posições, fixações e travas das janelas voltam ao layout inicial do chat.
+Para recomeçar em um chat, clique em **Redefinir visualização** (a seta circular) na barra de título de Chat Settings e confirme. As seções separadas voltam ao lugar, e tamanhos, posições, fixações e travas das janelas voltam ao layout inicial do chat.
 
 <a id="choose-a-layout-for-new-chats"></a>
 

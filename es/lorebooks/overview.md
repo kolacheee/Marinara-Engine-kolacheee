@@ -38,7 +38,7 @@ La IA recibe las entradas de un lorebook solo cuando el lorebook está activo en
 | --- | --- | --- |
 | Global | El interruptor **Activo en todos los chats (global)** de **Ajustes del libro**, activado | Todos los chats |
 | Vinculado | **Personajes vinculados** y **Personas vinculadas** en **Ajustes del libro**, o el editor de personajes o personas | Chats con ese personaje o persona |
-| Agregado a un chat | **Chat settings → Lorebooks** (Ajustes del chat → Lorebooks) | Solo ese chat |
+| Agregado a un chat | **Ajustes del chat → Lorebooks**, o el botón de chat de una fila del panel **Lorebooks** | Solo ese chat |
 
 Un lorebook no puede ser global y estar vinculado a la vez. Con el interruptor desactivado (**Desactivado: solo donde esté vinculado abajo**), el texto junto al interruptor indica dónde está activo, por ejemplo, **Not active anywhere yet** (Todavía no está activo en ningún lugar). Al activarlo, se borran sus vínculos con personajes y personas cuando guardas.
 
@@ -103,22 +103,22 @@ En una ventana muy ancha (unos 2560 píxeles o más), un panel lateral junto a l
 
 ## En el diseño clásico: el panel Lorebooks
 
-El panel clásico muestra las mismas carpetas y el mismo orden en forma de lista. En la parte superior del panel, **Download** (Descargar) abre el Card Browser con los lorebooks descargables, y **Open Library** (Abrir biblioteca) abre la Lorebook Library, una vista de página completa de tus lorebooks con sus imágenes, descripciones y recuentos de entradas. Haz clic en un lorebook allí para verlo más grande; **Editar lorebook** abre el editor, y **Active** (Activo) activa o desactiva el lorebook para todos los chats.
+El panel clásico muestra las mismas carpetas y el mismo orden en forma de lista. En la parte superior del panel, **Descargar** abre el Card Browser con los lorebooks descargables, y **Abrir biblioteca** abre la Lorebook Library, una vista de página completa de tus lorebooks con sus imágenes, descripciones y recuentos de entradas. Haz clic en un lorebook allí para verlo más grande; **Editar lorebook** abre el editor, y **Activo** activa o desactiva el lorebook para todos los chats.
 
-Debajo, tres botones de icono muestran su nombre cuando pasas el cursor sobre ellos.
+Debajo hay dos botones.
 
-- **New** abre la ventana **Crear lorebook**.
+- **Agregar** abre la ventana **Crear lorebook**.
 - **Importar** abre la franja **Importar lorebook** en la parte superior de la página, con las opciones de importación y un botón **Examinar…**. Consulta [Importar y exportar lorebooks](import-export.md).
-- **Select** (Seleccionar) activa la selección múltiple, para que puedas usar **Enable** (Activar), **Disable** (Desactivar), exportar o eliminar varios lorebooks a la vez.
 
 Debajo de los botones:
 
 - **Search lorebooks** (Buscar lorebooks) filtra por nombre, descripción, nombres de personajes o personas vinculados y etiquetas. `tag:name` también funciona aquí.
 - **Tags** (Etiquetas), junto al cuadro de búsqueda, muestra solo los lorebooks con todas las etiquetas que elijas, o **Untagged** (Sin etiquetas). Consulta [Etiquetas](../characters/library-organization.md#tags).
 - **Sort order** (Orden) ofrece **Manual order** (Orden manual), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens** (Más tokens) y **Fewest tokens** (Menos tokens). Los órdenes por tamaño usan el tamaño estimado de todas las entradas de un lorebook, incluidas las desactivadas, que también se muestra en cada fila. Con **Manual order**, arrastra los lorebooks a su lugar, o usa <kbd>Alt</kbd>+<kbd>Up</kbd> y <kbd>Alt</kbd>+<kbd>Down</kbd>.
+- **Más acciones** (los tres puntos) tiene **Seleccionar lorebooks**, que activa la selección múltiple, para que puedas **Activar**, **Desactivar**, **Mover**, **Exportar** o **Eliminar** varios lorebooks a la vez.
 - **New folder** (Nueva carpeta) crea una carpeta de biblioteca. Arrastra un lorebook sobre ella. En un teléfono, mantén pulsado el lorebook y luego arrástralo. Estas carpetas son distintas de las carpetas de entradas que hay dentro de un lorebook. Las carpetas pueden contener otras carpetas: consulta [Carpetas dentro de carpetas](../characters/library-organization.md#folders-inside-folders).
 
-Cada fila tiene los botones **Copy** (Copiar: duplica el lorebook) y **Delete** (Eliminar). Aparecen cuando pasas el cursor sobre la fila y en los teléfonos siempre están visibles. Un lorebook desactivado muestra una insignia **OFF**. Haz clic en la imagen para subirla o reemplazarla.
+Cada fila tiene un botón que añade el lorebook al chat abierto, **Copiar** (duplica el lorebook) y **Eliminar**. Aparecen cuando pasas el cursor sobre la fila y en los teléfonos siempre están visibles. Un lorebook desactivado muestra una insignia **DESACT.**. Haz clic en la imagen para subirla o reemplazarla.
 
 ### Categorías
 

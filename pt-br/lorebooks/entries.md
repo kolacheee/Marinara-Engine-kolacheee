@@ -38,11 +38,19 @@ No layout clássico, as entradas são linhas na aba **Entradas**. Clique em **Ad
 | **Palavras-chave primárias** | As palavras que acionam a entrada. Digite uma chave e pressione <kbd>Enter</kbd> para adicioná-la. Qualquer correspondência ativa uma entrada **Normal**. |
 | **Content** | O texto enviado para a IA. Escreva um fato simples. Ele aceita [macros](../prompts/macros.md), e uma estimativa de tokens aparece abaixo da caixa. |
 | **Secondary keys** (chaves secundárias) | Chaves extras, usadas só por entradas **Selective**. |
-| **Description** (descrição) | Um resumo curto que só o agente **Knowledge Router** (roteador de conhecimento) lê. Ele nunca é enviado ao modelo principal. Veja [Fontes de conhecimento](../agents/knowledge-sources.md). |
+| **Descrição** | Um resumo curto que só o agente **Knowledge Router** (roteador de conhecimento) lê. Ele nunca é enviado ao modelo principal. Veja [Fontes de conhecimento](../agents/knowledge-sources.md). |
 
 Uma lista com mais de 10 chaves mostra as 10 primeiras. Clique em **Show N more** (mostrar mais N) para ver o resto e em **Collapse** (recolher) para escondê-las. As chaves escondidas continuam correspondendo.
 
 Por exemplo, uma entrada chamada `Silverhaven`, com as chaves `Silverhaven` e `the capital` e o conteúdo `Silverhaven is the mountain capital. Its people mine blue crystal and distrust outsiders.`, chega à IA sempre que qualquer uma das chaves aparece no chat recente.
+
+### Escrever o conteúdo com a varinha
+
+O botão de varinha acima de **Conteúdo** escreve o texto para você. Primeiro, dê um nome à entrada e adicione as notas que a IA deve usar, como algumas palavras em **Conteúdo** ou **Descrição**. Marinara pede de 50 a 200 palavras, ou aproximadamente a quantidade atual em **Conteúdo**, se for maior. Se a entrada não tiver chaves primárias e não for **Constante** (veja [Escolher um tipo de entrada](#choose-an-entry-type)), a varinha também sugere chaves.
+
+A IA também lê o nome e a descrição do lorebook e as outras entradas dele. As entradas que o texto do rascunho ativaria e as entradas **Constante** são enviadas com o conteúdo, até onde couberem e seus próprios filtros permitirem. As demais são enviadas só pelo nome, e entradas desativadas não são enviadas.
+
+O resultado é salvo sozinho, como quando você digita. Se você editar **Conteúdo** enquanto a varinha trabalha, seu texto é mantido. A varinha usa o mesmo modelo que a varinha do card. Veja [Escrever um campo do card com a varinha](../characters/creating-and-editing-characters.md#write-a-card-field-with-the-wand).
 
 ### Regras de correspondência
 
@@ -55,6 +63,8 @@ Por padrão, uma chave corresponde quando aparece em qualquer lugar do chat rece
 No layout clássico, **Palavras inteiras** e **Diferenciar maiúsculas e minúsculas** ficam na entrada expandida, e regex é um ícone na linha (dica **Ativar a correspondência de palavras-chave por regex**) que fica laranja quando está ativado.
 
 Use **Chaves de regex** só se você conhece expressões regulares. Cada padrão roda com um tempo limite curto, e um padrão que demora demais não corresponde, então mantenha os padrões simples. Por exemplo, `\bVlad(?:'s)?\b` corresponde a "Vlad" e a "Vlad's".
+
+<a id="choose-an-entry-type"></a>
 
 ## Escolher o tipo de entrada
 
@@ -70,12 +80,12 @@ Em uma entrada **Seletiva**, acrescente **Palavras-chave secundárias** e escolh
 
 | Lógica | A entrada é acionada quando |
 | --- | --- |
-| **AND Any** | Pelo menos uma chave secundária também aparece. |
-| **AND All** | Todas as chaves secundárias também aparecem. |
-| **NOT Any** | Nenhuma chave secundária aparece. |
-| **NOT All** | Nem todas as chaves secundárias aparecem juntas. |
+| **E qualquer uma** | Pelo menos uma chave secundária também aparece. |
+| **E todas** | Todas as chaves secundárias também aparecem. |
+| **E nenhuma** | Nenhuma chave secundária aparece. |
+| **E NÃO todas** | Nem todas as chaves secundárias aparecem juntas. |
 
-Por exemplo, a chave primária `king` com a chave secundária `Silverhaven` e **AND Any** só é acionada quando o chat menciona as duas.
+Por exemplo, a chave primária `king` com a chave secundária `Silverhaven` e **E qualquer uma** só é acionada quando o chat menciona as duas.
 
 Se não funcionou: uma entrada **Normal** sem chaves não tem nada para corresponder. Acrescente chaves ou torne-a **Constant**. Uma entrada sem chaves ainda pode ser encontrada pelo sentido, mas só quando a [busca semântica](semantic-search.md) está toda configurada.
 
@@ -93,7 +103,7 @@ Esses controles decidem onde uma entrada ativada entra no prompt. Eles ficam per
 | **Depth** (profundidade) | Aparece só com **@ Depth**. Quantas mensagens antes da mais recente a entrada fica. Padrão 4. |
 | **Order** (ordem) | A sequência quando várias entradas são ativadas. Uma entrada com um número menor vem primeiro e é mantida quando o orçamento não comporta todas as entradas. Padrão 100. |
 
-**Antes das definições dos personagens** e **Depois das definições dos personagens** entram onde o preset coloca os marcadores de lorebook. Um **Lorebook Marker (All)** (marcador de lorebook: todos) adiciona as posições que nenhum marcador anterior adicionou. Se for o único marcador, adiciona as duas juntas. O preset embutido **Marinara's Universal Preset** tem um desses marcadores antes do histórico do chat. Veja [Seções e marcadores](../prompts/presets.md#sections-and-markers).
+**Antes das definições dos personagens** e **Depois das definições dos personagens** entram onde o preset coloca os marcadores de lorebook. Um **Marcador de lorebook (todos)** adiciona as posições que nenhum marcador anterior adicionou. Se for o único marcador, adiciona as duas juntas. O preset embutido **Marinara's Universal Preset** tem um desses marcadores antes do histórico do chat. Veja [Seções e marcadores](../prompts/presets.md#sections-and-markers).
 
 **Papel** fica abaixo de **Posição**. Ele marca o texto inserido como **System**, **User** ou **Assistant**, só importa com **@ Depth** e tem **System** como padrão.
 
@@ -128,7 +138,7 @@ Os campos de **Timing** (momento de acionar) controlam o comportamento ao longo 
 
 ## Ativação por Decision
 
-O campo **Decision** (decisão) permite que o seu modelo de decisão, um modelo pequeno que responde perguntas de sim ou não, decida se uma entrada se aplica. Escreva uma declaração sobre o chat recente, como `In the latest message, a dragon is physically present`, e escolha um modo.
+O campo **Decisão** permite que o seu modelo de decisão, um modelo pequeno que responde perguntas de sim ou não, decida se uma entrada se aplica. Escreva uma declaração sobre o chat recente, como `In the latest message, a dragon is physically present`, e escolha um modo.
 
 | Modo | Efeito |
 | --- | --- |
@@ -138,7 +148,7 @@ O campo **Decision** (decisão) permite que o seu modelo de decisão, um modelo 
 
 Você pode usar macros como `{{user}}` e `{{char}}` na declaração.
 
-Antes de começar: escolha um modelo de decisão em **Decision model**, no painel **Connections** (Conexões). Sem um modelo de decisão, ou sem resposta, a declaração conta como não. O editor avisa quando nenhum está definido.
+Antes de começar: clique em **Decisão** na aba **Tarefas** do painel **Conexões** e escolha um modelo. Sem um modelo de decisão, ou sem resposta, a declaração conta como não. O editor avisa quando nenhum está definido.
 
 - Uma entrada **Require** não é ativada nesse caso, embora uma entrada que ainda esteja **Sticky** continue ativa.
 - Uma declaração **Trigger** não ativa a entrada nesse caso, mas as chaves ainda podem ativá-la.
@@ -185,7 +195,7 @@ O painel da entrada tem mais campos. **Grupo**, **Peso** e **Tag** ficam em **Gr
 
 Os três botões liga/desliga de recursão só importam quando a configuração **Varredura recursiva** do lorebook está ativada. Veja [Varredura recursiva](token-budgets.md#recursive-scanning). No layout clássico, há um único botão liga/desliga **Recursão**, desativado por padrão, que é o oposto de **Impedir recursão**.
 
-A seção **Context filters & matching sources** (filtros de contexto e fontes de correspondência) limita uma entrada a determinados personagens, tags de personagem ou tipos de geração. Ela também permite varrer campos extras do card, como a descrição do personagem, atrás das chaves da entrada. Em um chat em grupo no modo **Individual** (respostas individuais), cada resposta conta só o personagem que a escreve, então um filtro de personagem mantém a entrada fora das respostas dos outros personagens. Em uma resposta **Merged (Narrator)** (mesclado: narrador), todos os personagens do chat contam, então a entrada continua se qualquer personagem filtrado estiver no chat. Use esse filtro para segredos que só um personagem conhece.
+A seção **Filtros de contexto e fontes de correspondência** limita uma entrada a determinados personagens, tags de personagem ou tipos de geração. Ela também permite varrer campos extras do card, como a descrição do personagem, atrás das chaves da entrada. Em um chat em grupo no modo **Individual**, cada resposta conta só o personagem que a escreve, então um filtro de personagem mantém a entrada fora das respostas dos outros personagens. Em uma resposta **Mesclado (narrador)**, todos os personagens do chat contam, então a entrada continua se qualquer personagem filtrado estiver no chat. Use esse filtro para segredos que só um personagem conhece.
 
 ## Escolher as configurações de um fato
 
@@ -207,7 +217,7 @@ Hábitos que mantêm um lorebook enxuto:
 - Monte as ambientações grandes como uma árvore. Acrescente uma entrada central para um grupo, como uma para The Empire que lista os membros, ao lado de uma entrada para cada membro.
 - Mantenha **Impedir recursão** ativado nas entradas centrais. Caso contrário, citar o grupo puxa de uma vez a entrada completa de todos os membros para o prompt.
 
-Por exemplo, pense na regra de como um vilão pode ser morto, que a IA costuma esquecer. Torne a entrada **Selective** com **AND Any**, **Palavras inteiras** ativado e **Order** 10. Use as chaves primárias `weakness`, `kill`, `destroy`, `stake` e as chaves secundárias `Vlad`, `the count`. As chaves secundárias a mantêm quieta quando a equipe mata um lobo. **Palavras inteiras** impede que `stake` corresponda a "mistake". O número baixo de **Order** evita que ela seja removida quando muitas entradas são ativadas.
+Por exemplo, pense na regra de como um vilão pode ser morto, que a IA costuma esquecer. Torne a entrada **Seletiva** com **E qualquer uma**, **Palavras inteiras** ativado e **Ordem** 10. Use as chaves primárias `weakness`, `kill`, `destroy`, `stake` e as chaves secundárias `Vlad`, `the count`. As chaves secundárias a mantêm quieta quando a equipe mata um lobo. **Palavras inteiras** impede que `stake` corresponda a "mistake". O número baixo de **Ordem** evita que ela seja removida quando muitas entradas são ativadas.
 
 A configuração de um lorebook (global, vinculado ou embutido) decide quais chats o usam. Veja a [Visão geral dos lorebooks](overview.md) e [Vincular lorebooks a personagens e personas](linking-to-characters.md) para saber mais.
 
@@ -292,7 +302,7 @@ As pastas só aparecem como grupos quando a lista está ordenada por **Ordem dos
 | Sintoma | Solução |
 | --- | --- |
 | Uma entrada nunca é acionada. | Dê chaves a ela ou torne-a **Constant**. Confira se o lorebook está ativado e ativo no chat. |
-| Uma chave funcionava e parou. | Marinara varre só as últimas mensagens (**Scan Depth**, padrão 2). Aumente o **Scan Depth** (profundidade de varredura), acrescente **Sticky** ou torne a entrada **Constant**. |
+| Uma chave funcionava e parou. | Marinara varre só as últimas mensagens (**Profundidade de análise**, padrão 2). Aumente a **Profundidade de análise**, acrescente **Fixa** ou torne a entrada **Constante**. |
 | Uma entrada é acionada nas cenas erradas. | Use **Palavras inteiras**, chaves secundárias de **Selective** ou um filtro de personagem. |
 | A lore importante fica de fora. | Dê a ela um **Order** menor ou aumente o **Token budget**. **Contexto ativo**, em **Configurações do chat**, mostra o que foi pulado e por quê. Veja [Orçamento de tokens e recursão em lorebooks](token-budgets.md). |
 | A IA ignora uma entrada. | Confira **Contexto ativo** para confirmar que ela foi ativada. Um fato colocado longe da última mensagem tem menos influência que um fato colocado perto dela com **@ Depth**. |

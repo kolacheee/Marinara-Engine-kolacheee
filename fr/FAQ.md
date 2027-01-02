@@ -55,9 +55,9 @@ Pour obtenir des réponses immédiates dans un chat, désactive **Emplois du tem
 
 ## Ai-je besoin d'une clé API pour utiliser Marinara ?
 
-Oui, pour les services d'IA en ligne. Une **clé API** est un code secret fourni par un service d'IA, qui permet à Marinara d'utiliser ton compte chez lui. Il te faut au moins une connexion avant de pouvoir démarrer un chat. Ouvre **Bibliothèque → Connexions**, clique sur **Nouvelle connexion**, choisis un service, colle ta clé et clique sur **Connecter**. Voir [Se connecter à un fournisseur d'IA](connections/connecting-to-a-provider.md).
+Oui, pour la plupart des services d'IA en ligne. Une **clé API** est un code secret fourni par un service d'IA, qui permet à Marinara d'utiliser ton compte chez lui. Il te faut au moins une connexion avant de pouvoir démarrer un chat. Ouvre **Bibliothèque → Connexions**, clique sur **Nouvelle connexion**, choisis un service, colle ta clé et clique sur **Connecter**. Voir [Se connecter à un fournisseur d'IA](connections/connecting-to-a-provider.md).
 
-Certaines options n'ont pas besoin de clé. **AI Horde** fonctionne sans compte : Marinara renseigne sa clé anonyme. Les options par abonnement (Claude, ChatGPT et Grok) se connectent via un outil en ligne de commande. **Sidecar**, le modèle intégré, tourne sur l'ordinateur qui fait tourner Marinara, mais il est conçu pour des tâches auxiliaires, pas pour tes chats. Voir [Configuration de Sidecar](connections/local-model.md).
+Certaines options n'ont pas besoin de clé personnelle. **AI Horde** est gratuit et fonctionne sans compte chez ce service. **AI Horde** fonctionne sans compte : Marinara renseigne sa clé anonyme. Les options par abonnement (Claude, ChatGPT et Grok) se connectent via un outil en ligne de commande. **Sidecar**, le modèle intégré, tourne sur l'ordinateur qui fait tourner Marinara, mais il est conçu pour des tâches auxiliaires, pas pour tes chats. Voir [Configuration de Sidecar](connections/local-model.md).
 
 ## Quels fournisseurs d'IA sont pris en charge ?
 
@@ -79,13 +79,13 @@ Oui. Chaque clé API est chiffrée en AES-256 avant d'être enregistrée. Les ex
 
 ## Qu'est-ce qu'une fiche de personnage ?
 
-Une fiche de personnage est le profil enregistré d'un personnage IA : son nom, son avatar, sa personnalité, son passé et son message d'accueil. Tu crées les fiches dans le **Character Editor**, ou tu les importes depuis d'autres applications. Voir [Créer et modifier des personnages](characters/creating-and-editing-characters.md).
+Une fiche de personnage est le profil enregistré d'un personnage IA : son nom, son avatar, sa personnalité, son passé et son message d'accueil. Tu crées les fiches dans le **Éditeur de personnage**, ou tu les importes depuis d'autres applications. Voir [Créer et modifier des personnages](characters/creating-and-editing-characters.md).
 
 ## Qu'est-ce qu'un lorebook, et comment l'utiliser avec plusieurs personnages ?
 
 Un lorebook est un recueil de faits sur ton univers. Chaque entrée est ajoutée au prompt (le texte que Marinara envoie à l'IA) uniquement quand ses mots déclencheurs apparaissent dans le chat. Tu peux :
 
-1. Remplir **Linked Characters** (personnages liés) ou **Linked Personas** (personas liés) dans l'éditeur de lorebook. Il fonctionne alors dans tout chat avec eux.
+1. Remplis **Personnages liés** ou **Personas liés** dans l'éditeur de lorebook. Il fonctionne alors dans tout chat avec eux.
 2. Ouvrir **Réglages du chat → Lorebooks → Ajouter un lorebook** pour le rattacher à un seul chat.
 3. Réserver des entrées précises à certains personnages.
 
@@ -105,7 +105,7 @@ En général, le chat n'a ni connexion ni modèle, la clé API est fausse, ou la
 
 ## Pourquoi mon personnage ne se souvient-il pas des messages plus anciens ?
 
-Les modèles ne lisent qu'une quantité limitée de texte à la fois : dans les longs chats, les vieux messages finissent donc par sortir. Deux outils aident. **Memory Recall** ramène les anciens messages pertinents, et les résumés compressent les vieux messages en récapitulatifs. Les deux se trouvent dans **Chat Settings**. Pour les longs chats Roleplay, règle **Mémoire** sur **Avancée** dans **Réglages du chat → Memory Recall**. Voir [Mémoire et résumés](agents/memory.md).
+Les modèles ne lisent qu'une quantité limitée de texte à la fois : dans les longs chats, les vieux messages finissent donc par sortir. Deux outils aident. **Memory Recall** ramène les anciens messages pertinents, et les résumés compressent les vieux messages en récapitulatifs. Les deux se trouvent dans **Réglages du chat**. Pour les longs chats Roleplay, règle **Mémoire** sur **Avancée** dans **Réglages du chat → Memory Recall**. Voir [Mémoire et résumés](agents/memory.md).
 
 ## Comment sauvegarder mes données ?
 
@@ -113,7 +113,7 @@ Ouvre **Paramètres → Données → Sauvegarde et restauration** et clique sur 
 
 ## Comment fonctionnent les extensions, et puis-je importer du code tiers ?
 
-Par défaut, seule Professor Mari crée des brouillons de Personal Extension. Un brouillon démarre désactivé, et tu approuves son code exact avant qu'il ne s'exécute. Les imports tiers restent masqués tant que `ENABLE_EXTERNAL_EXTENSIONS=true` n'est pas défini dans le `.env` de l'hôte et que tu n'as pas accepté l'avertissement sous **Settings → Advanced → Security** (Paramètres → Avancé → Sécurité). Quand Marinara tourne sur ton téléphone ou ta tablette dans l'application Android ou l'application pour iPhone et iPad, les extensions d'autres personnes ne fonctionnent pas. Pour les utiliser, connecte l'application à un Marinara sur un ordinateur. Voir [Extensions personnelles](extending/personal-extensions.md).
+Par défaut, seule Professor Mari crée des brouillons d'extensions personnelles. Un brouillon démarre désactivé, et tu approuves son code exact avant qu'il ne s'exécute. Les imports tiers restent masqués tant que `ENABLE_EXTERNAL_EXTENSIONS=true` n'est pas défini dans le `.env` de l'hôte et que tu n'as pas accepté l'avertissement sous **Paramètres → Avancé → Sécurité**. Quand Marinara tourne sur ton téléphone ou ta tablette dans l'application Android ou l'application pour iPhone et iPad, les extensions d'autres personnes ne fonctionnent pas. Pour les utiliser, connecte l'application à un Marinara sur un ordinateur. Voir [Extensions personnelles](extending/personal-extensions.md).
 
 ## Où mes données sont-elles stockées ?
 
@@ -133,7 +133,7 @@ Il transforme un texte d'histoire terminé en images. Installe **Storyboard** de
 
 ## Les personnages peuvent-ils parler à voix haute pendant un appel ?
 
-Oui, en mode Conversation. Il te faut un modèle pour la tâche **Voix (synthèse vocale)** dans **Connexions**. Pour les étapes, y compris la reconnaissance vocale pour ton micro, voir [Appels](conversation/calls.md).
+Oui, en mode Conversation. Installe **Calls** depuis **Agents → Agent Organizer**. Il te faut aussi un modèle pour la tâche **Voix** dans **Connexions**. Pour les étapes, y compris la reconnaissance vocale pour ton micro, voir [Appels](conversation/calls.md).
 
 ## Marinara peut-il générer des images ?
 
@@ -141,7 +141,7 @@ Oui. Ajoute une connexion de génération d'images, par exemple **Pollinations**
 
 ## Comment lire la documentation dans l'application ?
 
-Clique sur **Docs** (documentation) dans la barre supérieure. Sur téléphone, les Docs se trouvent en bas de la page Library (le bouton en forme de pile en haut à droite). Dans la disposition classique, clique sur **Documentation** dans les marque-pages de Home. Dans la FAQ de l'accueil, tu peux aussi cliquer sur **Open Documentation** (ouvrir la documentation).
+Clique sur **Docs** (documentation) dans la barre supérieure. Sur téléphone, les Docs se trouvent en bas de la page Library (le bouton en forme de pile en haut à droite). Dans la disposition classique, clique sur **Documentation** dans les marque-pages de Home. Dans la FAQ de l'accueil, tu peux aussi cliquer sur **Ouvrir la documentation**.
 
 - **Rechercher dans tous les guides**, en haut de la page Docs, cherche dans tous les guides et affiche la ligne correspondante de chacun. Dans le guide que tu ouvres, chaque résultat est surligné : appuie sur <kbd>Enter</kbd> ou sur les flèches pour passer de l'un à l'autre.
 - **On this page** (sur cette page) liste les sections du guide ouvert. Clique sur l'une d'elles pour y aller.
@@ -163,7 +163,7 @@ Maintenir un message ouvre son menu, donc aucun texte n'est sélectionné. Utili
 
 ## Où trouver de l'aide ou signaler un bug ?
 
-Commence par [Résoudre les problèmes de Marinara Engine](TROUBLESHOOTING.md). Sur l'accueil, **Discord** ouvre le chat de la communauté et **Support** ouvre la page de support du projet. Signale les bugs et les demandes de fonctionnalités sur la page GitHub du projet. Dans l'[application Android](installation/android-app.md#report-a-problem) et l'[application pour iPhone et iPad](installation/iphone-app.md#report-a-problem), tu peux aussi signaler un problème sans compte GitHub.
+Commence par [Résoudre les problèmes de Marinara Engine](TROUBLESHOOTING.md). Sur l'accueil, **Discord** ouvre le chat de la communauté et **Soutenir** ouvre la page de support du projet. Signale les bugs et les demandes de fonctionnalités sur la page GitHub du projet. Tu peux aussi [signaler un problème dans l'application](TROUBLESHOOTING.md#report-a-problem-in-the-app) sans compte GitHub, mais personne ne peut répondre à ce signalement.
 
 ## Guides associés
 

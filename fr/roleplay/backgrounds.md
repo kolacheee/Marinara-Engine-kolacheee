@@ -141,7 +141,7 @@ Un arrière-plan créé par Illustrator dans un chat peut devenir définitivemen
 1. Ouvre **Réglages du chat → Galerie** dans le chat.
 2. Sur l'image, clique sur le bouton en forme de personne (**Add to a character's or persona's gallery**, ajouter à la galerie d'un personnage ou d'un persona) et choisis à qui elle appartient.
 
-Son étiquette d'arrière-plan et ses lieux sont conservés. L'image n'est pas copiée et reste dans cette galerie quand le chat est supprimé. Exporter un personnage au format **Marinara Native** conserve ces étiquettes.
+Son étiquette d'arrière-plan et ses lieux sont conservés. L'image n'est pas copiée et reste dans cette galerie quand le chat est supprimé. Exporter un personnage au format **Natif Marinara** conserve ces étiquettes.
 
 Les arrière-plans de galerie reçoivent aussi des versions météo. La version de pluie ou de neige est enregistrée dans ta bibliothèque d'arrière-plans sous le nom `gallery-…--wx-rain.png`.
 

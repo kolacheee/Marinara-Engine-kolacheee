@@ -58,7 +58,7 @@
 
 ### OpenAI
 
-**OpenAI**는 GPT 모델을 운영합니다. DALL-E 이미지를 만들려면 **OpenAI**를 추가하고 같은 연결에서 **Image**(이미지) 모델을 고르세요. 같은 키로 이미지를 만드는 다른 서비스도 마찬가지입니다.
+**OpenAI**는 GPT 모델을 운영합니다. GPT Image 이미지를 만들려면 **OpenAI**를 추가하고 같은 연결에서 **Image**(이미지) 모델을 고르세요. 같은 키로 이미지를 만드는 다른 서비스도 마찬가지입니다.
 
 ### Anthropic
 
@@ -66,7 +66,7 @@
 
 ### Google Gemini와 Google Vertex AI
 
-**Google Gemini**는 Google AI Studio를 통해 Gemini 모델을 제공합니다. Google 계열 선택지 중 더 간단한 쪽입니다. Marinara는 Google 계열 두 선택지 모두에서 Google의 조정 가능한 안전 필터를 끕니다. 단, **Custom Parameters**(사용자 지정 매개변수)에서 직접 설정한 카테고리는 예외입니다. 아동 안전 같은 Google의 핵심 보호 장치는 계속 적용됩니다.
+**Google Gemini**는 Google AI Studio를 통해 Gemini 모델을 제공합니다. Google 계열 선택지 중 더 간단한 쪽입니다. Marinara는 Google 계열 두 선택지 모두에서 Google의 조정 가능한 안전 필터를 끕니다. 단, **Custom parameters**(사용자 지정 매개변수)에서 직접 설정한 카테고리는 예외입니다. 아동 안전 같은 Google의 핵심 보호 장치는 계속 적용됩니다.
 
 **Google Vertex AI**는 Google Cloud 프로젝트를 통해 Gemini를 제공하며, 설정할 것이 더 많습니다. 주소를 수정해 `YOUR_PROJECT_ID`를 내 프로젝트 ID로 바꾸세요. 리전이 `us-central1`이 아니라면 리전도 바꾸세요. **API key** 입력란에는 다음 중 아무것이나 넣을 수 있으며, 어떤 것을 붙여넣었는지는 Marinara가 판별합니다.
 
@@ -109,9 +109,9 @@ OpenAI가 직접 GPT-5.6 이상을 실행하면 채팅 기록이 캐시에 유�
 
 | 배지 | 의미 |
 | --- | --- |
-| 초록색 `1x` | 구독에 포함되며 일반 비율로 소비합니다. |
-| `2x` 같은 더 큰 값 | 구독에 포함되지만, 입력 토큰 하나가 할당량에서 그 배수만큼의 토큰을 소비합니다. |
-| **Paid**(유료) | 구독에 포함되지 않습니다. 사용료는 유료 잔액에서 청구됩니다. |
+| **Plan**(요금제) | 구독에 포함되며 일반 비율로 소비합니다. |
+| **Plan ×2** 같은 더 높은 비율 | 구독에 포함되지만 토큰 하나가 할당량을 해당 배수만큼 소비합니다. |
+| **Paid**(유료) 또는 가격 | 구독에 포함되지 않습니다. 사용료는 유료 잔액에서 청구됩니다. |
 | 배지 없음 | NanoGPT에 해당 모델의 구독 정보가 없었습니다. |
 
 #### 구독 사용량
@@ -141,17 +141,19 @@ NanoGPT 구독이 있다면 연결에서 현재 할당량을 확인할 수 있�
 
 ### Z.AI
 
-**Z.AI**는 GLM(GLM 5.4, GLM 5.3, GLM 5.3 Flash 및 이전 모델)을 자체 API로 제공합니다. GLM 5.2, 5.3, 5.4는 **최대** 추론을 지원합니다. 기본 주소는 사용량 과금용입니다. Coding Plan은 다른 주소를 써서 해당 키가 여기서 작동하지 않을 수 있습니다.
+**Z.AI**는 GLM(GLM 5.4, GLM 5.3, GLM 5.3 Flash 및 이전 모델)을 자체 API로 제공합니다. GLM 5.2, 5.3, 5.4는 **Max**(최대) 추론을 지원합니다. 기본 주소는 사용량 과금용입니다. Coding Plan은 다른 주소를 써서 해당 키가 여기서 작동하지 않을 수 있습니다.
 
-GLM 5.4는 GLM Coding Plan 전용입니다. 연결의 **Address**를 `https://api.z.ai/api/coding/paas/v4`로 설정하세요. 항상 추론하므로 **추론 강도**는 **낮음**, **높음**, **최대**를 제공하며 **꺼짐**는 없습니다.
+GLM Coding Plan 키를 쓰려면 연결의 **Address**를 `https://api.z.ai/api/coding/paas/v4`로 설정하세요. GLM 5.4는 항상 추론하므로 **Reasoning effort**(추론 강도)에는 **Low**(낮음), **High**(높음), **Max**가 있으며 **Off**(꺼짐)는 없습니다.
 
 ### DeepSeek
 
-**DeepSeek**는 `deepseek-flash`와 `deepseek-v4-pro`를 제공합니다. DeepSeek는 기본적으로 사고 기능을 사용합니다. **Reasoning Effort**는 DeepSeek 자체 단계를 사용하며, **Off**를 고르면 해당 요청에서 사고 기능을 끕니다. DeepSeek는 **Medium**(중간) 요청을 **High**(높음)로 처리합니다. 사고 내용은 평소와 같은 생각 과정 표시로 답변에 나타납니다.
+**DeepSeek**는 `deepseek-flash`와 `deepseek-v4-pro`를 제공합니다. DeepSeek는 기본적으로 사고 기능을 사용합니다. **Reasoning effort**는 DeepSeek 자체 단계를 사용하며, **Off**를 고르면 해당 요청에서 사고 기능을 끕니다. DeepSeek는 **Medium**(중간) 요청을 **High**(높음)로 처리합니다. 사고 내용은 평소와 같은 생각 과정 표시로 답변에 나타납니다.
 
-일부 파라미터는 적용되지 않으므로 패널에 표시되지 않습니다. **Verbosity**(상세도), **Top K**, 페널티 설정은 지원이 종료되어 무시됩니다. DeepSeek는 한 번에 **Temperature**(온도)와 **Top P** 중 하나만 사용합니다. 사고 기능이 꺼져 있으면 **Temperature**가, 켜져 있으면 **Top P**가 표시됩니다.
+일부 매개변수는 적용되지 않으므로 패널에 표시되지 않습니다. **Verbosity**(상세도), **Top K**, 페널티 설정은 지원이 종료되어 무시됩니다. **Temperature**(온도)는 사고 기능이 꺼져 있을 때만 표시됩니다. **Top P**는 `deepseek-v4-pro`에서는 사고 기능이 꺼져 있을 때, `deepseek-flash`에서는 켜져 있을 때 표시됩니다.
 
 DeepSeek에 연결할 때는 **OpenAI**에 DeepSeek의 주소를 지정하지 말고 전용 타일을 사용하세요. OpenAI 서비스는 OpenAI 모델을 전제로 하므로, DeepSeek 모델에서는 생성 설정 항목을 숨기고 지정한 설정을 거의 보내지 않습니다.
+
+DeepSeek는 이용이 몰리는 시간대가 아니면 요금이 절반입니다. 현재 적용되는 가격과 다음 변경 시점을 보려면 계정 행의 **⋯**를 클릭하고 **Edit account**(계정 편집)를 고른 다음 **Usage and balance**(사용량 및 잔액)를 보세요. Marinara가 DeepSeek 모델 옆에 가격을 표시할 때는 현재 적용되는 가격입니다.
 
 ### AI Horde
 
@@ -175,9 +177,11 @@ kudos가 없으면 AI Horde는 답변과 프롬프트(메시지와 함께 Marina
 
 현재 NovelAI는 이미지 서비스로만 제공되며 채팅 타일은 없습니다.
 
-**Images & video** 아래의 타일은 저마다 주소가 다르고, 키가 필요한지도 타일마다 다릅니다. 타일은 Stability AI, Together AI, NovelAI, Venice.ai, Atlas Cloud, fal.ai, SpicyAPI, Pollinations, Stable Horde, Seedance 2.0과 로컬 서버인 ComfyUI, SD Web UI (AUTOMATIC1111 / Forge), SwarmUI, RunPod Serverless (ComfyUI), Draw Things, Block Entropy입니다. Draw Things, ComfyUI, SwarmUI, SD Web UI, RunPod에는 **Self-hosted**(자체 호스팅) 태그가 붙어 있습니다.
+**Images & video** 아래의 타일은 저마다 주소가 다르고, 키가 필요한지도 타일마다 다릅니다. 타일은 NovelAI, Venice.ai, Atlas Cloud, fal.ai, SpicyAPI, Pollinations, Stable Horde, Seedance 2.0, Kling과 로컬 서버인 ComfyUI, SD Web UI (AUTOMATIC1111 / Forge), SwarmUI, RunPod Serverless (ComfyUI), Draw Things, Block Entropy입니다. Draw Things, ComfyUI, SwarmUI, SD Web UI, RunPod에는 **Self-hosted**(자체 호스팅) 태그가 붙어 있습니다.
 
 OpenAI, OpenRouter, xAI, NanoGPT, Arli AI, Z.AI, Google의 이미지 및 동영상 모델은 해당 서비스의 채팅 연결에서 가져옵니다. 채팅 연결을 추가한 다음 그 연결에서 **Image**나 **Video**(비디오) 모델을 고르세요.
+
+**Kling**에는 [kling.ai/dev/api-key](https://kling.ai/dev/api-key)의 API 키와 선불 단위가 필요합니다. Kling 앱 구독에는 포함되지 않습니다. [Kling 모델](../media/scene-video.md#kling-models)을 참고하세요.
 
 [이미지 생성 제공자와 설정](../media/image-providers.md)과 [장면 동영상 생성](../media/scene-video.md)을 참고하세요.
 
@@ -192,23 +196,23 @@ OpenAI, OpenRouter, xAI, NanoGPT, Arli AI, Z.AI, Google의 이미지 및 동영�
 | 소스 | 설명 |
 | --- | --- |
 | ElevenLabs | 캐릭터 목소리와 내레이션을 제공합니다. |
-| OpenAI-compatible | OpenAI, 또는 OpenAI의 음성 형식을 그대로 따르는 서버입니다. 주소는 `/audio/speech`로 끝나는 전체 음성 URL이어도 됩니다. |
+| OpenAI-compatible | OpenAI의 음성 형식을 그대로 따르는 서버와 OpenRouter, Mistral, NanoGPT입니다. 주소는 `/audio/speech`로 끝나는 전체 음성 URL이어도 됩니다. |
 | PocketTTS | 내 컴퓨터에서 직접 실행하는 무료 음성 서버입니다. |
 | xAI Voice | xAI의 음성 서비스입니다. |
 
-**Add**(추가)의 **Voice** 유형 칩에는 **ElevenLabs**, **PocketTTS**, **Own speech server**(자체 음성 서버), 컴퓨터에서 실행할 수 있는 경우 **Built-in model (TTS)**, 그리고 같은 키로 음성도 쓸 수 있는 채팅 서비스인 OpenAI, xAI, NanoGPT가 표시됩니다. **Own speech server**는 Kokoro나 AllTalk처럼 직접 실행하는 OpenAI 호환 음성 서버로, **Server address**(서버 주소)와 선택 사항인 키를 입력합니다. [자체 음성 서버](../media/tts-setup.md#your-own-speech-server)를 참고하세요.
+**Add**(추가)의 **Voice** 유형 칩에는 **ElevenLabs**, **PocketTTS**, **Own speech server**(자체 음성 서버), 컴퓨터에서 실행할 수 있는 경우 **Built-in model (TTS)**, 그리고 같은 키로 음성도 쓸 수 있는 채팅 서비스인 OpenRouter, Mistral, xAI, NanoGPT가 표시됩니다. OpenAI는 2027년 1월 6일에 [음성 모델 제공을 종료](../media/tts-setup.md#set-the-address-key-and-model)하므로 목록에 없습니다. **Own speech server**는 Kokoro나 AllTalk처럼 직접 실행하는 OpenAI 호환 음성 서버로, **Server address**(서버 주소)와 선택 사항인 키를 입력합니다. [자체 음성 서버](../media/tts-setup.md#your-own-speech-server)를 참고하세요.
 
 소스마다 기본 주소와 모델이 채워집니다. **Default voice**(기본 음성)는 캐릭터별 음성처럼 더 구체적인 설정이 없을 때 쓰는 음성입니다. **Request timeout (seconds)**(요청 제한 시간, 초)는 Marinara가 음성 대사 한 줄을 기다리는 시간입니다. 음성 서버가 느리다면 값을 올리세요.
 
-Marinara가 기본으로 쓸 음성 연결을 고르려면 Connections 페이지의 Main model 아래에서 **Jobs ›**(작업 ›)를 클릭한 다음 **Voice (Text to Speech)**(음성, TTS)를 클릭하세요. 그 연결로 메시지를 소리 내어 읽으려면 **Text to Speech**(TTS) 카드에서 그 연결을 **Source**(연결 소스)로 고르세요. [Text to Speech(TTS) 설정](../media/tts-setup.md)과 [오디오 연결 사용하기](../media/tts-setup.md#use-a-voice-model-from-a-connection)를 참고하세요.
+Marinara가 기본으로 쓸 음성 연결을 고르려면 Connections 페이지의 Main model 아래에서 **Jobs ›**(작업 ›)를 클릭한 다음 **Voice (Text to Speech)**(음성, TTS)를 클릭하세요. 그 연결로 메시지를 소리 내어 읽으려면 **Text to speech**(TTS) 카드에서 그 연결을 **Source**(연결 소스)로 고르세요. [Text to Speech(TTS) 설정](../media/tts-setup.md)과 [오디오 연결 사용하기](../media/tts-setup.md#use-a-voice-model-from-a-connection)를 참고하세요.
 
 ## Music & Sound Effects
 
-이 연결 유형은 음성과 별개로 연주곡과 효과음을 만듭니다. 추가하려면 **Library → Connections → New connection**(라이브러리 → 연결 → 새 연결)에서 **Music**(음악)을 클릭한 다음 **ElevenLabs**, **SunoAPI**, **Own music server**(자체 음악 서버) 중 하나를 클릭하세요. [Music & Sound Effects 연결 추가하기](connecting-to-a-provider.md#adding-a-music--sound-effects-connection)를 참고하세요. 업그레이드(아래 참고)나 가져오기로도 생길 수 있습니다. 연결은 **Edit model**(모델 편집)에서 편집하며, 여기서 서비스를 고르고 **Music generation**(음악 생성), **Sound-effect generation**(효과음 생성) 또는 둘 다 켭니다. Game 설정에서는 **Music & Sound Effects connection**(음악 및 효과음 연결)에서 연결을 고르며, 기본 선택은 **Use the default Music & Sound Effects connection**(기본 음악 및 효과음 연결 사용)입니다.
+이 연결 유형은 음성과 별개로 연주곡과 효과음을 만듭니다. 추가하려면 **Library → Connections → New connection**(라이브러리 → 연결 → 새 연결)에서 **Music**(음악)을 클릭한 다음 **ElevenLabs**, **SunoAPI**, **Own music server**(자체 음악 서버) 중 하나를 클릭하세요. [Music & Sound Effects 연결 추가하기](connecting-to-a-provider.md#adding-a-music--sound-effects-connection)를 참고하세요. 업그레이드(아래 참고)나 가져오기로도 생길 수 있습니다. 연결은 **Edit model**(모델 편집)에서 편집하며, 여기서 서비스를 고르고 **Music generation**(음악 생성), **Sound-effect generation**(효과음 생성) 또는 둘 다 켭니다. Game 설정에서는 **Music & sound effects connection**(음악 및 효과음 연결)에서 연결을 고르며, 기본 선택은 **Use the default music & sound effects connection**(기본 음악 및 효과음 연결 사용)입니다.
 
 서비스는 다음과 같습니다.
 
-- **ElevenLabs**: 기본 주소는 `https://api.elevenlabs.io`입니다. ElevenLabs 키가 필요합니다. 음악과 효과음의 모델 입력란이 따로 있습니다.
+- **ElevenLabs**: 기본 주소는 `https://api.elevenlabs.io`입니다. ElevenLabs 키가 필요합니다. 음악과 효과음의 모델 입력란이 따로 있습니다. ElevenLabs는 2027년 1월 31일에 `music_v1`을, 2027년 3월 1일에 `eleven_text_to_sound_v2`를 제거합니다. 계정에 아직 이 모델이 지정되어 있으면 Marinara는 대신 `music_v2_5` 또는 `eleven_text_to_sound_v3`를 요청하며 기존 트랙은 유지합니다.
 - **SunoAPI**: 기본 주소는 `https://apibox.erweima.ai`입니다. [sunoapi.org](https://sunoapi.org/)의 키가 필요하며, 음악을 켜면 공개 HTTPS **SunoAPI music callback URL**(SunoAPI 음악 콜백 URL)도 필요합니다. Suno 구독 로그인이 아닌 SunoAPI 자체 서비스입니다.
 - **Custom compatible server**(사용자 지정 호환 서버)(**New connection**(새 연결)에서는 **Own music server**): 내 서버의 주소입니다. 명시적인 음악 또는 효과음 엔드포인트 경로와 지원하는 요청 형식이 필요합니다. [호환 오디오 규약](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server)을 참고하세요.
 
@@ -220,7 +224,7 @@ Marinara가 기본으로 쓸 음성 연결을 고르려면 Connections 페이지
 
 업그레이드하면 생성 기능이 켜진 각 Audio 연결에 별도의 Music & Sound Effects 연결이 추가됩니다. 예전에 따로 저장한 ElevenLabs Game 설정도 자체 연결을 만들 수 있으므로 연결이 여러 개 보일 수 있습니다. 음성 연결과 목소리 지정은 그대로이며, 저장된 Game 계정 ID도 바뀌지 않습니다. 생성은 해당하는 이전된 연결을 사용할 수 있고 그 연결에서 음악 또는 효과음 옵션이 켜져 있을 때만 작동합니다. 그렇지 않으면 적합한 다른 연결을 고르세요. 이전된 연결을 삭제해도 재시작할 때 다시 만들어지지 않습니다. 프로필에서 복원한 엔드포인트는 로컬에서 검토하고 저장하기 전까지 사용할 수 없습니다.
 
-Game마다 오디오 생성을 켜거나, Roleplay의 명령 설정에서 **Sound effects**(효과음)를 켜서 `[sound: description]`을 사용하세요. Gacha Forge에는 별도의 오디오 생성 설정이 있습니다. 생성을 꺼도 기본 제공 Game 오디오는 계속 사용할 수 있습니다.
+Game마다 오디오 생성을 켜거나, Roleplay의 명령 설정에서 **Sound cues**(사운드 큐)를 켜서 `[sound: description="..."]`을 사용하세요. Gacha Forge에는 별도의 오디오 생성 설정이 있습니다. 생성을 꺼도 기본 제공 Game 오디오는 계속 사용할 수 있습니다.
 
 <a id="embeddings"></a>
 
@@ -266,7 +270,7 @@ Nemotron-3.5-Embed-1B는 이미지도 읽습니다. 이 모델을 **Embeddings**
 
 ## 타임아웃 설정
 
-느린 모델은 채팅 답변과 에이전트 호출에 대한 서버의 타임아웃에 걸릴 수 있습니다. 관련 서버 설정은 [서버 설정 참고 문서](../CONFIGURATION.md)에 있습니다.
+느린 모델은 채팅 답변과 에이전트 호출에 대한 서버의 타임아웃에 걸릴 수 있습니다. 시간을 늘리려면 **Settings → Advanced → Request timeouts**(설정 → 고급 → 요청 타임아웃)를 여세요. [설정](../CONFIGURATION.md#timeouts)을 참고하세요.
 
 ## 관련 가이드
 

@@ -102,7 +102,7 @@ Aucun tracker ne tourne dans la Conversation et Marinara n'envoie aucune requêt
 
 ### Cross-chat awareness
 
-Sans aucun lien, une Conversation peut aussi connaître les autres chats de ses personnages. **Conscience entre chats** est un interrupteur de la section **Connected chats** d'un chat Conversation. Sa description indique "Characters know what happens in their other chats". Quand un personnage est présent dans plusieurs chats Conversation, il peut se souvenir de ce qui s'est passé dans les autres et en parler. Marinara rapproche ces chats par personnage partagé, pas par utilisateur partagé. L'interrupteur est activé par défaut.
+**Conscience entre chats** est un interrupteur de la section **Chats connectés** d'un chat Conversation. Sa description indique "Les personnages savent ce qui se passe dans leurs autres chats". Quand un personnage est présent dans plusieurs chats Conversation, il peut se souvenir de ce qui s'est passé dans les autres et en parler. Marinara rapproche ces chats par personnage partagé, pas par utilisateur partagé. L'interrupteur est activé par défaut.
 
 Dans le prompt, chaque ligne venant d'un autre chat indique qui a parlé. Une réponse dans un chat de groupe en mode **Grouped** est découpée en une ligne par personnage, une carte **From** venant d'un Roleplay est présentée comme un événement de l'histoire, et ce qu'une réponse a transmis avec `[influence]` est signalé comme une information transmise. Les messages masqués à un personnage restent masqués pour ce personnage dans ses autres chats aussi.
 
@@ -182,7 +182,7 @@ Avec `group`, le message va à tout le monde dans le chat lié, sans qu'aucun pe
 
 ## Passer d'un chat connecté à l'autre
 
-Une fois le lien en place, un bouton **Connected chat** (chat connecté), avec une icône en double flèche, apparaît dans les deux chats. Sur ordinateur, il se trouve d'abord en haut à droite, et tu peux le faire glisser. Sur téléphone, ouvre le menu à trois points **Chat tools** (outils du chat), ouvre **Connected chat**, puis choisis **Switch to** (passer à) et le nom de l'autre chat.
+Une fois le lien en place, un bouton **Chat connecté**, avec une icône en double flèche, apparaît dans les deux chats. Sur ordinateur, il se trouve d'abord en haut à droite, et tu peux le faire glisser. Dans la disposition classique sur téléphone, ouvre le menu à trois points **Outils du chat**, ouvre **Chat connecté**, puis choisis **Passer à** et le nom de l'autre chat.
 
 Pour garder la commande dans Chat settings, choisis **Put back in Chat settings** (remettre dans Chat settings). Elle apparaît alors comme une section **Connected chat** à part entière. Utilise le bouton de détachement de cette section pour en refaire une fenêtre séparée.
 

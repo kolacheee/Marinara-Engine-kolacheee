@@ -2,7 +2,7 @@
 
 Spiele Last Card, Schach, Poker, 8-Ball Pool, Tic-Tac-Toe und Schere, Stein, Papier gegen die Charaktere eines Conversation-Chats. Marinara teilt die Karten aus, baut das Spielfeld auf, achtet auf jede Regel, und jeder Charakter am Tisch erzählt seine Züge im Rollenspiel-Ton. Während du spielst, erscheint über dem Nachrichtenfeld ein lebendes Spielfeld.
 
-Jedes Spiel ist ein optionales Paket. Installiere die, die du willst, über **Agents → Agent organizer** und starte Marinara neu, wenn der Katalog dazu auffordert. Ein Spiel, das du nicht installiert hast, hat keinen Slash-Befehl, erscheint nicht in der Spieleauswahl, und sein Schalter **Commands** bleibt verborgen.
+Jedes Spiel ist ein optionales Paket. Installiere die, die du willst, über **Bibliothek → Agenten** und starte Marinara neu, wenn der Katalog dazu auffordert. Ein Spiel, das du nicht installiert hast, hat keinen Slash-Befehl, erscheint nicht in der Spieleauswahl, und sein Schalter **Befehle** bleibt verborgen.
 
 Regeln, die für jedes Spiel gelten:
 
@@ -92,9 +92,9 @@ Klicke auf **Start game**. Wenn du dran bist, wähle einen der vorgeschlagenen S
 
 ## Tic-Tac-Toe und Rock-Paper-Scissors
 
-Wähle bei **Tic-Tac-Toe** den Gegner und ob du **X**, **O** oder ein zufälliges Zeichen spielst. X beginnt zuerst. Klicke auf ein leeres Feld, wenn du dran bist. Unerlaubte Züge werden blockiert, und Siege und Unentschieden werden erkannt.
+Wähle bei **Tic-Tac-Toe** den Gegner und ob du **X**, **O** oder ein zufälliges Zeichen spielst. X beginnt zuerst. Klick auf ein leeres Feld, wenn du dran bist. Unerlaubte Züge werden blockiert, und Siege und Unentschieden werden erkannt.
 
-Wähle bei **Rock-Paper-Scissors** den Gegner und ein Match über drei, fünf oder sieben Runden. Wähle **Rock**, **Paper** oder **Scissors**. Die Wahl bleibt verborgen, bis beide gewählt haben, dann werden das Ergebnis und der Spielstand aktualisiert.
+Wähle bei **Schere, Stein, Papier** den Gegner und ein Best-of-Three, -Five oder -Seven. Wähle in jeder Runde **Rock**, **Paper** oder **Scissors**. Die Wahl bleibt verborgen, bis beide gewählt haben, dann werden das Ergebnis und der Spielstand aktualisiert.
 
 ## Blackjack, Five Letters und weitere Spielpakete
 
@@ -111,7 +111,7 @@ Jedes Spielfeld hat eine X-Schaltfläche.
 - **Chess**: **Resign**. Es fragt zuerst „Resign and end this game?“.
 - **Poker**: **End game**. Es fragt zuerst „End this poker game?“. Nach dem Ende der Sitzung heißt sie **Close**.
 - **8-Ball Pool**: **End game**. Es fragt zuerst „End this pool game?“. Nach dem Ende des Matches heißt sie **Close**.
-- **Tic-Tac-Toe** und **Rock-Paper-Scissors**: Die Schaltfläche Close oder End des Spielfelds räumt das Match.
+- **Tic-Tac-Toe** und **Schere, Stein, Papier**: Die Schaltfläche Close oder End des Spielfelds räumt das Match.
 
 Ein Spiel vorzeitig zu beenden löscht seinen Stand und vermerkt keinen Sieger.
 

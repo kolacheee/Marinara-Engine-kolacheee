@@ -11,6 +11,7 @@ Du musst nicht jede Mechanik nutzen. Du kannst Kampf und Würfel weglassen und f
 - [Game Mode: Kampf](combat.md): Begegnungen, das Aktionsmenü, die Schadensberechnung und Quick-Time-Events.
 - [Game Mode: MRPG-Klassen](mrpg-classes.md): Klassenwahl, Werte, Stufen und Beförderungen, den Klassenbogen, geteilte Spiele und die Umstellung eines Legacy-Spiels.
 - [Game Mode: Erzähleinstellungen](story-settings.md): Altersfreigabe, Erzählstil, Gewalt und inhaltliche Grenzen.
+- [Game Mode: Ein Spiel als DM leiten](running-as-dm.md): Schreib die Szenen selbst als DM oder Co-DM, während die KI die Regeln übernimmt.
 - [Game Mode: Party und NPCs](party-and-npcs.md): Character Profiles, Charakterbögen und das Adventure Journal.
 - [Game Mode: Sitzungen und Spielstände](sessions-and-saves.md): Sitzungen beenden und starten, Verlauf und Checkpoints.
 - [Game Mode: Karte, Zeit und Wetter](map-time-weather.md): Kartenansichten, die Uhr, Wetter und Moral.
@@ -32,7 +33,7 @@ Alles Weitere ist optional und standardmäßig aus. Du kannst es später ergänz
 - **Szeneneffekte von Sidecar.** Sidecar, das eingebaute Modell, läuft auf dem Computer, auf dem Marinara läuft, und wählt kostenlos Hintergründe und Musik aus. Sobald du es heruntergeladen hast, wird es zum Standard für **Verbindung für Szeneneffekte**. Bis dahin ist der Standard **Überspringen – Inline-Tags vom GM verwenden**. Siehe [Sidecar einrichten](../connections/local-model.md).
 - **Storyboards.** Lade den Storyboard-Agenten herunter und schalte ihn dann für das Spiel ein. Siehe [Anleitung zum Storyboard-Agenten](storyboard.md).
 - **Video.** Eine Videoverbindung brauchst du nur für Szenenvideos oder animierte Storyboards.
-- **Musik.** Der Agent **Music DJ** spielt Musik von Spotify oder aus einem lokalen Musikordner.
+- **Musik.** Der Agent **Music DJ** spielt Musik von Spotify, YouTube oder aus einem lokalen Musikordner.
 
 ## Ein Spiel starten
 
@@ -59,7 +60,7 @@ Die Seite beginnt mit einem kurzen Abschnitt: **Wer spielt mit**. Alles Weitere 
 | --- | --- |
 | **Wer spielt mit** | **Gruppenmitglieder**, **Deine Persona** (der Charakter, den du spielst), **Deine Ziele** für das Abenteuer und das **Modell**, auf dem der Game Master läuft. Der MRPG-Startbaum jedes Mitglieds stammt aus dem Abschnitt **Game Mode** seiner Karte (siehe [Die Bäume eines Charakters wählen](mrpg-classes.md#choose-a-characters-trees)). |
 | **Weitere Optionen: Game** | Optional eine **Verbindung für Szeneneffekte**, **Eigene Parameter** und der **Game Mode** (vorerst nur **Visual Novel**, als einfacher Text statt als Auswahl). Mit **Experiences** spielst du über eine heruntergeladene Experience. |
-| **Weitere Optionen: Welt** | **Genre**, **Schauplatz**, **Tonfall**, **Schwierigkeit**, **Kampf** (**Rundenbasiert**, **Taktisch** oder **Erzählt**, siehe [Kampf](combat.md)), die Optionen für Bosse und Begleiter, **Altersfreigabe**, **Erzählstil**, **Gewalt**, **Inhaltliche Grenzen** und **Sprache**. Jedes neue Spiel nutzt **MRPG**-Klassen (Marinara RPG; siehe [MRPG-Klassen](mrpg-classes.md)). Ist ein Regelsatz installiert, erscheint eine Auswahl **Regeln** (siehe [Regeln auswählen](#choose-rules)). |
+| **Weitere Optionen: Welt** | **Genre**, **Schauplatz**, **Tonfall**, **Schwierigkeit**, **Kampf** (**Rundenbasiert**, **Taktisch**, **Wähle deine Aktion** oder **Erzählt**, siehe [Kampf](combat.md)), die Optionen für Bosse und Begleiter, **Altersfreigabe**, **Erzählstil**, **Gewalt**, **Inhaltliche Grenzen** und **Sprache**. Jedes neue Spiel nutzt **MRPG**-Klassen (Marinara RPG; siehe [MRPG-Klassen](mrpg-classes.md)). Ist ein Regelsatz installiert, erscheint eine Auswahl **Regeln** (siehe [Regeln auswählen](#choose-rules)). |
 | **Weitere Optionen: Game Master** | **Game Master** (**Eigenständiger GM** oder eine Charakterkarte), **GM-Intro-Nachricht** (siehe [Die Intro-Nachricht des GM](#the-gm-intro-message)) und optional **Vorlieben**. |
 | **Weitere Optionen: der Rest** | **Lorebooks**, die der GM als verbindlich behandelt (ein Lorebook ist eine Sammlung von Hintergrundfakten zur Welt, siehe [Lorebooks](../lorebooks/overview.md)). **Funktionen**: **Quick-Time-Events**, **Agenten aktivieren** mit einer Karte für jeden heruntergeladenen Agenten (**Illustrator**, **Music DJ**, **Lorebook Keeper**), **Spiel-Audio**, **Eigene HUD-Widgets**, **Stumm starten** und **Spielressourcen für dieses Spiel anpassen**. **GM-Anweisungen**: **Game-Darstellung** und der **GM-Prompt**. |
 
@@ -80,6 +81,8 @@ Der Abschnitt **Welt** hat außerdem Kampfoptionen für Bosse. **GM directs boss
 
 Ist der Agent **Hierarchical Maps** heruntergeladen (er heißt jetzt World Maps, siehe [World Maps](../agents/hierarchical-maps.md)) und **Agenten aktivieren** an, kann **Funktionen** außerdem eine **Hierarchical world map** entwerfen, eine gespeicherte Kartenvorlage nutzen oder eine geteilte Welt verknüpfen.
 
+<a id="defaults-worth-knowing"></a>
+
 ### Standardwerte, die du kennen solltest
 
 | Einstellung | Standard | Hinweise |
@@ -96,11 +99,12 @@ Ist der Agent **Hierarchical Maps** heruntergeladen (er heißt jetzt World Maps,
 | Scene effects model | Built-in model | Erst, wenn du es heruntergeladen hast. Bis dahin ist der Standard **Skip - use inline tags from GM**. |
 | Agenten aktivieren | Aus | Erscheint, sobald du einen Agenten heruntergeladen hast. Einschalten, um die Agentenkarten zu sehen. |
 | Illustrator | Off | Braucht den Agenten Illustrator und eine Bildverbindung. |
-| Music DJ | Off | Braucht Spotify oder einen lokalen Musikordner. |
-| Custom HUD Widgets | On | Das Modell entwirft Status-Widgets für die neue Welt. |
-| Quick Time Events | On | Für Screenreader oder Spiel ohne Zeitdruck ausschalten. |
-| Start Muted | Off | Startet das Spiel mit stummgeschaltetem Audio. |
+| Music DJ | Aus | Braucht Spotify, einen YouTube-API-Key oder einen lokalen Musikordner. |
+| Eigene HUD-Widgets | An | Das Modell entwirft Status-Widgets für die neue Welt. |
+| Quick-Time-Events | An | Für Screenreader oder Spiel ohne Zeitdruck ausschalten. |
+| Stumm starten | Aus | Startet das Spiel mit stummgeschaltetem Audio. |
 | Game-Darstellung | Standard | Siehe unten. |
+
 
 <a id="the-gentle-story-style"></a><a id="change-them-during-a-game"></a>
 <a id="content-boundaries"></a>
@@ -108,7 +112,7 @@ Ist der Agent **Hierarchical Maps** heruntergeladen (er heißt jetzt World Maps,
 
 ### Erzählstil, Gewalt und inhaltliche Grenzen
 
-Im Schritt **Welt** gibt es vier Einstellungen, die festlegen, was in der Geschichte vorkommen darf und wie belastend es wird: **Altersfreigabe (sexuelle Inhalte)**, **Erzählstil** (**Standard** oder das weniger belastende **Behutsam**), **Gewalt** und **Inhaltliche Grenzen** (Themen, die der GM aus der Geschichte heraushält). Nach dem Spielstart kannst du alle außer der Altersfreigabe unter **Chat-Einstellungen → Prompt-Preset** ändern. Siehe [Game Mode: Erzähleinstellungen](story-settings.md), darunter [Inhaltliche Grenzen](story-settings.md#content-boundaries) und [Die Richtlinien für die Altersfreigabe bearbeiten](story-settings.md#edit-the-rating-guidelines).
+Im Schritt **Welt** gibt es vier Einstellungen, die festlegen, was in der Geschichte vorkommen darf und wie belastend es wird: **Altersfreigabe (sexuelle Inhalte)**, **Erzählstil** (**Standard** oder das weniger belastende **Sanft**), **Gewalt** und **Inhaltliche Grenzen** (Themen, die der GM aus der Geschichte heraushält). Nach dem Spielstart kannst du alle außer der Altersfreigabe unter **Chat-Einstellungen → Prompt-Preset** ändern. Siehe [Game Mode: Erzähleinstellungen](story-settings.md), darunter [Inhaltliche Grenzen](story-settings.md#content-boundaries) und [Die Richtlinien für die Altersfreigabe bearbeiten](story-settings.md#edit-the-rating-guidelines).
 
 <a id="choose-rules"></a>
 
@@ -128,13 +132,13 @@ Im Schritt **Welt** gibt es vier Einstellungen, die festlegen, was in der Geschi
 
 Der Text darf bis zu 8.000 Zeichen lang sein. Er darf keine doppelten geschweiften Klammern enthalten, ein **Guided**-Text auch keine eckigen Klammern. Das Feld sagt dir, wenn sich der Text nicht verwenden lässt. Manche Spiele bringen ein vom Ersteller festgelegtes Intro mit. Das Feld zeigt es dann als gesperrt an, und du kannst es nicht ändern.
 
-### Storyboard Optimized
+### Für Storyboards optimiert
 
-Unter **Weitere Optionen → GM-Anweisungen** kann **Game-Darstellung** **Standard** oder **Storyboard Optimized** sein. **Storyboard Optimized** nutzt den Storyboard Game Prompt, der GM-Züge zu verfilmbaren visuellen Momenten formt. Den Storyboard-Agenten lädt es weder herunter noch schaltet es ihn ein, es schaltet keine Bild- oder Videogenerierung ein und ändert deine Konten nicht. Richte das nach dem Anlegen des Spiels unter **Chat-Einstellungen → Agenten → Storyboards** ein.
+Unter **Weitere Optionen → GM-Anweisungen** kann **Game-Darstellung** **Standard** oder **Für Storyboards optimiert** sein. **Für Storyboards optimiert** nutzt den Storyboard Game Prompt, der GM-Züge zu verfilmbaren visuellen Momenten formt. Den Storyboard-Agenten lädt es weder herunter noch schaltet es ihn ein, es schaltet keine Bild- oder Videogenerierung ein und ändert deine Konten nicht. Richte das nach dem Anlegen des Spiels unter **Chat-Einstellungen → Agenten → Storyboards** ein.
 
-Der Editor **GM Prompt** zeigt eine Vorschau des Prompts für die gewählte Präsentation. Lässt du den Text unverändert, bleibt das eingebaute Preset ausgewählt. Bearbeitest du ihn, überschreibt dein Text das Preset.
+Der Editor **GM-Prompt** zeigt eine Vorschau des Prompts für die gewählte Präsentation. Lässt du den Text unverändert, bleibt das eingebaute Preset ausgewählt. Bearbeitest du ihn, überschreibt dein Text das Preset.
 
-Eine alternative Anime-Kombination aus einem Guss bleibt nach der Einrichtung verfügbar: Wähle **Anime Episode Director** für den Animation Planner und **Anime Game Video** für den Storyboard-Video-Prompt.
+Eine alternative Anime-Kombination aus einem Guss bleibt nach der Einrichtung verfügbar: Wähle **Anime episode director** für den **Animationsplaner** und **Anime Game video** für den Storyboard-Video-Prompt.
 
 ## Deinen ersten Zug spielen
 
@@ -145,7 +149,7 @@ Die Sprechblasen-Schaltfläche neben der Schaltfläche für Dateianhänge legt f
 | Modus | Wirkung |
 | --- | --- |
 | Standard | Deine Nachricht geht als Handlung oder Dialogzeile in die Szene. Der GM und deine Party reagieren innerhalb der Geschichte. |
-| **Talk to Party** (mit der Party sprechen) | Ergänzt die Markierung `[To the party]` und spricht deine Begleiter an. Erscheint nur, wenn deine Party nicht leer ist. |
+| **Mit der Gruppe sprechen** (mit der Party sprechen) | Ergänzt die Markierung `[To the party]` und spricht deine Begleiter an. Erscheint nur, wenn deine Party nicht leer ist. |
 | **Talk to GM** (mit dem GM sprechen) | Ergänzt die Markierung `[To the GM]` und fragt den GM außerhalb der Rolle, etwa „Weiß mein Charakter etwas über den Tempel?“ |
 
 Der aktive Modus trägt im Menü die Markierung **On**. Klick denselben Eintrag noch einmal an, um ihn auszuschalten.
@@ -156,11 +160,11 @@ Der aktive Modus trägt im Menü die Markierung **On**. Klick denselben Eintrag 
 
 Während der GM schreibt, kannst du ihm mit der Schaltfläche **Unterbrechen** ins Wort fallen. Was du eingibst, wird erst gesendet, wenn du es abschickst.
 
-1. Klick auf **Interrupt**. Ein Fenster mit dem Titel **Attempt to Interrupt?** öffnet sich.
+1. Klick auf **Unterbrechen**. Ein Fenster mit dem Titel **Unterbrechung versuchen?** öffnet sich.
 2. Wähle eine Möglichkeit:
-   - **No** (Nein) bricht ab und lässt den GM weiterschreiben.
+   - **Abbrechen** lässt den GM weiterschreiben.
    - **Unterbrechung erzwingen** stoppt die Erzählung sofort. Der GM erfährt nicht, dass du ihn unterbrochen hast. Dein Eingabefeld bekommt einen grünen Rahmen.
-   - **Yes** (Ja) versucht eine Unterbrechung innerhalb der Geschichte, gegen die sich der GM wehren kann. Dein Eingabefeld färbt sich rot, die App weist mit „using dice recommended“ auf Würfel hin, und die Würfel-Schaltfläche pulsiert. Ein Würfelwurf kann helfen.
+   - **Unterbrechung versuchen** versucht eine Unterbrechung innerhalb der Geschichte, gegen die sich der GM wehren kann. Dein Eingabefeld färbt sich rot, die App weist mit „using dice recommended“ auf Würfel hin, und die Würfel-Schaltfläche pulsiert. Ein Würfelwurf kann helfen.
 3. Tipp deine Nachricht ein und schick sie ab.
 
 Wenn du es dir anders überlegst, drück **Fortsetzen**. Damit verwirfst du die vorgemerkte Unterbrechung, und die Erzählung geht weiter.
@@ -199,15 +203,15 @@ Am Computer öffnen sich die Bedienelemente über Schaltflächen nahe der oberen
 | --- | --- |
 | **Game controls** (Spielsteuerung, der Gamecontroller) | **Retry turn**, **Retry scene analysis**, **Retry Music DJ** (wenn Music DJ die Musik spielt) und **Ressourcenbilder erneut versuchen**. Bei einem Storyboard-Hintergrund außerdem Wiederholung, Wiedergabe/Pause und Stummschaltung. **Edit game data** (Spieldaten bearbeiten) korrigiert gespeicherte Daten von Hand (siehe [Spieldaten von Hand bearbeiten](sessions-and-saves.md#editing-game-data-by-hand)). **Checkpoints** kehrt zu einem früheren Moment zurück (siehe [Wie das Spiel speichert](sessions-and-saves.md#how-your-game-saves)). |
 | **Session** (Sitzung, die Feder) | Sitzungsverlauf, Journal und Sitzungssteuerung. Siehe [Game Mode: Sitzungen und Spielstände](sessions-and-saves.md). |
-| **Volume** (Lautstärke, der Lautsprecher) | Lautstärke für **Master**, **Music**, **Sound Effects**, **TTS** und **Ambient**. |
-| **Game Assets** (Spielressourcen, der Ordner) | Szenenmedien und der Asset Browser. Siehe [Game-Assets](game-assets.md). |
-| **Connected chat** (verknüpfter Chat) | Erscheint, wenn das Spiel mit einer Conversation verknüpft ist. Siehe [Verknüpfte Chats](../chats/connected-chats.md#switching-between-connected-chats). |
+| **Lautstärke** (Lautstärke, der Lautsprecher) | Lautstärke für **Gesamt**, **Musik**, **Soundeffekte**, **Sprachausgabe** und **Umgebung**. |
+| **Spielressourcen** (Spielressourcen, der Ordner) | Szenenmedien und der Asset Browser. Siehe [Game-Assets](game-assets.md). |
+| **Verknüpfter Chat** | Erscheint, wenn das Spiel mit einer Conversation verknüpft ist. Siehe [Verknüpfte Chats](../chats/connected-chats.md#switching-between-connected-chats). |
 
 Wähl ein Tool, um es am Computer in einem verschiebbaren Fenster oder am Handy in einem Panel über die ganze Breite zu öffnen. Am Computer ziehst du die Schaltfläche eines Tools, um sie zu verschieben. Am Handy verschiebst du das Drei-Punkte-Menü oder entsperrst es, um die Tools darin neu anzuordnen. Siehe [Steuerungsfenster und ihre Schaltflächen](../chats/windows-and-layouts.md#control-windows-and-their-buttons).
 
 Du kannst ein Bedienelement auch in **Chat-Einstellungen** behalten. Öffne sein Fenster und wähle **Zurück in die Chat-Einstellungen verschieben**. Es erscheint dann dort als aufklappbarer Abschnitt, und über seine Schaltfläche zum Herauslösen wird es wieder ein Fenster. Jedes Spiel speichert deine Auswahl. **Ansicht zurücksetzen** stellt die ursprüngliche Anordnung wieder her.
 
-**Character Profiles** (Charakterprofile) bleibt am Computer wie am Handy außerhalb von Chat tools. Zieh seine Porträt-Schaltfläche, wohin du willst, und öffne es dann, um ein Partymitglied zu wählen und seinen Charakterbogen anzusehen oder zu bearbeiten. Am Handy hat auch **Map** (Karte) eine eigene verschiebbare Schaltfläche. Beide folgen deinem Chat-Widget-Stil, speichern ihre Position für dieses Spiel und lassen sich aus ihrem geöffneten Fenster heraus sperren.
+**Charakterprofile** bleibt am Computer wie am Handy außerhalb von Chat tools. Zieh seine Porträt-Schaltfläche, wohin du willst, und öffne es dann, um ein Partymitglied zu wählen und seinen Charakterbogen anzusehen oder zu bearbeiten. Am Handy hat auch **Karte** eine eigene verschiebbare Schaltfläche. Beide folgen deinem Chat-Widget-Stil, speichern ihre Position für dieses Spiel und lassen sich aus ihrem geöffneten Fenster heraus sperren.
 
 <a id="choosing-a-model"></a>
 
@@ -265,7 +269,7 @@ Meistens konnte das Modell das vollständige JSON nicht liefern. Probier der Rei
 2. Versuch es erneut. Manche Fehlschläge passieren nur einmal.
 3. Kürze ein langes Feld für Schauplatz oder Vorlieben. Lange Eingaben lassen weniger Platz für das JSON.
 
-Hat ein Aufruf fast geklappt, bietet Marinara das Fenster **Repair JSON** an. Beim Einrichten der Welt und beim Beenden einer Sitzung bietet es zuerst **Erneut versuchen** an; **Antwort von Hand korrigieren** öffnet die Rohausgabe des Modells in einem Editor mit Zeilennummern. Eine Statuszeile sagt dir, ob das JSON gültig ist, oder zeigt den Parse-Fehler. Bei der Welteinrichtung listet es vor dem Übernehmen auch alle Felder auf, die das Spiel noch braucht (etwa `storyArc` oder `worldOverview`). Klick auf **Formatieren**, um lesbares JSON aufzuräumen, und dann auf **Repariertes JSON anwenden**, um deine Korrektur zu übernehmen, ohne für einen neuen Versuch zu bezahlen. **Repair JSON** erscheint auch bei Sitzungszusammenfassungen und anderen strukturierten Aufrufen. Weitere Lösungen findest du unter [Fehlerbehebung in Marinara Engine](../TROUBLESHOOTING.md).
+Hat ein Aufruf fast geklappt, bietet Marinara das Fenster **Repair game setup JSON** an. Beim Einrichten der Welt und beim Beenden einer Sitzung bietet es zuerst **Erneut versuchen** an; **Antwort von Hand korrigieren** öffnet die Rohausgabe des Modells in einem Editor mit Zeilennummern. Eine Statuszeile sagt dir, ob das JSON gültig ist, oder zeigt den Parse-Fehler. Bei der Welteinrichtung listet es vor dem Übernehmen auch alle Felder auf, die das Spiel noch braucht (etwa `storyArc` oder `worldOverview`). Klick auf **Formatieren**, um lesbares JSON aufzuräumen, und dann auf **Repariertes JSON anwenden**, um deine Korrektur zu übernehmen, ohne für einen neuen Versuch zu bezahlen. Ein ähnliches Fenster, etwa **Repair session 2 summary JSON**, erscheint bei Sitzungszusammenfassungen und anderen strukturierten Aufrufen. Weitere Lösungen findest du unter [Fehlerbehebung in Marinara Engine](../TROUBLESHOOTING.md).
 
 ### Der GM erzählt fröhlich, obwohl du einen düsteren Ton gewählt hast
 

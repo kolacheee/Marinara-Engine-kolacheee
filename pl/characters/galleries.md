@@ -8,7 +8,7 @@ Każda postać i persona ma własną galerię. Otwórz postać w edytorze postac
 
 Galeria ma dwie podzakładki:
 
-- **Images** (obrazy) zawiera wgrane obrazy.
+- **Obrazy** zawiera obrazy wgrane lub utworzone przy użyciu AI.
 - **Videos** (wideo) zawiera wgrane pliki wideo, a także wideo ze scen i nagrania z rozmów wideo powiązane z tą postacią.
 
 Galeria samego czatu działa inaczej. Zawiera ilustracje scen i wygenerowane załączniki z tego jednego czatu. Tymczasowe grafiki scen trzymaj tam, a te, które chcesz zachować na dłużej – tutaj.
@@ -47,7 +47,7 @@ Zanim zaczniesz: dodaj połączenie do generowania obrazów.
 3. Dla arkusza naklejek lub emoji podaj nazwy w polu **Naklejki do narysowania** albo **Emoji do narysowania**, rozdzielając je przecinkami. Na jednym arkuszu mieści się do 16 elementów.
 4. Naklejki i emoji można narysować na podstawie awatara albo [arkusza postaci](sprites.md#character-sheet): zaznacz pole wyboru przy tym, którego chcesz użyć.
 5. Kliknij **Generuj**.
-6. Kliknij **Save as Background** (zapisanie jako tło), **Save Stickers** (zapisanie naklejek), **Save Emoji** (zapisanie emoji) albo **Zapisz jako arkusz postaci**.
+6. Kliknij **Zapisz jako tło** (zapisanie jako tło), **Zapisz naklejki** (zapisanie naklejek), **Zapisz emoji** (zapisanie emoji) albo **Zapisz jako arkusz postaci**.
 
 <a id="choose-reference-pictures"></a>
 
@@ -82,7 +82,7 @@ Własne emoji to mały obrazek w linii tekstu, zapisywany jako `:name:`. Naklejk
 1. Otwórz **Obrazy → Galeria** i wybierz **Obrazy**.
 2. Kliknij mały przycisk oznaczania w lewym górnym rogu obrazu (podpowiedź **Tag as emoji or sticker**).
 3. Kliknij **Make emoji** albo **Make sticker**.
-4. W oknie **Custom Emoji** lub **Custom Sticker** wpisz nazwę i zatwierdź.
+4. W oknie **Własne emoji** lub **Własna naklejka** wpisz nazwę i zatwierdź.
 
 Nazwa składa się z od 1 do 32 małych liter, cyfr i podkreśleń. Pozostałe znaki są zamieniane automatycznie, więc "Big Grin" zmienia się w `big_grin`.
 
@@ -110,13 +110,13 @@ Przycisk pokazuje wtedy **Background:** (tło) i miejsca. Kliknij go, żeby wybr
 
 Obrazy wygenerowane na czacie możesz przenieść tutaj z galerii czatu przyciskiem z ikoną osoby. Zobacz [Galeria czatu](../chats/chat-gallery.md#per-image-actions).
 
-Eksport w formacie **Marinara Native** zachowuje wszystkie oznaczenia (emoji, naklejki i tła) wraz z galerią.
+Eksport w formacie **Natywny Marinara** zachowuje wszystkie oznaczenia (emoji, naklejki i tła) wraz z galerią.
 
 <a id="describe-pictures"></a>
 
 ## Opisywanie obrazów
 
-Każdy obraz w galerii może mieć krótki opis tego, co przedstawia. Czaty w trybie Conversation używają opisów oznaczonych emoji i naklejek, aby wybrać, które z nich oferować (zobacz [Opisz emoji i naklejki](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). Opis zapisuje się razem z obrazem i jest dołączany do eksportu **Marinara Native**.
+Każdy obraz w galerii może mieć krótki opis tego, co przedstawia. Czaty w trybie Conversation używają opisów oznaczonych emoji i naklejek, aby wybrać, które z nich oferować (zobacz [Opisz emoji i naklejki](../conversation/emoji-stickers-gifs.md#describe-emojis-and-stickers)). Opis zapisuje się razem z obrazem i jest dołączany do eksportu **Natywny Marinara**.
 
 - Żeby go napisać, kliknij przycisk tagu w lewym górnym rogu obrazu i wybierz **Dodaj opis** albo **Edytuj opis**, żeby go zmienić.
 - Żeby zlecić pisanie AI, kliknij **Zaznacz obrazy**, wybierz obrazy, a potem kliknij **Opisz z AI**. Model **Odczytywanie obrazów** ogląda każdy z nich i pisze krótki opis. Jeśli część ma już opis, wybierz opisanie tylko tych bez opisu albo wszystkich ponownie.
@@ -145,11 +145,11 @@ Gdzie to działa:
 
 Gdzie to nie działa:
 
-- **Twoje własne wiadomości**. Nie mają mówiącej postaci, więc odwołanie `self` wyświetla się jako uszkodzony obraz. Aby samodzielnie wysłać obraz postaci, użyj wstawiania z przeglądarki zasobów czatu, które zapisuje pełny format `card://characters/<id>/...`.
+- **Twoje własne wiadomości**. Nie mają mówiącej postaci, więc odwołanie `self` wyświetla się jako uszkodzony obraz. Aby samodzielnie wysłać obraz postaci, wpisz tekst w polu wyszukiwania w **Galeria** czatu i kliknij obraz. Zapisuje to pełny format `card://characters/<id>/...`.
 - **Wiadomości systemowe**. Nie wyświetlają obrazów Markdown, więc odwołanie pojawia się jako tekst.
 - **Galerie person**. Twoje wiadomości nie mają rozmówcy, więc użyj formatu persony `card://personas/<id>/gallery/<file>`.
 
-Pełne łącze zawiera wewnętrzny identyfikator postaci, a identyfikatory powstają od nowa przy imporcie postaci, więc pełne łącza psują się u każdego, komu udostępnisz postać. Format `self` nie zawiera identyfikatora. Przetrwa eksport i import w formacie **Marinara Native**, bo obrazy galerii podróżują w eksporcie razem z nazwami plików. Eksporty **Compatible PNG Card** i **Compatible JSON** nie zawierają galerii, więc po takim udostępnieniu żadne odwołanie do galerii nie zadziała. Gdy postać używa obrazów z galerii, użyj formatu **Marinara Native**.
+Pełne łącze zawiera wewnętrzny identyfikator postaci, a identyfikatory powstają od nowa przy imporcie postaci, więc pełne łącza psują się u każdego, komu udostępnisz postać. Format `self` nie zawiera identyfikatora. Przetrwa eksport i import w formacie **Natywny Marinara**, bo obrazy galerii podróżują w eksporcie razem z nazwami plików. Eksporty **Zgodna karta PNG** i **Zgodny JSON** nie zawierają galerii, więc po takim udostępnieniu żadne odwołanie do galerii nie zadziała. Gdy postać używa obrazów z galerii, użyj formatu **Natywny Marinara**.
 
 <a id="save-web-images-from-greetings"></a>
 

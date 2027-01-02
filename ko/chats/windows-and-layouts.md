@@ -16,13 +16,13 @@ Marinara에서는 화면을 원하는 대로 배치할 수 있습니다. 채팅 
 
 창의 제목 표시줄에는 **⋯** 와 **X**만 있습니다. **Reset view** 같은 다른 버튼은 **⋯** 메뉴에서 고정 위치 선택지, **Pin window**, **Lock window** 옆의 행으로 표시됩니다.
 
-Chat Settings를 여는 슬라이더 버튼을 옮기는 방법은 [Chat Settings 열기](chat-settings.md#opening-chat-settings)를 참고하세요.
+Chat settings를 여는 슬라이더 버튼을 옮기는 방법은 [Chat settings 열기](chat-settings.md#opening-chat-settings)를 참고하세요.
 
 <a id="pop-a-section-out-into-its-own-window"></a>
 
 ## 섹션을 별도의 창으로 꺼내기
 
-Chat Settings의 섹션을 꺼내면 별도의 창으로 사용할 수 있습니다.
+Chat settings의 섹션을 꺼내면 별도의 창으로 사용할 수 있습니다.
 
 1. 섹션의 **Pop out**(꺼내기) 버튼(**?** 옆의 화살표가 있는 사각형)을 클릭하세요. 컴퓨터에서는 섹션 제목을 Chat settings 밖으로 끌어내도 됩니다.
 2. 새 창은 Chat settings처럼 옮기고, 크기를 바꾸고, 고정하거나 잠글 수 있습니다. 처음에는 고정되지 않은 상태이므로 다른 곳을 클릭하면 버튼으로 줄어듭니다.
@@ -30,7 +30,7 @@ Chat Settings의 섹션을 꺼내면 별도의 창으로 사용할 수 있습니
 
 **X**는 섹션을 아이콘이 있는 작은 버튼으로 줄입니다. 버튼을 원하는 곳으로 끌어 놓고 클릭하면 창이 다시 열립니다. 트래커도 같은 방식으로 Trackers 창에서 꺼낼 수 있으며, 되돌리는 버튼은 **Put back in Trackers**(트래커에 되돌려 놓기)입니다.
 
-휴대폰에서는 섹션을 꺼내면 Chat Settings가 닫히고 섹션이 **Chat tools**(채팅 도구) 메뉴에 추가됩니다. 점 세 개를 누른 다음 섹션의 둥근 아이콘을 누르세요. 되돌리려면 **Put back in Chat settings**를 탭하세요.
+휴대폰에서는 섹션을 꺼내면 Chat settings가 닫히고 섹션이 **Chat tools**(채팅 도구) 메뉴에 추가됩니다. 점 세 개를 누른 다음 섹션의 둥근 아이콘을 누르세요. 되돌리려면 **Put back in Chat settings**를 탭하세요.
 
 <a id="the-phones-chat-tools-menu"></a>
 
@@ -44,13 +44,13 @@ Chat Settings의 섹션을 꺼내면 별도의 창으로 사용할 수 있습니
 
 ## 컨트롤 창과 버튼
 
-일부 도구는 작은 전용 창을 엽니다. **Connected chat**(연결된 채팅)과 설치한 패키지의 컨트롤이 그렇습니다. Game의 새 레이아웃에서는 도구가 Chat settings의 **Session**(세션), **Volume**(음량), **Game tools**(게임 도구) 섹션에 있습니다([Game의 컨트롤](../game/getting-started.md#the-games-controls) 참고). 클래식 레이아웃에서는 Game의 **Game controls**(게임 컨트롤), **Session**, **Volume**, **Game Assets**(게임 에셋)도 컨트롤 창입니다.
+일부 도구는 작은 전용 창을 엽니다. **Connected chat**(연결된 채팅)과 설치한 패키지의 컨트롤이 그렇습니다. Game의 새 레이아웃에서는 도구가 Chat settings의 **Session**(세션), **Volume**(음량), **Game tools**(게임 도구) 섹션에 있습니다([Game의 컨트롤](../game/getting-started.md#the-games-controls) 참고). 클래식 레이아웃에서는 Game의 **Game controls**(게임 컨트롤), **Session**, **Volume**, **Game assets**(게임 에셋)도 컨트롤 창입니다.
 
 컴퓨터에서 이 버튼들은 처음에 채팅 오른쪽 위 근처에 있습니다. 버튼을 클릭하면 창이 열리고, 창을 닫으면 버튼이 돌아옵니다. 휴대폰의 클래식 레이아웃에서는 **Chat tools** 메뉴에 있으며 화면 너비의 패널로 열립니다.
 
 도구를 Chat settings 안에 두려면 창을 열고 **Put back in Chat settings**를 선택하세요. 다시 떼어 내려면 섹션의 꺼내기 버튼을 쓰세요. **Reset view**는 처음 배치를 복원합니다.
 
-버튼을 끌어 옮기세요. 끄는 동안 근처 버튼끼리 정렬됩니다. 자유롭게 배치하려면 <kbd>Alt</kbd>를 누른 채 끌거나, 포커스가 있는 상태에서 화살표 키를 사용하세요. Conversation의 **Calls**(음성 통화)는 일반 버튼으로 유지됩니다. Game의 **Character Profiles**(캐릭터 프로필)와 휴대폰의 **Map**(지도) 버튼은 이동할 수 있으며, 잠그면 각 게임의 위치가 유지됩니다. Game의 HUD 패널은 [패널 이동과 잠금](../game/hud-widgets.md#move-and-lock-panels)을 참고하세요.
+버튼을 끌어 옮기세요. 끄는 동안 근처 버튼끼리 정렬됩니다. 자유롭게 배치하려면 <kbd>Alt</kbd>를 누른 채 끌거나, 포커스가 있는 상태에서 화살표 키를 사용하세요. Conversation의 **Calls**(음성 통화)는 일반 버튼으로 유지됩니다. Game의 **Character profiles**(캐릭터 프로필)와 휴대폰의 **Map**(지도) 버튼은 이동할 수 있으며, 잠그면 각 게임의 위치가 유지됩니다. Game의 HUD 패널은 [패널 이동과 잠금](../game/hud-widgets.md#move-and-lock-panels)을 참고하세요.
 
 <a id="each-chat-keeps-its-own-layout"></a>
 
@@ -58,7 +58,7 @@ Chat Settings의 섹션을 꺼내면 별도의 창으로 사용할 수 있습니
 
 각 채팅은 창 크기와 위치, 고정과 잠금, 꺼낸 섹션, 버튼 위치를 기억합니다. 휴대폰의 위치와 Chat tools 순서 및 잠금은 데스크톱 위치와 별도로 저장됩니다.
 
-한 채팅의 배치를 처음부터 다시 정하려면 Chat Settings 제목 표시줄의 **Reset view**(원형 화살표)를 클릭하고 확인하세요. 꺼낸 섹션이 제자리로 돌아가고 창 크기, 위치, 고정, 잠금이 해당 채팅의 시작 레이아웃으로 초기화됩니다.
+한 채팅의 배치를 처음부터 다시 정하려면 Chat settings 제목 표시줄의 **Reset view**(원형 화살표)를 클릭하고 확인하세요. 꺼낸 섹션이 제자리로 돌아가고 창 크기, 위치, 고정, 잠금이 해당 채팅의 시작 레이아웃으로 초기화됩니다.
 
 <a id="choose-a-layout-for-new-chats"></a>
 
@@ -72,7 +72,7 @@ Chat Settings의 섹션을 꺼내면 별도의 창으로 사용할 수 있습니
 
 즐겨찾는 배치에는 위치, 크기, 고정, 잠금, 꺼내거나 안에 넣은 도구, 배치 안내 선택, 채팅의 [Scoped Regex Scripts](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting) 방식이 저장됩니다. **Use preset default**(프리셋 기본값 사용)로 둔 채팅은 방식을 저장하지 않으므로, 새 채팅은 각자의 프롬프트 프리셋을 따릅니다. 캐릭터, 모델, AI 설정, 메시지는 해당 채팅에 남습니다.
 
-즐겨찾는 배치를 바꾸려면 배치를 수정하고 핀을 다시 클릭하세요. 사용을 중단하려면 채워진 핀을 클릭하세요. 이 변경은 그 뒤에 만드는 채팅에만 영향을 줍니다. 새로 설치하면 도구는 Chat Settings 안에 있고 즐겨찾기는 없습니다.
+즐겨찾는 배치를 바꾸려면 배치를 수정하고 핀을 다시 클릭하세요. 사용을 중단하려면 채워진 핀을 클릭하세요. 이 변경은 그 뒤에 만드는 채팅에만 영향을 줍니다. 새로 설치하면 도구는 Chat settings 안에 있고 즐겨찾기는 없습니다.
 
 자체 레이아웃이 저장된 [채팅 구성](settings-profiles.md)을 적용하면 즐겨찾는 레이아웃보다 우선합니다. 레이아웃이 없는 채팅 구성은 배치를 그대로 둡니다. 그래도 채팅 구성은 자체 배치 안내 설정과 Scoped Regex Scripts 방식을 적용합니다.
 
@@ -170,7 +170,7 @@ Chat Settings의 섹션을 꺼내면 별도의 창으로 사용할 수 있습니
 
 ## 관련 가이드
 
-- [Chat Settings 개요](chat-settings.md): Chat Settings 안의 섹션입니다.
+- [Chat settings 개요](chat-settings.md): Chat settings 안의 섹션입니다.
 - [채팅 구성](settings-profiles.md): 다른 채팅 설정과 함께 레이아웃을 저장합니다.
 - [설정 개요](../settings/settings-overview.md): 설정 패널과 탭입니다.
 - [모양 설정](../appearance/appearance-settings.md): 사이드바 위치, **Reset appearance**, 앱 전체의 다른 모양 설정입니다.

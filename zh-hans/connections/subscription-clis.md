@@ -10,7 +10,7 @@
 
 ## 添加订阅连接
 
-开始之前要知道：CLI 必须装在运行 Marinara 服务器的那台电脑上，并在那里登录好。不是你用来看 Marinara 的手机或浏览器。如果 Marinara 跑在另一台电脑上或 Docker 里，就在那边做第 1 步和第 2 步。`npm` 命令需要 Node.js；如果你是从源码安装的 Marinara，就已经有它了。见[安装指南](../INSTALLATION.md)。
+开始之前要知道：CLI 必须装在运行 Marinara 服务器的那台电脑上，并在那里登录好。不是你用来看 Marinara 的手机或浏览器。如果 Marinara 跑在另一台电脑上或 Docker 里，就在那边做第 1 步和第 2 步。桌面应用里的 Claude 可以跳过这两步，改为在第 5 步点击 **登录**。`npm` 命令需要 Node.js；如果你是从源码安装的 Marinara，就已经有它了。见[安装指南](../INSTALLATION.md)。
 
 1. 在运行 Marinara 的电脑上打开终端。终端就是输入命令的那个窗口。Windows 上打开 PowerShell，macOS 上打开 Terminal。
 2. 运行你那个服务的安装命令，再运行它的登录命令。工具会显示自己的登录步骤，通常是打开一个网页让你登录。
@@ -30,7 +30,7 @@ curl -fsSL https://x.ai/cli/install.sh | bash
 3. 在 Marinara 里打开 **Library → Connections**(资料库 → 连接)，点击 **New connection**(新建连接)。
 4. 在 **Text**(文本) 选项卡的 **Subscriptions**(订阅) 下点击你的服务。这些服务带有 **Sign in**(登录) 标签。
 5. 窗口会显示 **Sign in first**，并写出要运行的命令。这里没有密钥输入框。点击 **Connect**(连接)。Marinara 会测试登录。显示 **Connected** 就说明可用。
-6. 从列表里选一个模型，然后点击 **Done**(完成)。Grok CLI 也可以把模型留空，这样会用 CLI 自己的默认模型（见 [Grok CLI (Subscription)](#grok-cli-subscription)）。
+6. 在 **在 … 中找到，可用于：** 下，勾选 **主模型**，让 Marinara 找到的模型撰写聊天回复，然后点击 **完成**。也可以点击 **跳过**，保留账号但不分配任务。要添加另一个模型，点击账号上的 **⋯**，选择 **添加模型**。Grok CLI 的列表以 **默认** 开头，使用 CLI 自己的默认模型（见 [Grok CLI (Subscription)](#grok-cli-subscription)）。
 
 在聊天里发一条消息确认一下。收到回复就说明可用。
 
@@ -55,7 +55,7 @@ Marinara 启动 Claude Code 时，会关闭它的使用统计、错误报告和�
 - 下载约 190 MB，在数据文件夹里占用约 400 MB 磁盘空间。
 - 它从 npm 仓库下载；如果你设置了[出站代理](../CONFIGURATION.md#outbound-http-proxy)，会经过这个代理。Marinara 会在使用前校验文件。
 - 在此之前，添加账号的窗口和模型编辑器里的 **Provider tests**(连接测试) 会提示 Marinara 将下载 Claude Code，并显示大小。下载时会显示进度。你发送的消息会等到下载完成。
-- 你仍需要用 `claude login` 登录一次，和添加账号时的第 2 步一样。
+- 仍需要登录一次：可以点击添加账号窗口里的 **登录** 按钮，也可以像添加账号时的第 2 步那样运行 `claude login`。这个按钮只在桌面应用自己的窗口里显示，浏览器里没有。
 
 如果下载失败，模型编辑器会显示出了什么问题。点击 **Try again**(重试)，或者用 `npm i -g @anthropic-ai/claude-code` 自己安装 Claude Code 后再测试这个账号。只要 `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` 不是 `false`，Marinara 就会使用这份安装。要关闭下载，设置 `CLAUDE_SUBSCRIPTION_DOWNLOAD_CLI=false`（见[集成与其他](../CONFIGURATION.md#integrations-and-extras)）。
 
@@ -67,7 +67,7 @@ Marinara 启动 Claude Code 时，会关闭它的使用统计、错误报告和�
 
 ### 快速模式
 
-**Fast mode → Use Claude Code fast-mode routing**(快速模式 → 使用 Claude Code 快速模式路由) 默认关闭。保持关闭就好。它会向 Claude Code 请求一档更快的模型，但应用里写明，现在的模型已经不再提供这一档，所以开启它没有任何好处，还可能带来额外开销。尝试开启时，会弹出一个标题为 **Turn on fast mode?** 的对话框。点击 **Keep it off**(保持关闭)。
+**快速模式 → 使用 Claude Code 快速模式路由** 默认关闭。保持关闭就好。它会要求 Claude Code 用同一个模型更快地回复。并非每个模型都有快速模式，而且可能在套餐之外产生额外费用。回复质量不会提高。尝试开启时，会弹出一个标题为 **开启快速模式？** 的对话框。点击 **保持关闭**。
 
 ### 诊断模型路由
 
@@ -83,14 +83,14 @@ Marinara 启动 Claude Code 时，会关闭它的使用统计、错误报告和�
 
 与 Claude 和 Grok 订阅不同，ChatGPT 登录支持工具调用，因此 Professor Mari、自定义工具以及 Game Mode 的骰子和工具都能使用。
 
-要设置 Codex 回答前思考多久，打开 **Edit model**，开启 **Use custom defaults for this model**(为此模型使用自定义默认值)，打开 **Reasoning Effort**(推理强度) 的发送开关，再选择一个级别。初始值是 **Default**(默认)，即沿用 Codex 对该模型的级别。单个聊天可以在 **高级参数** 里选自己的级别。预设里的级别不会改变它。作为备用模型使用的 Codex 模型只遵循它自己的级别，该模型上的智能体使用模型自己的级别。你看到的可选级别与所选模型实际提供的级别一致。
+要设置 Codex 回答前思考多久，打开 **编辑模型**，开启 **为此连接使用自定义默认值**，打开 **推理强度** 的发送开关，再选择一个级别。初始值是 **默认**，即沿用 Codex 对该模型的级别。单个聊天可以在 **高级参数** 里选自己的级别。预设里的级别不会改变它。作为备用模型使用的 Codex 模型只遵循它自己的级别，该模型上的智能体使用模型自己的级别。你看到的可选级别与所选模型实际提供的级别一致。
 
 ## Grok CLI (Subscription)
 
 这个服务在 Marinara 那台电脑上运行 Grok CLI。它有两点和其他服务不同：
 
 - 它不支持流式输出。回复会一次性整段出现，而不是逐字冒出来。
-- 它的上下文窗口默认是 32,000 Token。Token 是模型计数时使用的小段文本。提示词太长会撞上 CLI 自身的单轮上限，所以默认值定得比较低。可以在模型上设一个更大的 **Max Context Window**(最大上下文窗口)。
+- 它的上下文窗口默认是 32,000 Token。Token 是模型计数时使用的小段文本。提示词太长会撞上 CLI 自身的单轮上限，所以默认值定得比较低。可以在模型上设一个更大的 **最大上下文窗口**。
 
 在模型编辑器里，**Use the Grok CLI default**(使用 Grok CLI 默认值) 会把模型留空，让 CLI 自己选。编辑器指出，角色扮演时最稳妥的通常是 `grok-composer-2.5-fast`，因为 Marinara 以无界面方式运行 CLI，并关闭了 Grok 自带的工具、记忆、网络搜索、计划和子智能体。
 

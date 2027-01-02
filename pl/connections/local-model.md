@@ -68,12 +68,12 @@ Po pobraniu modelu kliknij **Sidecar** w sekcji **Na tym urządzeniu**. Jego str
 | Kontrolka | Do czego służy |
 | --- | --- |
 | **Use for tracker agents (roleplay)** | Utrzymuje model uruchomiony dla agentów typu tracker. Domyślnie wyłączony. |
-| **Use for game scene analysis** | Utrzymuje model uruchomiony dla efektów scen w trybie Game Mode, takich jak tła, muzyka i pogoda. Domyślnie włączony. |
+| **Używaj do analizy scen Game** | Utrzymuje model uruchomiony dla efektów scen w trybie Game Mode, takich jak tła, muzyka i pogoda. Domyślnie włączony. |
 | **Use the built-in model for all tracker agents** | Kieruje wszystkich wbudowanych agentów typu tracker na ten model. Nie włącza samych agentów. |
 
 Gdy oba przełączniki są wyłączone, model nie uruchamia się sam. Startuje, gdy włączysz jeden z nich albo gdy użyje go czat lub zadanie. Żeby przydzielić mu inne zadania, otwórz **Zadania ›** na stronie Połączenia (zobacz [Wybór modelu do każdego zadania](connecting-to-a-provider.md#choosing-the-model-for-each-job)). O włączaniu agentów przeczytasz w przewodniku [Memory Recall i podsumowania czatu](../agents/memory.md).
 
-W konfiguracji trybu Game Mode pole **Scene effects model** (model efektów scen) może korzystać z Sidecar. Zobacz [Game Mode: pierwsze kroki](../game/getting-started.md).
+W konfiguracji trybu Game Mode pole **Połączenie efektów scen** (model efektów scen) może korzystać z Sidecar. Zobacz [Game Mode: pierwsze kroki](../game/getting-started.md).
 
 ### Embeddingi lorebooków
 
@@ -89,7 +89,7 @@ Sidecar możesz też wybrać jako swój model decyzyjny. Zobacz [Modele decyzyjn
 
 1. Otwórz czat i kliknij przycisk modelu w polu wiadomości (ikona układu scalonego).
 2. W oknie **Model for this chat** (model dla tego czatu) wybierz **Sidecar (na urządzeniu)**. Ta pozycja jest na dole listy i pojawia się, gdy model jest już pobrany.
-3. Wyślij wiadomość. Ostrzeżenie informuje, że model jest mały, więc odpowiedzi mogą być wolne, krótkie albo słabej jakości.
+3. Wyślij wiadomość. Model jest mały, więc odpowiedzi mogą być wolne, krótkie albo słabej jakości.
 
 ## Ustawienia środowiska uruchomieniowego
 
@@ -124,14 +124,14 @@ Sidecar możesz też wybrać jako swój model decyzyjny. Zobacz [Modele decyzyjn
 | --- | --- | --- |
 | **Native tool calls** | On | Pozwala modelowi używać narzędzi. Professor Mari i własni agenci wymagają, żeby było włączone. |
 | **Max parallel agent jobs** | 2 | Ile zadań działa naraz. Od 1 do 16. |
-| **Pooling type** | None | Jak model zamienia tekst na liczby na potrzeby wyszukiwania w lorebookach. Do embeddingów lorebooków wybierz **Mean**. |
+| **Punkt końcowy embeddingów** | None | Jak model zamienia tekst na liczby na potrzeby wyszukiwania w lorebookach. Do embeddingów lorebooków wybierz **Średnia**. |
 | **Physical batch size** | 512 | Ilość tekstu w jednej partii embeddingów lorebooka. Od 128 do 32768. Podnieś tę wartość, gdy długie wpisy się nie udają. Gemma często działa z 1024. |
 
 Niektóre ustawienia zależą od systemu:
 
 - **Runtime target** w systemach Windows i Linux (x64) oferuje Auto detect, NVIDIA GPU, AMD GPU, Intel GPU, Vulkan GPU, CPU only i System llama-server. Inne systemy oferują mniej opcji.
-- Na Apple Silicon akcelerator wybiera za ciebie MLX. **Runtime target**, **GPU offload**, **KV cache type**, **Native tool calls**, **Pooling type** i **Physical batch size** się nie pojawiają.
-- **Max response tokens** nie ogranicza analizy scen w trybie Game Mode, która ma własny limit.
+- Na Apple Silicon akcelerator wybiera za ciebie MLX. **Środowisko uruchomieniowe** i **Przeniesienie na GPU** pokazują tylko informację, a **Typ pamięci KV**, **Natywne wywołania narzędzi**, **Punkt końcowy embeddingów** i **Fizyczny rozmiar partii** się nie pojawiają.
+- **Maks. tokenów odpowiedzi** nie ogranicza analizy scen w trybie Game Mode, która ma własny limit.
 - **Diagnostics** (diagnostyka) w grupie **Expert** pokazuje kompilację środowiska uruchomieniowego, wykrytą kartę graficzną i ostatnie polecenie uruchomienia.
 
 <a id="allow-runtime-installs"></a>
@@ -163,7 +163,7 @@ Zanim zaczniesz: zainstaluj pakiet agenta **Calls** w **Biblioteka → Agenci**.
 
 Tiny to najlepszy pierwszy wybór dla telefonów i starszych komputerów. Base dokładniej rozpoznaje niewyraźną mowę, ale wolniej startuje. Kliknij **Delete Local Whisper** (usunięcie modelu Local Whisper, przycisk kosza), żeby usunąć pobrany model. Odinstalowanie Calls też go usuwa.
 
-Twój dźwięk zostaje na twoim komputerze. Do modelu czatu trafia tylko tekst. Żeby użyć tego modelu w rozmowie, ustaw wejście audio rozmowy na Local Whisper. Zobacz [Rozmowy audio i wideo w trybie Conversation](../conversation/calls.md). Jeśli zamiast tego włączysz serwer **Speech to text**, rozmowy wysyłają twoją mowę na ten serwer. Zobacz [Użyj własnego serwera zamiany mowy na tekst](../conversation/calls.md#use-your-own-speech-to-text-server).
+Twój dźwięk zostaje na twoim komputerze. Do modelu czatu trafia tylko tekst. Żeby użyć tego modelu w rozmowie, ustaw wejście audio rozmowy na Local Whisper. Zobacz [Rozmowy audio i wideo w trybie Conversation](../conversation/calls.md). Jeśli zamiast tego wpiszesz własny serwer zamiany mowy na tekst w ustawieniach zadania **Dyktowanie**, rozmowy wysyłają tam twoją mowę. Zobacz [Użyj własnego serwera zamiany mowy na tekst](../conversation/calls.md#use-your-own-speech-to-text-server).
 
 <a id="troubleshooting"></a>
 
@@ -175,7 +175,7 @@ Twój dźwięk zostaje na twoim komputerze. Do modelu czatu trafia tylko tekst. 
 | **Local runtime failed to start.** Okno pokazuje błąd i ścieżkę do pliku z logami. Karta pokazuje **Local runtime unavailable**. | Kliknij **Retry startup** (ponowne uruchomienie). Jeśli to nie pomoże, kliknij **Reinstall runtime** (ponowna instalacja środowiska) albo wybierz inny **Runtime target**. **Continue without local AI** (kontynuacja bez lokalnej AI) wyłącza przełączniki pomocnicze i pozwala dalej korzystać z aplikacji Marinara Engine bez modelu. |
 | Pobieranie środowiska uruchomieniowego zgłasza niezgodny rozmiar albo sumę kontrolną SHA-256. | Marinara odrzuciła plik. Zaktualizuj aplikację Marinara Engine i spróbuj ponownie. Jeśli dalej się nie udaje, nie otwieraj pliku samodzielnie. Zgłoś wybrane docelowe środowisko uruchomieniowe i treść błędu. |
 | Wyszukiwanie w lorebooku zgłasza, że model lokalny nie jest włączony. | Włącz **Use for tracker agents (roleplay)** albo **Use for game scene analysis**, a potem ponów wektoryzację. |
-| Baner w trybie Game Mode pokazuje **Local scene helper failed to start**. | Kliknij w banerze **Open Local AI Model**, żeby spróbować ponownie, zmienić model albo wyłączyć lokalną analizę scen. |
+| Baner w trybie Game Mode pokazuje **Nie udało się uruchomić lokalnego pomocnika scen**. | Kliknij w banerze **Otwórz model wbudowany**, żeby spróbować ponownie, zmienić model albo wyłączyć lokalną analizę scen. |
 
 Więcej pomocy znajdziesz w przewodniku [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
 

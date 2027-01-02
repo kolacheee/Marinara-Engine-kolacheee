@@ -22,7 +22,7 @@ Otwiera się we własnej karcie. Jeśli otworzysz je przy otwartym czacie, zaczy
 
 Na telefonie i pionowym tablecie kolumny przełącza **Sources / Prompt / Editor**; kliknięcie bloku otwiera Editor.
 
-## Inspect, Summaries i Settings
+## Inspekcja, podsumowania i ustawienia
 
 Przyciski u góry otwierają te widoki na stronie; **Wstecz** wraca do kolumn.
 

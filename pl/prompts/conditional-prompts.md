@@ -321,7 +321,9 @@ Do planu danego etapu wchodzą tylko stwierdzenia, których ten etap może uży�
 
 #### Żądania i czas
 
-Przy hostowanym koncie Decision jedna tura może wysłać kilka płatnych żądań. Stwierdzenia można grupować, ale aktywacja lorebooka, treść nowo aktywowanych wpisów, dopasowania rekurencyjne i fazy agentów mogą wymagać kolejnych grup. Lokalny model czatu zamiast opłat dodaje czas przetwarzania i odpowiada na `decision_choice:` osobnym pytaniem tak/nie dla każdej opcji. Każde stwierdzenie ma limit czasu zależny od modelu decyzyjnego. Zobacz [Limity czasu](../connections/decision-models.md#time-limits).
+Przy hostowanym połączeniu decyzyjnym jedna tura może wysłać kilka płatnych żądań. Stwierdzenia można grupować, ale aktywacja lorebooka, treść nowo aktywowanych wpisów, dopasowania rekurencyjne i fazy agentów mogą wymagać kolejnych grup. Lokalny model czatu zamiast opłat dodaje czas przetwarzania i odpowiada na `decision_choice:` osobnym pytaniem tak/nie dla każdej opcji.
+
+Każde żądanie ma limit czasu: domyślnie 1,5 sekundy dla hostowanego połączenia decyzyjnego albo 4 sekundy dla połączenia z modelem czatu zgodnym z OpenAI lub modelem lokalnym. Zobacz [Limity czasu](../connections/decision-models.md#time-limits). Lokalny model rozumujący wstrzymuje sprawdzenia przed odpowiedzią, chyba że włączysz **Sprawdzaj też agentów działających przed odpowiedzią. Każda odpowiedź będzie czekać, aż model skończy myśleć.**.
 
 <a id="answer-reuse"></a>
 
@@ -344,7 +346,7 @@ Pamięć podręczna promptów u dostawcy, która ponownie wykorzystuje niezmieni
 Najbardziej prawdopodobne przyczyny, w kolejności:
 
 1. Nie wybrano modelu decyzyjnego. Każdy warunek decyzyjny jest fałszywy. Edytor pokazuje ostrzeżenie pod każdym polem, które go używa.
-2. Model decyzyjny nie odpowiada: błędny klucz, brak środków lub limit żądań na koncie hostowanym, model lokalny zatrzymany lub zbyt wolny albo zainstalowany model decyzyjny, który nie wystartował. Zobacz [Rozwiązywanie problemów z modelami decyzyjnymi](../connections/decision-models.md#troubleshooting).
+2. Model decyzyjny nie odpowiada: błędny klucz, brak środków lub limit żądań w hostowanym połączeniu, model lokalny zatrzymany lub zbyt wolny albo zainstalowany model decyzyjny, który nie wystartował. Zobacz [Rozwiązywanie problemów z modelami decyzyjnymi](../connections/decision-models.md#troubleshooting).
 3. To model rozumujący, który domyślnie nie odpowiada na sprawdzenia wykonywane przed odpowiedzią na czacie.
 4. Zbyt wiele stwierdzeń na etapie planowania, ponad limit.
 5. Odpowiada, ale poniżej swojego progu. Zwykle chodzi o sformułowanie.

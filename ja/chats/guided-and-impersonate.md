@@ -44,7 +44,7 @@ Marinaraは、返信を方向づけた指示を保存します。
 1. AIのメッセージにある、巻物の形をした**Stored guidance**(保存された指示)のアイコンをクリックします。
 2. **Stored guidance**というタイトルのウィンドウに、指示が表示されます。
 
-ウィンドウには、指示の出どころを示すラベルが付きます。**/guided**、**Guided regenerate**、**Game start**(Game Modeの設定)のいずれかです。`/guided`とガイド付き再生成の指示では、**Copy /guided**で、そのまま使える`/guided`コマンドをコピーできます。別のチャットに貼り付けて使えます。
+ウィンドウには、指示の出どころを示すラベルが付きます。**/guided**、**ガイド付きの再生成**、**ゲーム開始**のいずれかです。`/guided`とガイド付き再生成の指示では、**/guidedをコピー**で、そのまま使える`/guided`コマンドをコピーできます。別のチャットに貼り付けて使えます。グループチャットでは、返信したキャラクターの名前が含まれます。
 
 <a id="remove-stored-guidance"></a>
 
@@ -53,7 +53,7 @@ Marinaraは、返信を方向づけた指示を保存します。
 1. AIのメッセージにある、巻物の形をした**Stored guidance**(保存された指示)のアイコンをクリックします。
 2. **ガイダンスを削除**をクリックします。
 
-ウィンドウが閉じます。ガイド付き再生成や`/guided`による返信では、巻物のアイコンも消えます。表示中の返信の文章は変わりません。次の**再生成**では、その指示を使わずに新しいスワイプを書きます。同じメッセージのほかのスワイプは、それぞれの指示を保持します。**Game start**の指示はGame Modeの設定に由来するため、削除できません。
+ウィンドウが閉じます。ガイド付き再生成や`/guided`による返信では、巻物のアイコンも消えます。表示中の返信の文章は変わりません。次の**再生成**では、その指示を使わずに新しいスワイプを書きます。同じメッセージのほかのスワイプは、それぞれの指示を保持します。**ゲーム開始**の指示はGame Modeの設定に由来するため、削除できません。
 
 <a id="write-your-reply-with-impersonate"></a>
 
@@ -119,7 +119,7 @@ Impersonateは、次の自分のメッセージを、ペルソナの口調でモ
 | **Preset** | impersonateの返信にだけ使うプロンプトプリセットです。デフォルトは**Use chat default**です。[プリセット](../prompts/presets.md)を参照してください。 |
 | **Connection** | impersonateの返信に使うモデルです。より安価なモデルや速いモデルなどを選べます。デフォルトは**Use chat default**です。**Random**も選べます。[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。 |
 | **この返信ではエージェントをスキップ** | Impersonate中にエージェント（トラッカー、ロアブックのルーターなど）を省略します。処理を速め、世界の状態の変更を防ぎます。既定はオフです。下書きでは常に省略します。[エージェント](../agents/agents-overview.md)を参照してください。 |
-| **公開用の要約だけを送信** | Roleplayチャットでは、**公開用の要約**があるキャラクターは、名前と公開用の要約だけの形でimpersonateのプロンプトに入ります。そのため、こちらの返信では知り得る情報だけを使います。これは、そのカードが送るほかのすべての内容を置き換えます。対象はDescription、Personality、Backstory、Appearance、Scenario、System Prompt、会話例、RPG属性、Post-History Instructions、Depth Promptです。公開用の要約が空のキャラクターは、カード全体を保持します。impersonateのプリセットやプロンプトテンプレートに置いた`{{description}}`などのマクロは、引き続き指定された内容を送ります。**Regenerate**(再生成)は、メッセージを書いたときの設定を保持します。デフォルトはオフです。[Cardタブ](../characters/creating-and-editing-characters.md#card)を参照してください。 |
+| **公開用の要約だけを送信** | Roleplayチャットでは、**公開用の要約**があるキャラクターは、名前と公開用の要約だけの形でimpersonateのプロンプトに入ります。そのため、こちらの返信では知り得る情報だけを使います。これは、そのカードが送るほかのすべての内容を置き換えます。対象はDescription、Personality、Backstory、Appearance、Scenario、System Prompt、会話例、RPG属性、Post-History Instructions、Depth Promptです。公開用の要約が空のキャラクターは、カード全体を保持します。impersonateのプリセットやプロンプトテンプレートに置いた`{{description}}`などのマクロは、引き続き指定された内容を送ります。**再生成**は、メッセージを書いたときの設定を保持します。デフォルトはオフです。[Cardタブ](../characters/creating-and-editing-characters.md#card)を参照してください。 |
 | **物語の選択肢を方向づけに使う** | CYOA(choose your own adventure、選択肢で進む形式)の選択肢をクリックしたときに、それを投稿する代わりに、impersonateの指示として使います。デフォルトではオフです。**設定 → チャットの動作 → メッセージ入力欄**で**Add CYOA choices to the message box instead of sending them**(CYOAの選択肢を送信せずメッセージ入力欄に追加する)がオンの場合、クリックしても文章がメッセージ欄に追加されるだけで、この設定は効果がありません。 |
 
 ### 1つのチャットにプロンプトを設定する

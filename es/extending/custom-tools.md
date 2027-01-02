@@ -10,7 +10,8 @@ La llamada a funciones significa que la IA le pide a la app que ejecute una acci
 
 Antes de empezar: tus herramientas están en la página **Custom tools** (Herramientas personalizadas). Abre **Library → Custom tools** (Biblioteca → Herramientas personalizadas). La página enumera tus herramientas a la izquierda y permite editar la seleccionada a la derecha. También puedes iniciar una herramienta desde un chat con **Ajustes del chat → Llamada a funciones → Añadir funciones → Nueva función personalizada**. En el diseño clásico, las herramientas están en la sección **Functions** (icono de llave inglesa) del panel **Presets**. Si abres Marinara desde otro dispositivo, guarda primero el secreto de administrador en **Settings → Advanced → Security** (Configuración → Avanzado → Seguridad). Debe coincidir con el `ADMIN_SECRET` del servidor; consulta la [Referencia de configuración del servidor](../CONFIGURATION.md).
 
-Para una primera prueba, elige **Static Result**: no necesita nada más.
+Para una primera prueba, elige **Resultado estático**: no necesita nada más.
+
 
 <a id="creating-a-tool"></a>
 
@@ -18,7 +19,7 @@ Para una primera prueba, elige **Static Result**: no necesita nada más.
 2. Escribe un nombre en snake_case en minúsculas, como `check_weather`. Es el nombre exacto que usa la IA para llamarla. Empieza con una letra minúscula y luego usa letras minúsculas, números y guiones bajos.
 3. Rellena **Description** (Descripción). Escríbela como una instrucción para la IA, porque la IA la lee para decidir cuándo llamar a la herramienta. Ejemplo: `Get the current weather for a city the user names.`
 4. Añade los parámetros que necesite la herramienta (consulta [Añadir parámetros](#add-parameters)).
-5. Elige un tipo en el menú desplegable **Tipo de ejecución**: **Static Result**, **Webhook** o **Script**. La descripción del tipo aparece debajo del menú desplegable.
+5. Elige un tipo en el menú desplegable **Tipo de ejecución**: **Resultado estático**, **Webhook** o **Script**. La descripción del tipo aparece debajo del menú desplegable.
 6. Rellena el campo de ese tipo (consulta [Elegir un tipo de ejecución](#choose-an-execution-type)).
 7. Haz clic en **Save** (Guardar). Aparece un destello verde **Saved** cerca del botón.
 
@@ -45,13 +46,18 @@ En el diseño clásico, el encabezado **Herramientas** tiene **Crear función**,
 
 Los parámetros son las entradas que la IA envía cuando llama a tu herramienta. Cada uno tiene un nombre, un tipo, una marca de obligatorio y una descripción.
 
-1. En el grupo **Parameters** (Parámetros), haz clic en **Add Parameter**.
+1. En el grupo **Parámetros**, haz clic en **Añadir parámetro**.
 2. Escribe un nombre, como `city`.
 3. Elige un tipo: `string`, `number`, `boolean`, `array` u `object`.
 4. Activa **Required** (Obligatorio) si la IA siempre debe enviar este valor.
 5. Escribe una descripción que le diga a la IA qué significa el valor, como `The city name to look up, such as Tokyo.`
+6. Opcional: para un parámetro `string` o `number`, enumera los valores que puede enviar la IA en **Valores permitidos**. Escríbelos separados por comas, como `celsius, fahrenheit`, y pulsa Enter. Déjalo vacío para aceptar cualquier valor.
 
-Añade más filas con **Add Parameter**, o quita una fila con su botón de menos. Una fila con el nombre vacío se descarta al guardar.
+La IA ve la lista cuando llama a la herramienta. Si envía otro valor, Marinara rechaza la llamada e indica a la IA qué valores se permiten para que pueda volver a intentarlo. Las mayúsculas importan: `Celsius` no es `celsius`. Para quitar un valor, haz clic en la **×** junto a él. Al cambiar el tipo, se borra la lista.
+
+> **Nota:** Los modelos Gemini no pueden leer una lista de números. Escribe también los números en la descripción para que la IA los conozca antes de su primera llamada.
+
+Añade más filas con **Añadir parámetro**, o quita una fila con su botón de menos. Una fila con el nombre vacío se descarta al guardar.
 
 Si parece que la IA nunca llama a una herramienta importada, puede que sus parámetros no sean válidos, y entonces la app omite la herramienta sin avisarte. Borra los parámetros y vuelve a añadirlos a mano.
 
@@ -59,13 +65,13 @@ Si parece que la IA nunca llama a una herramienta importada, puede que sus pará
 
 ## Elegir un tipo de ejecución
 
-### Static Result
+### Resultado estático
 
-Una herramienta **Static Result** devuelve el mismo texto cada vez. No necesita ningún servicio externo. Su descripción dice **Returns a fixed string when called.**
+Una herramienta **Resultado estático** devuelve el mismo texto cada vez. No necesita ningún servicio externo. Su descripción dice **Devuelve una cadena fija cuando se llama.**
 
-El único campo es **Static Result**, un cuadro de varias líneas. Si lo dejas vacío, la herramienta devuelve `OK`.
+El único campo es **Resultado estático**, un cuadro de varias líneas. Si lo dejas vacío, la herramienta devuelve `OK`.
 
-Ejemplo: una herramienta llamada `store_hours` sin parámetros y con este **Static Result**:
+Ejemplo: una herramienta llamada `store_hours` sin parámetros y con este **Resultado estático**:
 
 ```text
 We are open Monday to Friday, 9am to 5pm. We are closed on weekends.
@@ -116,9 +122,9 @@ CUSTOM_TOOL_SCRIPT_ENABLED=true
 
 Si la app del teléfono ejecuta Marinara en el propio teléfono, activa en su lugar **Run custom script tools** (Ejecutar herramientas de script personalizadas) en **Settings → Advanced → Custom script tools** (Configuración → Avanzado → Herramientas de script personalizadas). Se aplica al instante.
 
-El único campo es **Script Body**. El script lee `args` (los valores que envió la IA) y debe hacer `return` de un resultado. Están disponibles `JSON`, `Math` y `Date`.
+El único campo es **Cuerpo del script**. El script lee `args` (los valores que envió la IA) y debe hacer `return` de un resultado. Están disponibles `JSON`, `Math` y `Date`.
 
-Ejemplo: una herramienta llamada `add_numbers` con dos parámetros obligatorios de tipo number llamados `x` e `y`, y este **Script Body**:
+Ejemplo: una herramienta llamada `add_numbers` con dos parámetros obligatorios de tipo number llamados `x` e `y`, y este **Cuerpo del script**:
 
 ```js
 const result = args.x + args.y;
@@ -126,6 +132,19 @@ return { sum: result };
 ```
 
 Cuando la IA la llama con `x` ajustado a 2 e `y` ajustado a 3, la herramienta devuelve una suma de 5. Si el script lanza un error, la IA recibe un resultado de error.
+
+Para seguir lo que hace un script, escribe en su consola con `console.log`, `console.info`, `console.debug`, `console.warn` o `console.error`:
+
+```js
+console.log("Adding", args);
+```
+
+La IA nunca ve esta salida. Puedes encontrarla en dos lugares:
+
+- En el registro del servidor, con el nombre de la herramienta. `console.warn` y `console.error` generan una advertencia, que el registro muestra de forma predeterminada. Los otros tres solo aparecen en el nivel `debug`. Consulta [Niveles de registro](../CONFIGURATION.md#logging-levels).
+- Junto al error en los **Fallos recientes** de la herramienta, si la llamada falló. Consulta [Ver cómo funciona una herramienta en tus chats](#see-how-a-tool-does-in-your-chats).
+
+Marinara conserva las primeras 20 entradas de cada llamada y hasta 512 caracteres de cada entrada, incluso cuando el script lanza un error o alcanza su límite de tiempo. `args` y `context` pueden contener texto de tu chat, así que revisa el registro antes de compartirlo.
 
 Un script ejecuta código real en tu servidor, dentro de un sandbox (un área aislada que limita lo que el código puede hacer):
 
@@ -144,7 +163,7 @@ Las herramientas **Webhook** y **Script** pueden recibir datos adicionales del c
 - el modo del chat
 - el nombre de la persona activa y los nombres de los personajes
 - las variables guardadas del chat
-- en Game Mode, el estado del juego
+- en el modo Game, el estado del juego
 
 Esto permite que una herramienta personalice su resultado sin que la IA tenga que pasar todos esos datos.
 
@@ -178,10 +197,28 @@ Si no funcionó: confirma que **Permitir que el modelo use herramientas** está 
 También puedes darle una herramienta a un agente en lugar de a un chat.
 
 1. Abre **Library → Agents** (Biblioteca → Agentes) y abre un agente.
-2. Abre su grupo **Tools / Function Calling**.
+2. Abre su grupo **Herramientas / llamadas a funciones**.
 3. Activa las herramientas que puede usar ese agente.
 
 Sigues teniendo que activar **Permitir que el modelo use herramientas** en la sección **Llamada a funciones** del chat. El pie del editor del agente te lo recuerda. Para los agentes en general, consulta [Crear agentes personalizados](../agents/custom-agents.md).
+
+<a id="see-how-a-tool-does-in-your-chats"></a>
+
+## Ver cómo funciona una herramienta en tus chats
+
+Marinara puede contar cuántas veces la IA llama a cada herramienta personalizada y cuántas llamadas fallan. Úsalo para averiguar si la IA envía valores incorrectos o si falla la herramienta.
+
+1. Ve a **Configuración → Avanzado → Lorebooks** y activa **Estadísticas de lorebooks y herramientas**. Está desactivado de forma predeterminada y solo se cuentan las llamadas que se hacen mientras está activado.
+2. Usa la herramienta en un chat o mediante un agente.
+3. Abre **Biblioteca → Herramientas personalizadas** y haz clic en la herramienta. El grupo **Uso** al final del editor muestra **Llamadas**, **Llamadas fallidas** y **Última llamada**.
+
+**Fallos recientes** enumera los últimos cinco errores, del más reciente al más antiguo. Cada uno muestra la hora y los argumentos, que son los valores que envió la IA. Los argumentos largos se recortan. Si un script escribió en su consola antes de fallar, haz clic en **Salida de la consola** para leerla. En la lista de herramientas, las que tienen llamadas fallidas lo indican en rojo, como **Llamadas fallidas: 2 de 9**.
+
+Un error que empieza con `Invalid arguments` significa que la IA envió valores incorrectos, así que la herramienta no se ejecutó. Describe los parámetros con más claridad o desactiva **Obligatorio** para un valor del que la herramienta pueda prescindir. Luego haz clic en **Borrar estadísticas** para reiniciar los recuentos.
+
+Al eliminar una herramienta, se eliminan sus estadísticas. Una herramienta exportada no las incluye.
+
+El registro del servidor también recibe una advertencia por cada llamada fallida, incluso con el interruptor desactivado. La advertencia indica el nombre de la herramienta, su tipo y el error, pero nunca la dirección de un webhook. Los argumentos solo aparecen en el registro en el nivel `debug`. Consulta [Niveles de registro](../CONFIGURATION.md#logging-levels).
 
 ## Exportar e importar herramientas
 

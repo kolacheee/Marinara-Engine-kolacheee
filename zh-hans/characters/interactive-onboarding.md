@@ -13,7 +13,7 @@
 ## 作者如何设置
 
 1. 在 Character editor 里打开这个角色，见[创建和编辑角色](creating-and-editing-characters.md)。
-2. 打开 **How they talk**(说话方式) 分组中的 **Player setup** 区域。
+2. 在 **此卡片上** 下点击 **+ 玩家设置**（经典布局中，打开 **卡片** 旁的 **玩家设置** 选项卡）。
 3. 开启 **Ask players these questions**(向玩家提出这些问题)。开关下方会出现一份简短的 **How player setup works**(Player setup 的用法) 说明。
 
 关闭这个开关会隐藏 Player setup 的字段，但已经写好的内容会保留。
@@ -54,7 +54,7 @@ Role: {{player}} is a {{class}} sworn to {{faction}}.
 {{#if knowsHer == yes}}Grew up next door to {{char}}. {{relationToAna}}{{/if}}
 ```
 
-只出现在 `{{#if}}` 里的问题，只有条件成立时才会被问到。在这个例子中，`relationToAna` 是一个追问，玩家回答 **yes** 之后才会出现。比较时不区分大小写。
+只出现在 `{{#if}}` 里的问题，只有条件成立时才会被问到。在这个例子中，`relationToAna` 是一个追问，玩家回答 **是** 之后才会出现。比较时不区分大小写。
 
 `{{user}}` 和 `{{char}}` 在创建出的用户角色里仍然保留为宏。其他宏（由 Marinara 填入内容的占位符，比如代表随机数的 `{{random}}`，或代表时间的 `{{time}}`）会在创建用户角色时填入一次；如果那时没有值，就留空。
 

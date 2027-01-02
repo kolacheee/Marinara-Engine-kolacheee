@@ -8,15 +8,15 @@
 
 API 키는 서비스가 발급하는 비밀 코드로, Marinara가 내 계정을 쓸 수 있게 해 줍니다. 각 서비스의 웹 주소는 Marinara가 채워 주므로 직접 입력할 일은 거의 없습니다.
 
-1. 상단 바에서 **Connections**(연결)를 클릭한 다음 **Add**(추가)를 클릭하세요. **Add account**(계정 추가) 창이 열립니다.
-2. 서비스를 찾으세요. 유형 칩에서 **Image**(이미지)를 클릭하거나 **Search providers**(제공자 검색)에 입력하세요.
+1. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)을 클릭하세요. 서비스 목록이 열립니다.
+2. **Image**(이미지) 탭을 열고 서비스를 찾으세요. **Search services**(서비스 검색)로 찾을 수 있습니다.
 3. **API key**(API 키) 입력란에 키를 붙여넣으세요. 무료 서비스와 로컬 서비스는 키가 필요 없습니다. 직접 실행하는 서버라면 주소 입력란을 채우세요.
-4. **Connect**(연결)를 클릭하세요. Marinara가 계정을 테스트합니다.
+4. **Connect**(연결)를 클릭하세요. Marinara가 연결을 테스트합니다.
 5. **Found in … — use it for:** 아래에서 **Images**를 체크하세요. 서비스가 모델 목록을 제공하지 않으면 행에 모델 ID를 입력하세요. **Done**(완료)을 클릭하세요.
-6. 이미지 모델을 열고 **Test image**(이미지 테스트)를 클릭하세요. Marinara가 작은 시험용 그림을 만듭니다.
-7. 5단계에서 **Images**를 체크하면 **Connections** 패널의 **Jobs**(작업) 탭에 있는 **Images** 작업도 설정됩니다. 나중에 바꾸려면 거기서 **Images**를 클릭하세요.
+6. 이미지 모델을 열고 **Test image**(이미지 테스트)를 클릭하세요. Marinara가 1024 x 1024 테스트 그림 한 장을 만듭니다. 다른 그림처럼 크레딧을 사용합니다.
+7. 5단계에서 **Images**를 체크하면 **Images** 작업도 설정됩니다. 나중에 바꾸려면 **Connections**(연결) 페이지의 **Main model**(메인 모델) 아래에서 **Jobs ›**(작업 ›)를 클릭한 다음 **Images**를 클릭하세요.
 
-계정에 이미지 모델을 하나 더 추가하려면 그 계정의 **⋯** 메뉴를 열고 **Add model**(모델 추가)을 클릭하세요. 창 전체에 대한 설명은 [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
+연결에 이미지 모델을 하나 더 추가하려면 그 연결의 **⋯** 메뉴를 열고 **Add model**(모델 추가)을 클릭하세요. 창 전체에 대한 설명은 [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
 작동하지 않는 경우: 키나 주소가 틀리면 **Test image**가 실패합니다. 먼저 두 가지를 모두 확인하세요. 계정의 **⋯** 메뉴에 있는 **Test**(테스트)는 Marinara가 서비스에 접속할 수 있는지만 확인합니다. **Test image**는 실제 그림을 만들며 크레딧을 쓸 수 있습니다.
 
@@ -24,9 +24,11 @@ API 키는 서비스가 발급하는 비밀 코드로, Marinara가 내 계정을
 
 이미지 모델을 **Images** 작업으로 설정했다면 채팅에서 그림을 요청할 수 있습니다.
 
-1. Roleplay(롤플레이) 채팅에 Illustrator 에이전트를 추가하세요. [Illustrator 에이전트](illustrator-agent.md)를 참고하세요.
-2. **Chat settings**(채팅 설정)를 열고 **Gallery**(갤러리)를 펼친 다음 **Illustrate**(이미지 생성)를 클릭하세요.
+1. Illustrator 에이전트를 설치하세요. **Library → Agents**(라이브러리 → 에이전트)를 열고 **All**(전체) 탭에서 **Illustrator**를 찾아 **Get**(받기)을 클릭하세요. [Illustrator 에이전트](illustrator-agent.md)를 참고하세요.
+2. Roleplay 채팅을 열고 **Chat settings**(채팅 설정)에서 **Gallery**(갤러리)를 펼친 다음 **Illustrate**(이미지 생성)를 클릭하세요. 이 작업을 하려고 채팅에 Illustrator를 추가할 필요는 없습니다.
 3. **Generating...**(생성 중...)이 끝날 때까지 기다리세요. 그림이 Gallery에 나타납니다.
+
+Illustrator를 설치하기 전에는 Gallery의 **Illustrate**와 **Background**(배경)가 비활성화되며 "Illustrate and Background need the Illustrator agent."가 표시됩니다. 거기서 **Get Illustrator**(Illustrator 다운로드)를 클릭하면 **Agents**에서 해당 에이전트가 열립니다.
 
 Roleplay 채팅에서는 `/illustrate` 명령어를 써도 됩니다. [슬래시 명령어](../chats/slash-commands.md)를 참고하세요.
 
@@ -50,6 +52,7 @@ Roleplay 채팅에서는 `/illustrate` 명령어를 써도 됩니다. [슬래시
 | fal.ai | 필요 | 클라우드 |
 | SpicyAPI | 필요 | 클라우드 |
 | NanoGPT | 필요 | 클라우드 |
+| LinkAPI | 필요 | 클라우드 |
 | Block Entropy | 필요 | 클라우드 |
 | RunPod Serverless (ComfyUI) | 필요 | 클라우드 |
 | Pollinations | 불필요 | 무료 클라우드 |
@@ -67,6 +70,7 @@ Roleplay 채팅에서는 `/illustrate` 명령어를 써도 됩니다. [슬래시
 - **OpenRouter**: 계정 하나로 많은 이미지 모델을 쓸 수 있습니다. Marinara는 각 모델이 무엇을 받는지 OpenRouter가 직접 제공하는 목록에서 읽고, 크기와 화면비, 그리고 모델이 받는 장수까지의 참조 이미지를 보냅니다. **Custom parameters**(사용자 지정 매개변수)를 설정한 모델은 이전의 요청 형식을 그대로 쓰므로 설정해 둔 매개변수가 계속 맞습니다. 이런 모델에서는 배경이 투명한 그림만 새 형식을 씁니다.
 - **xAI / Grok**: Grok Imagine을 사용합니다.
 - **NanoGPT**: 여러 제공자를 모아 주는 중개 서비스이므로 NanoGPT의 모델 목록을 사용하세요. Marinara는 각 모델에 NanoGPT가 그 모델에 대해 제시하는 크기를 보냅니다. 예를 들어 `1344x768` 대신 화면비와 함께 `1.5k`를 보내며, 참조 이미지도 모델이 받는 장수만큼만 보냅니다. 모델이 네거티브 프롬프트를 거부하면 Marinara는 네거티브 프롬프트 없이 그림을 그리고 서버에 경고 로그를 남깁니다.
+- **LinkAPI**: 자체 키를 쓰는 게이트웨이입니다. 다른 서비스처럼 **Image** 탭에서 설정하세요. LinkAPI 목록의 모델 ID를 사용하세요.
 - **Pollinations**: 이미지 생성을 가장 빠르게 시험해 볼 수 있는 방법입니다. 계정이 필요 없습니다.
 - **Stable Horde**: 여러 사람이 컴퓨터 자원을 나눠 쓰는 네트워크입니다. 무료 API 키를 발급받으면 요청의 대기열 우선순위가 높아집니다.
 - **SD Web UI**와 **Draw Things**: 소프트웨어를 프로그램 인터페이스가 켜진 상태로 실행하세요. Marinara는 Draw Things를 AUTOMATIC1111 서버처럼 다룹니다(이 앱은 macOS나 iOS에서 실행됩니다).
@@ -78,7 +82,7 @@ Roleplay 채팅에서는 `/illustrate` 명령어를 써도 됩니다. [슬래시
 
 ### GPT Image 2.6
 
-GPT Image 2.6은 **OpenAI** 계정에서 실행됩니다. **GPT Image 2.6 Flare**는 더 빠른 모델입니다. **GPT Image 2.6 Sunburst**는 품질이 더 높고 여러 번 편집해도 더 일관된 결과를 냅니다. 두 모델 모두 GPT Image 2.5와 같은 크기와 투명 배경을 지원하며, **Image quality**(이미지 품질)는 **Max**(최대)까지 올릴 수 있습니다.
+GPT Image 2.6은 **OpenAI** 연결에서 실행됩니다. **GPT Image 2.6 Flare**는 더 빠른 모델입니다. **GPT Image 2.6 Sunburst**는 품질이 더 높고 여러 번 편집해도 더 일관된 결과를 냅니다. 두 모델 모두 GPT Image 2.5와 같은 크기와 투명 배경을 지원하며, **Image quality**(이미지 품질)는 **Max**(최대)까지 올릴 수 있습니다.
 
 모델은 그림을 그리기 전에 그림마다 계획을 세웁니다. 계획을 덜 세우게 하려면 이미지 모델의 **Custom parameters**(사용자 지정 매개변수)에 `{"complexity": "low"}`나 `{"complexity": "medium"}`을 추가하세요. 기본값은 `high`입니다. 복잡도가 높을수록 시간이 더 걸릴 수 있고, 편집할 때 요청한 것보다 더 많이 바뀔 수 있습니다.
 
@@ -86,7 +90,7 @@ GPT Image 2.6은 짧게 반복 재생되는 GIF도 만들 수 있습니다. Mari
 
 | 제한 | 값 |
 | --- | --- |
-| 계정 | API 키를 사용하는 **OpenAI** |
+| 연결 | API 키를 사용하는 **OpenAI** |
 | 모델 | GPT Image 2.6 Flare 또는 Sunburst |
 | 프레임 | 2~12개, 기본값 9개 |
 | 프레임 길이 | 20~2000 ms, 기본값 200 ms |
@@ -94,7 +98,7 @@ GPT Image 2.6은 짧게 반복 재생되는 GIF도 만들 수 있습니다. Mari
 | 보내는 그림 | 없음. GIF는 프롬프트만으로 그립니다 |
 | 투명 배경 | 지원하지 않음 |
 
-OpenAI는 더 많은 프레임을 허용하지만 GIF 하나에 허용되는 픽셀 수는 공개하지 않으므로, Marinara는 작은 프레임 12개까지만 씁니다. **OpenAI (ChatGPT)**, **OpenRouter**, **NanoGPT**와 그 밖의 서비스는 GIF를 만들 수 없습니다. Marinara는 아무것도 보내기 전에 이런 요청을 거부하므로 비용이 전혀 들지 않습니다. Marinara는 **OpenAI-compatible** 계정에도 OpenAI와 같은 방식으로 GIF 요청을 보냅니다.
+OpenAI는 더 많은 프레임을 허용하지만 GIF 하나에 허용되는 픽셀 수는 공개하지 않으므로, Marinara는 작은 프레임 12개까지만 씁니다. **OpenAI (ChatGPT)**, **OpenRouter Images**, **NanoGPT**와 그 밖의 서비스는 GIF를 만들 수 없습니다. Marinara는 아무것도 보내기 전에 이런 요청을 거부하므로 비용이 전혀 들지 않습니다. Marinara는 **OpenAI-compatible** 연결에도 OpenAI와 같은 방식으로 GIF 요청을 보냅니다.
 
 실패한 GIF를 정지 이미지로 대신하는 일은 없습니다. 서비스가 정지 이미지로 응답하면 요청은 실패합니다. **Images** 작업의 **If it fails**(실패하면) 모델은 GIF를 만들 수 있을 때만 시도합니다.
 
@@ -104,8 +108,8 @@ OpenAI는 더 많은 프레임을 허용하지만 GIF 하나에 허용되는 픽
 
 이 서비스는 API 키 대신 ChatGPT 요금제를 사용하므로, 이미지를 만들 때 OpenAI API 크레딧이 들지 않습니다.
 
-1. Marinara를 실행하는 컴퓨터에 Codex CLI를 설치하고 `codex login`을 한 번 실행하세요. ChatGPT 채팅 계정이 쓰는 것과 같은 로그인입니다. [Claude, ChatGPT, Grok 구독 연결](../connections/subscription-clis.md#openai-chatgpt)을 참고하세요.
-2. **OpenAI (ChatGPT)**를 고르세요. 입력할 키나 주소는 없습니다. Marinara는 Codex가 이미지 생성에 쓰는 모델인 `gpt-image-2`를 채웁니다.
+1. Marinara를 실행하는 컴퓨터에 Codex CLI를 설치하고 `codex login`을 한 번 실행하세요. ChatGPT 채팅 연결이 쓰는 것과 같은 로그인입니다. [Claude, ChatGPT, Grok 구독 연결](../connections/subscription-clis.md#openai-chatgpt)을 참고하세요.
+2. **New connection**에서 **Image** 탭을 열고 **OpenAI (ChatGPT)**를 고르세요. 입력할 키나 주소는 없습니다. **Found in … — use it for:** 아래의 **Images** 행에는 Codex가 이미지 생성에 쓰는 모델인 `gpt-image-2`가 채워집니다.
 
 계정의 **⋯** 메뉴에 있는 **Test**(테스트)는 Marinara가 Codex 로그인 정보를 읽을 수 있는지만 확인합니다. **Test image**는 실제 이미지를 만들며, ChatGPT 이미지 사용량 한도에서 차감됩니다. GPT Image 2.6 모델 ID를 써도 이 서비스는 GIF를 만들 수 없습니다. 참조 이미지가 있으면 Marinara는 최대 16장까지 담아 편집 요청을 보냅니다. ChatGPT가 다른 픽셀 크기로 이미지를 돌려줄 수 있으므로, Marinara는 원하는 화면비를 프롬프트에도 적어 보냅니다. 이 서비스는 공개 OpenAI API가 아니라 Codex가 쓰는 ChatGPT 이미지 엔드포인트를 사용하므로, OpenAI가 예고 없이 바꿀 수 있습니다.
 
@@ -141,7 +145,7 @@ Marinara는 프롬프트와 크기를 보내고, 처음 반환된 이미지를 �
 
 [SpicyAPI 콘솔](https://spicyapi.ai/console/keys)에서 키를 만들고 **SpicyAPI**를 고르세요. Marinara가 모델 `alibaba/z-image-spicy-pro/text-to-image`를 채웁니다. `bytedance/seedream-5.0-pro/text-to-image` 같은 다른 ID를 입력할 수도 있습니다. 계정의 **⋯** 메뉴에 있는 **Test**는 모델 목록을 읽으므로 비용이 들지 않습니다. **Test image**는 실제 이미지를 만들며 잔액을 사용합니다.
 
-**SpicyAPI** 서비스를 고르세요. **OpenAI**나 OpenAI 호환 계정에 SpicyAPI 주소를 넣어 쓰지 마세요. SpicyAPI의 OpenAI 방식 주소는 텍스트만 처리합니다.
+**SpicyAPI** 서비스를 고르세요. **OpenAI**나 OpenAI 호환 연결에 SpicyAPI 주소를 넣어 쓰지 마세요. SpicyAPI의 OpenAI 방식 주소는 텍스트만 처리합니다.
 
 모델마다 받는 설정이 다릅니다. Marinara는 모델이 어떤 설정을 받는지 SpicyAPI에 물어보고 그 설정만 보내며, 모델이 제공하는 형식(화면비, 너비와 높이, 고정 크기) 가운데 가장 가까운 것을 씁니다. 네거티브 프롬프트 항목이 없는 모델에는 네거티브 프롬프트를 프롬프트 끝에 덧붙입니다. `seed`, `resolution`, `loras` 같은 다른 옵션에는 **Custom parameters**를 사용하세요.
 
@@ -258,8 +262,6 @@ NovelAI 정밀 참조는 `nai-diffusion-4-5-full`이나 `nai-diffusion-5-full` �
 
 이 비용을 제한하려면 연결의 NovelAI 설정에서 **Reference pictures per image**(이미지당 참조 이미지 수)를 설정하세요. 비워 두면 제한이 없습니다. 스타일 참조도 이 수에 포함됩니다. 채팅 그림(Illustrator, 셀카, Regenerate)의 참조가 한도보다 많으면 Marinara는 로어북 그림, Maps 장소, 의상 그림 순으로 제외하고 캐릭터 자체 그림을 가장 오래 유지합니다. Game mode나 에이전트 패키지처럼 같은 연결을 사용하는 다른 기능은 목록의 앞쪽 그림을 유지하고 나머지는 제외합니다. 한도가 0이면 참조 이미지를 전혀 보내지 않습니다.
 
-같은 설정에 있는 **Reference strength**(참조 강도)는 이미지가 참조 이미지를 얼마나 충실히 따르는지 정합니다. V5에서는 5까지 올릴 수 있고, NovelAI에 따르면 꽤 높은 강도가 가장 좋은 경우가 많아서 기본값은 2입니다. 캐릭터가 본인처럼 보이지 않으면 높이세요. 이미지가 참조의 포즈나 표정까지 따라 하면 낮추세요. 값이 아주 높을 때 이런 일이 생깁니다. V4.5는 1까지만 지원하므로 더 큰 숫자는 1로 처리됩니다. 스타일 참조를 제외한 모든 참조 이미지에 적용되며, 스타일 참조에는 따로 **Style strength**(스타일 강도)가 있습니다.
-
 V5에서는 채팅 그림(Illustrator, 셀카, Regenerate)이 각 참조의 용도를 NovelAI에 알려 줍니다. 아바타, Character sheet, 변신 그림은 캐릭터가 누구인지 보여 주므로 **Prefer same outfit**을 끄고 보내며 프롬프트의 옷차림이 우선합니다. 착용한 의상의 그림은 이를 켜고 보내므로 의상이 유지됩니다. 옷장에서 **Only the outfit**(의상만)으로 지정한 그림은 NovelAI의 Outfit 참조로 보내 얼굴이 아니라 옷만 가져옵니다. 프롬프트에 한두 단어라도 옷차림을 적으면 가장 잘 작동합니다. 프롬프트에 옷차림이 없으면 NovelAI는 여전히 참조 이미지에서 의상을 복사합니다. 장소와 로어북 그림은 기존 설정을 유지합니다.
 
 **Character references without their art style**(그림체를 제외한 캐릭터 참조)은 이 그림을 Character & Style 대신 NovelAI의 Character 참조로 보내므로 그림은 캐릭터의 정체성과 옷차림을 전달하고, 프롬프트의 스타일 태그가 그림체를 정합니다. 캐릭터의 옷장에서 의상을 생성할 때 보내는 아바타 그림과 Otome Hearth 같은 에이전트 패키지가 그리는 캐릭터도 이 설정을 따릅니다. 기본값은 꺼짐이며 V5에만 적용됩니다.
@@ -290,11 +292,11 @@ V5에서는 채팅 그림(Illustrator, 셀카, Regenerate)이 각 참조의 용�
 
 <a id="queue-media-generation-requests"></a>
 
-## 이미지와 동영상 요청을 순서대로 처리하기
+## 미디어 생성 요청을 순서대로 처리하기
 
-**Queue image and video requests**(미디어 생성 요청 대기열 사용) 토글은 **Settings → Images & video → Overall generations**(설정 → 이미지 및 동영상 → 전체 생성)에 있습니다. 기본값은 켜짐입니다.
+**Queue media generation requests**(미디어 생성 요청 대기열 사용) 토글은 **Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)에 있습니다. 기본값은 켜짐입니다.
 
-켜져 있으면 Marinara는 이미지 작업은 이미지 계정마다, 동영상 작업은 동영상 계정마다 별도의 대기열에서 하나씩 순서대로 보냅니다. 같은 계정의 이미지와 동영상은 함께 실행될 수 있습니다. 이미지나 동영상을 요청하는 모든 기능에 적용되며, Illustrator, 트래커, 명령, Gallery, Game 에셋, Slurp 같은 다운로드한 에이전트가 모두 여기에 해당합니다. 주소와 API 키가 같은 모델 두 개는 대기열을 공유합니다. 서로 다른 계정은 여전히 동시에 실행됩니다. NovelAI는 작업 사이에 짧게 쉬기도 하며, NovelAI가 바쁘다고 응답하면 Marinara는 기다렸다가 두 번 더 시도합니다.
+켜져 있으면 Marinara는 이미지 작업은 이미지 연결마다, 동영상 작업은 동영상 연결마다 별도의 대기열에서 하나씩 순서대로 보냅니다. 같은 연결의 이미지와 동영상은 함께 실행될 수 있습니다. 이미지나 동영상을 요청하는 모든 기능에 적용되며, Illustrator, 트래커, 명령, Gallery, Game 에셋, Slurp 같은 다운로드한 에이전트가 모두 여기에 해당합니다. 주소와 API 키가 같은 모델 두 개는 대기열을 공유합니다. 서로 다른 연결은 여전히 동시에 실행됩니다. NovelAI는 작업 사이에 짧게 쉬기도 하며, NovelAI가 바쁘다고 응답하면 Marinara는 기다렸다가 두 번 더 시도합니다.
 
 요청 2개를 동시에 받으면 거부하는 서비스라면 켠 채로 두세요. 사용 중인 서비스가 여러 요청을 동시에 처리할 수 있고 속도를 원할 때만 끄세요.
 
@@ -303,6 +305,6 @@ V5에서는 채팅 그림(Illustrator, 셀카, Regenerate)이 각 참조의 용�
 - [ComfyUI 워크플로 설정](comfyui.md)
 - [Illustrator 에이전트](illustrator-agent.md)
 - [이미지 스타일 프로필](style-profiles.md)
-- [장면 배경과 Gallery](scene-backgrounds.md)
+- [Illustrator가 만드는 배경](scene-backgrounds.md)
 - [셀카](../conversation/selfies.md)
 - [지원하는 AI 제공자](../connections/providers-reference.md)

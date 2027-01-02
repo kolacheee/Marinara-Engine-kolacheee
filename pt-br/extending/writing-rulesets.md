@@ -13,7 +13,7 @@ Esta página trata de começar, testar e compartilhar um conjunto de regras. Par
 1. Copie o arquivo de exemplo que corresponde ao jeito como o seu sistema rola os dados:
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json) é um pequeno sistema de 2d6 com três atributos. Ele mostra que nada no formato pressupõe um d20 ou seis atributos.
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json) é uma pequena reserva de dados de dez faces com três pontuações e seis ofícios.
-   - O [pacote 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014) oficial, um exemplo completo. O `ruleset.json` e os `catalogs/` dele são o que o Agent organizer instala.
+   - O [pacote 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014) oficial, um exemplo completo. O `ruleset.json` e os `catalogs/` dele são o que a página Agentes instala.
 2. Troque `id` pelo seu. Um ID é feito de letras minúsculas, dígitos e hífens simples, como `ember-roads`.
 3. Abra a sua cópia em um editor de texto, como o Bloco de Notas ou o VS Code, e salve-a com a terminação `.json`. Mude primeiro `name`, depois os nomes dos atributos em `sheet` e, por fim, `rests` e o texto de `gm`. [Partes do arquivo](#parts-of-the-file) lista cada chave, e [Páginas de referência](#reference-pages) traz os links para as páginas que as explicam.
 4. Importe o arquivo (veja [Experimentar o seu conjunto de regras](#try-your-ruleset)). A importação verifica o arquivo inteiro antes de salvar qualquer coisa e informa os três primeiros problemas com o lugar deles no arquivo.
@@ -47,7 +47,7 @@ Uma mecânica que não se encaixa nessas formas, como reservas opostas ou reserv
 
 O mesmo vale para qualquer outra coisa que falte no Engine para o seu conjunto de regras funcionar, em testes, fichas, itens ou lutas: [abra uma issue](https://github.com/Pasta-Devs/Marinara-Engine/issues/new?template=feature_request.md) no repositório do Engine e diga do que as suas regras precisam, em vez de adaptar as regras para que se encaixem.
 
-O Game mode resolve uma luta com o combate próprio do Marinara ou com as regras do seu conjunto de regras. Um bloco opcional `battle` permite que o combate do Marinara use os números das suas fichas de personagem: veja [Batalhas](ruleset-combat.md#battles-lending-the-sheet-to-marinaras-combat). Um bloco opcional `combat` define como o próprio conjunto de regras resolve a luta: veja [Combate](ruleset-combat.md#combat-a-fight-your-own-rules-resolve). Um bloco opcional `cya` define lutas como algumas escolhas importantes: veja [Capability API 1.882](../development/optional-agent-packages.md#capability-api-1882-a-rulesets-choose-your-action-fights). A **Combat preference** (preferência de combate) da partida escolhe a apresentação **Turn-based**, um campo de batalha **Tactical** quando o conjunto de regras define distância, **Choose Your Action** quando ele tem um bloco `cya`, ou **Narrated** (narrado), em que o Game Master conta a luta na história e nenhuma regra a resolve. Um conjunto de regras pode limitar quais dessas opções as partidas dele usam com `combat.styles`, em que `classic` é o id de **Turn-based** (veja [Posições: uma luta no tabuleiro](ruleset-combat.md#positions-a-fight-on-a-board)). Para saber quais tipos combinam com as suas regras, veja [Escolher os tipos de combate para o seu conjunto de regras](ruleset-design-guide.md#choose-the-combat-types-for-your-ruleset). Até onde um conjunto de regras deve aprofundar as lutas está em [Combate](ruleset-design-guide.md#combat), no Guia de design de conjuntos de regras.
+O Game mode resolve uma luta com o combate próprio do Marinara ou com as regras do seu conjunto de regras. Um bloco opcional `battle` permite que o combate do Marinara use os números das suas fichas de personagem: veja [Batalhas](ruleset-combat.md#battles-lending-the-sheet-to-marinaras-combat). Um bloco opcional `combat` define como o próprio conjunto de regras resolve a luta: veja [Combate](ruleset-combat.md#combat-a-fight-your-own-rules-resolve). Um bloco opcional `cya` define lutas como algumas escolhas importantes: veja [Capability API 1.882](../development/optional-agent-packages.md#capability-api-1882-a-rulesets-choose-your-action-fights). A **Preferência de combate** da partida escolhe a apresentação **Por turnos**, um campo de batalha **Tático** quando o conjunto de regras define distância, **Escolha a sua ação** quando ele tem um bloco `cya`, ou **Narrado**, em que o Game Master conta a luta na história e Marinara rola os ataques a partir das fichas de personagem. Um conjunto de regras pode limitar quais dessas opções as partidas dele usam com `combat.styles`, em que `classic` é o id de **Por turnos** (veja [Posições: uma luta no tabuleiro](ruleset-combat.md#positions-a-fight-on-a-board)). Para saber quais tipos combinam com as suas regras, veja [Escolher os tipos de combate para o seu conjunto de regras](ruleset-design-guide.md#choose-the-combat-types-for-your-ruleset). Até onde um conjunto de regras deve aprofundar as lutas está em [Combate](ruleset-design-guide.md#combat), no Guia de design de conjuntos de regras.
 
 <a id="parts-of-the-file"></a>
 
@@ -107,13 +107,13 @@ As páginas de referência:
 
 ## Experimentar o seu conjunto de regras
 
-Antes de começar, ative **Allow custom agent imports** (permitir importações de agentes personalizados) em **Settings → Advanced → Danger zone** (Configurações → Avançado → Zona de perigo). Os conjuntos de regras importados usam o mesmo botão liga/desliga de segurança dos agentes importados, então ele fica desligado até você ativá-lo. A importação também precisa de acesso por localhost ou do segredo de administrador (em **Settings → Advanced → Server & updates → Admin access**).
+Antes de começar, ative **Permitir importações de agentes personalizados** em **Configurações → Avançado → Segurança**. Os conjuntos de regras importados usam o mesmo botão liga/desliga de segurança dos agentes importados, então ele fica desligado até você ativá-lo. A importação também precisa de acesso por localhost ou do segredo de administrador (em **Configurações → Avançado → Segurança**).
 
-1. Abra o painel **Agents** (agentes) e escolha o botão **Import agents** (importar agentes), o ícone de download na fileira de botões no topo do painel.
+1. Abra **Biblioteca → Agentes** e clique em **Importar agentes** (o ícone de download ao lado de **Kits iniciais**). No layout clássico, é o ícone de download no topo do painel **Agentes**.
 2. Escolha **Game mode ruleset** (conjunto de regras do Game mode) e selecione o seu arquivo JSON, ou um arquivo de pacote de conjunto de regras terminado em `.ruleset.json` (veja [Compartilhar o seu conjunto de regras](#sharing-your-ruleset)).
 3. Leia a revisão. Ela mostra o nome, a versão, a licença, o que o conjunto de regras cobre e o texto do Game Master. Escolha **Import** (importar).
 
-O seu conjunto de regras aparece na seção **Rules** do painel e na opção **Rules** do assistente de configuração para novas partidas. Um conjunto de regras importado de um arquivo é classificado como `local/<your id>`, então ele nunca é confundido com um conjunto oficial ou com o de outra pessoa.
+O seu conjunto de regras aparece na opção **Regras** do assistente de configuração para novas partidas e na seção **Regras** do painel clássico **Agentes**. Um conjunto de regras importado de um arquivo é classificado como `local/<your id>`, então ele nunca é confundido com um conjunto oficial ou com o de outra pessoa.
 
 <a id="change-a-ruleset-you-already-imported"></a>
 
@@ -183,13 +183,13 @@ your-repository/
     another-system.json
 ```
 
-Um usuário adiciona o seu repositório uma vez, revisa o que ele contém e sincroniza depois para receber novas versões. A lista de repositórios personalizados é um recurso avançado. A pessoa que executa o servidor a ativa com `ENABLE_CUSTOM_AGENT_REPOS=true` e depois abre **Agents → Agent organizer → Custom sources** (Agentes → Organizador de agentes → Fontes personalizadas). Os conjuntos de regras de um repositório são classificados sob o nome do dono do repositório, como `alice/ember-roads`, para que dois autores possam publicar um conjunto de regras chamado `v20` sem conflito.
+Um usuário adiciona o seu repositório uma vez, revisa o que ele contém e sincroniza depois para receber novas versões. A lista de repositórios personalizados é um recurso avançado. A pessoa que executa o servidor a ativa com `ENABLE_CUSTOM_AGENT_REPOS=true` e depois abre **Biblioteca → Agentes → Fontes personalizadas**. Os conjuntos de regras de um repositório são classificados sob o nome do dono do repositório, como `alice/ember-roads`, para que dois autores possam publicar um conjunto de regras chamado `v20` sem conflito.
 
 Dois limites se aplicam. Um repositório pode conter no máximo 32 arquivos JSON diretamente dentro de `rulesets`, e um que tenha mais é recusado. Uma conta chamada `local` não pode publicar conjuntos de regras, porque `local/` é reservado aos conjuntos de regras importados de um arquivo.
 
 ### No catálogo oficial
 
-Um sistema muito jogado e com licenciamento claro pode ser oferecido a todos pelo **Agent organizer**. Para propor um, abra um pull request no repositório [Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Veja o pacote `ruleset-5e-2014` de lá para conferir a estrutura.
+Um sistema muito jogado e com licenciamento claro pode ser oferecido a todos por **Biblioteca → Agentes**. Para propor um, abra um pull request no repositório [Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Veja o pacote `ruleset-5e-2014` de lá para conferir a estrutura.
 
 <a id="through-the-official-agents-catalog"></a>
 

@@ -10,7 +10,7 @@ Pojęcia używane w tym przewodniku:
 - **CSS karty** to kod CSS wpisany w kartę. Nadaje styl wiadomościom tej karty.
 - **Card theming** (stylowanie kart) to ustawienie czatu, które włącza CSS karty. Znajdziesz je w **Chat settings → Characters** (ustawienia czatu, postacie), a w trybie Game w **Party** (drużyna).
 - **Selektor** to ta część reguły CSS, która wybiera elementy do ostylowania. Spacja między dwoma selektorami oznacza "wewnątrz", więc `.a .b` pasuje do elementu `.b` wewnątrz `.a`.
-- **Układ** to sposób rozmieszczenia wiadomości. Tryb Conversation ma układ wierszowy **Linear** oraz układ **Bubbles**.
+- **Układ** to sposób rozmieszczenia wiadomości. Tryb Conversation ma układ wierszowy **Liniowy** oraz układ **Dymki**.
 
 ## Szybki start
 
@@ -45,7 +45,7 @@ Najpierw dodajesz CSS do karty, a potem włączasz go na czacie.
 
 Wiadomości postaci od razu zmieniają wygląd.
 
-Jeśli to nie zadziałało: przyciski **Disabled**, **Exclusive** i **Chat** pojawiają się tylko wtedy, gdy aktywna postać w czacie ma kod CSS w polu **Creator notes**. Sam CSS persony ich nie wywoła, więc motyw persony też wymaga w czacie jednej postaci z blokiem `<style>`. Sprawdź, czy twój blok `<style>` się zapisał.
+Jeśli to nie zadziałało: przyciski **Wyłączone**, **Wyłączne** i **Czat** pojawiają się tylko wtedy, gdy aktywna postać w czacie ma kod CSS w polu **Notatki twórcy**. Sam CSS persony ich nie wywoła, więc motyw persony też wymaga w czacie jednej postaci z blokiem `<style>`. Sprawdź, czy twój blok `<style>` się zapisał. W czatach Roleplay opcja **Koloruj imiona postaci w tekście** znajduje się w sekcji **Postacie**, pod **Dodaj postać**.
 
 Nazwa świeci na różowo, a tekst robi się delikatnie różowy w każdym układzie. Reguła dla dymka dodaje fioletowy gradient z różowym obramowaniem. `.mari-message-bubble` istnieje tylko w układzie **Bubbles** i w trybie Roleplay, więc w domyślnym układzie **Linear** trybu Conversation reguła dla dymka nic nie zmienia.
 
@@ -140,7 +140,7 @@ Tryby Roleplay i Conversation mają tę samą strukturę. Trzymaj się klas `mar
 | `[data-card-css] p`, `[data-card-css] span` | Akapity i elementy span w tekście. |
 | `[data-grouped]` | Kolejne wiadomości tej samej postaci. Tylko w trybie Conversation. Do pierwszej wiadomości w grupie użyj `[data-card-css]:not([data-grouped])`. |
 
-Żeby zmienić układ, otwórz **Settings → Appearance → Conversation presentation → Chat layout** (ustawienia, wygląd, prezentacja trybu Conversation, układ czatu). W układzie **Linear** styluj `.mari-message-content` (tekst) i `[data-card-css]` (wiersz), bo nie ma tam dymka.
+Żeby zmienić układ, otwórz **Ustawienia → Conversation → Układ Conversation → Układ czatu**. W układzie **Liniowy** styluj `.mari-message-content` (tekst) i `[data-card-css]` (wiersz), bo nie ma tam dymka.
 
 Ostylowany dymek:
 
@@ -209,7 +209,7 @@ Karta panelu jest elementem wyznaczającym zakres. Obejmij ją zapisem `[data-ca
 | `[data-card-css] .mari-about-me-avatar` | Element obejmujący powiększony awatar. Do kółka użyj `... > div`. |
 | `[data-card-css] .mari-about-me-status` | Kropka statusu obecności (tylko postacie). |
 | `[data-card-css] .mari-about-me-name` | Nagłówek z wyświetlaną nazwą. |
-| `[data-card-css] .mari-about-me-handle` | Dodatkowa linia z @nazwą, widoczna, gdy nazwa wyświetlana w trybie Convo jest inna. |
+| `[data-card-css] .mari-about-me-handle` | Dodatkowa linia z @nazwą, widoczna, gdy nazwa wyświetlana w trybie Conversation jest inna. |
 | `[data-card-css] .mari-about-me-presence` | Linia statusu lub aktywności (tylko postacie). |
 | `[data-card-css] .mari-about-me-box` | Ramka z treścią About me. |
 | `[data-card-css] .mari-about-me-label` | Podpis "ABOUT ME". |
@@ -426,5 +426,5 @@ Output a single <style> block I can paste into Creator Notes.
 ## Powiązane przewodniki
 
 - [Ustawienia wyglądu](appearance-settings.md)
-- [Własne motywy CSS (Theme library)](custom-css-themes.md)
+- [Własne motywy CSS](custom-css-themes.md)
 - [Tworzenie i edycja postaci](../characters/creating-and-editing-characters.md)

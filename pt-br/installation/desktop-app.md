@@ -121,13 +121,13 @@ Enquanto o aplicativo roda, o ícone dele fica na área de notificação da barr
 | **Move data folder…** (mover a pasta de dados…) | Move os seus dados para outra pasta ou unidade. |
 | **Quit Marinara Engine** | Para Marinara. |
 
-Se você roda um modelo neste computador, desative **Hardware acceleration** para deixar a memória da placa de vídeo para ele. O processador passa a desenhar a janela, então o aplicativo também ativa [**Reduce motion and effects**](../appearance/appearance-settings.md#other-app-style-controls) (reduzir animações e efeitos de ambiente). Os outros dispositivos que abrem este Marinara compartilham essa configuração.
+Se você roda um modelo neste computador, desative **Aceleração de hardware** para deixar a memória da placa de vídeo para ele. O processador passa a desenhar a janela, então o aplicativo também ativa [**Reduzir efeitos de ambiente**](../appearance/appearance-settings.md#effects). Os outros dispositivos que abrem este Marinara compartilham essa configuração.
 
-Para manter os efeitos, desative **Reduce motion and effects** em **Settings → Appearance → App style** (Configurações → Aparência → Estilo do aplicativo). O aplicativo só ativa essa opção de novo na próxima vez que você desativar **Hardware acceleration**. Quando você ativa **Hardware acceleration** de novo, os efeitos também voltam, a menos que você tenha mudado a configuração manualmente.
+Para manter os efeitos, desative **Reduzir efeitos de ambiente** em **Configurações → Aparência → Efeitos**. O aplicativo só ativa essa opção de novo na próxima vez que você desativar **Aceleração de hardware**. Quando você ativa **Aceleração de hardware** de novo, os efeitos também voltam, a menos que você tenha mudado a configuração manualmente.
 
 Se o seu ambiente gráfico do Linux não mostrar nenhum ícone, inicie o aplicativo de novo para trazer a janela de volta. Para sair, pressione <kbd>Ctrl</kbd>+<kbd>Q</kbd>.
 
-Para dar outro ícone ao aplicativo, use [**App icon**](../appearance/appearance-settings.md#app-icon) (ícone do aplicativo) em **Settings → Appearance → App style**. O ícone da barra de menus do macOS não muda.
+Para dar outro ícone ao aplicativo, use [**Ícone do aplicativo**](../appearance/appearance-settings.md#app-icon) em **Configurações → Aparência → Tema**. O ícone da barra de menus do macOS não muda.
 
 O menu e as mensagens do próprio aplicativo usam o idioma que você escolhe em **Settings → General → App behavior → Language** (Configurações → Geral → Comportamento do aplicativo → Idioma).
 
@@ -148,9 +148,9 @@ A instalação pelo arquivo `.deb` não consegue se substituir, e um AppImage em
 
 ## Trocar para um canal de pré-lançamento
 
-O aplicativo vem com **Latest stable**, a versão publicada mais recente. Você pode trocá-lo para um branch de pré-lançamento, como **Staging/UAT**, para testar recursos novos antes de serem lançados. Versões de pré-lançamento podem estar inacabadas.
+O aplicativo vem com **Última versão estável**, a versão publicada mais recente. Você pode trocá-lo para um branch de pré-lançamento, como **Staging/UAT** ou **ui/kolacheee**, para testar recursos novos antes de serem lançados. Versões de pré-lançamento podem estar inacabadas.
 
-1. Abra **Settings → Advanced → Server & updates** (Configurações → Avançado → Servidor e atualizações) e encontre **Release channel** (canal de versão).
+1. Abra **Configurações → Avançado → Atualizações** e encontre **Canal de versões**.
 2. Escolha um canal. A linha abaixo diz o que é esse canal.
 3. Clique em **Switch channel** (trocar de canal) e depois em **Accept** (aceitar) na pergunta do aplicativo.
 4. Clique em **Restart now** (reiniciar agora), ou em **Later** (mais tarde) para trocar na próxima vez que você iniciar o aplicativo.
@@ -228,7 +228,7 @@ O aplicativo para computador só responde ao próprio computador, a menos que a 
    HOST=0.0.0.0
    ```
 
-3. No Marinara, clique em **Restart server** (reiniciar o servidor) em **Settings → Advanced → Server & updates** (Configurações → Avançado → Servidor e atualizações).
+3. No Marinara, clique em **Reiniciar o servidor** em **Configurações → Avançado → Servidor**.
 4. Defina um login. Veja [Acesso remoto](../REMOTE_ACCESS.md#option-1-login-recommended).
 
 Depois disso, **Settings → Advanced → Access** (Configurações → Avançado → Acesso) mostra o endereço para o celular e um QR code dele. Para os próximos passos, veja [Acesso pelo celular ou tablet](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet).

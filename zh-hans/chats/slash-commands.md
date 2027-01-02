@@ -9,7 +9,7 @@
 
 如果命令无法执行（比如名字打错了），Marinara 会说明原因，并把你输入的内容连同附件一起放回输入框。改好后再发送一次即可。
 
-一输入 `/`，输入框上方就会弹出匹配命令的菜单。每一行显示命令格式和一句简短说明。点击某一行，命令就会填进输入框，补上额外的文字后发送即可。输入命令名后第一个空格时，该行仍会显示，可以继续查看命令格式。此时第一次按 <kbd>Enter</kbd> 只会关闭菜单。输入框的提示文字也会提到命令：Roleplay(角色扮演) 中是 **Write your response, / for commands**，Conversation(对话模式) 中是“Message @Alice, / for commands”。输入框旁的加号菜单逐行列出常用命令，大多数命令会打开表单，帮你填好命令。见[加号菜单](sending-and-streaming.md#the-plus-menu)。 两种模式都有 `/hide`、`/unhide`、`/goto`、`/scene` 和 `/prompt` 对应的菜单项。Roleplay 还有 `/as`、`/dm`、`/html` 和 `/impersonate` 相关的命令。
+一输入 `/`，输入框上方就会弹出匹配命令的菜单。每一行显示命令格式和一句简短说明。点击某一行，命令就会填进输入框，补上额外的文字后发送即可。输入命令名后第一个空格时，该行仍会显示，可以继续查看命令格式。此时第一次按 <kbd>Enter</kbd> 只会关闭菜单。输入框的提示文字也会提到命令：Roleplay(角色扮演) 中是 **Write your response, / for commands**，Conversation(对话模式) 中是“Message @Alice, / for commands”。手机输入框太窄，放不下这段文字，所以只提示 **发消息…** 或 **写点什么…**；输入 `/` 仍会打开菜单。输入框旁的加号菜单逐行列出常用命令，大多数命令会打开表单，帮你填好命令。见[加号菜单](sending-and-streaming.md#the-plus-menu)。 两种模式都有 `/hide`、`/unhide`、`/goto`、`/scene` 和 `/prompt` 对应的菜单项。Roleplay 还有 `/as`、`/dm`、`/html` 和 `/impersonate` 相关的命令。
 
 表格里每一行都写着该命令的格式。把 `[name]` 或 `[range]` 这样的方括号标签换成自己的值，不要输入方括号。标有 `(optional)` 的输入可以省略。`|` 用来分隔可选项。不少命令还有更短的别名，比如 `/cont` 就是 `/continue`。想在应用里查看全部命令，输入：
 
@@ -17,9 +17,9 @@
 /help
 ```
 
-有些命令在浏览器里运行，不产生任何费用。另一些会让模型写文本，这会用到你的账号，可能消耗 Token(服务商计数和计费的单位)。
+有些命令在浏览器里运行，不产生任何费用。另一些会让模型写文本，这会用到你的连接，可能消耗 Token(服务商计数和计费的单位)。
 
-斜杠命令可以在 Conversation 和 Roleplay 的消息框里使用。在 Game(游戏模式) 中，只有不带范围或提示词的单独 `/illustrate`(或 `/ill`) 可用，而且要用图像账号设置好 Game 插图才行。其他以斜杠开头的输入都按普通文本发送。在 Roleplay 和 Conversation 中，`/photo`、`/illustrate`、`/selfie` 和 `/video` 命令需要 Illustrator 智能体，只有安装了它才会出现。
+斜杠命令可以在 Conversation 和 Roleplay 的消息框里使用。在 Game(游戏模式) 中，只有不带范围或提示词的单独 `/illustrate`(或 `/ill`) 可用，而且要用图像连接设置好 Game 插图才行。其他以斜杠开头的输入都按普通文本发送。在 Roleplay 和 Conversation 中，`/illustrate`、`/selfie` 和 `/video` 命令需要 Illustrator 智能体，只有安装了它才会出现。
 
 有几条命令要用到消息编号。Marinara 把聊天里的第一条消息记为 1 号。`/goto`、`/hide` 和 `/unhide` 用的就是这套编号。**Show message numbers**(显示消息编号) 会把编号显示出来。见[消息操作](messages.md#message-display-toggles)。
 
@@ -31,7 +31,9 @@
 |---|---|
 | `/help` | 列出全部斜杠命令。 |
 | `/send` | 以你的用户角色身份发一条消息，不请求回复。宏会像用 **Send** 时一样被填入。格式：`/send [message]`。 |
-| `/continue` | 在最后一条 AI 回复后面接着写，不新发一条消息。也可以用 `/cont`。**Settings → General → Responses → Add a new line before /continue text**(设置 → 常规 → 回复 → 在 /continue 文本前另起一行) 决定续写内容是空一行再开始，还是紧接着断点继续。 |
+| `/continue` | 在最后一条 AI 回复后面接着写，不新发一条消息。也可以用 `/cont`。**设置 → 聊天 → 回复 → 在续写文本前另起一行** 决定续写内容是空一行再开始，还是紧接着断点继续。 |
+| `/swipe` | 为最新一条 AI 回复生成新的备选回复，与 **重新生成** 和 SillyTavern 的 `/swipe` 一样。不会用消息框里的文字作引导。见[重新生成、续写和重试](messages.md#regenerate-continue-and-retry)。 |
+| `/del` | 删除最后一条或最后几条消息，与 SillyTavern 的 `/del` 一样。和 **删除** 一样会先询问：删除一条会打开 **删除消息** 弹窗，删除多条会打开选择栏并选中它们，再点击 **删除所选**。格式：`/del [count (optional)]`。见[删除消息](messages.md#delete-a-message)。 |
 | `/goto` | 把聊天滚动到指定编号的消息。也可以用 `/jump`、`/scroll`。格式：`/goto [number]`。 |
 | `/hide` | 在之后的回合里对模型隐藏消息。格式：`/hide [range] [name (optional)]`。 |
 | `/unhide` | 把隐藏的消息重新发给模型。格式：`/unhide [range] [name (optional)]`。 |
@@ -83,6 +85,7 @@
 | `/impersonate_draft` | 将用户角色的回复写入消息框，供发送前修改。不会发布任何内容。也可用 `/impd`、`/imp_draft`。格式：`/impersonate_draft [direction (optional)]`。 |
 | `/impersonate_post` | 立即撰写并发布用户角色的回复，不受 **Result goes to** 影响。也可用 `/impp`、`/imp_post`。格式：`/impersonate_post [direction (optional)]`。 |
 | `/impersonate_prompt` | 设定本聊天里 `/impersonate` 使用的指令。也可以用 `/imp_prompt`。格式：`/impersonate_prompt [prompt or reset]`。 |
+| `/note` | 仅限 Roleplay。设置此聊天的作者注释，与 SillyTavern 的 `/note` 一样。不带文字时会显示注释。也可以用 `/authors_note`。格式：`/note [text (optional)]`。见[作者注释](../roleplay/getting-started.md#authors-notes)。 |
 
 这些命令大多在 Roleplay 中效果最好。`/impersonate` 系列命令在 Conversation 中不可用。
 

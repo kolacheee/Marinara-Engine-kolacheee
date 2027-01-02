@@ -17,7 +17,7 @@ Marinaraは初回起動時に空の`.env`を作成します。各行は`KEY=valu
 | 公式のDockerイメージまたはPodmanイメージ | `/app/data/.env`(データと同じボリュームの中) |
 | Androidアプリ、iPhoneとiPadのアプリ | ありません。スマートフォンには、編集できるこのファイルがありません。 |
 
-1. プロジェクトのルートフォルダーにある`.env.example`を開きます。すべての設定とそのデフォルト値が並んでいます。デスクトップアプリやコンテナーの場合は、[GitHubの`.env.example`](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example)を参照してください。
+1. プロジェクトのルートフォルダーにある`.env.example`を開きます。ほとんどの設定とそのデフォルト値が並んでいます。デスクトップアプリやコンテナーの場合は、[GitHubの`.env.example`](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example)を参照してください。
 2. 必要な行を`.env`にコピーします。
 3. `=`の後ろの値を変更して、ファイルを保存します。
 
@@ -37,7 +37,7 @@ BASIC_AUTH_PASS=correct-horse-battery-staple
 
 ## 再起動とホットリロード
 
-Marinaraは実行中も`.env`を監視しています。ほとんどの設定は、再起動しなくてもほぼすぐに反映されます。変更のたびに、ログに`[env-watcher]`の行が出ます。監視を開始できない場合、サーバーは30秒ごとにファイルを確認し、そのことをログに出力します。
+Marinaraは実行中も`.env`を監視しています。ほとんどの設定は、再起動しなくてもほぼすぐに反映されます。`LOG_LEVEL=info`または`debug`の場合、変更のたびにログに`[env-watcher]`の行が出ます。監視を開始できない場合、サーバーは30秒ごとにファイルを確認し、そのことをログに出力します。
 
 別のコンピューターから編集した場合や、コンテナーのバインドマウントの中を編集した場合などに、編集が反映されないときは`MARINARA_ENV_WATCH=poll`を設定してください。監視をオフにするには、`MARINARA_ENV_WATCH=0`を設定します。どちらも上級者向けの設定です。
 
@@ -49,7 +49,7 @@ Marinaraは実行中も`.env`を監視しています。ほとんどの設定は
 - `AUTO_OPEN_BROWSER`、`AUTO_CREATE_DEFAULT_CONNECTION`
 - `LOG_DISABLE_REQUEST_LOGGING`、`LOG_FORMAT`
 - `STORAGE_CACHE_WINDOWS_BOOT_ID`、`SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`、`SHUTDOWN_FORCE_EXIT_ON_REPEAT`
-- 画像、動画、スプライト、ComfyUIのタイムアウトとポーリングの設定: `IMAGE_GEN_TIMEOUT_MS`、`IMAGE_GEN_MAX_RESPONSE_BYTES`、`VIDEO_GEN_TIMEOUT_MS`、`VIDEO_GEN_MAX_RESPONSE_BYTES`、`SPRITE_GENERATION_TIMEOUT_MS`、`SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`、`COMFYUI_GEN_TIMEOUT`、4つの`*_VIDEO_POLL_INTERVAL_MS`設定
+- 画像、動画、スプライト、ComfyUIのタイムアウトとポーリングの設定: `IMAGE_GEN_TIMEOUT_MS`、`IMAGE_GEN_MAX_RESPONSE_BYTES`、`VIDEO_GEN_TIMEOUT_MS`、`VIDEO_GEN_MAX_RESPONSE_BYTES`、`SPRITE_GENERATION_TIMEOUT_MS`、`SPRITE_ANIMATED_FFMPEG_TIMEOUT_MS`、`COMFYUI_GEN_TIMEOUT`、5つの`*_VIDEO_POLL_INTERVAL_MS`設定
 
 `AUTO_UPDATE_ENABLED`はサーバーの起動前にランチャーが読み込むため、変更は次回の起動から反映され、ログに警告は出ません。
 
@@ -201,7 +201,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | 変数 | デフォルト | 説明 |
 | --- | --- | --- |
 | `PROVIDER_LOCAL_URLS_ENABLED` | `false` | AIサービスのURLが、プライベートアドレスやLANのアドレスに接続できるようにします。Androidではデフォルトでオンです。 |
-| `IMAGE_LOCAL_URLS_ENABLED` | `false` | 画像サービスのURLが、プライベートアドレスやLANのアドレスに接続できるようにします。プライベートアドレスの結果URLは、引き続きサービスのオリジンと完全に一致する必要があります。 |
+| `IMAGE_LOCAL_URLS_ENABLED` | `false` | 画像サービスのURLが、プライベートアドレスやLANのアドレスに接続できるようにします。ComfyUI、SwarmUI、SD Web UI、Draw Thingsは、この設定なしでも動作します。プライベートアドレスの結果URLは、引き続きサービスのオリジンと完全に一致する必要があります。 |
 | `TTS_LOCAL_URLS_ENABLED` | `false` | 音声合成のURLが、プライベートアドレスやLANのアドレスに接続できるようにします。PocketTTSとOpenAI互換の音声アドレスは、この設定なしで使えます。 |
 | `STT_LOCAL_URLS_ENABLED` | `false` | 音声認識(Speech to text)サーバーのURLが、プライベートアドレスやLANのアドレスに接続できるようにします。同じコンピューター上のサーバーは、この設定がなくても使えます。 |
 | `DEEPLX_LOCAL_URLS_ENABLED` | `false` | DeepLXの翻訳URLが、プライベートアドレスやLANのアドレスに接続できるようにします。 |
@@ -303,7 +303,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | `CORS_ORIGINS` | 空 | 別のアドレスからのクロスオリジンリクエストを許可するブラウザーのオリジン。Marinara自身のページとVite開発サーバーは記載不要です。APKが管理するAndroidインストールでは、スマートフォン自身が配信するページは決して許可されません。 |
 | `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | 古い形式のフラグ。現在のビルドには最初から使えるキーが同梱されていないため、何も作成しません。アプリで自分の接続を追加してください。 |
 
-**Schedule timezone**のデフォルトは、デバイスのタイムゾーンです。Conversationのセットアップ中、ConversationのChat Settings、キャラクターのスケジュール編集画面で変更できます。これはすべてのConversationのチャットで共有される1つのグローバルな設定で、同じサーバーのほかのクライアントにも同期されます。
+**スケジュールのタイムゾーン**のデフォルトは、デバイスのタイムゾーンです。Conversationのセットアップ中、ConversationのChat Settings、キャラクターのスケジュール編集画面で変更できます。これはすべてのConversationのチャットで共有される1つのグローバルな設定で、同じサーバーのほかのクライアントにも同期されます。
 
 ### メディアとスプライトのツール
 
@@ -323,10 +323,11 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 | 変数 | デフォルト | 説明 |
 | --- | --- | --- |
-| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | サーバーがGoogle Veoの処理を確認する間隔。 |
+| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | サーバーがGoogleの動画の処理を確認する間隔。 |
 | `XAI_VIDEO_POLL_INTERVAL_MS` | `5000` | xAI Imagineの処理を確認する間隔。 |
 | `OPENROUTER_VIDEO_POLL_INTERVAL_MS` | `10000` | OpenRouterの動画処理を確認する間隔。 |
 | `SEEDANCE_VIDEO_POLL_INTERVAL_MS` | `10000` | Seedanceの処理を確認する間隔。 |
+| `KLING_VIDEO_POLL_INTERVAL_MS` | `10000` | Klingの処理を確認する間隔。 |
 | `VIDEO_REFERENCE_PUBLIC_BASE_URL` | 空 | このサーバーの公開HTTPSアドレス。参照画像をURLから取得する必要があるサービスに使います。 |
 
 ### ロアブック
@@ -336,7 +337,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | 変数 | デフォルト | 説明 |
 | --- | --- | --- |
 | `LOREBOOK_STABLE_GROUP_WINNERS` | `false` | 候補が変わらないあいだ、包含グループで選ばれるエントリーをチャットごとに同じに保ち、生成のたびに選び直しません。プロバイダーのプロンプトキャッシュのために、プロンプトの先頭を安定させます。 |
-| `LOREBOOK_NEW_BOOK_VECTORS` | `false` | 新しいロアブックを**Vectors**(ベクトル)がオンの状態で作成し、エントリーをすぐにベクトル化して意味で検索できるようにします。アプリで作成するロアブック、独自の設定がないファイルからインポートするロアブック、Game ModeやLorebook Keeperが作成するロアブックに適用されます。Professor Mariが作成するロアブックは、すでに**Vectors**がオンの状態で作成されます。既存のロアブックはそれぞれの設定を維持します。 |
+| `LOREBOOK_NEW_BOOK_VECTORS` | `false` | 新しいロアブックを**ベクトル**がオンの状態で作成し、エントリーをすぐにベクトル化して意味で検索できるようにします。アプリで作成するロアブック、独自の設定がないファイルからインポートするロアブック、Game ModeやLorebook Keeperが作成するロアブックに適用されます。Professor Mariが作成するロアブックは、すでに**ベクトル**がオンの状態で作成されます。既存のロアブックはそれぞれの設定を維持します。 |
 | `LOREBOOK_COMPACT_STORED_SCANS` | `false` | 有効化されたエントリーの全文を、最新のアシスタントまたはナレーターのメッセージにだけ保存します。古いメッセージには、エントリーのID、キー、スコアが残ります。大きなロアブックを使うチャットがかなり小さくなります。新しいメッセージを削除した場合、再び最新になったメッセージのアクティブなコンテキストとエージェントの再試行では、そのエントリーの現在の本文を表示します。 |
 
 `scripts/compact-lorebook-scans.mjs`は、以前のチャットにも同じ規則を適用します。先にサーバーを停止してください。`--apply`を渡さないかぎり試行(ドライラン)だけを行い、書き込む前に両方のメッセージテーブルをバックアップします。

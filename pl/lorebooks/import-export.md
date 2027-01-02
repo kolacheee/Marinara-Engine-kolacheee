@@ -49,7 +49,7 @@ Zaimportowany lorebook od razu działa ze słowami kluczowymi. Jeśli korzystasz
 
 | Format | Co dostajesz | Do czego służy |
 | --- | --- | --- |
-| **Marinara Native** | Każde pole wpisu i każdy folder. Nazwa pliku kończy się na `.marinara.json`. | Przeniesienie lorebooka do innej instalacji aplikacji Marinara Engine. |
+| **Natywny Marinara** | Każde pole wpisu i każdy folder. Nazwa pliku kończy się na `.marinara.json`. | Przeniesienie lorebooka do innej instalacji aplikacji Marinara Engine. |
 | **Compatible JSON** | Plik World Info bez folderów, z nazwą kończącą się na `.json`. Część szczegółów właściwych tylko dla aplikacji Marinara Engine przepada. | Inne narzędzia do roleplayu. |
 | **Markdown** | Jeden nagłówek `## Name` na każdy wpis, z linią `Keys:`. | Czytanie i edycja w edytorze tekstu. |
 | **CSV** | Arkusz z kolumnami name, keys, content, folder, enabled, constant i probability. | Edycja wielu wpisów w arkuszu kalkulacyjnym. |
@@ -58,10 +58,10 @@ Zaimportowany lorebook od razu działa ze słowami kluczowymi. Jeśli korzystasz
 
 1. Na stronie **Księgi wiedzy** kliknij **Zaznacz** (ikona zaznaczenia obok tytułu). W klasycznym panelu **Księgi wiedzy** kliknij ikonę zaznaczenia.
 2. Zaznacz każdy lorebook, który chcesz wyeksportować.
-3. Kliknij **Export** (eksport) na pasku na dole. Otwiera się okno **Eksportuj lorebook**.
+3. Kliknij **Eksportuj**, które pokazuje liczbę zaznaczonych elementów. Otwiera się okno **Eksportuj lorebook**.
 4. Wybierz format. Przeglądarka pobiera jedno archiwum zip z jednym plikiem na lorebook w tym formacie, na przykład `marinara-lorebooks.zip`.
 
-Gdy zaznaczysz jeden lorebook, otrzymasz jego plik bez archiwum zip. Żeby ponownie wczytać archiwum zip, zaimportuj je w oknie **Importuj lorebook**. Użyj formatu **Marinara Native**, żeby przywrócić każde pole i każdy folder.
+Gdy zaznaczysz jeden lorebook, otrzymasz jego plik bez archiwum zip. Żeby ponownie wczytać archiwum zip, zaimportuj je w oknie **Importuj lorebook**. Użyj formatu **Natywny Marinara**, żeby przywrócić każde pole i każdy folder.
 
 <a id="import-entries-from-markdown-or-csv"></a>
 

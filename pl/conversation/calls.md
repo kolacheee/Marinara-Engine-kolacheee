@@ -2,13 +2,23 @@
 
 Rozmowa to ekran na żywo, podobny do komunikatora głosowego, na którym rozmawiasz z jedną postacią lub kilkoma przez mikrofon albo pisząc. Podczas rozmowy jej ekran pojawia się nad zwykłym czatem Conversation. Rozmowy istnieją tylko w trybie Conversation.
 
-Rozmowy to opcjonalny pakiet. Zainstaluj **Calls** z **Agents → Agent organizer** (organizator agentów). Jeśli katalog poprosi o ponowne uruchomienie, zatrzymaj aplikację Marinara Engine i uruchom ją tak, jak zwykle (zobacz [Instalacja aplikacji Marinara Engine](../INSTALLATION.md)).
+Rozmowy to opcjonalny pakiet. Zainstaluj **Calls** z **Biblioteka → Agenci**. Jeśli katalog poprosi o ponowne uruchomienie, zatrzymaj aplikację Marinara Engine i uruchom ją tak, jak zwykle (zobacz [Instalacja aplikacji Marinara Engine](../INSTALLATION.md)).
 
 Podczas rozmowy postacie z działającym głosem Text to speech (TTS, tekst zamieniany na mówiony dźwięk) mówią na głos. Postacie bez głosu odpowiadają wiadomościami tekstowymi na czacie rozmowy. Zamiast nieruchomego awatara możesz też pokazywać zapętlone klipy wideo postaci wykonane przez AI.
 
 Aplikacja nagrywa mikrofon lub kamerę w twojej przeglądarce. Zależnie od trybu wejścia (niżej) twoja mowa jest zamieniana na tekst na twoim komputerze albo wysyłana do modelu wybranego dla czatu. Odpowiedzi są odtwarzane przez twoją usługę TTS. Gdy rozmowa się kończy, krótkie podsumowanie wraca do czatu Conversation. Pełny zapis rozmowy zostaje w osobnym magazynie rozmów.
 
+## Czego potrzebujesz
+
+- Zainstalowanego pakietu **Calls**.
+- Czatu Conversation z co najmniej jedną postacią i połączenia do modelu, który pisze odpowiedzi.
+- Włączonych opcji **Audio/video calls** i **Call audio pipeline** w ustawieniach czatu.
+- Opcjonalnie: połączenia do zamiany tekstu na mowę, żeby postacie mówiły. Bez niego odpowiadają tekstem.
+- Opcjonalnie: domyślny tryb mikrofonu wymaga jednorazowego pobrania Local Whisper (zobacz [Pobieranie Local Whisper](#download-local-whisper)). Możesz zamiast tego pisać na czacie rozmowy.
+
 ## Skonfiguruj pierwszą rozmowę
+
+Zanim zaczniesz: potrzebujesz czatu Conversation z co najmniej jedną postacią i połączenia do modelu, który pisze odpowiedzi (zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md)).
 
 <a id="what-you-need"></a>
 
@@ -23,7 +33,7 @@ Zanim zaczniesz: zainstaluj **Calls** i otwórz czat Conversation z co najmniej 
 
 Jeśli to nie zadziałało: gdy widzisz komunikat "Conversation call audio is not enabled in Chat settings", przełącznik **Call audio pipeline** jest wyłączony. To ustawienie globalne, więc włączenie go w jednym czacie włącza je dla wszystkich rozmów Conversation.
 
-W nowym czacie najpierw dokończ kreator konfiguracji, a potem otwórz **Chat settings** tego czatu. Ustawienia Calls pokazują się tylko wtedy, gdy pakiet Calls jest zainstalowany.
+W nowym czacie najpierw dokończ stronę konfiguracji, a potem otwórz **Ustawienia czatu** tego czatu. Ustawienia Calls pokazują się tylko wtedy, gdy pakiet Calls jest zainstalowany.
 
 Dwa przełączniki wyglądają podobnie, ale robią co innego:
 
@@ -38,8 +48,8 @@ Główny przełącznik **Commands** w tej samej sekcji musi być włączony, aby
 
 Text to speech decyduje, które postacie mogą mówić i jakim głosem. Pełny opis znajdziesz w [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md). W skrócie:
 
-1. Otwórz **Connections** i kliknij **Voice** w zakładce **Jobs** (zadania).
-2. Wybierz model głosowy albo usługę głosową. Ten wybór włącza syntezę mowy. Konto modelu udostępnia klucz i adres.
+1. Otwórz **Połączenia** i kliknij wiersz **Głos:** w zakładce **Zadania**.
+2. Wybierz model głosowy albo usługę głosową. Ten wybór włącza syntezę mowy. Połączenie modelu udostępnia klucz i adres.
 3. Kliknij ikonę suwaków w wierszu **Voice**, aby otworzyć **Voice settings** (ustawienia głosu).
 4. W **Who speaks** (kto mówi) wybierz **Shared voice** (wspólny głos) albo przypisz postaciom i personom ich własne głosy w **Character and persona voices** (głosy postaci i person). Osobne głosy ułatwiają śledzenie rozmów grupowych.
 5. Kliknij **Preview** (Odsłuchaj), aby sprawdzić, czy słychać dźwięk.
@@ -106,7 +116,7 @@ Soundboard ma cztery wbudowane dźwięki, których nie można usunąć: **Soft C
 
 Ta część jest opcjonalna i zaawansowana. **Character video presence** zastępuje kafelek z nieruchomym awatarem zapętlonym klipem postaci wykonanym przez AI. Domyślnie jest wyłączona. Przełącznik leży w **Chat settings → Agents → Calls**.
 
-Zanim zaczniesz: dodaj konto do generowania wideo w panelu **Połączenia** i ustaw je dla zadania **Wideo** w zakładce **Zadania** albo wybieraj je za każdym razem.
+Zanim zaczniesz: dodaj połączenie do generowania wideo w panelu **Połączenia** i ustaw je dla zadania **Wideo** w zakładce **Zadania** albo wybieraj je za każdym razem.
 
 1. Otwórz edytor postaci lub persony.
 2. Otwórz sekcję **Obrazy**, przejdź do **Sprite'y**, a potem otwórz **Klipy**. **Klipy** pojawiają się tylko wtedy, gdy pakiet Calls jest zainstalowany.
@@ -153,7 +163,7 @@ Jeśli to nie zadziałało: komunikat "This device can't run the local model for
 
 Jeśli Local Whisper słabo radzi sobie z twoim językiem lub akcentem, wyślij głos do innego serwera zamiany mowy na tekst. Działa każdy serwer, który przyjmuje format OpenAI do zamiany mowy na tekst (adres `/audio/transcriptions`), niezależnie od tego, czy uruchamiasz go sam, czy korzystasz z usługi takiej jak OpenAI lub Groq.
 
-1. Otwórz **Connections** i kliknij ikonę suwaków obok **Dictation** (dyktowanie) w zakładce **Jobs**. Znajdziesz tam ustawienia serwera **Speech to text** (zamiana mowy na tekst). Są ukryte, dopóki pakiet Calls nie jest zainstalowany.
+1. Otwórz **Połączenia** i kliknij ikonę suwaków obok **Dyktowanie** w zakładce **Zadania**. Znajdziesz tam ustawienia serwera **Zamiana mowy na tekst**. Są ukryte, dopóki pakiet Calls nie jest zainstalowany.
 2. Wpisz **Server URL**, na przykład `http://localhost:8000/v1`.
 3. Wpisz **API key**, jeśli serwer go wymaga. Jest zapisywany w postaci zaszyfrowanej i pokazywany zamaskowany.
 4. Wpisz nazwę **Model** używaną przez twój serwer. Zostaw puste, aby wysyłać `gpt-transcribe` do OpenAI, a `whisper-1` do każdego innego serwera. OpenAI wyłączy własny model `whisper-1` 26 lutego 2027 roku.
@@ -164,7 +174,7 @@ Gdy pole **Server URL** jest wypełnione, **Mic recording + Local Whisper** wysy
 
 Serwer na tym samym komputerze działa bez zmian. Serwer na innym komputerze w twojej sieci jest odrzucany, chyba że ustawisz `STT_LOCAL_URLS_ENABLED=true` w pliku `.env` (zobacz [Konfiguracja serwera](../CONFIGURATION.md)).
 
-Jeśli to nie zadziałało: przeczytaj komunikat pod przyciskiem **Test**. Komunikat "Could not reach the speech-to-text server" oznacza, że adres jest błędny albo serwer jest wyłączony. Komunikat z nazwą `STT_LOCAL_URLS_ENABLED` oznacza, że serwer jest na innym komputerze. Liczba pochodzi z twojego serwera: 401 zwykle oznacza błędny klucz API, a 404 błędny adres lub nazwę modelu. Jeśli pod **Server URL** widzisz "Calls use Local Whisper, not this server.", kliknij **Use this server**: adres zapisany w starszej wersji może być nadal wyłączony. Jeśli rozmowy nadal używają Local Whisper, zaktualizuj Calls w **Agents → Agent organizer**.
+Jeśli to nie zadziałało: przeczytaj komunikat pod przyciskiem **Testuj**. Komunikat "Could not reach the speech-to-text server" oznacza, że adres jest błędny albo serwer jest wyłączony. Komunikat z nazwą `STT_LOCAL_URLS_ENABLED` oznacza, że serwer jest na innym komputerze. Liczba pochodzi z twojego serwera: 401 zwykle oznacza błędny klucz API, a 404 błędny adres lub nazwę modelu. Jeśli pod **URL serwera** widzisz "Calls use Local Whisper, not this server.", kliknij **Użyj tego serwera**: adres zapisany w starszej wersji może być nadal wyłączony. Jeśli rozmowy nadal używają Local Whisper, zaktualizuj Calls w **Biblioteka → Agenci**.
 
 ## Ustawienia i wartości domyślne
 
@@ -203,12 +213,12 @@ Gdy rozmowa się kończy, w czacie Conversation pojawia się karta. Jej tytuł t
 | Postać pisze zamiast mówić | Sprawdź ustawienia Text to speech i przypisania głosów. Zobacz [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md). |
 | Model źle rozumie moją mowę | Spróbuj **Whisper Base (Multilingual)**, zmniejsz hałas albo użyj **Provider-native audio/video**, jeśli twój model to obsługuje. Dla języka, z którym Whisper radzi sobie słabo, [użyj własnego serwera zamiany mowy na tekst](#use-your-own-speech-to-text-server) i ustaw jego **Language**. |
 | Przycisk kamery lub ekranu jest nieaktywny | Użyj trybu **Provider-native audio/video** i włącz **Camera and screen input**. Twój model musi też przyjmować wejście z kamery lub ekranu. |
-| Postać przestaje odpowiadać w trakcie rozmowy | Sprawdź konto modelu dla tego czatu, a potem znowu wyślij wiadomość na czacie rozmowy. |
+| Postać przestaje odpowiadać w trakcie rozmowy | Sprawdź połączenie modelu dla tego czatu, a potem znowu wyślij wiadomość na czacie rozmowy. |
 | Rozmowa nie działa na moim telefonie | Czat rozmowy otwiera się przyciskiem **Open call chat**. Aby działała mowa, sprawdź konfigurację TTS. Dla mikrofonu obowiązują te same kroki z Local Whisper i uprawnieniami. |
 
 ## Powiązane przewodniki
 
 - [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md)
-- [Konfiguracja modelu Local Model](../connections/local-model.md)
+- [Konfiguracja Sidecar](../connections/local-model.md)
 - [Sprite'y postaci (wyrazy twarzy i całe sylwetki)](../characters/sprites.md)
 - [Tryb Conversation: pierwsze kroki](getting-started.md)

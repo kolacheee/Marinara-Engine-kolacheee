@@ -78,7 +78,7 @@ Marinara 直接在 iPhone 上运行时，有些功能不可用。
 | --- | --- |
 | 内置模型、本地语音转文字和内置语音 | 使用在线服务的账号。 |
 | Claude、ChatGPT 和 Grok 订阅 | 使用 API 密钥。这些订阅需要电脑上的程序。 |
-| 没有手机版的智能体，例如 Calls、Noodle 和 Slurp | 在 **Agent organizer**(智能体管理器) 里查看。它们会标有 **No phone version yet**(暂无手机版)。 |
+| 没有手机版的智能体，例如 Calls、Noodle 和 Slurp | 在 **资料库 → 智能体** 里查看。它们会标有 **暂无手机版**。 |
 | 在 Marinara 里下载角色卡和世界书 | 在 Safari 里下载文件，然后[导入它](../characters/import-export.md#importing-a-character)。 |
 | 制作立绘、去除背景和编辑图片 | 在电脑上做。 |
 | 导入整个 SillyTavern 文件夹 | 逐个导入角色、聊天、预设和世界书。 |
@@ -102,7 +102,7 @@ YouTube 的 Cookie 不会保存在 iPhone 上。停止音乐、选择其他音�
 
 ### 更换应用图标
 
-此设置需要 iOS 16.4 或 iPadOS 16.4 或更高版本。打开 **Settings → Appearance → App style**，在 **App icon**(应用图标) 下选一个。主屏幕会立即显示它，iOS 会弹出一条消息告诉你图标已更换。见 [App icon](../appearance/appearance-settings.md#app-icon)。
+此设置需要 iOS 16.4 或 iPadOS 16.4 或更高版本。打开 **设置 → 外观 → 主题**，在 **应用图标** 下选一个。主屏幕会立即显示它，iOS 会弹出一条消息告诉你图标已更换。见 [App icon](../appearance/appearance-settings.md#app-icon)。
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -139,7 +139,7 @@ Marinara 写回复时，你可以使用其他应用，也可以锁定 iPhone。�
 
 ## 试用预发布版本
 
-发布通道就是应用运行的 Marinara 版本。App Store 中的应用在 Apple 批准后会跟随 **Latest Stable**。在 iPhone 上，其他通道以 TestFlight 构建的形式提供，因为 App Store 应用不能下载自己的新版本。TestFlight 是 Apple 用来在应用上架 App Store 之前进行测试的应用。
+发布通道就是应用运行的 Marinara 版本。App Store 中的应用在 Apple 批准后会跟随 **最新稳定版**。在 iPhone 上，其他通道以 TestFlight 构建的形式提供，因为 App Store 应用不能下载自己的新版本。TestFlight 是 Apple 用来在应用上架 App Store 之前进行测试的应用。
 
 | 通道 | 说明 | 加入 |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ Marinara 写回复时，你可以使用其他应用，也可以锁定 iPhone。�
 2. 在 iPhone 上打开你想要的通道的链接，然后点按 **Accept**(接受)。
 3. 在 TestFlight 中点按 **Install**(安装)。TestFlight 构建会替换你现有的应用，你的数据会保留。
 
-只加入一个通道。如果加入两个，TestFlight 会安装较新的那个构建。要查看你在使用哪个通道，请打开 **Settings → Advanced → App Version**(设置 → 高级 → 服务器与更新)，找到 **Release Channel**(发布通道)。要回到 **Latest Stable**，请在 Marinara Engine 上架 App Store 后从那里安装。
+只加入一个通道。如果加入两个，TestFlight 会安装较新的那个构建。要查看你在使用哪个通道，请打开 **设置 → 高级 → 应用版本**，找到 **发行通道**。要回到 **最新稳定版**，请在 Marinara Engine 上架 App Store 后从那里安装。
 
 > **警告：** 通道可能会以 App Store 版本无法打开的更新存储格式保存你的数据。加入之前，请[给数据留一份副本](#keep-a-copy-of-your-data)。
 
@@ -175,7 +175,7 @@ iPhone 自带的备份，无论是在 iCloud 里还是在电脑上，都包含�
 iPhone 到 iPhone 的传输和整个 iPhone 的备份也会带上你的数据。请先用 **Download backup** 做一份备份，并留着旧 iPhone，直到你在新 iPhone 上看到自己的聊天。在新 iPhone 上，有两样东西可能需要你处理：
 
 - **API 密钥。** iPhone 到 iPhone 的传输和电脑上的加密备份会带上它们。iCloud 备份只会在制作它的那部 iPhone 上恢复它们。在另一部 iPhone 上，Marinara 会显示 **Some API keys are needed again**(有些 API 密钥需要重新填写)，并列出账号名称。
-- **智能体。** **Agent organizer**(智能体管理器) 会显示“Not downloaded on this device. Get it again to use it.”（未下载到此设备）。请重新下载它们。它们的数据还在。
+- **智能体。** **资料库 → 智能体** 会显示“Not downloaded on this device. Get it again to use it.”（未下载到此设备）。请重新下载它们。它们的数据还在。
 
 <a id="move-your-data-over-from-another-marinara"></a>
 

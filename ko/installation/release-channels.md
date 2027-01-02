@@ -33,7 +33,7 @@
 
 ### ui/kolacheee 또는 Staging/UAT로 바꾸기
 
-1. **Settings → Advanced → Server & updates**(설정 → 고급 → 서버 및 업데이트)를 열고 **Release channel**(릴리스 채널)을 찾습니다.
+1. **Settings → Advanced → Updates**(설정 → 고급 → 업데이트)를 열고 **Release channel**(릴리스 채널)을 찾습니다.
 2. **ui/kolacheee** 또는 **Staging/UAT**를 고릅니다. 아래 줄에 그 채널이 무엇인지 나옵니다.
 3. **Switch channel**(채널 바꾸기)을 클릭한 다음, 앱의 질문에서 **Accept**(수락)를 클릭합니다.
 4. **Restart now**(지금 다시 시작)를 클릭합니다. 다음에 앱을 시작할 때 바꾸려면 **Later**(나중에)를 클릭합니다.
@@ -96,7 +96,7 @@ Apple이 승인하면 App Store에서 Marinara Engine을 설치합니다. 그때
 ### 설정에서 바꾸기
 
 1. Marinara를 실행하는 컴퓨터에서 `http://127.0.0.1:7860`을 엽니다.
-2. **Settings → Advanced → Server & updates**(설정 → 고급 → 서버 및 업데이트)를 열고 **Release channel**(릴리스 채널)을 찾습니다.
+2. **Settings → Advanced → Updates**(설정 → 고급 → 업데이트)를 열고 **Release channel**(릴리스 채널)을 찾습니다.
 3. **ui/kolacheee**, **Staging/UAT**, **Latest stable** 중 하나를 고릅니다.
 4. **Switch to**(다음으로 바꾸기)와 채널 이름이 적힌 버튼을 클릭합니다. 작업하는 동안 버튼에 **Switching…**(바꾸는 중…)이 표시됩니다.
 5. "Update applied successfully. Please relaunch the app to use the new version."(업데이트를 적용했습니다. 새 버전을 쓰려면 앱을 다시 시작하세요) 메시지가 나올 때까지 기다립니다. 그러면 Marinara가 멈춥니다. 런처로 다시 시작하세요.

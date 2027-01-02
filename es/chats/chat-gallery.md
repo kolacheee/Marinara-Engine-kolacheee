@@ -14,9 +14,9 @@ En la parte superior de la sección, los botones de acción aparecen solo cuando
 - **Selfie**: genera un selfie de un personaje en el modo Conversation.
 - **Background** (Fondo): pinta y aplica un fondo para la escena actual. Consulta [Fondos creados por Illustrator](../media/scene-backgrounds.md#paint-a-background-now).
 - **Video**: crea un video de escena a partir de la última ilustración. En el modo Conversation, envía en su lugar un mensaje de video de un personaje; consulta [Mensajes de video](../conversation/selfies.md#video-messages).
-- **Create storyboard** (Crear storyboard): genera fotogramas clave para el último turno de Game Mode o el último episodio completado de Roleplay cuando Storyboard está activo.
+- **Crear storyboard**: genera fotogramas clave para el último turno de Game Mode o el último episodio completado de Roleplay cuando Storyboard está activo.
 - **Browse Images** (Explorar imágenes): abre un explorador de imágenes guardadas para insertarlas.
-- **View storyboard** (Ver storyboard): abre el último storyboard de Game Mode.
+- **Ver storyboard**: abre el último storyboard de Game Mode.
 
 Debajo de los botones está la zona **Subir imágenes**. Arrastra imágenes a esa zona para agregar tus propias imágenes a la Gallery de este chat.
 

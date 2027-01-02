@@ -6,25 +6,25 @@ Estas plantillas solo afectan a las imágenes y los videos, salvo las dos planti
 
 Un sprite es una pieza de arte del personaje, como una expresión o una pose. Un storyboard es un conjunto de fotogramas ilustrados de un turno de Game mode o de un episodio de Roleplay terminado.
 
-Antes de empezar: los Prompt overrides solo importan para las funciones que generan imágenes o video, y esas funciones necesitan primero una cuenta de generación de imágenes o de video. Sin una, la plantilla nunca se usa. Consulta [Proveedores de generación de imágenes y configuración](image-providers.md) y [Generación de video de escena](scene-video.md).
+Antes de empezar: los Prompt overrides solo importan para las funciones que generan imágenes o video, y esas funciones necesitan primero una conexión de generación de imágenes o de video. Sin una, la plantilla nunca se usa. Consulta [Proveedores de generación de imágenes y configuración](image-providers.md) y [Generación de video de escena](scene-video.md).
 
 ## Encontrar los editores
 
-Abre **Settings → Images & video → Prompt overrides** (Configuración → Imágenes y video → Anulaciones de prompt). Haz clic en el título de un editor para expandirlo.
+Las plantillas de imágenes y video están en dos lugares:
 
-| Editor | Plantillas que cubre |
+| Dónde | Plantillas que cubre |
 | --- | --- |
-| **Video prompt templates** (Plantillas de prompt de video) | Videos de escena de Game y de la galería, mensajes de video de Conversation, clips de personaje de Conversation call, retratos animados de expresiones. |
-| **Image prompt templates** (Plantillas de prompt de imagen) | Selfies de Conversation, retratos de NPC (personaje no jugador) de Game, arte de escena, prompts de storyboard, la plantilla **Noodle post image**, las imágenes de los botones **Generate with AI** (Generar con IA) de los editores y otros constructores de imágenes. |
+| **Biblioteca → Configuraciones de chat → Ajustes de imagen → Prompts** | Selfies de Conversation, retratos de NPC de Game, arte de escena, prompts de storyboard, ilustraciones de ubicaciones de Maps, la plantilla **Imagen de publicación de Noodle**, las imágenes de **Generar con IA** de los editores y otros constructores de imágenes. |
+| **Configuración → Medios → Anulaciones de prompts** (**Anulaciones del prompt de generación de video**) | Videos de escena de Game y de la galería, mensajes de video de Conversation, clips de personaje para llamadas de Conversation y retratos animados de expresiones. Hasta que se instale el agente Illustrator, la pestaña **Medios** solo ofrece descargarlo. |
 
 ## Editar una plantilla
 
 1. Abre un editor.
-2. Elige una plantilla en **Prompt to customize** (Prompt para personalizar). La lista depende del editor.
+2. Elige una plantilla en **Prompt registrado**. La lista depende del editor.
 3. Revisa la etiqueta de estado que está a su lado y lee la descripción breve bajo el menú desplegable.
 4. En **Available variables** (Variables disponibles), haz clic en un chip de variable para insertarla. Las variables se ven así: `${charName}`.
 5. Edita el texto en el cuadro **Template** (Plantilla).
-6. Revisa **Preview with example values** (Vista previa con valores de ejemplo) para ver cómo rellena Marinara la plantilla.
+6. Revisa **Vista previa procesada**. Rellena tu plantilla con valores de ejemplo.
 7. Corrige cualquier aviso de **Unknown variables** (Variables desconocidas). Un nombre que no está en la lista **Available variables** no se rellena.
 8. Haz clic en **Save** (Guardar).
 
@@ -38,7 +38,7 @@ Ves "Prompt override saved" (Anulación del prompt guardada), y la etiqueta camb
 
 ## Conservar una plantilla sin usarla
 
-Desactiva **Use custom template** (Usar plantilla personalizada), debajo de la vista previa, y haz clic en **Save**. Marinara usa la plantilla integrada, conserva tus cambios y muestra **Custom paused**.
+Desactiva **Aplicar esta anulación**, debajo de la vista previa. Su ayuda dice "Desactívalo para mantener la plantilla guardada sin usarla." Marinara sigue usando la plantilla integrada y la etiqueta muestra **Personalizada en pausa**.
 
 ## Volver a la plantilla integrada
 

@@ -49,7 +49,7 @@ Le GM modifie une fiche avec `[sheet: who="Name" op="…"]`. Les opérations qu'
 
 ## Un combat, de bout en bout
 
-Quand **Combat preference** (préférence de combat) est sur **Narrated** (racontées), le GM raconte le combat dans l'histoire et rien du code ci-dessous ne s'exécute. Tout autre combat se joue selon l'un des styles ci-dessous, choisi par l'ensemble de règles et le réglage **Combat preference** de la partie :
+Quand **Préférence de combat** est sur **Narrated** (raconté), le GM raconte le combat dans l'histoire et rien du code ci-dessous ne s'exécute. Avec un ensemble de règles qui possède un bloc `combat`, `narrated-round.service.ts` lance d'abord les dés de chaque round et inscrit les dégâts sur les fiches. Tout autre combat se joue selon l'un des styles ci-dessous, choisi par l'ensemble de règles et le réglage **Préférence de combat** de la partie :
 
 | Ensemble de règles | Style | Serveur |
 | --- | --- | --- |

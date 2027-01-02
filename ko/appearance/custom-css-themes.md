@@ -10,7 +10,7 @@
 
 ## 테마 위치
 
-**Library → Settings → Appearance**(라이브러리 → 설정 → 모양)를 열고 섹션 목록에서 **CSS themes**(CSS 테마)를 클릭하세요. 클래식 레이아웃에서는 **Settings → Addons → Theme Library**(설정 → 애드온 → 테마 라이브러리)에 있습니다.
+**Library → Settings → Appearance**(라이브러리 → 설정 → 모양)를 열고 섹션 목록에서 **CSS themes**(CSS 테마)를 클릭하세요. 클래식 레이아웃에서는 **Settings → Addons → Theme library**(설정 → 애드온 → 테마 라이브러리)에 있습니다.
 
 이 섹션에는 다음 항목이 있습니다.
 
@@ -162,7 +162,7 @@ Marinara를 실행하는 컴퓨터에서는 시크릿이 필요 없습니다. �
 - **Font**와 **Shape**는 다른 값을 고르기 전까지 스타일을 따릅니다(**Preset font**(프리셋 폰트), **Preset shape**(프리셋 모양)).
 - **Border & buttons color**(테두리 및 버튼 색상)는 윤곽선과 버튼 아이콘의 색을 바꿉니다. 아이콘은 그라데이션의 첫 색을 사용합니다.
 - **Background color**(배경 색상)는 버튼, 창, 펼치는 섹션, 편집 가능한 필드를 채웁니다.
-- **Text Color**(텍스트 색상)는 위젯 글자의 색을 바꿉니다. 그라데이션은 제목과 라벨에 나타나고, 편집 가능한 필드는 첫 색을 사용합니다.
+- **Text color**(텍스트 색상)는 위젯 글자의 색을 바꿉니다. 그라데이션은 제목과 라벨에 나타나고, 편집 가능한 필드는 첫 색을 사용합니다.
 
 각 색상에는 단색을 고르는 색상 선택기와 그라데이션 옵션이 있습니다. 컨트롤 옆의 **Reset color**(색상 초기화)를 누르면 다시 스타일의 라이트 모드나 다크 모드 색상을 따릅니다. 장식 문양은 원래 색을 유지합니다.
 
@@ -176,7 +176,7 @@ Marinara를 실행하는 컴퓨터에서는 시크릿이 필요 없습니다. �
 | **Use widget shape in chat**(프리셋 모양 적용) | 프레임 모양. Roleplay 메시지(클래식 및 비주얼 노벨), Game 대화 상자, 입력란, 컨트롤에 적용됩니다. Conversation 메시지는 원래 모양을 유지합니다. |
 | **Use widget colors in chat**(프리셋 색상 적용) | 해당 영역의 테두리, 배경, 글자 색상. Conversation 메시지도 포함합니다. 사용자 지정 색상과 그라데이션도 적용됩니다. 따옴표 안의 대사는 각 캐릭터나 페르소나에 지정된 Dialogue Highlight Color를 그대로 유지합니다. 에이전트의 스타일 카드처럼 HTML로 된 메시지는 자체적으로 지정한 글자 색상을 유지합니다. |
 
-기록 버튼인 **Load More**(더 불러오기)와 **Show older**(이전 보기)도 다른 채팅 컨트롤처럼 이 스위치를 따릅니다. Game Mode에서는 스위치가 부가 발언, HUD 위젯, 지도 패널, 캐릭터 시트, 로그, 인벤토리, 전투 패널과 팝업 창에도 적용됩니다. Professor Mari가 이 영역의 사용자 지정 테마를 만들어 줄 수도 있습니다.
+기록 버튼인 **Load more**(더 불러오기), **Show older**(이전 보기), **Show newer**(최신 보기)도 다른 채팅 컨트롤처럼 이 스위치를 따릅니다. Game Mode에서는 스위치가 부가 발언, HUD 위젯, 지도 패널, 캐릭터 시트, 로그, 인벤토리, 전투 패널과 팝업 창에도 적용됩니다. Professor Mari가 이 영역의 사용자 지정 테마를 만들어 줄 수도 있습니다.
 
 사용자 지정 테마로 스타일을 덮어쓸 수도 있습니다. [채팅 창과 드로어 꾸미기](#styling-chat-windows-and-drawers)의 창 및 드로어 변수는 스타일의 색상보다 우선합니다. 창 글꼴에는 `--mari-window-font-family`, 섹션 모서리에는 `--mari-drawer-radius`를 사용하고, 제목 장식을 숨기려면 `--mari-window-ornament: none`을 사용하세요. 스타일 장식을 모두 없애려면 먼저 **Default**를 고르세요.
 
@@ -197,7 +197,7 @@ Marinara에는 사용자 지정 CSS를 넣는 방법이 두 가지 있으며, �
 
 ## CSS 변수 참조
 
-테마 편집기에는 펼칠 수 있는 **CSS Variable Reference**(CSS 변수 참조) 항목이 있습니다. 이 항목을 클릭하면 덮어쓸 수 있는 가장 쓸모 있는 변수를 볼 수 있습니다. 테마는 `:root` 블록에서 이 변수들의 값을 정하는 방식으로 앱의 모양을 바꿉니다. 참조 목록에 나오는 변수는 다음과 같습니다.
+테마 편집기에는 펼칠 수 있는 **CSS variable reference**(CSS 변수 참조) 항목이 있습니다. 이 항목을 클릭하면 덮어쓸 수 있는 가장 쓸모 있는 변수를 볼 수 있습니다. 테마는 `:root` 블록에서 이 변수들의 값을 정하는 방식으로 앱의 모양을 바꿉니다. 참조 목록에 나오는 변수는 다음과 같습니다.
 
 | 변수 | 적용 대상 |
 | --- | --- |
@@ -284,7 +284,7 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 - `data-drawer`는 드로어의 이름이며 예를 들면 `chat-name`입니다. `roleplay-agents`나 `conversation-agents`처럼 채팅 모드로 시작하는 이름도 있습니다. 트래커는 `tracker-world`, `tracker-persona`, `tracker-characters`, `tracker-quests`, `tracker-inventory`, `tracker-custom`, `agent-activity`를 사용합니다.
 - `data-presentation`은 컴퓨터 창에서 `"window"`, 휴대폰 패널에서 `"sheet"`입니다.
 - 창이 고정되거나 잠겨 있으면 `data-pinned`와 `data-locked`는 `"true"`입니다.
-- `data-window-control`은 제목 표시줄 버튼의 이름으로 `"pin"`, `"lock"`, `"close"`, `"put-back"`을 사용합니다. 눌린 고정이나 잠금 버튼에는 `aria-pressed="true"`도 있습니다.
+- `data-window-control`은 제목 표시줄 버튼의 이름으로 `"pop-out"`, `"pin"`, `"lock"`, `"close"`, `"put-back"`을 사용합니다. 눌린 고정이나 잠금 버튼에는 `aria-pressed="true"`도 있습니다.
 - `data-chat-settings-control`은 Chat settings의 추가 제목 표시줄 버튼을 구분합니다. `"reset-view"`, `"favorite-layout"`, `"tracker-panel"`입니다. 현재 배치가 저장한 즐겨찾기와 같으면 핀 아이콘이 채워지고 `aria-pressed="true"`가 됩니다.
 - 각 크기 조절 손잡이의 `data-edge`는 `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"`, `"sw"`입니다.
 - 열린 드로어의 `.mari-drawer__header` 안에 있는 토글 버튼에는 `aria-expanded="true"`가 있습니다.
@@ -296,7 +296,7 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 - 버블에는 해당 창의 `data-window`와 `data-minimized="true"`가 있습니다. 예를 들면 `.mari-window-bubble[data-window="control:volume"]`입니다. 컨트롤 창의 이름은 `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>`, `control:beholder:<package>`입니다. 버블을 끌고 있는 동안 `data-dragging`은 `"true"`입니다. 최소화한 World State 트래커처럼 아이콘 대신 실시간 요약을 보여 주는 버블에는 `data-banner="true"`가 있으며, 요약 너비만큼 넓어집니다.
 - 잠긴 버블에는 `data-locked="true"`가 있으며 Chat settings 버튼도 마찬가지입니다. 창을 열 수는 있지만, 창의 잠금을 풀기 전까지 옮길 수 없습니다. `.mari-window-bubble[data-locked="true"]`로 이 버튼의 모양을 구분할 수 있습니다.
 - 휴대폰에서는 창과 조금 더 큰 버블에 모두 `data-presentation="sheet"`가 있습니다. Tracker panel의 버블은 `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`입니다.
-- Chat settings 버튼도 버블입니다. `.mari-window-bubble[data-chat-settings-button]`이며 Chat settings가 열려 있으면 `data-open="true"`가 있습니다.
+- Chat settings 버튼도 버블입니다. `.mari-window-bubble[data-chat-settings-button]`이며 Chat settings가 열려 있으면 `data-open="true"`가 있습니다. **Chat settings in the top bar**를 켜면 휴대폰에서는 대신 상단 바 버튼으로 표시됩니다. 이 버튼에도 같은 두 속성이 있지만 클래스는 없습니다.
 - 밖으로 꺼낸 섹션은 원래 창을 가리키는 `data-drawer-host`가 있는 버블로 최소화됩니다. 그 창의 **Put back**(되돌려 놓기) 버튼은 `[data-window-control="put-back"]`입니다.
 
 ### 변수
@@ -413,7 +413,7 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 | Conversation 메시지(글꼴과 색상만 적용) | `.mari-chat-style-conversation` |
 | 상자 없는 Conversation 메시지 텍스트 | `.mari-chat-style-text` |
 | Calls와 Conversation 그룹 컨트롤을 포함한 채팅 컨트롤 | `.mari-chat-style-control` |
-| 기록 버튼: **Load More**, **Show older**, **Show newer**(최신 보기), **Latest**(최신), Game 로그의 **Older**, **All**(전체), **Show more older logs**. `.mari-chat-style-control`도 함께 붙습니다 | `.mari-chat-history-pager` |
+| 기록 버튼: **Load more**, **Show older**(Professor Mari의 채팅), **Show newer**(최신 보기), **Latest**(최신), Game 로그의 **Older**, **All**(전체), **Show more older logs**. `.mari-chat-style-control`도 함께 붙습니다 | `.mari-chat-history-pager` |
 | 에이전트의 스타일 카드처럼 HTML로 된 메시지. **Use widget colors in chat**을 켜도 그 안에서 지정한 글자 색상은 유지됩니다 | `.mari-html-content` |
 
 | 변수 | 제어 대상 |

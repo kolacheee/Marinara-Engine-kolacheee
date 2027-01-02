@@ -33,7 +33,7 @@ Aplikacja na komputer przychodzi z kanałem **Latest stable**. Kanał zmieniasz 
 
 ### Przełączanie na ui/kolacheee lub Staging/UAT
 
-1. Otwórz **Settings → Advanced → Server & updates** (Ustawienia → Zaawansowane → Serwer i aktualizacje) i znajdź **Release channel** (kanał wydań).
+1. Otwórz **Ustawienia → Zaawansowane → Aktualizacje** i znajdź **Kanał wydań**.
 2. Wybierz **ui/kolacheee** lub **Staging/UAT**. Wiersz pod spodem mówi, czym jest ten kanał.
 3. Kliknij **Switch channel** (zmień kanał), a potem **Accept** (akceptuj) w pytaniu aplikacji.
 4. Kliknij **Restart now** (uruchom ponownie teraz) albo **Later** (później), aby przełączyć się przy następnym uruchomieniu aplikacji.
@@ -96,7 +96,7 @@ Dotyczy to aplikacji Marinara zainstalowanej przez `start.bat`, `start.sh` lub T
 ### Przełączanie w ustawieniach
 
 1. Otwórz Marinarę pod adresem `http://127.0.0.1:7860` na komputerze, na którym działa.
-2. Otwórz **Settings → Advanced → Server & updates** (Ustawienia → Zaawansowane → Serwer i aktualizacje) i znajdź **Release channel** (kanał wydań).
+2. Otwórz **Ustawienia → Zaawansowane → Aktualizacje** i znajdź **Kanał wydań**.
 3. Wybierz **ui/kolacheee**, **Staging/UAT** lub **Latest stable**.
 4. Kliknij **Switch to** (przełącz na) z nazwą kanału. W trakcie przycisk pokazuje **Switching…** (przełączanie…).
 5. Poczekaj na komunikat „Update applied successfully. Please relaunch the app to use the new version.” (aktualizacja zastosowana, uruchom aplikację ponownie, aby użyć nowej wersji). Marinara się wtedy zatrzymuje. Uruchom ją ponownie swoim programem uruchamiającym.

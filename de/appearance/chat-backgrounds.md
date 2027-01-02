@@ -42,7 +42,7 @@ In der Auswahl des Chats nutzt du ein Bild für diesen Chat, indem du darauf tip
 
 ### Einen Hintergrund importieren
 
-1. Suche im Fenster **Background Library** neben dem Suchfeld **Import Backgrounds** (Hintergründe importieren).
+1. Suche im Fenster **Hintergrundbibliothek** neben dem Suchfeld **Hintergründe importieren**.
 2. Tippe oder klick darauf und wähle Bilddateien aus. Du kannst mehrere auf einmal wählen. Am Computer kannst du Dateien auch darauf ziehen.
 3. Warte. Solange der Import läuft, zeigt das Feld **Importing…** an.
 
@@ -55,7 +55,7 @@ Jede Datei muss JPG, PNG, GIF, WebP oder AVIF sein und darf bis zu 20 MB groß s
 - **Search backgrounds** (Hintergründe suchen) filtert nach Name, Tag oder Herkunft. Eine Zählzeile zeigt, wie viele Treffer es gibt, etwa „3 of 20 backgrounds“. Ein Klick auf das X im Feld leert die Suche.
 - **Sort backgrounds** (Hintergründe sortieren) bietet **Manual order** (manuelle Reihenfolge), **A-Z**, **Z-A**, **Newest** und **Oldest**. Bei **Manual order** ziehst du die Bilder in die gewünschte Reihenfolge oder drückst auf einem fokussierten Bild <kbd>Alt</kbd>+<kbd>Pfeil nach oben</kbd> oder <kbd>Alt</kbd>+<kbd>Pfeil nach unten</kbd>.
 - Die Ordner-Chips **All folders** (alle Ordner), **Favorites** (Favoriten) und **Unfiled** (ohne Ordner) sowie je ein Chip pro Ordner filtern nach Ordner.
-- Unter den Tags hebt **All** alle Tag-Filter auf. Klapp **Tags** auf und wähle ein oder mehrere Tags (Schlagwörter). Ein Bild passt, wenn es eines der gewählten Tags hat.
+- Unter Tags hebt **Alle** die Tag-Filter auf. Klapp **Tags** auf und wähle einen oder mehrere Tags. Bei **Alle (UND)**, dem Standard, muss ein Bild jeden gewählten Tag haben. Bei **Beliebig (ODER)** reicht einer.
 
 - **Versionen** (die Schaltfläche mit den Ebenen) erscheint, sobald die Bibliothek Wetter- oder Tageszeitversionen eines Bildes enthält. Ist es aus, stehen diese Versionen unter ihrem einfachen Bild. Ist es an, ist jede ein eigenes Bild im Raster mit eigenem Menü **⋯**. Siehe [Von Illustrator erstellte Hintergründe](../media/scene-backgrounds.md).
 
@@ -84,7 +84,7 @@ Während Bilder gelesen werden, zeigt die obere Leiste **Working**. Klick darauf
 
 Ordner sortieren die Bibliothek, ohne die Bilddateien zu verschieben oder auszublenden.
 
-1. Klick auf **New Folder** (Neuer Ordner), gib einen Namen ein und klick auf **Add** (Hinzufügen).
+1. Klick auf **Neuer Ordner**, gib einen Namen ein und klick auf **Hinzufügen**.
 2. Tippe bei einem Bild auf die Schaltfläche **Move to folder** (in Ordner verschieben) und wähle den Ordner. Oder zieh das Bild auf einen Ordner-Chip. Auf Handy oder Tablet hältst du das Bild gedrückt und ziehst es dann.
 3. Um ein Bild zurückzuholen, zieh es auf **Unfiled**.
 4. Wähle einen Ordner-Chip, um die Schaltflächen Stift (**Rename folder**, Ordner umbenennen) und Papierkorb (**Delete folder**, Ordner löschen) einzublenden.
@@ -132,12 +132,12 @@ War es der aktuelle Chat-Hintergrund oder der Standard-Hintergrund für Roleplay
 
 Der Standard-Hintergrund für Roleplay ist das Bild, mit dem jeder neue Roleplay-Chat startet.
 
-1. Suche das Bild im Fenster **Background Library**.
+1. Suche das Bild im Fenster **Hintergrundbibliothek**.
 2. Klick auf sein Stecknadel-Symbol (**Set as default for new Roleplay chats**, als Standard für neue Roleplay-Chats festlegen).
 
 Auf dem Vorschaubild erscheint die Beschriftung **Default**. Um das rückgängig zu machen, klick erneut auf die Stecknadel dieses Bilds oder auf **Reset Roleplay default** (Roleplay-Standard zurücksetzen) über dem Raster. Diese Schaltfläche erscheint nur, wenn dein Standard vom mitgelieferten abweicht.
 
-## Background Blur
+## Hintergrundunschärfe
 
 **Hintergrundunschärfe** zeichnet den Hintergrund hinter dem Chat weich, damit der Text besser lesbar ist. Die Einstellung gilt für Hintergründe in allen Chat-Modi.
 

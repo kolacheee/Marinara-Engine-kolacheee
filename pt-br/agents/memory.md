@@ -4,16 +4,22 @@ Todo modelo de IA só consegue ler uma quantidade limitada de texto de cada vez,
 
 ## Qual recurso de memória usar?
 
-Comece pelo **Memory recall**. Ele funciona sem nenhuma configuração extra, porque Marinara pode usar um modelo de embeddings embutido, no seu computador. Acrescente os resumos quando os chats ficarem muito longos.
+Comece pelo **Recuperação de memórias**. Ele funciona sem nenhuma configuração extra, porque a **Marinara's own search** roda no seu computador (exceto nas versões Lite e no Android). Acrescente os resumos quando os chats ficarem muito longos.
 
 | Recurso | O que ele faz | Funciona em |
 | --- | --- | --- |
 | **Memory recall** | Procura, nas mensagens antigas que não cabem mais no prompt, os trechos relacionados ao que você acabou de dizer e os acrescenta. | Todos os modos |
-| **Chat summary** | Substitui as mensagens antigas por recapitulações curtas. | Roleplay |
-| **Automatic summarization** | Resume cada dia e depois cada semana. Sempre ativada. | Conversation |
-| [**Advanced memory recall**](advanced-memory.md) | Gerencia em conjunto o histórico atual, os resumos de cena e os trechos recuperados. Opcional. | Roleplay e Game mode |
+| **Resumos** (Roleplay) | Substitui as mensagens antigas por recapitulações curtas. | Roleplay |
+| **Resumos** (Conversation) | Resume cada dia e depois cada semana. Sempre ativada. | Conversation |
+| [**Recuperação avançada de memórias**](advanced-memory.md) | Gerencia em conjunto o histórico atual, os resumos de cena e os trechos recuperados. Opcional e usado no lugar do Memory recall. | Roleplay e Game mode |
 
-O Memory recall e os resumos fazem trabalhos diferentes e podem rodar juntos. O Game mode tem o Memory recall e, se você quiser, o Advanced memory recall (veja [No Game mode](advanced-memory.md#in-game-mode)). Ele não tem um recurso de resumo próprio.
+O Memory recall e os resumos fazem trabalhos diferentes e podem rodar juntos. O Memory recall e o Advanced memory recall não podem, então são uma única escolha em **Configurações do chat → Recuperação de memórias**: **Memória** pode ser **Desativada**, **Simples** ou **Avançada**.
+
+- **Simples** é o Memory recall: recupera mensagens antigas relacionadas e as acrescenta ao prompt.
+- **Avançada** é o Advanced memory recall: cria e atualiza memórias para Roleplays longos. Só aparece em Roleplay e Game mode. Os chats de Conversation oferecem **Desativada** e **Simples**.
+- **Desativada** não recupera nada.
+
+A troca mantém as memórias preparadas por qualquer uma das opções. O Game mode tem o Memory recall e, se você quiser, o Advanced memory recall (veja [No Game mode](advanced-memory.md#in-game-mode)). Ele não tem um recurso de resumo próprio.
 
 Os agentes baixáveis [Long-Term Memory](built-in-agents.md#long-term-memory) e [Memory Nag](built-in-agents.md#memory-nag) são pacotes separados com seus próprios cofres de memória.
 
@@ -25,33 +31,33 @@ O Memory recall usa embeddings. Um embedding é uma impressão digital numérica
 
 1. Abra um chat e clique em **Chat settings** (configurações do chat).
 2. Localize a seção **Memory recall**.
-3. Ative **Enable memory recall** (ativar o Memory recall).
+3. Defina **Memória** como **Simples**.
 
-A configuração vale para cada chat. Ela fica ativada por padrão nos chats de Conversation e nos chats de Roleplay ou Game que têm uma cena ativa. Nos outros chats, ela fica desativada por padrão.
+A configuração vale para cada chat. Ela começa em **Simples** nos chats de Conversation e nos chats de Roleplay ou Game que têm uma cena ativa. Nos outros chats, ela começa em **Desativada**.
 
-Enquanto o Memory recall está desativado, Marinara não cria blocos novos para o chat, a menos que um dos agentes personalizados dele os leia. Os blocos que já existem são mantidos. Quando você o ativa, Marinara põe tudo em dia em segundo plano e cria blocos com as mensagens escritas enquanto ele estava desativado. Você pode continuar conversando. Em um chat longo, isso leva um momento. Se você usa uma conta para embeddings, essas mensagens antigas são enviadas a esse serviço.
+Enquanto **Memória** não está em **Simples**, Marinara não cria blocos novos para o chat, a menos que um dos agentes personalizados dele os leia. Os blocos que já existem são mantidos. Quando você escolhe **Simples**, Marinara põe tudo em dia em segundo plano e cria blocos com as mensagens escritas nesse intervalo. Você pode continuar conversando. Em um chat longo, isso leva um momento. Se você usa uma conexão para embeddings, essas mensagens antigas são enviadas a esse serviço.
 
-Se não funcionou: o Memory recall precisa de uma fonte de embeddings (próxima seção). Se você não definir nenhuma, Marinara usa o modelo embutido, então a maioria das pessoas pode pular essa seção. Confira se a seção **Memory recall** aparece. Algumas versões em contêiner, conhecidas como Marinara Lite, desativam o recurso por completo.
+Se não funcionou: o Memory recall precisa de uma fonte de embeddings (próxima seção). Se você não definir nenhuma, Marinara usa a **Marinara's own search**, então a maioria das pessoas pode pular essa seção. Confira se a seção **Recuperação de memórias** aparece. Algumas versões em contêiner, conhecidas como Marinara Lite, desativam o recurso por completo.
 
 <a id="set-the-embedding-source-optional"></a>
 
 ### Definir a fonte de embeddings (opcional)
 
-O Memory recall precisa de um modelo que crie as impressões digitais. Se você não definir nada, Marinara usa o modelo de embeddings embutido (veja abaixo), que é a resposta simples para a maioria das pessoas. Para usar um serviço, defina-o em uma conta, não nas configurações do chat.
+O Memory recall precisa de um modelo que crie as impressões digitais. Se você não definir nada, Marinara usa a **Marinara's own search** (veja abaixo), que é a resposta simples para a maioria das pessoas. Para usar um serviço, defina-o em uma conta, não nas configurações do chat.
 
-Antes de começar: você precisa de uma conta que ofereça embeddings. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
+Antes de começar: você precisa de uma conexão que ofereça embeddings. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
 1. Abra **Connections** (Conexões) e clique no modelo para abrir **Edit model** (editar modelo).
 2. Clique em **More** (mais) e localize **Semantic search (embeddings)** (busca semântica por embeddings).
 3. Digite o nome de um modelo de embeddings, por exemplo `text-embedding-3-small`.
 4. Opcional: defina **Embedding endpoint URL** (URL do endpoint de embedding) para mudar o endereço.
-5. Opcional: use **Embedding provider** (provedor de embeddings) para emprestar a chave e o endereço de outra conta. **Same as this provider** (o mesmo deste provedor) mantém os desta conta.
+5. Opcional: use **Conexão de embedding** para emprestar a chave e o endereço de outra conexão. **A mesma desta conexão** mantém os desta conexão.
 
-Alguns serviços não oferecem embeddings. Nesse caso, Marinara pede que você escolha uma conta dedicada a embeddings, como uma compatível com OpenAI, a Google ou o modelo embutido.
+Alguns serviços não oferecem embeddings. Nesse caso, Marinara pede que você escolha uma conexão dedicada a embeddings, como uma compatível com OpenAI, a Google ou o modelo embutido.
 
-Para usar uma única fonte em todo lugar, escolha-a na tarefa **Embeddings**, na aba **Jobs** (tarefas) de **Connections**. As contas sem um modelo de embeddings próprio passam a usá-la. A configuração própria de uma conta continua tendo prioridade.
+Para usar uma única fonte em todo lugar, escolha-a na tarefa **Embeddings**, na aba **Tarefas** de **Conexões** (**Tarefas ›** abaixo de **Modelo principal**). As conexões sem um modelo de embeddings próprio passam a usá-la. A configuração própria de uma conexão continua tendo prioridade.
 
-Sem uma conta de embeddings e sem um padrão em **Embeddings**, Marinara recorre a um modelo de embeddings embutido. Ele é baixado uma única vez e roda no seu computador, sem chave de API. Veja [Como configurar o Built-in model](../connections/local-model.md).
+Sem uma conexão de embeddings e sem um padrão em **Embeddings**, Marinara recorre à **Marinara's own search**: um modelo pequeno baixado uma única vez, quando é necessário pela primeira vez, que roda no seu computador sem chave de API. Ele não roda nas versões Lite nem no Android. Para resultados melhores, especialmente fora do inglês, baixe o modelo de embedding embutido em **Biblioteca → Conexões → Neste dispositivo → Embeddings**. Ele roda no programa instalado pelo download do [Sidecar](../connections/local-model.md).
 
 A mesma configuração alimenta a busca semântica dos lorebooks, então você a configura uma vez para os dois.
 
@@ -86,7 +92,7 @@ Memory recall recupera apenas mensagens que já não estão no prompt. Enquanto 
 - As mensagens deixadas de fora pelo **Limite de mensagens de contexto** contam como fora do prompt.
 - As lembranças importadas de outro chat podem ser recuperadas a qualquer momento.
 
-Para permitir que a recuperação escolha qualquer mensagem anterior, ative **Recuperar mensagens do chat inteiro** abaixo de **Enable memory recall**. As lembranças passam a repetir com frequência mensagens que já estão no prompt. As repetições custam tokens e, como as lembranças ficam antes do histórico do chat e mudam a cada turno, o cache de prompt do serviço não consegue reutilizar o histórico.
+Para permitir que a recuperação escolha qualquer mensagem anterior, ative **Recuperar mensagens do chat inteiro** que aparece abaixo de **Memória** enquanto ela está em **Simples**. As lembranças passam a repetir com frequência mensagens que já estão no prompt. As repetições custam tokens e, como as lembranças ficam antes do histórico do chat e mudam a cada turno, o cache de prompt do serviço não consegue reutilizar o histórico.
 
 As memórias recuperadas entram logo antes do histórico do chat. Para posicioná-las você mesmo, adicione um marcador **Memory recall** ao preset do chat. Veja [Ordenar seções para o cache de prompt](../prompts/presets.md#order-sections-for-prompt-caching). Em um prompt de Conversation, a macro `{{memories}}` define a posição delas.
 
@@ -94,17 +100,19 @@ A prévia ao vivo de [Espiar o prompt](../chats/peek-prompt.md) não executa o M
 
 ### Como o Memory recall se comporta
 
-- Marinara cria blocos em segundo plano depois de cada resposta enquanto **Enable memory recall** está ativado. Com ele desativado, só cria blocos quando o chat usa um [agente personalizado](custom-agents.md) que tem **Access vectors and embeddings** (Acessar vetores e embeddings) e a fonte **Recalled memories** (memórias recuperadas).
+- Marinara cria blocos em segundo plano depois de cada resposta enquanto **Memória** está em **Simples**. Caso contrário, só cria blocos quando o chat usa um [agente personalizado](custom-agents.md) que tem **Acessar vetores e embeddings** e a fonte **Memórias recuperadas**.
 - Um bloco só é criado depois de pelo menos 5 mensagens novas.
 - Correspondências fracas são ignoradas, então a recuperação pode não trazer nada mesmo quando existem memórias. As memórias recuperadas usam no máximo 15% da janela de contexto.
 - Depois que você troca o modelo de embeddings, os blocos antigos deixam de corresponder. Reconstrua-os.
 - Excluir as mensagens de um chat também exclui os blocos dele.
 
-## Chat summary (Roleplay)
+<a id="summaries-in-roleplay"></a>
 
-O Chat summary comprime as mensagens antigas em recapitulações curtas, chamadas de entradas de resumo. Cada entrada pode ser escrita pela IA ou por você, e cada uma pode ser ativada ou desativada. Ele existe só nos chats de Roleplay.
+## Resumos em Roleplay
 
-Abra **Chat settings** e expanda **Chat summary**, abaixo de **Lorebooks**. No computador, você pode abri-lo em uma janela própria. Veja [Abrir uma seção em uma janela própria](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window).
+Em Roleplay, a seção **Resumos** comprime as mensagens antigas em recapitulações curtas, chamadas de entradas de resumo. Cada entrada pode ser escrita pela IA ou por você, e cada uma pode ser ativada ou desativada.
+
+Abra **Configurações do chat** e expanda **Resumos**, abaixo de **Lorebooks**. No computador, você pode abri-lo em uma janela própria. Veja [Abrir uma seção em uma janela própria](../chats/windows-and-layouts.md#pop-a-section-out-into-its-own-window).
 
 ### Criar uma entrada de resumo
 
@@ -124,14 +132,16 @@ O painel **Automatic summaries** (resumos automáticos) mantém os resumos em di
 1. Ative **Enabled** (ativado).
 2. Defina em **Every** quantas mensagens, suas e da IA, passam entre um resumo e outro. O padrão é 5. A faixa vai de 1 a 200.
 3. Defina **Read behind** como a quantidade de respostas mais recentes da IA que um resumo deve esperar. O padrão é 1: a resposta mais recente é resumida quando a próxima chega, para que dar swipe nela nunca altere uma resposta já coberta por um resumo. 0 inclui a resposta mais recente. A faixa vai de 0 a 20.
-4. Opcional: clique em **Backfill summary** (preencher resumos) para resumir um chat antigo que nunca teve resumos. Aparece uma barra de progresso. Clique em **Stop** (parar) para encerrar antes do fim.
+4. Opcional: clique em **Resumir mensagens antigas** para resumir um chat antigo que nunca teve resumos. Aparece uma barra de progresso. Clique em **Parar** para encerrar antes do fim.
 
-Cada resumo automático cobre apenas mensagens que nenhum resumo cobre ainda. A contagem começa depois da mensagem mais recente coberta por qualquer resumo, então, após um **Backfill** ou um resumo que você criou, o próximo resumo automático espera a quantidade de mensagens novas definida em **Every**. Em um chat sem resumos, o primeiro resumo automático cobre apenas as mensagens mais recentes. Use **Backfill summary** para o restante.
+Cada resumo automático cobre apenas mensagens que nenhum resumo cobre ainda. A contagem começa depois da mensagem mais recente coberta por qualquer resumo, então, após **Resumir mensagens antigas** ou um resumo que você criou, o próximo resumo automático espera a quantidade de mensagens novas definida em **A cada**. Em um chat sem resumos, o primeiro resumo automático cobre apenas as mensagens mais recentes. Use **Resumir mensagens antigas** para o restante.
+
+**Combinar resumos antigos automaticamente** fica desativado por padrão. Ative e defina **Quando houver mais de** (começa em 10, de 2 a 100). Quando um novo resumo automático faz o chat ultrapassar essa quantidade de resumos ativados fora dos capítulos, todos eles, exceto o mais recente, viram um **Capítulo**, usando o **Prompt de combinação**. O capítulo mantém, em ordem, as mensagens cobertas pelas entradas antigas e mostra uma tag **Capítulo** na lista. Os capítulos são mantidos como foram escritos: combinações posteriores não os alteram, para que os eventos iniciais não sejam resumidos várias vezes e percam detalhes. Só quando os próprios capítulos ultrapassam a mesma quantidade é que todos, exceto o mais recente, são combinados, o que exige um chat longo. Isso ocorre logo depois que o novo resumo é salvo, no momento em que o bloco de resumo já muda, para não interromper o cache de prompt mais uma vez. Se a combinação falhar, as entradas ficam como estão.
 
 ### Prompt, provedor e tamanho da saída do resumo
 
 - **Summary prompt** (prompt de resumo): escolha um prompt salvo na lista. **Edit** abre os prompts para você mudar as instruções que a IA usa, adicionar um com **New template** (novo modelo) ou duplicar, editar e excluir os salvos. Os modelos de prompt são globais: escolher um em um chat de Roleplay muda o prompt de todos os chats de Roleplay.
-- **Summary provider** (provedor de resumos): a conta que escreve os resumos. Ele usa primeiro a sua conta padrão dos agentes e, depois, a do próprio chat.
+- **Provedor do resumo**: a conexão que escreve os resumos. Ele usa primeiro a sua conexão padrão dos agentes e, depois, a do próprio chat.
 - **Maximum output size** (tamanho máximo da saída): o comprimento máximo de um resumo. O padrão é 4096 tokens. A faixa vai de 1 a 32768.
 
 ### Fontes de contexto
@@ -154,7 +164,7 @@ Como as opções de exibição abaixo, elas valem para todos os chats de Rolepla
 - **Recent message tail**: mantém visível esta quantidade das mensagens mais recentes, mesmo com a ocultação ativada. O padrão é 10. Qualquer número inteiro a partir de 0 funciona. Com 0, todo o lote resumido fica oculto. Valores mais altos deixam os prompts maiores e mais caros.
 - **Collapse hidden messages**: muda a aparência das mensagens ocultas na transcrição.
 
-A cauda de mensagens recentes limita as mensagens resumidas. Uma mensagem resumida mais antiga que a cauda fica de fora do prompt na hora, antes mesmo que o próximo resumo a oculte. Uma mensagem mais antiga que ainda não é coberta por nenhum resumo continua sendo enviada, porque deixá-la de fora faria com que ela se perdesse. Quando há mensagens assim, o Chat summary mostra, abaixo de **Recent message tail**, quantas são. Clique em **Backfill summary** para resumi-las.
+A cauda de mensagens recentes limita as mensagens resumidas. Uma mensagem resumida mais antiga que a cauda fica de fora do prompt na hora, antes mesmo que o próximo resumo a oculte. Uma mensagem mais antiga que ainda não é coberta por nenhum resumo continua sendo enviada, porque deixá-la de fora faria com que ela se perdesse. Quando há mensagens assim, Resumos mostra, abaixo de **Cauda de mensagens recentes**, quantas são. Clique em **Resumir mensagens antigas** para resumi-las.
 
 Com **Remover mensagens antigas em blocos** ativado (Configurações do chat → Parâmetros avançados), a cauda conta para trás a partir da mensagem mais recente coberta por um resumo, em vez da mensagem mais recente. As mensagens resumidas só saem do prompt no turno em que um novo resumo é salvo, então o início do histórico do chat fica igual entre os resumos e o cache de prompt continua reutilizando esse histórico. Veja [Remover mensagens antigas em blocos](../prompts/generation-parameters.md#drop-old-messages-in-steps).
 
@@ -232,14 +242,16 @@ As mensagens restantes que uma entrada excluída ocultava voltam a aparecer, com
 
 Em um chat em grupo mesclado, uma única resposta fala por todos os personagens. Uma parte de uma entrada escrita para determinados personagens, como `{{#if char == "Kaito"}}…{{/if}}`, é mantida para todos os personagens a quem ela se aplica e marcada com quem a conhece, por exemplo "known only to Kaito". Partes que só o **Narrator** (narrador) do Advanced memory recebe ficam de fora. Em chats em grupo em que os personagens respondem um de cada vez e em chats com um só personagem, cada personagem lê as entradas como antes, e o Narrator lê todas as partes.
 
-## Automatic summarization (Conversation)
+<a id="summaries-in-conversation"></a>
+
+## Resumos em Conversation
 
 Os chats de Conversation resumem cada dia do calendário e depois juntam as semanas concluídas em um resumo semanal. O prompt então inclui só os resumos semanais, os resumos diários da semana atual e as mensagens de hoje. Isso roda sozinho e não pode ser desativado.
 
 ### Editar os resumos
 
 1. Abra um chat de Conversation e clique em **Chat settings**.
-2. Localize **Automatic summarization**.
+2. Localize **Resumos**.
 3. Clique em **Edit summaries** (editar resumos).
 
 A janela lista primeiro as semanas e depois os dias que ainda não foram combinados em uma semana. Expanda uma entrada para editar o texto de **Summary** (resumo) e as linhas de **Key details** (detalhes principais).
@@ -284,21 +296,20 @@ O Advanced memory recall é um modo opcional que gerencia em conjunto a janela d
 
 | Problema | Solução |
 | --- | --- |
-| O Memory recall não recupera nada | Confira se há uma fonte de embeddings configurada. Se os blocos mostram **Embedding unavailable**, defina um modelo em **Semantic search (embeddings)** ou use o modelo embutido. Veja [Como configurar o Built-in model](../connections/local-model.md). |
-| Os blocos mostram **Waiting for vector** | Dê tempo a eles. As impressões digitais são criadas depois das respostas enquanto **Enable memory recall** está ativado. |
+| O Memory recall não recupera nada | Confira se há uma fonte de embeddings configurada. Se os blocos mostram **Embedding indisponível**, defina um modelo em **Busca semântica (embeddings)** ou use o modelo embutido. Veja [Como configurar o Sidecar](../connections/local-model.md). |
+| Os blocos mostram **Aguardando o vetor** | Dê tempo a eles. As impressões digitais são criadas depois das respostas enquanto **Memória** está em **Simples**. |
 | Nada parece relacionado | A recuperação só acrescenta memórias bem relacionadas. Não acrescentar nada é normal. |
 | Memory recall não acrescenta nada enquanto o chat é curto | É esperado. A recuperação acrescenta apenas mensagens que não cabem mais na janela de contexto. Veja [O que o Memory recall acrescenta](#what-memory-recall-adds). |
 | A recuperação piorou depois de trocar de modelo de embeddings | Clique em **Re-vectorize all** em **Memories for this chat**. |
-| Os resumos não são gerados | O chat precisa de uma conta de texto que funcione. O Chat summary usa o **Summary provider**. Se nenhuma funcionar, a geração é pulada. |
+| Os resumos não são gerados | O chat precisa de uma conexão de texto que funcione. Os **Resumos** de Roleplay usam o **Provedor do resumo**. Se nenhuma funcionar, a geração é pulada. |
 | Os resumos da IA nunca aparecem | **Review agent outputs** pode estar esperando a sua aprovação. |
-| Um resumo está travado | Resumos com falha são tentados de novo depois de um intervalo. Use **Backfill summary** (Roleplay) ou **Backfill** (Conversation). |
+| Um resumo está travado | Resumos com falha são tentados de novo depois de um intervalo. Use **Resumir mensagens antigas** (Roleplay) ou **Preencher o que falta** (Conversation). |
 
 Para outros problemas, veja [Solução de problemas do Marinara Engine](../TROUBLESHOOTING.md).
 
 ## Guias relacionados
 
-- [Advanced memory recall](advanced-memory.md)
-- [Como configurar o Built-in model](../connections/local-model.md)
+- [Como configurar o Sidecar](../connections/local-model.md)
 - [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md)
 - [Conversation mode: primeiros passos](../conversation/getting-started.md)
 - [Roleplay mode: primeiros passos](../roleplay/getting-started.md)

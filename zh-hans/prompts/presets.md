@@ -2,7 +2,7 @@
 
 预设是一份保存下来的提示词蓝图。提示词就是 Marinara 每次回复时发给模型的那段文字。预设决定里面放哪些内容、按什么顺序放：你的指令、角色卡、用户角色、聊天记录、世界书条目等等。用 **Preset editor**(预设编辑器) 做一个预设，然后把它指派给聊天。
 
-预设负责组装 **Roleplay**(角色扮演) 聊天的提示词。**Conversation**(对话模式) 和 **Game**(游戏模式) 聊天则改用单独一个提示词输入框（见 [Conversation 和 Game 聊天](#conversation-and-game-chats)）。预设本身不需要 API 密钥，但要把提示词发出去，仍然需要一个能用的账号。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
+预设从各个分区组装 **角色扮演** 聊天的完整提示词。**对话** 和 **游戏** 聊天也使用预设，但只采用其中一段提示词：Conversation 提示词或 Game 提示词（编辑器中的 **对话模式** 和 **游戏模式** 输入框），以及它的 **参数**。这就是开始 Conversation 聊天时选择的 **预设**。见 [Conversation 和 Game 聊天](#conversation-and-game-chats)。预设本身不需要 API 密钥，但要把提示词发出去，仍然需要一个能用的连接。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
 
 ## 把预设指派给聊天
 
@@ -25,55 +25,85 @@
 
 ## 新建预设
 
-1. 从顶栏打开 **Presets** 面板。
-2. 点击 **Add**(添加)（加号图标），**Create preset**(创建预设) 窗口打开。
+1. 打开 **资料库 → 预设**。资料库在右侧。
+2. 点击 **新建预设**。一个尚未保存的新预设会作为页面打开。
 3. 填写 **Name**(名称)。这一项必填。想的话再填一个 **Description**(描述)。
-4. 点击 **Create**(创建)。预设会在 **Preset editor** 里打开。
-5. 在 **Sections**(小节) 选项卡里搭建提示词。
+4. 点击顶部的 **保存**。在此之前不会保存任何内容。预设会在 **预设编辑器** 中打开，使用默认的提示词顺序。
+5. 在左侧的 **提示词顺序** 下搭建提示词。
 6. 如果在其他选项卡里改了什么，点击右上角的 **Save**(保存)。
 
 **Sections**(分段) 选项卡会自动保存：编辑分段、分组和变量时随改随存。在其他选项卡里，改动后要点 **Save**。**Revert**(还原) 会回到上次保存的状态。如果带着未保存的改动离开编辑器，Marinara 会替你保存。
 
-要导出预设，点击顶栏的 **More**(更多，三个点)，再点击 **Export preset**(导出预设)。如果有未保存的改动，Marinara 会先让你保存。要删除预设，点击 **More**，再点击 **Delete preset**(删除预设)。
+要导出预设，打开顶部的 **⋯** 菜单，选择 **导出**。如果有未保存的改动，Marinara 会先让你保存。要生成 SillyTavern 可以导入的文件，在同一菜单里选择 **导出为 SillyTavern 格式**。见[导出为 SillyTavern 格式](#export-for-sillytavern)。要删除预设，打开顶部的 **⋯** 菜单，选择 **删除预设**。经典布局中，导出是向上箭头图标（提示文字为 **导出预设**），删除是垃圾桶图标。
 
-## Presets 面板
+<a id="export-for-sillytavern"></a>
 
-面板有四个选项卡：**Prompts**(提示词)、**Regexes**(正则)、**Tools**(工具) 和 **Profiles**(方案)。每个选项卡顶部都有相同的一排按钮和搜索框。在 **Prompts** 选项卡中，用 **Add** 新建预设，或用 **Import / Export**(导入 / 导出) 加载 `.json` 或 `.zip` 文件，或把预设保存为文件。要一次移动、导出或删除多个预设，点击 **More actions**(更多操作，搜索框旁边的三个点)，再点击 **Select presets**(选择预设)。**Select all**(全选) 会勾选搜索结果中的每个预设。**Regexes** 选项卡存放[正则脚本](../extending/regex-scripts.md#manage-your-scripts)，**Tools** 选项卡存放[自定义工具](../extending/custom-tools.md)，**Profiles** 选项卡存放[聊天设置方案](../chats/settings-profiles.md#the-profiles-tab)。
+### 导出为 SillyTavern 格式
+
+**导出为 SillyTavern 格式** 会把预设保存为 SillyTavern 聊天补全预设。在 SillyTavern 的 **AI Response Configuration** 面板中导入它。文件会保留：
+
+- 提示词顺序、每条提示词的角色、开关状态和深度注入；
+- XML 或 Markdown 包装，写入提示词文本。分组会变成一条开头提示词和一条结尾提示词，包住其中的提示词；
+- Character、Persona、World Info、Chat Examples 和聊天历史标记，转换为 SillyTavern 自己的标记；
+- `{{POV}}` 等预设变量，填入预设的默认选择；
+- temperature、Top P、Top K、Min P、各项惩罚和助手预填；
+- 关联到预设的正则脚本。
+
+SillyTavern 没有对应位置的标记会省略，例如聊天摘要、记忆召回和智能体数据。**导出**（Marinara 自己的文件）会保留全部内容。
+
+## 预设页面
+
+**资料库 → 预设** 用表格列出预设，列名为 **描述**、**分区**、**作者**、**默认** 和 **更新时间**。顶部有 **导入**（载入 `.json` 文件）和 **新建预设**。**全部** / **默认** 可以缩小列表范围，搜索旁的 **标签** 只显示带有所选标签的预设（导入的预设带有 **已导入** 和来源标签，例如 **ST**），**列表** / **图库** 切换视图，排序菜单提供 **最近编辑**、**A 到 Z**、**Z 到 A** 和 **我的顺序**。点击预设即可打开。
+
+整理预设：
+
+- 行末的 **⋯** 菜单（或右键点击该行）有 **复制**、**移至文件夹**、**导出**、**导出为 SillyTavern 格式**、**选择** 和 **删除**。**复制** 会建立一个可编辑的副本并打开，可以用来定制内置预设。默认预设不能删除。
+- 把一行拖到另一行上方或下方，即可自定义顺序。排序菜单会切换到 **我的顺序**。
+- **新建文件夹**（标题旁的文件夹图标）用来给预设分组。把预设拖到文件夹上，或使用 **移至文件夹**。
+- **删除** 会把你创建的预设移到 **最近删除**，确认消息里有 **撤销**。可在 30 天内从那里恢复。删除内置预设则会恢复其默认值。见[最近删除](../chats/managing-chats.md#recently-deleted)。
+- **选择**（标题旁的勾选图标）可以选中多个预设，再从底部操作栏 **移至文件夹**、**导出**（一个 `marinara-presets.zip`）或 **删除**。
+
+正则脚本有自己的页面：[资料库 → 正则脚本](../extending/regex-scripts.md)；自定义工具也一样：[资料库 → 自定义工具](../extending/custom-tools.md)。
+
+## 经典布局中的预设面板
+
+面板有四个选项卡：**提示词**、**正则表达式**、**工具** 和 **聊天方案**。每个选项卡顶部都有相同的一排按钮和搜索框。在 **提示词** 选项卡中，用 **添加** 新建预设，或用 **导入 / 导出** 加载 `.json` 或 `.zip` 文件，或把预设保存为文件。要一次移动、导出或删除多个预设，点击 **更多操作**（搜索框旁边的三个点），再点击 **选择预设**；**全选** 会勾选搜索结果中的每个预设。**正则表达式** 选项卡存放正则脚本，见[正则脚本](../extending/regex-scripts.md#manage-your-scripts)。**工具** 选项卡存放自定义工具，见[自定义工具](../extending/custom-tools.md)。**聊天方案** 选项卡存放聊天方案，见[聊天方案](../chats/settings-profiles.md#the-chat-setups-tab)。
 
 - **Search presets**(搜索预设) 用来筛选列表。
 - 排序菜单的选项有 **Manual order**(手动排序)、**A-Z**、**Z-A**、**Newest** 和 **Oldest**、**Most tokens**(Token 数从多到少) 和 **Fewest tokens**(Token 数从少到多)。大小按启用的小节本身的文本估算，也就是预设每次都会发送的指令。角色、世界书、聊天历史等标记小节按聊天填充，因此不计入大小。每行都会显示估算值。选 **Manual order** 时，可以拖动一行，或者在获得焦点的行上按 <kbd>Alt</kbd>+<kbd>Up</kbd> 或 <kbd>Alt</kbd>+<kbd>Down</kbd>。在触屏上，长按一行就能把它拿起来。
 - **New folder**(新建文件夹) 用来给预设分组。把预设拖到文件夹上就能移进去，双击文件夹或在触屏上连点两下可以给它改名。文件夹里还可以再放文件夹，见[嵌套文件夹](../characters/library-organization.md#folders-inside-folders)。
 
-每一行显示名称、包装格式、小节数量和作者。加了星标的默认预设会带一个 **DEFAULT** 标记。点击一行就能打开它。
+每一行显示名称、包装格式、小节数量和作者。默认预设会带一个 **默认** 标记。点击一行就能打开它。
 
-### 让 Presets 面板浮动（电脑）
+## 预设编辑器的页面
 
-点击面板标题栏里的 **Float Presets**(让 Presets 浮动)（画中画按钮），或者用力拖动标题栏，就能让面板在你工作旁边的独立窗口里打开。拉宽后，每个选项卡的列表会把行分成两列显示，窗口特别宽时分成三列。移动、停靠和关闭的方式和 Settings 一样：见[让面板浮在你的工作旁边](../chats/windows-and-layouts.md#float-a-panel-beside-your-work-computer)。
+编辑器左栏在 **预设** 下列出预设的各个页面，下方的 **提示词顺序** 列出它的分区。点击页面或分区，即可在右侧打开。手机上，编辑器会打开同一组页面的列表，其中 **概览** 叫作 **详情**。经典布局中，这些页面是顶部的选项卡，**提示词顺序** 对应 **分区** 选项卡。
 
-## Preset editor 的选项卡
-
-| 选项卡 | 内容 |
+| 页面 | 内容 |
 | --- | --- |
 | **Overview**(总览) | 名称、作者、描述、图片和包装格式。 |
-| **Parameters**(参数) | 初始生成设置。见[生成参数](generation-parameters.md)。 |
-| **Sections** | 提示词的结构，由块和标记搭成。 |
+| **模式提示词** | Conversation 和 Game 聊天用的模式提示词，以及 **游戏故事设置**。对应经典布局的 **提示词** 选项卡。 |
+| **变量** | 预设的变量。见[预设变量](preset-variables.md)。 |
 | **Prompts** | Conversation 和 Game 聊天用的模式提示词。 |
 | **Regex**(正则) | 关联到这个预设的正则脚本，以及 **Scoped regex default**(限定正则默认模式)。见[正则脚本](../extending/regex-scripts.md)。 |
+| **提示词顺序** | 提示词的结构，由块和标记搭成。见[小节与标记](#sections-and-markers)。 |
 
-### Overview 选项卡
+### 总览
 
 - **Name** 是显示在 **Presets** 面板里的标题。
 - **Description** 是简短的说明。
 - **Wrap format**(包装格式) 决定各个小节怎么格式化（见[包装格式](#wrap-formats)）。
 - **Author**(作者) 是可选的创作者名字，分享预设时很有用。
+- **标签** 用于预设页面的 **标签** 筛选。输入标签后按 Enter，或点击标签上的 **×** 移除它。
 
 两张只读卡片显示 **Sections** 和 **Groups**(分组) 的数量。
 
-### Prompts 选项卡
+### 模式提示词
 
 - **Conversation mode**(对话模式) 是一个文本框，用来写这个预设的 Conversation 提示词。留空就用内置提示词。
 - **Roleplay mode**(角色扮演模式) 在这里不能编辑。Roleplay 用的是你的 **Sections** 组装出来的提示词。
 - **Game mode**(游戏模式) 是一个文本框，用来写这个预设的 Game 提示词。留空就用内置提示词。
+- **游戏故事设置** 会把故事风格、暴力程度和内容边界带入 Game mode。见[游戏故事设置](#game-story-settings)。
 
 <a id="game-story-settings"></a>
 
@@ -81,12 +111,12 @@
 
 预设可以把故事风格、暴力程度和内容边界带入 Game mode，不必每局游戏都重新设置。见[故事风格、暴力程度和内容边界](../game/story-settings.md#story-style-violence-and-content-boundaries)。
 
-1. 在 **Prompts** 选项卡的 **Game story settings**(游戏故事设置) 下，开启 **Bring story settings to games that use this preset**(将故事设置带入使用此预设的游戏)。
+1. 在 **模式提示词** 页面的 **游戏故事设置** 下，开启 **将故事设置带入使用此预设的游戏**。
 2. 选择 **Story style**(故事风格) 和 **Violence**(暴力程度)。**Follow rating**(跟随分级) 会让每局游戏的暴力程度保持为其分级的默认值。
 3. 可选：填写 **Content boundaries**(内容边界)，每行一项。
 4. 点击 **Save**。
 
-在设置向导或 **Chat settings → Prompt preset**(聊天设置 → 提示词预设) 中为游戏选择预设后，游戏就会采用该预设的故事风格和暴力程度。预设的内容边界会添加到游戏已有的边界中，不会移除游戏自身的任何边界。之后再编辑预设，不会改变已经选用它的游戏。复制、导出或导入预设时，这项设置会一并保留。
+在设置页面或 **聊天设置 → 提示词预设** 中为游戏选择预设后，游戏就会采用该预设的故事风格和暴力程度。预设的内容边界会添加到游戏已有的边界中，不会移除游戏自身的任何边界。之后再编辑预设，不会改变已经选用它的游戏。复制、导出或导入预设时，这项设置会一并保留。
 
 <a id="edit-marinaras-universal-preset"></a>
 
@@ -103,13 +133,13 @@
 
 如果某次更新带来了这个预设的新版本，只有在你没有编辑过这个预设时，Marinara 才会应用新版本。如果编辑过，你的改动会保留，用 **Restore defaults** 就能换上新版本。
 
-这个预设只提供提示词文字，不提供生成参数，所以它的 **Parameters** 选项卡里没有任何设置。它旧版保存的采样、推理、格式和 Token 设置会被忽略，改用你的模型设置、聊天覆盖值和应用默认值。
+这个预设只提供提示词文字，不提供生成参数，所以它的 **参数** 页面里没有任何设置。它旧版保存的采样、推理、格式和 Token 设置会被忽略，改用你的连接设置、聊天覆盖值和应用默认值。
 
 <a id="sections-and-markers"></a>
 
 ## 小节与标记
 
-**Sections** 选项卡就是搭建提示词的地方。小节自上而下依次拼接。
+**提示词顺序** 就是搭建提示词的地方。小节自上而下依次拼接。
 
 1. 点击 **Add section**(添加小节)。
 2. 选 **Prompt block**(提示词块)、某个标记或某个智能体小节。列表按小节插入的内容分组，搜索框可以按名称或描述查找小节。**In preset**(预设内) 会显示预设里已有的小节。
@@ -135,7 +165,7 @@
 五个较少用到的标记：
 
 - **Current scene summary**(当前场景摘要) 和 **Recalled scenes**(召回的场景) 用来放置 Advanced memory recall(高级记忆功能) 生成的摘要。没有 **Recalled scenes** 标记时，它们会出现在聊天记录之前。见[Advanced memory recall](../agents/advanced-memory.md#preset-placement)。
-- **Others' public faces**(其他角色的公开形象) 用来放置 Individual 模式的 Roleplay 群聊中其他角色的公开形象，前提是开启了 **Others' public faces**。把它放在 **Character info** 或 **Persona** 旁边，可以让角色信息集中在一起。没有这个标记或标记被隐藏时，它们会紧跟在第一条系统消息之后。见[群聊](../chats/group-chats.md)。
+- **其他角色的公开摘要** 用来放置 Individual 模式的 Roleplay 群聊中其他角色的公开摘要，前提是开启了 **其他角色的公开摘要**。把它放在 **角色信息** 或 **人设** 旁边，可以让角色信息集中在一起。没有这个标记或标记被隐藏时，它们会紧跟在第一条系统消息之后。见[群聊](../chats/group-chats.md)。
 - **Current wardrobe**(当前衣橱) 用来放置说明此聊天中每个角色穿着什么的备注。没有这个标记时，它会紧跟在聊天历史之后。隐藏标记即可省略备注。见[创建和编辑角色](../characters/creating-and-editing-characters.md)。
 - **ID macro cards**(ID 宏卡片) 用来放置你在双大括号里写上角色卡 ID、引入提示词的那些角色卡。没有这个标记时，它们会放在默认位置。见[提示词宏](macros.md)。
 
@@ -164,7 +194,7 @@
 
 分组把若干小节装进同一个容器。
 
-1. 在 **Sections** 选项卡里点击 **Groups**，再点 **New group**(新建分组)。
+1. 在 **提示词顺序** 下点击 **分组**，再点 **新建组**。
 2. 点击分组名字可以改名。
 3. 展开某个小节，在它的 **Group**(分组) 下拉菜单里选中这个分组。
 
@@ -175,13 +205,13 @@
 每个小节的编辑区里都有一项 **Position**(位置)。
 
 - **Ordered (in sequence)**(按顺序) 让小节待在列表里它所处的位置。一般都选这个。
-- **Depth (from end of chat)**(从聊天末尾算起的深度) 按 **Depth**(深度) 数值，把小节放在从聊天末尾往前数指定条消息的位置。深度为 0 表示放在最后一条消息之后。希望模型在最新消息附近看到的提醒，就用它。
+- **深度（从聊天末尾起算）** 按 **深度** 数值，把小节放在从聊天末尾往前数指定条消息的位置。深度为 0 表示放在最后一条消息之后。希望模型在最新消息附近看到的提醒，就用它。**后处理消息** 设为 **合并同角色消息**（默认）时，以这种方式放置或放在 **聊天记录** 之后的 System 分区，会放进它前面的那条消息里发送，无论那条消息来自你还是 AI。
 
 <a id="wrap-formats"></a>
 
 ## 包装格式
 
-**Overview** 选项卡上的 **Wrap format** 决定每个小节怎么包装。
+**概览** 页面上的 **包裹格式** 决定每个小节怎么包装。
 
 | 格式 | 结果 |
 | --- | --- |
@@ -197,7 +227,7 @@ XML 适合大多数模型。只有某个模型在没有标签时回答得更好�
 
 ## Conversation 和 Game 聊天
 
-这些聊天不从 Sections 组装提示词，而是用一条模式提示词。在 **Chat settings** 里，**Prompt preset** 一节有一个 **Prompt source**(提示词来源) 下拉菜单，列出你的预设。它初始显示 **Default conversation prompt**(默认对话提示词) 或 **Default game prompt**(默认游戏提示词)；一个预设都没有时，显示 **No presets available**。打开 Conversation 聊天时，**Presets** 面板里没有把预设添加到聊天的按钮。
+这些聊天不从 Sections 组装提示词，而是用一条模式提示词，取自预设的 **对话模式** 或 **游戏模式** 输入框；输入框为空时用内置提示词。新建对话页面的 **预设** 选择器用来选择它，之后可以在聊天设置里修改。在 **聊天设置** 里，**提示词预设** 一节有一个 **提示词来源** 下拉菜单，列出你的预设。它初始显示 **默认对话提示词** 或 **默认游戏提示词**；一个预设都没有时，显示 **没有可用预设**。打开 Conversation 聊天时，**预设** 面板里没有把预设添加到聊天的按钮。
 
 下拉菜单下方有一个标记，显示提示词来自哪里。
 
@@ -226,7 +256,7 @@ Game 聊天还提供更多控件。**Story style**、**Violence**、**Content bo
 - **判定块和预设变量。** 判定分支发生变化，或判定改变了变量值，都会让服务商无法复用从该位置开始的提示词。前面没有变化的部分仍然可以复用。见[判定块与提示词缓存](#decision-blocks-and-prompt-caching)。
 - **裁剪后的聊天历史。** 如果 **Limit context messages**(限制上下文消息数) 每轮都丢掉最早的一条消息，历史的开头就会每轮变化。见[分批丢弃旧消息](generation-parameters.md#drop-old-messages-in-steps)。
 
-在直连 Anthropic 的账号上开启 **Enable prompt caching**(启用提示词缓存) 时，Marinara 会在系统提示词末尾，以及从最新消息往前数 **Cache depth**(缓存深度) 条消息的位置（默认为 5 条）标记缓存点。历史之前的改动可能让系统提示词缓存点和后面的历史失效。改动在历史缓存点之后，则可能保留已缓存的部分。见服务商当前的 [Anthropic 提示词缓存指南](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)或 [OpenAI 提示词缓存指南](https://developers.openai.com/api/docs/guides/prompt-caching)。
+在直连 Anthropic 的账号上开启 **启用提示词缓存** 时，Marinara 会在系统提示词末尾，以及从最新消息往前数 **缓存深度** 条消息的位置（默认为 5 条）标记缓存点。历史之前的改动可能让系统提示词缓存点和后面的历史失效。改动在历史缓存点之后，则可能保留已缓存的部分。聊天有摘要时，第三个缓存点会放在 **过去事件** 之前：保存新摘要的那一轮会重新发送 Past Events 和历史，而它前面的系统提示词仍从缓存读取。OpenRouter 的 Claude 模型也会使用这个缓存点。见服务商当前的 [Anthropic 提示词缓存指南](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)或 [OpenAI 提示词缓存指南](https://developers.openai.com/api/docs/guides/prompt-caching)。
 
 <a id="decision-blocks-and-prompt-caching"></a>
 
@@ -248,7 +278,7 @@ Game 聊天还提供更多控件。**Story style**、**Violence**、**Content bo
 
 **Recent history** 在列表中它所在的位置插入最新的聊天消息，**Chat history** 则插入较早的消息。放在两个标记之间的小节会出现在较早和较新的消息之间。故事过程中会变化的细节，比如场景发生在哪里、谁在场，都可以放在这里。始终不变的细节仍放在 **Chat history** 上方。
 
-1. 在 **Sections** 选项卡里点击 **Add section**，再点 **Recent history**。它会紧接着放在 **Chat history** 后面。
+1. 在 **提示词顺序** 下点击 **添加分区**，再点 **近期历史**。它会紧接着放在 **聊天记录** 后面。
 2. 展开它，设置 **Recent messages**(近期消息数)。默认值为 4。
 3. 把会变化的小节，比如 **Lorebook marker**(世界书标记) 或智能体小节，拖到 **Chat history** 和 **Recent history** 之间。
 
@@ -292,6 +322,6 @@ Game 聊天还提供更多控件。**Story style**、**Violence**、**Content bo
 - [预设变量](preset-variables.md)
 - [提示词宏](macros.md)
 - [生成参数](generation-parameters.md)
-- [设置方案](../chats/settings-profiles.md)
+- [聊天方案](../chats/settings-profiles.md)
 - [聊天设置总览](../chats/chat-settings.md)
 - [Peek prompt：查看 AI 收到的内容](../chats/peek-prompt.md)

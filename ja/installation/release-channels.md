@@ -33,7 +33,7 @@
 
 ### ui/kolacheeeまたはStaging/UATに切り替える
 
-1. **Settings → Advanced → Server & updates**(設定 → 詳細 → サーバーと更新)を開き、**Release channel**(リリースチャンネル)を探します。
+1. **設定 → 詳細設定 → アップデート**を開き、**リリースチャンネル**を探します。
 2. **ui/kolacheee** か **Staging/UAT** を選びます。その下の行に、そのチャンネルの説明が出ます。
 3. **Switch channel**(チャンネルを切り替え)をクリックし、アプリの確認で **Accept**(承認)をクリックします。
 4. **Restart now**(今すぐ再起動)をクリックします。次にアプリを起動したときに切り替えるなら **Later**(後で)をクリックします。
@@ -96,7 +96,7 @@ Appleの承認後に、App StoreからMarinara Engineをインストールしま
 ### 設定で切り替える
 
 1. Marinaraを動かしているコンピューターで、`http://127.0.0.1:7860` を開きます。
-2. **Settings → Advanced → Server & updates**(設定 → 詳細 → サーバーと更新)を開き、**Release channel**(リリースチャンネル)を探します。
+2. **設定 → 詳細設定 → アップデート**を開き、**リリースチャンネル**を探します。
 3. **ui/kolacheee**、**Staging/UAT**、**Latest stable** のどれかを選びます。
 4. **Switch to**(切り替え先)とチャンネル名が書かれたボタンをクリックします。処理中、ボタンには **Switching…**(切り替え中…)と表示されます。
 5. 「Update applied successfully. Please relaunch the app to use the new version.」(更新を適用しました。新しいバージョンを使うにはアプリを再起動してください)というメッセージが出るまで待ちます。そのあとMarinaraは停止します。ランチャーでもう一度起動してください。

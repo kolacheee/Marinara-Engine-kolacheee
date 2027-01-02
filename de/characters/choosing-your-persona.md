@@ -4,7 +4,7 @@ Jeder Chat hat seine eigene Persona: die Charakterkarte, die dich vertritt. Du k
 
 Bevor du anfängst: Erstelle eine Persona. Siehe [Personas](personas.md).
 
-Die Auswahl gilt nur für diesen Chat, verschiedene Chats können also verschiedene Personas verwenden. Wähle **None** (keine), um keine Persona zu verwenden. Die KI nennt dich dann „User“ und erhält keine Persona-Angaben. Das gilt in Conversation, Roleplay und Game Mode.
+Die Auswahl gilt nur für diesen Chat, verschiedene Chats können also verschiedene Personas verwenden. Wähle **Keine**, um keine Persona zu verwenden. Die KI nennt dich dann „User“ und erhält keine Persona-Angaben. Das gilt in Conversation, Roleplay und Game Mode.
 
 ## Im geöffneten Chat schnell wechseln
 
@@ -30,19 +30,19 @@ Zum Entfernen der Persona klick auf das X daneben oder wähle im Auswahlfenster 
 
 Wenn es nicht funktioniert hat: Du kannst nur Personas wählen, die du schon erstellt hast. Erstelle zuerst eine oder nutze im Auswahlfenster **Deine Persona erstellen**. Siehe [Spielervorbereitung](interactive-onboarding.md).
 
-Im Game Mode beschreibt dieser Abschnitt deine Gruppe im Spiel, trägt aber weiterhin die Beschriftung **Persona**.
+Im Game Mode wählst du deine Persona im Abschnitt **Gruppe** aus, zusammen mit den Charakteren deiner Gruppe.
 
 <a id="color-your-name-in-messages"></a>
 
 ### Deinen Namen in Nachrichten einfärben
 
-In einem Roleplay-Chat enthält der Abschnitt **Persona** die Option **Persona-Namen im Text einfärben**. Sie färbt in Nachrichten den Namen deiner Persona, ihren Conversation-Anzeigenamen und ihre **Other names** (Weitere Namen) in der Namensfarbe der Persona ein. Bis du die Einstellung änderst, folgt sie **Charakternamen im Text einfärben** im Abschnitt **Charaktere**. Hat ein Charakter im Chat denselben Namen, behält er seine eigene Farbe. Damit die Farbe sichtbar wird, braucht die Persona eine Namensfarbe im Abschnitt **Farben** des Persona-Editors.
+In einem Roleplay-Chat enthält der Abschnitt **Persona** die Option **Persona-Namen im Text einfärben**. Sie färbt in Nachrichten den Namen deiner Persona, ihren Conversation-Anzeigenamen und die Einträge unter **Andere Namen** in der Namensfarbe der Persona ein. Bis du die Einstellung änderst, folgt sie **Charakternamen im Text einfärben** im Abschnitt **Charaktere**. Hat ein Charakter im Chat denselben Namen, behält er seine eigene Farbe. Damit die Farbe sichtbar wird, braucht die Persona eine Namensfarbe im Abschnitt **Farben** des Persona-Editors.
 
 <a id="send-only-your-public-summary"></a>
 
 ### Nur deine öffentliche Zusammenfassung senden
 
-In einem Roleplay-Chat gibt es im Abschnitt **Persona** auch **Öffentliche Zusammenfassung senden**. Schalte dies ein, um die Geheimnisse deiner Persona vor den Charakteren zu bewahren: Für jede Antwort werden dann der Name und die **Öffentliche Zusammenfassung** deiner Persona anstelle von **Beschreibung**, **Persönlichkeit**, **Hintergrundgeschichte**, **Aussehen**, **Szenario** und **Beispieldialog** gesendet. Deine RPG-Attribute werden weiterhin gesendet. Der Schalter ist standardmäßig aus und wird für jeden Chat einzeln eingestellt.
+In einem Roleplay-Chat gibt es im Abschnitt **Persona** auch **Nur die öffentliche Zusammenfassung senden**. Schalte dies ein, um die Geheimnisse deiner Persona vor den Charakteren zu bewahren: Für jede Antwort werden dann der Name und die **Öffentliche Zusammenfassung** deiner Persona anstelle von **Beschreibung**, **Persönlichkeit**, **Hintergrundgeschichte**, **Aussehen**, **Szenario** und **Beispieldialog** gesendet. Deine RPG-Attribute werden weiterhin gesendet. Der Schalter ist standardmäßig aus und wird für jeden Chat einzeln eingestellt.
 
 - Eine Persona mit leerem Feld **Öffentliche Zusammenfassung** wird vollständig gesendet.
 - Verkörpern liest weiterhin deine vollständige Persona, weil das Modell dort als du schreibt.
@@ -59,7 +59,7 @@ In einem Roleplay- oder Conversation-Chat kann das Auswahlfenster auch **Deine P
 
 ## Als Charakter spielen
 
-Um eine Charakterkarte als deine Identität zu verwenden, schalte unter **Einstellungen → Chatten → Nachrichtenbox** die Option **Show characters in Persona pickers** (Charaktere in Persona-Auswahlen anzeigen) ein. Die Auswahlfenster zeigen dann eine Gruppe **Play as a character** (als Charakter spielen), in der deine Charaktere stehen.
+Um eine Charakterkarte als deine Identität zu verwenden, schalte unter **Einstellungen → Chatten → Nachrichtenbox** die Option **Charaktere in der Persona-Auswahl anzeigen** ein. Die Auswahlfenster zeigen dann eine Gruppe **Als Charakter spielen**, in der deine Charaktere stehen.
 
 ## Verwandte Anleitungen
 

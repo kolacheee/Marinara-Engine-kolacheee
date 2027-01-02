@@ -25,7 +25,7 @@ Bevor du anfängst: Leg eine Verbindung für Textgenerierung an. Siehe [Verbindu
 6. Ist sie fertig, klick im Ergebnis auf **Open** (öffnen), um den neuen Charakter zu sehen.
 7. Gefällt dir eine Änderung nicht, klick auf ihrer Änderungskarte auf **Undo** (rückgängig).
 
-Wenn es nicht funktioniert hat: Hast du noch keine Verbindung angelegt, öffnet sich beim Absenden die Liste **Connections** (Verbindungen). Wähl dort eine Verbindung aus oder leg eine an.
+Wenn es nicht funktioniert hat: Hast du noch keine Verbindung angelegt, öffnet sich beim Absenden die Liste **Modell für Prof. Mari**. Leg dort eine Verbindung an.
 
 ## Was sie kann
 
@@ -33,10 +33,10 @@ Bevor sie ein Objekt bearbeitet, liest sie es, und bei vagen Anfragen fragt sie 
 
 - Eine Einstellung, einen Modus oder ein Konzept erklären.
 - Einen Charakter, eine Persona oder ein Lorebook anlegen oder bearbeiten. Eine Charakterkarte gibt der KI einen Namen, eine Persönlichkeit und eine Stimme. Eine Persona ist die Charakterkarte, die für dich steht. Ein Lorebook ist eine Sammlung von Weltwissen, die die KI liest, sobald die passenden Schlüsselwörter fallen.
-- Das [Player Setup](../characters/interactive-onboarding.md) eines Charakters schreiben und einen [Regelsatzbogen](../characters/colors-and-stats.md#ruleset-sheets) für einen installierten Game-Mode-Regelsatz ausfüllen. Passt ein Wert nicht zum Regelsatz, lehnt Marinara ihn ab und nennt den Grund.
-- Ein Theme, einen Agenten, ein Prompt-Preset oder einen Entwurf für eine Personal Extension (persönliche Erweiterung) anlegen oder bearbeiten. Ein Entwurf bleibt ausgeschaltet, bis du seinen Code gelesen und ihn unter **Library → Extensions** (Bibliothek → Erweiterungen) freigegeben hast.
+- Das [Spieler-Einrichtung](../characters/interactive-onboarding.md) eines Charakters schreiben und einen [Regelsatz-Bogen](../characters/colors-and-stats.md#ruleset-sheets) für einen installierten Game-Mode-Regelsatz ausfüllen. Passt ein Wert nicht zum Regelsatz, lehnt Marinara ihn ab und nennt den Grund.
+- Ein Theme, einen Agenten, ein Prompt-Preset oder einen Entwurf für eine Personal Extension (persönliche Erweiterung) anlegen oder bearbeiten. Ein Entwurf bleibt ausgeschaltet, bis du seinen Code gelesen und ihn unter **Bibliothek → Erweiterungen** freigegeben hast.
 - Einen einzelnen Abschnitt eines Presets an Ort und Stelle bearbeiten, statt das ganze Preset zu ersetzen.
-- Die herunterladbaren Agenten vergleichen und dir sagen, welche zu deinem Ziel passen. Im Workspace-Modus kann sie die Übersicht eines Agenten lesen und, falls vorhanden, seine Themenanleitungen abrufen. Frag nach einer konkreten Aufgabe, etwa dem Einrichten eines Avatars. Zum Installieren schickt sie dich zu **Bibliothek → Agenten**. Siehe [Referenz der herunterladbaren Agenten](../agents/built-in-agents.md).
+- Die herunterladbaren Agenten vergleichen und dir sagen, welche zu deinem Ziel passen. Sie kann die Übersicht eines Agenten lesen und, falls vorhanden, seine Themenanleitungen abrufen. Frag nach einer konkreten Aufgabe, etwa dem Einrichten eines Avatars. Zum Installieren schickt sie dich zu **Bibliothek → Agenten**. Siehe [Referenz der herunterladbaren Agenten](../agents/built-in-agents.md).
 - Bilder wie Avatare, Sprites, Hintergründe und die Bilder eines Themes erzeugen oder zuweisen und sie zuschneiden, ihre Ränder entfernen, ihre Größe ändern oder einen einfarbigen Hintergrund entfernen. Dafür brauchst du vorher eine Verbindung für Bildgenerierung. Die legt sie nicht für dich an. Für Theme-Bilder siehe [Professor Mari um die Bilder bitten](../appearance/theme-author-guide.md#ask-professor-mari-to-make-the-art). Klick auf ein von ihr erzeugtes Bild, um es in voller Größe zu öffnen, den zugehörigen Prompt zu lesen, es herunterzuladen oder den Prompt zu bearbeiten und das Bild neu zu generieren. Das neue Bild ersetzt das alte in ihrer Antwort.
 - Öffentliche Fandom-Wiki-Seiten nachschlagen, wenn du zu einem Charakter oder einer Welt recherchierst.
 
@@ -76,7 +76,7 @@ Bevor du anfängst: Leg eine Verbindung für Textgenerierung an. Siehe [Verbindu
 2. Wähl in der Liste **Verbindungen** eine Verbindung für Textgenerierung. Hast du **Sidecar**, das eingebaute Modell, heruntergeladen, erscheint es hier ebenfalls. Es ist aber zu klein, um für sie gut zu funktionieren.
 3. Klick auf ein Modell in der Liste, um es zu nutzen. Das Modell wird in der Verbindung gespeichert, deshalb wechseln deine anderen Chats mit dieser Verbindung ebenfalls darauf. **Sidecar** hat keine Modellliste.
 
-Auf dem Handy tippst du auf eine Verbindung, um sie zu nutzen, oder auf den Pfeil am Ende ihrer Zeile, um zuerst ihre Modelle zu sehen. Gibt es noch keine Verbindungen, zeigt die Liste **Add a connection** (Verbindung hinzufügen).
+Auf dem Handy tippst du auf eine Verbindung, um ihre Modelle zu sehen, und dann auf ein Modell. Gibt es noch keine Verbindungen, zeigt die Liste **Konto hinzufügen**.
 
 <a id="reviewing-her-changes"></a>
 
@@ -97,7 +97,7 @@ Eine Karte gehört zu dem Chat, in dem sie die Änderung vorgenommen hat. Lösch
 
 ### Änderungen, die auf dich warten
 
-Eine zurückgehaltene Änderung wird erst gespeichert, wenn du sie freigibst. Sie zeigt **Apply** (anwenden) und **Don't apply** (nicht anwenden). Eine Löschung zeigt **Delete** (löschen) und **Put back** (zurücklegen). Zurückgehalten werden Änderungen im Modus **Immer zuerst fragen** sowie bei heiklen Dateien und Abhängigkeiten (siehe [Zurückgehaltene Änderungen an Dateien und Bibliotheken](#held-changes-for-files-and-libraries)). Die Suche listet ihre Änderungen nicht auf: Öffne Professor Mari, um sie anzuwenden oder rückgängig zu machen.
+Eine zurückgehaltene Änderung wird erst gespeichert, wenn du sie freigibst. Sie zeigt **Anwenden** und **Nicht anwenden**. Eine Löschung zeigt **Löschen** und **Zurücklegen**. Zurückgehalten werden Änderungen im Modus **Immer zuerst fragen** sowie bei heiklen Dateien und Abhängigkeiten (siehe [Zurückgehaltene Änderungen an Dateien und Bibliotheken](#held-changes-for-files-and-libraries)). Die Suche listet ihre Änderungen nicht auf: Öffne Professor Mari, um sie anzuwenden oder rückgängig zu machen.
 
 Solange eine zurückgehaltene Änderung das geöffnete Element betrifft, zeigt der Editor sie direkt im Feld unter **Professor Mari schlägt vor**. Die alten und die neuen Wörter sind markiert. Du kannst direkt dort antworten:
 
@@ -108,7 +108,7 @@ Solange eine zurückgehaltene Änderung das geöffnete Element betrifft, zeigt d
 
 Hast du im selben Feld getippt, sagt ein Hinweis, dass **Behalten** deinen Text ersetzt. Nach **Behalten** steht am Feld **Von Professor Mari bearbeitet** mit **Rückgängig**.
 
-Erstellt oder aktualisiert sie einen Charakter, eine Persona, ein Lorebook oder ein Preset, kann das Ergebnis **Open** zeigen. Damit öffnest du genau dieses Objekt. Ein aktualisiertes Ergebnis kann außerdem **Review** (prüfen) zeigen, solange eine Prüfung aussteht.
+Erstellt oder aktualisiert sie einen Charakter, eine Persona, ein Lorebook oder ein Preset, kann das Ergebnis **Öffnen** zeigen. Damit öffnest du genau dieses Objekt.
 
 ## Das Plus-Menü
 
@@ -215,7 +215,7 @@ Schnelle Antworten sind aus, bis du unter **Search and Professor Mari settings**
 
 ## Die FAQ lesen
 
-Öffne im Widget **Zum Ausprobieren** auf Home **Alle ansehen** und klick auf **FAQ lesen** (oder im klassischen Layout auf das Lesezeichen **FAQ**), um **FAQ von Professor Mari** zu öffnen. Das ist eine feste, geschriebene Liste, nicht der KI-Chat, deshalb kennt sie deine Einrichtung nicht. Tipp in **Search FAQ** (FAQ durchsuchen), um zu filtern. Jede Frage trägt ein Kategorie-Tag wie **Setup**, **Connections** oder **Game Mode**. Tipp auf eine Frage, um die Antwort zu lesen.
+Öffne im Widget **Zum Ausprobieren** auf Home **Alle ansehen** und klick auf **FAQ lesen** (oder im klassischen Layout auf das Lesezeichen **FAQ**), um **FAQ von Professor Mari** zu öffnen. Das ist eine feste, geschriebene Liste, nicht der KI-Chat, deshalb kennt sie deine Einrichtung nicht. Tipp in **FAQ durchsuchen**, um zu filtern. Jede Frage trägt ein Kategorie-Tag wie **Einrichtung**, **Verbindungen** oder **Game Mode**. Tipp auf eine Frage, um die Antwort zu lesen.
 
 ## Grenzen und Sicherheit
 
@@ -261,7 +261,7 @@ Bei eingeschalteten saisonalen Themes wechselt Marinara Mari jedes Jahr automati
 
 Wählst du während eines Ereignisses eine andere Mari, bleibt sie bis zum Ende dieses Ereignisses. Wechselst du etwa von **Party-Professor-Mari** weg, kann **Verkaterte Professor Mari** trotzdem um 4 Uhr übernehmen. Deine übliche Mari kehrt nach Halloween und erneut am 4. Januar zurück.
 
-Um deine übliche Mari zu behalten und die Dekorationen auszulassen, schalte **Saisonale Themes** unter **Einstellungen → Darstellung** ein.
+Um deine übliche Mari zu behalten und die Dekorationen auszulassen, schalte **Saisonale Themes** unter **Einstellungen → Darstellung** aus.
 
 ### Skills
 
@@ -285,7 +285,7 @@ Eine Erinnerung ist eine dauerhafte Vorliebe, die sie sich merkt, etwa über wel
 
 ## Vertrauens- und Wiederherstellungsstatus
 
-Öffne in ihrer Kopfzeile **Context**, um zu sehen, was mit deiner nächsten Nachricht gesendet wird, was in diesem Chat bleibt und wie sie eingerichtet ist: das Modell, das Kontextbudget und ob ihre Shell in einer Sandbox läuft. Die Kopfzeile zeigt außerdem ausstehende Freigaben, Skills und Memories. **Context** gewährt keinen zusätzlichen Zugriff.
+Öffne in ihrer Kopfzeile **Kontext**, um zu sehen, was mit deiner nächsten Nachricht gesendet wird, was in diesem Chat bleibt und wie sie eingerichtet ist: das Modell, das Kontextbudget und ob ihre Shell in einer Sandbox läuft. Die Kopfzeile zeigt außerdem **Änderungen**, **Fähigkeiten** und **Erinnerungen**. **Kontext** gewährt keinen zusätzlichen Zugriff.
 
 Schlägt eine Anfrage fehl, behält der Chat den Grund und zeigt **Retry** (wiederholen), wenn sich die Anfrage erneut senden lässt. Behebe zuerst das genannte Problem mit Verbindung, Sandbox oder Zugriff. Wurde deine Frage nicht gespeichert, kommt sie samt ihren Dateien zurück ins Nachrichtenfeld. **Retry** und **Retry with another model** (mit einem anderen Modell wiederholen) senden dann, was im Feld steht.
 
@@ -318,7 +318,7 @@ In der installierten Desktop-App kann sie das nur im Quellcode-Modus, in dem die
 
 ### Zurückgehaltene Änderungen an Dateien und Bibliotheken
 
-- **Sensitive files** (heikle Dateien) – Abhängigkeitsdateien, Launcher, Installer, CI-Workflows – zeigen den Pfad und den neuen Inhalt mit **Apply change** (Änderung anwenden) und **Discard** (verwerfen).
+- **Heikle Dateien** – Abhängigkeitsdateien, Launcher, Installer, CI-Workflows – zeigen den Pfad und den neuen Inhalt mit **Änderung anwenden** und **Nicht jetzt**.
 - **Dependencies** (Abhängigkeiten) zeigen das npm-Paket, die exakte Version und die Registry-Integrität mit **Install** (installieren) und **Not now** (jetzt nicht). Installationsbefehle sind in ihrer Shell gesperrt. Wer eine Bibliothek freigibt, vertraut ihrem Code, wenn Marinara ihn ausführt.
 
 ### Wie sie mit Decisions umgeht
@@ -326,7 +326,7 @@ In der installierten Desktop-App kann sie das nur im Quellcode-Modus, in dem die
 Ein Decision-Modell ist ein kleines Modell, das Ja-Nein-Fragen beantwortet. Bei **Activation questions** (Aktivierungsfragen) für Agenten, **Decision**-Aussagen in Lorebooks und bedingten Prompts prüft sie zuerst, welches Decision-Modell du gewählt hast.
 
 - Sie fragt, bevor sie Decision-Inhalte hinzufügt, und ohne Decision-Modell hält sie neue Arbeit frei von Decisions, außer du bittest darum.
-- Sie setzt Decisions lieber sparsam und mit einer Zeitsteuerung ein: **Sticky** oder **Cooldown** bei Lorebook-Einträgen, **Trigger Cadence** (Ausführungstakt) für die Agentenaktivierung sowie `sticky`, `cooldown` oder `every` in Prompt-Bedingungen.
+- Sie setzt Decisions lieber sparsam und mit einer Zeitsteuerung ein: **Haftend** oder **Abklingzeit** bei Lorebook-Einträgen, **Auslösetakt** für die Agentenaktivierung sowie `sticky`, `cooldown` oder `every` in Prompt-Bedingungen.
 - Sie fragt, bevor sie wechselnde Inhalte früh im Prompt oder mitten im Chatverlauf einfügt, damit der Anfang des Prompts für den Prompt-Cache des Dienstes stabil bleibt.
 - Sag ihr „Erinnere mich nicht mehr daran, ein Decision-Modell einzurichten“, um die Hinweise zu beenden.
 

@@ -17,7 +17,7 @@
 
 새 캐릭터를 **Save**하기 전에 나가면 앱이 저장할지 묻습니다. 클래식 레이아웃에서는 **New character**를 누르면 대신 **Create character**(캐릭터 만들기) 창이 열립니다.
 
-이미 카드 파일이 있다면 대신 **Import**(가져오기)를 클릭하세요. [캐릭터 카드 가져오기와 내보내기](import-export.md)를 참고하세요. 다른 사람이 만든 캐릭터를 찾으려면 **Browse online**(온라인에서 찾아보기)을 클릭하세요. [Card Browser](bot-browser.md)를 참고하세요.
+이미 카드 파일이 있다면 대신 **Import / Export**(가져오기 / 내보내기)를 클릭하세요. [캐릭터 카드 가져오기와 내보내기](import-export.md)를 참고하세요. 다른 사람이 만든 캐릭터를 찾으려면 **Browse online**(온라인에서 찾아보기)을 클릭하세요. [Card Browser](bot-browser.md)를 참고하세요.
 
 <a id="start-a-chat-with-your-character"></a>
 
@@ -50,7 +50,7 @@ Character Editor는 별도 탭의 페이지로 열립니다. 위쪽 경로에는
 
 왼쪽에는 아바타(**Add a picture**(사진 추가)와 **Upload**(업로드)), `Modern AU version`처럼 짧은 꼬리표를 다는 제목 또는 코멘트 입력란, 제작자와 버전이 표시된 줄, 태그와 **Ask Professor Mari**가 있습니다. 그 옆에는 작업 중인 필드에 맞춰 바뀌는 제안이 표시됩니다. 예를 들어 비어 있으면 **Help me fill this**(채우는 것 도와주기), 길면 **Tighten this**(간결하게 다듬기)가 표시됩니다.
 
-그 아래의 **On this card**(이 카드에 적용)에는 카드가 사용하는 부분이 나열됩니다. **Card**(카드)(**Description**과 **Dialogue & greetings**(대화 & 그리팅) 포함), **Character lorebook**(캐릭터 로어북), **Details**(세부 정보)는 항상 표시되며, **Images**(이미지)처럼 내용이 있는 다른 부분도 표시됩니다. 클릭하면 해당 부분으로 이동합니다. 비어 있는 부분에는 **+** 가 표시되며 **Player setup**(플레이어 설정), **Images**, **Colors**(색상), **Voice**(음성), **Conversation profile**(대화 프로필), **Roleplay stats**(롤플레이 스탯), **Game Mode**(게임 모드), **Advanced**(고급) 순서로 나열됩니다. 클릭하면 페이지에 추가됩니다.
+그 아래의 **On this card**(이 카드에 적용)에는 카드가 사용하는 부분이 나열됩니다. **Card**(카드)(**Description**과 **Dialogue & greetings**(대화 & 그리팅) 포함), **Character lorebook**(캐릭터 로어북), **Details**(세부 정보)는 항상 표시되며, **Images**(이미지)처럼 내용이 있는 다른 부분도 표시됩니다. 클릭하면 해당 부분으로 이동합니다. 비어 있는 부분에는 **+** 가 표시되며 **Player setup**(플레이어 설정), **Images**, **Colors**(색상), **Voice**(음성), **Conversation profile**(대화 프로필), **Roleplay stats**(롤플레이 스탯), **Game mode**(게임 모드), **Advanced**(고급) 순서로 나열됩니다. 클릭하면 페이지에 추가됩니다.
 
 **+ tag**에 태그를 입력하면 라이브러리에서 이미 쓰고 있는 일치하는 태그가 아래에 표시됩니다. 클릭하거나 <kbd>↓</kbd>와 <kbd>Enter</kbd>를 누르면 기존 표기 그대로 추가됩니다. 기존 태그와 대소문자만 다르게 입력한 태그는 기존 표기를 따릅니다.
 
@@ -89,7 +89,7 @@ Inspector는 저장 여부와 관계없이 입력한 내용을 보여 줍니다.
 
 **Images**에는 그림 속 캐릭터의 모습에 관한 설정이 모여 있습니다. 맨 위의 버튼으로 각 부분으로 이동할 수 있습니다.
 
-- **Character Sheet**(캐릭터 시트): 캐릭터의 참조 이미지입니다. **Manage**(관리)를 클릭해 만들거나 업로드하거나 고르고, 이미지를 생성할 때 아바타보다 우선 사용하려면 **Use character sheet**(참조 이미지로 사용)를 켜세요. [캐릭터 시트](sprites.md#character-sheet)를 참고하세요.
+- **Character sheet**(캐릭터 시트): 캐릭터의 참조 이미지입니다. **Manage**(관리)를 클릭해 만들거나 업로드하거나 고르고, 이미지를 생성할 때 아바타보다 우선 사용하려면 **Use character sheet**(캐릭터 시트를 참조로 사용)를 켜세요. [캐릭터 시트](sprites.md#character-sheet)를 참고하세요.
 - **Selfie instructions**: 카메라 스타일이나 표정 등 이 캐릭터의 Conversation 셀카에 적용할 선택적 지침입니다. Noodle과 Slurp도 각 설정에서 켜면 이 지침을 사용할 수 있습니다. [셀카](../conversation/selfies.md)를 참고하세요.
 - **Sprites**(스프라이트): 표정, 전신 스프라이트, 통화 클립입니다. [캐릭터 스프라이트](sprites.md)를 참고하세요.
 - **Gallery**(갤러리): 캐릭터와 함께 보관하는 이미지와 동영상입니다. [캐릭터와 페르소나 갤러리](galleries.md)를 참고하세요.
@@ -169,18 +169,28 @@ Illustrator에서는 **Attach card appearance**(카드 외형 첨부) 설정을 
 
 ### 마법봉으로 카드 필드 작성하기
 
-**요약**, **설명**, **성격**, **배경 이야기**, **모양**(두 탭 모두), **시나리오**, **Public summary**, **예시 대화**, **첫 메시지**와 각 **Alternate Greeting** 필드 위에는 아이콘만 있는 마법봉 버튼이 있습니다. 툴팁에 그 버튼이 작성할 필드가 표시됩니다.
+**요약**, **설명**, **성격**, **배경 이야기**, **모양**(두 탭 모두), **시나리오**, **Public summary**, **예시 대화**, **첫 메시지**와 각 **Alternate greeting** 필드 위에는 아이콘만 있는 마법봉 버튼이 있습니다. 툴팁에 그 버튼이 작성할 필드가 표시됩니다.
 
 시작하기 전에: 작동하는 텍스트 연결을 설정하세요. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
 1. 필드에 `smart, scientist, handsome`처럼 유지할 아이디어를 적거나 비워 두세요.
 2. AI가 참고할 다른 카드 필드를 채우세요. 먼저 저장할 필요는 없습니다.
-3. 해당 필드의 마법봉을 클릭하세요. Marinara는 입력한 텍스트를 시작 정보로 삼아 그 필드를 100~300단어로 작성하도록 요청합니다(간결한 요약인 **Personality**는 40~150단어). 마법봉의 툴팁에 범위가 표시됩니다. Example Dialogue는 대화 예시를 요청합니다. **첫 메시지**와 각 **Alternate Greeting**은 사용자의 답변 여지를 남겨 두는 첫 메시지 하나를 요청합니다. **Public summary**에는 단어 수 범위가 없습니다. 마법봉이 카드의 나머지 내용에서 비공개 부분을 빼고 다시 쓰므로 길이는 카드에 따라 달라집니다. **모양**의 **이미지 태그** 탭에서는 대신 외모를 한 줄 이미지 태그로 바꿉니다. [마법봉으로 이미지 태그 만들기](#image-tags-from-the-wand)를 보세요.
-4. 결과를 수정한 다음 **Save**를 클릭하세요.
+3. 해당 필드의 마법봉을 클릭하세요. Marinara는 입력한 텍스트를 시작 정보로 삼아 그 필드를 작성합니다. 길이는 입력한 텍스트와 카드에 담긴 내용의 양에 따라 달라집니다. 필드가 글머리 기호나 이름표가 붙은 줄 같은 형식을 쓰거나 텍스트에서 특정 형식을 요청하면 마법봉도 그 형식을 따릅니다.
+4. 결과를 수정한 다음 **Save**를 클릭하세요. 이전 텍스트를 되돌리려면 마법봉 작업이 끝났을 때 표시되는 메시지에서 **Undo**(되돌리기)를 클릭하세요.
 
-마법봉은 기본 에이전트 텍스트 연결을 사용하고, 없으면 기본 텍스트 연결을 사용합니다. 설정한 에이전트 대체 연결도 그대로 적용됩니다.
+일부 마법봉은 다른 내용을 작성합니다.
 
-마법봉은 저장하지 않은 초안에서 선택한 필드만 바꿉니다. 생성에 실패하면 입력한 텍스트가 그대로 남습니다. 기다리는 동안 그 필드를 수정하거나 다른 카드로 바꾸면, 늦게 도착한 결과가 작업한 내용을 덮어쓰지 않습니다. 마법봉을 쓰는 데 Professor Mari는 필요하지 않습니다.
+| 필드 | 마법봉이 작성하는 내용 |
+| --- | --- |
+| **Summary** | 카드의 이름, **Description**, **Personality**, **Backstory**, **Scenario**를 바탕으로 한두 문장을 작성해 필드의 텍스트를 대체합니다. |
+| **Example dialogue** | 짧은 대화 예시 두세 개입니다. |
+| **First message**와 **Alternate greeting** | 사용자의 답변 여지를 남기는 1~3문단의 첫 메시지 하나입니다. 비어 있는 **Alternate greeting**에서는 다른 인사말과 다른 상황으로 시작합니다. |
+| **Public summary** | 카드의 나머지 내용에서 비공개 부분을 뺀 내용입니다. |
+| **Appearance**의 **Image tags** | 한 줄의 이미지 태그입니다. [마법봉으로 이미지 태그 만들기](#image-tags-from-the-wand)를 참고하세요. |
+
+마법봉은 **Connections**(연결)에서 **Agents**(에이전트) 작업에 지정한 모델을 사용하며, 없으면 **Main**(메인) 모델을 사용합니다. 그 모델이 실패하면 **If it fails**(실패할 경우)에 설정한 모델이 대신합니다.
+
+마법봉은 저장하지 않은 초안에서 선택한 필드만 바꿉니다. 생성에 실패하면 입력한 텍스트가 그대로 남습니다. 기다리는 동안 그 필드를 수정하거나 다른 카드로 바꾸면, 늦게 도착한 결과가 작업한 내용을 덮어쓰지 않습니다. 마법봉 사용 후 필드를 수정했다면 **Undo**도 그 필드를 건드리지 않습니다. 마법봉을 쓰는 데 Professor Mari는 필요하지 않습니다.
 
 <a id="image-tags-from-the-wand"></a>
 
@@ -210,12 +220,12 @@ Illustrator에서는 **Attach card appearance**(카드 외형 첨부) 설정을 
 
 시작하기 전에: 이미지 생성 연결을 추가하세요. AI 아바타 버튼은 이미지 생성 연결이 있을 때만 나타납니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
-1. 아바타 타일 위에 마우스를 올리고 마법봉 버튼을 클릭하세요. **Generate Character avatar**(캐릭터 아바타 생성) 창이 열립니다.
-2. **Image Generation Connection**(이미지 생성 연결)을 고르세요.
-3. **Avatar Prompt**(아바타 프롬프트)를 확인하거나 고치세요. **Use for image prompts**가 체크되어 있고 **Appearance**의 **Image tags**가 채워져 있으면 그 태그로 시작합니다. 그렇지 않으면 **Appearance**, **Description**, **Personality** 중 먼저 텍스트가 있는 것을 씁니다.
+1. 아바타 타일 위에 마우스를 올리고 마법봉 버튼을 클릭하세요. **Generate character avatar**(캐릭터 아바타 생성) 창이 열립니다.
+2. **Image generation connection**(이미지 생성 연결)을 고르세요.
+3. **Avatar prompt**(아바타 프롬프트)를 확인하거나 고치세요. **Use for image prompts**가 체크되어 있고 **Appearance**의 **Image tags**가 채워져 있으면 그 태그로 시작합니다. 그렇지 않으면 **Appearance**, **Description**, **Personality** 중 먼저 텍스트가 있는 것을 씁니다.
 4. 카드에 이미 아바타가 있으면 **Use current avatar as a reference**(현재 아바타를 참조로 사용)를 체크할 수 있습니다. [캐릭터 시트](sprites.md#character-sheet)가 있으면 **Use the character sheet as a reference**(캐릭터 시트를 참조로 사용)을 체크하고 프롬프트를 비워 둘 수 있습니다.
 5. **Generate**(생성)를 클릭하세요. 다시 시도하려면 **Regenerate**(재생성)를 클릭하세요.
-6. 결과가 마음에 들면 **Use Avatar**(아바타 사용)를 클릭하세요.
+6. 결과가 마음에 들면 **Use avatar**(아바타 사용)를 클릭하세요.
 
 그림 크기는 **Library → Chat setups → Image settings → Canvases**(라이브러리 → 채팅 구성 → 이미지 설정 → 캔버스)의 **Portraits**(초상화) 캔버스를 따르며, 기본값은 1024 x 1024입니다. **Review prompts before sending**(전송 전 프롬프트 검토)이 켜져 있으면 요청할 때마다 먼저 프롬프트 검토 단계가 나타납니다.
 
@@ -227,15 +237,15 @@ Illustrator에서는 **Attach card appearance**(카드 외형 첨부) 설정을 
 - **Preview**(미리 듣기). 그 목소리로 짧은 문장을 재생합니다. 문장에는 캐릭터 이름이 들어가고, **Phonetic name**(발음 표기 이름)을 설정했다면 그 이름이 들어갑니다.
 - **Phonetic name**. 발음을 바로잡을 때만 쓰는 선택 항목입니다. 카드의 일부이므로 유지하려면 **Save**를 클릭하세요.
 
-Text to Speech가 꺼져 있거나 모든 캐릭터가 한 목소리를 함께 쓰면 **Voice** 입력란 대신 짧은 안내 문구가 표시됩니다. 한 목소리를 함께 쓰는 경우에는 안내 문구에 **Use a voice per character**(캐릭터별 음성 사용)가 함께 나옵니다. **Open Text to Speech settings**(TTS 설정 열기)를 누르면 **Connections**의 **Voice** 작업 설정이 열립니다. [Text to Speech(TTS) 설정](../media/tts-setup.md)을 참고하세요.
+Text to Speech가 꺼져 있거나 모든 캐릭터가 한 목소리를 함께 쓰면 **Voice** 입력란 대신 짧은 안내 문구가 표시됩니다. 한 목소리를 함께 쓰는 경우에는 안내 문구에 **Use a voice per character**(캐릭터별 음성 사용)가 함께 나옵니다. **Open Text to speech settings**(TTS 설정 열기)를 누르면 **Connections**의 **Voice** 작업 설정이 열립니다. [Text to Speech(TTS) 설정](../media/tts-setup.md)을 참고하세요.
 
 ## 고급
 
-**Advanced**에는 프롬프트 제어 항목이 있습니다. 일반 캐릭터라면 비워 두세요. Conversation, Roleplay, Game 모드에 적용됩니다. Conversation과 Game에서 프리셋은 모드 프롬프트(Conversation 또는 Game 프롬프트)만 제공합니다. 캐릭터의 Post-History Instructions나 Depth Prompt를 끄지는 않습니다.
+**Advanced**에는 프롬프트 제어 항목이 있습니다. 일반 캐릭터라면 비워 두세요. Conversation, Roleplay, Game 모드에 적용됩니다. Conversation과 Game에서 프리셋은 모드 프롬프트(Conversation 또는 Game 프롬프트)만 제공합니다. 캐릭터의 Post-history instructions나 Depth prompt를 끄지는 않습니다.
 
-- **System Prompt**(시스템 프롬프트). 캐릭터별 지시문입니다. 현재 프리셋의 캐릭터 블록, Conversation의 캐릭터 컨텍스트, Game의 캐릭터 카드를 통해 들어갑니다. 채팅의 주 시스템 프롬프트를 대체하지는 않습니다. 다만 SillyTavern과 같은 예외가 있습니다. 캐릭터가 한 명인 Roleplay 채팅에서는 `{{original}}`이 들어 있는 System Prompt가 프리셋의 **Main Prompt**를 대체하며, `{{original}}`은 Main Prompt의 텍스트를 나타냅니다.
-- **Post-History Instructions**(대화 이후 지시사항). 채팅 기록 뒤, AI가 글을 쓰기 직전에 놓이는 텍스트입니다. "Stay in character" 같은 문구가 그 예입니다.
-- **Depth Prompt**(깊이 주입 프롬프트). 채팅 기록 안에 주입되는 텍스트입니다. **Depth**(깊이)는 몇 개 메시지 앞에 넣을지 정하며, 0은 가장 최근 메시지 바로 뒤입니다. 기본값은 4입니다. **Role**(역할)은 **System**(시스템), **User**(유저), **Assistant**(어시스턴트) 중 하나이며, 기본값은 System입니다. **Post-processing messages**(메시지 후처리)가 **Merge same-role messages**(적용)(기본값)로 설정되어 있으면 System 깊이 프롬프트는 삽입 위치 바로 앞의 메시지 안에 들어갑니다. 사용자 메시지나 AI 메시지 모두 해당합니다. [Peek prompt](../chats/peek-prompt.md)를 참고하세요.
+- **System prompt**(시스템 프롬프트). 캐릭터별 지시문입니다. 현재 프리셋의 캐릭터 블록, Conversation의 캐릭터 컨텍스트, Game의 캐릭터 카드를 통해 들어갑니다. 채팅의 주 시스템 프롬프트를 대체하지는 않습니다. 다만 SillyTavern과 같은 예외가 있습니다. 캐릭터가 한 명인 Roleplay 채팅에서는 `{{original}}`이 들어 있는 System prompt가 프리셋의 **Main Prompt**를 대체하며, `{{original}}`은 Main Prompt의 텍스트를 나타냅니다.
+- **Post-history instructions**(대화 이후 지시사항). 채팅 기록 뒤, AI가 글을 쓰기 직전에 놓이는 텍스트입니다. "Stay in character" 같은 문구가 그 예입니다.
+- **Depth prompt**(깊이 주입 프롬프트). 채팅 기록 안에 주입되는 텍스트입니다. **Depth**(깊이)는 몇 개 메시지 앞에 넣을지 정하며, 0은 가장 최근 메시지 바로 뒤입니다. 기본값은 4입니다. **Role**(역할)은 **System**(시스템), **User**(유저), **Assistant**(어시스턴트) 중 하나이며, 기본값은 System입니다. **Post-processing messages**(메시지 후처리)가 **Merge same-role messages**(적용)(기본값)로 설정되어 있으면 System 깊이 프롬프트는 삽입 위치 바로 앞의 메시지 안에 들어갑니다. 사용자 메시지나 AI 메시지 모두 해당합니다. [Peek prompt](../chats/peek-prompt.md)를 참고하세요.
 
 **Regex scripts**(정규식 스크립트) 구역에는 이 캐릭터에만 적용되는 찾아 바꾸기 스크립트가 들어갑니다. [정규식 스크립트](../extending/regex-scripts.md)를 참고하세요.
 
@@ -243,11 +253,11 @@ Text to Speech가 꺼져 있거나 모든 캐릭터가 한 목소리를 함께 �
 
 ## 선택한 채팅에서 대체 필드 사용하기
 
-대체 필드는 선택한 채팅에서만 같은 캐릭터의 설명, 외모, 배경 이야기 등을 다르게 쓰게 하고, 다른 채팅은 원본을 유지합니다. 카드 필드 8개 각각의 아래에 **Add alternate field**(대체 필드 추가)가 있습니다. 아직 추가하지 않은 필드에는 이 버튼이 없습니다. 먼저 **Card** 섹션 끝에서 해당 필드의 **+** 버튼(예: **+ Backstory**)을 클릭하세요.
+대체 필드는 선택한 채팅에서만 같은 캐릭터의 설명, 외모, 배경 이야기 등을 다르게 쓰게 하고, 다른 채팅은 원본을 유지합니다. **Description**, **Personality**, **Backstory**, **Scenario**, **Public face**(공개 요약), **Appearance**, **Example dialogue** 각각의 아래에 **Add alternate field**(대체 필드 추가)가 있습니다. 아직 추가하지 않은 필드에는 이 버튼이 없습니다. 먼저 **Card** 섹션 끝에서 해당 필드의 **+** 버튼(예: **+ Backstory**)을 클릭하세요.
 
 1. 바꾸려는 필드 아래의 **Add alternate field**를 클릭하세요. Marinara가 그 필드의 텍스트를 새 대체 필드에 복사합니다.
 2. 선택 사항: **Backstory alternate 1**(배경 이야기 대체 필드 1)처럼 대체 필드의 제목을 클릭하고 `Young` 같은 이름을 입력하세요. 이름은 최대 60자입니다. 이름을 비워 두면 번호가 붙은 제목이 유지됩니다.
-3. 대체 필드를 수정하세요. 대체 필드에는 전용 마법봉이 있습니다. 이 마법봉은 대체 필드의 텍스트를 시작 정보로 쓰며 원본 필드는 바꾸지 않습니다.
+3. 대체 필드를 수정하세요. 대체 필드에는 전용 마법봉이 있습니다. 이 마법봉은 대체 필드의 텍스트와 이름을 시작 정보로 쓰며 원본 필드는 바꾸지 않습니다. 텍스트와 이름이 모두 없으면 원본 및 다른 대체 필드와 다른 버전을 작성합니다.
 4. **Active in 0 chats**(0개 채팅에서 활성)를 열고 이 대체 필드를 쓸 채팅을 체크하세요. 이 캐릭터가 포함된 채팅만 표시됩니다.
 5. **Save**를 클릭하세요.
 
@@ -260,7 +270,7 @@ Text to Speech가 꺼져 있거나 모든 캐릭터가 한 목소리를 함께 �
 - 비어 있는 대체 필드는 해당 채팅에서 그 필드를 비웁니다.
 - **모양** 대체 필드에는 자체 **서술문**와 **이미지 태그** 탭과 자체 **Negative tags**가 있습니다. 해당 채팅에서는 대체 필드의 태그와 네거티브 태그가 카드의 태그를 대신합니다. 태그가 비어 있거나 체크가 해제되어 있으면 카드의 태그가 아니라 대체 필드의 서술문을 이미지 프롬프트에 사용합니다. 새 대체 필드는 카드의 태그도 복사합니다. 전용 **이미지 태그** 마법봉은 대안의 설명과 태그를 읽습니다.
 - 채팅별 시나리오와 이미지 외형 덮어쓰기 설정은 계속 우선 적용됩니다.
-- **Summary** 대체 필드는 메타데이터로 남으며 AI에 전달되지 않습니다.
+- **Summary**에는 대체 필드가 없습니다. 이전 버전에서 만든 대체 필드는 카드와 내보낸 파일에 남지만 어디에서도 사용하지 않습니다.
 - 캐릭터가 채팅에서 빠지면 그 할당은 일시 중지되며, 캐릭터를 다시 추가하면 재개됩니다.
 - 카드 내보내기, 가져오기, 복제, 캐릭터와 페르소나 간 변환에서는 대체 텍스트를 유지하지만 채팅 체크는 지웁니다. 전체 프로필 백업은 체크도 유지합니다.
 
@@ -298,7 +308,7 @@ Marinara는 먼저 현재 카드를 버전 히스토리에 저장합니다(이�
 
 ## 에이전트가 제안한 카드 수정 검토하기
 
-Roleplay 채팅에서는 선택 사항인 에이전트가 장면을 바탕으로 카드 필드의 작은 수정을 제안할 수 있습니다. 이때 **Review Character Card Updates**(캐릭터 카드 업데이트 검토) 창이 열리므로 무엇을 남길지 직접 정합니다. 제안된 수정마다 다음 중 하나를 고르세요.
+Roleplay 채팅에서는 선택 사항인 에이전트가 장면을 바탕으로 카드 필드의 작은 수정을 제안할 수 있습니다. 이때 **Review character card updates**(캐릭터 카드 업데이트 검토) 창이 열리므로 무엇을 남길지 직접 정합니다. 제안된 수정마다 다음 중 하나를 고르세요.
 
 - **Approve**(승인)는 수정을 적용하고 버전 히스토리 항목을 추가합니다. 버전 번호는 그대로 유지됩니다.
 - **Regenerate**는 에이전트에게 다시 시도하도록 요청합니다.

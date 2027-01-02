@@ -11,6 +11,7 @@ Não é preciso usar todas as mecânicas. Você pode deixar de lado o combate e 
 - [Game Mode: combate](combat.md): os encontros, o menu de ações, a matemática do dano e os Quick-Time Events.
 - [Game Mode: classes MRPG](mrpg-classes.md): a escolha de classes, os status, os níveis e as promoções, a ficha de classe, as partidas compartilhadas e a migração de uma partida Legacy.
 - [Game Mode: configurações da história](story-settings.md): classificação de conteúdo, estilo da história, violência e limites de conteúdo.
+- [Game Mode: conduzir um jogo como DM](running-as-dm.md): escreva as cenas enquanto a IA cuida das regras, como DM ou Co-DM.
 - [Game Mode: equipe e NPCs](party-and-npcs.md): os Character Profiles, as fichas e o Adventure Journal.
 - [Game Mode: sessões e saves](sessions-and-saves.md): encerrar e começar sessões, o histórico e os checkpoints.
 - [Game Mode: mapa, tempo e clima](map-time-weather.md): as visualizações do mapa, o relógio, o clima e o moral.
@@ -32,7 +33,7 @@ Todo o resto é opcional e vem desativado por padrão. Você pode adicionar depo
 - **Efeitos de cena pelo Sidecar.** Sidecar, o modelo integrado, roda no computador em que Marinara está rodando para escolher planos de fundo e músicas sem custo. Ele passa a ser a opção padrão de **Conexão dos efeitos de cena** assim que você o baixa. Até lá, o padrão é **Pular – usar as tags embutidas do GM**. Veja [Configuração do Sidecar](../connections/local-model.md).
 - **Storyboards.** Baixe o agente Storyboard e depois ative-o para o jogo. Veja [Guia do agente Storyboard](storyboard.md).
 - **Vídeo.** Uma conexão de vídeo só é necessária para vídeos de cena ou Storyboards animados.
-- **Música.** O agente **Music DJ** toca música do Spotify ou de uma pasta de música local.
+- **Música.** O agente **Music DJ** toca música do Spotify, do YouTube ou de uma pasta de música local.
 
 ## Inicie um jogo
 
@@ -43,7 +44,7 @@ Todo o resto é opcional e vem desativado por padrão. Você pode adicionar depo
 5. Clique em **Iniciar** na parte inferior (**Criar mundo** no layout clássico). O botão mostra **Gerando o mundo…** enquanto Marinara monta o seu mundo. É uma única solicitação grande ao seu modelo, então espere até ela terminar.
 6. Quando o mundo estiver pronto, o jogo começa sozinho com o modelo que você escolheu: a visão geral do mundo aparece aos poucos enquanto o GM escreve a primeira mensagem. Clique em **Continuar** para jogar.
 
-Um jogo cujo mundo está pronto, mas que ainda não começou (por exemplo, depois de recarregar a página ou quando foi configurado em outro dispositivo), mostra **Iniciar o jogo**. Clique para começar. Ele só pede o **Modelo do Mestre do jogo** quando o jogo ainda não tem um modelo. Se os widgets personalizados do HUD estiverem ativados (o padrão), um botão **Review Starting Widgets** (revisar os widgets iniciais) fica abaixo de **Iniciar o jogo**. Você pode ignorá-lo ou usá-lo para mudar os widgets iniciais antes. Veja [Game Mode: widgets do HUD](hud-widgets.md).
+Um jogo cujo mundo está pronto, mas que ainda não começou (por exemplo, depois de recarregar a página ou quando foi configurado em outro dispositivo), mostra **Iniciar o jogo**. Clique para começar. Ele só pede o **Modelo do Mestre do jogo** quando o jogo ainda não tem um modelo. Se os widgets personalizados do HUD estiverem ativados (o padrão), um botão **Revisar os widgets iniciais** fica abaixo de **Iniciar o jogo**. Você pode ignorá-lo ou usá-lo para mudar os widgets iniciais antes. Veja [Game Mode: widgets do HUD](hud-widgets.md).
 
 Se você fechar a página antes de clicar em **Iniciar**, o jogo fica nos seus chats como **Configuração não concluída**. Abra-o para terminar a configuração.
 
@@ -58,8 +59,8 @@ A página começa com uma parte curta, **Quem vai jogar**. Todo o resto fica rec
 | Parte | O que você define |
 | --- | --- |
 | **Quem vai jogar** | **Membros do grupo**, **Sua persona** (o personagem que você interpreta), **Seus objetivos** para a aventura e o **Modelo** que roda o Mestre do jogo. A árvore MRPG inicial de cada integrante vem da seção **Game Mode** do card dele (veja [Escolher as árvores de um personagem](mrpg-classes.md#choose-a-characters-trees)). |
-| **Mais opções: Jogo** | Uma **Conexão dos efeitos de cena** opcional, **Parâmetros personalizados** e o **Game Mode** (por enquanto só **Visual novel**, mostrado como texto simples em vez de uma opção). **Experiências** executa o jogo por meio de uma experiência baixada. |
-| **Mais opções: Mundo** | **Gênero**, **Cenário**, **Tom**, **Dificuldade**, **Combate** (**Por turnos**, **Tático** ou **Narrado**, veja [Combate](combat.md)), as opções de chefes e companheiros, **Classificação de conteúdo**, **Estilo da história**, **Violência**, **Limites de conteúdo** e **Idioma**. Toda partida nova usa classes **MRPG** (Marinara RPG; veja [Classes MRPG](mrpg-classes.md)). Quando há um conjunto de regras instalado, aparece a opção **Regras** (veja [Escolha as regras](#choose-rules)). |
+| **Mais opções: Jogo** | Uma **Conexão dos efeitos de cena** opcional, **Parâmetros personalizados** e o **Game Mode** (por enquanto só **Visual Novel**, mostrado como texto simples em vez de uma opção). **Experiências** executa o jogo por meio de uma experiência baixada. |
+| **Mais opções: Mundo** | **Gênero**, **Cenário**, **Tom**, **Dificuldade**, **Combate** (**Por turnos**, **Tático**, **Escolha a sua ação** ou **Narrado**, veja [Combate](combat.md)), as opções de chefes e companheiros, **Classificação de conteúdo**, **Estilo da história**, **Violência**, **Limites de conteúdo** e **Idioma**. Toda partida nova usa classes **MRPG** (Marinara RPG; veja [Classes MRPG](mrpg-classes.md)). Quando há um conjunto de regras instalado, aparece a opção **Regras** (veja [Escolha as regras](#choose-rules)). |
 | **Mais opções: Mestre do jogo** | **Mestre do jogo** (**GM independente** ou um card de personagem), **Mensagem de introdução do GM** (veja [A mensagem de introdução do GM](#the-gm-intro-message)) e **Preferências** opcionais. |
 | **Mais opções: o restante** | **Lorebooks** que o GM trata como cânone (um lorebook é um conjunto de fatos de fundo sobre o mundo, veja [Visão geral dos lorebooks](../lorebooks/overview.md)). **Recursos**: **Eventos de reação rápida**, **Ativar agentes** com um cartão para cada agente baixado (**Illustrator**, **Music DJ**, **Lorebook Keeper**), **Áudio do jogo**, **Widgets personalizados do HUD**, **Começar sem som** e **Ajustar os Recursos do jogo para este jogo**. **Instruções do mestre**: **Apresentação do Game** e o **Prompt do GM**. |
 
@@ -80,6 +81,8 @@ A parte **Mundo** também tem opções de combate para chefes. **GM directs boss
 
 Com o agente **Hierarchical Maps** baixado (agora chamado World Maps, veja [World Maps](../agents/hierarchical-maps.md)) e **Ativar agentes** ativado, **Recursos** também pode esboçar um **Mapa hierárquico do mundo**, usar um modelo de mapa salvo ou ligar um mundo compartilhado.
 
+<a id="defaults-worth-knowing"></a>
+
 ### Padrões que vale conhecer
 
 | Configuração | Padrão | Observações |
@@ -96,7 +99,7 @@ Com o agente **Hierarchical Maps** baixado (agora chamado World Maps, veja [Worl
 | Scene effects model | Built-in model | Só depois que você o baixa. Até lá, o padrão é **Skip - use inline tags from GM**. |
 | Ativar agentes | Off | Aparece depois que você baixa um agente. Ative para ver os cartões dos agentes. |
 | Illustrator | Off | Precisa do agente Illustrator e de uma conexão de imagens. |
-| Music DJ | Off | Precisa do Spotify ou de uma pasta de música local. |
+| Music DJ | Off | Precisa do Spotify, de uma chave de API do YouTube ou de uma pasta de música local. |
 | Custom HUD Widgets | On | O modelo cria widgets de status para o mundo novo. |
 | Quick Time Events | On | Desative para jogar com leitor de tela ou sem limite de tempo. |
 | Start Muted | Off | Começa o jogo com todo o áudio no mudo. |
@@ -108,7 +111,7 @@ Com o agente **Hierarchical Maps** baixado (agora chamado World Maps, veja [Worl
 
 ### Estilo da história, violência e limites de conteúdo
 
-A etapa **World** tem quatro configurações que decidem o que a história pode conter e o quanto ela pode ser pesada: **Content Rating (sexual content)**, **Story style** (**Standard** ou **Gentle**, que gera menos tensão), **Violence** e **Content boundaries** (assuntos que o GM mantém fora da história). Você pode mudar todas, exceto a classificação de conteúdo, depois que o jogo começa, em **Chat settings → Prompt preset**. Veja [Game Mode: configurações da história](story-settings.md), incluindo [Limites de conteúdo](story-settings.md#content-boundaries) e [Editar as diretrizes da classificação](story-settings.md#edit-the-rating-guidelines).
+A etapa **Mundo** tem quatro configurações que decidem o que a história pode conter e o quanto ela pode ser pesada: **Classificação de conteúdo (conteúdo sexual)**, **Estilo da história** (**Padrão** ou **Suave**, que gera menos tensão), **Violência** e **Limites de conteúdo** (assuntos que o GM mantém fora da história). Você pode mudar todas, exceto a classificação de conteúdo, depois que o jogo começa, em **Configurações do chat → Preset de prompt**. Veja [Game Mode: configurações da história](story-settings.md), incluindo [Limites de conteúdo](story-settings.md#content-boundaries) e [Editar as diretrizes da classificação](story-settings.md#edit-the-rating-guidelines).
 
 <a id="choose-rules"></a>
 
@@ -130,11 +133,11 @@ O texto pode ter até 8.000 caracteres. Ele não pode conter chaves duplas, e o 
 
 ### Storyboard Optimized
 
-Em **Mais opções → Instruções do mestre**, **Apresentação do Game** pode ser **Standard** ou **Storyboard Optimized** (otimizado para storyboard). **Storyboard Optimized** usa o Storyboard Game Prompt, que molda os turnos do GM em momentos visuais prontos para filmar. Ele não baixa nem ativa o agente Storyboard, não ativa a geração de imagens nem a de vídeos e não muda as suas contas. Depois de criar o jogo, configure essas coisas em **Configurações do chat → Agentes → Storyboards**.
+Em **Mais opções → Instruções do mestre**, **Apresentação do Game** pode ser **Padrão** ou **Otimizado para storyboard**. **Otimizado para storyboard** usa o Storyboard Game Prompt, que molda os turnos do GM em momentos visuais prontos para filmar. Ele não baixa nem ativa o agente Storyboard, não ativa a geração de imagens nem a de vídeos e não muda as suas contas. Depois de criar o jogo, configure essas coisas em **Configurações do chat → Agentes → Storyboards**.
 
-O editor **GM Prompt** mostra uma prévia do prompt da apresentação selecionada. Se você deixar o texto como está, o preset interno continua selecionado. Se editar, o seu texto passa por cima do preset.
+O editor **Prompt do GM** mostra uma prévia do prompt da apresentação selecionada. Se você deixar o texto como está, o preset interno continua selecionado. Se editar, o seu texto passa por cima do preset.
 
-A combinação alternativa de plano único em estilo anime continua disponível depois da configuração: escolha **Anime Episode Director** no Animation Planner e **Anime Game Video** no Prompt de vídeo do storyboard.
+A combinação alternativa de plano único em estilo anime continua disponível depois da configuração: escolha **Anime episode director** no **Planejador de animações** e **Anime Game video** no Prompt de vídeo do storyboard.
 
 ## Jogue o primeiro turno
 
@@ -145,7 +148,7 @@ O botão de balão de fala ao lado do botão de anexar arquivos define quem rece
 | Modo | O que faz |
 | --- | --- |
 | Padrão | A sua mensagem entra na cena como uma ação ou uma fala. O GM e a equipe respondem dentro da história. |
-| **Talk to Party** | Acrescenta a marca `[To the party]` e fala com os seus companheiros. Só aparece quando a equipe não está vazia. |
+| **Falar com o grupo** | Acrescenta a marca `[To the party]` e fala com os seus companheiros. Só aparece quando a equipe não está vazia. |
 | **Talk to GM** | Acrescenta a marca `[To the GM]` e pergunta ao GM fora do personagem, por exemplo "Meu personagem sabe alguma coisa sobre o templo?". |
 
 O modo ativo mostra **On** no menu. Clique de novo na mesma entrada para desativá-lo.
@@ -156,11 +159,11 @@ O modo ativo mostra **On** no menu. Clique de novo na mesma entrada para desativ
 
 Enquanto o GM escreve, você pode interrompê-lo com o botão **Interrupt** (interromper). Nada do que você digita é enviado até você mandar a mensagem.
 
-1. Clique em **Interrupt**. Abre-se uma janela chamada **Attempt to Interrupt?** (tentar interromper?).
+1. Clique em **Interromper**. Abre-se uma janela chamada **Tentar interromper?**.
 2. Escolha uma opção:
-   - **No** (não) cancela e deixa o GM continuar escrevendo.
+   - **Cancelar** deixa o GM continuar escrevendo.
    - **Force interrupt** (forçar a interrupção) para a narração imediatamente. O GM não é avisado de que você interrompeu. A caixa de entrada ganha um contorno verde.
-   - **Yes** (sim) tenta uma interrupção dentro da história, à qual o GM pode resistir. A sua caixa de mensagem fica vermelha e o aplicativo sugere "using dice recommended" enquanto o botão de dados pulsa. Rolar os dados pode ajudar.
+   - **Tentar interromper** tenta uma interrupção dentro da história, à qual o GM pode resistir. A sua caixa de mensagem fica vermelha e o aplicativo sugere "using dice recommended" enquanto o botão de dados pulsa. Rolar os dados pode ajudar.
 3. Digite a sua mensagem e envie.
 
 Se mudar de ideia, pressione **Resume** (retomar). A interrupção pendente é cancelada e a narração continua.
@@ -187,7 +190,7 @@ Um jogo mantém seus controles em dois lugares.
 | --- | --- |
 | **Sessão** | O número e o status da sessão. **Pontos de controle** retorna a um momento anterior (veja [Como o jogo salva](sessions-and-saves.md#how-your-game-saves)). **Encerrar a sessão**, ou **Nova sessão** quando a sessão termina. Para um plano de fundo de storyboard, também repetir, reproduzir/pausar e silenciar. Com um mapa aberto, **Mostrar o mapa** ou **Mostrar o mapa do mundo** alterna a visualização. |
 | **Volume** | Volume **Geral**, de **Música**, **Efeitos sonoros**, **Síntese de voz** e **Ambiente**. |
-| **Ferramentas do jogo** | **Game Assets** (mídia de cena e o navegador de recursos, veja [Game Assets](game-assets.md)), **Editar dados do jogo** (veja [Editar os dados do jogo à mão](sessions-and-saves.md#editing-game-data-by-hand)) e **Configurações de narração e reprodução**, que abre **Configurações → Game**. Depois, **Repetir o turno**, **Tentar novamente a análise da cena**, **Tentar novamente o Music DJ** (quando Music DJ toca a música) e **Tentar novamente as imagens dos recursos**. |
+| **Ferramentas do jogo** | **Recursos do jogo** (mídia de cena e o navegador de recursos, veja [Game Assets](game-assets.md)), **Editar dados do jogo** (veja [Editar os dados do jogo à mão](sessions-and-saves.md#editing-game-data-by-hand)) e **Configurações de narração e reprodução**, que abre **Configurações → Game**. Depois, **Repetir o turno**, **Tentar novamente a análise da cena**, **Tentar novamente o Music DJ** (quando Music DJ toca a música) e **Tentar novamente as imagens dos recursos**. |
 
 Quando o jogo está vinculado a um Conversation, o controle **Chat conectado** alterna entre os dois. Veja [Chats conectados](../chats/connected-chats.md#switching-between-connected-chats).
 
@@ -199,15 +202,15 @@ No computador, os controles abrem pelos botões perto do canto superior direito 
 | --- | --- |
 | **Game controls** (controle de videogame) | **Retry turn**, **Retry scene analysis**, **Retry Music DJ** (quando o Music DJ toca a música) e **Tentar novamente as imagens dos recursos**. Para um plano de fundo de storyboard, também repetir, reproduzir/pausar e silenciar. **Edit game data** corrige à mão os dados salvos (veja [Editar os dados do jogo à mão](sessions-and-saves.md#editing-game-data-by-hand)). **Checkpoints** volta para um momento anterior (veja [Como o jogo salva](sessions-and-saves.md#how-your-game-saves)). |
 | **Session** (pena) | O histórico de sessões, o diário e os controles de sessão. Veja [Game Mode: sessões e saves](sessions-and-saves.md). |
-| **Volume** (alto-falante) | Volume de **Master**, **Music**, **Sound Effects**, **TTS** e **Ambient**. |
-| **Game Assets** (pasta) | As mídias de cena e o Asset Browser. Veja [Recursos do jogo](game-assets.md). |
-| **Connected chat** | Aparece quando o jogo está ligado a uma Conversation. Veja [Chats conectados](../chats/connected-chats.md#switching-between-connected-chats). |
+| **Volume** (alto-falante) | Volume de **Geral**, **Música**, **Efeitos sonoros**, **Síntese de voz** e **Ambiente**. |
+| **Recursos do jogo** (pasta) | As mídias de cena e o Asset Browser. Veja [Recursos do jogo](game-assets.md). |
+| **Chat conectado** | Aparece quando o jogo está ligado a uma Conversation. Veja [Chats conectados](../chats/connected-chats.md#switching-between-connected-chats). |
 
 Escolha uma ferramenta para abri-la em uma janela móvel no computador ou em um painel de largura total no celular. No computador, arraste o botão de uma ferramenta para movê-lo. No celular, mova o menu de três pontos ou destrave-o para reordenar as ferramentas lá dentro. Veja [Janelas de controles e seus botões](../chats/windows-and-layouts.md#control-windows-and-their-buttons).
 
 Você também pode manter um controle dentro de **Configurações do chat**. Abra a janela do controle e escolha **Devolver para Configurações do chat**. Ele passa a aparecer ali como uma seção expansível, e o botão de destacar dele o transforma de novo em uma janela. Cada jogo salva a sua escolha. **Redefinir visualização** restaura a disposição inicial.
 
-**Character Profiles** (perfis dos personagens) fica fora de Chat tools no computador e no celular. Arraste o botão de retrato dele para onde quiser e depois abra-o para escolher um integrante da equipe e ver ou editar a ficha dele. No celular, **Map** (mapa) também tem o próprio botão móvel. Os dois seguem o estilo de widget do seu chat, salvam as posições para este jogo e podem ser travados pela janela aberta.
+**Perfis dos personagens** fica fora de Chat tools no computador e no celular. Arraste o botão de retrato dele para onde quiser e depois abra-o para escolher um integrante da equipe e ver ou editar a ficha dele. No celular, **Mapa** também tem o próprio botão móvel. Os dois seguem o estilo de widget do seu chat, salvam as posições para este jogo e podem ser travados pela janela aberta.
 
 <a id="choosing-a-model"></a>
 
@@ -248,7 +251,7 @@ Se os modelos locais compartilham pouca memória de GPU, abra **Configurações 
 
 Os agentes são ajudantes de IA opcionais que rodam junto com o GM. Eles fazem solicitações extras, então aumentam o custo. Para usá-los, abra **Configurações do chat → Agentes** durante o jogo e ative **Ativar agentes**. Dois são úteis no Game Mode:
 
-- **Game Session Keeper** ajuda a manter a continuidade entre as sessões.
+- **Keeper da sessão de jogo** ajuda a manter a continuidade entre as sessões.
 - **Music DJ** escolhe a música de fundo.
 
 **Revisar as saídas dos agentes** deixa você conferir o que um agente produziu. Veja [Agentes: ajudantes de IA para os seus chats](../agents/agents-overview.md).
@@ -265,7 +268,7 @@ O mais provável é que o modelo não tenha conseguido produzir o JSON inteiro. 
 2. Tente de novo. Algumas falhas acontecem uma vez só.
 3. Encurte um campo de cenário ou de preferências muito longo. Entradas longas deixam menos espaço para o JSON.
 
-Se a chamada quase deu certo, Marinara oferece a janela **Repair JSON**. Para a configuração do mundo e o encerramento de uma sessão, primeiro oferece **Tentar de novo**; **Corrigir a resposta manualmente** abre a saída bruta do modelo em um editor com números de linha. Uma linha de status diz se o JSON é válido ou mostra o erro de leitura. Para a configuração do mundo, também lista os campos de que o jogo ainda precisa (como `storyArc` ou `worldOverview`) antes de você aplicar. Clique em **Format** para organizar um JSON que pode ser lido e depois em **Apply Repaired JSON** para usar a sua correção sem pagar por uma nova tentativa. **Repair JSON** também aparece nos resumos de sessão e em outras chamadas estruturadas. Para mais soluções, veja [Solução de problemas do Marinara Engine](../TROUBLESHOOTING.md).
+Se a chamada quase deu certo, Marinara oferece a janela **Repair game setup JSON**. Para a configuração do mundo e o encerramento de uma sessão, primeiro oferece **Tentar de novo**; **Corrigir a resposta manualmente** abre a saída bruta do modelo em um editor com números de linha. Uma linha de status diz se o JSON é válido ou mostra o erro de leitura. Para a configuração do mundo, também lista os campos de que o jogo ainda precisa (como `storyArc` ou `worldOverview`) antes de você aplicar. Clique em **Formato** para organizar um JSON que pode ser lido e depois em **Aplicar o JSON reparado** para usar a sua correção sem pagar por uma nova tentativa. Uma janela parecida, como **Repair session 2 summary JSON**, aparece nos resumos de sessão e em outras chamadas estruturadas. Para mais soluções, veja [Solução de problemas do Marinara Engine](../TROUBLESHOOTING.md).
 
 ### O GM narra de forma alegre mesmo com o tom sombrio que você escolheu
 

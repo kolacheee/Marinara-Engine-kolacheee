@@ -35,7 +35,7 @@ Character.AI나 JanitorAI에서 옮기려면 [Character.AI나 JanitorAI에서 �
 
 캐릭터 카드에 로어북이 들어 있으면 Import character 막대에서 처리 방법을 묻습니다. **Import lorebook**(로어북 가져오기)은 재사용할 수 있는 로어북으로 보관하고, **Import hidden**(숨김으로 가져오기)은 캐릭터와의 연결을 유지하면서 Lorebook 목록에는 표시하지 않으며, **Skip lorebook**은 캐릭터만 가져옵니다.
 
-카드를 가져오면 해당 행에 함께 가져온 내용이 표시됩니다. 정규식 스크립트, **Depth Prompt**(깊이 주입 프롬프트)로 유지된 Character's Note, 가장 가까운 위치로 옮긴 로어북 항목, World Info 로어북입니다. 카드에는 World Info 책의 이름이 기록되어 있으며, 여기에도 같은 이름의 로어북이 있으면 연결됩니다. 없으면 행에 책 이름이 표시됩니다. **Import lorebook (JSON)** 으로 가져오면 그때 카드에 연결됩니다.
+카드를 가져오면 해당 행에 함께 가져온 내용이 표시됩니다. 정규식 스크립트, **Depth prompt**(깊이 주입 프롬프트)로 유지된 Character's Note, 가장 가까운 위치로 옮긴 로어북 항목, World Info 로어북입니다. 카드에는 World Info 책의 이름이 기록되어 있으며, 여기에도 같은 이름의 로어북이 있으면 연결됩니다. 없으면 행에 책 이름이 표시됩니다. **Import lorebook (JSON)** 으로 가져오면 그때 카드에 연결됩니다.
 
 SillyTavern은 스캔 깊이와 재귀 설정을 전역 설정에 보관하므로, World Info 파일 하나에는 자체 스캔 깊이나 재귀 설정이 없습니다. 스캔 깊이는 2, 재귀 스캔은 꺼진 상태로 가져오지만, 항목이 재귀 스위치를 사용하면 재귀가 켜집니다. 가져오기 결과에 어느 설정인지 표시됩니다. 로어북 설정에서 바꾸세요.
 
@@ -53,17 +53,17 @@ SillyTavern은 정규식 스크립트를 `.json` 파일로 내보냅니다. Libr
 
 ## SillyTavern 폴더 가져오기
 
-시작하기 전에: 마법사는 서버 컴퓨터에 있는 파일을 읽습니다. SillyTavern이 다른 컴퓨터에 있다면 먼저 SillyTavern을 설치한 폴더를 Marinara 컴퓨터로 복사하세요. Marinara 컴퓨터에서는 추가 설정 없이 마법사를 사용할 수 있습니다. 다른 기기에서 쓰려면 관리자 시크릿을 설정하고 **Settings → Advanced → Security**(설정 → 고급 → 보안)에 입력하세요. [Marinara 백업과 복원](backup-and-restore.md) 문서와 [서버 설정 참고 문서](../CONFIGURATION.md)의 "Privileged APIs (ADMIN_SECRET)" 섹션을 참고하세요.
+시작하기 전에: 휴대폰 앱이 휴대폰 자체에서 Marinara를 실행할 때는 폴더를 가져올 수 없으므로 파일을 하나씩 가져오세요. 마법사는 서버 컴퓨터에 있는 파일을 읽습니다. SillyTavern이 다른 컴퓨터에 있다면 먼저 SillyTavern을 설치한 폴더를 Marinara 컴퓨터로 복사하세요. Marinara 컴퓨터에서는 추가 설정 없이 마법사를 사용할 수 있습니다. 다른 기기에서 쓰려면 관리자 시크릿을 설정하고 **Settings → Advanced → Security**(설정 → 고급 → 보안)에 입력하세요. [Marinara 백업과 복원](backup-and-restore.md) 문서와 [서버 설정 참고 문서](../CONFIGURATION.md)의 "Privileged APIs (ADMIN_SECRET)" 섹션을 참고하세요.
 
 1. **Settings → Data → SillyTavern import**(설정 → 데이터 → SillyTavern 가져오기)를 여세요.
 2. **Import from SillyTavern folder**를 클릭하세요.
 3. SillyTavern 폴더를 선택하세요. 보통 `data/`나 `public/` 폴더가 들어 있는 최상위 폴더를 고르세요. 다음 방법 중 하나를 쓰세요.
    - **Browse**를 클릭해 폴더를 고릅니다.
-   - 폴더 선택 창이 없으면(원격 서버) 앱 안의 폴더 브라우저가 열립니다. 이 브라우저는 서버를 실행하는 사용자의 홈 폴더 안에 있는 폴더만 보여 줍니다. **Select This Folder**를 클릭하세요.
+   - 폴더 선택 창이 없으면(원격 서버) 앱 안의 폴더 브라우저가 열립니다. 이 브라우저는 서버를 실행하는 사용자의 홈 폴더 안에 있는 폴더만 보여 줍니다. **Select this folder**를 클릭하세요.
    - **Folder**(폴더)에 `/home/you/SillyTavern` 같은 경로를 입력하세요. 입력한 경로가 서버를 실행하는 사용자의 홈 폴더 안에 있으면 사용할 수 있습니다. 서버의 `IMPORT_ALLOWED_ROOTS`가 설정되어 있으면 대신 그 설정에 나열된 폴더 중 하나 안에 있어야 합니다.
 4. **Scan folder**(폴더 스캔)를 클릭하세요. Marinara가 각 분류에서 몇 개를 찾았는지 보여 줍니다.
 5. **Choose exactly what to import**에서 가져올 항목을 체크하세요. 분류마다 **All** 버튼과 **None** 버튼이 있고, 개별 항목을 펼치거나 숨기는 화살표가 있습니다.
-6. **Import Selected**를 클릭하세요. 진행 막대에 현재 항목과 분류별 개수가 표시됩니다.
+6. **Import selected**를 클릭하세요. 진행 막대에 현재 항목과 분류별 개수가 표시됩니다.
 7. 모두 가져오면 창이 닫히고 **Import complete!** 메시지에 분류별 개수가 표시됩니다. 실패했거나 건너뛰었거나 확인할 것이 있으면 창이 계속 열려 있습니다. 결과를 읽고 **Done**을 클릭하세요. 각 행에는 가져온 개수와 이미 있어서 건너뛴 개수가 표시됩니다. 개수 아래의 **Not brought over**(가져오지 않은 항목)에는 폴더에 있지만 여기에는 해당 기능이 없는 항목이 표시됩니다. 짧은 목록에는 작가 노트, 페르소나, 채팅 변수를 유지한 채팅 수, 여기서 페르소나를 찾지 못한 SillyTavern 사용자 이름, 프리셋의 World Info 배치 방식, 제외된 프리셋 설정, 연결되거나 전역으로 설정된 로어북이 표시됩니다. 폴더에 채팅 자체 로어북(SillyTavern의 채팅 로어)가 있으면 해당 채팅에서 그 로어북이 켜집니다. 채팅 하나를 가져올 때는 같은 이름의 로어북이 이미 있으면 켜집니다. 없으면 결과에 이름이 표시되므로, 로어북을 가져온 뒤 **Chat settings > Lorebooks**(채팅 설정 > 로어북)에서 추가할 수 있습니다.
 
 **Skip what's already here**(이미 있는 항목 건너뛰기)는 기본으로 켜져 있으며, 이전에 폴더로 가져왔든 파일을 하나씩 가져왔든 이미 있는 캐릭터, 채팅, 페르소나, 프리셋, 로어북은 제외합니다. 같은 이름의 프리셋이나 로어북이 파일과 같은 날짜를 가지고 있으면 이미 있는 것으로 봅니다. 따라서 SillyTavern에서 변경한 파일은 새 사본으로 다시 들어옵니다. 내 페르소나와 이름이 같은 SillyTavern 페르소나는 복사되지 않습니다. 그 페르소나의 채팅은 내 페르소나에 연결됩니다. 이전 버전에서 파일 하나씩 가져온 채팅은 알아보지 못하므로 한 번 더 가져옵니다.
@@ -106,18 +106,18 @@ SillyTavern은 정규식 스크립트를 `.json` 파일로 내보냅니다. Libr
 - 가져온 항목은 가져오기를 실행한 날짜가 아니라 원본 파일의 마지막 변경 날짜를 그대로 씁니다. 각 채팅 메시지도 SillyTavern이 저장한 날짜를 유지합니다.
 - 채팅의 **작가노트**는 깊이, 빈도, 역할과 함께 가져옵니다. SillyTavern에서 스토리 문자열 앞이나 뒤에 배치했다면 Marinara는 채팅의 해당 깊이에 추가하며, 가져오기 결과에 이 사실을 알립니다. SillyTavern에서 꺼져 있던 노트(빈도 0)는 꺼진 상태로 유지됩니다. JSONL로 내보낼 때는 SillyTavern 자체 키로 노트를 다시 기록합니다.
 - 채팅 파일에는 여기서 새로 시작하는 채팅처럼 기본 프롬프트 프리셋이 지정되며, 파일 하나를 가져오면 해당 프리셋 이름을 알려 줍니다. 기본 프리셋이 없으면 채팅에도 프리셋이 없으며, 가져오기 결과에 이 사실을 알립니다. **Chat settings > Prompt preset**(채팅 설정 > 프롬프트 프리셋)에서 다른 프리셋을 고르세요. 분기로 가져온 채팅은 열려 있는 채팅의 프리셋을 유지합니다.
-- 캐릭터가 한 명인 Roleplay 채팅에서는 SillyTavern에서처럼 `{{original}}`이 들어 있는 카드의 **System Prompt**(시스템 프롬프트)가 프리셋의 **Main Prompt**를 대체합니다. `{{original}}`이 Main Prompt의 텍스트로 바뀌어 한 번만 전송되며, 카드는 자체 System Prompt를 제외합니다. SillyTavern에서 **Forbid Overrides**가 켜져 있던 Main Prompt는 유지되며, 그룹 채팅에서도 프리셋의 Main Prompt가 유지됩니다. `{{original}}`이 없는 카드 System Prompt는 이전처럼 카드 안에서 전송됩니다.
+- 캐릭터가 한 명인 Roleplay 채팅에서는 SillyTavern에서처럼 `{{original}}`이 들어 있는 카드의 **System prompt**(시스템 프롬프트)가 프리셋의 **Main Prompt**를 대체합니다. `{{original}}`이 Main Prompt의 텍스트로 바뀌어 한 번만 전송되며, 카드는 자체 System Prompt를 제외합니다. SillyTavern에서 **Forbid Overrides**가 켜져 있던 Main Prompt는 유지되며, 그룹 채팅에서도 프리셋의 Main Prompt가 유지됩니다. `{{original}}`이 없는 카드 System Prompt는 이전처럼 카드 안에서 전송됩니다.
 - 채팅은 SillyTavern에서 사용한 페르소나에 연결됩니다. 고정한 페르소나가 있으면 그것을, 없으면 채팅 사용자와 이름이 같은 페르소나를 사용합니다. 페르소나를 같은 작업에서 함께 가져오거나, 먼저 그 이름의 페르소나를 만드세요. 일치하는 페르소나가 없으면 채팅에 페르소나가 지정되지 않으며, 가져오기 결과에 찾지 못한 페르소나의 이름이 표시됩니다.
-- 프리셋은 SillyTavern의 World Info 위치 두 곳을 유지합니다. **World Info (before)** 와 **World Info (after)** 가 각각 별도의 섹션이 되므로, 캐릭터 뒤로 설정한 항목은 그대로 뒤에 옵니다. 프리셋에서 둘 중 하나를 끄면 SillyTavern에서처럼 해당 항목이 제외됩니다. World Info 위치가 하나뿐인 프리셋에는 두 위치의 항목을 모두 보내는 **World Info** 섹션 하나가 생깁니다. 이전 버전에서 가져온 프리셋에는 **World Info** 섹션이 하나만 있을 수 있습니다. 나누려면 다시 가져오거나, **Prompt order**(프롬프트 순서)에서 원하는 위치에 **Lorebook Marker (Before)** 와 **Lorebook Marker (After)** 를 추가하고 기존 **World Info** 섹션을 제거하세요.
+- 프리셋은 SillyTavern의 World Info 위치 두 곳을 유지합니다. **World Info (before)** 와 **World Info (after)** 가 각각 별도의 섹션이 되므로, 캐릭터 뒤로 설정한 항목은 그대로 뒤에 옵니다. 프리셋에서 둘 중 하나를 끄면 SillyTavern에서처럼 해당 항목이 제외됩니다. World Info 위치가 하나뿐인 프리셋에는 두 위치의 항목을 모두 보내는 **World Info** 섹션 하나가 생깁니다. 이전 버전에서 가져온 프리셋에는 **World Info** 섹션이 하나만 있을 수 있습니다. 나누려면 다시 가져오거나, **Prompt order**(프롬프트 순서)에서 원하는 위치에 **Lorebook marker (before)** 와 **Lorebook marker (after)** 를 추가하고 기존 **World Info** 섹션을 제거하세요.
 - SillyTavern의 작가 노트 앞뒤에 배치된 World Info 항목은 작가 노트가 있는 깊이 4에 시스템 역할로 들어갑니다(노트 뒤의 항목은 노트 앞의 항목 바로 뒤에 옵니다. 순서 값이 1 증가하며, 가져오기 결과에 이 사실을 알립니다). 예시 메시지 앞뒤에 배치된 항목은 캐릭터 정의 뒤로 이동합니다. 가져오기 결과에 이동한 개수가 표시됩니다.
 - 프리셋은 온도, Top P, Top K, Min P, 빈도 및 존재 페널티, 추론 강도, 어시스턴트 프리필, **Squash system messages**(시스템 메시지 합치기)의 샘플러 설정을 가져옵니다. 이 값은 해당 프리셋을 쓰는 채팅의 시작값이며, 연결이나 채팅의 자체 값이 여전히 우선합니다. 최대 답변 길이와 컨텍스트 크기는 연결 설정을 유지하며, 연결에서 설정할 수 있도록 가져오기 결과에 파일의 수치를 알려 줍니다. 반복 페널티는 프리셋에 유지되지 않습니다. 가져오기 결과에 값이 표시되므로 연결이나 채팅의 **Advanced parameters**(고급 매개변수) 아래 **Samplers for your own server**에서 설정할 수 있습니다. Top A는 여기에서 설정할 수 없어 제외됩니다.
-- SillyTavern은 마커 프롬프트(Chat History, Char Description, World Info 등)를 자체적으로 채우므로, 일부 파일에는 프롬프트 순서에 이름만 기록되어 있습니다. 이런 경우에도 섹션을 만들며, 가져오기 결과에 나열합니다. 프롬프트 순서 항목 중 파일에 해당 프롬프트가 없는 것은 제외된 항목으로 이름이 표시됩니다. **Chat History** 섹션이 없는 프리셋은 채팅 메시지를 하나도 보내지 않습니다. 가져오기 결과에서 이를 경고하며, 채팅이 그 프리셋을 사용하는 동안 **Chat settings > Prompt preset**에서도 경고합니다.
+- SillyTavern은 마커 프롬프트(Chat History, Char Description, World Info 등)를 자체적으로 채우므로, 일부 파일에는 프롬프트 순서에 이름만 기록되어 있습니다. 이런 경우에도 섹션을 만들며, 가져오기 결과에 나열합니다. 프롬프트 순서 항목 중 파일에 해당 프롬프트가 없는 것은 제외된 항목으로 이름이 표시됩니다. **Chat history** 섹션이 없는 프리셋은 채팅 메시지를 하나도 보내지 않습니다. 가져오기 결과에서 이를 경고하며, 채팅이 그 프리셋을 사용하는 동안 **Chat settings > Prompt preset**에서도 경고합니다.
 - 로어북은 SillyTavern에서 연결된 대로 연결됩니다. 카드의 World Info 책은 캐릭터에 연결되며, `settings.json`에서 캐릭터에 지정한 추가 책도 연결됩니다. 페르소나의 로어북은 페르소나에 연결됩니다. SillyTavern에서 모든 채팅에 켜 둔 책은 전역으로 설정됩니다. 이름은 지정되어 있지만 폴더에도 없고 여기에도 없는 책은 목록에 표시되므로, 가져온 뒤 로어북 설정에서 연결할 수 있습니다. 카드 자체의 로어북 이름이 World Info 책과 같으면 카드의 사본만 연결됩니다.
 - 폴더의 로어북은 `settings.json`에 있는 SillyTavern의 World Info 설정을 사용합니다. 스캔 깊이, 재귀 스캔, 재귀 단계 제한(무제한은 여기서 가능한 최대값인 10으로 바뀜), 토큰 예산 상한입니다. SillyTavern의 기본 예산은 컨텍스트의 일정 비율이며 여기에는 대응하는 설정이 없으므로, 상한을 설정하지 않았다면 책은 2048토큰을 유지합니다.
 - 채팅의 변수(`{{setvar}}`와 `{{getvar}}`)는 채팅 변수가 되고, 각 답변의 추론은 생각이 됩니다.
 - 체크포인트와 원래 채팅을 같은 작업에서 함께 가져오면, 체크포인트는 두 채팅이 공유하는 마지막 메시지 뒤에서 갈라진 원래 채팅의 분기가 됩니다.
-- 카드의 Character's Note는 **Depth Prompt**(Advanced 탭)가 되며, 같은 깊이와 역할로 전송됩니다.
-- **Import Selected** 위의 **Tag imported**나 **Tag source** 체크를 해제하지 않으면 캐릭터, 페르소나, 로어북, 프리셋, 채팅에 **Imported**와 **ST** 태그가 붙습니다. 이름과 설명은 원래대로 유지됩니다.
+- 카드의 Character's Note는 **Depth prompt**(Advanced 탭)가 되며, 같은 깊이와 역할로 전송됩니다.
+- **Import selected** 위의 **Tag imported**나 **Tag source** 체크를 해제하지 않으면 캐릭터, 페르소나, 로어북, 프리셋, 채팅에 **Imported**와 **ST** 태그가 붙습니다. 이름과 설명은 원래대로 유지됩니다.
 
 ## 옮겨지지 않는 것
 

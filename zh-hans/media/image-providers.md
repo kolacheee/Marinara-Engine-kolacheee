@@ -8,15 +8,15 @@
 
 API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账号。每个服务的网址都由 Marinara 自动填好，所以很少需要自己输入。
 
-1. 点击顶栏里的 **Connections**(连接)，再点击 **Add**(添加)。**Add account**(添加账号) 窗口随即打开。
-2. 找到要用的服务。点击类型筛选中的 **Image**(图像)，或者在 **Search providers**(搜索服务商) 中输入文字。
+1. 打开 **资料库 → 连接**，点击 **新建连接**。服务列表会打开。
+2. 打开 **图像** 选项卡，找到服务。可以用 **搜索服务** 来查找。
 3. 把密钥粘贴到 **API key**(API 密钥) 输入框。免费服务和本地服务不需要密钥。如果是你自己运行的服务器，就填好地址字段。
-4. 点击 **Connect**(连接)。Marinara 会测试这个账号。
+4. 点击 **连接**。Marinara 会测试这个连接。
 5. 在 **Found in … — use it for:** 下勾选 **Images**(图像)。如果服务没有模型列表，就在这一行输入模型 ID。点击 **Done**(完成)。
-6. 打开这个图像模型，点击 **Test image**(测试图像)。Marinara 会生成一张小尺寸的测试图。
-7. 在第 5 步勾选 **Images**，也会设置 **Connections** 面板中 **Jobs**(分工) 选项卡上的 **Images** 工作。以后要修改，在那里点击 **Images**。
+6. 打开图像模型，点击 **测试图像**。Marinara 会生成一张 1024 × 1024 的测试图，和其他图片一样消耗额度。
+7. 在第 5 步勾选 **图像**，也会设置 **图像** 任务。以后要修改，在 **连接** 页面的 **主模型** 下点击 **任务 ›**，再点击 **图像**。
 
-要给某个账号再添加一个图像模型，点击账号行中的 **⋯**，选择 **Add model**(添加模型)。窗口的完整说明见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
+要给某个连接再添加一个图像模型，点击连接行中的 **⋯**，选择 **添加模型**。窗口的完整说明见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
 
 如果没有成功：密钥或地址不对时，**Test image** 会失败，先把这两项都检查一遍。账号 **⋯** 菜单里的 **Test**(测试) 只检查 Marinara 能否连上这个服务。**Test image** 会实际生成一张图，可能消耗额度。
 
@@ -24,9 +24,11 @@ API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账�
 
 把某个图像模型设为 **Images** 这项工作之后，就可以在聊天里要图了。
 
-1. 把 Illustrator 智能体添加到一个 Roleplay(角色扮演) 聊天里。见 [Illustrator 智能体](illustrator-agent.md)。
-2. 打开 **Chat settings**(聊天设置)，展开 **Gallery**(图库)，点击 **Illustrate**(生成插图)。
+1. 安装 Illustrator 智能体：打开 **资料库 → 智能体**，在 **全部** 选项卡里找到 **插画师**，点击 **获取**。见 [Illustrator 智能体](illustrator-agent.md)。
+2. 打开一个 Roleplay 聊天，打开 **聊天设置**，展开 **图库**，点击 **绘制插图**。这一步不需要把 Illustrator 加进聊天。
 3. 等 **Generating...** 结束。图片会出现在 Gallery 里。
+
+未安装 Illustrator 时，图库的 **绘制插图** 和 **背景** 会变灰，并提示“‘绘制插图’和‘背景’需要插画师智能体。”。点击这里的 **获取插画师**，就能在 **智能体** 中打开它。
 
 在 Roleplay 聊天里，也可以用 `/illustrate` 命令。见[斜杠命令](../chats/slash-commands.md)。
 
@@ -50,6 +52,7 @@ API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账�
 | fal.ai | 需要 | 云端 |
 | SpicyAPI | 需要 | 云端 |
 | NanoGPT | 需要 | 云端 |
+| LinkAPI | 是 | 云端 |
 | Block Entropy | 需要 | 云端 |
 | RunPod Serverless (ComfyUI) | 需要 | 云端 |
 | Pollinations | 不需要 | 免费云端 |
@@ -67,6 +70,7 @@ API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账�
 - **OpenRouter**：一个账号就能使用许多图像模型。Marinara 会读取 OpenRouter 自己的列表，了解每个模型接受哪些内容，然后发送尺寸、宽高比，以及不超过模型上限的参考图。设置了 **Custom parameters**(自定义参数) 的模型沿用原来的请求格式，所以你的参数仍然适用。对这类模型来说，只有透明背景的图片才使用新格式。
 - **xAI / Grok**：使用 Grok Imagine。
 - **NanoGPT**：一个聚合平台，所以要用它的模型列表。Marinara 会给每个模型发送 NanoGPT 为它列出的尺寸，例如用 `1.5k` 加宽高比，而不是 `1344x768`；参考图也只发送模型能接受的数量。如果某个模型拒绝负面提示词，Marinara 会不带负面提示词生成图片，并在服务器上记录一条警告。
+- **LinkAPI**：一个使用自己密钥的网关，和其他服务一样从 **图像** 选项卡设置。使用 LinkAPI 列表中的模型 ID。
 - **Pollinations**：想试试图像生成，这是最快的办法。不需要账号。
 - **Stable Horde**：一个众包算力网络。申请一个免费密钥能获得更高的排队优先级。
 - **SD Web UI** 和 **Draw Things**：启动软件时要开启它的应用接口。Marinara 把 Draw Things 当作 AUTOMATIC1111 服务器来对待（这个应用运行在 macOS 或 iOS 上）。
@@ -78,7 +82,7 @@ API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账�
 
 ### GPT Image 2.6
 
-GPT Image 2.6 要通过 **OpenAI** 账号使用。**GPT Image 2.6 Flare** 是速度更快的模型。**GPT Image 2.6 Sunburst** 画质更高，多次编辑时也更稳定。两者支持的尺寸和透明背景都与 GPT Image 2.5 相同，**Image quality**(图像质量) 可以一直调到 **Max**(最高) 档。
+GPT Image 2.6 要通过 **OpenAI** 连接使用。**GPT Image 2.6 Flare** 是速度更快的模型。**GPT Image 2.6 Sunburst** 画质更高，多次编辑时也更稳定。两者支持的尺寸和透明背景都与 GPT Image 2.5 相同，**图像质量** 可以一直调到 **最高** 档。
 
 这个模型在作画之前会先规划每张图片。想让它少规划一些，就在图像模型的 **Custom parameters**(自定义参数) 里加上 `{"complexity": "low"}` 或 `{"complexity": "medium"}`。默认值是 `high`。复杂度越高，耗时可能越长，编辑时也可能改动超出你要求的范围。
 
@@ -86,7 +90,7 @@ GPT Image 2.6 还能生成一小段循环播放的 GIF。只有在某个功能�
 
 | 限制 | 值 |
 | --- | --- |
-| 账号 | **OpenAI**，使用 API 密钥 |
+| 连接 | **OpenAI**，使用 API 密钥 |
 | 模型 | GPT Image 2.6 Flare 或 Sunburst |
 | 帧数 | 2 到 12，默认 9 |
 | 每帧时长 | 20 到 2000 ms，默认 200 ms |
@@ -94,7 +98,7 @@ GPT Image 2.6 还能生成一小段循环播放的 GIF。只有在某个功能�
 | 发送的图片 | 无。GIF 只根据提示词绘制 |
 | 透明背景 | 不支持 |
 
-OpenAI 允许更多帧，但没有公布一个 GIF 最多可以有多少像素，所以 Marinara 把 GIF 控制在最多 12 帧，每帧尺寸也较小。**OpenAI (ChatGPT)**、**OpenRouter**、**NanoGPT** 和其他服务都不能生成 GIF。Marinara 会在发出任何内容之前就拒绝这些请求，所以你不用付任何费用。Marinara 会用向 OpenAI 发送 GIF 请求的相同方式，向 **OpenAI-compatible** 账号发送这类请求。
+OpenAI 允许更多帧，但没有公布一个 GIF 最多可以有多少像素，所以 Marinara 把 GIF 控制在最多 12 帧，每帧尺寸也较小。**OpenAI (ChatGPT)**、**OpenRouter Images**、**NanoGPT** 和其他服务都不能生成 GIF。Marinara 会在发出任何内容之前就拒绝这些请求，所以你不用付任何费用。Marinara 会用向 OpenAI 发送 GIF 请求的相同方式，向 **兼容 OpenAI** 连接发送这类请求。
 
 生成失败的 GIF 绝不会换成静态图。如果服务返回的是静态图，这次请求就失败。只有当 **Images** 这项工作的 **If it fails**(失败时) 模型能生成 GIF 时，才会转而尝试它。
 
@@ -104,8 +108,8 @@ OpenAI 允许更多帧，但没有公布一个 GIF 最多可以有多少像素�
 
 这个服务用 ChatGPT 套餐代替 API 密钥，所以生成图像不需要 OpenAI API 额度。
 
-1. 在运行 Marinara 的那台电脑上安装 Codex CLI，然后运行一次 `codex login`。这和 ChatGPT 聊天账号用的是同一套登录。见 [Claude、ChatGPT 和 Grok 订阅连接](../connections/subscription-clis.md#openai-chatgpt)。
-2. 选择 **OpenAI (ChatGPT)**。不需要填写密钥或地址。Marinara 会自动填入模型 `gpt-image-2`，也就是 Codex 生成图像所用的模型。
+1. 在运行 Marinara 的那台电脑上安装 Codex CLI，然后运行一次 `codex login`。这和 ChatGPT 聊天连接用的是同一套登录。见 [Claude、ChatGPT 和 Grok 订阅连接](../connections/subscription-clis.md#openai-chatgpt)。
+2. 在 **新建连接** 中，打开 **图像** 选项卡，选择 **OpenAI (ChatGPT)**。不需要填写密钥或地址。**在 … 中找到，可用于：** 下的 **图像** 一行会填入模型 `gpt-image-2`，也就是 Codex 用于生成图片的模型。
 
 账号 **⋯** 菜单里的 **Test**(测试) 只检查 Marinara 能否读到你的 Codex 登录信息。**Test image** 会实际生成一张图像，并计入 ChatGPT 的图像用量上限。即使填的是 GPT Image 2.6 的模型 ID，这个服务也不能生成 GIF。带参考图时，Marinara 会发送图像编辑请求，最多附带 16 张参考图。ChatGPT 返回的像素尺寸可能不一样，所以 Marinara 还会在提示词里写明想要的宽高比。这个服务调用的是 Codex 所用的 ChatGPT 图像端点，而不是公开的 OpenAI API，所以 OpenAI 可能随时改动它，不会提前通知。
 
@@ -141,7 +145,7 @@ Marinara 发送提示词和尺寸，然后下载返回的第一张图像。负�
 
 在 [SpicyAPI 控制台](https://spicyapi.ai/console/keys)创建密钥，然后选择 **SpicyAPI**。Marinara 会自动填入模型 `alibaba/z-image-spicy-pro/text-to-image`。也可以输入其他 ID，例如 `bytedance/seedream-5.0-pro/text-to-image`。账号 **⋯** 菜单里的 **Test** 读取的是模型列表，所以不花钱。**Test image** 会实际生成一张图像，消耗你的余额。
 
-请选择 **SpicyAPI** 服务。不要用 **OpenAI** 或 OpenAI 兼容账号搭配 SpicyAPI 的地址。SpicyAPI 的 OpenAI 风格地址只处理文本。
+请选择 **SpicyAPI** 服务。不要用 **OpenAI** 或 OpenAI 兼容连接搭配 SpicyAPI 的地址。SpicyAPI 的 OpenAI 风格地址只处理文本。
 
 每个模型接受的设置各不相同。Marinara 会向 SpicyAPI 查询模型接受哪些设置，并且只发送这些设置，选用模型提供的最接近的尺寸形式（宽高比、宽和高，或者固定尺寸）。如果模型没有负面提示词字段，负面提示词会追加到提示词末尾。其他选项（例如 `seed`、`resolution` 或 `loras`）用 **Custom parameters** 设置。
 
@@ -260,8 +264,6 @@ NovelAI 的精确参考图可以在 V4.5 和 V5 模型上使用，比如 `nai-di
 
 想限制这项开销，在连接的 NovelAI 设置里设置 **Reference pictures per image**(每张生成图片的参考图数)。留空表示不限。风格参考图也计入其中。聊天图片（Illustrator、自拍、Regenerate）的参考图超过上限时，Marinara 会先丢弃世界书图片，再丢弃 Maps 地点图片，然后丢弃服装图片，尽可能保留角色自己的图片。使用该连接的其他功能，例如 Game mode 和智能体包，会保留列表最前面的图片，丢弃其余图片。上限为 0 时不发送任何参考图。
 
-同一组设置里的 **Reference strength**(参考强度)决定图片贴近参考图的程度。在 V5 上最高为 5，NovelAI 表示较高的强度往往效果最好，因此默认值是 2。角色看起来不像本人时就调高。图片连参考图的姿势或表情也照搬时就调低，数值非常高时会出现这种情况。V4.5 最高为 1，更大的数值在那里按 1 计算。它适用于除风格参考图以外的所有参考图，风格参考图有自己的 **Style strength**(风格强度)。
-
 在 V5 上，聊天图片（Illustrator、自拍、Regenerate）会告诉 NovelAI 每张参考图的用途。头像、Character sheet 或变身形态图片说明角色是谁，因此发送时会关闭 **Prefer same outfit**(优先保持相同服装)，使用提示词里描述的衣服。发送当前穿着的服装图片时，Marinara 则会开启 **Prefer same outfit**，让角色保持穿着这套服装。衣橱里标为 **Only the outfit**(仅服装) 的图片，会作为 NovelAI 的 Outfit 参考图发送，只提取衣服，不提取脸部。提示词提到衣服时，即使只有一两个词，效果也最好：提示词完全不写衣着时，NovelAI 仍会复制参考图里的服装。地点和世界书图片保持原有设置。
 
 **Character references without their art style**(仅参考角色，不参考画风) 会把这些图片作为 NovelAI 的 Character 参考图发送，代替 Character & Style，让图片提供角色身份和穿着，由提示词的风格标签决定画风。它也适用于在角色衣橱里生成服装时发送的头像图片，以及 Otome Hearth 等智能体包绘制的角色。它默认关闭，仅对 V5 生效。
@@ -292,11 +294,11 @@ NovelAI 的精确参考图可以在 V4.5 和 V5 模型上使用，比如 `nai-di
 
 <a id="queue-media-generation-requests"></a>
 
-## 图片和视频请求排队
+## 媒体生成请求排队
 
-**Queue image and video requests**(媒体生成请求排队) 开关位于 **Settings → Images & video → Overall generations**(设置 → 图像与视频 → 通用生成设置)。默认开启。
+**媒体生成请求排队** 开关位于 **设置 → 媒体 → 生成默认设置**。默认开启。
 
-开启时，Marinara 用两条独立的队列：每个图像账号的图像任务一次只发一个，每个视频账号的视频任务也一次只发一个。同一个账号的图像和视频可以同时进行。所有会请求图像或视频的功能都适用：Illustrator、追踪器、命令、Gallery、Game 素材，以及 Slurp 等下载的智能体。地址和 API 密钥都相同的两个模型共用一条队列。不同的账号仍然可以同时工作。NovelAI 的任务之间还会稍作停顿；NovelAI 回复正忙时，Marinara 会等一会儿再重试两次。
+开启时，Marinara 用两条独立的队列：每个图像连接的图像任务一次只发一个，每个视频连接的视频任务也一次只发一个。同一个连接的图像和视频可以同时进行。所有会请求图像或视频的功能都适用：Illustrator、追踪器、命令、Gallery、Game 素材，以及 Slurp 等下载的智能体。地址和 API 密钥都相同的两个模型共用一条队列。不同的连接仍然可以同时工作。NovelAI 的任务之间还会稍作停顿；NovelAI 回复正忙时，Marinara 会等一会儿再重试两次。
 
 如果服务不接受同时两个请求，就保持开启。只有当服务能同时处理多个请求、而你又想快一点时，才关掉它。
 
@@ -305,6 +307,6 @@ NovelAI 的精确参考图可以在 V4.5 和 V5 模型上使用，比如 `nai-di
 - [ComfyUI 工作流设置](comfyui.md)
 - [Illustrator 智能体](illustrator-agent.md)
 - [图像风格方案](style-profiles.md)
-- [场景背景与 Gallery 面板](scene-backgrounds.md)
+- [Illustrator 生成的背景](scene-backgrounds.md)
 - [自拍](../conversation/selfies.md)
 - [支持的 AI 服务商](../connections/providers-reference.md)

@@ -4,9 +4,9 @@ Narrative Director는 Roleplay(롤플레이) 채팅의 줄거리를 이끄는 �
 
 ## 채팅에 Narrative Director 추가하기
 
-시작하기 전에: **Agents → Agent organizer**(에이전트 → Agent organizer)에서 **Narrative Director**를 설치하세요.
+시작하기 전에: **Library → Agents**(라이브러리 → 에이전트)에서 **Narrative Director**를 설치하세요.
 
-1. 채팅 안의 슬라이더 버튼으로 **Chat settings**(채팅 설정)를 열고 **Agents**(에이전트)로 이동하세요.
+1. 오른쪽 위의 **Chat settings**(채팅 설정)를 열고 **Agents**(에이전트)로 이동하세요.
 2. **Enable agents**(에이전트 활성화)를 켠 다음 **Narrative Director** 에이전트를 추가하세요.
 
 이제 메시지 입력란 위에 **Push story** 버튼이 나타나고, **Agents**에 **Narrative Director** 카드가 생깁니다. **Push story**를 쓰거나 **Secret plot**을 켜기 전까지 에이전트는 아무 일도 하지 않습니다.

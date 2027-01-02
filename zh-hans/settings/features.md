@@ -2,8 +2,8 @@
 
 部分服务器行为是可选的。除了 **恢复已删除的聊天消息** 默认开启、让删除的消息可以通过 **撤销** 找回以外，所有开关初始都关闭。它们位于 **Settings**(设置) 的不同位置：
 
-- **Stable lorebook picks**(稳定的世界书抽选)、**Lorebook activation stats**(世界书激活统计) 和 **Vectors on for new lorebooks**(新世界书默认开启向量)：**Settings → Advanced → Lorebooks**(设置 → 高级 → 世界书)。
-- **Retry failed provider calls**(重试失败的服务商调用) 和 **加权 Shuffle**：**设置 → 高级 → 超时与重试**。
+- **稳定的世界书抽选**、**世界书与工具统计** 和 **新世界书默认开启向量**(新世界书默认开启向量)：**设置 → 高级 → 世界书**。
+- **重试失败的服务商调用** 和 **加权 Shuffle**：**设置 → 高级 → 超时与重试**。
 - **Recover deleted chat messages**(恢复已删除的聊天消息)：**设置 → 数据 → 最近删除**。
 
 也可以在设置里搜索开关名称：每个开关都有独立的搜索结果。
@@ -22,7 +22,7 @@
 | --- | --- | --- | --- | --- |
 | **Stable lorebook picks**(稳定的世界书抽选) | 关闭 | **设置 → 高级 → 世界书** | `LOREBOOK_STABLE_GROUP_WINNERS` | 否 |
 | **Retry failed provider calls**(重试失败的服务商调用) | 关闭 | **设置 → 高级 → 超时与重试** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | 否 |
-| **Lorebook activation stats**(世界书激活统计) | 关闭 | **设置 → 高级 → 世界书** | 无 | 否 |
+| **世界书与工具统计** | 关闭 | **设置 → 高级 → 世界书** | 无 | 否 |
 | **Recover deleted chat messages**(恢复已删除的聊天消息) | 开启 | **设置 → 数据 → 最近删除** | 无 | 否 |
 | **Vectors on for new lorebooks** | 关闭 | **设置 → 高级 → 世界书** | `LOREBOOK_NEW_BOOK_VECTORS` | 否 |
 | **加权 Shuffle** | 关闭 | **设置 → 高级 → 超时与重试** | 无 | 否 |
@@ -68,13 +68,15 @@
 
 关闭：只重试限流错误。
 
-### 世界书激活统计
+### 世界书与工具统计
 
 设置键：`usageAndActivationStats`。没有环境变量。
 
 开启：每条回复成功保存后，Marinara 会记录哪些世界书条目被激活了，这样你就能在世界书编辑器里按使用情况排序和筛选条目。通过 **Continue**(继续) 添加的文字不会增加激活记录。
 
-关闭：不记录任何内容，世界书编辑器也会隐藏激活统计。
+Marinara 还会统计每个自定义工具被调用和调用失败的次数。工具编辑器会显示这些次数，以及最近五次错误。见[查看工具在聊天中的表现](../extending/custom-tools.md#see-how-a-tool-does-in-your-chats)。
+
+关闭：不记录任何内容，世界书编辑器和工具编辑器都会隐藏统计。
 
 <a id="keep-deleted-conversation-messages"></a>
 
@@ -94,7 +96,7 @@
 
 关闭：新世界书默认关闭 **Vectors**。关键词仍然有效，以后也可以在世界书里开启 **Vectors**。
 
-这个开关只决定创建时没有自带 **Vectors** 值的世界书的初始值：通过 **Create lorebook**(创建世界书) 创建的世界书（这里会显示开关，可以为这本书单独修改）、导入文件没有自带设置的世界书，以及 Game Mode 或 Lorebook Keeper 创建的世界书。已有世界书保留各自的设置。Professor Mari 创建的世界书本来就默认开启 **Vectors**。
+这个开关只决定创建时没有自带 **向量** 值的世界书的初始值：通过 **创建世界书** 创建的世界书（这里会显示开关，可以为这本书单独修改）、导入文件没有自带设置的世界书，以及 Game Mode 或 Lorebook Keeper 创建的世界书。已有世界书保留各自的设置。Professor Mari 创建的世界书本来就默认开启 **向量**。
 
 ### 加权 Shuffle
 
@@ -124,7 +126,7 @@
 
 所有开关一起保存在应用设置 `features` 中，内容是布尔值组成的 JSON 对象。只保存不同于默认值的项。缺失键、空对象或无法读取的值都表示默认状态：除了 **恢复已删除的聊天消息** 以外，全部关闭。服务器在内存中保留副本，任何写入 `features` 行的操作都会立即刷新副本。API 是 `GET` 和 `PUT /api/app-settings/features`。`PUT` 替换整个对象，拒绝未知键和非布尔值。
 
-注册表是 `packages/shared/src/schemas/feature-settings.schema.ts`，包含开关名称及默认值。将新开关加入 `FEATURE_SWITCH_NAMES`、`FEATURE_SWITCH_DEFAULTS` 和 `featureSettingsSchema`，在英文语言目录的 `settings.features.<key>` 下提供标签和帮助文本，并加入 `packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx` 的 `SERVER_SWITCHES`，使其显示在 Settings。服务器使用 `packages/server/src/services/features/feature-settings.ts` 中的 `isFeatureEnabled("<key>")` 检查；客户端使用 `packages/client/src/hooks/use-feature-settings.ts` 中的 `useFeatureEnabled("<key>")`。
+注册表是 `packages/shared/src/schemas/feature-settings.schema.ts`，包含开关名称及默认值。将新开关加入 `FEATURE_SWITCH_NAMES`、`FEATURE_SWITCH_DEFAULTS` 和 `featureSettingsSchema`，在英文语言目录的 `settings.features.<key>` 下提供标签和帮助文本（也可以使用 `FeatureSwitchesSettings.tsx` 中 `TEXT_KEYS` 列出的其他名称），并加入 `packages/client/src/components/panels/settings/FeatureSwitchesSettings.tsx` 的 `SERVER_SWITCHES`，使其显示在 Settings。服务器使用 `packages/server/src/services/features/feature-settings.ts` 中的 `isFeatureEnabled("<key>")` 检查；客户端使用 `packages/client/src/hooks/use-feature-settings.ts` 中的 `useFeatureEnabled("<key>")`。
 
 ## 相关指南
 

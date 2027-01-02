@@ -64,7 +64,7 @@ Każde wykonanie wymaga wolnego miejsca na jeszcze jedno pełne archiwum, poniew
 3. Wybierz format.
 4. Przeglądarka pobierze plik.
 
-- **Marinara Native** (format natywny) zachowuje postacie, persony, czaty, lorebooki, presety, agentów, motywy, kod rozszerzeń Personal Extension i multimedia. Nie przywraca kluczy API, adresów webhooków ani niektórych ustawień czatu (zobacz [Ponowne wpisanie kluczy](#enter-your-keys-again)). Da się go przywrócić w aplikacji Marinara Engine.
+- **Natywny Marinara** (format natywny) zachowuje postacie, persony, czaty, lorebooki, presety, agentów, motywy, kod rozszerzeń Personal Extension i multimedia. Nie przywraca kluczy API, adresów webhooków ani niektórych ustawień czatu (zobacz [Ponowne wpisanie kluczy](#enter-your-keys-again)). Da się go przywrócić w aplikacji Marinara Engine.
 - **Compatible JSON** (zgodny format JSON) tworzy plik `.zip` ze zwykłymi plikami postaci, person i lorebooków dla innych narzędzi. Nie da się go przywrócić w aplikacji Marinara Engine.
 
 Profil natywny pobiera się jako `marinara-profile.json`. Jeśli jest za duży, Marinara proponuje zamiast niego plik ZIP. Kliknij **Export ZIP** (eksport ZIP), aby pobrać `marinara-profile.zip`.
@@ -73,14 +73,14 @@ Profil natywny zachowuje skrypty regex, ich foldery i ustawienie wstrzymania ka�
 
 Profil natywny zachowuje kod Personal Extension, lecz nie zachowuje informacji o włączeniu ani zatwierdzeniu rozszerzenia. Każde przywrócone rozszerzenie jest wyłączone. Przejrzyj je ponownie w **Biblioteka → Rozszerzenia**.
 
-## Przywracanie przez Import Profile
+## Przywracanie przez Importuj profil
 
 **Importuj profil** wczytuje plik profilu lub plik `.zip` utworzony przez **Pobierz kopię zapasową**.
 
 1. Otwórz **Ustawienia → Dane → Kopie zapasowe i przywracanie**.
 2. Pod przyciskiem pozostaw zaznaczone **Oznacz jako zaimportowane** i **Tag źródła**, aby dodawać tagi **Zaimportowane** i **Backup** do importowanych postaci, person, lorebooków, presetów i czatów. Odznacz je, żeby przywrócić wszystko dokładnie tak, jak było.
 3. Kliknij **Importuj profil (JSON/ZIP)**.
-4. Wybierz `marinara-profile.json`, `marinara-profile.zip` albo plik `.zip` z kopią zapasową. Przycisk wyświetli **Scanning Profile...** (sprawdzanie profilu).
+4. Wybierz `marinara-profile.json`, `marinara-profile.zip` albo plik `.zip` z kopią zapasową. Przycisk wyświetli **Skanowanie profilu...** (sprawdzanie profilu).
 5. Przeczytaj treść okna **Importuj profil**. Pokazuje dane znalezione przez aplikację Marinara. Elementy już obecne w aplikacji Marinara są zastępowane wersjami z pliku, chyba że wybierzesz [dodawanie tylko brakujących elementów](#only-add-whats-missing).
 6. Kliknij **Importuj**, albo **Anuluj**, aby przerwać. Przycisk wyświetli **Importowanie profilu...**. Marinara najpierw zapisuje kopię zabezpieczającą twoich danych, a potem pojawia się pasek postępu. Po zakończeniu zobaczysz potwierdzenie importu.
 
@@ -175,7 +175,7 @@ Użyj tej metody tylko wtedy, gdy nie da się użyć **Importuj profil**. W plik
 
 Trzymaj plik `.encryption-key` razem z folderem `storage`, inaczej nie da się odczytać zapisanych kluczy API. Kopia zapasowa z aplikacji na iPhone'a lub iPada nie ma tego pliku, więc wpisz klucze API ponownie.
 
-Lista **Existing backups** (istniejące kopie zapasowe) w sekcji **Kopie zapasowe i przywracanie** zwykle jest pusta. Nie musisz jej używać.
+Lista **Istniejące kopie zapasowe** w sekcji **Kopie zapasowe i przywracanie** pokazuje foldery kopii zapasowych utworzone przez **Najpierw zapisz kopię zapasową** podczas [czyszczenia danych](clearing-data.md). Marinara zachowuje je, dopóki ich tam nie usuniesz.
 
 ## Powiązane przewodniki
 

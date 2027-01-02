@@ -29,6 +29,8 @@ Windows, `start.sh`, Termux 행은 Marinara를 실행하는 이전 방식을 설
 4. **Download backup**(백업 다운로드)을 클릭하세요.
 5. `.zip` 파일을 안전한 곳에 저장하세요.
 
+휴대폰이나 태블릿에서는 **Library → Settings → Data → Backup & restore**(라이브러리 → 설정 → 데이터 → 백업 및 복원)를 연 다음 **Download backup**(백업 다운로드)을 선택하세요.
+
 작업하는 동안 버튼에 **Creating backup…**(백업 만드는 중…)이 표시됩니다. 완료되면 브라우저가 데이터를 담은 `.zip` 파일을 저장합니다. 복원 방법은 [Marinara 백업과 복원](data/backup-and-restore.md)을 참고하세요.
 
 ## 플랫폼별 업데이트
@@ -68,7 +70,7 @@ Marinara를 시작하면 런처가 업데이트합니다.
 
 런처는 최신 코드를 받아 와 바뀐 부분을 다시 설치하고, 다시 빌드한 뒤 새 버전을 실행합니다. 코드를 직접 수정했다면 수정 내용을 따로 보관해 두었다가 업데이트가 끝난 뒤 되돌려 놓습니다. 그럴 수 없으면 지금 버전을 그대로 유지하고 안내 메시지를 출력합니다. 업데이트하기 전에는 데이터를 복사해 두며, 데이터를 읽을 수 없을 만큼 오래된 버전을 설치하는 업데이트는 건너뜁니다([이전 버전으로 다운그레이드하기](#downgrading-to-an-older-version) 참고). 이 사본에 자동 백업(데이터 폴더 안의 `backups/` 폴더에 있는 `marinara-automatic-backup` ZIP 파일)은 들어가지 않습니다. 그 폴더에 있는 다른 백업은 그대로 복사됩니다.
 
-이번 한 번만 업데이트를 건너뛰려면 `start.bat --skip-update`를 실행하세요. 실행할 때마다 지금 설치된 버전을 유지하려면 프로젝트의 `.env`에 `AUTO_UPDATE_ENABLED=false`를 설정하세요. 이 설정은 자동 업데이트만 끕니다. 수동 명령과 **Settings → Advanced → Server & updates → Check for updates**(설정 → 고급 → 서버 및 업데이트 → 업데이트 확인)는 그대로 쓸 수 있습니다.
+이번 한 번만 업데이트를 건너뛰려면 `start.bat --skip-update`를 실행하세요. 실행할 때마다 지금 설치된 버전을 유지하려면 프로젝트의 `.env`에 `AUTO_UPDATE_ENABLED=false`를 설정하세요. 이 설정은 자동 업데이트만 끕니다. 수동 명령과 **Settings → Advanced → Updates → Check for updates**(설정 → 고급 → 업데이트 → 업데이트 확인)는 그대로 쓸 수 있습니다.
 
 Node.js 버전이 너무 낮다고 런처가 알리면 Node.js 24 LTS(Long Term Support, 권장되는 안정 릴리스)를 설치한 뒤 Marinara를 다시 시작하세요. GitHub Releases 페이지에서 최신 설치 프로그램을 다운로드해 실행해도 됩니다.
 
@@ -180,7 +182,7 @@ git checkout -B staging origin/staging
 버전 3.0 설치는 계속 작동하지만 이후 버전을 받지 못합니다.
 
 - 런처는 시작할 때마다 터미널에 안내를 표시합니다. 앱을 받을 곳과 이 섹션으로 연결되는 링크가 나옵니다.
-- Marinara에서는 서버 운영자에게 **Marinara Engine is an app now**(Marinara Engine은 이제 앱입니다) 배너가 표시되며, 닫을 수 있습니다. **Settings → Advanced → Server & updates**에는 앱과 이 섹션으로 연결되는 링크가 남아 있습니다.
+- Marinara에서는 서버 운영자에게 **Marinara Engine is an app now**(Marinara Engine은 이제 앱입니다) 배너가 표시되며, 닫을 수 있습니다. **Settings → Advanced → Updates**에는 앱과 이 섹션으로 연결되는 링크가 남아 있습니다.
 - 새 버전에 사용 중인 런처가 더 이상 없으면 런처는 업데이트하지 않고 지금 있는 버전을 시작합니다. **Check for updates**에는 새 버전이 계속 표시되지만, **Apply update** 대신 "No further updates for this way of installing"(이 설치 방식의 업데이트는 끝났습니다)이 나옵니다.
 
 ### Windows 설치 프로그램이나 런처에서 데스크톱 앱으로
@@ -217,7 +219,7 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 
 1. **Settings**를 여세요.
 2. **Advanced** 탭으로 이동하세요.
-3. **Server & updates**(서버 및 업데이트) 섹션을 찾으세요.
+3. **updates**(업데이트) 섹션을 찾으세요.
 
 ### 릴리스 채널 고르기
 
@@ -225,6 +227,7 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 
 - **Latest stable:** 태그가 붙은 `vX.Y.Z` 릴리스입니다. 보통은 이쪽을 고르면 됩니다.
 - **Staging/UAT:** 출시 전 테스터용 빌드로, 아직 미완성일 수 있습니다. 이 채널을 고르면 "Staging builds are pre-release tester builds. Back up your app data before applying them."라는 경고가 표시됩니다.
+- **ui/kolacheee:** 이 가이드에서 설명하는 레이아웃을 갖춘 kolacheee의 대체 UI/UX 브랜치입니다. 매일 staging 업데이트를 받으며 자체적인 차이가 있을 수 있습니다. 먼저 앱 데이터를 백업하세요. 이 브랜치가 데이터를 업그레이드하면 다음 릴리스까지 **Latest stable**에서 읽지 못할 수 있습니다. Git 설치(Windows, macOS, Linux, Termux)는 여기서 전환할 수 있습니다.
 - Marinara 팀이 목록에 넣은 다른 프리릴리스 브랜치도 각자의 경고와 함께 여기에 나옵니다. 목록은 저장소의 `release-channels.json`입니다. 컨테이너 설치에는 이미지가 있는 Latest stable과 Staging/UAT만 표시됩니다.
 
 데스크톱 앱에는 자체 **Release channel** 선택 항목이 있습니다. [프리릴리스 채널로 바꾸기](installation/desktop-app.md#switch-to-a-pre-release-channel)를 참고하세요. 휴대폰 앱과 Git 명령을 포함한 모든 설치 방식은 [릴리스 채널](installation/release-channels.md)을 참고하세요.
@@ -263,7 +266,7 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 
 - 서버 `.env`의 `UPDATES_ALLOW_REMOTE_APPLY=true`.
 - 서버 `.env`에 설정한 `ADMIN_SECRET`. 위험한 작업에 쓰는 두 번째 비밀번호입니다.
-- 사용 중인 기기의 **Settings → Advanced → Server & updates → Admin access**(설정 → 고급 → 서버 및 업데이트 → 관리자 접근)에 저장한 같은 시크릿.
+- 사용 중인 기기의 **Settings → Advanced → Security**(설정 → 고급 → 보안)에 저장한 같은 시크릿.
 
 **Apply update**를 클릭하세요. 서버가 코드를 받아 와 다시 설치하고, 다시 빌드한 뒤 종료하는 동안 버튼에 **Updating…**(업데이트 중…)이 표시됩니다. 그다음 "Update applied successfully. Please relaunch the app to use the new version."라는 메시지가 나옵니다. Marinara를 다시 시작하면 끝납니다.
 
@@ -278,7 +281,7 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 
 ## 브라우저에서 앱 새로 고치기
 
-**Refresh app**(앱 새로고침)은 같은 **Server & updates** 섹션에 있습니다. 이 버튼은 서버를 업데이트하지 않습니다. 서비스 워커(알림을 표시하려고 브라우저가 쓰는 작은 스크립트)와 이전 버전의 Marinara가 앱용으로 저장해 둔 것을 지운 다음 페이지의 현재 버전을 불러옵니다. 채팅과 설정은 그대로 남습니다.
+**Refresh app**(앱 새로고침)은 같은 **updates** 섹션에 있습니다. 이 버튼은 서버를 업데이트하지 않습니다. 서비스 워커(알림을 표시하려고 브라우저가 쓰는 작은 스크립트)와 이전 버전의 Marinara가 앱용으로 저장해 둔 것을 지운 다음 페이지의 현재 버전을 불러옵니다. 채팅과 설정은 그대로 남습니다.
 
 서버는 이미 업데이트됐는데 앱이 예전 모습으로 보이거나 화면이 비어 있을 때 쓰세요. 작업하는 동안 버튼에 **Refreshing…**(새로고침 중…)이 표시됩니다.
 
@@ -290,7 +293,7 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 
 - **나이와 이용 약관.** 아직 묻지 않은 설치는 업데이트한 뒤에 만 18세 이상인지 한 번 묻고 이용 약관을 보여 줍니다. [나이를 확인하고 약관에 동의하기](home/welcome.md#confirm-your-age-and-accept-the-terms)를 참고하세요. 답할 때까지 기다리는 것은 앱의 페이지뿐입니다. 서버는 자동 업데이트와 멀티플레이어 게스트의 연결을 포함해 계속 실행됩니다.
 - **선택 패키지.** 공식 에이전트, 지도, 통화, Conversation 게임이 함께 들어 있던 버전에서 업데이트하면, 처음 실행할 때 그에 해당하는 선택 패키지를 다운로드합니다. 선택 항목, 설정, 기록은 그대로 유지됩니다. 이 첫 실행 동안에는 서버를 온라인 상태로 두세요. 다운로드 원본에 연결하지 못하면 Marinara는 아무것도 지우지 않고 다음 실행 때 다시 시도합니다.
-- **가이드 언어.** **Settings → General → Documentation language**(설정 → 일반 → 문서 언어)에서 다운로드한 문서 언어를 쓰고 있다면, 업데이트 후 처음 실행할 때 그 언어 팩을 새로 받습니다. 다운로드 원본에 연결하지 못하면 Marinara는 설치된 팩을 그대로 두고, 팩에 없는 가이드는 영어로 표시하며, 다음 실행 때 다시 시도합니다.
+- **가이드 언어.** **Settings → General → Language → Documentation language**(설정 → 일반 → 언어 → 문서 언어)에서 다운로드한 문서 언어를 쓰고 있다면, 업데이트 후 처음 실행할 때 그 언어 팩을 새로 받습니다. 다운로드 원본에 연결하지 못하면 Marinara는 설치된 팩을 그대로 두고, 팩에 없는 가이드는 영어로 표시하며, 다음 실행 때 다시 시도합니다.
 - **Music & sound effects 계정.** 이 계정 유형이 없던 버전에서 업데이트하면 생성 기능을 켠 Audio 계정마다 별도의 Music & sound effects 계정이 생깁니다. 예전의 독립적인 ElevenLabs Game 설정에서도 계정이 만들어질 수 있어 여러 개가 보일 수 있습니다. 음성 계정과 음성 할당은 그대로 유지되며, 저장된 Game 계정 ID도 바뀌지 않습니다. 생성은 해당 이전 계정을 사용할 수 있고 음악이나 효과음 옵션이 켜져 있을 때만 작동합니다. 그렇지 않으면 적합한 다른 계정을 고르세요. 이전된 계정을 삭제해도 재시작할 때 다시 만들어지지 않습니다. 프로필에서 복원한 엔드포인트는 로컬에서 검토하고 저장할 때까지 사용할 수 없습니다.
 - **연결된 채팅.** **Out of character** / **Part of the story** 선택지가 생기기 전에 만든 링크도 계속 작동합니다. **Time together**나 **Allow character DMs**가 켜져 있었다면 이야기의 일부로, 그렇지 않았다면 이야기 밖으로 취급됩니다. [연결된 채팅](chats/connected-chats.md)을 참고하세요.
 - **인터페이스 언어.** UI 언어 팩은 별도로 직접 다운로드합니다. 번역이 포함되어 있던 버전에서 처음 업데이트하면 인터페이스가 영어로 돌아갑니다. **Settings → General → Language**(설정 → 일반 → 언어)에서 언어를 다시 고르세요. 이후 업데이트는 다운로드한 팩을 유지합니다. 새 번역을 받으려면 **Refresh language pack**(언어 팩 새로고침)을 사용하세요. 번역이 없는 부분은 영어로 표시됩니다.
@@ -304,7 +307,7 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 - **같은 컴퓨터의 리버스 프록시나 터널.** nginx, Caddy, Cloudflare Tunnel, Tailscale Serve, ngrok이 Marinara로 전달하는 방문자는 원격으로 간주됩니다. 로그인이 없으면 방문자에게 설정 페이지가 표시되고, 백업을 비롯한 보호된 작업에는 관리자 시크릿이 필요합니다. [같은 컴퓨터의 리버스 프록시와 터널](REMOTE_ACCESS.md#reverse-proxies-and-tunnels-on-the-same-computer)을 참고하세요.
 - **Tailscale 로그인 우회.** 이 컴퓨터의 Tailscale 주소로 직접 접속하면 여전히 로그인을 건너뜁니다. `100.64.0.0/10`에서 오는 그 밖의 접속은 더 이상 로그인을 건너뛰지 않으며, Tailscale Serve와 Funnel 방문자는 로그인해야 합니다. [Tailscale과 Docker 우회](REMOTE_ACCESS.md#tailscale-and-docker-bypass)를 참고하세요.
 - **비밀번호나 허용 목록을 쓰는 Docker.** 로그인(앱 로그인 또는 Basic Auth)을 설정하면 호스트 컴퓨터의 브라우저도 로그인을 요구받습니다. `TRUSTED_AUTH_PROXY`를 설정해도 마찬가지이며, 연결하는 쪽이 그 프록시이면 예외입니다. `IP_ALLOWLIST`만 설정했다면 컨테이너의 게이트웨이를 목록에 넣지 않는 한 호스트 브라우저가 거부되므로, 로그인을 쓰세요. [Tailscale과 Docker 우회](REMOTE_ACCESS.md#tailscale-and-docker-bypass)를 참고하세요.
-- **다른 설치로 옮긴 채팅과 프로필.** 채팅 기록, 설정 프로필, 전체 프로필은 더 이상 **Discord mirror**(Discord 미러), **DeepLX URL**, **DeepL API key**(DeepL API 키), **Intiface URL**을 다른 설치로 가져가지 않습니다. 옮긴 곳에서 다시 입력하세요. 내 프로필과 같은 설치에서 복원한 전체 프로필에는 그대로 남습니다.
+- **다른 설치로 옮긴 채팅과 프로필.** 채팅 기록, 채팅 구성, 전체 프로필은 더 이상 **Discord mirror**(Discord 미러), **DeepLX URL**, **DeepL API key**(DeepL API 키), **Intiface URL**을 다른 설치로 가져가지 않습니다. 옮긴 곳에서 다시 입력하세요. 내 채팅 구성과 같은 설치에서 복원한 전체 프로필에는 그대로 남습니다.
 - **업데이트 후 접속이 막혔나요?** [업데이트 후 접속이 막혔을 때](REMOTE_ACCESS.md#locked-out-after-updating)를 참고하세요.
 
 <a id="downgrading-to-an-older-version"></a>

@@ -1,6 +1,6 @@
 # Mehrspieler
 
-Teile eine neue Sitzung in Conversation, Roleplay oder Game mode mit Freunden. Jeder betreibt seine eigene Marinara-Installation. Nur der Host braucht ein KI-Konto für Antworten. Du kannst für die Einrichtung einen vorhandenen Chat verwenden, aber seine Nachrichten, Notizen und Erinnerungen bleiben privat.
+Teile eine neue Sitzung in Conversation, Roleplay oder Game Mode mit Freunden. Jeder betreibt seine eigene Marinara-Installation. Nur der Host braucht eine KI-Verbindung für Antworten. Du kannst für die Einrichtung einen vorhandenen Chat verwenden, aber seine Nachrichten, Notizen und Erinnerungen bleiben privat.
 
 > **Warnung:** Spiele nur mit Menschen, denen du vertraust. Der Host kann deine Netzwerkadresse sehen, geteilte Inhalte aufbewahren und an seine KI-Dienste senden. Teile niemals Anmeldedaten, API-Schlüssel oder persönliche Informationen und installiere weder Dateien noch Erweiterungen oder Clients von einem Host.
 

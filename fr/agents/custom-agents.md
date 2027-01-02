@@ -1,22 +1,22 @@
 # Créer des agents personnalisés
 
-Un agent personnalisé est un assistant que tu écris toi-même : tes propres instructions, le moment où il s'exécute et ce qu'il a le droit de modifier. Construis-en un quand aucun [agent téléchargeable](built-in-agents.md) ne fait ce que tu veux. Si un agent installé s'en approche, passe le pointeur sur sa carte dans le panneau **Agents** et clique sur **Copy agent** (copier l'agent) pour en obtenir une copie modifiable.
+Un agent personnalisé est un assistant que tu écris toi-même : tes propres instructions, le moment où il s'exécute et ce qu'il a le droit de modifier. Construis-en un quand aucun [agent téléchargeable](built-in-agents.md) ne fait ce que tu veux. Si un agent installé s'en approche, passe le pointeur sur sa carte sur la page **Agents** et clique sur **Copier l'agent** pour en obtenir une copie modifiable.
 
 Avant de commencer : lis [Agents : des aides IA pour tes chats](agents-overview.md). Construire un agent ne le fait pas tourner. Tu l'ajoutes ensuite à un chat. Les agents personnalisés fonctionnent dans tous les modes de chat.
 
 ## Créer un agent personnalisé
 
-1. Ouvre le panneau **Agents**.
-2. Clique sur **Add** (ajouter), l'icône plus, près du haut. L'éditeur d'agent pleine page s'ouvre.
+1. Ouvre **Bibliothèque → Agents**.
+2. Clique sur **Nouvel agent** en haut à droite. L'éditeur d'agent pleine page s'ouvre.
 3. Saisis un nom dans le champ de titre, par exemple `Weather Reporter`.
 4. Remplis **Description** et **Author** (auteur).
 5. Choisis une **Pipeline phase** (phase du pipeline). Voir [Pipeline phase](#pipeline-phase).
 6. Active les pouvoirs dont il a besoin sous **Custom agent abilities** (capacités des agents personnalisés).
 7. Choisis un **Result type** (type de résultat) qui correspond à ce que l'agent produit. Dans le doute, choisis **Context injection**. Il ne demande aucune capacité ni aucun format de sortie strict.
 8. Rédige ses instructions sous **Prompt template** (modèle de prompt).
-9. Clique sur **Save** (enregistrer) dans la barre du haut. Un badge vert **Saved** apparaît.
+9. Clique sur **Enregistrer** en haut de l'éditeur, ou appuie sur <kbd>Ctrl</kbd>+<kbd>S</kbd>.
 
-L'agent apparaît maintenant dans la section **Custom agents** du panneau **Agents**. Pour t'en servir, ouvre un chat, va dans **Chat settings** (réglages du chat), active **Enable agents** (activer les agents) et ajoute l'agent depuis **Custom agents**.
+L'agent apparaît maintenant sous **Tes agents** sur la page **Agents**. Pour t'en servir, ouvre un chat, va dans **Réglages du chat**, active **Activer les agents** et ajoute l'agent depuis **Agents personnalisés**.
 
 ## Pipeline phase
 
@@ -174,7 +174,7 @@ Un agent doté de la capacité **Trigger image generation** reçoit deux contrô
 
 Par défaut, un agent tourne à sa cadence normale (la fréquence à laquelle il s'exécute). **Activation keywords** (mots-clés d'activation) permet de sauter l'agent tant que la scène ne s'y prête pas, ce qui économise des tokens.
 
-1. Dans **Activation keywords**, saisis un mot-clé ou une expression par ligne, par exemple `tavern` ou `secret door`.
+1. Dans **Mots-clés d'activation**, saisis des mots-clés ou des expressions séparés par des virgules, par exemple `tavern, secret door`. Tu peux aussi en mettre un par ligne.
 2. Règle **Scan depth** (profondeur d'analyse) sur le nombre de messages récents à parcourir. La valeur par défaut est 5 et le maximum est 200.
 
 L'agent ne tourne alors que si un mot-clé apparaît dans ces messages. Laisse le champ vide pour désactiver le filtre. La cadence et toute question d'activation continuent de s'appliquer.
@@ -186,7 +186,7 @@ Les agents téléchargeables ont la même section. Voir [Mots-clés et questions
 Un agent peut appeler des outils : des fonctions que l'IA exécute pour récupérer ou modifier quelque chose, avant d'en relire le résultat. On parle aussi de function calling.
 
 1. Dans l'éditeur d'agent, ouvre **Tools / Function calling** (outils / appel de fonctions) et active chaque outil voulu. La liste contient les outils intégrés et les tiens. Pour en construire un, consulte [Outils personnalisés](../extending/custom-tools.md).
-2. Dans **Chat settings**, ouvre **Function calling** et active **Enable tool use** (autoriser l'usage des outils). Sans cela, les outils de l'agent restent désactivés.
+2. Dans **Réglages du chat**, ouvre **Appel de fonctions** et active **Autoriser le modèle à utiliser des outils**. Sans cela, les outils de l'agent restent désactivés.
 
 Les agents importés n'obtiennent jamais d'accès aux outils. Examine un agent importé, puis sélectionne toi-même ses outils.
 
@@ -207,9 +207,9 @@ Quand quelqu'un ajoute l'agent à un chat, un menu déroulant **Prompt mode** (m
 ## Autres réglages
 
 - **Model override** (modèle de remplacement) : utilise un autre modèle pour cet agent, par exemple un modèle moins cher. Laisse-le vide pour utiliser le modèle de la tâche **Agents** ou, s'il n'y en a pas, le modèle du chat. L'agent envoie les paramètres de génération enregistrés sur cette connexion. Voir [Paramètres des agents](../prompts/generation-parameters.md#parameters-for-agents).
-- **Agent budget** (budget de l'agent) : **Context size** (taille du contexte) est le nombre de messages récents que l'agent lit (5 par défaut). Il lit chaque message en entier. Si tous ne tiennent pas dans le contexte du modèle, les plus anciens sont écartés en premier. **Max output tokens** (nombre maximal de tokens en sortie) est le nombre de tokens réservés pour la réponse de l'agent (4 096 par défaut, de 128 à 32 768).
+- **Budget de l'agent** : **Historique du chat** est le nombre de messages récents que l'agent lit (5 par défaut). Il lit chaque message en entier. Si tous ne tiennent pas dans le contexte du modèle, les plus anciens sont écartés en premier. **Tokens de sortie maximum** est le nombre de tokens réservés pour la réponse de l'agent (4 096 par défaut, de 128 à 32 768).
 - **Add as prompt section** (ajouter comme section du prompt) : rend la dernière sortie de l'agent disponible sous forme de section que tu peux placer dans un preset de prompt.
-- **Context sources** (sources de contexte) : ce que l'agent lit en plus de ses instructions. **Characters** (personnages) et **Persona** ont chacun trois choix : **Off** (désactivé), **Full card** (fiche complète) ou **Public face** (image publique). **Public face** envoie uniquement le nom et le champ **Public face** de la fiche. Si ce champ est vide, seul le nom est envoyé. Pour le remplir, voir [Personnalité et histoire](../characters/creating-and-editing-characters.md#personality--story). Quand plusieurs agents partagent une requête, chaque source utilise le choix le plus large parmi eux : **Full card**, puis **Public face**, puis **Off**.
+- **Sources de contexte** : ce que l'agent lit en plus de ses instructions. **Personnages** et **Persona** ont chacun trois choix : **Désactivé**, **Fiche complète** ou **Résumé public**. **Résumé public** envoie uniquement le nom et le champ **Résumé public** de la fiche. Si ce champ est vide, seul le nom est envoyé. Pour le remplir, voir [Onglet Fiche](../characters/creating-and-editing-characters.md#card). Quand plusieurs agents partagent une requête, chaque source utilise le choix le plus large parmi eux : **Fiche complète**, puis **Résumé public**, puis **Désactivé**.
 - **Sortie précédente** (sous **Sources de contexte**) : l'agent lit sa dernière sortie réussie. Avec **Sortie de contexte en JSON**, renvoie `{"text":"main prompt content","agent-context":"private continuation context"}`. Seul `text` entre dans le prompt principal. **Masquer la sortie comme spoiler** garde les sorties enregistrées repliées. Les régénérations excluent le tour remplacé, et les messages supprimés ou les swipes inactifs ne peuvent pas fournir de contexte.
 
 Les macros comme `{{user}}` et `{{char}}` fonctionnent dans **Prompt template**. Voir [Macros](../prompts/macros.md).
@@ -245,27 +245,27 @@ Marinara remplace la réponse par `editedText`. Les notes de `changes` s'affiche
 
 ## Importer et exporter des agents
 
-Pour exporter un agent, clique sur **Export agent** (exporter l'agent), l'icône de téléversement, dans la barre du haut de l'éditeur. Le fichier contient le prompt et les réglages de l'agent, jamais les définitions d'outils personnalisés. Pour en exporter plusieurs, utilise **Select agents** (sélectionner des agents) dans le menu **⋯** du panneau **Agents**, choisis-les et exporte-les.
+Pour exporter un agent, choisis **Exporter** dans le menu **⋯** en haut de son éditeur, ou choisis **Exporter** dans son menu **⋯** sous **Tes agents** dans **Bibliothèque → Agents**. Le fichier contient le prompt et les réglages de l'agent, jamais les définitions d'outils personnalisés. Pour en exporter plusieurs à la fois, clique sur **Sélectionner** (l'icône de coche à côté du titre **Agents**), choisis des agents sous **Tes agents**, puis clique sur **Exporter** dans la barre du bas. Le même menu **⋯** propose aussi **Dupliquer** et **Supprimer**.
 
 Les imports externes sont verrouillés par défaut.
 
-1. Ouvre **Settings → Advanced → Danger zone** (Paramètres → Avancé → Zone de danger) et active **Allow custom agent imports** (autoriser l'import d'agents personnalisés). Aucune modification du fichier `.env` n'est nécessaire.
-2. Dans le panneau **Agents**, clique sur **Import / Export** (importer / exporter), puis sur **Import** (importer), et choisis des fichiers d'agent ou un dossier. Pour synchroniser plutôt les agents depuis un dépôt, voir [Ajouter un dépôt d'agents personnalisé](agent-repositories.md#add-a-custom-agent-repository).
+1. Ouvre **Paramètres → Avancé → Sécurité** et active **Autoriser l'import d'agents personnalisés**. Aucune modification du fichier `.env` n'est nécessaire.
+2. Ouvre **Bibliothèque → Agents**, clique sur **Import / Export**, puis sur **Importer**, (l'icône de téléchargement à côté de **Kits de démarrage**), choisis **Choisir des fichiers** ou **Choisir un dossier**, puis sélectionne les fichiers d'agent.
 3. Examine la liste des permissions que Marinara affiche. N'approuve que ce dont l'agent a besoin. Les capacités non cochées restent bloquées.
 
-Ce verrou ne concerne que les agents issus de fichiers, de dossiers ou de dépôts personnalisés. Les agents que tu crées et les agents officiels d'**Agent organizer** (organisateur d'agents) fonctionnent normalement. Chaque fichier importé reçoit une nouvelle identité personnalisée : il ne peut donc pas remplacer un agent officiel.
+Ce verrou ne concerne que les agents issus de fichiers, de dossiers ou de dépôts personnalisés. Les agents que tu crées et les agents officiels de **Bibliothèque → Agents** fonctionnent normalement. Chaque fichier importé reçoit une nouvelle identité personnalisée : il ne peut donc pas remplacer un agent officiel.
 
-Par sécurité, Marinara ignore les fonctions embarquées, efface les sélections d'outils, nettoie le CSS temporaire et vérifie les capacités approuvées avant qu'un agent importé puisse modifier les messages, les trackers, les lorebooks, les arrière-plans, les sprites, les médias, les appareils haptiques, les données About me, les prompts ou les images. Importe à part les fonctions de confiance, examine-les et attache-les toi-même à l'agent. Désactiver l'interrupteur de la **Danger zone** empêche les agents importés de tourner.
+Par sécurité, Marinara ignore les fonctions embarquées, efface les sélections d'outils, nettoie le CSS temporaire et vérifie les capacités approuvées avant qu'un agent importé puisse modifier les messages, les trackers, les lorebooks, les arrière-plans, les sprites, les médias, les appareils haptiques, les données About me, les prompts ou les images. Importe à part les fonctions de confiance, examine-les et attache-les toi-même à l'agent. Désactiver **Autoriser l'import d'agents personnalisés** empêche les agents importés de tourner.
 
 <a id="activation-questions"></a>
 
 ## Questions d'activation
 
-Une question d'activation demande si la scène récente a besoin de ton agent. Elle reconnaît des reformulations que les mots-clés manquent. Elle nécessite un **Decision model** (modèle de décision), un petit modèle qui répond par oui ou par non à des questions. Choisis-en un dans le panneau Connections. Voir [Modèles de décision](../connections/decision-models.md). Avec **Decision model** sur **None** (aucun), le choix par défaut, les champs de la question restent désactivés, et un agent qui a une question s'exécute comme s'il n'en avait pas.
+Une question d'activation demande si la scène récente a besoin de ton agent. Elle reconnaît des reformulations que les mots-clés manquent. Elle nécessite un **Modèle de décision**, un petit modèle qui répond par oui ou par non à des questions. Choisis-en un pour la tâche **Décision** sur la page **Tâches** (**Tâches ›** sur la page Connexions). Voir [Modèles de décision](../connections/decision-models.md). Avec **Modèle de décision** sur **Aucun**, le choix par défaut, les champs de la question restent désactivés, et un agent qui a une question s'exécute comme s'il n'en avait pas.
 
 1. Ouvre l'agent personnalisé.
 2. Saisis une **Question** (question) de 500 caractères au maximum. Les macros `{{user}}` et `{{char}}` y fonctionnent.
-3. Règle **Exécuter quand la probabilité est d'au moins** sur le seuil de cet agent. L'agent s'exécute quand la probabilité de "oui" atteint le seuil : une valeur plus élevée évite donc davantage d'exécutions. L'éditeur affiche une valeur recommandée pour ton modèle : 0,5 pour les modèles de chat locaux et les comptes Decision, 0,3 ou 0,5 pour la plupart des modèles de décision intégrés, ou 0,1 pour les modèles Open-Jev intégrés. Vérifie-la sur tes propres chats après un changement de modèle. Voir [Seuils](../connections/decision-models.md#thresholds).
+3. Règle **Exécuter quand la probabilité est d'au moins** sur le seuil de cet agent. L'agent s'exécute quand la probabilité de "oui" atteint le seuil : une valeur plus élevée évite donc davantage d'exécutions. L'éditeur affiche une valeur recommandée pour ton modèle : 0,5 pour les modèles de chat locaux et les connexions de décision, 0,3 ou 0,5 pour la plupart des modèles de décision intégrés, ou 0,1 pour les modèles Open-Jev intégrés. Vérifie-la sur tes propres chats après un changement de modèle. Voir [Seuils](../connections/decision-models.md#thresholds).
 4. Facultatif : sous **Montrer au modèle de décision**, choisis les **Images** (les 1 à 3 dernières) ou les **Clips** à examiner pour répondre à la question, et règle **Demander uniquement si une image ou un clip figure dans** les quelques derniers messages. Il faut un modèle de décision intégré qui les lit (Liquid d1, Valen ou Winnow, et la version complète de Valen pour les clips) ; sinon, le réglage est grisé. Avec une fenêtre définie, l'agent ne s'exécute pas aux tours sans image ni clip dans cette fenêtre. Chaque image ou clip ralentit la réponse à la question. Voir [Images et clips](../connections/decision-models.md#pictures-and-clips).
 5. Facultatif : règle **Ignorer la question après ce nombre de messages sans exécution réussie**. Après ce nombre de messages, la question est ignorée : un modèle qui répond sans cesse "non" ne peut donc pas empêcher définitivement l'agent de s'exécuter. Les mots-clés et la cadence s'appliquent toujours.
 
@@ -279,7 +279,7 @@ Déroulement :
 - Un délai dépassé, un modèle indisponible ou une réponse invalide laisse l'agent s'exécuter normalement. Le délai dépend du type de modèle et du fait que le modèle doive raisonner d'abord ou non. Voir [Délais](../connections/decision-models.md#time-limits).
 - Les agents importés qui ont une question d'activation ou des énoncés de décision affichent un avis avec un lien vers le guide des modèles de décision. Sans Decision model, l'agent s'exécute dès que les mots-clés et **Trigger cadence** (cadence d'activation) le permettent, et les énoncés de décision dans les prompts sont traités comme "non".
 
-Les questions d'activation fonctionnent de la même façon pour les agents téléchargeables, sauf ceux cités dans [Mots-clés et questions d'activation](built-in-agents.md#activation-keywords-and-questions).
+Les questions d'activation fonctionnent de la même façon pour les agents téléchargeables, sauf ceux cités dans [Mots-clés et questions d'activation](built-in-agents.md#activation-keywords-and-questions). L'agent intégré Illustrator a aussi ses propres vérifications fixes des nouveaux lieux et de la météo, voir [Vérifications du modèle de décision](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model).
 
 <a id="decision-statements-in-the-agents-prompt"></a>
 

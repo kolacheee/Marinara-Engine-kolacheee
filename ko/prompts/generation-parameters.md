@@ -1,6 +1,6 @@
 # 생성 파라미터
 
-생성 파라미터는 **Temperature**(온도)와 **Max Output Tokens**(최대 출력 토큰)처럼 모델이 답변을 쓰는 방식을 조절하는 설정입니다. 프리셋과 연결이 기본값을 제공하며, **Chat settings**(채팅 설정)의 **Advanced parameters**(고급 매개변수) 섹션에서 채팅 하나에 한해 덮어쓸 수 있습니다. 평범한 채팅과 롤플레이에는 기본값이 잘 맞으므로, 특정한 문제를 해결할 때만 바꾸세요.
+생성 파라미터는 **Temperature**(온도)와 **Max output tokens**(최대 출력 토큰)처럼 모델이 답변을 쓰는 방식을 조절하는 설정입니다. 프리셋과 연결이 기본값을 제공하며, **Chat settings**(채팅 설정)의 **Advanced parameters**(고급 매개변수) 섹션에서 채팅 하나에 한해 덮어쓸 수 있습니다. 평범한 채팅과 롤플레이에는 기본값이 잘 맞으므로, 특정한 문제를 해결할 때만 바꾸세요.
 
 ## 찾는 위치
 
@@ -29,21 +29,21 @@
 | 파라미터 | 하는 일 | 범위 |
 | --- | --- | --- |
 | **Temperature** | 무작위성입니다. 낮을수록 초점이 맞고 예측 가능해집니다. 높을수록 창의적이 됩니다. 1 근처가 흔히 쓰는 중간값입니다. | 0에서 2 |
-| **Max Output Tokens** | 모델에 한 턴에 요청할 가장 긴 답변입니다. 토큰은 글을 잘게 나눈 조각입니다. 답변이 잘리면 올리세요. 모델 페이지의 Model 섹션에 있는 **Max output tokens (ceiling)**(최대 출력 토큰, 상한)이 상한을 정합니다. | 정해진 상한 없음 |
+| **Max output tokens** | 모델에 한 턴에 요청할 가장 긴 답변입니다. 토큰은 글을 잘게 나눈 조각입니다. 답변이 잘리면 올리세요. 모델 페이지의 Model 섹션에 있는 **Max output tokens (ceiling)**(최대 출력 토큰, 상한)이 상한을 정합니다. | 정해진 상한 없음 |
 | **Top P** | 모델은 확률이 가장 높은 단어들 중에서, 그 확률의 합이 이 값에 이를 때까지의 후보만 놓고 고릅니다. 1이면 모든 단어를 고려합니다. | 0에서 1 |
 | **Top K** | 각 단계에서 확률이 가장 높은 몇 개의 단어로 후보를 제한합니다. 0이면 꺼집니다. 이 설정을 무시하는 서비스가 많습니다. | 0에서 500 |
 | **Min P** | 가장 가능성이 높은 단어의 확률에 이 비율을 곱한 값보다 가능성이 낮은 단어는 제외합니다. 0이면 끕니다. 내장 모델과 llama.cpp나 KoboldCpp 같은 사용자 지정 엔드포인트에만 전송합니다. | 0에서 1 |
-| **Frequency penalty**(빈도 패널티) | 이미 많이 나온 단어일수록 더 강하게 억제합니다. 양수 값은 같은 단어의 반복을 줄입니다. | -2에서 2 |
-| **Presence penalty**(존재 패널티) | 한 번이라도 나온 단어를 억제합니다. 양수 값은 새로운 화제로 옮겨 가게 합니다. | -2에서 2 |
+| **Frequency penalty**(빈도 페널티) | 이미 많이 나온 단어일수록 더 강하게 억제합니다. 양수 값은 같은 단어의 반복을 줄입니다. | -2에서 2 |
+| **Presence penalty**(존재 페널티) | 한 번이라도 나온 단어를 억제합니다. 양수 값은 새로운 화제로 옮겨 가게 합니다. | -2에서 2 |
 
 **Frequency penalty**와 **Presence penalty**를 반복 페널티라고 합니다.
 
-**Reasoning effort**(추론 강도)는 사고가 가능한 모델에게 답하기 전에 얼마나 추론할지 알려 줍니다. 사고가 가능한 모델이란 먼저 감춰진 단계에서 문제를 풀어 보는 모델입니다. 선택지는 **Off**(꺼짐), **Low**(낮음), **Medium**(중간), **High**(높음), **Extra high**(매우 높음), **Maximum**(최대)입니다. 고른 단계를 모델이 지원하지 않으면 Marinara가 그 모델이 허용하는 가장 높은 단계로 낮춥니다. 모델을 고르면 버튼 이름이 그 모델이 받는 단계에 맞춰 바뀌므로, **Maximum**이 **Max**(최대), **Extra high**, **High**로 보일 수 있습니다.
+**Reasoning effort**(추론 강도)는 사고가 가능한 모델에게 답하기 전에 얼마나 추론할지 알려 줍니다. 사고가 가능한 모델이란 먼저 감춰진 단계에서 문제를 풀어 보는 모델입니다. 선택지는 **Off**(꺼짐), **Low**(낮음), **Medium**(중간), **High**(높음), **Extra high**(매우 높음), **Maximum**(최대)입니다. Gemini Helium에는 **Minimal**(최소)도 있습니다. 고른 단계를 모델이 지원하지 않으면 Marinara가 지원하는 가장 가까운 단계를 보냅니다. 모델을 고르면 버튼 이름이 그 모델이 받는 단계에 맞춰 바뀌므로, **Maximum**이 **Max**(최대), **Extra high**, **High**로 보일 수 있습니다. OpenRouter, NanoGPT, Mistral은 모델 목록에 각 모델의 단계를 제공하며, 버튼은 그 목록을 따릅니다.
 
 - 전송 스위치가 켜져 있으면, 모델이 사고 끄기를 지원한다고 알려진 경우 **Off**는 서비스에 사고를 끄도록 요청합니다. 일부 모델은 사고를 끌 수 없어 여전히 추론을 돌려줄 수 있습니다. 사고가 반드시 없어야 한다면 추론 모델이 아닌 모델을 고르세요.
 - 전송 스위치가 꺼져 있으면 추론에 관한 설정을 보내지 않고, 서비스가 자체 기본값을 씁니다.
 
-NanoGPT의 MiniMax M3.1 Flash는 항상 추론합니다. **Low**부터 **Max**까지 제공합니다. 추론 강도를 받지 않으면 NanoGPT는 **Max**를 사용하며, 이전에 **Off**로 저장된 경우 Marinara는 **Low**를 보냅니다.
+Mistral 5, Kimi K3, MiniMax M4처럼 항상 추론하는 모델도 있습니다. 이 모델에는 **Off** 버튼이 없으며, 이전에 **Off**로 저장했다면 Marinara는 **Low**를 보냅니다. **Temperature**와 **Top P**는 고정되어 있어 패널에 표시되지 않습니다. MiniMax M4는 단계를 받지 않으면 **Max**로 추론합니다.
 
 **Verbosity**(상세도)는 답변의 길이와 자세함을 정합니다. 선택지는 **None**, **Low**, **Medium**, **High**입니다. 이 설정을 쓰는 모델은 일부뿐입니다.
 
@@ -55,7 +55,7 @@ NanoGPT의 MiniMax M3.1 Flash는 항상 추론합니다. **Low**부터 **Max**�
 | --- | --- |
 | 답변이 딱딱하거나 반복적입니다 | **Temperature**를 1.1에서 1.3 사이로 조금 올리세요. |
 | 답변이 두서없거나 주제에서 벗어납니다 | **Temperature**를 0.7에서 0.9 사이로 낮추세요. |
-| 답변이 잘립니다 | **Max Output Tokens**를 올리세요. |
+| 답변이 잘립니다 | **Max output tokens**를 올리세요. |
 | 캐릭터가 같은 표현을 반복합니다 | **Frequency penalty**나 **Presence penalty**를 0.3에서 0.6 사이로 조금 올리세요. |
 
 어떤 메시지에 어떤 파라미터가 전송되었는지 보려면 **Peek prompt**(프롬프트 미리보기)를 쓰세요. 채팅 완성 서비스(OpenAI 호환 서버, OpenAI, OpenRouter 등)의 답변에서는 헤더에 요청에 담긴 모든 설정이 요청 키별로 표시되며, **Copy request JSON**(요청 JSON 복사)은 전송된 그대로 요청 본문 전체를 복사합니다. 다른 서비스에서는 모델, temperature, 최대 토큰, 추론 강도 등을 보여 줍니다.
@@ -71,7 +71,7 @@ NanoGPT의 MiniMax M3.1 Flash는 항상 추론합니다. **Low**부터 **Max**�
 
 서비스가 두 설정을 함께 쓸 수 없다고 할 때(하나를 끄세요), 또는 오류가 어떤 파라미터를 받을 수 없다고 하거나(끄세요) 반드시 필요하다고 할 때(켜세요) 이 스위치를 쓰세요.
 
-스위치를 바꾸기 전까지 채팅은 연결과 프리셋의 스위치를 따릅니다. 채팅 자체의 **Advanced parameters**에서 설정한 숫자(Temperature, Max Output Tokens, Top P, Top K, Min P, Frequency penalty, Presence penalty)는 모델 자체의 스위치가 꺼져 있어도 전송되며, 채팅을 다른 모델로 바꿔도 계속 전송됩니다. 전송을 멈추려면 채팅에서 해당 스위치를 끄세요. 저장된 기본값이 없는 계정은 모델이 받는 모든 설정을 전송합니다. **Temperature**, **Top P**, **Max Output Tokens**, **Reasoning effort**를 보내고, **Top K**, **Min P**, **Frequency**, **Presence**는 0이 아닐 때 보냅니다. 저장된 기본값이 없는 모델에서 **Use custom defaults for this model**을 켜면 각 설정은 현재 전송 상태로 시작합니다. 전송 스위치가 켜져 있으면 사용 중인 값을, 그렇지 않으면 꺼짐을 표시합니다. 따라서 설정을 바꾸기 전에는 이 옵션을 켜도 전송 내용이 바뀌지 않습니다.
+스위치를 바꾸기 전까지 채팅은 연결과 프리셋의 스위치를 따릅니다. 채팅 자체의 **Advanced parameters**에서 설정한 숫자(Temperature, Max Output Tokens, Top P, Top K, Min P, Frequency penalty, Presence penalty)는 모델 자체의 스위치가 꺼져 있어도 전송되며, 채팅을 다른 모델로 바꿔도 계속 전송됩니다. 전송을 멈추려면 채팅에서 해당 스위치를 끄세요. 저장된 기본값이 없는 계정은 모델이 받는 모든 설정을 전송합니다. **Temperature**, **Top P**, **Max output tokens**, **Reasoning effort**를 보내고, **Top K**, **Min P**, **Frequency**, **Presence**는 0이 아닐 때 보냅니다. 저장된 기본값이 없는 모델에서 **Use custom defaults for this model**을 켜면 각 설정은 현재 전송 상태로 시작합니다. 전송 스위치가 켜져 있으면 사용 중인 값을, 그렇지 않으면 꺼짐을 표시합니다. 따라서 설정을 바꾸기 전에는 이 옵션을 켜도 전송 내용이 바뀌지 않습니다.
 
 **In use** 줄("In use: 0.95 · from preset")은 실제 전송 내용을 따르며 값의 출처가 프리셋, 연결, 이 채팅, 내장 기본값 중 무엇인지 알려 줍니다. 휴대폰이나 태블릿의 채팅 설정 페이지를 포함한 모든 기기에 표시됩니다. 예를 들어 자체 서버의 사용자 지정 엔드포인트는 일부 모델 계열에만 Reasoning Effort 단계를 보내므로, 다른 모델에서는 **not sent**(전송되지 않음)로 표시됩니다(**Off**는 계속 전송됩니다. [로컬 또는 자체 호스팅 모델 연결하기](../connections/local-self-hosted.md#thinking-models) 참고).
 
@@ -103,7 +103,7 @@ NanoGPT의 MiniMax M3.1 Flash는 항상 추론합니다. **Low**부터 **Max**�
 - 일부 모델은 AI 자신의 말로 끝나는 프롬프트를 거부합니다. 어떤 모델을 쓰든 **Claude (Subscription)** 도 여기에 해당합니다. 이런 모델에서는 Marinara가 프리필을 AI의 마지막 답변 맨 앞에 대신 덧붙이므로, 새 답변은 프리필로 시작하지 않습니다.
 - 아직 AI 답변이 없는 채팅에서는 프리필이 맨 끝에 내 메시지로 전송됩니다.
 
-**Assistant Reasoning Prefill**(어시스턴트 추론 프리필)은 화면에 보이는 답변보다 앞서, AI 추론의 맨 앞에 덧붙이는 선택 사항인 숨겨진 텍스트입니다. Kimi K3처럼 별도의 추론 프리필을 지원하는 모델에만 쓰세요. **Assistant prefill**과 함께 쓸 수 있습니다.
+**Assistant reasoning prefill**(어시스턴트 추론 프리필)은 화면에 보이는 답변보다 앞서, AI 추론의 맨 앞에 덧붙이는 선택 사항인 숨겨진 텍스트입니다. Kimi K3처럼 별도의 추론 프리필을 지원하는 모델에만 쓰세요. **Assistant prefill**과 함께 쓸 수 있습니다.
 
 **Thinking tags**(추론 태그)는 모델이 일반 텍스트 안에서 감춰진 추론을 어떻게 표시하는지 Marinara에 알려 주어, 그 추론을 **View model thoughts**(모델의 생각 보기) 뒤에 숨길 수 있게 합니다. 한 줄에 감싸개 하나씩 적고, 가운데에 숨겨진 텍스트가 들어갈 자리를 두세요. think, thinking, thought, 파이프, 채널, 대괄호 쌍처럼 흔한 감싸개는 이미 인식합니다. 특이한 감싸개를 쓸 때만 필요합니다.
 
@@ -156,7 +156,7 @@ Marinara는 각 파라미터를 다음 목록 순서로 결정합니다. 뒤의 
 
 ## 일부 파라미터를 무시하는 모델도 있습니다
 
-모든 모델이 모든 파라미터를 받아들이지는 않습니다. 어떤 모델이 설정을 무시하거나 거부한다는 사실을 Marinara가 알고 있으면 그 설정을 요청에서 빼고 컨트롤도 숨깁니다. 그래서 **Advanced parameters**와 모델의 **Default chat parameters**에는 모델이 실제로 받는 설정만 표시됩니다. temperature 같은 샘플링 설정을 거부하는 추론 모델에서 흔한 일입니다. 예를 들어 Gemini 3와 Gemini 4 모델은 **Temperature**, **Top P**, **Top K**, **Frequency**, **Presence**를 받지 않습니다. 모델 목록이 내장된 제공자에서 Marinara가 모르는 모델을 쓰면 **Max Output Tokens**와 Custom Parameters만 전송됩니다.
+모든 모델이 모든 파라미터를 받아들이지는 않습니다. 어떤 모델이 설정을 무시하거나 거부한다는 사실을 Marinara가 알고 있으면 그 설정을 요청에서 빼고 컨트롤도 숨깁니다. 그래서 **Advanced parameters**와 모델의 **Default chat parameters**에는 모델이 실제로 받는 설정만 표시됩니다. temperature 같은 샘플링 설정을 거부하는 추론 모델에서 흔한 일입니다. 예를 들어 Gemini 3와 Gemini 4 모델은 **Temperature**, **Top P**, **Top K**, **Frequency**, **Presence**를 받지 않습니다. 모델 목록이 내장된 제공자에서 Marinara가 모르는 모델을 쓰면 **Max output tokens**와 Custom Parameters만 전송됩니다.
 
 모델 자체가 받아들이는 설정이라도 서비스에서 차단할 수 있습니다. OpenRouter는 각 모델이 받아들이는 설정을 알려 주고, Marinara는 나머지를 숨깁니다. 다른 서비스는 요청을 거부할 때만 이를 알려 줍니다. 거부 사유에 이런 설정 중 하나가 명시되면 Marinara는 그 설정을 빼고 메시지를 다시 보내 답변을 받을 수 있게 합니다. 그때부터 해당 서비스와 모델에는 그 설정을 보내지 않습니다. 해당 컨트롤도 다른 컨트롤처럼 숨겨집니다. Marinara는 이를 30일 동안 기억합니다. Custom Parameters에 직접 추가한 설정은 항상 작성한 그대로 전송됩니다.
 
@@ -174,19 +174,19 @@ Marinara는 각 파라미터를 다음 목록 순서로 결정합니다. 뒤의 
 
 ## 에이전트용 파라미터
 
-에이전트 호출은 실행에 쓰는 모델에 저장된 **Default chat parameters**를 따릅니다. 에이전트 자체 연결을 쓰며, 에이전트에 연결이 없으면 채팅의 연결을 씁니다. 전송 스위치와 모델 한도는 채팅 답변과 똑같이 적용됩니다. 아래 규칙은 에이전트가 채팅의 **Advanced parameters**를 언제 사용하는지 설명합니다.
+에이전트 호출은 실행에 쓰는 모델에 저장된 **Default chat parameters**를 따릅니다. 에이전트 자체 모델, **Agents**(에이전트) 작업에 지정한 모델, 채팅의 모델 순으로 사용합니다. 전송 스위치와 모델 한도는 채팅 답변과 똑같이 적용됩니다. 아래 규칙은 에이전트가 채팅의 **Advanced parameters**를 언제 사용하는지 설명합니다.
 
 Roleplay에서는 채팅의 **Reasoning effort**와 전송 스위치가 Illustrator의 **Prompt model**(프롬프트 모델)에도 적용됩니다. 채팅에서 이 설정을 지정하면 자동 삽화, 내레이터 명령, 수동 삽화가 해당 설정을 사용합니다. 대체 모델에 자체 추론 강도가 저장되어 있으면 그 값을 사용합니다.
 
 - **에이전트에 전송하는 설정:** Temperature, Top P, Top K, Frequency, Presence, Reasoning Effort, Verbosity, Service Tier, Custom Parameters, 사용자 지정 헤더, 그리고 **Settings**(설정), **Advanced**(고급), **Custom request parameters** 순서로 열어 추가한 추가 파라미터(Top A나 시드 등)입니다. 전송 스위치가 꺼진 파라미터는 전송하지 않습니다.
-- **에이전트에 전송하지 않는 설정:** Max Output Tokens, 정지 시퀀스, 프리필, Thinking Tags와 그 밖의 프롬프트 형식 설정입니다. 각 에이전트는 자신의 **Max Output Tokens**를 유지합니다.
+- **에이전트에 전송하지 않는 설정:** Max Output Tokens, 정지 시퀀스, 프리필, Thinking Tags와 그 밖의 프롬프트 형식 설정입니다. 각 에이전트는 자신의 **Max output tokens**를 유지합니다.
 - **Temperature:** 에이전트는 연결의 온도를 쓰며, 저장된 값이 없으면 0.7을 씁니다. Beholder는 항상 0을 쓰고, Illustrator의 프롬프트 작성기는 자체 값을 씁니다. 채팅 답변 중에는 채팅 연결을 쓰는 에이전트가 채팅에서 결정된 온도와 전송 스위치를 따릅니다. 재시도에는 연결에 저장된 값을 씁니다.
-- **Reasoning Effort:** 전송 스위치를 켜면 고른 단계나 **Off**가 그 연결에서 이 설정을 받는 모델을 쓰는 모든 에이전트에 적용됩니다. **Use custom defaults for this model**은 이 스위치를 현재 전송 상태로 시작합니다. 높은 단계는 에이전트의 속도를 늦추고 비용을 늘리므로, 사고를 줄이려면 더 낮은 단계를 고르거나 스위치를 꺼 두세요. 저장된 단계가 없으면 JSON으로 답하는 에이전트는 사고를 끄도록 요청하고, 다른 에이전트는 모델 기본값을 그대로 둡니다. Gemini 4 Argon과 Carbon은 사고를 끌 수 없으므로 Google AI Studio와 Vertex에서는 해당 에이전트가 대신 **Medium**을 전송하고, Gemini 4 Hydrogen과 Neon의 에이전트는 **High**를 전송합니다.
-- **추론용 추가 공간:** 연결에 Reasoning Effort가 저장되어 있거나 모델이 Gemini 4 Argon, Carbon, Hydrogen 또는 Neon이면, Marinara는 연결의 출력 상한, 모델 한도, 남은 컨텍스트 범위 안에서 에이전트의 **Max Output Tokens**(최대 출력 토큰)에 추론용 공간을 더합니다. 사용자 지정 엔드포인트는 단계를 전송하지 않을 때도 이 여유를 받습니다.
+- **Reasoning effort:** 전송 스위치를 켜면 고른 단계나 **Off**가 그 연결에서 이 설정을 받는 모델을 쓰는 모든 에이전트에 적용됩니다. **Use custom defaults for this model**은 이 스위치를 현재 전송 상태로 시작합니다. 높은 단계는 에이전트의 속도를 늦추고 비용을 늘리므로, 사고를 줄이려면 더 낮은 단계를 고르거나 스위치를 꺼 두세요. 저장된 단계가 없으면 JSON으로 답하는 에이전트는 사고를 끄도록 요청하고, 다른 에이전트는 모델 기본값을 그대로 둡니다. Gemini 4 Argon과 Carbon은 사고를 끌 수 없으므로 Google AI Studio와 Vertex에서는 해당 에이전트가 대신 **Medium**을 전송하고, Gemini 4 Hydrogen, Gemini 4 Neon, Gemini Helium의 에이전트는 **High**를 전송합니다.
+- **추론용 추가 공간:** 연결에 Reasoning Effort가 저장되어 있거나 모델이 Gemini 4 Argon, Carbon, Hydrogen, Neon 또는 Gemini Helium이면, Marinara는 연결의 출력 상한, 모델 한도, 남은 컨텍스트 범위 안에서 에이전트의 **Max output tokens**(최대 출력 토큰)에 추론용 공간을 더합니다. 사용자 지정 엔드포인트는 단계를 전송하지 않을 때도 이 여유를 받습니다.
 
-설치한 에이전트 패키지도 같은 연결 값을 따릅니다. 연결이 저장하고 전송하는 값은 패키지가 요청한 값을 대신하며, 설정하지 않은 항목은 패키지 자체 설정을 유지합니다. 연결에서 꺼 둔 **Reasoning effort**나 **Max Output Tokens**는 패키지가 요청해도 전송하지 않습니다. Temperature와 Verbosity는 꺼진 상태로 시작하므로 패키지 자체 값이 유지됩니다.
+설치한 에이전트 패키지도 같은 연결 값을 따릅니다. 연결이 저장하고 전송하는 값은 패키지가 요청한 값을 대신하며, 설정하지 않은 항목은 패키지 자체 설정을 유지합니다. 연결에서 꺼 둔 **Reasoning effort**나 **Max output tokens**는 패키지가 요청해도 전송하지 않습니다. Temperature와 Verbosity는 꺼진 상태로 시작하므로 패키지 자체 값이 유지됩니다.
 
-장면 계획과 **End Scene**(장면 끝내기)이 쓰는 요약도 같은 방식으로 계정 값을 따릅니다. 계획은 계정에 더 큰 값이 저장되어 있지 않으면 자체 출력 한도인 16384토큰을 유지하므로, 저장된 **Max Output Tokens**가 작아도 계획이 짧게 잘리지 않습니다.
+장면 계획과 **End scene**(장면 끝내기)이 쓰는 요약도 같은 방식으로 모델에 저장된 값을 따릅니다. 계획은 모델에 더 큰 값이 저장되어 있지 않으면 자체 출력 한도인 16384토큰을 유지하므로, 저장된 **Max output tokens**가 작아도 계획이 짧게 잘리지 않습니다.
 
 ## 채팅 기록 제한
 
@@ -196,7 +196,7 @@ Roleplay에서는 채팅의 **Reasoning effort**와 전송 스위치가 Illustra
 
 **Limit context messages**(메시지 컨텍스트 제한)는 채팅 전체 대신 마지막 N개의 메시지만 보냅니다. **컨텍스트 메시지 제한**(컨텍스트 메시지 제한)이라는 라벨로도 표시됩니다. 기본값은 꺼짐입니다. 켜면 개수가 50에서 시작하고, 1에서 9999까지 지정할 수 있습니다. 숫자가 작을수록 비용이 낮아지고 속도가 빨라지지만, AI가 기억하는 내용도 줄어듭니다. 켜면 단계를 이미 정하지 않은 경우 **Drop old messages in steps**(오래된 메시지 단계별 제거)도 10으로 켭니다. 답장마다 하나를 빼면 프롬프트 캐시가 기록을 재사용하지 못하기 때문입니다.
 
-**Advanced Memory Recall**(고급 기억 회상)을 켠 Roleplay 채팅에서는 이 제한을 쓰지 않습니다. Advanced Memory Recall은 **Maximum allowed context before compression (tokens)**(압축 전 최대 허용 컨텍스트)로 보낼 기록의 양을 정합니다. 보내는 기록을 줄이려면 **Chat settings → Memory Recall**(채팅 설정 → 기억 회상)에서 그 설정을 낮추세요. [Advanced Memory Recall](../agents/advanced-memory.md)를 참고하세요.
+**Advanced memory recall**(고급 기억 회상)을 켠 Roleplay 채팅에서는 이 제한을 쓰지 않습니다. Advanced Memory Recall은 **Maximum allowed context before compression (tokens)**(압축 전 최대 허용 컨텍스트)로 보낼 기록의 양을 정합니다. 보내는 기록을 줄이려면 **Chat settings → Memory recall**(채팅 설정 → 기억 회상)에서 그 설정을 낮추세요. [Advanced Memory Recall](../agents/advanced-memory.md)를 참고하세요.
 
 <a id="drop-old-messages-in-steps"></a>
 
@@ -217,7 +217,7 @@ Roleplay에서는 채팅의 **Reasoning effort**와 전송 스위치가 Illustra
 
 자동 요약이 요약된 메시지를 숨기면 **Limit context messages**를 다음 합계 이상으로 두세요. **Recent message tail**(유지할 최근 메시지 수), 요약의 **Every**(매) 횟수, **Read behind**(이전 내용 읽기)의 답변 하나당 메시지 두 개, 답변할 메시지 하나, 단계 수입니다. 유지 수 10, Every 5, Read behind 1, 단계 10이면 28입니다. 더 낮으면 요약 사이에도 메시지를 빼며 매번 캐시를 다시 씁니다. Advanced parameters가 한도가 낮을 때 필요한 수를 표시합니다.
 
-**Memory Recall**이 켜져 있으면 메시지가 한도를 벗어날 때 회상용으로 저장됩니다. 단계적 제외를 켜면 한 단계 먼저 저장하므로 단계 때문에 일찍 제외된 메시지도 회상할 수 있습니다.
+**Memory recall**이 켜져 있으면 메시지가 한도를 벗어날 때 회상용으로 저장됩니다. 단계적 제외를 켜면 한 단계 먼저 저장하므로 단계 때문에 일찍 제외된 메시지도 회상할 수 있습니다.
 
 ### Exclude past reasoning
 
