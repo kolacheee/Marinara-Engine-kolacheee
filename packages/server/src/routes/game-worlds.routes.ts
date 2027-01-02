@@ -9,6 +9,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import {
   marinaraBestiaryNames,
+  marinaraMythNames,
   marinaraWorldBestiarySetting,
   WORLD_GENERATOR_VERSION,
   WORLD_SHARE_FILE_MAX_BYTES,
@@ -655,7 +656,11 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       .object({ kit: z.string().max(80).default(""), family: z.string().max(40).default("") })
       .parse(req.query);
     const setting = marinaraWorldBestiarySetting(kit, family);
-    return { creatures: setting ? marinaraBestiaryNames(setting) : [] };
+    return {
+      creatures: setting ? marinaraBestiaryNames(setting) : [],
+      // Creatures of myth the setting has no name of its own for, such as a Cyclops.
+      myth: setting ? marinaraMythNames(setting) : [],
+    };
   });
 
   // POST /danger {kit, family, foes}: how hard a group of enemies is for parties of one to six, by the Engine's own rules.

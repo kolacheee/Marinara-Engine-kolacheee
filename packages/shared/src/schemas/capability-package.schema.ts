@@ -2012,7 +2012,9 @@ const capabilityPackageManifestBaseSchema = z
 // 1.980: the figures "camel" and "beast:camel", and a story's `earn` with a negative amount, which the party pays.
 // 1.981: an item in a chest on a map made by hand can carry a `text`, which the player reads in the inventory.
 //        Such a map can hold twelve objects of its maker's own, `dn_prop8` to `dn_prop19`, named in `words.props`.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 981 } as const);
+// 1.982: a map made by hand can have `texts` the player reads where they are (an inscription, a letter on a desk).
+//        A story event of the kind `opened` can name one.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 982 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

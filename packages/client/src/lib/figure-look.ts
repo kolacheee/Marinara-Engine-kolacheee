@@ -40,6 +40,8 @@ export interface FigureLook {
   /** Carries no weapon, whatever the words or the trade say: somebody of a cozy world. */
   unarmed?: boolean;
   kid?: boolean;
+  /** In their teens. */
+  young?: boolean;
   old?: boolean;
   /** Past their youth and not yet old: lines in the face, and grey in hair of no told colour. */
   mature?: boolean;
@@ -174,6 +176,8 @@ const SKIN: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:pale|fair|porcelain|ivory|light) (?:skin|complexion)|\b(?:pale|fair|light)[- ]skinned/, "#f6d3b4"],
 ];
 /** Tops first, so a "leather jacket" is a jacket before "leather" is a color; a dress brings its own skirt. */
+const HABIT =
+  /\b(?:in|wears?|wearing|undyed|(?:monk|nun|friar)'?s|black|brown|gr[ae]y|white|dark|plain|coarse|wool(?:en)?) (?:[\w-]+ ){0,3}habit\b(?! of\b)|\b(?:cassock|soutane|scapular)\b/;
 const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bhood(?:ie|ed sweatshirt)\b/, "hoodie"],
   [/\bflannel\b/, "flannel"],
@@ -222,6 +226,8 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bsilks?\b/, "robe"],
   // Plain words, cut to the setting where the figure is made (folk3d/companion.js PLAIN): a wuxia jacket is no bomber.
   [/\brobes?\b(?! of office)/, "robe"],
+  // what monks and nuns wear, never a "habit of ..." (Sonnet builder playtest, 2027-01-02: a novice in a merchant's coat)
+  [HABIT, "robe"],
   // a desert traveller goes in flowing robes, not the fighter's mail a fantasy companion gets (Pixelforge round 14: Nadira in chain mail)
   [
     /\b(?:kaftan|caftan|thawb|thobe|djellaba|burnous|abaya|desert (?:travell?er|nomad|wanderer|robes?)|bedouin|caravan(?:eer| traveller| traveler)|keffiyeh)\b/,
@@ -513,6 +519,13 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
       ?.slice(1)
       .find(Boolean),
   );
+  // somebody in their teens has neither a beard nor an old head of hair
+  if (
+    age
+      ? age >= 13 && age < 20
+      : /\b(?:teenage[dr]?|(?:young|thin|lanky|skinny) (?:boy|girl|lad|lass)|adolescent|youth)\b/.test(said)
+  )
+    look.young = true;
   if (age ? age < 13 : /\b(?:little|young) (?:child|boy|girl)\b|\bchild of\b/.test(said)) look.kid = true;
   if (
     age && (age < 45 || age >= 58)
@@ -647,6 +660,21 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   if (top) {
     look.top = top[1];
     look.topColor = coloured(clauses, top[0], CLOTH);
+    // an order's own cloth, where no color is told
+    if (top[0] === HABIT) {
+      const nun = look.fem === true;
+      const undyed = /\bundyed\b/.test(said);
+      look.topColor ??= undyed ? "#b9ab92" : nun || /\b(?:cassock|soutane)\b/.test(said) ? "#2a2a30" : "#5c4632";
+      look.trimColor = look.topColor;
+      look.frontColor = nun ? "#d8d2c4" : look.topColor;
+      look.belt ??= "sash";
+      look.beltColor ??= "#8a7650";
+      // a nun's veil, and a monk's ring of hair
+      if (nun) {
+        look.hat ??= "hood";
+        look.hatColor ??= "#2a2a30";
+      } else if (!look.young && /\b(?:monk|friar|abbot|prior|habit)\b/.test(said)) look.hair ??= "bald";
+    }
     // "pale azure and white robes": the first color is the cloth's and the second its edges' ("a silver bun and a lilac
     // dress" has one color)
     const pair = clauses
@@ -720,10 +748,12 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
     look.beltColor = coloured(clauses, sash, CLOTH);
     look.belt = /\bbaldric\b|\bsash (?:[\w-]+ ){0,2}(?:across|over)\b/.test(said) ? "chestsash" : "sash";
   } else {
-    look.beltColor = coloured(clauses, /\bbelt\b/, CLOTH);
+    look.beltColor = coloured(clauses, /\bbelt\b/, CLOTH) ?? look.beltColor;
     if (look.beltColor) look.belt = "belt";
   }
-  look.frontColor = coloured(clauses, /\b(?:tabard|stole|scarf|(?:bow[- ]?|neck)?tie)\b(?! (?:back|up|down))/, CLOTH);
+  look.frontColor =
+    coloured(clauses, /\b(?:tabard|stole|scarf|(?:bow[- ]?|neck)?tie)\b(?! (?:back|up|down))/, CLOTH) ??
+    look.frontColor;
   look.shoeColor = coloured(clauses, /\b(?:boots|sandals|shoes|sneakers|trainers)\b/, CLOTH);
   const hat = HATS.find(([words]) => words.test(said));
   if (hat) {
@@ -731,9 +761,10 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
     look.hatColor = coloured(clauses, hat[0], CLOTH);
     // (a crown is gold unless told silver or iron)
     if (/^(?:crown|circlet)$/.test(hat[1]))
-      look.hatColor = /\b(?:silver|silvered|platinum|iron|steel)\b[^,.;]{0,12}\b(?:crown|diadem|circlet|tiara|coronet)\b/.test(said)
-        ? "#c8ccd4"
-        : "#d8b050";
+      look.hatColor =
+        /\b(?:silver|silvered|platinum|iron|steel)\b[^,.;]{0,12}\b(?:crown|diadem|circlet|tiara|coronet)\b/.test(said)
+          ? "#c8ccd4"
+          : "#d8b050";
   }
   // the cap that goes with it
   else if (look.top === "uniform" && !/\b(?:bare-?headed|hatless|no (?:hat|cap))\b/.test(text)) {
@@ -788,6 +819,13 @@ const ARM_OF_KIND: Readonly<Record<string, string>> = {
 };
 /** Where nobody walks about with a pole: a staff or a spear there is a cane or a hook, and stays out of the picture. */
 const NO_POLES = new Set(["modern_day", "the_1920s"]);
+
+/** The looks told of somebody of a religious order, in its habit where no clothes are told. */
+export function withHabit(role: string | undefined, look: string): string {
+  if (!/\b(?:monk|nun|friar|abbot|abbess|prior|prioress|novice)\b/i.test(role ?? "")) return look;
+  const said = look.toLowerCase();
+  return TOPS.some(([words]) => words.test(said)) ? look : `${look.replace(/[.\s]+$/, "")}, in a monastic habit`;
+}
 
 /** Whether a thing by this name is a weapon a figure can hold. */
 export const isDrawnWeapon = (name: string) =>

@@ -10,6 +10,7 @@ export const WORLD_MAP_DOORS_MAX = 24;
 export const WORLD_MAP_TRAPS_MAX = 32;
 export const WORLD_MAP_CHESTS_MAX = 24;
 export const WORLD_MAP_CHEST_ITEMS_MAX = 12;
+export const WORLD_MAP_TEXTS_MAX = 24;
 /** How hard a door is to force, or a trap to find, when its maker leaves it unsaid. */
 export const WORLD_MAP_DC = 13;
 
@@ -77,6 +78,22 @@ export const worldMapThingShapes = {
     )
     .max(WORLD_MAP_CHESTS_MAX)
     .optional(),
+  /** What the player can read where it stands: an inscription on a wall, a letter on a desk (Capability API 1.982). */
+  texts: z
+    .array(
+      z
+        .object({
+          id: z.string().regex(/^n\d{1,2}$/u, "A text's id is n and a number"),
+          x,
+          y: x,
+          /** What it is: a letter, a plaque. */
+          name: words(60).optional(),
+          text: written.min(1, "Write what the player reads"),
+        })
+        .strict(),
+    )
+    .max(WORLD_MAP_TEXTS_MAX)
+    .optional(),
 } as const;
 
 /** The same on the map the game keeps, with what became of it. */
@@ -121,6 +138,18 @@ export const gameDungeonChestSchema = z
     empty: z.literal(true).optional(),
   })
   .strict();
+export const gameDungeonTextSchema = z
+  .object({
+    id: z.string().max(4),
+    x: kept,
+    y: kept,
+    name: z.string().min(1).max(60),
+    text: z.string().min(1).max(GAME_INVENTORY_TEXT_MAX_LENGTH),
+    /** The player opened it. */
+    read: z.literal(true).optional(),
+  })
+  .strict();
+export type GameDungeonText = z.infer<typeof gameDungeonTextSchema>;
 export type GameDungeonDoor = z.infer<typeof gameDungeonDoorSchema>;
 export type GameDungeonChest = z.infer<typeof gameDungeonChestSchema>;
 
@@ -135,13 +164,13 @@ type Things = {
 
 /** Whether a map has any of it. */
 export const worldMapHasThings = (map: Things): boolean =>
-  Boolean(map.doors?.length || map.traps?.length || map.chests?.length);
+  Boolean(map.doors?.length || map.traps?.length || map.chests?.length || map.texts?.length);
 
 /** A maker's doors, traps and chests as the game keeps them, with what became of them on an earlier visit. */
 export function gameDungeonThings(
   map: Things,
   before?: MadeDungeonState | null,
-): Pick<GameDungeonMap, "doors" | "traps" | "chests"> {
+): Pick<GameDungeonMap, "doors" | "traps" | "chests" | "texts"> {
   const was = (key: keyof MadeDungeonState, id: string) => before?.[key].includes(id) ?? false;
   const doors = (map.doors ?? []).map((door) => ({
     id: door.id,
@@ -187,10 +216,18 @@ export function gameDungeonThings(
       : {}),
     ...(was("empty", chest.id) ? { empty: true as const } : {}),
   }));
+  const texts = (map.texts ?? []).map((each) => ({
+    id: each.id,
+    x: each.x,
+    y: each.y,
+    name: withoutArticle(each.name) || "text",
+    text: each.text,
+  }));
   return {
     ...(doors.length ? { doors } : {}),
     ...(traps.length ? { traps } : {}),
     ...(chests.length ? { chests } : {}),
+    ...(texts.length ? { texts } : {}),
   };
 }
 
@@ -274,9 +311,15 @@ export function madeDungeonWalk(
 export function gameDungeonThing(
   map: GameDungeonMap,
   id: string,
-): { door: GameDungeonDoor; chest?: undefined } | { chest: GameDungeonChest; door?: undefined } | null {
+):
+  | { door: GameDungeonDoor; chest?: undefined; text?: undefined }
+  | { chest: GameDungeonChest; door?: undefined; text?: undefined }
+  | { text: GameDungeonText; door?: undefined; chest?: undefined }
+  | null {
   const door = map.doors?.find((each) => each.id === id);
   if (door) return { door };
+  const text = map.texts?.find((each) => each.id === id);
+  if (text) return { text };
   const chest = map.chests?.find((each) => each.id === id);
   return chest ? { chest } : null;
 }
@@ -297,6 +340,8 @@ export type GameDungeonUse =
       holds?: GameDungeonChest["holds"];
       money?: string;
       trap?: { what: string; dc: number; said?: string };
+      /** What the player reads, when it is a text. */
+      text?: string;
     };
 
 /** The party opens a door or a chest: with the key it carries (`carries` answers a key's name), or with none where it is
@@ -309,6 +354,11 @@ export function openGameDungeonThing(
 ): GameDungeonUse | null {
   const thing = gameDungeonThing(map, id);
   if (!thing) return null;
+  if (thing.text) {
+    const { name, text, read } = thing.text;
+    const texts = map.texts!.map((each) => (each.id === id ? { ...each, read: true as const } : each));
+    return { ok: true, map: read ? map : { ...map, texts }, name, text };
+  }
   if (thing.door) {
     const { door } = thing;
     if (door.open) return { ok: true, map, name: door.name };
@@ -359,6 +409,8 @@ const writings = (holds: GameDungeonChest["holds"] | undefined): string =>
 
 /** What a use did, for the Game Master and the story: joined to the walk not yet told. */
 export function gameDungeonUseLine(use: Extract<GameDungeonUse, { ok: true }>): string {
+  if (use.text)
+    return `The player read ${withThe(use.name)}. It says: "${use.text.replace(/\s+/gu, " ")}" Never write another text for it.`;
   const held = [
     ...(use.holds ?? []).map((each) => (each.count > 1 ? `${each.count} ${each.item}` : each.item)),
     ...(use.money ? [use.money] : []),
@@ -384,7 +436,7 @@ export function readMadeDungeonTags(text: string): MadeDungeonTag[] {
   for (const [, kind, does, rest] of text.matchAll(
     /\[(map|trap):\s{0,4}(unlock|open|found|disarmed)\s([^[\]]{1,200})\]/giu,
   )) {
-    const id = /\bid\s{0,2}=\s{0,2}"?([dct]\d{1,2})\b/iu.exec(rest!)?.[1]?.toLowerCase();
+    const id = /\bid\s{0,2}=\s{0,2}"?([dctn]\d{1,2})\b/iu.exec(rest!)?.[1]?.toLowerCase();
     const said = does!.toLowerCase() as MadeDungeonTag["does"];
     if (!id || (kind!.toLowerCase() === "trap") !== (said === "found" || said === "disarmed")) continue;
     const place = /\bplace\s{0,2}=\s{0,2}"([^"]{1,160})"/iu.exec(rest!)?.[1]?.trim();
@@ -475,18 +527,31 @@ export function madeDungeonPromptText(map: GameDungeonMap, skills: readonly stri
     (trap) =>
       `${trap.id ?? "a trap"}: ${trap.what ?? "a trap"}, DC ${trap.dc}, ${trap.found ? "found by the party" : "not found"}, ${bearing(map, trap)}`,
   );
-  if (!doors.length && !chests.length && !traps.length) return "";
+  const texts = (map.texts ?? []).map(
+    (each) =>
+      `${each.id}, the ${each.name} (${each.read ? "read" : "not read yet"}), ${bearing(map, each)}: "${each.text.replace(/\s+/gu, " ")}"`,
+  );
+  if (!doors.length && !chests.length && !traps.length && !texts.length) return "";
   const by = skills.length ? skills.join(" or ") : "search";
   return [
-    "WHAT IS ON THIS MAP (yours alone: never name a trap the party has not found, nor what is in a chest before it is opened):",
+    "WHAT IS ON THIS MAP (yours alone: never name a trap the party has not found, nor what is in a chest before it is opened, nor what a text says before it is read):",
     ...(doors.length ? [`- Doors: ${doors.join("; ")}.`] : []),
     ...(chests.length ? [`- Chests: ${chests.join("; ")}.`] : []),
     ...(traps.length ? [`- Traps: ${traps.join("; ")}.`] : []),
-    `The player opens these on the map by clicking them, and the Engine uses the keys they carry and puts what a chest holds in their bags: never hand it out with a tag of your own. When they do it in the story instead: a lock picked, forced or opened some other way, write [map: unlock id="d1"]; a chest opened, [map: open id="c1"].${
-      traps.length || (map.chests ?? []).some((chest) => chest.trap)
-        ? ` When the party searches, or goes on with its guard up, call for a ${by} check against a trap's DC; found, write [trap: found id="t1"] and the map shows it; made harmless, [trap: disarmed id="t1"] (a chest's trap by the chest's id). Whoever walks onto a hidden trap sets it off: the Engine stops the walk there and tells you.`
-        : ""
-    }`,
+    ...(texts.length
+      ? [
+          `- Texts: ${texts.join("; ")}. The player reads these on the map. When they read one in the story instead, tell them exactly what it says and write [map: open id="${map.texts![0]!.id}"] with its id.`,
+        ]
+      : []),
+    ...(doors.length || chests.length || traps.length
+      ? [
+          `The player opens these on the map by clicking them, and the Engine uses the keys they carry and puts what a chest holds in their bags: never hand it out with a tag of your own. When they do it in the story instead: a lock picked, forced or opened some other way, write [map: unlock id="d1"]; a chest opened, [map: open id="c1"].${
+            traps.length || (map.chests ?? []).some((chest) => chest.trap)
+              ? ` When the party searches, or goes on with its guard up, call for a ${by} check against a trap's DC; found, write [trap: found id="t1"] and the map shows it; made harmless, [trap: disarmed id="t1"] (a chest's trap by the chest's id). Whoever walks onto a hidden trap sets it off: the Engine stops the walk there and tells you.`
+              : ""
+          }`,
+        ]
+      : []),
   ].join("\n");
 }
 

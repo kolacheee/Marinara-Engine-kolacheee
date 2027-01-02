@@ -2217,13 +2217,108 @@ export function marinaraEnemyFamilyByName(
 const GUARD_NAME =
   /(?:^|\s)(?:guards?|guards?(?:man|men|woman|women)|watch(?:man|men|woman|women)|night ?watch|bodyguards?|sentry|sentries|constables?|police ?(?:man|men|woman|women|officers?)|patrol ?(?:man|men|woman|women))$/u;
 
+/** Creatures everybody knows and no setting's bestiary names: how each fights, by the first of these families the setting
+ *  has, and the body it is drawn with (client board3d/casting.js). A "Cyclops" in a Greek sea voyage stood and fought as
+ *  a Purse-Snatcher (Sonnet builder playtest, 2027-01-02). */
+const MYTH_CREATURES: ReadonlyArray<readonly [name: string, words: string, families: string]> = [
+  ["Cyclops", "cyclops|cyclopses|cyclopes", "lout great-beast brawler"],
+  ["Ogre", "ogres?|ogress(?:es)?", "lout great-beast brawler"],
+  ["Troll", "trolls?", "lout great-beast brawler"],
+  ["Hill Giant", "giants?|giantess(?:es)?", "lout great-beast brawler"],
+  ["Storm Giant", "titans?", "lout great-beast brawler"],
+  ["Minotaur", "minotaurs?", "lout tusker great-beast brawler"],
+  ["Harpy", "harp(?:y|ies)", "raptor stalker hound"],
+  ["Siren", "sirens?|mermaids?|merfolk|mermen|merman", "tide-spirit shade adept"],
+  ["Medusa", "medusas?|gorgons?", "serpent adept"],
+  ["Hydra", "hydras?", "drake serpent great-beast"],
+  ["Dragon", "dragons?|wyrms?", "drake serpent great-beast"],
+  ["Wyvern", "wyverns?", "drake raptor great-beast"],
+  ["Basilisk", "basilisks?", "serpent drake great-beast"],
+  ["Chimera", "chim(?:a|ae|e)ras?", "great-beast drake hound"],
+  ["Manticore", "manticores?", "great-beast stinger hound"],
+  ["Androsphinx", "sphinx(?:es)?", "great-beast raptor hound"],
+  ["Griffon", "gr(?:i|y)(?:ff|ph)[io]ns?", "raptor great-beast hound"],
+  ["Hippogriff", "hippogriffs?", "raptor great-beast hound"],
+  ["Roc", "rocs?", "raptor great-beast"],
+  ["Kraken", "krakens?", "tide-spirit great-beast serpent"],
+  ["Centaur", "centaurs?", "shooter brawler"],
+  ["Satyr", "satyrs?|fauns?", "cutpurse brawler"],
+  ["Hell Hound", "cerberus|hell ?hounds?", "hound"],
+  ["Werewolf", "werewol(?:f|ves)|lycanthropes?", "stalker hound great-beast"],
+  ["Vampire", "vampires?", "night-courtier shade captain"],
+  ["Mummy", "mumm(?:y|ies)", "bones gorger"],
+  ["Skeleton", "skeletons?", "bones gorger"],
+  ["Zombie", "zombies?|draugr|draugar", "gorger bones"],
+  ["Ghoul", "ghouls?", "gorger bones"],
+  ["Ghost", "ghosts?|phantoms?|specters?|spectres?|wraiths?|banshees?|poltergeists?", "shade gale-spirit"],
+  ["Stone Golem", "golems?|living statues?|animated statues?", "clay-spirit warder lout"],
+  ["Gargoyle", "gargoyles?", "clay-spirit warder raptor"],
+  ["Treant", "treants?|living trees?", "grove-spirit thornling great-beast"],
+  ["Djinni", "djinn(?:i|is|s)?|genies?", "gale-spirit storm-spirit fiend"],
+  ["Ash Imp", "imps?", "fiend cinder-spirit"],
+  ["Sulfur Duke", "demons?|devils?|fiends?", "fiend cinder-spirit shade"],
+];
+const MYTH_PATTERNS = MYTH_CREATURES.map(
+  ([name, words, families]) =>
+    // ("Giant Rat", "Troll Hunter" and "Dragon Priest" are something else: the word ends the name or is told more of)
+    [
+      name,
+      new RegExp(`(?:^|\\s)(?:${words})(?=$|,|\\s+(?:of|from|in|the|with|king|queen|lord|chief|elder)\\b)`, "u"),
+      families,
+    ] as const,
+);
+
+/** The creature of myth a maker's own words name, where the setting has none of that name. */
+export function marinaraMythCreature(
+  name: string,
+  setting: MarinaraBestiarySetting,
+): { name: string; family: MarinaraEnemyFamily } | undefined {
+  const wanted = name
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\s+(?:[A-Z]|#?\d+)\s*$/, "")
+    .trim()
+    .toLowerCase();
+  if (!wanted || marinaraEnemyFamilyByName(name, setting)) return undefined;
+  for (const [known, words, families] of MYTH_PATTERNS) {
+    if (!words.test(wanted)) continue;
+    const family = families
+      .split(" ")
+      .map((id) => FAMILY_BY_ID.get(id))
+      .find((each) => each?.names[setting]?.length);
+    return family && { name: known, family };
+  }
+  return undefined;
+}
+
+/** The creatures of myth a setting can have beyond its own, for whoever puts enemies on a map by hand. */
+export function marinaraMythNames(setting: MarinaraBestiarySetting) {
+  return MYTH_CREATURES.flatMap(([name]) => {
+    const family = marinaraMythCreature(name, setting)?.family;
+    return family
+      ? [
+          {
+            name,
+            from: family.levels[0],
+            to: marinaraEnemySettingCap(family, setting),
+            tiers: family.tiers,
+            about: family.summary,
+          },
+        ]
+      : [];
+  });
+}
+
 /** What a foe with a name of its own is drawn as: "Bell Wardens" that are Barrow Bones are skeletons (Sonnet builder
  *  playtest, 2026-12-31: they were dogs on the map and guards in the fight). A person is drawn from their name. */
 export function marinaraDrawnAs(
   family: MarinaraEnemyFamily | undefined,
   setting: MarinaraBestiarySetting,
   level: number,
+  /** The creature the maker typed, when the foe goes by another name. */
+  creature?: string,
 ): { drawnAs?: string } {
+  const myth = creature ? marinaraMythCreature(creature, setting) : undefined;
+  if (myth) return { drawnAs: myth.name };
   if (!family || family.kind === "humanoid") return {};
   const [low, high] = family.levels;
   return { drawnAs: marinaraEnemyName(family, setting, Math.max(low, Math.min(high, level))) ?? family.id };
@@ -2581,6 +2676,8 @@ export interface MarinaraEncounterFoe {
   familyId: string;
   /** What it is called, when not by its family's name (a foe placed by hand). */
   name?: string;
+  /** The body it is drawn with, when not its family's: a Cyclops among the brutes. */
+  drawnAs?: string;
   tier: MarinaraEnemyTier;
   level: number;
   /** Placed by the world's maker: it is always in the fight, weaker when the party could not take it. With "level"

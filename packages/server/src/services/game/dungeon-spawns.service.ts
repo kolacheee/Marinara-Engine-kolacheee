@@ -62,6 +62,7 @@ import {
   marinaraEncounterThreat,
   marinaraEnemyFamilyByName,
   marinaraEnemySettingCap,
+  marinaraMythCreature,
   marinaraDrawnAs,
   MARINARA_BESTIARY_SETTINGS,
   marinaraRandom,
@@ -502,6 +503,7 @@ function placedFoes(foe: GameDungeonFoe, setting: MarinaraBestiarySetting, level
   const family = placedFamily(foe, setting, level);
   if (!family) return [];
   const known = marinaraEnemyName(family, setting, Math.max(family.levels[0], Math.min(family.levels[1], level)));
+  const drawnAs = marinaraMythCreature(foe.creature, setting)?.name;
   const name = foe.name ?? (known?.toLowerCase() === foe.creature.toLowerCase() ? undefined : foe.creature);
   return Array.from({ length: foe.count ?? 1 }, () => ({
     familyId: family.id,
@@ -509,6 +511,7 @@ function placedFoes(foe: GameDungeonFoe, setting: MarinaraBestiarySetting, level
     level,
     placed: foe.level ? ("level" as const) : ("foe" as const),
     ...(name && name !== family.id ? { name } : {}),
+    ...(drawnAs ? { drawnAs } : {}),
   }));
 }
 
@@ -523,13 +526,13 @@ export function placedFoesDanger(
 ): {
   level: number;
   exact: boolean;
-  /** What each creature the Engine doesn't know by name fights and looks as. */
-  closest?: Array<{ creature: string; as: string }>;
+  /** What each creature the setting has no name for fights and looks as; `own` has a body of its own (a Cyclops). */
+  closest?: Array<{ creature: string; as: string; own?: true }>;
   least?: Array<{ creature: string; level: number }>;
   ratings: Array<ReturnType<typeof marinaraEncounterRating>>;
 } | null {
   const given = foes.find((foe) => foe.level)?.level;
-  const closest: Array<{ creature: string; as: string }> = [];
+  const closest: Array<{ creature: string; as: string; own?: true }> = [];
   const found = foes.flatMap((foe) => {
     const placed = { ...foe, id: "", x: 0, y: 0 } as GameDungeonFoe;
     const family = placedFamily(placed, setting, foe.level ?? given ?? 1);
@@ -538,6 +541,7 @@ export function placedFoesDanger(
     if (named?.id !== family.id)
       closest.push({
         creature: foe.creature.trim(),
+        ...(marinaraMythCreature(foe.creature, setting) ? { own: true as const } : {}),
         as: marinaraEnemyName(family, setting, Math.max(family.levels[0], foe.level ?? given ?? 1)) ?? family.id,
       });
     // With no level given, the first one this creature is met at under that name.
@@ -588,6 +592,8 @@ function placedFamily(
   const id = foe.creature.trim().toLowerCase().replace(/\s+/gu, "-");
   const named = marinaraEnemyFamily(id) ?? marinaraEnemyFamilyByName(foe.creature, setting);
   if (named?.names[setting]) return named;
+  const myth = marinaraMythCreature(foe.creature, setting);
+  if (myth) return myth.family;
   const living = marinaraBestiaryFor(setting, Math.max(1, Math.min(30, level)));
   const cold = COLD.test(foe.creature) ? marinaraEnemyFamily("rime-spirit") : undefined;
   if (cold?.names[setting]) return cold;
@@ -672,8 +678,8 @@ export async function dungeonFoeMarks(input: Parameters<typeof dungeonSiteHere>[
       const family = marinaraEnemyFamily(foe.familyId);
       return {
         name: foe.name ?? (family && marinaraEnemyName(family, setting, foe.level)) ?? foe.familyId,
-        ...(family?.kind === "humanoid" ? { person: true as const } : {}),
-        ...(foe.name ? marinaraDrawnAs(family, setting, foe.level) : {}),
+        ...(family?.kind === "humanoid" && !foe.drawnAs ? { person: true as const } : {}),
+        ...(foe.drawnAs ? { drawnAs: foe.drawnAs } : foe.name ? marinaraDrawnAs(family, setting, foe.level) : {}),
       };
     });
   const areas = (site?.areas ?? []).flatMap((area): DungeonFoeMark[] => {
@@ -707,8 +713,12 @@ export async function dungeonFoeMarks(input: Parameters<typeof dungeonSiteHere>[
           })
         : null;
       const family = known ? undefined : placedAs(foe, setting);
-      const person = family?.kind === "humanoid";
-      const kind = foe.name || !setting ? marinaraDrawnAs(family, setting ?? "high_fantasy", foe.level ?? 1) : {};
+      const of = setting ?? "high_fantasy";
+      const kind =
+        foe.name || !setting || marinaraMythCreature(foe.creature, of)
+          ? marinaraDrawnAs(family, of, foe.level ?? 1, foe.creature)
+          : {};
+      const person = family?.kind === "humanoid" && !kind.drawnAs;
       const name = foe.name ?? foe.creature;
       const members = known
         ? drawn(known.foes)

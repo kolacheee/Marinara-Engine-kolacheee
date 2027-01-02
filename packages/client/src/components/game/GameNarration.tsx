@@ -465,6 +465,8 @@ interface GameNarrationProps {
   widgetSlot?: ReactNode;
   /** Slot rendered above the narration box for GM choice cards */
   choicesSlot?: ReactNode;
+  /** Whether the slot holds choices now: an Experience's own menu keeps its empty place there. */
+  choicesOffered?: boolean;
   /** Slot rendered above the narration box for dice roll results */
   diceResultSlot?: ReactNode;
   /** Slot rendered above the narration box for skill check results */
@@ -1315,6 +1317,7 @@ export function GameNarration({
   onNarrationComplete,
   widgetSlot,
   choicesSlot,
+  choicesOffered = !!choicesSlot,
   diceResultSlot,
   skillCheckSlot,
   onOpenInventory,
@@ -6126,7 +6129,7 @@ export function GameNarration({
             the HUD widget layout, and a null rect flips that layout to compact. */}
         {effectiveCollapsed && hud ? (
           <div className="pointer-events-auto contents">
-            {hud.bar({ choices: !!choicesSlot, more: showNav, failed: narrationFailed })}
+            {hud.bar({ choices: choicesOffered, more: showNav, failed: narrationFailed })}
           </div>
         ) : effectiveCollapsed ? (
           passThrough ? (

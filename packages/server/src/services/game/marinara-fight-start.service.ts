@@ -396,7 +396,9 @@ export function marinaraFightStart(input: {
     if (family && !extra.aiHints?.temperament) extra.aiHints = { ...extra.aiHints, ...family };
     // One with a name of its own is drawn as what it is.
     const kind = fighter.familyId ? marinaraEnemyFamily(fighter.familyId) : undefined;
-    if (kind && input.setting && !extra.drawnAs) {
+    const body = placed && input.placeFoes?.[placed.findIndex((one) => one.id === fighter.id)]?.drawnAs;
+    if (body) extra.drawnAs = body;
+    else if (kind && input.setting && !extra.drawnAs) {
       const { drawnAs } = marinaraDrawnAs(kind, input.setting, fighter.level);
       if (!drawnAs) extra.foeKind ??= "person";
       else if (!fighter.name.toLowerCase().startsWith(drawnAs.toLowerCase())) extra.drawnAs = drawnAs;

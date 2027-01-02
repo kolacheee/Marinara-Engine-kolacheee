@@ -1408,8 +1408,9 @@ export function storyThingIssue(game: GameWorld, placeId: string, thing: string)
   const place = game.world.places.find((each) => each.id === placeId);
   if (!place) return `no place "${placeId}" in this world.`;
   const map = worldPlaceMap(game, placeId);
-  if ([...(map?.doors ?? []), ...(map?.chests ?? [])].some((each) => each.id === thing)) return null;
-  return `${place.name} has no door or chest "${thing}" on a map made by hand.`;
+  if ([...(map?.doors ?? []), ...(map?.chests ?? []), ...(map?.texts ?? [])].some((each) => each.id === thing))
+    return null;
+  return `${place.name} has no door, chest or text "${thing}" on a map made by hand.`;
 }
 
 /** What is wrong with the enemies of a map a script names, or null. */
@@ -2262,9 +2263,46 @@ const ANIMAL =
 /** The player's words for going up to somebody, with who it is after them. */
 const WENT_UP_TO =
   /\b(?:(?:go|walk|step|head|come)(?:s|es)?\s+(?:up|over|back)?\s*to|(?:talk|speak|chat)(?:s|ing)?\s+(?:to|with)|approach(?:es)?|greet(?:s)?|ask(?:s)?|question(?:s)?|(?:sit|sits)\s+down\s+(?:with|beside|next to)|turn(?:s)?\s+to)\s+(?:the\s+|old\s+|young\s+)?(\p{Lu}(?:\p{L}{1,3}\.\s)?[^\n.,!?;:]*)/gu;
+/** The enemies placed by hand that a quest's step names, where its maker tied it to no enemy of the map: "Slay Brontes the
+ *  cyclops" with "Brontes the Cyclops" in the cave. Any other fight ended the game (Sonnet builder playtest, 2027-01-02). */
+function foesMeant(
+  story: StoryScript,
+  event: StoryEvent,
+  game: GameWorld,
+): Array<{ place: string; thing: string; words: string[] }> {
+  const when = event.when;
+  if (when.on !== "fight" || when.outcome !== "victory" || when.fight || when.foe) return [];
+  const [, questId, step] = /^(quest-.+)-(\d+)$/u.exec(event.id) ?? [];
+  const text = story.flags.find((each) => each.id === questId)?.quest?.steps?.[Number(step) - 1];
+  if (!text) return [];
+  const said = new Set(text.toLowerCase().split(/[^\p{L}]+/u));
+  return (game.edits?.maps ?? []).flatMap((map) =>
+    (map.foes ?? []).flatMap((foe) => {
+      const words = (foe.name ?? "")
+        .toLowerCase()
+        .split(/[^\p{L}]+/u)
+        .filter((word) => word.length > 3);
+      return foe.id && words.some((word) => said.has(word)) ? [{ place: map.place, thing: foe.id, words }] : [];
+    }),
+  );
+}
+
 /** Whether a won fight was only with animals that happened on the party, where its quest waits for a fight with those who
  *  hold its place: three ticks in the nave were not the raiders' guard (Sonnet builder playtest, 2027-01-01). */
-function strayFight(story: StoryScript, event: StoryEvent, world: Pick<StoryTurnWorld, "game" | "player">): boolean {
+function strayFight(
+  story: StoryScript,
+  event: StoryEvent,
+  world: Pick<StoryTurnWorld, "game" | "player" | "foe">,
+): boolean {
+  const named = foesMeant(story, event, world.game);
+  if (named.length) {
+    const won = (/^Defeated:\s*(.+)$/imu.exec(world.player ?? "")?.[1] ?? "").toLowerCase();
+    return !named.some(
+      (each) =>
+        (each.place === world.foe?.place && each.thing === world.foe.thing) ||
+        (!world.foe && each.words.some((word) => won.includes(word))),
+    );
+  }
   const flag = story.flags.find((each) => each.quest?.place && event.id.startsWith(`${each.id}-`));
   const foes = flag && world.game.world.places.find((each) => each.id === flag.quest!.place)?.foes;
   const beaten = foes && /^Defeated:\s*(.+)$/imu.exec(world.player ?? "")?.[1];
@@ -2387,13 +2425,16 @@ export function storyChoiceWaits(story: StoryScript, reply: string): boolean {
     const event = entry.by !== "engine" && entry.event && story.events.find((each) => each.id === entry.event);
     if (!event) return false;
     const acts = event.do.filter((_, index) => !entry.acts || entry.acts.includes(index));
+    // (what comes of a quest's open step is told to the Game Master beforehand, story-quests.ts: "Who should have the
+    // book?" came a whole reply late for it, Sonnet builder playtest, 2027-01-02)
+    const known = /^quest-.+-\d+$/u.test(event.id);
     const asks = acts.findIndex(
       (action) =>
         "set" in action &&
         action.value === STORY_ASKED &&
         story.flags.some((flag) => flag.id === action.set && flag.choice),
     );
-    return acts.slice(0, Math.max(0, asks)).some((action) => "tell" in action || "cutscene" in action);
+    return acts.slice(0, Math.max(0, asks)).some((action) => ("tell" in action && !known) || "cutscene" in action);
   });
 }
 
@@ -3571,7 +3612,8 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         // With a fight named (1.358), only when the fight that ended is that one: the one the latest reply
         // started.
         return (
-          (when.outcome === "victory" && !!when.foe && doneBefore(event, when.foe)) ||
+          (when.outcome === "victory" &&
+            (when.foe ? [when.foe] : foesMeant(story, event, game)).some((foe) => doneBefore(event, foe))) ||
           (world.fight === when.outcome &&
             (event.repeat || times === 0) &&
             (!!when.fight || !!when.foe || when.outcome !== "victory" || !strayFight(story, event, world)) &&

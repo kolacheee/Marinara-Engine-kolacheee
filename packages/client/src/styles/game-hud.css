@@ -206,13 +206,14 @@
 }
 /* in a town it steps aside for them, into what they and their margins on the right leave free */
 [data-chat-mode="game"]:has(:is(.gm-choices, .gm-roll)) .hd2d-prompt {
-  left: 0.75rem;
+  /* (the scene's own style sheet is in no layer and would win: "Tal / to / Wa" in a sliver) */
+  left: 0.75rem !important;
   right: 37.75rem;
   overflow: hidden;
   max-width: none;
   flex-wrap: wrap;
   justify-content: center;
-  transform: none;
+  transform: none !important;
 }
 /* the picked place's card takes the left side, where some of them stand */
 [data-chat-mode="game"]:has(.gm-placecard) .gm-trackers {

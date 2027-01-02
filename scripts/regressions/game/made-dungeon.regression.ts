@@ -229,3 +229,19 @@ console.log("made-dungeon ok");
     [8, 10],
   );
 }
+
+// A text is read where it stands, on a wall too, and the Game Master knows what it says (Capability API 1.982).
+const written = worldEditsSchema.parse({
+  editsVersion: 1,
+  maps: [{ ...hand, texts: [{ id: "n1", x: 1, y: 0, name: "the inscription", text: "Here lies\nno one." }] }],
+});
+assert.equal(worldEditsCapabilityMinor(written), 982);
+const carved = gameDungeonMapSchema.parse(
+  gameDungeonMapFromPlaceMap(written.maps![0]!, "The Old Crypt", DUNGEON_SETS[0]!, "map-1", "p1", undefined, null),
+);
+assert.match(madeDungeonPromptText(carved), /n1, the inscription \(not read yet\).*Here lies no one/u);
+const readIt = openGameDungeonThing(carved, "n1", () => false);
+assert.ok(readIt?.ok && readIt.text === "Here lies\nno one." && readIt.map.texts![0]!.read);
+assert.match(gameDungeonUseLine(readIt), /The player read the inscription/u);
+assert.equal(openGameDungeonThing(readIt.map, "n1", () => false)?.ok && readIt.map.texts!.length, 1);
+assert.deepEqual(readMadeDungeonTags('[map: open id="n1"]'), [{ does: "open", id: "n1" }]);

@@ -151,7 +151,7 @@ export async function useMadeDungeonThing(
       refused = "There is nothing with that name here.";
       return same;
     }
-    if (!forced && !gameDungeonBeside(map, thing.door ?? thing.chest)) {
+    if (!forced && !gameDungeonBeside(map, thing.door ?? thing.chest ?? thing.text)) {
       refused = "The party has to stand next to it first.";
       return same;
     }
@@ -254,6 +254,7 @@ export async function useMadeDungeonThing(
     ...(use?.ok && use.key ? { key: use.key } : {}),
     ...(use?.ok && use.holds ? { holds: use.holds, ...(use.money ? { money: use.money } : {}) } : {}),
     ...(use?.ok && use.trap ? { trap: use.trap } : {}),
+    ...(use?.ok && use.text ? { text: use.text } : {}),
     ...(after ? after : {}),
   };
 }

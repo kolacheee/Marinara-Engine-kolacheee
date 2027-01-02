@@ -63,7 +63,9 @@ import {
 } from "../../../packages/shared/src/index.js";
 import { setupCardsWithPlayer } from "../../../packages/server/src/services/game/game-setup.service.js";
 import { withQuestItemsSourced, withoutGiftsAgain } from "../../../packages/server/src/services/game/story-gifts.js";
-import { resolveGameInventoryHolder } from "../../../packages/shared/src/index.js";
+import { marinaraMythCreature, resolveGameInventoryHolder } from "../../../packages/shared/src/index.js";
+import { worldOfIslands } from "../../../packages/shared/src/features/world/compile.js";
+import { figureLook } from "../../../packages/client/src/lib/figure-look.js";
 import { worldSpareNames } from "../../../packages/shared/src/features/world/person-names.js";
 import { partyKitContext } from "../../../packages/server/src/services/game/combat-encounter-context.js";
 import { placedFoesDanger } from "../../../packages/server/src/services/game/dungeon-spawns.service.js";
@@ -915,3 +917,60 @@ assert.match(worldKitPromptText(kit), /The exception is what the story of this w
 // A mastiff in a setting whose hounds have other names is a hound.
 const dog = placedFoesDanger("modern_supernatural", [{ creature: "Mastiff", count: 1, level: 2 }]);
 assert.match(dog!.closest![0]!.as, /Stray/u);
+
+// Round 22: "Slay Brontes" waits for the Brontes its maker put on the map, not for the harpies before him.
+const cave = {
+  ...game,
+  edits: {
+    ...game.edits,
+    maps: [{ place: house.id, foes: [{ id: "f1", creature: "Cyclops", name: "Brontes the Cyclops", x: 2, y: 2 }] }],
+  },
+} as unknown as GameWorld;
+const slayChecked = checkStoryScript(game, {
+  storyVersion: 1,
+  quests: [
+    {
+      id: "slay",
+      title: "The cave",
+      summary: "Brontes takes people.",
+      main: true,
+      begins: { on: "start" },
+      steps: [{ text: "Slay Brontes in his cave.", done: { on: "fight", outcome: "victory" } }],
+    },
+  ],
+});
+assert.ok(slayChecked.ok, JSON.stringify(slayChecked));
+const slay = gameStoryFromMetadata({ gameStory: slayChecked.story }, game)!;
+const slain = (defeated: string) =>
+  storyObjectives(
+    slay,
+    storyTurn(slay, {
+      game: cave,
+      replies: ["They go in."],
+      latest: "They go in.",
+      repliesBefore: 1,
+      told: [],
+      day: 1,
+      party: [],
+      fight: "victory",
+      player: `[combat_result]\nDefeated: ${defeated}`,
+    } as unknown as StoryTurnWorld).state,
+  )[0]!.done;
+assert.equal(slain("Harpy A, Harpy B"), false);
+assert.equal(slain("Brontes the Cyclops"), true);
+
+// A creature of myth is itself in a setting that has no name for it; a "Giant Rat" and a "Troll Hunter" are not.
+const cyclops = placedFoesDanger("high_fantasy", [{ creature: "Cyclops", count: 1, level: 4 }]);
+assert.deepEqual(cyclops!.closest, [{ creature: "Cyclops", own: true, as: "Hill Lout" }]);
+assert.equal(marinaraMythCreature("Brontes, the cyclops", "high_fantasy")?.name, "Cyclops");
+for (const name of ["Giant Rat", "Troll Hunter", "Dragon Priest"])
+  assert.equal(marinaraMythCreature(name, "high_fantasy"), undefined, name);
+
+// A monk's habit is a robe, and a boy of fifteen has no beard or bald head.
+assert.match(JSON.stringify(figureLook("Stooped old monk in a black habit", false)), /robe/u);
+
+// Two islands with the sea between them are two islands.
+const isles = WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!;
+const premise = { premise: "Two island settlements with sea between them.", places: [] } as never;
+assert.equal(worldOfIslands(isles, premise), true);
+assert.equal(worldOfIslands(isles, null), false);

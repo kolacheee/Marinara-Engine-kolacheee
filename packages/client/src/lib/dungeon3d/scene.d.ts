@@ -37,12 +37,14 @@ export interface Dungeon3dFoe {
 
 export interface Dungeon3dThing {
   id: string;
-  kind: "door" | "chest";
+  kind: "door" | "chest" | "text";
   x: number;
   y: number;
   /** A door standing open, a chest emptied. */
   open?: boolean;
   locked?: boolean;
+  /** A text on a prop, which it lies on top of. */
+  on?: boolean;
 }
 
 export interface Dungeon3dPerson {

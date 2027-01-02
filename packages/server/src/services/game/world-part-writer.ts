@@ -185,6 +185,7 @@ function worldWords(input: WorldPartInput): string {
           ...maps.flatMap((map) => [
             ...(map.foes ?? []).map((foe) => `${map.place}, ${foe.id}: enemies, ${foe.name ?? foe.creature}`),
             ...(map.doors ?? []).map((door) => `${map.place}, ${door.id}: ${door.name ?? "a locked door"}`),
+            ...(map.texts ?? []).map((each) => `${map.place}, ${each.id}: a text to read, ${each.name ?? "untitled"}`),
             ...(map.chests ?? []).map(
               (chest) =>
                 `${map.place}, ${chest.id}: ${chest.name ?? "a chest"}${chest.holds?.length ? ` with ${chest.holds.map((each) => each.item).join(", ")}` : ""}`,

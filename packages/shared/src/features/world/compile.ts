@@ -34,8 +34,9 @@ import {
   worldStepCost,
 } from "./land.js";
 
-export const WORLD_GENERATOR_VERSION = 12;
-/** The generator versions this Engine makes again from a recipe exactly as they were made: 12 joins the ports
+export const WORLD_GENERATOR_VERSION = 13;
+/** The generator versions this Engine makes again from a recipe exactly as they were made: 13 lays a
+ *  world of islands out as islands, its settlements shared out among them (worldOfIslands), 12 joins the ports
  *  of each sea by lanes (worldSeaLanes), 11 names places in the setting's sound; 10 keeps a
  *  built-up setting's city to the settlements, with open ground between (worldUrbanize), 9 grows the
  *  world's history out of its land (the oldest towns on the best sites, growth on harbours, roads and ore,
@@ -52,7 +53,9 @@ export const WORLD_GENERATOR_VERSION = 12;
  *  town lot a cell back from its street with a path from its door out to it, 2 adds sites (caves, ruins,
  *  crypts a few steps out of the settlements; design-game-overworld-sites.md), 1 has none. A recipe of a
  *  version it reads stays editable and sharable as a recipe. */
-export const WORLD_GENERATOR_VERSIONS_READ: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+export const WORLD_GENERATOR_VERSIONS_READ: readonly number[] = Object.freeze([
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
+]);
 export function worldGeneratorReads(version: unknown): boolean {
   return typeof version === "number" && WORLD_GENERATOR_VERSIONS_READ.includes(version);
 }
@@ -348,6 +351,72 @@ function wetness(id: string): number {
   return order.find(([words]) => words.test(id))?.[1] ?? 4.5;
 }
 
+const ISLANDS =
+  /\b(?:archipelagos?|(?:two|three|four|five|six|seven|eight|nine|ten|many|several|few|scattered|hundred|thousand|chain of|string of|ring of)(?: [\w'-]+){0,2} (?:islands?|isles?|islets?)|(?:islands?|isles?) (?:kingdoms?|settlements?|villages?|towns?|chains?|realms?|nations?|peoples?)|between the (?:islands|isles)|(?:islands|isles) (?:of|and|in)\b)/iu;
+/** Whether this world is one of islands in the sea: a pirate setting, or a premise or places that tell of more than one
+ *  island. "Two island settlements with sea between them" was one stretch of land with lakes (Sonnet builder playtest,
+ *  2027-01-02). */
+export function worldOfIslands(
+  kit: Pick<WorldKit, "variant" | "terrain">,
+  brief: Pick<WorldBrief, "premise" | "places"> | null | undefined,
+): boolean {
+  if (!kit.terrain?.some((entry) => entry.kind === "water")) return false;
+  if (kit.variant === "pirate") return true;
+  if (!brief) return false;
+  const own = brief.places.filter((place) =>
+    /\b(?:islands?|isles?|islets?)\b/iu.test(`${place.name} ${place.note ?? ""}`),
+  );
+  return own.length > 1 || ISLANDS.test(brief.premise);
+}
+/** How many islands a map of each scale has, and the least of it that is sea. */
+const ISLAND_COUNT = { site: 2, town: 3, region: 5, realm: 7, world: 11, sector: 5 } as const;
+const ISLAND_SEA = 0.6;
+/** High in the middle of each island and low between them, whatever the noise does to their shores. */
+function islandHeights(seed: number, scale: WorldKit["scale"], width: number, height: number): Float64Array {
+  const random = worldStream(seed, "ground", "islands");
+  const middles: Array<{ x: number; y: number; r: number }> = [];
+  const size = Math.sqrt((width * height) / ISLAND_COUNT[scale]);
+  while (middles.length < ISLAND_COUNT[scale]) {
+    let best = { x: width / 2, y: height / 2 };
+    let clear = -1;
+    for (let attempt = 0; attempt < 24; attempt++) {
+      const at = { x: width * (0.16 + random() * 0.68), y: height * (0.18 + random() * 0.64) };
+      const near = Math.min(Infinity, ...middles.map((each) => Math.hypot(each.x - at.x, each.y - at.y)));
+      if (near > clear) [best, clear] = [at, near];
+    }
+    middles.push({ ...best, r: size * (0.42 + random() * 0.24) });
+  }
+  const shore = valueNoise(seed, "island-shores", width, height);
+  return Float64Array.from({ length: width * height }, (_, cell) => {
+    const [x, y] = [cell % width, Math.floor(cell / width)];
+    const [first, second] = middles
+      .map((each) => 1 - Math.hypot(x - each.x, y - each.y) / each.r)
+      .sort((a, b) => b - a);
+    // the strait between two of them, and open sea along the map's edge
+    const strait = Math.max(0, 0.35 - (first! - (second ?? -Infinity))) * 1.6;
+    const edge = Math.max(0, 2 - Math.min(x, y, width - 1 - x, height - 1 - y)) * 0.35;
+    return first! + (shore[cell]! - 0.5) * 0.5 - strait - edge;
+  });
+}
+/** The stretches of land of a map, numbered; water is -1. */
+function landStretches(isWater: Uint8Array, width: number): Int32Array {
+  const out = new Int32Array(isWater.length).fill(-1);
+  let count = 0;
+  for (let start = 0; start < isWater.length; start++) {
+    if (isWater[start] || out[start] !== -1) continue;
+    const part = [start];
+    out[start] = count;
+    for (const at of part)
+      for (const next of [at % width ? at - 1 : -1, (at + 1) % width ? at + 1 : -1, at - width, at + width])
+        if (next >= 0 && next < isWater.length && !isWater[next] && out[next] === -1) {
+          out[next] = count;
+          part.push(next);
+        }
+    count++;
+  }
+  return out;
+}
+
 /**
  * The ground as land is made: the map is cut into a few crustal plates, each continental (high) or oceanic
  * (low), drifting their own way; where two meet head on the land is pushed up into a range along the seam,
@@ -359,7 +428,7 @@ function wetness(id: string): number {
  * snow where it is cold, and the rest from dry to wet (desert, scrub, plains, grass, fields, forest,
  * jungle), so forests take the windward slopes and the dry country lies in the lee.
  */
-function compileShapedGround(seed: number, kit: WorldKit, width: number, height: number) {
+function compileShapedGround(seed: number, kit: WorldKit, width: number, height: number, islands = false) {
   const terrain = worldTerrainEntries(kit);
   const count = width * height;
   const all = Array.from({ length: count }, (_, index) => index);
@@ -459,11 +528,20 @@ function compileShapedGround(seed: number, kit: WorldKit, width: number, height:
   for (const cell of all)
     elevation[cell] = base[cell]! * 0.55 + rough[cell]! * 0.45 + uplift[cell]! * (0.15 + 0.85 * passes[cell]!) * 0.9;
 
+  if (islands) {
+    const isle = islandHeights(seed, kit.scale, width, height);
+    for (const cell of all) elevation[cell] = Math.max(0, 0.5 + isle[cell]! * 0.5) + elevation[cell]! * 0.12;
+  }
   const sorted = byValue(elevation, all);
   const shareOfKind = (kind: string) =>
     terrain.filter((entry) => entry.kind === kind).reduce((sum, entry) => sum + entry.share, 0);
-  const waterCount = Math.round((shareOfKind("water") / total) * count);
-  const barrierCount = Math.round((shareOfKind("barrier") / total) * count);
+  const sea = shareOfKind("water") / total;
+  const waterCount = Math.round((islands ? Math.max(ISLAND_SEA, sea) : sea) * count);
+  const barrierCount = Math.round(
+    islands
+      ? (shareOfKind("barrier") / Math.max(1e-6, total - shareOfKind("water"))) * (count - waterCount)
+      : (shareOfKind("barrier") / total) * count,
+  );
   const isWater = new Uint8Array(count);
   for (const cell of sorted.slice(0, waterCount)) isWater[cell] = 1;
   const isBarrier = new Uint8Array(count);
@@ -1104,6 +1182,8 @@ function settleCells(
   random: () => number,
   /** What each of them asks of the ground on top of that: a fishing village, the shore. */
   asks: ReadonlyArray<Float64Array | null> = [],
+  /** In a world of islands, the one each cell is on: no island has a second settlement before each has one. */
+  isle: Int32Array | null = null,
 ): number[] {
   const chosen = new Array<number>(ranks.length);
   if (candidates.length === 0) return [];
@@ -1121,7 +1201,15 @@ function settleCells(
     });
   for (const cell of taken) set(cell, false);
   const used = new Set(taken);
+  const onIsle = new Map<number, number>();
+  const room = new Map<number, number>();
+  if (isle) {
+    for (const cell of candidates) room.set(isle[cell]!, (room.get(isle[cell]!) ?? 0) + 1);
+    for (const cell of taken) onIsle.set(isle[cell]!, (onIsle.get(isle[cell]!) ?? 0) + 1);
+  }
   for (const { rank, index } of order) {
+    // (a rock in the sea is no island to live on)
+    const least = Math.min(...[...room].filter(([, cells]) => cells >= 8).map(([id]) => onIsle.get(id) ?? 0));
     const wanted = even * (0.75 + 0.25 * rank);
     const wantedBig = even * (0.8 + 0.4 * rank);
     const big = rank >= Math.max(1, top - 1);
@@ -1130,7 +1218,11 @@ function settleCells(
         if (used.has(cell)) return { cell, score: -Infinity };
         const crowd = Math.min(1, near[position]! / wanted);
         const crowdBig = big ? Math.min(1, nearBig[position]! / wantedBig) : 1;
-        return { cell, score: site[cell]! + (asks[index]?.[cell] ?? 0) + 3 * (crowd - 1) + 3 * (crowdBig - 1) };
+        const shared = isle && (room.get(isle[cell]!)! < 8 || (onIsle.get(isle[cell]!) ?? 0) > least) ? -6 : 0;
+        return {
+          cell,
+          score: shared + site[cell]! + (asks[index]?.[cell] ?? 0) + 3 * (crowd - 1) + 3 * (crowdBig - 1),
+        };
       })
       .sort((a, b) => b.score - a.score || a.cell - b.cell);
     const best = scored.slice(0, Math.min(4, scored.length)).filter((entry) => entry.score > -Infinity);
@@ -1138,6 +1230,7 @@ function settleCells(
     chosen[index] = cell;
     used.add(cell);
     set(cell, big);
+    if (isle) onIsle.set(isle[cell]!, (onIsle.get(isle[cell]!) ?? 0) + 1);
   }
   return chosen;
 }
@@ -1232,12 +1325,13 @@ export function compileWorld({
           WORLD_DAYS_PER_CELL[kit.scale] * WORLD_EARTH_KM_PER_DAY,
         )
       : null;
+  const islands = generatorVersion >= 13 && !brief?.join && worldOfIslands(kit, brief);
   const shaped = earthGround
     ? { terrain: worldEarthTerrain(kit), ...earthGround }
     : generatorVersion >= 6 &&
         kit.scale !== "sector" &&
         !worldTerrainEntries(kit).some((entry) => /space|void|vacuum|nebula|orbit/.test(entry.id))
-      ? compileShapedGround(seed, kit, width, height)
+      ? compileShapedGround(seed, kit, width, height, islands)
       : null;
   const { terrain, kinds } = shaped ?? compileGround(seed, kit, width, height);
   // Another map past an edge of the one before it: the ground along the edge it meets that map by is the
@@ -1616,6 +1710,7 @@ export function compileWorld({
   const shore = worldShoreNear((cell) => kindOf(cell) === "water", width, height).map((near) => near * 4);
   const asksShore = (draft: (typeof drafts)[number]) =>
     !!draft.brief && worldAsksShore([draft.brief.name, draft.brief.note, ...draft.brief.tags]);
+  const isle = islands && shaped ? landStretches(shaped.land.isWater, width) : null;
   for (let depth = 0; depth <= (earthGround ? -1 : settlementsDepth); depth++) {
     const random = worldStream(seed, "positions", depth);
     const groups = new Map<number | null, number[]>();
@@ -1636,6 +1731,7 @@ export function compileWorld({
               width,
               random,
               members.map((member) => (asksShore(drafts[member]!) ? shore : null)),
+              isle,
             )
           : spreadCells(candidates, members.length, taken, width, random);
       taken.push(...cells);
@@ -1693,7 +1789,10 @@ export function compileWorld({
       for (const cell of allCells) {
         if (kindOf(cell) !== "open") continue;
         if (near.some((other) => apart(other.cell!, cell) < 2)) continue;
-        const miss = Math.abs(apart(cell, from.cell!) - want) + (asksShore(draft) ? shore[cell]! / 4 : 0);
+        const miss =
+          Math.abs(apart(cell, from.cell!) - want) +
+          (asksShore(draft) ? shore[cell]! / 4 : 0) +
+          (isle && isle[cell] === isle[from.cell!] ? 4 : 0);
         if (!best || miss < best.miss) best = { cell, miss };
       }
       if (!best || best.miss >= Math.abs(now - want)) continue;

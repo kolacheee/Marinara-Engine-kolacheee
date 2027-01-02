@@ -239,7 +239,7 @@ try {
     {
       name: "all kit families and scales have deterministic unique fallback names, without moving terrain",
       run() {
-        assert.equal(WORLD_GENERATOR_VERSION, 12);
+        assert.equal(WORLD_GENERATOR_VERSION, 13);
         const exhausted = compiled({ ...empty(), placeNames: [{ culture: kit.cultures[0]!.id, names: ["Vellisar"] }] });
         assert.ok(exhausted.places.some((place) => place.name === "Vellisar"));
         assert.equal(new Set(exhausted.places.map((place) => place.name.toLowerCase())).size, exhausted.places.length);
@@ -251,8 +251,9 @@ try {
 
             assert.equal(new Set(world.places.map((p) => p.name.toLowerCase())).size, world.places.length);
             assert.ok(world.places.every((p) => !new RegExp(`^${kit.layers[p.depth]!.label} \\d`).test(p.name)));
-            if (scale === kit.scale) {
-              assert.deepEqual(compileWorld(input), world);
+            if (scale === kit.scale) assert.deepEqual(compileWorld(input), world);
+            // (the pirate islands are laid out as islands since generator 13)
+            if (scale === kit.scale && kit.variant !== "pirate") {
               const old = compileWorld({ ...input, generatorVersion: 10 });
               assert.equal(old.ground, world.ground);
               assert.deepEqual(

@@ -2,11 +2,12 @@
 // the player has it, else in plain colours; a click walks the party there by the shortest way, its minutes
 // on the game's clock and the walk told on the next turn; from the way out, the party leaves.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownToLine, ArrowUpToLine, Coins, DoorOpen, MessageCircle, PackageOpen } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, Coins, DoorOpen, MessageCircle, PackageOpen, ScrollText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { toastError } from "../../lib/error-text";
 import { toast } from "sonner";
+import { Modal } from "../ui/Modal";
 import {
   DUNGEON_EXIT_PROP,
   dungeonWayOutId,
@@ -581,7 +582,7 @@ export function DungeonMapView({
   }, [siteKey]);
   // The doors and chests of a map made by hand, as they stand now: only these change as one is opened.
   const thingsKey =
-    kept?.doors || kept?.chests
+    kept?.doors || kept?.chests || kept?.texts
       ? JSON.stringify([
           ...(kept.doors ?? []).map(({ id, x, y, open }) => ({ id, kind: "door", x, y, open: open ?? false })),
           ...(kept.chests ?? []).map(({ id, x, y, empty, locked }) => ({
@@ -591,6 +592,13 @@ export function DungeonMapView({
             y,
             open: empty ?? false,
             locked: locked ?? false,
+          })),
+          ...(kept.texts ?? []).map(({ id, x, y }) => ({
+            id,
+            kind: "text",
+            x,
+            y,
+            on: cells?.props[y * kept.width + x] !== -1,
           })),
         ])
       : null;
@@ -689,7 +697,10 @@ export function DungeonMapView({
       // A shut door or a chest: the party goes up to it and opens it.
       const thing = things3d.find((each) => each.x === to.x && each.y === to.y && !each.open);
       if (thing) {
-        const beside = thingSide(kept, thing);
+        // A text is read from where the party stands, when that is near enough.
+        const near =
+          thing.kind === "text" && Math.max(Math.abs(thing.x - kept.at.x), Math.abs(thing.y - kept.at.y)) <= 1;
+        const beside = near ? kept.at : thingSide(kept, thing);
         if (!beside) {
           toast.info(t("game.dungeon.inTheWay"), { id: "dungeon-in-the-way" });
           return;
@@ -882,6 +893,7 @@ export function DungeonMapView({
   // What was found locked: the next press tries to get it open, as the player's turn (Sonnet builder playtest,
   // 2027-01-01: a locked door seemed to do nothing).
   const [foundLocked, setFoundLocked] = useState("");
+  const [reading, setReading] = useState<{ name: string; text: string } | null>(null);
   const openThing = async (id: string) => {
     if (!kept || thingMutation.isPending) return;
     let result;
@@ -892,6 +904,10 @@ export function DungeonMapView({
       return;
     }
     const { name } = result;
+    if (result.text) {
+      setReading({ name, text: result.text });
+      return;
+    }
     if (result.why === "locked") setFoundLocked(id);
     if (result.why) {
       toast.info(t(result.why === "locked" ? "game.dungeon.thingLocked" : "game.dungeon.thingEmpty", { name }));
@@ -1064,7 +1080,11 @@ export function DungeonMapView({
   };
   /** What the party can take from the cell it stands on. */
   const besideThing = things3d.find(
-    (each) => !each.open && Math.max(Math.abs(each.x - kept.at.x), Math.abs(each.y - kept.at.y)) <= 1,
+    (each) =>
+      each.kind !== "text" && !each.open && Math.max(Math.abs(each.x - kept.at.x), Math.abs(each.y - kept.at.y)) <= 1,
+  );
+  const readable = (kept.texts ?? []).filter(
+    (each) => Math.max(Math.abs(each.x - kept.at.x), Math.abs(each.y - kept.at.y)) <= 1,
   );
   const besideName =
     besideThing && [...(kept.doors ?? []), ...(kept.chests ?? [])].find((each) => each.id === besideThing.id)?.name;
@@ -1085,6 +1105,12 @@ export function DungeonMapView({
           },
         ]
       : []),
+    ...readable.map((each) => ({
+      label: t("game.dungeon.readText", { name: each.name }),
+      icon: ScrollText,
+      go: () => openThing(each.id),
+      busy: thingMutation.isPending,
+    })),
     ...(near && onSendTurn
       ? [
           {
@@ -1269,6 +1295,13 @@ export function DungeonMapView({
           </button>
         ))}
       </div>
+      <Modal
+        open={!!reading}
+        onClose={() => setReading(null)}
+        title={reading ? reading.name.charAt(0).toUpperCase() + reading.name.slice(1) : ""}
+      >
+        <p className="whitespace-pre-wrap text-[0.9375rem] leading-relaxed">{reading?.text}</p>
+      </Modal>
       {shopping && goods.length && overworld ? (
         <GameShop
           title={near?.name ?? kept.name}

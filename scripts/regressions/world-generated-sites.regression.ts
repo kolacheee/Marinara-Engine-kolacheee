@@ -64,7 +64,7 @@ const briefOf = (kit: ReturnType<typeof parseWorldKit> & { ok: true }) =>
   });
 
 try {
-  assert.equal(WORLD_GENERATOR_VERSION, 12);
+  assert.equal(WORLD_GENERATOR_VERSION, 13);
   assert.ok(
     worldGeneratorReads(1) &&
       worldGeneratorReads(2) &&
@@ -78,7 +78,8 @@ try {
       worldGeneratorReads(10) &&
       worldGeneratorReads(11) &&
       worldGeneratorReads(12) &&
-      !worldGeneratorReads(13) &&
+      worldGeneratorReads(13) &&
+      !worldGeneratorReads(14) &&
       !worldGeneratorReads("2"),
   );
 
@@ -225,7 +226,8 @@ try {
   assert.ok(gameWorldFromMetadata(recipe(10)), "a version 10 recipe reads");
   assert.ok(gameWorldFromMetadata(recipe(11)), "a version 11 recipe reads");
   assert.ok(gameWorldFromMetadata(recipe(12)), "a version 12 recipe reads");
-  assert.equal(gameWorldFromMetadata(recipe(13)), null, "a version this Engine does not know is refused");
+  assert.ok(gameWorldFromMetadata(recipe(13)), "a version 13 recipe reads");
+  assert.equal(gameWorldFromMetadata(recipe(14)), null, "a version this Engine does not know is refused");
 
   // A version 1 world read in a new game's setup (a world file, a setup file, a library world, a map
   // pack) is made again as version 1; a new seed or brief makes a version 2 world.

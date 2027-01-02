@@ -156,6 +156,18 @@ export function worldMapEditIssues(game: GameWorld, edits: WorldEdits): string[]
       ...(map.traps ?? []).map((each) => ({ ...each, what: "trap" })),
       ...(map.chests ?? []).map((each) => ({ ...each, what: "chest" })),
     ];
+    // A text may be on a wall or a piece of furniture: the party only has to get beside it.
+    for (const text of map.texts ?? []) {
+      const near = [-1, 0, 1].some((dx) =>
+        [-1, 0, 1].some(
+          (dy) => text.x + dx >= 0 && text.x + dx < width && reached.has((text.y + dy) * width + text.x + dx),
+        ),
+      );
+      if (!inside(text) || !near)
+        issues.push(`${name}: the party cannot get beside the text at ${where(text.x, text.y)}.`);
+      if (map.texts!.some((each) => each !== text && each.id === text.id))
+        issues.push(`${name}: two of its texts are called ${text.id}.`);
+    }
     const thingIds = new Set<string>();
     const thingCells = new Set<number>();
     for (const thing of things) {

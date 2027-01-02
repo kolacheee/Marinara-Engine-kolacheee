@@ -2,7 +2,14 @@ import { FoeTellingContext, PartySpriteProvider, type FoeTelling } from "./Party
 import { defaultPartySpriteArt, figureKit } from "../../lib/party-sprite-member";
 import { PlayerShownAsContext } from "../../lib/player-shown-as";
 import { equippedWeapon } from "../../lib/equipped-weapon";
-import { figureLook, withAnimal, withFigure, type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
+import {
+  figureLook,
+  withAnimal,
+  withFigure,
+  withHabit,
+  type EquippedWeapon,
+  type FigureLook,
+} from "../../lib/figure-look";
 import { holdRootFlag } from "../../lib/root-flags";
 import { tamedBeast } from "../../lib/tamed-beast";
 import { cardLook, companionLook, femOfWords, foeLook, foeWords, lookTold, withTold } from "../../lib/told-look";
@@ -10390,7 +10397,7 @@ function GameSurfaceComponent({
       // (one whose maker said neither is what the Game Master is told: a "he" had a woman's face, Sonnet builder
       // playtest, 2027-01-02)
       const sex = written.sex ?? (gameWorld ? worldAddedPersonNamed(gameWorld, written.name)?.sex : undefined);
-      const words = `a ${sex ? worldSexSaid(sex, years) : "person"}, ${species ? `${species}, ` : ""}${years ? `${years} years old, ` : ""}${look}`;
+      const words = `a ${sex ? worldSexSaid(sex, years) : "person"}, ${species ? `${species}, ` : ""}${years ? `${years} years old, ` : ""}${withHabit(written.role, look)}`;
       return inColors(
         {
           ...withFigure(told(figureLook(words, femOfWords(sex))), figure, worldPlainAnimal(gameWorld!, written)),
@@ -10404,7 +10411,7 @@ function GameSurfaceComponent({
     // (the owner, 2027-01-02)
     const lore = gameWorld && !npc?.imageAppearance ? worldToldPersonNamed(gameWorld, names[0]!) : undefined;
     if (lore?.look) {
-      const words = `a ${lore.sex ? worldSexSaid(lore.sex, lore.years) : "person"}, ${lore.years ? `${lore.years} years old, ` : ""}${lore.look}`;
+      const words = `a ${lore.sex ? worldSexSaid(lore.sex, lore.years) : "person"}, ${lore.years ? `${lore.years} years old, ` : ""}${withHabit(lore.role, lore.look)}`;
       return inColors({ ...told(figureLook(words, femOfWords(lore.sex))), folk: true }, name, npc?.description)!;
     }
     const known = figureLook(npc?.imageAppearance || npc?.description, femOfWords(npc?.gender, npc?.pronouns));
@@ -17996,6 +18003,7 @@ function GameSurfaceComponent({
                             directionsActive={directionsPlaying}
                             widgetSlot={mobileWidgetSlot}
                             choicesSlot={choicesSlot}
+                            choicesOffered={!!offeredChoices}
                             diceResultSlot={diceResultSlot}
                             skillCheckSlot={skillCheckSlot}
                             onOpenInventory={classicInventoryOpener}
@@ -18118,6 +18126,7 @@ function GameSurfaceComponent({
                         directionsActive={directionsPlaying}
                         widgetSlot={mobileWidgetSlot}
                         choicesSlot={choicesSlot}
+                        choicesOffered={!!offeredChoices}
                         diceResultSlot={diceResultSlot}
                         skillCheckSlot={skillCheckSlot}
                         onOpenInventory={classicInventoryOpener}

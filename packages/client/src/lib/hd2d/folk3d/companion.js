@@ -111,6 +111,14 @@ const SHAPED = {
 const ARMOURED = new Set(["mail", "plate", "cuirass", "lamellar"]);
 /** what a fighter's legs go with */
 const ARMED_IN = new Set([...ARMOURED, "leatherarmor", "jerkin", "tunic", "scraparmor", "marine", "riot", "surcoat"]);
+/** A dark color for the gray hair that came with the clothes of somebody told to be young. */
+const greyed = (L, R, col) => {
+  if (L.old !== false || L.mature || R.race || !/^#[0-9a-f]{6}$/i.test(col.hair ?? "")) return null;
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(col.hair.slice(i, i + 2), 16));
+  return Math.max(r, g, b) - Math.min(r, g, b) < 28 && r + g + b > 330
+    ? ["#4a3222", "#6b4a2c", "#2c2420"][seedOf(R.parts.join()) % 3]
+    : null;
+};
 /** nothing told but that they are one of the townsfolk */
 const FOLK = Object.freeze({ folk: true });
 const HEX = /^#[0-9a-f]{6}$/,
@@ -407,7 +415,13 @@ export function dressed(kit, L, make, me) {
       ],
     };
   }
-  const hc = hex(L.hairColor) ?? (L.old ? "#a8a4a4" : L.mature && !L.hairStreak ? "#6e6664" : null);
+  // nobody in their teens is bald or bearded unless it is told
+  if (L.young && !R.race) {
+    if (!beard) R = wear(R, "beard", null);
+    if (!hair && !bare && !hat && !R.parts.some((x) => /^hair:(?!bald|buzz|under$)/.test(x)))
+      R = wear(R, "hair", R.fem ? "long" : "tousled");
+  }
+  const hc = hex(L.hairColor) ?? greyed(L, R, col) ?? (L.old ? "#a8a4a4" : L.mature && !L.hairStreak ? "#6e6664" : null);
   if (hc) {
     col.hair = hc;
     col.tip = lighter(hc, 0.28);

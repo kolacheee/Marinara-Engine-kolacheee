@@ -21,7 +21,7 @@ import { settingLook, wallFixture, templeBay, templeProp } from './dressing.js';
 import { dungeonSurfaces } from './tilepack.js';
 import { SET_PROPS, owTex, owBase } from './props.js';
 import { HOUSE_SETS, houseLook } from './house-look.js';
-import { foundTrap, houseDoor, houseLamp, houseModels, houseRug, houseWallItem, madeChest, portcullis, siteLink } from './props-house.js';
+import { foundTrap, houseDoor, houseLamp, houseModels, houseRug, houseWallItem, madeChest, madeText, portcullis, siteLink } from './props-house.js';
 import { buildPiece } from './underground/index.js';
 import { culverts, dressTunnels, furnish, growths, underLook, wallLamp } from './underground/place.js';
 import { landLook, landWalls } from './land.js';
@@ -630,11 +630,20 @@ export async function mountDungeon3d(host, opts) {
   const doorLook = house || { kind: 'keep', kit: look.station ? 'space' : look.eastern ? 'eastern' : 'medieval' };
   // an open door goes with the wall before the party; a shut one stays to be seen
   const cutThings = () => { for (const t of things.values()) if (t.solid === null) t.g.visible = lastCut === null || t.y <= lastCut; };
+  // a text hangs on its wall on the side the party sees, or lies on the floor or on whatever stands there
+  const textAt = (t) => {
+    const g = new THREE.Group(), wall = solid(t.x, t.y), side = [[0, 1], [1, 0], [-1, 0], [0, -1]].find(([dx, dy]) => open(t.x + dx, t.y + dy)) ?? [0, 1];
+    madeText(g, { wall });
+    if (wall) { g.rotation.y = Math.atan2(side[0], side[1]); g.position.set(t.x + .5 + side[0] * .52, 0, t.y + .5 + side[1] * .52); }
+    else { let top = 0; if (t.on) { scene.updateMatrixWorld(true); const down = new THREE.Raycaster(new THREE.Vector3(t.x + .5, 1.5, t.y + .5), new THREE.Vector3(0, -1, 0), 0, 1.6); top = Math.max(0, down.intersectObjects(scene.children, true).find((h) => h.object.visible && h.object.isMesh)?.point.y ?? 0); } g.position.set(t.x + .5, top, t.y + .5); }
+    g.userData.thing = t.id; scene.add(g); return g;
+  };
   const setThings = (list) => {
     const want = new Map((list || []).map((t) => [t.id, t]));
-    for (const [id, was] of things) { const t = want.get(id); if (!t || t.open !== was.open || t.locked !== was.locked) dropThing(id); }
+    for (const [id, was] of things) { const t = want.get(id); if (!t || (!was.text && (t.open !== was.open || t.locked !== was.locked))) dropThing(id); }
     for (const t of want.values()) {
       if (things.has(t.id) || !inside(t.x, t.y)) continue;
+      if (t.kind === 'text') { things.set(t.id, { g: textAt(t), solid: undefined, text: true, x: t.x, y: t.y }); continue; }
       const g = new THREE.Group(), door = t.kind === 'door', rot = door ? across(t.x, t.y) ?? facing(t.x, t.y) : facing(t.x, t.y);
       if (door) houseDoor(g, doorLook, { locked: !t.open, ajar: !!t.open }); else madeChest(g, { open: !!t.open, locked: !!t.locked });
       const back = door || !solid(t.x - Math.round(Math.sin(rot)), t.y - Math.round(Math.cos(rot))) ? 0 : .16;
@@ -661,7 +670,7 @@ export async function mountDungeon3d(host, opts) {
   const ray = new THREE.Raycaster(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
   const onDown = (e) => { const r = el.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
     // a door or a chest is clicked where it is seen, not on the floor behind it
-    const seen = things.size ? ray.intersectObjects([...things.values()].filter((t) => t.solid).map((t) => t.g), true)[0] : null;
+    const seen = things.size ? ray.intersectObjects([...things.values()].filter((t) => t.solid || t.text).map((t) => t.g), true)[0] : null;
     for (let o = seen?.object; o; o = o.parent) if (o.userData.thing) { const t = things.get(o.userData.thing); opts.onPick?.(t.x, t.y); return; }
     if (!ray.ray.intersectPlane(floorPlane, hit)) return; const x = Math.floor(hit.x), y = Math.floor(hit.z); if (inside(x, y)) opts.onPick?.(x, y); };
   el.addEventListener('pointerdown', onDown);

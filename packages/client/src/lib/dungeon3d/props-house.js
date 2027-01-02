@@ -193,6 +193,20 @@ export function madeChest(g, { open = false, locked = false } = {}) {
   W.done(false); return { w: .8, d: .55 };
 }
 
+/** What the player can read where it is: a framed plate on a wall (facing +z), else a written sheet lying flat. It is
+ *  lit a little from within, so a page on a dark desk is seen. */
+export function madeText(g, { wall = false } = {}) {
+  const W = forge(g), page = lit(0xf0e2bc, .55), ink = paint(0x4a3a2a, .9), rim = paint(0xa8823e, .45, .6);
+  if (wall) {
+    W.box(rim, .58, .44, .04, 0, 1.08, .02).box(page, .5, .36, .02, 0, 1.12, .045);
+    for (let i = 0; i < 4; i++) W.box(ink, i === 3 ? .22 : .38, .022, .01, i === 3 ? -.08 : 0, 1.39 - i * .075, .058);
+  } else W.at(0, .012, 0, [0, .3, 0], () => {
+    W.box(rim, .5, .008, .4, .03, -.006, .03, [0, -.16, 0]).box(page, .44, .012, .36, 0, .004, 0);
+    for (let i = 0; i < 4; i++) W.box(ink, i === 3 ? .18 : .33, .006, .024, i === 3 ? -.07 : 0, .014, -.11 + i * .07);
+  });
+  W.done(false); return { w: .6, d: .4 };
+}
+
 /** Wall lamps of the settings that have power, and what hangs on a planned building's walls. Faces +z. */
 export function houseLamp(g, kind, color) {
   const W = forge(g);

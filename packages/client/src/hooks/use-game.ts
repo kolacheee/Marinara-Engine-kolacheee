@@ -1230,7 +1230,15 @@ export interface OverworldState {
   /** Traders on the roads the party has seen, and where they are now. */
   caravans?: Array<{ id: string; at: { x: number; y: number }; from: string; to: string }>;
   /** After the fall (fork): bands of survivors on the road between settlements. */
-  roadBands?: Array<{ id: string; at: { x: number; y: number }; from: string; to: string; name: string; size: number; raiders: boolean }>;
+  roadBands?: Array<{
+    id: string;
+    at: { x: number; y: number };
+    from: string;
+    to: string;
+    name: string;
+    size: number;
+    raiders: boolean;
+  }>;
   /** Whose army is before which settlement, as far as the party has heard (a war going on). */
   fronts?: WorldWarHeard["fronts"];
   /** Towns taken in a war, and who holds them. */
@@ -1643,7 +1651,17 @@ export type TownState = WorldTown & {
     district?: string;
     districts?: WorldTownDistrict[];
     /** After the fall (fork): the survivor groups that hold this settlement now, biggest first. */
-    crews?: Array<{ name: string; temper: string; size: number; hold?: string; leader?: string; members?: string[]; roles?: Record<string, string>; taken?: string[]; told?: boolean }>;
+    crews?: Array<{
+      name: string;
+      temper: string;
+      size: number;
+      hold?: string;
+      leader?: string;
+      members?: string[];
+      roles?: Record<string, string>;
+      taken?: string[];
+      told?: boolean;
+    }>;
     /** Walls whose group broke up, standing empty. */
     emptyHolds?: string[];
   } | null;
@@ -1953,6 +1971,7 @@ export function useDungeonThing() {
         holds?: Array<{ item: string; count: number; text?: string }>;
         money?: string;
         trap?: { what: string; dc: number; said?: string };
+        text?: string;
         map?: GameDungeonMap;
         walk?: GameDungeonWalk;
       }>(`/game/${data.chatId}/map/use`, { map: data.map, thing: data.thing }),

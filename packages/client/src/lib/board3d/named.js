@@ -311,6 +311,8 @@ Solar Wind Colossus, Corona Colossus | @pyre-colossus skin=#8a3a1c fur=#ffb840 g
 Heaven-Shaking Yaksha, Mountain Yaksha | executioner:oni skin=#5a8a7a wide=1.45 tall=1.3
 Bronze-Skin Brute | brigand:giantkin skin=#b07a48 off=dao,facecloth wide=1.35
 Hill Lout | @ogre
+Cyclops | ogrekin:cyclopean skin=#b98a66 hair=#3a2c24 fur=#6a4a34 inner=#a08a68 bald=1 wide=1.3 tall=1.3 size=large
+Dragon | =dragon size=huge
 Animated Chain | =chain
 Animated Rope | =rope
 Golem | =claygolem

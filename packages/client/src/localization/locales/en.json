@@ -7891,6 +7891,7 @@
   "game.dungeon.openThing": "Open the {{name}}",
   "game.dungeon.passage": "in a passage",
   "game.dungeon.reached": "{{name}} caught up with you",
+  "game.dungeon.readText": "Read the {{name}}",
   "game.dungeon.region": "Map",
   "game.dungeon.roadOn_one": "Walk on along the road ({{count}} hour)",
   "game.dungeon.roadOn_other": "Walk on along the road ({{count}} hours)",

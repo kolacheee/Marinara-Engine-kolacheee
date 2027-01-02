@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import {
   gameDungeonChestSchema,
+  gameDungeonTextSchema,
   gameDungeonDoorSchema,
   gameDungeonThingCells,
   gameDungeonThings,
@@ -958,6 +959,7 @@ export const gameDungeonMapSchema = z
     /** What the maker of a map made by hand put on it (made-dungeon.ts). */
     doors: z.array(gameDungeonDoorSchema).max(24).optional(),
     chests: z.array(gameDungeonChestSchema).max(24).optional(),
+    texts: z.array(gameDungeonTextSchema).max(24).optional(),
     /** The foes it was drawn with (dungeon-foes.ts); `gameDungeonFoes` says which are left. */
     foes: gameDungeonFoesSchema.optional(),
     // As small as a map made by hand may be (WORLD_MAP_MAX's floor, map editor Phase 3).

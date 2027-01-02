@@ -63,7 +63,7 @@ export function worldPlayerText(player: WorldEdits["player"], persona = false): 
     ...(persona
       ? []
       : [
-          ...(player.name ? [`Called in the story: ${player.name}`] : []),
+          ...(player.name ? [`Called in the story: ${player.name} (in tags, their name is Player)`] : []),
           ...(looks ? [`Who they are: ${looks}`] : []),
         ]),
     ...(player.role ? [`Their part in this world, as its maker wrote it: ${player.role}`] : []),
