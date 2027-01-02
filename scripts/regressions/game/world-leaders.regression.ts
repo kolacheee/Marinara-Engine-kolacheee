@@ -144,6 +144,7 @@ for (const input of WORLD_STARTER_KITS) {
             name: PASTOR,
             look: "a tall, thin young man with red hair and freckles",
             habits: "up before dawn to pray; spends every evening at the Rusty Anchor",
+            manner: "gentle; devout; secretly doubts his faith",
           },
         ],
       },
@@ -273,6 +274,10 @@ for (const input of WORLD_STARTER_KITS) {
     worldPersonSheet(kit, pastor).includes("their day: up before dawn"),
     `${what}: the Game Master hears his day`,
   );
+  // A trait the lore calls secret is the Game Master's alone.
+  assert.equal(pastor.manner, "gentle, devout", `${what}: the pastor's manner keeps no secret`);
+  assert.equal(pastor.secret, "secretly doubts his faith", `${what}: the secret is kept apart`);
+  assert.ok(worldPersonSheet(kit, pastor).includes("secret the player must find out in play: secretly doubts"));
   // How the lore says they behave and what they want: the Game Master plays them by it, never by a drawn temperament.
   const handSheet = worldPersonSheet(kit, hand);
   assert.ok(handSheet.includes("cocky, outgoing, friendly"), `${what}: the Game Master hears his manner`);

@@ -15,6 +15,9 @@ export interface GameVoyageView {
     passed?: boolean;
     by?: string | null;
     line?: string;
+    /** What the result gained or cost (voyage.ts VoyageEffect): hull, money in days of food, mending loads, loyalty,
+     *  hours. */
+    effect?: { hull?: number; money?: number; mends?: number; loyalty?: number; recruit?: boolean; hours?: number };
     /** Aboard a derelict: its deck, each room searched by index, and whether the party has left it. */
     derelict?: {
       deck: ShipDeck;

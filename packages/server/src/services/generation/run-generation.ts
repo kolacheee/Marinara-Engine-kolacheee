@@ -13919,7 +13919,8 @@ export function createGenerationRunner(
               turnToldActs ||
               typeof toldDay === "number" ||
               turnTold ||
-              turnMinutesTold > 0
+              turnMinutesTold > 0 ||
+              input.continueMessageId
             ) {
               // On the swipe just saved, whichever swipe is shown by then.
               await store.updateMessageExtraForSwipe(messageId, swipeIndex, (existing) => ({
@@ -13933,7 +13934,10 @@ export function createGenerationRunner(
                   ? { [GAME_DAY_EXTRA]: toldDay }
                   : {}),
                 ...(turnTold && !input.continueMessageId ? { [GAME_TURN_EXTRA]: turnTold } : {}),
-                ...(turnMinutesTold > 0 ? { [GAME_TURN_MINUTES_EXTRA]: turnMinutesTold } : {}),
+                // A continuation tells new time of its own: a label read from it is not measured from the first turn.
+                ...(turnMinutesTold > 0 || input.continueMessageId
+                  ? { [GAME_TURN_MINUTES_EXTRA]: turnMinutesTold }
+                  : {}),
               }));
               if (typeof toldDay === "number")
                 for (const partId of rememberingParts)

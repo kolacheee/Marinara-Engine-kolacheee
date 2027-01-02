@@ -76,7 +76,7 @@ export function shipYardRepairDays(ship: GameShip): number {
   const hull = shipHullClass(ship.hullClass);
   if (!hull) return 0;
   const missing = Math.max(0, shipMaxHull(ship) - ship.hull) / Math.max(1, shipMaxHull(ship));
-  return Math.ceil(hull.price * 0.2 * missing * 10) / 10 + 3 * (ship.down?.length ?? 0);
+  return Math.ceil(hull.price * 0.03 * missing * 10) / 10 + 3 * (ship.down?.length ?? 0);
 }
 
 /** The repair materials a port's shops sell, one for each line of ships the setting sails: a couple of days' food a

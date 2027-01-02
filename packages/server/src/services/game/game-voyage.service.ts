@@ -284,7 +284,17 @@ export function createGameVoyage(db: DB) {
           };
         }),
         ...(voyage.chosen
-          ? { chosen: voyage.chosen, passed: voyage.passed ?? true, by: voyage.by ?? null, line: voyage.line ?? "" }
+          ? {
+              chosen: voyage.chosen,
+              passed: voyage.passed ?? true,
+              by: voyage.by ?? null,
+              line: voyage.line ?? "",
+              // what it gained or cost, shown with the result (laptop playtest 2027-01-02: results hid their costs)
+              effect: (() => {
+                const choice = kind.choices.find((each) => each.id === voyage.chosen);
+                return (voyage.passed ?? true) ? (choice?.pass ?? {}) : (choice?.fail ?? {});
+              })(),
+            }
           : {}),
         ...(voyage.derelict
           ? {
