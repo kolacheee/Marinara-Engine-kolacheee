@@ -190,12 +190,14 @@ export interface Hd2dRoomHere {
 export interface Hd2dBuildState {
   on: boolean;
   floor: number;
-  selected: { type: string; label: string; w: number; h: number; flair: string | null } | null;
+  selected: { type: string; label: string; w: number; h: number; flair: string | null; broken: boolean; made: string | null } | null;
   undo: number;
   redo: number;
   sold: number;
   /** New pieces put in since build mode began, paid for at saving. */
   bought: Array<{ type: string; quality: "plain" | "fine" | "masterwork" }>;
+  /** Broken pieces mended since build mode began, paid for at saving. */
+  mended: Array<{ type: string; w: number; h: number; made?: string }>;
   /** Why the last change was refused: room, door, taken, fixed, full or furnished. */
   why: string | null;
   /** The room being worked on: the picked piece's, else the one the party stands in. */
@@ -216,8 +218,9 @@ export interface Hd2dBuildState {
 }
 export interface Hd2dBuildSave {
   floors: Array<{ f: number; props: Array<Record<string, unknown>> }>;
-  sold: Array<{ type: string; w: number; h: number; flair?: string }>;
+  sold: Array<{ type: string; w: number; h: number; flair?: string; broken?: boolean }>;
   bought: Array<{ type: string; quality: "plain" | "fine" | "masterwork" }>;
+  mended: Array<{ type: string; w: number; h: number; made?: string }>;
   rooms: Array<{ room: string; cells: number; paint: string | null; floor: string | null }>;
 }
 export interface Hd2dTownApi {
@@ -225,6 +228,7 @@ export interface Hd2dTownApi {
     start(): boolean;
     turn(): boolean;
     sell(): boolean;
+    mend(): boolean;
     undo(): boolean;
     redo(): boolean;
     stop(save: boolean): Hd2dBuildSave | null;

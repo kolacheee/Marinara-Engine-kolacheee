@@ -75,6 +75,8 @@ import {
   worldLandEntered,
   worldLandNamed,
   worldAdrift,
+  worldRoamOpen,
+  worldSeaSpot,
   worldOutDays,
   worldOutSite,
   worldToldInTown,
@@ -1853,6 +1855,38 @@ export function createOverworld(db: DB) {
     const to = land ? undefined : worldRoadTo(world.world, road);
     const { here, walk, at, present } = await overworldPlace(chatId, meta, world);
     if (walk) return;
+    // Out at sea, or out on the hull or adrift off the world it is at: the ship is there, and out of the town's streets
+    // (playtest N106, 2027-01-02: the station's town stayed on the screen around a spacewalk).
+    const left = world.world.places.find((place) => place.id === here);
+    const stands = at ?? left?.at;
+    const roamedAt = roamFromMetadata(meta);
+    const afloat =
+      !land && stands
+        ? world.kit.scale === "sector"
+          ? (toldOut || adriftAt(world, placeName)) && !roamedAt
+            ? stands
+            : null
+          : worldSeaSpot(world, stands, placeName, days, toldOut)
+        : null;
+    if (afloat && left) {
+      // already out there, it stays where it is under the new name
+      const spot = {
+        ...(roamedAt && !worldRoamOpen(world, roamedAt) ? { x: roamedAt.x, y: roamedAt.y } : afloat),
+        near: left.id,
+        place: placeName,
+      };
+      await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
+        gameWorldAt: spot,
+        gameOutSpots: keepOutSpot(fresh.gameOutSpots, spot),
+        gameWorldView: fresh.gameWorldView === "town" ? "overworld" : fresh.gameWorldView,
+        ...(typeof fresh.gameSeen === "string"
+          ? {
+              gameSeen: worldSeenMark(fresh.gameSeen, world.world.width, world.world.height, [spot], WORLD_SEEN_RADIUS),
+            }
+          : {}),
+      }));
+      return;
+    }
     // Into a land of the world, from wherever the story last was before it named that land.
     const entered = (() => {
       if (!land) return null;

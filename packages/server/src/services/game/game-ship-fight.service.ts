@@ -22,6 +22,10 @@ import {
   shipState,
   shipsFromMetadata,
   shipsFromVesselsTag,
+  shipRefusers,
+  shipWatchesFromMetadata,
+  shipWatchSkill,
+  gameLoyaltyBook,
   SHIP_BOARDING_SHARE,
   worldHomeSaid,
   SHIP_LINE_INFO,
@@ -121,7 +125,11 @@ export function createGameShipFight(db: DB) {
     const loaded = await load(chatId);
     if (!loaded) return new GameRouteRefusal(404, { error: "Game not found" });
     const held = gameShipFightFromMetadata(loaded.meta);
-    const party = await createOverworld(db).overworldWorkers(chatId, loaded.meta);
+    // those refusing orders or in the brig man no station (ships/mutiny.ts)
+    const day = Math.floor((loaded.meta.gameTime as { day?: number } | undefined)?.day ?? 0);
+    const workers = await createOverworld(db).overworldWorkers(chatId, loaded.meta);
+    const refusing = shipRefusers(loaded.meta, gameLoyaltyBook(loaded.meta), workers, day);
+    const party = workers.filter((name) => !refusing.has(name));
     const offer = messageId && (!held || held.anchor !== messageId) ? await offered(chatId, messageId) : null;
     return {
       fight: held && !held.closed ? shown(held) : null,
@@ -168,10 +176,19 @@ export function createGameShipFight(db: DB) {
       return { closed: true };
     }
     if (held.fight.outcome) return new GameRouteRefusal(409, { error: "The ship fight is over." });
-    const posts: ShipPost[] = action.posts.map((post) => ({
-      ...post,
-      skill: postSkill(loaded.meta, post.name, post.station),
-    }));
+    // the watches (ships/watches.ts): a single watch is tired; at night those off duty are asleep for the first round
+    const watches = shipWatchesFromMetadata(loaded.meta);
+    const crew = await createOverworld(db).overworldWorkers(chatId, loaded.meta);
+    const hour = Number((loaded.meta.gameTime as { hour?: number } | undefined)?.hour ?? 12);
+    const posts: ShipPost[] = action.posts
+      .map((post) => ({
+        ...post,
+        skill: shipWatchSkill(postSkill(loaded.meta, post.name, post.station), watches, crew, post.name, {
+          hour,
+          round: held.fight.round + 1,
+        }),
+      }))
+      .filter((post) => post.skill >= 0);
     const fight = shipFightRound(held.fight, action.orders, posts, { posts: shipFoePosts(held.level) });
     const next: GameShipFight = {
       ...held,

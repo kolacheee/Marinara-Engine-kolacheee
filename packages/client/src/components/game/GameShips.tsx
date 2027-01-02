@@ -32,6 +32,65 @@ export function GameShips({ chatId }: { chatId: string }) {
         />
       ))}
       {!data.port ? <p className="gm-muted">{t("game.ships.sellWhere")}</p> : null}
+      {data.crewMood ? (
+        <div className="gm-propcard">
+          <h3>{t("game.ships.crew.title")}</h3>
+          <p>{t(`game.ships.crew.mood.${data.crewMood.mood}`)}</p>
+          <label className="gm-proprow">
+            <span>{t("game.ships.crew.watches")}</span>
+            <select
+              value={data.crewMood.watches}
+              disabled={change.isPending}
+              onChange={(event) => change.mutate({ action: "watches", count: Number(event.target.value) })}
+            >
+              {[1, 2, 3].map((count) => (
+                <option key={count} value={count}>
+                  {t("game.ships.crew.watchCount", { count })}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="gm-muted">
+            {data.crewMood.watches === 1
+              ? t("game.ships.crew.watchOne")
+              : t("game.ships.crew.watchMany", {
+                  list: Object.entries(data.crewMood.watch)
+                    .map(([name, watch]) => t("game.ships.crew.watchOf", { name, watch: watch + 1 }))
+                    .join(", "),
+                })}
+          </p>
+          {data.crewMood.ringleader && data.crewMood.mood !== "calm" ? (
+            <p className="gm-muted">{t("game.ships.crew.ringleader", { name: data.crewMood.ringleader })}</p>
+          ) : null}
+          {data.crewMood.refusing.length ? (
+            <p className="gm-muted">{t("game.ships.crew.refusing", { names: data.crewMood.refusing.join(", ") })}</p>
+          ) : null}
+          {data.crewMood.mood !== "calm" || data.crewMood.mean < 50 ? (
+            <>
+              <p className="gm-muted">
+                {data.crewMood.answered ? t("game.ships.crew.answered") : t("game.ships.crew.hint")}
+              </p>
+              {data.crewMood.answers.map((one) => (
+                <p key={one.id} className="gm-proprow">
+                  <span>
+                    {t(`game.ships.crew.answer.${one.id}.hint`)}
+                    {one.price ? ` ${t("game.ships.crew.costs", { price: one.price })}` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    className="gm-button is-small"
+                    disabled={change.isPending || data.crewMood!.answered || !!one.refused || data.reason === "combat"}
+                    title={one.refused ? t("game.ships.crew.needsPort") : undefined}
+                    onClick={() => change.mutate({ action: "answer", answer: one.id })}
+                  >
+                    {t(`game.ships.crew.answer.${one.id}`)}
+                  </button>
+                </p>
+              ))}
+            </>
+          ) : null}
+        </div>
+      ) : null}
       {belowShip ? (
         <Suspense fallback={null}>
           <GameShipDeck chatId={chatId} ship={belowShip} onClose={() => setBelow(null)} />

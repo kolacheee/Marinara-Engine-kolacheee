@@ -665,4 +665,63 @@ assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hul
   );
 }
 
+{
+  // mutiny and discipline: the crew's mood grows a step at a time, and the captain's answers ease it
+  const { shipMutinyDays, shipAnswer, shipRefusers } = await import("../../../packages/shared/src/index.js");
+  const crew = ["Ann", "Bo", "Cy"];
+  let book = { ann: { value: 10 }, bo: { value: 18 }, cy: { value: 20 } };
+  let held = { mood: "calm" as const, since: 0 } as {
+    mood: "calm" | "grumbling" | "refusing" | "mutiny";
+    since: number;
+  };
+  const moods: string[] = [];
+  let left: string[] = [];
+  for (let day = 1; day <= 12 && !left.length; day++) {
+    const ran = shipMutinyDays(held as never, book, crew, day);
+    held = ran.held as typeof held;
+    moods.push(held.mood);
+    left = ran.leaves;
+  }
+  assert.equal(moods[0], "grumbling", "the captain hears the first grumble at once");
+  assert.ok(moods.includes("refusing") && moods.includes("mutiny"), moods.join(" "));
+  assert.deepEqual(left.sort(), ["Ann", "Bo", "Cy"], "an unanswered mutiny ends with the mutineers leaving");
+  assert.equal(moods.indexOf("mutiny") - moods.indexOf("refusing") >= 2, true, "each step holds before the next");
+  const refusing = { mood: "refusing", since: 3 } as never;
+  assert.deepEqual(
+    [...shipRefusers({ gameShipMutiny: refusing }, book, crew, 4)].sort(),
+    ["Ann", "Bo", "Cy"],
+    "the unhappy man no station while the crew refuses orders",
+  );
+  const leave = shipAnswer(refusing, book, crew, "leave", 4, { roll: 0.5 });
+  assert.equal(leave.held.mood, "grumbling", "shore leave eases the unrest a step");
+  assert.ok(leave.book.ann!.value > book.ann.value, "and everyone is happier");
+  const brig = shipAnswer(refusing, book, crew, "brig", 4, { roll: 0.5 });
+  assert.equal(brig.held.brig?.Ann, 7, "the ringleader sits in the brig three days");
+  assert.ok(shipRefusers({ gameShipMutiny: { ...brig.held, mood: "calm" } }, brig.book, crew, 5).has("Ann"));
+  const talkWell = shipAnswer(refusing, book, crew, "talk", 4, { roll: 0 });
+  const talkBadly = shipAnswer(refusing, book, crew, "talk", 4, { roll: 0.99 });
+  assert.ok(
+    talkWell.worked && !talkBadly.worked && talkBadly.book.bo!.value < book.bo.value,
+    "a talk can go either way",
+  );
+  const navy = shipAnswer(refusing, book, crew, "punish", 4, { roll: 0.5, navy: true });
+  const pirate = shipAnswer(refusing, book, crew, "punish", 4, { roll: 0.5 });
+  assert.ok(navy.book.bo!.value > pirate.book.bo!.value, "a navy crew takes punishment less hard");
+  // a content crew settles back to calm
+  book = { ann: { value: 70 }, bo: { value: 70 }, cy: { value: 70 } };
+  assert.equal(shipMutinyDays({ mood: "grumbling", since: 1 }, book, crew, 5).held.mood, "calm");
+}
+
+{
+  // watches: a single watch is tired; a night attack finds those off duty asleep, then groggy
+  const { shipWatchSkill, shipWatchOnDuty } = await import("../../../packages/shared/src/index.js");
+  const crew = ["Ann", "Bo"];
+  assert.equal(shipWatchSkill(5, { count: 1 }, crew, "Ann", { hour: 12, round: 1 }), 4, "one watch is tired");
+  assert.equal(shipWatchOnDuty({ count: 2 }, 23), 1);
+  assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Bo", { hour: 23, round: 1 }), 5, "the night watch is awake");
+  assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Ann", { hour: 23, round: 1 }), -1, "the rest are asleep");
+  assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Ann", { hour: 23, round: 2 }), 3, "then groggy");
+  assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Ann", { hour: 12, round: 1 }), 5, "by day all are awake");
+}
+
 console.log("ships regression passed");
