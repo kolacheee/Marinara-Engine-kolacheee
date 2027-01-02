@@ -258,4 +258,13 @@ console.log("interior variety: ok");
   assert.deepEqual(sh.buildingLayoutBreak({}, 2, () => 0), [], "never arranged: nothing on record to break");
   assert.equal(sh.buildingPieceMendPrice("bed", 1, 2, undefined, 20), Math.round(sh.buildingPiecePrice("bed", 1, 2, "plain", 20) / 4));
   assert.ok(sh.buildingPieceMendPrice("bed", 1, 2, "masterwork", 20) > sh.buildingPieceMendPrice("bed", 1, 2, "plain", 20));
+  // live music (owner 2027-01-02): a player in a guest trade's house-sized room, a stage anywhere it stands, none when closed
+  assert.equal(sh.companyBusinessMusic({ trade: "tavern", kind: "home" }), "player");
+  assert.equal(sh.companyBusinessMusic({ trade: "tavern", kind: "storefront" }), "none", "a small shopfront has no room");
+  assert.equal(sh.companyBusinessMusic({ trade: "smithy", kind: "workshop" }), "none");
+  const staged = { trade: "food" as const, kind: "stall", layout: { floors: [{ props: [{ type: "stage" }] }] } };
+  assert.equal(sh.companyBusinessMusic(staged), "stage");
+  assert.equal(sh.companyBusinessMusic(staged, false), "none");
+  assert.equal(sh.companyBusinessMusic({ ...staged, layout: { floors: [{ props: [{ type: "stage", broken: true }] }] } }), "none");
+  assert.ok(sh.buildingCataloguePiece("stage"));
 }

@@ -791,3 +791,30 @@ export function companyMenuStation(
   }
   return undefined;
 }
+
+// ---------- live music (owner 2027-01-02: a live performance draws more customers). The models thread draws the
+// players in 3D from the same answer, so the bonus and the picture always agree. ----------
+/** Trades whose guests stay a while, where someone plays of an evening. */
+const MUSIC_TRADES: ReadonlySet<CompanyTrade> = new Set<CompanyTrade>(["tavern", "food", "gaming"]);
+/** Customers times this on a day music plays: one player on free floor, or two or three on a stage platform. */
+export const COMPANY_MUSIC_DRAW = Object.freeze({ none: 1, player: 1.1, stage: 1.15 } as const);
+export type CompanyBusinessMusic = keyof typeof COMPANY_MUSIC_DRAW;
+/** Whether music plays at a company business, and how: a `stage` piece standing (not broken) in its layout gives a stage
+ *  at any size; otherwise a guest trade in a footprint of 9 bays or more (a house or workshop, not a stall or shopfront)
+ *  has one player. Closed (no one serves today) or lapsed: none. */
+export function companyBusinessMusic(
+  b: {
+    trade?: CompanyTrade;
+    lapsed?: boolean;
+    shape?: { size?: { w: number; d: number } };
+    kind?: string;
+    layout?: { floors?: ReadonlyArray<{ props: ReadonlyArray<{ type: string; broken?: boolean }> }> };
+  },
+  open = true,
+): CompanyBusinessMusic {
+  if (!open || b.lapsed || !b.trade) return "none";
+  if (b.layout?.floors?.some((f) => f.props.some((p) => p.type === "stage" && !p.broken))) return "stage";
+  if (!MUSIC_TRADES.has(b.trade)) return "none";
+  const size = b.shape?.size ?? ({ home: { w: 3, d: 3 }, workshop: { w: 3, d: 3 }, warehouse: { w: 5, d: 5 } } as Record<string, { w: number; d: number }>)[b.kind ?? ""];
+  return size && size.w * size.d >= 9 ? "player" : "none";
+}
