@@ -71,7 +71,8 @@ export function worldTownDearth(
       times: SHORT_TIMES[short.kind],
       ...(short.kind === "water" ? { water: WATER_TIMES } : {}),
     };
-  if (worldFestivalsOn(game, day, townId).length) return { kind: "festival", times: { meal: 0.75 } };
+  if (worldFestivalsOn(game, day, townId).some((feast) => !feast.away))
+    return { kind: "festival", times: { meal: 0.75 } };
   // The first weeks of a game are as its price list says.
   const month = Math.floor((day - 1) / DEARTH_DAYS + worldGatherHash(game.seed, idOf(townId), 83));
   if (day <= 7 || month < 0) return undefined;

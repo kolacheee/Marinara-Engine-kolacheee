@@ -297,6 +297,7 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameDungeonSites",
   "gameDungeonFight",
   "gameDungeonMet",
+  "gameTownDead",
   "gameDungeonView",
   "gameRoadFoes",
   // What was bought, sold, learned, rested, talked over and promised since, with the purse and clock it changed.

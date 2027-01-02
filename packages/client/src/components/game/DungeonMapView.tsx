@@ -875,6 +875,9 @@ export function DungeonMapView({
   const keptRef = useRef(kept);
   keptRef.current = kept;
   /** Opens the door or chest the party stands beside. */
+  // What was found locked: the next press tries to get it open, as the player's turn (Sonnet builder playtest,
+  // 2027-01-01: a locked door seemed to do nothing).
+  const [foundLocked, setFoundLocked] = useState("");
   const openThing = async (id: string) => {
     if (!kept || thingMutation.isPending) return;
     let result;
@@ -885,6 +888,7 @@ export function DungeonMapView({
       return;
     }
     const { name } = result;
+    if (result.why === "locked") setFoundLocked(id);
     if (result.why) {
       toast.info(t(result.why === "locked" ? "game.dungeon.thingLocked" : "game.dungeon.thingEmpty", { name }));
       return;
@@ -1055,13 +1059,19 @@ export function DungeonMapView({
   );
   const besideName =
     besideThing && [...(kept.doors ?? []), ...(kept.chests ?? [])].find((each) => each.id === besideThing.id)?.name;
+  const forcing = !!besideThing && besideThing.id === foundLocked && !!onSendTurn;
   const ways = [
     ...(besideThing
       ? [
           {
-            label: t("game.dungeon.openThing", { name: besideName }),
+            label: t(forcing ? "game.dungeon.forceThing" : "game.dungeon.openThing", { name: besideName }),
             icon: besideThing.kind === "door" ? DoorOpen : PackageOpen,
-            go: () => openThing(besideThing.id),
+            go: forcing
+              ? async () => {
+                  setFoundLocked("");
+                  onSendTurn!(t("game.dungeon.forceThingTurn", { name: besideName }));
+                }
+              : () => openThing(besideThing.id),
             busy: thingMutation.isPending,
           },
         ]

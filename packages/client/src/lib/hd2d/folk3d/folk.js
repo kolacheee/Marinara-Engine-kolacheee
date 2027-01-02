@@ -56,7 +56,7 @@ function soak({ g }, legs) { let q = legs ? 23 : 9; const r = () => (q = (q * 16
     fleck = (n, u0, u1, v0, v1) => { for (let i = 0; i < n; i++) { g.fillStyle = G(-.3, 1); g.beginPath(); g.arc((u0 + r() * (u1 - u0)) * 256, (1 - v0 - r() * (v1 - v0)) * 256, .8 + r() * 2.6, 0, 6.283); g.fill(); } };
   if (legs) { blot(.36, .78, .06, -.3, 7); blot(.62, .55, .045, -.3, 6); blot(.45, .3, .035, -.28, 5); fleck(30, .2, .8, .1, .9); return; }
   /* soaked from the bite at the neck: heavy on one side of the chest, a few runs below, spatter round it */
-  blot(.44, .93, .1, -.36, 12); blot(.4, .8, .085, -.33, 10); blot(.52, .86, .06, -.3, 7); blot(.36, .68, .05, -.3, 6);
+  blot(.46, .93, .13, -.3, 14); blot(.43, .78, .12, -.26, 14); blot(.55, .84, .08, -.24, 8); blot(.38, .62, .08, -.24, 9); blot(.5, .52, .05, -.24, 6);
   run(.34, .66, .14, 5); run(.43, .72, .25, 3.5); run(.5, .78, .11, 4);
   fleck(40, .22, .7, .4, .98); blot(.66, .5, .03, -.28, 5); }
 export function soakedCloth() { for (const n of SOAKED) { const [draw, folds] = DRAWN[n]; detail('gore:' + n, (p) => { if (n !== 'print') draw?.(p); soak(p); }, folds); detail('goreL:' + n, (p) => { draw?.(p); soak(p, 1); }, folds); GORED[TEX[n]] = [TEX['gore:' + n], TEX['goreL:' + n]]; } }
@@ -246,7 +246,7 @@ function rolled(seed, o) { const r = rng(seed * 7919 + 13); for (let i = 0; i < 
   const face = (eyes) => rollFace(r, { kid, fem, old, dark: SKIN.indexOf(sk) > 3, set: o.set, iris: eyes });
   // straight, wavy, curly or coily: drawn apart from the clothes, so every setting has them all
   const dark = SKIN.indexOf(sk) > 3, style = (list) => { const i = list.findIndex((x) => x.startsWith('hair:')); if (i < 0 || !WEARS.texture) return; const [name, fit] = list[i].slice(5).split('~'), hatted = !!fit || list.some((x) => x.startsWith('hat:') && !OPEN_HATS.test(x)), next = WEARS.texture({ r, pick, fem, kid, old, dark }, name, hatted); list[i] = 'hair:' + next + (hatted && next !== name ? '~hat' : fit ? '~' + fit : ''); const b = list.indexOf('beard:full'); if (b >= 0 && dark) list[b] = 'beard:coilbeard'; };
-  if (OUTFITS[o.set]) { const d = OUTFITS[o.set]({ r, pick, kid, fem, old, role: o.role, skin: sk, hairs: hc, other }); style(d.parts); const c = [...col]; for (const [k, v] of Object.entries(d.col)) c[SLOT[k]] = v;
+  if (OUTFITS[o.set]) { const d = OUTFITS[o.set]({ r, pick, kid, fem, old, role: o.role, rank: o.rank, job: o.job, skin: sk, hairs: hc, other }); style(d.parts); const c = [...col]; for (const [k, v] of Object.entries(d.col)) c[SLOT[k]] = v;
     return { parts: ['head', ...d.parts], col: c, face: face(d.eyes), kid, fem, old, skirted: !!d.skirted, carry: false, wide: kid ? 1.02 : (d.wide ?? .93) + r() * .16, tall: kid ? .56 + r() * .14 : old ? .93 + r() * .06 : (fem ? .94 : .98) + r() * .1, headK: kid ? 1.42 : 1.02, still: d.still ?? ['still0', 'still0', 'still1', 'still2', 'still3'][Math.floor(r() * 5)] }; }
   if (o.role !== 'guard') style(parts);
   if (o.role === 'guard') { parts.splice(1, parts.length, 'hair:under', 'top:mail', 'bottom:boots', 'hat:kettle', 'extra:spear', ...(beard && beard !== 'long' ? ['beard:' + beard] : [])); Object.assign(col, { [SLOT.metal]: '#a9b1bf', [SLOT.top]: '#7c3a40', [SLOT.trim]: '#e6cf94', [SLOT.bottom]: '#4b4350', [SLOT.leather]: '#5a3c2e', [SLOT.wood]: '#7a5438', [SLOT.shoe]: '#3e2c26' });

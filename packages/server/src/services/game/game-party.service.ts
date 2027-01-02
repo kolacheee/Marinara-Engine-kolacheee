@@ -693,6 +693,14 @@ export function createGameParty(db: DB) {
     // Somebody the world's maker wrote joins as they were written: a hedgehog friend met in the first scene became a
     // human stranger's card (live check, 2026-12-31).
     // The maker's words also win over what the setup's model wrote for somebody of that name.
+    let makersWords = "";
+    if (npcRecruit && !companions) {
+      const world = await loadGameWorld(db, input.chatId, meta);
+      const person = world && worldAddedPersonNamed(world, npcRecruit.name);
+      // What they do and want shapes the card (two Sonnet builder playtests, 2027-01-01: both were missing from it).
+      if (person)
+        makersWords = [`Work: ${person.role}`, person.wants && `Wants: ${person.wants}`].filter(Boolean).join("\n");
+    }
     if (npcRecruit && !companions && !(npcRecruit.descriptionSource === "user" && npcRecruit.description?.trim())) {
       const world = await loadGameWorld(db, input.chatId, meta);
       const person = world && worldAddedPersonNamed(world, npcRecruit.name);
@@ -757,7 +765,7 @@ export function createGameParty(db: DB) {
           : undefined;
     const recruitSourceCard = recruit
       ? buildRecruitCharacterSourceCard(recruit.data)
-      : buildNpcRecruitCharacterSourceCard(npcRecruit!);
+      : [buildNpcRecruitCharacterSourceCard(npcRecruit!), makersWords].filter(Boolean).join("\n");
     let nextCard: Record<string, unknown> = {
       ...fallbackCard,
       ...(recruitRpgStats ? { rpgStats: recruitRpgStats } : {}),

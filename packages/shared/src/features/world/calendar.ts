@@ -3,13 +3,13 @@
 // (`calendar.start`). Festivals come from the setting's family, its faiths and each settlement's own fair, birthdays from
 // the person's name and the game's seed, so nothing is stored.
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
-import { worldKitArtFamily } from "./art-family.js";
+import { worldKitArtFamily, worldKitWordsFamily } from "./art-family.js";
 import { worldPlaceNamed } from "./edits.js";
 import type { GameWorld } from "./game-world.js";
 import { worldGatherHash } from "./gather.js";
 import { WORLD_SEASONS, WORLD_SEASON_DAYS, WORLD_YEAR_DAYS, worldSeason, type WorldSeason } from "./overworld.js";
 
-type Kit = Pick<WorldKit, "id" | "family" | "calendar">;
+type Kit = Pick<WorldKit, "id" | "family" | "calendar" | "variant">;
 type Dated = { kit: Kit; seed: number };
 
 export interface WorldDate {
@@ -25,6 +25,8 @@ export interface WorldFestival {
   what: string;
   /** Only this settlement keeps it. */
   placeId?: string;
+  /** It is kept somewhere else than here: where. */
+  away?: string;
 }
 
 /** Day of the year (0 the first day of spring) of a game day. */
@@ -176,6 +178,80 @@ const FEASTS: Record<string, readonly Feast[]> = {
     [248, "Double Ninth", "climbing high places, chrysanthemum wine, respect shown to the old"],
     [277, "Winter Solstice", "families gather over hot dumplings on the longest night"],
   ],
+  japan: [
+    [2, "Doll Festival", "dolls on red steps, peach blossom and sweet white sake for the daughters of the house"],
+    [32, "Blossom viewing", "mats under the cherry trees, sake, songs and poems"],
+    [65, "Boys' Festival", "iris leaves on the eaves, carp streamers and helmets set out for the sons"],
+    [127, "Star Festival", "wishes on paper strips tied to bamboo, for the two stars that meet tonight"],
+    [165, "Obon", "lanterns light the dead home, dancing in a ring, and the lights set out on the river"],
+    [194, "Moon viewing", "pampas grass and rice dumplings on the veranda under the full moon"],
+    [
+      233,
+      "Autumn shrine festival",
+      "the god is carried through the streets on young shoulders, with drums and new sake",
+    ],
+    [299, "Great Cleaning", "houses swept and debts settled, and the temple bell struck a hundred and eight times"],
+    [306, "New Year", "pine and bamboo at the gate, rice cakes, the first visit to the shrine"],
+    [339, "Bean-throwing night", "roasted beans thrown at the door: demons out, good luck in"],
+  ],
+  korea: [
+    [35, "Hansik", "cold food and no fires, and the graves of the family put in order"],
+    [95, "Dano", "swings and wrestling, hair washed in iris water, fans given as gifts"],
+    [165, "Baekjung", "a day of rest for the farmhands, with wrestling and rice wine"],
+    [194, "Chuseok", "new rice cakes, rites for the ancestors, and a ring dance under the full moon"],
+    [233, "Village rite", "offerings to the guardian spirit at the village posts, and the food shared out"],
+    [295, "Dongji", "red bean porridge on the longest night, some of it dabbed at the door against ghosts"],
+    [335, "Seollal", "the new year: deep bows to the elders, rice cake soup, yut played on a mat"],
+    [350, "First Full Moon", "nuts cracked for luck, kites cut loose, fires run along the field banks"],
+  ],
+  norse: [
+    [45, "Sigrblot", "the summer offering, for good luck on the season's voyages"],
+    [111, "Midsummer", "fires on the headlands, ale, and wedding feasts"],
+    [125, "The Thing", "free folk gather to hear the law, settle quarrels and trade"],
+    [185, "Harvest ale", "the first barley is brewed and the hall is open to neighbors"],
+    [225, "Winter Nights", "the slaughtered beasts are feasted on, and the ancestors remembered behind closed doors"],
+    [295, "Yule", "twelve nights of ale, oaths sworn on the boar, and a log that must not go out"],
+    [335, "Thorrablot", "a feast of the winter's stores, with songs against the cold"],
+  ],
+  arabian: [
+    [20, "Nowruz", "the spring new year: gardens visited, green herbs on the table, old quarrels ended"],
+    [70, "Night of Lamps", "lamps in every window, sweets for the children, recitation until late"],
+    [120, "Rising of the river", "boats with drums and lanterns as the water reaches its mark"],
+    [170, "Feast of Breaking the Fast", "new clothes, alms for the poor, dates and honey cakes at every door"],
+    [235, "Return of the caravans", "the great market of the year, with storytellers and camel races"],
+    [240, "Feast of Sacrifice", "a sheep for every house that can, and a third of it for the poor"],
+    [330, "Birthday of the Prophet", "processions, verses, and sugar figures for the children"],
+  ],
+  pirate: [
+    [40, "Blessing of the Fleet", "the priest goes out in a boat, and every crew wants a drop of the water"],
+    [90, "Turtle season", "turtle on every spit, and the beaches full of fires"],
+    [150, "Governor's Day", "cannon salutes, a parade, and good pickings for cutpurses"],
+    [210, "Storm Supper", "the last of the hurricane months is drunk out of sight"],
+    [245, "All Souls", "candles set afloat for those the sea has kept"],
+    [294, "Christmas", "roast pig, rum punch, and truce between crews in harbor"],
+    [350, "Carnival", "masks, drums and dancing in the streets until the rum is gone"],
+  ],
+  frontier: [
+    [40, "Easter Sunday", "church in clean collars, and a picnic by the creek"],
+    [65, "Spring roundup", "branding, roping contests and a dance in the livery barn"],
+    [125, "Fourth of July", "speeches, horse races, firecrackers, and too much whiskey"],
+    [200, "County fair", "prize cattle, pies, and a shooting match"],
+    [239, "Halloween", "apple bobbing, pranks, and an outhouse on somebody's roof"],
+    [267, "Thanksgiving", "turkey or whatever was shot, and a place set for strangers"],
+    [294, "Christmas Day", "hymns, oranges for the children, and a fiddler"],
+    [299, "New Year's Eve", "pistols fired at the sky at midnight"],
+  ],
+  victorian: [
+    [25, "Lady Day", "rents fall due, and servants and tenants move house"],
+    [40, "Easter Monday", "fairs on the commons and excursion trains to the sea"],
+    [60, "May Day", "chimney sweeps dance, and milkmaids carry garlands"],
+    [156, "August Bank Holiday", "shops shut, brass bands play, and the parks are full"],
+    [239, "Halloween", "apples, nuts on the hearth, and ghost stories"],
+    [244, "Guy Fawkes Night", "bonfires, straw guys wheeled through the streets, and fireworks"],
+    [294, "Christmas Day", "goose, plum pudding, and carols in the snow or the fog"],
+    [295, "Boxing Day", "boxes of coins for servants and tradesmen, and the pantomime"],
+    [299, "New Year's Eve", "church bells at midnight, and a dark-haired guest first over the doorstep"],
+  ],
   modern: [
     [16, "St Patrick's Day", "green everywhere, parades, full pubs"],
     [40, "Spring fair", "stalls, flowers, rides and egg hunts for the children"],
@@ -217,6 +293,10 @@ const FEASTS: Record<string, readonly Feast[]> = {
   ],
 };
 const familyOf = (kit: Kit) => {
+  // A setting with words of its own keeps its own days (Sonnet builder playtest, 2027-01-01: Spring Festival and its
+  // firecrackers in Samurai Japan).
+  const own = worldKitWordsFamily(kit);
+  if (own && own !== worldKitArtFamily(kit) && FEASTS[own]) return own;
   const family = worldKitArtFamily(kit) ?? "fantasy";
   // a city of the near future still keeps our holidays; a kit's months tell
   if (family !== "fantasy" && family !== "wuxia" && family !== "jazz_age" && firstMonth(kit)) return "modern";
@@ -262,8 +342,13 @@ export function worldFestivalsOn(
   const own = (game.brief.festivals ?? []).flatMap((feast): WorldFestival[] => {
     if (WORLD_SEASONS.indexOf(feast.season) * WORLD_SEASON_DAYS + feast.day - 1 !== at) return [];
     const kept = feast.place === undefined ? undefined : worldPlaceNamed(game.world.places, feast.place);
-    // Kept in one place, or in every town of a land.
-    if (feast.place !== undefined && (!kept || !placeId || !isIn(game.world.places, placeId, kept.id))) return [];
+    // Kept in one place, in the town that place is in (a festival at the harbor is the town's: Sonnet builder playtest,
+    // 2027-01-01), or in every town of a land. Anywhere else it is known of, and where it is kept.
+    if (
+      feast.place !== undefined &&
+      (!kept || !placeId || !(isIn(game.world.places, placeId, kept.id) || isIn(game.world.places, kept.id, placeId)))
+    )
+      return [{ name: feast.name, what: feast.what ?? "people there keep the day", away: kept?.name ?? feast.place }];
     return [
       {
         name: feast.name,
@@ -368,15 +453,16 @@ export function worldCalendarLines(
     .flatMap((each) => {
       const when = `in ${each.day - day} day${each.day - day === 1 ? "" : "s"} (${said(each.day)})`;
       return [
-        ...each.festivals.map((feast) => `${feast.name} ${when}`),
+        ...each.festivals.map((feast) => `${feast.name}${feast.away ? ` in ${feast.away}` : ""} ${when}`),
         ...each.birthdays.map((name) => `${name}'s birthday ${when}`),
       ];
     });
   return [
     `Today is ${said(day)}, day ${day} of the game. The Engine keeps this calendar: say no other date, and make up no other festival day.`,
-    ...(today?.festivals ?? []).map(
-      (feast) =>
-        `Today is ${feast.name}: ${feast.what}. It shows wherever people live, and food is cheaper in the streets.`,
+    ...(today?.festivals ?? []).map((feast) =>
+      feast.away
+        ? `Today is ${feast.name} in ${feast.away}: ${feast.what}. It isn't kept here.`
+        : `Today is ${feast.name}: ${feast.what}. It shows wherever people live, and food is cheaper in the streets.`,
     ),
     ...(today?.birthdays ?? []).map(
       (name) =>

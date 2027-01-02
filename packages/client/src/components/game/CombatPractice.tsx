@@ -32,6 +32,10 @@ export function CombatPracticeOffer() {
   const [open, setOpen] = useState(() => !practiceOffered());
   // A fight past its first round no longer waits, and the offer would cover the board.
   const begun = usePracticeStore((state) => state.round > 1);
+  // Whoever has fought a round without it is no longer new to fighting.
+  useEffect(() => {
+    if (begun) rememberPracticeOffered();
+  }, [begun]);
   if (!open || begun) return null;
   const close = () => {
     rememberPracticeOffered();

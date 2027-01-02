@@ -8,6 +8,7 @@ import type { GameWorld } from "./game-world.js";
 import { worldCast } from "./people.js";
 import { worldCityQuarters } from "./real-cities.js";
 import { worldTownHd2dSpec } from "./town-hd2d.js";
+import { worldKitArtFamily } from "./art-family.js";
 import { worldStream } from "./compile.js";
 import { escapeRegExp } from "../../utils/escape-regexp.js";
 
@@ -167,7 +168,10 @@ export function worldPeopleOf(game: GameWorld, settlementId: string): number {
   const spec = place && worldTownHd2dSpec(game, place.id);
   if (!place || !spec) return 0;
   const counted = game.brief.earth?.cities.find((city) => city.name === place.name)?.pop ?? 0;
-  return Math.max(counted, spec.cpop || [250, 1500, 3500][spec.rank]!);
+  const before = Math.max(counted, spec.cpop || [250, 1500, 3500][spec.rank]!);
+  // After the fall (zombie, wasteland, nuclear winter, drowned world; owner 2027-01-02): a city keeps its streets but
+  // only about one in fifteen of its people, a town or village about one in four.
+  return worldKitArtFamily(game.kit) === "wasteland" ? Math.max(20, Math.round(before / (spec.cpop ? 15 : 4) / 10) * 10) : before;
 }
 
 const PARTS = ["the old town", "the harbour side", "the station quarter", "the hill", "the factory side", "the market"];

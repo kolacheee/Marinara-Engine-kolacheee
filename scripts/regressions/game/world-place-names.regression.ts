@@ -262,7 +262,9 @@ try {
             }
             // Samurai Japan shares the wuxia family but names its places in Japanese
             if (kit.family === "wuxia" && kit.variant === "japanese") assert.doesNotMatch(world.places[0]!.name, /^(Qing|Yun|Bai|Long|Tian|Bei|Dong|Xi)[a-z]/);
-            if (kit.family === "wuxia" && kit.variant !== "japanese")
+            // Joseon Korea names its places in Korean (Pyeongnae, Geum-gol), not the wuxia kit's Chinese
+            if (kit.family === "wuxia" && kit.variant === "korean") assert.match(world.places[0]!.name, /^(Han|Cheong|Dong|Seo|Nam|Buk|Song|Gyeong|Jeon|Hwa|Pyeong|Gang|An|Yang|Sin|Cheon|Geum|Baek)/);
+            if (kit.family === "wuxia" && kit.variant !== "japanese" && kit.variant !== "korean")
               assert.match(
                 world.places[0]!.name,
                 /^(Qing|Yun|Bai|Jin|Long|Shan|Hai|Yue|Feng|Tian|Lin|Nan|Bei|Dong|Xi|He)/,

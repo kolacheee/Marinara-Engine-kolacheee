@@ -104,10 +104,13 @@ function worldWords(input: WorldPartInput): string {
     if (people.length >= MOST_PEOPLE) break;
     if (place.depth < depth) continue;
     const few = place === chosen || spokenOf(ask, place.name) ? 30 : 4;
-    for (const person of worldPeopleOf(game, place.id)
-      .filter((each) => each.named)
-      .sort((a, b) => Number(b.byHand) - Number(a.byHand))
-      .slice(0, few)) {
+    // Everybody the maker wrote, and a few of the others: a fifth person of theirs, the companion, was left out and their
+    // quest belonged to nobody (Sonnet builder playtest, 2027-01-01).
+    const named = worldPeopleOf(game, place.id).filter((each) => each.named);
+    for (const person of [
+      ...named.filter((each) => each.byHand),
+      ...named.filter((each) => !each.byHand).slice(0, few),
+    ]) {
       const more = added.get(person.id);
       people.push(
         `${person.id}: ${person.name}, ${[person.role, more?.years && `${more.years} years old`].filter(Boolean).join(", ")}, at ${byId.get(more?.at ?? "")?.name ?? place.name}${[
@@ -188,7 +191,7 @@ const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
           `- "player" is the character the player plays, only when the maker says who that is ("you are a young squirrel messenger", "the player is a retired detective"): "name" if they have one, "role" one or two lines on their part in the story, and the rest as for people. They are never in "people" too. Leave out what the maker does not say, and leave "player" out when they say nothing of them.`,
         ]
       : []),
-    `- "place" is the id of the settlement they live in, or of a place inside one. "role" is their work or standing in a few words (at most 40 characters).`,
+    `- "place" is the id of the settlement they live in, or better of the place inside one where the words or their work put them. "role" is their work or standing in a few words (at most 40 characters).`,
     `- "sex" is "woman" or "man", "years" how old they are in whole years. Leave either out for someone it does not fit.`,
     `- "species" is what they are when they are not human ("fox", "dwarf", "house spirit"). Leave it out for humans. Animals who live like people are drawn as animals in clothes. "noFigure" is true only for someone who can't be drawn that way, such as an animal that goes on four legs, a dragon or a voice in a machine.`,
     `- "look" is one line on their body, hair, skin and clothes, only what can be seen. "manner" is one line on how they speak and act, something a player would remember.`,
@@ -222,7 +225,7 @@ const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
     `- "after" lists ids of quests that must be done first, from your own or the list. A questline is quests that each come after the one before. Leave it out for a quest open from the start.`,
     `- One of them may be {"quest": id, "is": "failed"} for a quest that only comes when the other is lost, or {"quest": id, "is": "over"} for either way.`,
     `- "begins": {"on": "gm"} for a quest someone offers in play. Leave it out for one that begins by itself once what comes before it is done.`,
-    `- "steps": 1 to 8, each {"text", "done", "tell", "limit"}. "text" is what to do, at most 200 characters. "done" is what finishes it, one of: {"on": "arrive", "place": place id}; {"on": "meet", "person": person id}; {"on": "fight", "outcome": "victory"} for winning a fight while it is the step to do, with "fight": a fight id from the list or "foe": {"place": place id, "thing": enemies' id} when it is one of those; {"on": "opened", "place": place id, "thing": id} for a door or chest from the list; {"on": "gm"} when the Game Master judges it. The Engine finishes every kind but gm by itself, so use arrive, meet, fight and opened wherever they fit, and gm only for what a talk, a search or a decision settles: at most every other step. "tell" is a secret for the Game Master as the step is finished: what is found, who lies, what happens next.`,
+    `- "steps": 1 to 8, each {"text", "done", "tell", "limit"}. "text" is what to do, at most 200 characters. "done" is what finishes it, one of: {"on": "arrive", "place": place id}; {"on": "meet", "person": person id}; {"on": "fight", "outcome": "victory"} for winning a fight while it is the step to do, with "fight": a fight id from the list or "foe": {"place": place id, "thing": enemies' id} when it is one of those; {"on": "opened", "place": place id, "thing": id} for a door or chest from the list; {"on": "gm"} when the Game Master judges it. "meet" is finished by the first words they exchange: for somebody who must first be persuaded, or must tell something, use gm. The Engine finishes every kind but gm by itself, so use arrive, meet, fight and opened wherever they fit, and gm only for what a talk, a search or a decision settles: at most every other step. "tell" is a secret for the Game Master as the step is finished: what is found, who lies, what happens next.`,
     `- A step may also have "optional": true for something extra the quest can be done without, "together": true when it can be done in any order with the step before it, and "times": 2 or more for something to be done that often ("Search 3 of the graves"; its "done" must be gm, fight, meet or arrive). Use them where they fit, not on every quest.`,
     `- "outcomes", only when the quest can truly end another way than by its last step: a list of {"id", "title", "on": the same kinds as "done", "tell", "do": a list like "reward"}. "title" is how it ended, as the quest log says it ("The bandit goes free"); its "do" comes in place of "reward".`,
     `- "reward": a list of {"give": {"item": name, "summary": what it is}}, {"tell": what the Game Master makes happen} {"take": {"item": name}} for what the party hands over, {"earn": {"amount": "20 silver"}} in the world's own coins, or {"recruit": person id} for someone who joins the party.`,

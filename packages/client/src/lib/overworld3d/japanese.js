@@ -141,6 +141,6 @@ function streetGate(K, F, winter, hw) {
 }
 
 export const JAPANESE = {
-  name: 'japanese', roofs: () => KAWARA, house, lot, zoneOf, hW: [.3, .34, .38, .42, .44], hD: [.44, .46, .5, .52, .56],
+  paveCore: false, name: 'japanese', roofs: () => KAWARA, house, lot, zoneOf, hW: [.3, .34, .38, .42, .44], hD: [.44, .46, .5, .52, .56],
   castle, church, hall, centre, streetGate, walls: null, noWalls: true, squareWalls: false, windmill: false, stoneKey: 'greybrick', millRoof: KAWARA,
 };

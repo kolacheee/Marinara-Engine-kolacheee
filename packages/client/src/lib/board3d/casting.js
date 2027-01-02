@@ -11,6 +11,7 @@ import { makeKin, PEOPLES } from "../hd2d/folk3d/peoples.js";
 import { readRecipe } from "../hd2d/folk3d/recipe.js";
 import { dressed } from "../hd2d/folk3d/companion.js";
 import { isStock, standIn } from "../hd2d/folk3d/stand-in.js";
+import { PLAIN_BEASTS, plainBeastOf } from "../plain-beasts";
 import { NAMED } from "./named.js";
 
 /** A creature of the bestiary -> its body. `kind:people` dresses one of the foes (foes.js) as one of the peoples
@@ -124,13 +125,14 @@ succubusincubus noble:demon
 vampire,count-of-the-long-night noble:vampire
 vampire-spawn,blood-courtier spy:vampire
 pale-thrall commoner:vampire
-zombie,hearthless-sire commoner:revenant
+zombie corpse:revenant
+hearthless-sire commoner:revenant
 ghoul,ghast,ditch-ghoul,crypt-gorger ghoul:revenant bald=1
-walker,riot-gear-walker,armoured-dead commoner:revenant skin=#9aa08a
-runner,screamer waster:revenant skin=#a8a490
+walker,riot-gear-walker,armoured-dead corpse:revenant skin=#9aa08a
+runner,screamer corpse:revenant skin=#a8a490
 bloater thug:revenant skin=#8a9a6a wide=1.4
 swollen-infected,hulking-infected,juggernaut-infected thug:revenant skin=#8a9272 wide=1.45 tall=1.15
-spore-host,fungal-shambler commoner:revenant skin=#a89a6a
+spore-host,fungal-shambler corpse:revenant skin=#a89a6a
 infected-hound,starved-pack-dog,feral-dog =dog skin=#7a6c5a fur=#4a4038
 infected-bear,zoo-escaped-bear,ravaged-grizzly =bear
 feral-pig,corpse-fed-boar,infected-boar,old-tusker =boar
@@ -159,7 +161,7 @@ rakshasa noble:beastfolk as=tiger
 grimlock waster:mutant
 deep-one,fish-folk tribalwarrior:sharkfolk skin=#5f7d68
 serpent-priest,serpent-folk,snake-folk priest:naga
-risen-dead commoner:revenant
+risen-dead corpse:revenant
 faceless-flyer,night-gaunt scout:birdfolk skin=#26242c hair=#1a1820
 tengu onmyoji skin=#b8382c hair=#f0ece4 top=#3a3a4a trim=#d8b050 fur=#26242c inner=#4a4650 add=kin:tengunose,kin:darkwings tall=1.08
 walker-snow,wendigo berserker:giantkin skin=#c4d4e2 hair=#eef4f8
@@ -734,6 +736,13 @@ const NATURES = [
   [/\b(?:shapes?|shades?|shadows?|spirits?|ghosts?|pale|mist|phantom)\b|\u{1F47B}/iu, "ghost"],
   [/\b(?:lights?|glow\w*|hum\w*)\b/iu, "will-o-wisp"],
 ];
+/** A party member or one of the town who is only an animal (lib/plain-beasts.ts). */
+function plainRole({ beast, name, fur }) {
+  const [body, long] = PLAIN_BEASTS[beast],
+    role = parsed(body);
+  return { ...role, col: { ...role.col, ...(fur ? { skin: fur } : {}) }, long, seed: 1 + (hash(name) % 900) };
+}
+
 /** The beast that goes with a tamer. pet: its name, then its family after a "~" (lib/tamed-beast.ts). Always a beast, never a person. */
 function petRole(pet) {
   const [name, family] = pet.split("~"),
@@ -828,6 +837,9 @@ function shapeOf(name, given) {
 const RUIN_KITS = new Set(["zombie_outbreak", "nuclear_winter", "drowned_world"]);
 /** What an outbreak's dead wear (folk3d/foes.js): everyday clothes of the town, dulled and bloodied. */
 const DEAD_KINDS = ["deadtee", "deadhood", "deadoffice", "deadwork", "deadcoat", "deadtee"];
+/** What a living hand would carry (parts of folk3d). */
+const HELD_THINGS =
+  /^extra:(?:sword|dirk|offdirk|scimitar|dao|jian|katana|great\w*|axe|hammer|mace|club|bat|pipe|baton|shockbaton|cleaver|spear|banner|\w*staff|bow|crossbow|rifle|hunting|shotgun|pistol|revolver|\w+gun|medkit|\w*shield)$/;
 /** Words for somebody alive, and for what is not. */
 const LIVING = /\b(?:m[ae]n|wom[ae]n|guy|fellow|lad|boy|girl|lady|youth|person)\b/i;
 const CORPSE =
@@ -844,6 +856,19 @@ const deadOf = (name, kit) =>
         )
       ? "revenant"
       : null;
+
+/** The dead of today's towns are its own people: what they wore the day they died, soaked and dulled, and empty hands.
+ *  Somebody the story described keeps their own clothes and is dead in them (`gone`, see bodyOf). */
+const townsDead = (who, seed) => ({
+  kind: /riot|armou?red/i.test(who.name ?? "") ? "deadriot" : DEAD_KINDS[seed % DEAD_KINDS.length],
+  race: "revenant",
+  seed,
+  size: who.size,
+  col: {},
+  ...(who.look ? { look: who.look, kit: "modern_day", gone: 1 } : {}),
+});
+/** Names of the walking dead, in a fight of today. */
+const WALKERS = /\b(?:zombies?|infected|undead|(?:walking|restless|risen) dead)\b/i;
 
 /** A creature of the player's asset packs: the one made for this name, else the one in place of its bestiary creature. */
 function modelRole(who) {
@@ -870,6 +895,8 @@ export function rolesFor(who) {
   const packed = modelRole(who);
   if (packed) return packed;
   if (who.pet) return petRole(who.pet);
+  const plain = plainBeastOf(who.png);
+  if (plain) return plainRole(plain);
   if (who.png) return isStock(who.png) || readRecipe(who.png) ? { party: who.png } : null;
   // an ally with neither a card sprite nor a picture is somebody made from their name (folk3d/companion.js)
   if (who.ally)
@@ -898,14 +925,8 @@ export function rolesFor(who) {
   }
   if (who.creature && !/^foe-/.test(who.creature)) {
     const c = shapeOf(who.name, who.creature) ?? CAST[who.creature];
-    // a zombie outbreak's dead are the town's own people: what they wore the day it began, torn, and empty hands
-    if (c?.race === "revenant" && kit === "modern_day" && !who.look)
-      return {
-        ...c,
-        kind: /riot|armou?red/i.test(who.name ?? "") ? "deadriot" : DEAD_KINDS[seed % DEAD_KINDS.length],
-        seed,
-        size: who.size,
-      };
+    if (c?.race === "revenant" && kit === "modern_day" && (!who.look || WALKERS.test(who.name ?? "")))
+      return townsDead(who, seed);
     // somebody the fight or the story describes is as described, in what their kind wears and carries
     const person = c && who.look && !c.beast && (!c.race || c.race === "revenant");
     return c
@@ -916,9 +937,12 @@ export function rolesFor(who) {
   // 2026-12-27: two of them stood there as skeletons)
   if (kit === "modern_day" && /\bghouls?\b/i.test(who.name ?? ""))
     who = { ...who, name: who.name.replace(/\bghouls?\b/gi, "retainer") };
+  if (kit === "modern_day" && WALKERS.test(who.name ?? "") && (!who.creature || /^foe-/.test(who.creature)))
+    if (who.creature || who.pictureless) return townsDead(who, seed);
   const said = FOLK[kit].slice(1).find(([, re]) => re.test(who.name ?? "")),
     known = said && kit !== "high_fantasy" ? null : byName(who.name);
   if (known && !(CAST[known].beast && who.creature)) {
+    if (kit === "modern_day" && CAST[known].kind === "corpse") return { ...townsDead(who, seed), col: CAST[known].col };
     // a "Sluice Guard" told in a grey coat wears it
     const person = who.look && !CAST[known].beast && !CAST[known].race;
     return { ...CAST[known], seed, size: who.size, ...(person ? { look: who.look, kit, col: {} } : {}) };
@@ -943,7 +967,7 @@ export function rolesFor(who) {
   const dead = deadOf(who.name ?? "", kit);
   if (dead)
     return {
-      kind: said?.[0] ?? (dead === "undead" ? "soldier" : "commoner"),
+      kind: said?.[0] ?? (dead === "undead" ? "soldier" : "corpse"),
       race: dead,
       ...(dead === "undead" ? { bare: 1 } : {}),
       seed,
@@ -972,6 +996,11 @@ export function bodyOf(role, q) {
   if (!FOES[role.kind]) return null;
   let p =
     (role.look && dressed(role.kit, role.look, (i) => foe(role.kind, role.seed + i))) || foe(role.kind, role.seed);
+  if (role.gone) {
+    p.face = { ...p.face, mark: "gore" };
+    p.parts = p.parts.filter((x) => !HELD_THINGS.test(x));
+    p.held = role.seed % 2 ? "lurch" : "shamble";
+  }
   if (role.race && PEOPLES[role.race])
     p = makeKin(p, role.race, dice(role.seed * 7 + 3), role.as ? { ...p, variant: role.as } : p);
   const { SLOT } = TAILOR;

@@ -131,6 +131,9 @@ export interface Hd2dTownOptions {
   lockSkill?: () => number;
   /** A building the story keeps shut, by its door's key: nobody goes in. */
   sealed?: (door: string) => boolean;
+  /** The walking dead of a dead city's streets reached the party; `n` stood close enough to join. Returns whether
+   *  the fight is being set (when not, they let the party be a while). */
+  onCaught?: (n: number) => boolean;
   onTalk?: (who: {
     kind: "stall" | "guard" | "person" | "child" | "company" | "indoors" | "guest";
     /** Somebody of the story, by name. */
@@ -140,6 +143,10 @@ export interface Hd2dTownOptions {
     /** Their work and what they are at just now (rounds.js). */
     job?: string;
     doing?: string;
+    /** How the drawn figure looks, in words: "a woman with black hair, in a blue kimono". */
+    looks?: string;
+    /** In a dead city (zombie towns): which survivor group the person is with, and how that group treats outsiders. */
+    group?: string;
     /** Indoors: they work there, they live there, and what the building is. */
     staff?: boolean;
     lives?: boolean;

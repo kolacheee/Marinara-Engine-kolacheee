@@ -8,7 +8,7 @@
 // place has is refused with the reason), and again when its world is read: one that does not fit (written
 // around the editor's route) is not applied at all, so a stored layer never makes a world unreadable or
 // breaks what the check keeps (one name per place).
-import { WORLD_ANIMAL_FIGURES, WORLD_PEOPLE_FIGURES } from "./animal-figures.js";
+import { WORLD_ANIMAL_FIGURES, WORLD_BEAST_FIGURES, WORLD_PEOPLE_FIGURES, worldBeastFigure } from "./animal-figures.js";
 import { worldMapFoesSchema } from "./dungeon-foe-schema.js";
 import { worldMapHasThings, worldMapThingShapes } from "./made-dungeon.js";
 import { z } from "zod";
@@ -121,7 +121,10 @@ export const placeFoes = z
 export type WorldPlaceFoes = NonNullable<z.infer<typeof placeFoes>>;
 
 /** The 3D figures a maker can choose for somebody. */
-export const WORLD_FIGURES = ["human", ...WORLD_PEOPLE_FIGURES, ...WORLD_ANIMAL_FIGURES] as [string, ...string[]];
+export const WORLD_FIGURES = ["human", ...WORLD_PEOPLE_FIGURES, ...WORLD_ANIMAL_FIGURES, ...WORLD_BEAST_FIGURES] as [
+  string,
+  ...string[],
+];
 
 export const worldEditsSchema = z
   .object({
@@ -147,6 +150,8 @@ export const worldEditsSchema = z
             note: promptSafeText(240).optional(),
             sells: placeSells,
             foes: placeFoes,
+            /** Nobody lives in this settlement any more, or somebody does again (Capability API 1.959). */
+            abandoned: z.boolean().optional(),
           })
           .strict(),
       )
@@ -183,6 +188,7 @@ export const worldEditsSchema = z
             note: promptSafeText(240).optional(),
             sells: placeSells,
             foes: placeFoes,
+            abandoned: z.boolean().optional(),
             culture: ref.optional(),
             prosperity: z.enum(WORLD_PROSPERITIES).optional(),
             /** A place kept when the world was grown again (reroll.ts): the seed and id it was first drawn from. */
@@ -233,7 +239,8 @@ export const worldEditsSchema = z
             /** No human figure is drawn for them: a dragon, or a voice in a machine. */
             noFigure: z.literal(true).optional(),
             /** Which 3D figure stands for them, in place of what their species and looks say: "human", a people
-             *  (`WORLD_PEOPLE_FIGURES`) or an animal in clothes (`WORLD_ANIMAL_FIGURES`; Capability API 1.955). */
+             *  (`WORLD_PEOPLE_FIGURES`) or an animal in clothes (`WORLD_ANIMAL_FIGURES`; Capability API 1.955)
+             *  or one that is only an animal (`WORLD_BEAST_FIGURES`; 1.961). */
             figure: z.enum(WORLD_FIGURES).optional(),
           })
           .strict(),
@@ -507,9 +514,12 @@ export const worldEditsSchema = z
 export type WorldEdits = z.infer<typeof worldEditsSchema>;
 
 /** The Capability API minor a shipped world's edits need: an older Engine refuses keys it does not know, and the world with
- *  them. 1.956 for when a game begins, 1.955 for the player's character, a figure chosen by hand, what a place sells and for who holds it, 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
+ *  them. 1.961 for an animal chosen as a figure, 1.960 for a park's look, 1.959 for an abandoned settlement, 1.956 for when a game begins, 1.955 for the player's character, a figure chosen by hand, what a place sells and for who holds it, 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
 export function worldEditsCapabilityMinor(edits: WorldEdits | null | undefined): number {
   const towns = edits?.towns ?? [];
+  if ([edits?.player, ...(edits?.addedPeople ?? [])].some((person) => worldBeastFigure(person?.figure))) return 961;
+  if (edits?.maps?.some((map) => map.look === "park")) return 960;
+  if ([...(edits?.places ?? []), ...(edits?.added ?? [])].some((place) => place.abandoned !== undefined)) return 959;
   if (edits?.begins) return 956;
   if (
     edits?.onlyMade ||
@@ -786,6 +796,8 @@ export function applyWorldEdits(
     if (edit.note) place.note = edit.note;
     if (edit.sells) place.sells = edit.sells;
     if (edit.foes) place.foes = edit.foes;
+    if (edit.abandoned === false) delete place.abandoned;
+    else if (edit.abandoned && place.rank !== undefined) place.abandoned = true;
   }
   const settlementsDepth = kit.layers.findIndex((layer) => layer.settlements);
   for (const add of edits!.added ?? []) {
@@ -807,6 +819,7 @@ export function applyWorldEdits(
       at: { x: add.at.x, y: add.at.y },
       culture: add.culture ?? parent?.culture ?? kit.cultures[0]?.id ?? world.places[0]?.culture ?? "",
       ...(settlement ? { size: kit.sizes[rank]!.id, rank, prosperity: add.prosperity ?? ("modest" as const) } : {}),
+      ...(settlement && add.abandoned ? { abandoned: true as const } : {}),
       tags: [...(add.tags ?? [])],
       ...(add.note ? { note: add.note } : {}),
       ...(add.sells ? { sells: add.sells } : {}),

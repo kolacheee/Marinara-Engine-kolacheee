@@ -84,7 +84,9 @@ export function GameCalendar({ chatId, turnKey }: { chatId: string; turnKey: str
                   <b className="text-white/85">
                     {t("game.calendar.entry", { day: each.day - data.from + 1, what: feast.name })}
                   </b>
-                  <span className="block text-white/50 first-letter:uppercase">{feast.what}</span>
+                  <span className="block text-white/50 first-letter:uppercase">
+                    {feast.away ? `${feast.away}: ${feast.what}` : feast.what}
+                  </span>
                 </span>
               </li>
             )),
