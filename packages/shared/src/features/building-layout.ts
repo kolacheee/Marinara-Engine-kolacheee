@@ -80,6 +80,8 @@ export interface BuildingPiece {
   flair?: string;
   /** How well a bought piece is made: fine or masterwork (absent: plain). */
   made?: string;
+  /** Broken by a raid or a forced lock: it gives nothing (no bed, store, lamp, comfort or lock) until mended. */
+  broken?: boolean;
   [more: string]: unknown;
 }
 /** A building's layout record: rooms by `floor:room` (the generated plan's floor and room ids) and, once the player has
@@ -271,7 +273,9 @@ export const buildingPieceStore = (type: string) => STORE_PIECE.find(([re]) => r
 const LAMP_PIECE = /candlestand|brazier|lamp|lantern|sconce|chandelier/i;
 const DECOR_PIECE = /^(?:flair\w+|hanging|rug)$/i;
 
-const piecesOf = (layout: BuildingLayout | undefined) => layout?.floors?.flatMap((f) => f.props.map((p) => ({ ...p, f: f.f }))) ?? null;
+// a broken piece counts for nothing until it is mended (build mode, damage and loss)
+const piecesOf = (layout: BuildingLayout | undefined) =>
+  layout?.floors?.flatMap((f) => f.props.filter((p) => !p.broken).map((p) => ({ ...p, f: f.f }))) ?? null;
 /** The beds the arranged building holds, or null when it has never been arranged (the building's own count stands). */
 export function buildingLayoutBeds(layout: BuildingLayout | undefined): number | null {
   const all = piecesOf(layout);
@@ -332,3 +336,27 @@ export function buildingWallsDue(layout: BuildingLayout | undefined, today: numb
   if (!layout.wallsPending.length) delete layout.wallsPending;
   return true;
 }
+
+// ---------- damage and loss (design "More that build mode covers"): a raid or a forced lock breaks pieces ----------
+/** What mending a broken piece costs: a quarter of its price new, at its make. */
+export const buildingPieceMendPrice = (type: string, w: number, h: number, made: string | undefined, dayFood: number) =>
+  Math.max(1, Math.round(buildingPiecePrice(type, w, h, (BUILDING_PIECE_QUALITIES as readonly string[]).includes(made ?? "") ? (made as BuildingPieceQuality) : "plain", dayFood) / 4));
+/** Pieces in an arranged building that can break: furniture the party can move (not fixtures, rugs or drawn decor). */
+const breakable = (p: BuildingPiece) => !p.broken && !p.walk && buildingPieceMovable(p.type) && !/^room/.test(p.type);
+/** Breaks up to `n` pieces, those matching `first` before the rest, picked by `roll` (0-1 by index); returns their kinds.
+ *  A building that was never arranged has no pieces on record and loses none. */
+export function buildingLayoutBreak(layout: BuildingLayout | undefined, n: number, roll: (i: number) => number, first?: RegExp): string[] {
+  const all = layout?.floors?.flatMap((f) => f.props.filter(breakable)) ?? [];
+  const order = [...(first ? all.filter((p) => first.test(p.type)) : []), ...all.filter((p) => !first?.test(p.type)).sort((a, b) => all.indexOf(a) - all.indexOf(b))];
+  const out: string[] = [];
+  for (let i = 0; i < n && order.length; i++) {
+    const k = first && first.test(order[0]!.type) ? 0 : Math.floor(roll(i) * order.length) % order.length;
+    const [p] = order.splice(k, 1);
+    p!.broken = true;
+    out.push(p!.type);
+  }
+  return out;
+}
+/** Broken pieces in a layout. */
+export const buildingLayoutBroken = (layout: BuildingLayout | undefined) =>
+  layout?.floors?.reduce((n, f) => n + f.props.filter((p) => p.broken).length, 0) ?? 0;
