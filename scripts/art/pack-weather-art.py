@@ -9,7 +9,8 @@
 # Writes packages/client/public/images/overworld-weather/weather.png and weather.json
 # ({"version", "cell": 48, "frames": {name: [x, y, w, h]}}). The fog tile (fog-f0..f3) is left out: it failed
 # its critic, and the overworld draws fog from the clouds and the fog edges instead. The 24 px icon-* frames
-# (part E) are the map's "weather here" badge.
+# (part E) are the map's "weather here" badge. The six space weathers' icons (2027-01-02, drawn by hand in the
+# same palette) live in scripts/art/space-weather-icons/ and are packed in too.
 # ──────────────────────────────────────────────
 import json
 import os
@@ -19,6 +20,7 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 OUT = os.path.join(ROOT, "packages", "client", "public", "images", "overworld-weather")
+EXTRA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "space-weather-icons")
 LEFT_OUT = {"fog-f0", "fog-f1", "fog-f2", "fog-f3"}
 WIDTH = 1024
 
@@ -33,6 +35,10 @@ def main() -> None:
         if name.endswith(".png") and name[:-4] not in LEFT_OUT
     )
     images = {name: Image.open(os.path.join(source, f"{name}.png")).convert("RGBA") for name in names}
+    for name in sorted(os.listdir(EXTRA)):
+        if name.endswith(".png"):
+            images[name[:-4]] = Image.open(os.path.join(EXTRA, name)).convert("RGBA")
+    names = sorted(images)
     # Tallest first on shelves, a pixel apart so no frame bleeds into the next when drawn scaled.
     order = sorted(names, key=lambda name: (-images[name].height, name))
     frames: dict[str, list[int]] = {}
