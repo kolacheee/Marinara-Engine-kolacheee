@@ -311,7 +311,7 @@ export function createCompanyTalk(db: DB) {
       if (!game) return new GameRouteRefusal(404, { error: "Game not found." });
       const { meta, replies } = game;
       if (meta.gameActiveState === "combat")
-        return new GameRouteRefusal(409, { error: "Not in the middle of a fight." });
+        return new GameRouteRefusal(409, { error: "You can't do this during a fight." });
       const captives = captivesOf(meta);
       const away = new Set(
         gameReservesFromMetadata(meta)
