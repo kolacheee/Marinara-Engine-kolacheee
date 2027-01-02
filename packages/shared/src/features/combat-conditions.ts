@@ -121,8 +121,15 @@ export function combatWeatherEffects(weather?: CombatWeather) {
 const SPACE_HARM: Partial<Record<WeatherType, number>> = { solar_flare: 10, radiation: 6, debris_shower: 4 };
 /** Words that put a fight outside the hull: in space only these leave anybody in its weather. */
 const OUT_IN_SPACE =
-  /\b(?:space[ -]?walk(?:s|ing)?|EVA|on the (?:outer )?hull|outer hull|hull (?:plating|exterior)|outside the (?:ship|station|hull|airlock)|open vacuum|(?:vac|void|pressure|space)[ -]?suits?|untethered|mag(?:netic|-)? ?boots)\b/iu;
-export const toldOutInSpace = (text: string | undefined): boolean => !!text && OUT_IN_SPACE.test(text);
+  /\b(?:space[ -]?walk(?:s|ing)?|on the (?:outer )?hull|outer hull|hull (?:plating|exterior)|outside the (?:ship|station|hull|airlock)|open vacuum|(?:vac|void|pressure|space)[ -]?suits?|untethered|mag(?:netic|-)? ?boots)\b/iu;
+/** (in capitals only: somebody called Eva is no spacewalk) */
+const EVA = /\bEVAs?\b/u;
+export const toldOutInSpace = (text: string | undefined): boolean =>
+  !!text && (OUT_IN_SPACE.test(text) || EVA.test(text));
+/** Words only a walk in open space has, not a suit worn on a moon or a ship standing on its landing field. */
+const SPACE_WALK =
+  /\b(?:space[ -]?walk(?:s|ing)?|(?:on|along|across|over) the (?:\p{L}+ )?hull|hull plating|open vacuum|untethered)\b/iu;
+export const toldSpaceWalk = (text: string | undefined): boolean => !!text && (SPACE_WALK.test(text) || EVA.test(text));
 /** What an exposed fighter with this much health loses to the weather as a round turns; 0 for none. */
 export function weatherHarm(weather: CombatWeather | undefined, maxHp: number): number {
   const { harmPercent } = combatWeatherEffects(weather);

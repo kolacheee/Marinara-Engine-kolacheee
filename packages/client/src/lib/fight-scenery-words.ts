@@ -2,6 +2,7 @@ import {
   isSpaceWeather,
   lastGamePlace,
   toldOutInSpace,
+  toldSpaceWalk,
   worldSceneForPlace,
   worldSceneLike,
   type WorldBattlefields,
@@ -89,7 +90,12 @@ export function toldFightScene(
 ): { environment: string | undefined; words: string; place?: string } {
   const place = lastGamePlace(replies)?.name ?? "";
   const words = opening.replace(/\[[^\]]*\]/gu, " ").replace(/\s+/gu, " ");
-  const word = worldSceneForPlace(fields, undefined, place) ?? worldSceneForPlace(fields, undefined, words, place);
+  const walked =
+    fields.scenes.some((one) => one.like === "spaceship" && one.label !== one.like) &&
+    (toldSpaceWalk(place) || toldSpaceWalk(words));
+  const word = walked
+    ? "spaceship"
+    : (worldSceneForPlace(fields, undefined, place) ?? worldSceneForPlace(fields, undefined, words, place));
   return {
     environment: worldSceneLike(fields, word) ?? (inTown ? "city" : undefined),
     words: `${place}. ${words}`,

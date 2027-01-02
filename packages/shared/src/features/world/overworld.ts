@@ -699,7 +699,7 @@ export function worldWalkText(game: GameWorld, walk: WorldWalk, met = false): st
     return `On the overworld, the party has walked about the country around ${name(walk.from)} (${trip}) and is back in ${name(walk.to)}. It set out for no other place. The Engine has already counted that time. Say in a sentence that it is back, go on in ${name(walk.to)}. Do not record that time again.`;
   return walk.from === walk.to
     ? `On the overworld, the party has travelled out from ${name(walk.from)} and back (${trip}). The Engine has already counted that time. Describe how the trip went and what the party finds back in ${name(walk.to)}. Do not record those days again.${nights}`
-    : `On the overworld, the party has travelled from ${name(walk.from)} to ${name(walk.to)} (${trip}). The Engine has already counted that time. Describe the end of the journey and the arrival in ${name(walk.to)}. Do not record those days again.${nights}${
+    : `On the overworld, the party has travelled from ${name(walk.from)} to ${name(walk.to)} (${trip}). The Engine has already counted that time. The scene of the last reply lies that far back: do not go on with it, answer its offers or tell the trip a second time. Describe the end of the journey and the arrival in ${name(walk.to)}. Do not record those days again.${nights}${
         // The map already has the party there: a roadside place named for the fight would leave the story somewhere
         // else (playtest, 2026-12-22: a walk home met foes in "Drenmar Wood", and the company pane stayed there).
         met
