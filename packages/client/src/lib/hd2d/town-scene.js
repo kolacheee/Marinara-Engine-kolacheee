@@ -1980,8 +1980,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
             geo('boat_b', new THREE.CylinderGeometry(.2, .2, .62, 10).rotateZ(Math.PI / 2).rotateY(hz ? 0 : Math.PI / 2), new THREE.Matrix4().makeTranslation(x + .5 + (hz ? .3 : inX * .3), g0 + .2, y + .5 + (hz ? inZ * .3 : .3))); continue; }
           HOLD.gates.push({ x: x + .5 + inX * 1.2, z: y + .5 + inZ * 1.2, hz, c });   // a way in: drums either side, the watch inside
           for (const e of [-.42, .42]) geo('boat_b', new THREE.CylinderGeometry(.2, .2, .62, 10), new THREE.Matrix4().makeTranslation(x + .5 + (hz ? e : 0), .31 + hAt(x + .5, y + .5), y + .5 + (hz ? 0 : e)));
-          if (c.temper === 'raiders') for (const e of [-.62, .62]) { const px = x + .5 + (hz ? e : 0), pz = y + .5 + (hz ? 0 : e), g0 = hAt(px, pz);   // raiders fly red rags on poles at their gate
-            cube('iron', px - .03, g0, pz - .03, px + .03, g0 + 2.3, pz + .03, 8, 8, ''); cube('boat_r', hz ? px : px - .01, g0 + 1.75, hz ? pz - .01 : pz, hz ? px + .01 + .5 * Math.sign(e) : px + .01, g0 + 2.25, hz ? pz + .01 : pz + .5 * Math.sign(e), 16, 16, ''); }
+          if (c.temper === 'raiders') { const g0 = hAt(x + .5, y + .5), cx = x + .5, cz = y + .5, P2 = (e) => [cx + (hz ? e : 0), cz + (hz ? 0 : e)];   // a raiders' gate: a scrap arch of
+            for (const e of [-.66, .66]) { const [px, pz] = P2(e); cube('iron', px - .05, g0, pz - .05, px + .05, g0 + 2.4, pz + .05, 8, 8, ''); }   // posts, a bar across hung with red
+            const [ax, az] = P2(-.7), [bx, bz] = P2(.7); cube('roof_terra', Math.min(ax, bx) - .04, g0 + 2.3, Math.min(az, bz) - .04, Math.max(ax, bx) + .04, g0 + 2.42, Math.max(az, bz) + .04, 16, 16, '');   // rags and a tyre, tyres
+            for (const e of [-.42, -.14, .2, .46]) { const [px, pz] = P2(e), L = .5 + ((e * 37 + x) % .3 + .3) % .3; cube('boat_r', px - (hz ? .1 : .012), g0 + 2.3 - L, pz - (hz ? .012 : .1), px + (hz ? .1 : .012), g0 + 2.3, pz + (hz ? .012 : .1), 16, 16, ''); }   // burning
+            geo('dark', new THREE.TorusGeometry(.2, .08, 6, 12).rotateY(hz ? 0 : Math.PI / 2), new THREE.Matrix4().makeTranslation(cx, g0 + 1.95, cz));   // beside it:
+            const [tx, tz] = P2(1.15); for (let k = 0; k < 3; k++) geo('dark', new THREE.TorusGeometry(.22, .09, 6, 12).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(tx, g0 + .09 + k * .17, tz));   // the road
+            for (let f = 0; f < 3; f++) geo('lamp', new THREE.ConeGeometry(.09 - f * .015, .3 + f * .06, 5), new THREE.Matrix4().makeTranslation(tx + (f - 1) * .06, g0 + .62 + f * .03, tz + (f % 2 ? .04 : -.04)));   // is theirs
+            solids.push([tx - .3, tz - .3, tx + .3, tz + .3]); if (!day) addLight(tx, 1, tz, 2, 4, 0xff7a2a, 1); }
           continue; }
         if (!OPENK.has(k) || nearDoor(x + .5, y + .5, .62)) continue;   // never across a door
         const g0 = hAt(x + .5, y + .5), [x0, z0, x1, z1] = hz ? [x, y + .08, x + 1, y + .92] : [x + .08, y, x + .92, y + 1];
