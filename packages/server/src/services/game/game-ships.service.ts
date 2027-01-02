@@ -64,7 +64,7 @@ import {
   shipFurniturePiece,
   SHIP_CHARACTER_MAX,
   shipCharacterOf,
-  shipFigureheadWord,
+  shipFigureheadKind,
   shipLogFromMetadata,
   shipLogWith,
   shipCargoTaken,
@@ -380,7 +380,7 @@ export function createGameShips(db: DB) {
             };
           }),
           character: shipCharacterOf(ship),
-          figureheadWord: shipFigureheadWord(hull.line),
+          figureheadKind: shipFigureheadKind(hull.line),
           log: (shipLogFromMetadata(meta)[ship.id] ?? []).slice(-10),
           mends,
           mendsHeld: stacks

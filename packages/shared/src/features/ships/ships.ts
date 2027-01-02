@@ -297,7 +297,7 @@ const holds = (name: string, word: string) => wordsIn(name).includes(wordsIn(wor
 
 /** Names that only speak of a ship (a deed, a berth, a ticket): not a ship the party owns. */
 const NOT_A_SHIP =
-  /\b(?:tug of war|pole|ticket|passage|berth|fare|pass|model|toy|bottle|figurine|painting|map|chart|plans?|blueprints?|deed to a|parts?|kit|fuel|oil|rations?|manifest|log)\b/iu;
+  /\b(?:tug of war|pole|ticket|passage|berth|fare|pass|model|toy|bottle|figurine|painting|map|chart|plans?|blueprints?|deed to a|parts?|kit|fuel|oil|rations?|manifest|log|arrays?|drones?|tools?|modules?|launchers?|(?:plasma|laser|torch|wire|bolt|glass|rope|ice) cutters?)\b/iu;
 
 /** The hull class an item's name is of, in a setting's line: the largest class a word of its name names (a "Pirate
  *  frigate" is a frigate), or undefined when the name is no ship of this line. A "Ship's deed" or "Courier ship" is a
