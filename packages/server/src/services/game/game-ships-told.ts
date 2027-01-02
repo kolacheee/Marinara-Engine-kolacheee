@@ -4,6 +4,11 @@
 // back as they were before the reply it replaces, so a retold mine never strikes twice.
 // ──────────────────────────────────────────────
 import {
+  createInventoryTagRegex,
+  parseInventoryTagBody,
+  shipHullFromName,
+  shipLineOf,
+  shipOfHullMeter,
   applyGameInventoryOps,
   gameShipFightFromMetadata,
   rollDieSecurely,
@@ -27,7 +32,10 @@ export async function settleShipToldInTurn(db: DB, chatId: string, content: stri
   const chats = createChatsStorage(db);
   // only games with a ship are touched
   const meta = readMetadata((await chats.getById(chatId))?.metadata);
-  if (!shipsFromMetadata(meta).length) return;
+  if (!shipsFromMetadata(meta).length) {
+    await shipOfTheStory(db, chatId, content, meta);
+    return;
+  }
   await prizeAfterBoarding(db, chatId, content, meta);
   await chats.patchMetadata(chatId, (current) => {
     let ships = shipsFromMetadata(current);
@@ -64,6 +72,33 @@ export async function settleShipToldInTurn(db: DB, chatId: string, content: stri
       ...(changed ? { gameShips: ships } : {}),
       ...(lines.length ? { gameActsPending: { ...pending, lines: [...pending.lines, ...lines].slice(-60) } } : {}),
     };
+  });
+}
+
+/** The ship a game's own hull meter is for goes into the bags when the Game Master left it out: without it the party
+ *  owned a tug on paper and had no route to anywhere. Once a game, so a ship lost later stays lost. */
+async function shipOfTheStory(db: DB, chatId: string, content: string, meta: Record<string, unknown>) {
+  if (meta.gameStoryShipGiven || !meta.gameWorldKit || Array.isArray(meta.gameShips)) return;
+  const line = shipLineOf(meta.gameWorldKit as Parameters<typeof shipLineOf>[0]);
+  const ship = shipOfHullMeter(meta, line);
+  if (!ship) return;
+  // the reply may put it there itself; its tags are carried out later
+  const told = [...content.matchAll(createInventoryTagRegex())].some((match) => {
+    const tag = parseInventoryTagBody(match[1] ?? "");
+    return tag?.action === "add" && tag.items.some((name) => shipHullFromName(name, line));
+  });
+  const book = told ? null : await loadGameInventoryItemBook(db, { chatId }, "game-master");
+  await commitGameInventoryChange(db, chatId, (stacks, current) => {
+    const keep = { stacks, journal: [], value: null, metadata: { gameStoryShipGiven: true } };
+    if (told || current.gameStoryShipGiven) return keep;
+    const added = applyGameInventoryOps(
+      stacks,
+      [{ op: "add", name: ship, count: 1, log: true }],
+      undefined,
+      book ?? undefined,
+      rollDieSecurely,
+    );
+    return added.results.every((result) => result.ok) ? { ...keep, stacks: added.stacks } : keep;
   });
 }
 

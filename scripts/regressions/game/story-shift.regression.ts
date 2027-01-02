@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   STORY_SHIFT_MINUTES,
   gameToldRemovals,
+  ownFoodEaten,
+  storyFarOut,
   storyFoodLost,
   storyClockLag,
   toldBesideRest,
@@ -344,3 +346,11 @@ const clinic =
 assert.equal(storyClockLag(clinic, { hour: 1, minute: 19 }), 281);
 assert.equal(storyClockLag(clinic.replace("— 06:00", ""), { hour: 1, minute: 19 }), 0);
 assert.equal(storyNewDayLag(slept, { day: 1, hour: 15, minute: 40 }, { day: 2, hour: 1, minute: 19 }), 341);
+// Food the party uses from its bags is a meal; food it sells or throws away is none.
+const packEaten = '[inventory: action="remove" item="Trail rations" count="1"]';
+assert.equal(ownFoodEaten(`A fine breakfast of hard biscuit. ${packEaten}`, "I use my Trail rations."), true);
+assert.equal(ownFoodEaten(`The smith takes them in trade. ${packEaten}`, "I trade him the rations."), false);
+assert.equal(ownFoodEaten("You sit down by the fire.", "I eat."), false);
+assert.ok(storyFarOut("Two days on, you are still a week from any station."));
+assert.ok(storyFarOut("The Larkspur drifts on through the deep dark."));
+assert.equal(storyFarOut("You spend two days at the dock."), undefined);

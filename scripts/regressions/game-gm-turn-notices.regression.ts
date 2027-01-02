@@ -14,7 +14,7 @@ import assert from "node:assert/strict";
 
 import { applyGameInventoryTags, readResolvedInventoryTags } from "../../packages/shared/src/index.js";
 import { buildGmFormatReminder } from "../../packages/server/src/services/game/gm-prompts.js";
-import { gmTurnNotices } from "../../packages/server/src/services/game/gm-turn-notices.js";
+import { gmFirstReplyNotice, gmTurnNotices } from "../../packages/server/src/services/game/gm-turn-notices.js";
 
 const known = ["Torch", "Everburning Torch", "Potion of Healing", "Rope, hempen (50 feet)"];
 
@@ -125,6 +125,16 @@ assert.deepEqual(gmTurnNotices({ playerMessage: "   ", knownItems: known, heldIt
     "add Bread ok",
     "give Bread none-held",
   ]);
+}
+
+// The first reply hears once more who the player asked to travel with.
+{
+  const asked = gmFirstReplyNotice("My crew: Dov [pilot] and Imani.", []);
+  assert.match(asked ?? "", /Dov +pilot +and Imani/);
+  assert.match(asked ?? "", /up to 3 people/);
+  assert.match(gmFirstReplyNotice("My crew: Dov.", ["Ada", "Ben"]) ?? "", /one person/);
+  assert.equal(gmFirstReplyNotice("My crew: Dov.", ["Ada", "Ben", "Cy"]), null);
+  assert.equal(gmFirstReplyNotice(null, []), null);
 }
 
 console.log("An item nobody carries is said as this turn's fact, and an add made only to hand on is refused.");

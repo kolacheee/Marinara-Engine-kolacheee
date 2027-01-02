@@ -1,6 +1,13 @@
 import { useMemo, type ReactNode } from "react";
 import { Map as MapIcon } from "lucide-react";
-import { worldStandsOff, worldSites, worldTrip, type GameWorld, type WorldTravelMeans } from "@marinara-engine/shared";
+import {
+  worldStandsOff,
+  worldSites,
+  worldTrip,
+  worldTripInShipWeather,
+  type GameWorld,
+  type WorldTravelMeans,
+} from "@marinara-engine/shared";
 import { forecastWords, overworldForecast } from "../overworld-weather";
 import { useOverworld } from "../../../hooks/use-game";
 import { useChat } from "../../../hooks/use-chats";
@@ -43,10 +50,16 @@ export function MapPage({
       .filter((place) => place.rank !== undefined || sites.has(place.id))
       .map((place) => ({
         place,
-        days: place.id === here ? -1 : here ? (worldTrip(world, here, place.id, means)?.days ?? Infinity) : 0,
+        days:
+          place.id === here
+            ? -1
+            : here
+              ? (worldTripInShipWeather(world.kit, worldTrip(world, here, place.id, means), overworld?.shipWeather)
+                  ?.days ?? Infinity)
+              : 0,
       }))
       .sort((a, b) => a.days - b.days || a.place.name.localeCompare(b.place.name));
-  }, [here, overworld?.hidden, overworld?.means, world]);
+  }, [here, overworld?.hidden, overworld?.means, overworld?.shipWeather, world]);
   const show = (id: string | null) => {
     useGameMenuStore.setState({ page: null, showPlace: id ?? "" });
     onShowRegion?.();

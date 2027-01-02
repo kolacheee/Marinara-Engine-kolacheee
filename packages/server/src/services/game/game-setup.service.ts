@@ -1014,6 +1014,13 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       gameInitialMapFallback: null,
       gamePreviousSessionSummaries: [],
       gameStoryArc: null,
+      // Read once more by the first reply: a crew the player asked for joins in it (turn-notices.ts).
+      gameStartAsked: gameStory
+        ? null
+        : [setupConfig.playerGoals, preferences]
+            .filter((text) => text?.trim())
+            .join("\n")
+            .slice(0, 3000) || null,
       gamePlotTwists: [],
       gameDialogueChatId: null,
       gameCombatChatId: null,

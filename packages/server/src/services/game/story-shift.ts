@@ -507,6 +507,15 @@ export function storyMealTold(content: string): boolean {
     );
 }
 
+/** The words that put the party far from any port although the map has it at the dock: days told out there are eaten from
+ *  the bags ("a week from any station", two days told, and nobody was hungry: space playtest N111, 2027-01-02). */
+export function storyFarOut(content: string): string | undefined {
+  const prose = content.replace(/\[[^\]]*\]/g, " ");
+  return /\b(?:hours?|days?|weeks?|months?|far|light-?years?) (?:away )?from (?:any|the nearest|every) (?:\w+ )?(?:station|port|dock|harbou?r|settlement|colony|town|village|land|shore|coast)\b|\b(?:drift(?:s|ing)?|adrift|becalmed)\b[^.!?\n]{0,40}\b(?:in|through|on|upon) (?:the )?(?:deep|open|empty|outer)\b/iu.exec(
+    prose,
+  )?.[0];
+}
+
 /** Whether a reply takes food from the bags because it is eaten: the player used it, or the reply tells a meal ("a fine
  *  breakfast of hard biscuit"). A party that used its rations stayed hungry (Turn-Based playtest N110, 2027-01-02). */
 export function ownFoodEaten(content: string, asked: string | null | undefined): boolean {
