@@ -35,6 +35,7 @@ import {
   WORLD_FURNITURE,
   layOutInterior,
   worldBuildingHasRooms,
+  worldPlaceUnasked,
   WEATHER_TYPES,
   WORLD_PEOPLE_ARCHETYPES,
   WORLD_PEOPLE_TEMPERS,
@@ -241,7 +242,9 @@ export function storyNamesOf(game: GameWorld) {
   };
   const onFoot = worldTravelMeans(game.kit, []);
   return {
-    places: game.world.places.map((place) => {
+    /** Nobody has written yet what this world is: it still has its setting kit's general description. */
+    ...(game.brief.premise === game.kit.summary ? { unwritten: true } : {}),
+    places: game.world.places.filter((place) => !worldPlaceUnasked(game, place)).map((place) => {
       const parent = byId.get(place.parentId ?? "");
       const walk = worldTrip(game, game.world.startId, place.id, onFoot)?.days;
       return {

@@ -90,6 +90,8 @@ export interface GmPromptContext {
   sessionSummaries: SessionSummary[];
   sessionNumber: number;
   partyNames: string[];
+  /** Those of them who are animals and nothing more, and have no lines. */
+  partyAnimals?: string[];
   partyCards?: Array<{ name: string; card: string }>;
   playerName: string;
   playerCard?: string | null;
@@ -2110,6 +2112,7 @@ export function buildGmFormatReminder(
     | "gameTime"
     | "map"
     | "partyNames"
+    | "partyAnimals"
     | "playerName"
     | "playerBagName"
     | "startingGearWaiting"
@@ -2237,6 +2240,7 @@ export function buildGmFormatReminder(
     rulesetResolution?.kind === "dice-sum" && rulesetResolution.dice.count === 1 && rulesetResolution.dice.sides === 20;
 
   const partyNames = normalizePromptTextList(ctx.partyNames);
+  const voices = partyNames.filter((name) => !ctx.partyAnimals?.includes(name));
   const hasParty = partyNames.length > 0;
   // No character of the player's own: the party is who the player plays.
   const partyDirected = ctx.playerIsParty === true && hasParty;
@@ -2456,13 +2460,11 @@ export function buildGmFormatReminder(
       ``,
       `EXAMPLE:`,
       `Rain needles the broken shrine roof.`,
-      hasParty
-        ? `[${partyNames[0]}] [main] [worried]: "We should move. Now."`
+      voices.length
+        ? `[${voices[0]}] [main] [worried]: "We should move. Now."`
         : `[Guide] [main] [worried]: "We should move. Now."`,
       ...(partyDirected || dmWrites
-        ? [
-            `[${partyNames[1] ?? partyNames[0] ?? "Guide"}] [main] [amused]: "You say that every time the wind changes."`,
-          ]
+        ? [`[${voices[1] ?? voices[0] ?? "Guide"}] [main] [amused]: "You say that every time the wind changes."`]
         : [
             `[${ctx.playerName ?? "Player"}] [main] [amused]: You remind him that he says that every time the wind changes.`,
           ]),
@@ -2499,7 +2501,7 @@ export function buildGmFormatReminder(
       lines.push(
         ``,
         `PARTY:`,
-        `You also play ${partyNames.join(", ")}. They should naturally converse with each other from time to time. Party members know only what they have seen, heard, inferred, or been told. There is a hard GM/PARTY information boundary: party dialogue must never reveal or hint at hidden arcs, plot twists, unrevealed motives, plans, encounter scripting, or any other GM-only/meta knowledge unless they learned it in-world. No spoilers, overguiding, or meta leakage.`,
+        `You also play ${partyNames.join(", ")}. ${voices.length ? `They should naturally converse with each other from time to time${voices.length < partyNames.length ? `, except ${partyNames.filter((name) => !voices.includes(name)).join(" and ")}, who cannot speak` : ""}. ` : "They are animals and cannot speak. "}Party members know only what they have seen, heard, inferred, or been told. There is a hard GM/PARTY information boundary: party dialogue must never reveal or hint at hidden arcs, plot twists, unrevealed motives, plans, encounter scripting, or any other GM-only/meta knowledge unless they learned it in-world. No spoilers, overguiding, or meta leakage.`,
       );
     if (T && ctx.addressMode === "party") {
       lines.push(

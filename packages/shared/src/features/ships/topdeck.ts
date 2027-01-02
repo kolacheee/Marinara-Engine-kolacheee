@@ -7,10 +7,10 @@ import type { WorldFurniture, WorldInterior } from "../world/interior.js";
 import { shipBelongings, type ShipBelonging } from "./belongings.js";
 import { shipHullClass, type GameShip } from "./ships.js";
 
-/** What a hand does at a fitting: steers, works the sails, keeps watch, serves the guns, works the anchor, minds the
- *  engine, watches the scopes, keeps the radio, or commands. */
+/** What a hand does at a fitting: steers, works the sails, pulls an oar, keeps watch, serves the guns, works the
+ *  anchor, minds the engine, watches the scopes, keeps the radio, or commands. */
 export type ShipWorkPost =
-  "helm" | "sails" | "lookout" | "guns" | "anchor" | "engine" | "sensors" | "comms" | "command";
+  "helm" | "sails" | "oars" | "lookout" | "guns" | "anchor" | "engine" | "sensors" | "comms" | "command";
 
 export type ShipFittingKind =
   | "mast"
@@ -26,6 +26,11 @@ export type ShipFittingKind =
   | "station"
   | "captain_chair"
   | "perch"
+  // steering without a wheel: a longship's steering oar over the starboard quarter, a junk's or a dhow's tiller; a
+  // longship's rowers each on their sea chest with an oar out through the strake
+  | "steeringoar"
+  | "tiller"
+  | "oarbench"
   // what the crew lives with on deck: the compass by the wheel, the bell, the drinking cask, a bench, the hen coop, stern
   // lanterns, pin rails at the masts, lifebuoys and deck chairs on a steamer, a brazier and a tarp on a scrap craft, a
   // drinks station on a bridge
@@ -66,6 +71,12 @@ export interface ShipTopDeck extends WorldInterior {
   /** What the ship is at its bow: the deck narrows to it, the bow at the east. */
   kind: "sail" | "steam" | "scrap" | "space";
   belongings: ShipBelonging[];
+  /** The ship's line (ships.ts), for the shape of its hull: a longship's tall stem and stern post, a junk's high stern. */
+  line: string;
+  /** Decks raised above the waist (the owner 2027-01-02: "add verticality to ships so they look like actual ships"): the
+   *  quarterdeck at the stern and the forecastle at the bow, each over whole columns `x0`..`x1`, `rise` cells up (a
+   *  storey is about 1.3), reached by the stairs: waist cells by its edge that climb toward it. */
+  raised: Array<{ x0: number; x1: number; rise: number; stairs: Array<{ x: number; y: number }> }>;
 }
 
 const SAIL_LINES = new Set(["sail", "longship", "dhow", "eastern"]);
@@ -151,6 +162,27 @@ export function shipTopDeck(ship: GameShip): ShipTopDeck {
   const names: string[] = [];
   const open: boolean[] = [];
 
+  // a sailing ship stands up at both ends: the quarterdeck over the captain's cabin aft, where the wheel is, and the
+  // forecastle forward, each up a broad stair from the waist (a longship is open from stem to stern; a junk's stern
+  // stands highest, a dhow has its poop aft only)
+  const raised: ShipTopDeck["raised"] = [];
+  if (kind === "sail" && hull.line !== "longship") {
+    const stairRows = [mid - 1, mid, mid + 1];
+    const qd = { x0: 1, x1: 4, rise: hull.line === "eastern" ? 1 : 0.75, stairs: stairRows.map((y) => ({ x: 5, y })) };
+    raised.push(qd);
+    if (hull.line !== "dhow")
+      raised.push({ x0: bowX - 1, x1: length, rise: 0.6, stairs: stairRows.map((y) => ({ x: bowX - 2, y })) });
+  }
+  // a steamer or a motor ship has a raised forecastle too (a well deck between it and the bridge); a scrap raft does not
+  if (kind === "steam")
+    raised.push({
+      x0: bowX - 1,
+      x1: length,
+      rise: 0.6,
+      stairs: [mid - 1, mid, mid + 1].map((y) => ({ x: bowX - 2, y })),
+    });
+  for (const r of raised) for (const st of r.stairs) take(st.x, st.y);
+
   if (kind === "space") {
     // the bridge: the helm forward under the viewports, the captain's chair behind it, a station each side; a drinks
     // station and a bench aft, where the watch off duty sits
@@ -173,15 +205,39 @@ export function shipTopDeck(ship: GameShip): ShipTopDeck {
     open.push(true);
     // guns down both sides (a gunner's room inboard of each), in every other column between the stern and the bow
     const gunColumns: number[] = [];
-    if (kind === "sail") {
+    // a longship is rowed and carries no guns: its rowers sit on their sea chests down both sides, an oar each
+    const rowed = hull.line === "longship";
+    if (kind === "sail" && rowed) {
+      for (let x = 3; x <= bowX - 1; x += 2) {
+        fit(x, first, "oarbench", { post: "oars", face: "n" });
+        fit(x, last, "oarbench", { post: "oars", face: "s" });
+      }
+      // the steering oar over the starboard quarter (the near side, facing the bow), the steersman inboard of it
+      fit(2, last, "steeringoar", { post: "helm", face: "s", stand: { x: 2, y: last - 1 } });
+      const mx = Math.floor(length / 2) - 2;
+      fit(mx, mid, "mast", { post: "sails", stand: { x: mx, y: mid - 1 } });
+      take(mx, mid + 1);
+      put(bowX - 2, mid, "barrel");
+      take(bowX - 2, mid);
+      fitFirst(
+        [
+          [doorX + 1, mid + 2],
+          [doorX - 1, mid + 2],
+        ],
+        "scuttlebutt",
+      );
+    } else if (kind === "sail") {
       const guns = size * 2;
       for (let x = 5, n = 0; x < bowX - 1 && n < guns; x += 2, n++) gunColumns.push(x);
       for (const x of gunColumns) {
         fit(x, first, "cannon", { post: "guns", face: "n", stand: { x, y: first + 1 } });
         fit(x, last, "cannon", { post: "guns", face: "s", stand: { x, y: last - 1 } });
       }
-      // the wheel at the stern, its helmsman behind it, the compass before it; stern lanterns at the rail
-      fit(2, mid, "wheel", { post: "helm", face: "e", stand: { x: 1, y: mid } });
+      // the wheel at the stern (a junk and a dhow steer by a tiller), its helmsman behind it, the compass before it;
+      // stern lanterns at the rail
+      if (hull.line === "eastern" || hull.line === "dhow")
+        fit(1, mid, "tiller", { post: "helm", face: "e", stand: { x: 2, y: mid } });
+      else fit(2, mid, "wheel", { post: "helm", face: "e", stand: { x: 1, y: mid } });
       fit(3, mid, "binnacle");
       fit(1, first, "lantern");
       fit(1, last, "lantern");
@@ -340,7 +396,7 @@ export function shipTopDeck(ship: GameShip): ShipTopDeck {
         put(6, first, "barrel");
         put(7, first, "barrel");
       }
-      const gunX = bowX - 2;
+      const gunX = kind === "steam" ? bowX : bowX - 2; // on the forecastle where there is one
       fit(gunX, mid, "deckgun", { post: "guns", face: "e", stand: { x: gunX - 1, y: mid } });
       if (size >= 3)
         fit(Math.floor(length / 2) + 4, first, "deckgun", {
@@ -392,6 +448,8 @@ export function shipTopDeck(ship: GameShip): ShipTopDeck {
     hatch,
     era,
     kind,
+    line: hull.line,
+    raised,
   };
   return { ...laid, belongings: shipBelongings(laid, era) };
 }

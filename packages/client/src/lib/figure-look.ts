@@ -4,11 +4,13 @@
 
 import {
   WORLD_ANIMAL_FIGURES,
+  worldBeastFigure,
   worldAnimalDoing,
   worldAnimalFigure,
   worldAnimalTold,
   worldFigurePeoples,
 } from "@marinara-engine/shared";
+import { PLAIN_BEASTS } from "./plain-beasts";
 import { unarmedWorld } from "./unarmed-world";
 
 export interface FigureLook {
@@ -26,6 +28,8 @@ export interface FigureLook {
   race?: string;
   /** Which animal, for one who is an animal in clothes (`race` "animalfolk"). */
   animal?: string;
+  /** An animal and nothing more, on its four legs or its wings (lib/plain-beasts.ts). */
+  beast?: string;
   /** The color of its fur or feathers, where the words tell one ("a red squirrel"). */
   furColor?: string;
   /** What they are by their class or their card, for the clothes nothing else is told of. */
@@ -219,7 +223,10 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   // Plain words, cut to the setting where the figure is made (folk3d/companion.js PLAIN): a wuxia jacket is no bomber.
   [/\brobes?\b(?! of office)/, "robe"],
   // a desert traveller goes in flowing robes, not the fighter's mail a fantasy companion gets (Pixelforge round 14: Nadira in chain mail)
-  [/\b(?:kaftan|caftan|thawb|thobe|djellaba|burnous|abaya|desert (?:travell?er|nomad|wanderer|robes?)|bedouin|caravan(?:eer| traveller| traveler)|keffiyeh)\b/, "robe"],
+  [
+    /\b(?:kaftan|caftan|thawb|thobe|djellaba|burnous|abaya|desert (?:travell?er|nomad|wanderer|robes?)|bedouin|caravan(?:eer| traveller| traveler)|keffiyeh)\b/,
+    "robe",
+  ],
   [
     /\b(?:long|evening|ball|floor-length|ankle-length|full-length)\b[^,.;]{0,20}\b(?:dress|gown)\b|\bgown\b/,
     "longdress",
@@ -778,7 +785,13 @@ export const isDrawnWeapon = (name: string) =>
   ARMS.some(([words]) => words.test(name.toLowerCase())) || /\bbow$/iu.test(name);
 
 /** The look with the figure a world's maker chose for somebody ("human", a people or an animal), whatever the words say. */
-export function withFigure(look: FigureLook, figure: string | undefined): FigureLook {
+export function withFigure(look: FigureLook, figure: string | undefined, beast?: string): FigureLook {
+  // (one chosen by hand: "beast:dog")
+  if (worldBeastFigure(figure)) return withFigure(look, undefined, worldBeastFigure(figure));
+  if (!figure && beast && Object.hasOwn(PLAIN_BEASTS, beast)) {
+    const { race: _race, animal: _animal, arm: _arm, ...rest } = look;
+    return { ...rest, beast };
+  }
   if (!figure) return look;
   const { race: _race, animal: _animal, ...rest } = look;
   if (figure === "human") return rest;
@@ -789,7 +802,7 @@ export function withFigure(look: FigureLook, figure: string | undefined): Figure
 
 /** Somebody of a world of animals nobody called one: an animal of theirs, the same for the same name. */
 export function withAnimal(look: FigureLook, name: string, animals: readonly string[] | undefined): FigureLook {
-  if (!animals?.length || look.race || look.none) return look;
+  if (!animals?.length || look.race || look.beast || look.none) return look;
   let h = 7;
   for (const c of name.trim().toLowerCase()) h = (Math.imul(h, 31) + c.codePointAt(0)!) >>> 0;
   return { ...look, race: "animalfolk", animal: animals[h % animals.length]! };

@@ -139,8 +139,11 @@ export function GameHudPlace({
   time,
   foes = [],
   fightAt,
+  weatherLeft,
 }: {
   place?: string;
+  /** How long a told storm has left, as the line shows it ("5 hours left"), when the weather has an end. */
+  weatherLeft?: string;
   /** Where a fight told in the story is, which may be out of the town the party's walk stopped in. */
   fightAt?: string;
   weather?: string | null;
@@ -156,7 +159,7 @@ export function GameHudPlace({
   // the 3D view tells the weather where the party stands
   const kind = weather?.trim().toLowerCase().replace(/\s+/g, "_");
   const told = weather && t(`game.combat.weather.type.${kind}`, { defaultValue: weather.replaceAll("_", " ") });
-  const line = [spot ? spot.detail : told, time].filter(Boolean).join(" · ");
+  const line = [spot ? spot.detail : told, weatherLeft, time].filter(Boolean).join(" · ");
   const iconKind = spot ? spot.weather : kind;
   return (
     <div ref={placeCardBottom} className="gm-window gm-place" data-component="GameHud.Place">

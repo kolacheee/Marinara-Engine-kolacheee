@@ -5,6 +5,22 @@
 // Names come later; a culture here says only how its people are named.
 import type { WorldKitInput } from "../../schemas/world-kit.schema.js";
 
+/** The numbered months of the old lunar calendars, the first beginning with spring. */
+const lunarMonths = [
+  "First Month",
+  "Second Month",
+  "Third Month",
+  "Fourth Month",
+  "Fifth Month",
+  "Sixth Month",
+  "Seventh Month",
+  "Eighth Month",
+  "Ninth Month",
+  "Tenth Month",
+  "Eleventh Month",
+  "Twelfth Month",
+];
+
 const months = [
   "January",
   "February",
@@ -484,20 +500,7 @@ const wuxia: WorldKitInput = {
   calendar: {
     year: "year of the reign",
     day: "day",
-    months: [
-      "First Month",
-      "Second Month",
-      "Third Month",
-      "Fourth Month",
-      "Fifth Month",
-      "Sixth Month",
-      "Seventh Month",
-      "Eighth Month",
-      "Ninth Month",
-      "Tenth Month",
-      "Eleventh Month",
-      "Twelfth Month",
-    ],
+    months: lunarMonths,
     era: "reign era",
   },
   change: {
@@ -1304,7 +1307,7 @@ const spaceOpera: WorldKitInput = {
       "cropped hair",
       "hair in zero-g braids",
       "a bald head",
-      "hair dyed in house colours",
+      "hair dyed in the colors of their family",
       "white hair from radiation",
       "no hair at all",
     ],
@@ -2385,7 +2388,7 @@ const feudalJapan: WorldKitInput = {
     { label: "Ruined shrine", like: "ruins" as const },
   ],
   tiles: { plains: "Rice terraces", forest: "Cedar forest", mountain: "Mountains", ruin: "Ruined shrine", water: "River", wall: "Castle wall" },
-  calendar: { year: "year", day: "day", months },
+  calendar: { year: "year", day: "day", months: lunarMonths },
   change: {
     kinds: {
       everyday: { label: "planting, harvests, festivals and market days", on: true },
@@ -2636,7 +2639,7 @@ const joseonKorea: WorldKitInput = {
     { label: "Ruined fortress", like: "ruins" as const },
   ],
   tiles: { plains: "Rice paddies", forest: "Pine forest", mountain: "Granite mountains", ruin: "Ruined fortress", water: "River", wall: "Town wall" },
-  calendar: { year: "year", day: "day", months },
+  calendar: { year: "year", day: "day", months: lunarMonths },
   change: {
     kinds: {
       everyday: { label: "planting, harvests, Chuseok and market days", on: true },

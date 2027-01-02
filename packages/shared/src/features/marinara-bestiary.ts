@@ -2590,12 +2590,25 @@ export interface MarinaraEncounterFoe {
   lead?: boolean;
 }
 
+/** What one to three fighters are worth against a full party's share each: with nobody to cover, heal or take a turn
+ *  for them they win far less of the same share (measured 2027-01-01 with the combat AI on both sides: a Normal fight
+ *  was won 98% of the time by four, 85% by two and 58% by one; a Hard one by four 60%). */
+const MARINARA_FEW_STRENGTH = [0, 0.65, 1.7, 2.8, 4] as const;
+
+/** How many fighters of a full party this many are worth. */
+export function marinaraPartyStrength(size: number): number {
+  const count = Math.max(1, size);
+  if (count >= 4) return count;
+  const low = Math.floor(count);
+  return MARINARA_FEW_STRENGTH[low]! + (count - low) * (MARINARA_FEW_STRENGTH[low + 1]! - MARINARA_FEW_STRENGTH[low]!);
+}
+
 /** The difficulty a total threat makes for this party: the highest band it reaches, or "beyond" over Deadly. */
 export function marinaraEncounterRating(
   threat: number,
   party: MarinaraEncounterParty,
 ): MarinaraEncounterDifficulty | "trivial" | "beyond" {
-  const share = threat / Math.max(1, party.size);
+  const share = threat / marinaraPartyStrength(party.size);
   if (share > MARINARA_ENCOUNTER_BUDGET.deadly * 1.05) return "beyond";
   if (share > (MARINARA_ENCOUNTER_BUDGET.hard + MARINARA_ENCOUNTER_BUDGET.deadly) / 2) return "deadly";
   if (share > (MARINARA_ENCOUNTER_BUDGET.normal + MARINARA_ENCOUNTER_BUDGET.hard) / 2) return "hard";
@@ -2720,7 +2733,7 @@ export function marinaraBuildEncounter(input: {
 }): { foes: MarinaraEncounterFoe[]; threat: number } {
   const { party, random } = input;
   const level = Math.max(1, Math.min(MARINARA_LEVEL_CAP, Math.round(party.level)));
-  const budget = MARINARA_ENCOUNTER_BUDGET[input.difficulty] * party.size;
+  const budget = MARINARA_ENCOUNTER_BUDGET[input.difficulty] * marinaraPartyStrength(party.size);
   const pool = marinaraBestiaryFor(input.setting, level).filter(
     (family) => !input.pool || input.pool.includes(family.id),
   );

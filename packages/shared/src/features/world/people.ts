@@ -6,7 +6,7 @@
 // there), from the place's own stream, so they are the same people on every read.
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import type { GameNpc } from "../../types/game.js";
-import { worldAnimalFigure, worldAnimalPeople } from "./animal-figures.js";
+import { WORLD_ANIMAL_FIGURES, worldAnimalFigure, worldAnimalPeople, worldBeastFigure } from "./animal-figures.js";
 import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed, type WorldEdits } from "./edits.js";
 import { WORLD_HOLD_KINDS, WORLD_HOLD_NAMES } from "./hold-kinds.js";
@@ -385,7 +385,13 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     const sex =
       added.sex ?? worldTitleSex(added.name) ?? sexTold(said) ?? sexSpoken([added.manner, added.wants, added.secret]);
     const age = pick(words.ages, drawn);
-    const species = added.species?.trim();
+    // (a puppy whose maker gave it the job "puppy" and the figure of a dog was told as a middle-aged woman with a shaved
+    // head: Sonnet builder playtest, 2027-01-02)
+    const drawnAs = worldBeastFigure(added.figure) ?? added.figure;
+    const species =
+      added.species?.trim() ||
+      (worldAnimalFigure(added.role) ? added.role!.trim() : undefined) ||
+      (drawnAs && WORLD_ANIMAL_FIGURES.includes(drawnAs) ? drawnAs : undefined);
     people.push({
       byHand: true,
       ...(sex ? { sex } : {}),

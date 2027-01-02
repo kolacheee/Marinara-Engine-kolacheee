@@ -12,17 +12,35 @@ function cyl(r0, r1, h, m, x, y, z, g, n = 10) { const c = new THREE.Mesh(new TH
 /** Turn for a fitting's face: its front toward +x (the bow), -z (the far side) or +z (the near side). */
 const TURN = { e: 0, n: Math.PI / 2, s: -Math.PI / 2 };
 
-function fitting(kind, era, face) {
+function fitting(kind, era, face, line = '') {
   const g = new THREE.Group(), oak = std(0x6b4a2e), dark = std(0x3a2a1c), iron = std(0x2a2a2e, { metal: .5, rough: .5 }), brass = std(0xb08a3a, { metal: .65, rough: .38 });
   const canvas = std(0xe8dcc0, { rough: 1 }), rope = std(0xb89a6a, { rough: 1 }), steel = std(0x8a9098, { metal: .6, rough: .4 }), paint = std(era === 'space' ? 0xd8d8dc : 0xdcd6c8, { rough: .6 });
   const screen = (c = 0x40c8ff) => std(0x0a1418, { emissive: c, ei: .9, rough: .3 });
   switch (kind) {
-    case 'mast': {   // the mast, a yard with its sail furled along it, and the crow's nest at the top; shrouds down to the rails
-      cyl(.13, .16, 4.4, oak, 0, 2.2, 0, g); box(.34, .34, .34, oak, 0, .17, 0, g);
-      const yard = cyl(.06, .06, 3.2, oak, 0, 2.7, 0, g); yard.rotation.x = Math.PI / 2; const furl = cyl(.13, .13, 2.9, canvas, 0, 2.6, 0, g); furl.rotation.x = Math.PI / 2;
-      cyl(.34, .3, .12, oak, 0, 3.7, 0, g); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; box(.04, .36, .04, oak, Math.cos(a) * .32, 3.9, Math.sin(a) * .32, g); }
-      for (const sz of [-1, 1]) for (const sx of [-.35, 0, .35]) { const len = Math.hypot(2.1, 3.6), r = cyl(.012, .012, len, rope, sx, 1.95, sz * 1.05, g, 4); r.rotation.x = sz * Math.atan2(2.1, 3.6); }
+    case 'mast': if (line === 'longship') {   // one mast, the square sail set on its yard, striped red and white
+        cyl(.13, .16, 4.6, oak, 0, 2.3, 0, g); box(.34, .34, .34, oak, 0, .17, 0, g);
+        const braced = new THREE.Group(); braced.rotation.y = .62; g.add(braced);   // the yard braced round to the wind, so the sail shows its face
+        const yard = cyl(.06, .06, 3.6, oak, 0, 4.3, 0, braced); yard.rotation.x = Math.PI / 2;
+        for (let k = 0; k < 7; k++) box(.04, 2.4, 3.3 / 7 + .002, std(k % 2 ? 0xe8dcc0 : 0xa02820, { rough: 1 }), .12, 3.05, -1.65 + (k + .5) * 3.3 / 7, braced);
+        for (const sz of [-1, 1]) { const len = Math.hypot(2.1, 4.2), r = cyl(.012, .012, len, rope, 0, 2.1, sz * 1.05, g, 4); r.rotation.x = sz * Math.atan2(2.1, 4.2); }
+        break; } else if (line === 'eastern') {   // a junk's mast and its battened sail, set fore and aft, raked a little aft
+        cyl(.12, .16, 5.4, oak, 0, 2.7, 0, g); box(.34, .34, .34, oak, 0, .17, 0, g);
+        const sail = new THREE.Group(); sail.position.set(-.7, 3.7, 0); sail.rotation.z = .06; g.add(sail); box(2.2, 2.4, .03, std(0xb85a38, { rough: 1 }), 0, 0, 0, sail);
+        for (let k = 0; k < 7; k++) box(2.3, .05, .07, dark, 0, -1.2 + k * .4, 0, sail);
+        break; } else if (line === 'dhow') {   // a lateen rig: the mast raked forward, the long yard slung across it with the sail furled along it
+        const mast = cyl(.12, .15, 4.2, oak, 0, 2.1, 0, g); mast.rotation.z = -.1; box(.34, .34, .34, oak, 0, .17, 0, g);
+        const yard = new THREE.Group(); yard.position.set(.3, 3.6, 0); yard.rotation.z = .55; g.add(yard); cyl(.07, .05, 5.6, oak, 0, 0, 0, yard).rotation.z = Math.PI / 2; cyl(.13, .13, 4.8, canvas, 0, -.12, 0, yard).rotation.z = Math.PI / 2;
+        break; } else {   // the lower mast and the topmast over it, the top between them; two yards with their sails furled; shrouds down to the rails
+      cyl(.14, .17, 4.2, oak, 0, 2.1, 0, g); cyl(.08, .11, 2.6, oak, 0, 5.3, 0, g); box(.34, .34, .34, oak, 0, .17, 0, g);
+      for (const [y, len] of [[2.9, 3.4], [5.4, 2.4]]) { const yard = cyl(.06, .06, len, oak, 0, y, 0, g); yard.rotation.x = Math.PI / 2; const furl = cyl(.12, .12, len - .3, canvas, 0, y - .12, 0, g); furl.rotation.x = Math.PI / 2; }
+      cyl(.4, .34, .12, oak, 0, 4.1, 0, g); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; box(.04, .36, .04, oak, Math.cos(a) * .36, 4.3, Math.sin(a) * .36, g); }
+      for (const sz of [-1, 1]) for (const sx of [-.35, 0, .35]) { const len = Math.hypot(2.1, 4.0), r = cyl(.012, .012, len, rope, sx, 2.0, sz * 1.05, g, 4); r.rotation.x = sz * Math.atan2(2.1, 4.0); }
+      { const stay = cyl(.012, .012, 5.66, rope, 1.5, 3.9, 0, g, 4); stay.rotation.z = Math.atan2(3, 4.8); }   // the stay forward from the masthead
       break; }
+    case 'tiller': box(.24, 1.0, .24, oak, -.35, .5, 0, g); { const bar = box(1.1, .08, .1, oak, .2, .92, 0, g); bar.rotation.z = -.12; } box(.08, .12, .12, dark, .72, .86, 0, g); break;   // the rudder head at the stern, the tiller forward from it
+    case 'steeringoar': { box(.3, .5, .3, oak, 0, .25, -.05, g); const o = cyl(.06, .08, 2.6, oak, 0, -.3, .55, g, 6); o.rotation.x = .5; box(.18, .9, .05, oak, 0, -1.3, 1.1, g).rotation.x = .5; const h = box(.7, .06, .06, oak, 0, .85, -.05, g); h.rotation.y = 0; break; }   // the steering oar over the side, its blade in the water, the tiller bar across
+    case 'oarbench': { box(.62, .36, .4, std([0x6b4a2e, 0x5a3c24, 0x7a5636][Math.floor(Math.random() * 3)]), 0, .18, .12, g); for (const sx of [-.2, .2]) box(.05, .38, .41, iron, sx, .19, .12, g);
+      const oar = cyl(.03, .035, 3.0, oak, 0, .35, -.9, g, 5); oar.rotation.x = Math.PI / 2 - .25; box(.14, .03, .5, oak, 0, -.02, -2.3, g).rotation.x = -.25; break; }   // a rower's sea chest, the oar out through the strake to the water
     case 'perch': cyl(.06, .08, 2.2, era === 'sea' ? oak : steel, 0, 1.1, 0, g); box(.6, .06, .6, era === 'sea' ? oak : steel, 0, 2.2, 0, g); for (let k = 0; k < 4; k++) box(.04, .3, .04, steel, k < 2 ? -.28 : .28, 2.35, k % 2 ? -.28 : .28, g); break;
     case 'wheel': {   // the ship's wheel on its pedestal, spokes with handles, facing the bow
       box(.24, .9, .3, oak, -.18, .45, 0, g); const w = new THREE.Group(); w.position.set(.02, 1.0, 0); w.rotation.y = Math.PI / 2; g.add(w);
@@ -64,30 +82,171 @@ function fitting(kind, era, face) {
     default: box(.5, .5, .5, oak, 0, .25, 0, g);
   }
   g.rotation.y = ['bench', 'boat', 'coop', 'pinrail'].includes(kind) ? (face === 's' ? Math.PI : 0) : TURN[face] ?? 0;   // a piece that lies along the deck keeps to it
-  if (kind === 'cannon') g.rotation.y = face === 'n' ? 0 : Math.PI;   // the muzzle out of the nearer side
+  if (kind === 'cannon' || kind === 'oarbench') g.rotation.y = face === 'n' ? 0 : Math.PI;
+  if (kind === 'steeringoar') g.rotation.y = face === 's' ? 0 : Math.PI;   // the muzzle out of the nearer side
   return g;
 }
 
 /** The sea round the hull (a starship: nothing), the hull's sides down to it, and the fittings. `cell(x, y)` is the
  *  world [x, z] of a deck cell's middle; `cells` the deck's cells as [x, z] pairs. Returns what the walk must not cross. */
-export function addFittings(scene, deck, { cell, cells, era }) {
+export function addFittings(scene, deck, { cell, cells, era, lift = () => 0 }) {
   const g = new THREE.Group(); scene.add(g); const blocks = [];
   const talls = [];
-  for (const f of deck.fittings) { const [x, z] = cell(f.x, f.y), n = f.long || 1; const m = fitting(f.kind, era, f.face); m.position.set(x + (n - 1) / 2, 0, z); g.add(m);
+  for (const f of deck.fittings) { const [x, z] = cell(f.x, f.y), n = f.long || 1; const m = fitting(f.kind, era, f.face, deck.line); m.position.set(x + (n - 1) / 2, lift(f.x, f.y), z); g.add(m);
     if (f.kind !== 'hatch') for (let i = 0; i < n; i++) blocks.push([f.x + i, f.y]);
     if (['mast', 'funnel', 'perch', 'tarp', 'lantern', 'bell'].includes(f.kind)) talls.push(m); }
-  if (deck.kind !== 'space') {
-    // the hull below the deck, column by column (it narrows to the bow as the deck does), and the water round it
-    const hullM = era === 'sea' ? std(0x3e2a1a, { rough: .9 }) : std(0x2a2e34, { metal: .3, rough: .6 }), band = era === 'sea' ? std(0xd8c890) : std(0x8a2820);
-    const cols = new Map(); for (const [x, z] of cells) { const c = cols.get(x) || [z, z]; cols.set(x, [Math.min(c[0], z), Math.max(c[1], z)]); }
-    for (const [x, [z0, z1]] of cols) { box(1, .85, z1 - z0 + 1 + .3, hullM, x, -.56, (z0 + z1) / 2, g); box(1, .1, z1 - z0 + 1 + .34, band, x, -.2, (z0 + z1) / 2, g);   /* its top kept under the deck's planks, or the two flicker through each other */ }
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: era === 'sea' ? 0x1f5570 : 0x2a4a5a, roughness: .35, metalness: .1 }));
-    water.rotation.x = -Math.PI / 2; water.position.y = -.85; water.receiveShadow = true; g.add(water);
-    scene.background = new THREE.Color(0x9cc4dc); scene.fog = new THREE.Fog(0x9cc4dc, 30, 90);
-    const sun = new THREE.DirectionalLight(0xfff2dc, 1.6); sun.position.set(-8, 14, 10); g.add(sun);
-    const t0 = performance.now(); water.onBeforeRender = () => { water.position.y = -.85 + Math.sin((performance.now() - t0) / 900) * .03; };
-  }
+  if (deck.kind !== 'space') addHull(g, deck, { cell, era });
   return { group: g, blocks, talls };
+}
+
+// ---------------------------------------------------------------- the hull (the owner 2027-01-02: "the wooden ship looks like a box in
+// the water ... add verticality to ships so they look like actual ships"): one lofted shell from the stern to a pointed
+// bow, standing a good way out of the water, rising where the quarterdeck and forecastle stand up (the sheer); the raised
+// decks themselves with their stairs and rails; the bowsprit, stem and stern; and a rope ladder down to the ship's boat
+// where the party goes ashore
+
+const WATER = -1.05;
+
+function planks(base, line, n = 8, size = 64) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), h = size / n;
+  x.fillStyle = base; x.fillRect(0, 0, size, size);
+  for (let k = 0; k < n; k++) { x.fillStyle = k % 3 ? 'rgba(255,240,210,.08)' : 'rgba(60,30,10,.08)'; x.fillRect(0, k * h, size, h);
+    x.fillStyle = line; x.fillRect(0, k * h, size, 1); x.fillRect((k * 37) % size, k * h, 1, h);
+    x.fillStyle = 'rgba(90,50,20,.35)'; for (let f = 0; f < 3; f++) x.fillRect((k * 53 + f * 21) % size, k * h + 2 + (f % 2) * 3, 4 + (f * 3) % 5, 1); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/** The hull's side, painted by height: the topsides above the deck like the bulwarks, a wale and a band at the deck
+ *  line, the dark planking down to the water and the bottom below it. One texture row per world unit in v. */
+function hullTexture(era, line) {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
+  const sea = era === 'sea', H = 256, yAt = (y) => Math.round((1 - (y + 2) / 4) * H);   // v runs from y -2 (bottom) to 2 (top)
+  const band = (y0, y1, col) => { x.fillStyle = col; x.fillRect(0, yAt(y1), 64, yAt(y0) - yAt(y1)); };
+  if (sea) { band(-2, 2, '#4a3220'); band(-.02, 2, line === 'longship' ? '#6a4a2c' : '#a8794a'); band(-.32, -.18, '#e0cc90'); band(-.18, -.02, '#2a1c12'); band(-2, WATER + .04, '#6a3a2a');
+    x.fillStyle = 'rgba(0,0,0,.28)'; for (let y = -2; y < 2; y += .14) x.fillRect(0, yAt(y), 64, 1); for (let k = 0; k < 14; k++) x.fillRect((k * 23) % 64, Math.floor(k * 18.3), 1, 9); }
+  else { band(-2, 2, '#46505c'); band(-.02, 2, '#c8ccd0'); band(-.3, -.02, '#1e2226'); band(-2, WATER + .06, '#8a2820'); x.fillStyle = 'rgba(0,0,0,.2)'; for (let y = -2; y < 2; y += .5) x.fillRect(0, yAt(y), 64, 1); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/** A shell lofted through cross-sections: each station { x, z (centre), b (half breadth), far, near (rim heights) }. */
+function loftHull(stations, mat) {
+  const ring = (S) => { const b = S.b, t = Math.min(.12, b * .5), out = [];
+    const f = .06 * Math.min(1, b); out.push([-b, S.far], [-b - f, -.3], [-b - f * .5, -1.15], [-b * .7, -1.5], [0, -1.72], [b * .7, -1.5], [b + f * .5, -1.15], [b + f, -.3], [b, S.near]);
+    out.push([b - t, S.near], [b - t, -.22], [-b + t, -.22], [-b + t, S.far]);
+    return out.map(([u, y]) => [S.x, y, S.z + u]); };
+  const rings = stations.map(ring), pos = [], uv = [];
+  const V = (p) => { pos.push(...p); uv.push(p[0] * .5 + p[2] * .5, (p[1] + 2) / 4); };
+  for (let i = 0; i + 1 < rings.length; i++) { const A = rings[i], B = rings[i + 1];
+    for (let k = 0; k < A.length; k++) { const k2 = (k + 1) % A.length; V(A[k]); V(B[k]); V(B[k2]); V(A[k]); V(B[k2]); V(A[k2]); } }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true;
+  // the stern closed off by a flat transom
+  const S0 = rings[0], shape = new THREE.Shape(S0.map((p) => new THREE.Vector2(p[2] - stations[0].z, p[1])));
+  const cap = new THREE.Mesh(new THREE.ShapeGeometry(shape), mat); cap.rotation.y = -Math.PI / 2; cap.position.set(stations[0].x, 0, stations[0].z); cap.castShadow = true;
+  const g = new THREE.Group(); g.add(m, cap); return g;
+}
+
+function addHull(g, deck, { cell, era }) {
+  const sea = era === 'sea', line = deck.line || (sea ? 'sail' : 'steam');
+  const W = deck.width, rowsOf = new Map();
+  for (let y = 0; y < deck.height; y++) for (let x = 0; x < W; x++) if (deck.ground[y * W + x] !== '#') { const r = rowsOf.get(x) || [y, y]; rowsOf.set(x, [Math.min(r[0], y), Math.max(r[1], y)]); }
+  const xs = [...rowsOf.keys()].sort((a, b) => a - b), sternX = xs[0], bowCol = xs[xs.length - 1];
+  const [first, last] = rowsOf.get(sternX);   // the stern's rows: the full beam (the gangway cell sticks out only amidships)
+  const extent = (x) => { const r = rowsOf.get(x) || [first, last]; return [Math.max(first, r[0]), Math.min(last, r[1])]; };
+  const cz = (cell(sternX, first)[1] + cell(sternX, last)[1]) / 2, west = (x) => cell(x, first)[0] - .5, half = (x) => { const [a, b] = extent(x); return (b - a + 1) / 2 + .2; };
+  const raise = (x) => (deck.raised || []).find((r) => x >= r.x0 && x <= r.x1)?.rise ?? null;
+  const rim = (x) => { const r = raise(x); return r == null ? [0, 0] : [r + .95, r + .5]; };
+  // the stations: the stern a little overhung, each column boundary, then the bow drawn out to its stem
+  const stations = [];
+  const sternRim = rim(sternX), high = line === 'eastern' ? .5 : line === 'longship' ? 1.1 : 0;
+  stations.push({ x: west(sternX) - (sea ? .3 : .45), z: cz, b: half(sternX) * (sea ? .9 : .62), far: sternRim[0] + high, near: sternRim[1] + high });
+  for (const x of xs) { const prev = rowsOf.has(x - 1) ? x - 1 : x, r0 = rim(prev), r1 = rim(x); const b = (half(prev) + half(x)) / 2;
+    stations.push({ x: west(x), z: cz, b, far: Math.max(r0[0], r1[0]), near: Math.max(r0[1], r1[1]) }); }
+  { const r = rim(bowCol); stations.push({ x: west(bowCol) + 1, z: cz, b: half(bowCol) * .8, far: r[0], near: r[1] }); }
+  const reach = { sail: 1.7, dhow: 2.4, eastern: .5, longship: 1.5 }[line] ?? (sea ? 1.6 : 1.1), tipX = west(bowCol) + 1 + reach;
+  const tipUp = line === 'longship' ? 1.2 : line === 'eastern' ? .3 : sea ? .4 : .15, rb = rim(bowCol);
+  if (line === 'eastern') stations.push({ x: tipX, z: cz, b: half(bowCol) * .55, far: rb[0] + tipUp, near: rb[1] + tipUp });   // a junk's bow is squared off
+  else { stations.push({ x: west(bowCol) + 1 + reach * .6, z: cz, b: half(bowCol) * .42, far: rb[0] + tipUp * .5, near: rb[1] + tipUp * .5 }); stations.push({ x: tipX, z: cz, b: .05, far: rb[0] + tipUp, near: rb[1] + tipUp }); }
+  const tex = hullTexture(era, line), mat = new THREE.MeshStandardMaterial({ map: tex, roughness: sea ? .9 : .6, metalness: sea ? 0 : .25, side: THREE.DoubleSide });
+  g.add(loftHull(stations, mat));
+  const oak = std(0x6b4a2e), dark = std(0x3a2a1c), rope = std(0xb89a6a, { rough: 1 }), steel = std(0x8a9098, { metal: .6, rough: .4 });
+  // the raised decks: boarded over, a rail along the break with the stair left open, the stair itself
+  const deckTex = sea ? planks('#d6a468', '#7a5030', 8) : planks('#8a9096', '#5e6368', 2); deckTex.repeat.set(1, 1);
+  const topFor = (depth) => { const t = deckTex.clone(); t.repeat.set(1, depth / 1.6); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: t, roughness: .85 }); };
+  const top = topFor(1), side = sea ? std(0x9a6a3e, { rough: .9 }) : std(0xb8bcc2, { metal: .3, rough: .5 }), rail = sea ? oak : steel;
+  for (const r of deck.raised || []) {
+    for (let x = r.x0; x <= r.x1; x++) { if (!rowsOf.has(x)) continue; const [a, b] = extent(x), z0 = cell(x, a)[1] - .5, z1 = cell(x, b)[1] + .5, wx = west(x) + .5;
+      const p = new THREE.Mesh(new THREE.BoxGeometry(1.001, r.rise, z1 - z0 + .02), [side, side, topFor(z1 - z0), side, side, side]); p.position.set(wx, r.rise / 2, (z0 + z1) / 2); p.castShadow = p.receiveShadow = true; g.add(p); }
+    const aft = r.x0 <= sternX, edgeCol = aft ? r.x1 : r.x0, bx = aft ? west(edgeCol) + 1 : west(edgeCol), stairRows = new Set(r.stairs.map((s) => s.y)), [a, b] = extent(edgeCol);
+    // the rail along the break: posts and a cap, broken where the stair comes up
+    for (let y = a; y <= b; y++) { const z = cell(edgeCol, y)[1]; if (stairRows.has(y)) continue; box(.06, .72, .06, rail, bx, r.rise + .36, z - .42, g); box(.06, .06, 1.0, rail, bx, r.rise + .72, z, g); box(.04, .04, 1.0, rail, bx, r.rise + .36, z, g); }
+    for (const yEdge of [Math.min(...stairRows), Math.max(...stairRows)]) { const z = cell(edgeCol, yEdge)[1] + (yEdge === Math.min(...stairRows) ? -.5 : .5); box(.08, .8, .08, rail, bx, r.rise + .4, z, g); }
+    // the stair: steps climbing from the waist to the raised deck, open at the waist end
+    const steps = Math.max(3, Math.round(r.rise / .2));
+    for (const s of r.stairs) { const [sx, sz] = cell(s.x, s.y);
+      for (let k = 0; k < steps; k++) { const h = r.rise * (k + 1) / (steps + 1), d = 1 / (steps + 1), fx = aft ? sx + .5 - d * (k + 1.5) : sx - .5 + d * (k + 1.5);
+        box(d + .002, h, .98, top, fx, h / 2, sz, g); } }
+    // the stair's handrails down each side
+    const zs = [...stairRows].map((y) => cell(edgeCol, y)[1]), zA = Math.min(...zs) - .46, zB = Math.max(...zs) + .46, sxW = west(r.stairs[0].x);
+    for (const z of [zA, zB]) { const len = Math.hypot(1, r.rise), hand = box(len, .05, .05, rail, sxW + .5, r.rise / 2 + .62, z, g); hand.rotation.z = aft ? -Math.atan2(r.rise, 1) : Math.atan2(r.rise, 1); box(.05, .62, .05, rail, aft ? sxW + .98 : sxW + .02, .31, z, g); }
+  }
+  // a longship's shields hung along both rails, overlapping, painted in the ship's colours
+  if (line === 'longship') { const paint = [0xa02820, 0xe8dcc0, 0x2a4a7a, 0xc8a040].map((c) => std(c, { rough: .9 })), boss = std(0x8a8a90, { metal: .6, rough: .4 });
+    for (const x of xs) { if (x === sternX || x >= bowCol - 1) continue; const [a, b] = extent(x); for (const [z, out] of [[cell(x, a)[1] - .5 - .24, -1], [cell(x, b)[1] + .5 + .24, 1]]) for (const dx of [-.25, .25]) {
+      const sh = cyl(.26, .26, .04, paint[(x * 2 + (dx > 0 ? 1 : 0) + (out > 0 ? 1 : 0)) % 4], west(x) + .5 + dx, .62, z, g, 14); sh.rotation.x = Math.PI / 2; const bs = cyl(.07, .07, .06, boss, west(x) + .5 + dx, .62, z + out * .03, g, 8); bs.rotation.x = Math.PI / 2; } } }
+  // the bow: a stem post, and on a sailing ship the bowsprit reaching forward and up with its jib-boom
+  const tipTop = rb[0] + tipUp;
+  if (sea) {
+    if (line === 'longship') { for (const [x, dir] of [[tipX, 1], [stations[0].x, -1]]) { const post = cyl(.08, .14, 1.6, oak, x, tipTop - .4, cz, g, 6); post.rotation.z = -dir * .25; const curl = new THREE.Mesh(new THREE.TorusGeometry(.22, .06, 6, 12, Math.PI * 1.3), oak); curl.position.set(x + dir * .25, tipTop + .45, cz); curl.rotation.y = dir > 0 ? 0 : Math.PI; g.add(curl); } }
+    else if (line !== 'eastern') { const sprit = cyl(.07, .1, 3.4, oak, tipX + 1.2, tipTop + .45, cz, g, 8); sprit.rotation.z = Math.PI / 2 - .32; const jib = cyl(.04, .05, 1.8, oak, tipX + 2.9, tipTop + 1.05, cz, g, 6); jib.rotation.z = Math.PI / 2 - .32;
+      for (const sz of [-.5, .5]) { const stay = cyl(.012, .012, 3.2, rope, tipX + .9, tipTop + .2, cz + sz * .6, g, 4); stay.rotation.z = Math.PI / 2 - .1; stay.rotation.x = sz * .3; } }
+    else { box(.2, 1.1, half(bowCol) * 1.2, std(0x8a2820), tipX, rb[0] + .2, cz, g); }   // a junk's painted bow board
+    // the stern: the transom with its windows, lanterns over it and a gallery on the near quarter
+    if (line !== 'longship') { const sx = stations[0].x, sb = stations[0].b, top0 = stations[0].far, glass = std(0xffd890, { emissive: 0xffb050, ei: .9, rough: .3 });
+      for (const k of [-1, 0, 1]) box(.05, .26, .3, glass, sx - .02, top0 - .75, cz + k * sb * .5, g);
+      box(.08, .08, sb * 2 + .1, oak, sx - .03, top0, cz, g); box(.08, .06, sb * 2, oak, sx - .03, top0 - .45, cz, g);
+      const gz = cz + stations[1].b + .05, gx = west(sternX) + .6; box(1.1, .6, .24, side, gx, top0 - .85, gz, g); for (const k of [-.25, .25]) box(.28, .26, .03, glass, gx + k, top0 - .82, gz + .13, g); box(1.2, .06, .3, oak, gx, top0 - .52, gz, g); box(1.2, .06, .3, oak, gx, top0 - 1.15, gz, g); }
+  } else { box(.1, 1.4, .1, steel, tipX - .05, tipTop - .4, cz, g); }   // a steel ship: a straight stem, a jackstaff on it
+  // the way ashore: a rope ladder over the side at the gangway, the ship's boat waiting in the water below it
+  const door = deck.door, dx = cell(door.x, door.y)[0], dz = cell(door.x, door.y - 1)[1] + .5;
+  for (const sz of [-.2, .2]) cyl(.015, .015, 1.0 - WATER, rope, dx + sz, (WATER + 1.0) / 2 - .05, dz + .04, g, 4);
+  for (let y = WATER + .2; y < .9; y += .22) box(.44, .04, .05, oak, dx, y, dz + .04, g);
+  { const boat = new THREE.Group(), hm = sea ? std(0x7a5a3a) : std(0xdcd6c8, { rough: .6 }), bowl = new THREE.Mesh(new THREE.SphereGeometry(.5, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), hm);
+    bowl.material.side = THREE.DoubleSide; bowl.scale.set(1.9, .55, .7); bowl.castShadow = bowl.receiveShadow = true; boat.add(bowl);
+    box(1.6, .04, .1, dark, 0, .02, 0, boat); for (const sx of [-.4, .3]) box(.08, .04, .64, oak, sx, -.02, 0, boat);
+    for (const sz of [-1, 1]) { const oar = cyl(.025, .025, 1.5, oak, 0, .06, sz * .18, boat, 4); oar.rotation.z = Math.PI / 2; box(.3, .02, .1, oak, .78, .06, sz * .18, boat); }   // the oars shipped along the thwarts
+    boat.position.set(dx, WATER + .12, dz + .85); g.add(boat);
+    const t0 = performance.now(); bowl.onBeforeRender = () => { boat.position.y = WATER + .12 + Math.sin((performance.now() - t0) / 900) * .03; }; }
+  // the sea round it all
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: sea ? 0x1f5570 : 0x2a4a5a, roughness: .35, metalness: .1 }));
+  water.rotation.x = -Math.PI / 2; water.position.y = WATER; water.receiveShadow = true; g.add(water);
+  g.parent.background = new THREE.Color(0x9cc4dc); g.parent.fog = new THREE.Fog(0x9cc4dc, 30, 90);
+  const sun = new THREE.DirectionalLight(0xfff2dc, 1.6); sun.position.set(-8, 14, 10); g.add(sun);
+  const t0 = performance.now(); water.onBeforeRender = () => { water.position.y = WATER + Math.sin((performance.now() - t0) / 900) * .03; };
+}
+
+/** How high the deck stands at world (x, z): a raised deck's height, partway up its stair, or down the rope ladder to the
+ *  boat past the gangway. `cell(x, y)` as for addFittings; `Di` the plan's depth. */
+export function deckRise(deck, { cell, Di }) {
+  const W = deck.width, zOf = (y) => cell(0, y)[1], xOf = (x) => cell(x, 0)[0] - .5, gangZ = zOf(deck.door.y - 1) + .5;
+  const cols = new Map(), stairs = new Map();
+  for (const r of deck.raised || []) { for (let x = r.x0; x <= r.x1; x++) cols.set(x, r.rise); const aft = r.x0 <= 1; for (const s of r.stairs) stairs.set(`${s.x},${s.y}`, { rise: r.rise, aft }); }
+  const x0 = cell(0, 0)[0] - .5;   // world x of deck column 0's west edge
+  return (wx, wz) => {
+    if (wz > gangZ) return -Math.min(-WATER - .08, (wz - gangZ) * 1.15);
+    const dx = Math.floor(wx - x0), dy = Math.round(wz - zOf(0)), s = stairs.get(`${dx},${dy}`);
+    if (s) { const f = wx - xOf(dx); return s.rise * Math.max(0, Math.min(1, s.aft ? 1 - f : f)); }
+    return cols.get(dx) ?? 0; };
+}
+
+/** The walls of the raised decks' breaks, for the walk: everywhere along the break but up the stair, and the stair's sides. */
+export function deckBreaks(deck, { cell }) {
+  const segs = [], W = deck.width, rowsAt = (x) => { const out = []; for (let y = 0; y < deck.height; y++) if (deck.ground[y * W + x] !== '#') out.push(y); return out; };
+  for (const r of deck.raised || []) { const aft = r.x0 <= 1, edge = aft ? r.x1 : r.x0, bx = cell(edge, 0)[0] + (aft ? .5 : -.5), up = new Set(r.stairs.map((s) => s.y));
+    for (const y of rowsAt(edge)) if (!up.has(y)) { const z = cell(0, y)[1]; segs.push([bx, z - .5, bx, z + .5]); }
+    const ys = [...up], sx = r.stairs[0].x, xa = cell(sx, 0)[0] - .5, xb = xa + 1;
+    for (const z of [cell(0, Math.min(...ys))[1] - .5, cell(0, Math.max(...ys))[1] + .5]) segs.push(aft ? [xa, z, xb - .45, z] : [xa + .45, z, xb, z]); }
+  return segs;
 }
 
 /** A tall fitting the party stands behind (a mast, the funnel) fades, so the party is never lost behind it. */
@@ -133,9 +292,9 @@ function oddment(kind, era, rnd) {
 
 /** Draws a deck's belongings (shared ships/belongings.ts: the fit-out's, or what a member styled a room with).
  *  `cell(x, y)` is the world [x, z] of a deck cell's middle. Returns the cells the walk must go round, in deck cells. */
-export function addClutter(scene, deck, { cell, era }) {
+export function addClutter(scene, deck, { cell, era, lift = () => 0 }) {
   const g = new THREE.Group(); scene.add(g); const blocks = [], rnd = seeded(String(deck.buildingId || 'ship'));
   for (const b of deck.belongings || []) { const m = b.kind === 'chest' ? chest(era, rnd) : oddment(b.kind, era, rnd); if (b.kind !== 'chest') m.rotation.y = (b.turn || 0) * Math.PI / 2 + rnd() * .6;
-    const [wx, wz] = cell(b.x, b.y); m.position.x += wx; m.position.z += wz; g.add(m); if (b.solid) blocks.push([b.x, b.y]); }
+    const [wx, wz] = cell(b.x, b.y); m.position.x += wx; m.position.z += wz; m.position.y += lift(b.x, b.y); g.add(m); if (b.solid) blocks.push([b.x, b.y]); }
   return { group: g, blocks };
 }

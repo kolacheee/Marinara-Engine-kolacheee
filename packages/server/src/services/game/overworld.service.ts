@@ -2715,7 +2715,8 @@ export function createOverworld(db: DB) {
   /** Online shopping where the party stands: the whole catalogue at any hour, and the parcels on their way or come.
    *  Null in a setting without it, and away from a settlement. */
   async function overworldOnlineShop(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
-    const minutes = worldOnlineDelivery(world.kit);
+    // (a world of only its maker's own, such as a ship between the stars, has no deliveries nobody wrote)
+    const minutes = world.edits?.onlyMade ? null : worldOnlineDelivery(world.kit);
     const shop = minutes === null ? null : await overworldSupplyShop(chatId, meta, world, true);
     if (minutes === null || !shop) return null;
     // the ride costs what an everyday good does, whatever is in the parcel

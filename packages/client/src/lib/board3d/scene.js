@@ -232,6 +232,10 @@ export async function mountBoard3d(host, opts = {}) {
     // the last board's meshes go with their geometry (materials stay: many are shared with the model caches, and freeing
     // those would recompile their programs on every update)
     if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); }
+    // inside a manor or a temple of a setting that is not medieval: that setting's own room (Sonnet builder playtest,
+    // 2027-01-02: a storehouse in Joseon was a half-timbered hall with dining chairs)
+    const roomOf = { building_manor: 'mansion', building_temple: 'castle' }[b.place?.dungeonSet];
+    if (roomOf && ROOMS[roomOf]?.[b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId)]) b = { ...b, environment: roomOf, place: { ...b.place, dungeonSet: null } };
     const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet, b.place.kitId, b.place.dungeonStyle ? { id: b.place.dungeonStyle } : undefined) : null, UG = D && belowOf(D, b.place.dungeonSet);
     const town = !D && (b.environment === 'city' || (b.place?.town && (b.environment !== 'water' || b.open) && !['castle', 'mansion', 'dungeon', 'cave', 'spaceship', 'forest', 'swamp', 'mountains', 'volcanic'].includes(b.environment)));   // (a fight in the town's mansion is in its hall, not in the street; one in the woods beside the last town is in the woods)
     setKitPeriod(b.place?.family === 'jazz_age' ? 'twenties' : null);

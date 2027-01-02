@@ -111,6 +111,9 @@ const LOOK_CLIMATE: Partial<Record<WorldGroundLook, { t: number; wet: number }>>
 };
 const WATER_LOOKS = new Set<WorldGroundLook>(["sea", "lake", "toxic_water"]);
 const BUILT_LOOKS = new Set<WorldGroundLook>(["suburb", "city", "industry", "slums", "ruins"]);
+/** Words for a place with a hull round it. */
+const ABOARD =
+  /\b(?:(?:colony|generation|sleeper|seed|ark|world|star|space) ?ships?|starships?|spaceships?|(?:space|orbital|deep[- ]space|relay) stations?|orbital habitats?|lower decks?|(?:decks?|levels?) of (?:a|the) ship)\b/iu;
 const SPACE_LOOKS = new Set<WorldGroundLook>(["space", "nebula", "asteroids", "gravity_well"]);
 const SANDY_LOOKS = new Set<WorldGroundLook>(["desert", "scrub", "wasteland", "plains", "craters"]);
 const LOOK_METRES: Partial<Record<WorldGroundLook, number>> = { mountains: 2600, hills: 700 };
@@ -342,7 +345,12 @@ function climateAt(game: GameWorld, cell: number): WorldClimate {
     // A colony stands on its planet's ground, under its planet's sky (owner, 2027-01-01); a habitat, a gas giant's
     // floating town and a dome on an airless rock are sealed in, and space goes on round them.
     const world = game.world.places.find((place) => place.layer === "world" && place.at.x === x && place.at.y === y);
-    const planet = world && worldPlanetTypes(game.world.places, game.world.seed).get(world.id);
+    // A ship or a station is sealed in as well, whatever size its maker gave it (Sonnet builder playtest, 2027-01-01: a
+    // colony ship had the mild, wet spring of a planet).
+    const aboard =
+      (world && ABOARD.test(`${world.name}. ${world.note ?? ""}`)) ||
+      (game.edits?.onlyMade && ABOARD.test(game.brief.premise));
+    const planet = !aboard && world && worldPlanetTypes(game.world.places, game.world.seed).get(world.id);
     const sky = planet ? WORLD_PLANET_CLIMATE[planet] : null;
     if (sky) return { ...base, ...sky, coast: planet === "ocean", km };
     const star = game.world.places.some(
@@ -1080,15 +1088,72 @@ export function worldWeatherFit(
   };
 }
 
+/** What a space weather does to a ship in it (owner 2027-01-02: storms should touch ship play, not only people on the
+ *  hull). The ships code applies these to its own state, and shields or armour upgrades may cut them; the numbers are
+ *  a first guess. `hullPerHour` and `shieldsPerHour` are percent of the full meter lost each hour in the weather;
+ *  `travel` multiplies trip time through it. */
+export interface SpaceWeatherShipEffects {
+  /** Ship systems (features/ships SHIP_SYSTEMS names) out of action while the weather lasts; they come back by
+   *  themselves when it ends, with no repair. */
+  systemsDown: Array<"drive" | "weapons" | "defence" | "sensors" | "life">;
+  sensors: "jammed" | "short" | null;
+  comms: boolean;
+  jump: "blocked" | null;
+  travel: number;
+  hullPerHour: number;
+  shieldsPerHour: number;
+  /** Anyone outside should come in: staying out hurts (combat-conditions harm). */
+  crewInside: boolean;
+  /** The ship is hard to find: pursuers and patrols lose it. */
+  hidden: boolean;
+  /** One line for the Game Master. */
+  gm: string;
+}
+
+const NO_SHIP_EFFECTS: SpaceWeatherShipEffects = {
+  systemsDown: [],
+  sensors: null,
+  comms: true,
+  jump: null,
+  travel: 1,
+  hullPerHour: 0,
+  shieldsPerHour: 0,
+  crewInside: false,
+  hidden: false,
+  gm: "",
+};
+
+/** The effects of a weather on a ship in it; none for weather that is not space weather. */
+export function spaceWeatherShipEffects(type: WeatherType | string | null | undefined): SpaceWeatherShipEffects {
+  switch (type) {
+    case "ion_storm":
+      return { ...NO_SHIP_EFFECTS, systemsDown: ["sensors"], sensors: "jammed", comms: false, jump: "blocked", travel: 1.25, gm: "Ships here: sensors and long-range comms are jammed, no jump can be made until the storm passes, and travel through it is slower." };
+    case "solar_flare":
+      return { ...NO_SHIP_EFFECTS, systemsDown: ["sensors"], shieldsPerHour: 10, crewInside: true, sensors: "short", gm: "Ships here: shields drain while the flare lasts, sensors are washed out, and anyone outside must get in." };
+    case "debris_shower":
+      return { ...NO_SHIP_EFFECTS, hullPerHour: 2, travel: 1.15, gm: "Ships here: the hull takes a little wear every hour in the debris, and pilots slow down to pick a way through." };
+    case "radiation":
+      return { ...NO_SHIP_EFFECTS, shieldsPerHour: 5, crewInside: true, gm: "Ships here: shields drain slowly, and anyone outside takes radiation." };
+    case "nebula_surge":
+      return { ...NO_SHIP_EFFECTS, sensors: "short", hidden: true, travel: 1.1, gm: "Ships here: sensors reach only a short way, so a ship can hide from pursuers in the gas, and travel is a little slower." };
+    case "gravity_lensing":
+      return { ...NO_SHIP_EFFECTS, travel: 1.2, gm: "Ships here: star positions are distorted, so navigation is off and trips take longer." };
+    default:
+      return NO_SHIP_EFFECTS;
+  }
+}
+
 /** One line for the Game Master on the climate and what the place cannot have now. */
-export function worldWeatherNote(weather: Pick<WorldWeather, "zone" | "seasonLabel" | "impossible">): string {
+export function worldWeatherNote(
+  weather: Pick<WorldWeather, "zone" | "seasonLabel" | "impossible"> & { type?: WeatherType },
+): string {
   const words = (list: readonly WeatherType[]) => list.map((type) => type.replace(/_/g, " ")).join(", ");
   const label = `Climate here: ${WORLD_CLIMATE_LABELS[weather.zone]}, ${weather.seasonLabel}.`;
   // In space the short list is what can happen; on a planet the space weathers go without saying.
   if (weather.zone === "space") {
     const can = SPACE_WEATHER_TYPES.filter((type) => !weather.impossible.includes(type));
     // (recheck 2027-01-02: told only "Current weather: clear", the Game Master refused every storm the player asked for)
-    return `${label} Only space weather happens here${can.length ? `: ${words(can)}` : " (none at this spot)"}.${can.length ? " The current weather is only where things stand now, not a rule: when the story or the player calls for one of these, let it arrive and say so plainly in the narration (\"an ion storm rolls in\"). Use no [environment] tag for it: that tag makes a weather permanent." : ""} It harms only people out in the open (on a hull or spacewalking), never anyone inside a ship or station.`;
+    return `${label} Only space weather happens here${can.length ? `: ${words(can)}` : " (none at this spot)"}.${can.length ? " The current weather is only where things stand now, not a rule: when the story or the player calls for one of these, let it arrive and say so plainly in the narration, naming it (\"an ion storm rolls in\"). If the player says one of these has come, it has. Use no [environment] tag for it: that tag makes a weather permanent." : ""} It harms only people out in the open (on a hull or spacewalking), never anyone inside a ship or station.${weather.type && spaceWeatherShipEffects(weather.type).gm ? ` ${spaceWeatherShipEffects(weather.type).gm}` : ""}`;
   }
   const cannot = weather.impossible.filter((type) => type !== "clear" && !SPACE_WEATHER_TYPES.includes(type as never));
   return `${label}${cannot.length ? ` Not possible here now: ${words(cannot)}.` : ""}`;

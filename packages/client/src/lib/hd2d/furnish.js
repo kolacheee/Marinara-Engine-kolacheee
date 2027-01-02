@@ -12,6 +12,7 @@ const TONES = {};
 export const toner = (T) => (name, hex, rough = .8) => {
   const key = name + hex + '/' + rough; if (TONES[key]) return TONES[key];
   const m = T(name, { rough }).clone(), a = AVG[name];
+  if (!m.map) { m.color.setHex(hex); return (TONES[key] = m); }   // a setting kit's plain material (no texture to tint): the colour itself (a junk's deck in the feudal Japan kit)
   m.map.__name = name;
   m.color.setRGB(...[hex >> 16 & 255, hex >> 8 & 255, hex & 255].map((v, i) => lin(v) / lin(a[i])));
   return (TONES[key] = m);

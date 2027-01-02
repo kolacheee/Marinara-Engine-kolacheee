@@ -5,8 +5,11 @@ import {
   shipsContext,
   shipsFromMetadata,
   shipsSynced,
+  toldSpaceWeather,
+  worldAnimalCompanion,
   worldPlayerText,
 } from "@marinara-engine/shared";
+import { createChatsStorage } from "../storage/chats.storage.js";
 
 /** The ships the company owns, for the Game Master (ships.ts): what they are, and what shape they are in. */
 function shipsPromptLines(meta: Record<string, unknown>, kit: Parameters<typeof shipLineOf>[0]): string {
@@ -201,7 +204,12 @@ function appendGameCardDetails(
   parts: string[],
   card: Record<string, unknown> | undefined,
   chatMetadata: Record<string, unknown>,
+  animal?: string,
 ): void {
+  if (animal)
+    parts.push(
+      `${/^[aeiou]/u.test(animal) ? "An" : "A"} ${animal} and nothing more: it never speaks and has no dialogue lines of its own, so narrate what it does. It fights as such an animal can, without weapons or armor.`,
+    );
   if (!card) return;
   // MRPG classes: the class they fight as, which the fights and the sheet go by. A
   // class text the story gave them that says something else is kept as their role in the story.
@@ -229,7 +237,7 @@ function appendGameCardDetails(
     const worn = [peaceful ? progression.equipment?.weapon : on.weapon, on.armor, ...(on.accessories ?? [])].flatMap(
       (id) => (id ? [marinaraItemName(id, place)] : []),
     );
-    if (worn.length && marinaraGameUsesMrpgGear(chatMetadata))
+    if (worn.length && !animal && marinaraGameUsesMrpgGear(chatMetadata))
       parts.push(`Wears and wields: ${worn.join(", ")} (theirs, also where no bag lists it, unless the story took it)`);
   } else if (card.class) parts.push(`Class: ${card.class}`);
   // Beasts they tamed in Classic fights (Tracker): the active one follows them; the rest are kept.
@@ -336,6 +344,7 @@ export async function injectGameGmPromptRuntime(args: {
 
   const partyCharIds = activeGamePartyIds(args.chatMetadata, args.characterIds);
   const partyNames: string[] = [];
+  const partyAnimals: string[] = [];
   const partyCards: Array<{ name: string; card: string }> = [];
   const partyIdNamePairs: Array<{ id: string; name: string }> = [];
   const gameCharCards = activeGamePartyCards(args.chatMetadata);
@@ -372,7 +381,9 @@ export async function injectGameGmPromptRuntime(args: {
     if (npc.description) parts.push(`Description: ${npc.description}`);
     if (npc.location) parts.push(`Last Known Location: ${npc.location}`);
     if (npc.notes?.length) parts.push(`Notes: ${npc.notes.join("; ")}`);
-    appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)), args.chatMetadata);
+    const animal = worldAnimalCompanion(args.world, name);
+    if (animal) partyAnimals.push(name);
+    appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)), args.chatMetadata, animal);
     // What the world's maker wrote for the Game Master alone is told of a companion too (Sonnet builder playtest,
     // 2027-01-01: their want and secret were told until they joined the party).
     const made = args.world?.edits?.addedPeople?.find(
@@ -451,9 +462,23 @@ export async function injectGameGmPromptRuntime(args: {
     // In a world's game the weather is read again for now: a storm kept from the last reply had run out during a rest,
     // and the Game Master, told it was still on, retold it and so kept it going (space recheck 2027-01-02).
     if (args.db && args.chatMetadata.gameWorld && (args.chatMetadata.gameWeather as { type?: unknown } | undefined)?.type) {
-      const fresh = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, {
-        location: (snap as { location?: string } | null)?.location ?? "",
-      });
+      const location = (snap as { location?: string } | null)?.location ?? "";
+      let fresh = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, { location });
+      // The player's own line brings a space weather the spot can have ("the ion storm has caught us"): it is there
+      // before the Game Master answers, or the Game Master talked it down for turns (space recheck 2027-01-02).
+      const playerLine = promptMessageText([...args.mappedMessages].reverse().find((message) => message.role === "user")?.content);
+      // (a question, "is there an ion storm ahead?", brings nothing)
+      const statements = playerLine.replace(/[^.!?\n]*\?/gu, " ");
+      const asked = fresh.climate?.zone === "space" && statements.trim() ? toldSpaceWeather(statements) : null;
+      if (asked && asked !== fresh.type) {
+        const brought = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, { location, wanted: asked });
+        if (brought.type === asked) {
+          fresh = brought;
+          await createChatsStorage(args.db)
+            .patchMetadata(args.chatId, { gameWeather: brought })
+            .catch((err: unknown) => logger.warn(err, "Game Master prompt: could not keep the weather for chat %s", args.chatId));
+        }
+      }
       const note = fresh.note?.trim() ?? "";
       weatherContext = `${note.includes("not a rule") ? "Weather at the moment" : "Current weather"}: ${fresh.type.replace(/_/g, " ")}, ${fresh.temperature}°C${note ? `\n${note}` : ""}`;
     }
@@ -562,6 +587,7 @@ export async function injectGameGmPromptRuntime(args: {
     sessionSummaries,
     sessionNumber,
     partyNames,
+    partyAnimals,
     partyCards,
     playerName: args.personaName,
     playerCard,

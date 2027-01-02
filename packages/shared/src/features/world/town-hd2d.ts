@@ -253,7 +253,8 @@ function townParts(
         : undefined;
   // A giant city is walked a district at a time, each a town of its own size
   const districts =
-    GREAT_CITIES.has(family) && people > WORLD_TOWN_DISTRICT_FROM
+    // (a world of only its maker's own has no districts nobody wrote; a real city's are real)
+    GREAT_CITIES.has(family) && people > WORLD_TOWN_DISTRICT_FROM && (real || !game.edits?.onlyMade)
       ? districtsOf(game, place, people, family, real, quarter)
       : [];
   const start = districts.length

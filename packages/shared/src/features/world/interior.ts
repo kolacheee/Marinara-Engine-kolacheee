@@ -159,12 +159,26 @@ const headOfName = (name: string) =>
     .replace(
       /(\S)\s+(?:of|behind|beside|below|under|above|outside|near|by|off|opposite|next to|in front of|across from)\s.+$/iu,
       "$1",
+    )
+    // ("Pier Nine", "Dock 12")
+    .replace(
+      /(\S)\s+(?:no\.?\s*)?(?:\d+|[IVX]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)$/iu,
+      "$1",
     );
 
 /** Open ground a story names: no building, so no rooms, whatever building its name has in it (Sonnet Werewolf playtest,
  *  2026-12-29: a pump house yard was furnished as a servants' hall). */
 const OPEN_AIR =
-  /\b(?:yards?|courtyards?|back ?yards?|farmyards?|stable ?yards?|scrap ?yards?|junk ?yards?|lumber ?yards?|gardens?|orchards?|vineyards?|groves?|lots?|car ?parks?|parking(?: lots?)?|alleys?|alleyways?|lanes?|rooftops?|roofs?|balcon(?:y|ies)|piers?|jett(?:y|ies)|quays?|wharf|wharves|platforms?|sidings|tracks|crossroads|junctions?|bridges?|fords?|river ?banks?|shores?|meadows?|pastures?|paddocks?|pens?|corrals?|camps?|campsites?|clearings?|ruins?|quarr(?:y|ies)|dumps?|tips?|heaps?|cemeter(?:y|ies)|graveyards?|churchyards?|playgrounds?|cloisters?|harbou?rs?|waterfronts?|marinas?|squares?|plazas?|parks?|beach(?:es)?|promenades?|boardwalks?|market ?places?|stairs|steps|landings?|streets?|embankments?|caves?|caverns?|grottos?|grottoes)$/i;
+  /\b(?:yards?|courtyards?|back ?yards?|farmyards?|stable ?yards?|scrap ?yards?|junk ?yards?|lumber ?yards?|gardens?|orchards?|vineyards?|groves?|lots?|car ?parks?|parking(?: lots?)?|alleys?|alleyways?|lanes?|rooftops?|roofs?|balcon(?:y|ies)|piers?|docks?|moorings?|wells?|fountains?|jett(?:y|ies)|quays?|wharf|wharves|platforms?|sidings|tracks|crossroads|junctions?|bridges?|fords?|river ?banks?|shores?|meadows?|pastures?|paddocks?|pens?|corrals?|camps?|campsites?|clearings?|ruins?|quarr(?:y|ies)|dumps?|tips?|heaps?|cemeter(?:y|ies)|graveyards?|churchyards?|playgrounds?|cloisters?|harbou?rs?|waterfronts?|marinas?|squares?|plazas?|parks?|beach(?:es)?|promenades?|boardwalks?|greens?|commons?|lawns?|fields?|fairgrounds?|market ?places?|stairs|steps|landings?|streets?|embankments?|caves?|caverns?|grottos?|grottoes)$/i;
+
+/** What a place in the open is called, from its name or, where that says nothing, its description; null for a building. */
+export function worldOpenAir(name: string, note?: string): string | null {
+  const head = headOfName(name);
+  if (OPEN_AIR.test(head)) return head;
+  if (!note || USE_WORDS.some(([, pattern]) => pattern.test(plain(name)))) return null;
+  const is = worldPlaceIs(note);
+  return OPEN_AIR.test(is) && !/\sand\s/iu.test(is) ? is : null;
+}
 
 /** What a building is furnished as, from the words of its place's tags first, then its trade, then its
  *  name (each on whole words); `tags` are its world place's, when it is one. */
@@ -207,12 +221,8 @@ export function worldBuildingHasRooms(game: GameWorld, building: WorldTownBuildi
   const place = building.placeId ? game.world.places.find((each) => each.id === building.placeId) : undefined;
   const layer = place ? game.kit.layers.find((each) => each.id === place.layer) : undefined;
   // An orchard or a yard a maker adds is open ground (Sonnet builder playtest, 2027-01-01: one had a sofa and a clock).
-  if (layer && OPEN_AIR.test(headOfName(building.name ?? place?.name ?? ""))) return false;
   // So is one whose name says nothing and whose description does ("A flight of wet river steps under a gas lamp").
-  if (layer && place?.byHand && place.note && !USE_WORDS.some(([, pattern]) => pattern.test(plain(place.name)))) {
-    const is = worldPlaceIs(place.note);
-    if (OPEN_AIR.test(is) && !/\sand\s/iu.test(is)) return false;
-  }
+  if (layer && worldOpenAir(building.name ?? place?.name ?? "", place?.byHand ? place.note : undefined)) return false;
   if (layer && !PART_OF_TOWN.test(`${layer.label} ${layer.id}`)) return true;
   // What a maker adds inside a town is a building, whatever the kit calls that layer, unless its name says otherwise.
   if (layer)

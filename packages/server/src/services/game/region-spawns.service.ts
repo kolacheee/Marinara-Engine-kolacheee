@@ -250,6 +250,8 @@ export function regionFightEnemies(
       marinaraToldMost(partyLevelOf(spawns.partyLevels), tier),
       band.low + Math.floor(random() * (band.high - band.low + 1)),
     );
+  // (live playtest, 2027-01-01: a deserters' lookout in the high mountains stood at level 9 before a hero of level 1)
+  const nearParty = Math.max(1, ...spawns.partyLevels) + 1;
   if (plan.met && enemies.length) {
     const counts = new Map<string, number>();
     const names = plan.met.foes.map((foe) => {
@@ -280,9 +282,10 @@ export function regionFightEnemies(
     if (enemy.boss || enemy.aiHints?.named === true) return enemy;
     const family = typeof enemy.family === "string" ? enemy.family.trim() : "";
     if (family && table.has(family)) return { ...enemy, regionFoe: { familyId: family, level: inBand(enemy.tier) } };
-    // Not something that lives here: it fights as what it is, at the land's level.
+    // Not something that lives here: it fights as what it is, at the land's level, but never far above the party. The
+    // story brought these people in, and the wilds round them make nobody a master.
     const { family: _dropped, ...rest } = enemy;
-    return { ...rest, regionFoe: { level: inBand(enemy.tier) } };
+    return { ...rest, regionFoe: { level: Math.min(inBand(enemy.tier), nearParty) } };
   });
 }
 
