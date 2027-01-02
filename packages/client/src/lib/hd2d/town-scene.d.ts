@@ -38,6 +38,8 @@ export interface Hd2dCompany {
         /** Customers served on its last day open, and hired hands: drawn inside at the tables and counter. */
         served?: number;
         hands?: number;
+        /** The company's own people working it: drawn at the counter (serve), the stove or bench (cook), or by the door (guard). */
+        staff?: ReadonlyArray<{ name: string; sheet: string; job: "serve" | "cook" | "guard" }>;
       },
     ]
   >;

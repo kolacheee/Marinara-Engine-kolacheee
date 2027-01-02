@@ -2827,7 +2827,7 @@ function tickGuests(H, walk, dt) { H.guests ??= []; if (!guests.list.length && !
     C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i + 5), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); }); }
 function turnGuest(C, to, k) { const dx = to.x - C.pos.x, dy = to.y - C.pos.y; C.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; if (C.body) { const by = Math.atan2(dx, dy) - C.body.turn; C.body.turn += Math.atan2(Math.sin(by), Math.cos(by)) * k; } }
 /** The one of them the party stands by. */
-function guestNear(H, walk, r = 1.75) { const L = walk?.lead?.pos; let best = null, bd = r; for (const C of H?.guests || []) { if (IN && C.f !== walk.f) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = C; } } return best && { kind: 'guest', name: best.name }; }
+function guestNear(H, walk, r = 1.75) { const L = walk?.lead?.pos; let best = null, bd = r; for (const C of [...(H?.guests || []), ...(H?.staff || [])]) { if (IN && C.f !== walk.f) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = C; } } return best && { kind: 'guest', name: best.name }; }
 function dressVenues(W) {
   if (W.fronts) { W.fronts.traverse((o) => o.geometry?.dispose?.()); W.fronts.removeFromParent(); W.fronts = null; }
   if (!venues.size && !company.rooms.size) return;
@@ -3512,8 +3512,20 @@ function planOf(name, o) { return PLANNERS[(name === 'parish' && !(XK && XK.name
 /** The people of the building the party is in, at this hour. */
 function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(IN.folk.group); IN.folk = null; IN.hour = S.hour;
   if (lived.has(doorKey(IN.h))) return;   // the story says who is in its own houses: strangers sat about a murdered professor's study
-  const list = world.crowd?.inside?.(IN.h) ?? ownCustomers(IN.h); if (!list || !(list.here.length + list.due.length)) return;
-  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones }); }
+  for (const C of [...(IN.staff || [])]) dropStaff(C);
+  const own = IN.h?.owned ? company.rooms.get(doorKey(IN.h)) : null, staff = own?.trade && OWN_BUSY(S.hour) > 0 ? (own.staff || []).filter((m) => m?.sheet && !guests.list.some((g) => g.name === m.name)).slice(0, 6) : [];
+  const list = (world.crowd?.inside?.(IN.h) ?? ownCustomers(IN.h)) || (staff.length ? { here: [], due: [] } : null); if (!list || !(list.here.length + list.due.length + staff.length)) return;
+  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones, keep: staff.map((m) => m.job) });
+  placeStaff(staff, IN.folk.kept || []); }
+/** The company's own people working the business: drawn as their own figures at the counter, the stove or the door, where
+ *  E speaks to them like anyone the story names. Whoever finds no such spot stands on some free bit of floor. */
+function placeStaff(staff, kept) { IN.staff = []; const W = IN.W, free = (IN.folk?.spots || []).filter((s) => s.f === 0 && s.kind === 'floor' && s.busy < 0);
+  staff.forEach((m, k) => { const at = kept[k] ?? free.shift(); if (!at) return; if (!kept[k]) at.busy = 1e9;
+    const C = Object.assign(W.figure(), { name: m.name, staffAt: at }); setFigureSheet(C, m.sheet); C.pos.set(at.x, at.z); C.last.copy(C.pos); C.f = at.f; IN.staff.push(C);
+    const turn = m.job === 'guard' ? 0 : at.turn; turnGuest(C, { x: at.x + Math.sin(turn) * 9, y: at.z + Math.cos(turn) * 9 }, 1); }); }   // a guard watches the street door
+function dropStaff(C) { IN.staff.splice(IN.staff.indexOf(C), 1); if (C.staffAt) C.staffAt.busy = -1; C.m.removeFromParent(); C.sh.removeFromParent(); dropFigure(C); C.m.geometry.dispose(); C.m.material.dispose(); C.sh.geometry.dispose(); C.sh.material.dispose(); }
+function tickStaff(dt) { const W = IN.W; (IN.staff || []).forEach((C, i) => { C.m.visible = C.sh.visible = C.f === W.f;
+  C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i + 11), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); }); }
 /** Who is in one of the party's own businesses at this hour: a share of the customers it served on its last day open,
  *  most at midday and in the evening, none in the small hours; its hired hands while it is open. */
 const EATERIES = new Set(['tavern', 'food', 'brewery', 'bathhouse', 'gaming', 'escort']);
@@ -3542,7 +3554,7 @@ function enterHouse(h, o = {}) {
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day, unlocked, lockSkill: () => opts.lockSkill?.() ?? 0, onDoor: (ev) => opts.onDoor?.({ ...ev, building: doorInfo(h) }) });
   if (!(o.cellar && W.enterCellar())) W.enter(); $('sky').hidden = true; IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
-function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; for (const C of [...(IN.guests || [])]) dropGuest(IN, C); IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
+function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; for (const C of [...(IN.guests || [])]) dropGuest(IN, C); for (const C of [...(IN.staff || [])]) dropStaff(C); IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
   // back on the street just outside the door (or up the cellar steps beside the flaps), facing away from it
   const L = world.lead, [ix, iy] = inward(h), ax = -ix, ay = -iy, n = 1, o = fromCellar ? h.cellarAt : h.door, od = fromCellar ? .4 : .35;
   L.pos.set(o[0] + ax / n * od, o[1] + ay / n * od); L.queue = []; world.trail = []; setBeside(ax / n * .3, ay / n * .3);
@@ -3553,7 +3565,7 @@ function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellar
   opts.onExit?.(); }
 function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   if (Math.abs(((S.hour - (IN.hour ?? S.hour) + 36) % 24) - 12) > .75 && world.crowd?.inside) { world.crowd.settle(S.hour); fillRoom(); }
-  W.tick(dt, [vx, vy]); tickGuests(IN, W, dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
+  W.tick(dt, [vx, vy]); tickGuests(IN, W, dt); tickStaff(dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
   if (W.prompt) showPrompt([['stairsUp', null, 'KeyW'], ['stairsDown', null, 'KeyS']]); else if (W.hint) showPrompt([W.hint.door ? [W.picking ? 'doorPicking' : W.hint.door.locked ? 'doorLocked' : W.hint.door.open ? 'doorShut' : 'doorOpen', W.hint.door.room, W.picking ? null : 'KeyE'] : ['hatch', null, 'KeyE']]); else if (W.picking) showPrompt([['doorPicking', W.picking.D.room, null]]); else if (talkTurn()) promptTalk(talkIndoors());
   const [rn, ln] = W.roomName(), key = rn + ln; if (key !== IN.lastRoom) { IN.lastRoom = key; $('where').innerHTML = `${rn || '…'}<small>${ln}</small>`; }
   cam.position.lerp(W.camGoal(IN.zEff), force ? 1 : Math.min(1, dt * 5)); W.lookAt(cam, IN.zEff);
@@ -3623,6 +3635,6 @@ const api = {
     ringGen++; if (IN) { IN.guests?.forEach(dropFigure); try { IN.W.dispose(); } catch {} IN = null; } for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world); world = null;
     composer?.dispose?.(); renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); alertGlow.remove(); host.querySelectorAll('[data-h2]').forEach((e) => e.remove()); },
 };
-if (opts.debug) { window.__hd2d = api; window.__hd2dDoors = { list: () => doorsHere().filter((q) => q?.door).map((q) => ({ key: doorKey(q), owned: !!q.owned })), enter: (key) => { const h = doorsHere().find((q) => q?.door && doorKey(q) === key); return !!(h && enterHouse(h)); } }; }   // review stills: into a building by its door key
+if (opts.debug) { window.__hd2d = api; window.__hd2dDoors = { list: () => doorsHere().filter((q) => q?.door).map((q) => ({ key: doorKey(q), owned: !!q.owned })), enter: (key) => { const h = doorsHere().find((q) => q?.door && doorKey(q) === key); return !!(h && enterHouse(h)); }, staff: () => (IN?.staff || []).map((C) => ({ name: C.name, x: +C.pos.x.toFixed(2), z: +C.pos.y.toFixed(2), kind: C.staffAt?.kind, f: C.f, png: !!C.png, body: !!C.body })) }; }   // review stills: into a building by its door key
 return api;
 }
