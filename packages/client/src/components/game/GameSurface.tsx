@@ -438,6 +438,8 @@ import {
   resolveReputationModifier,
   uniqueCharacterKeyFor,
   partyHealthWidgetUpdates,
+  shipHullWidgetUpdates,
+  shipsFromMetadata,
   readRulesetSheetEnvelope,
   readRulesetLive,
   rulesetLateBuys,
@@ -3730,6 +3732,16 @@ function GameSurfaceComponent({
     applyWidgetUpdate,
     syncHudWidgetsToChatCache,
   ]);
+  // The story's own hull meter follows the Ships tab's hull (ship playtest 2027-01-02).
+  const hullShips = useMemo(() => shipsFromMetadata(chatMeta), [chatMeta]);
+  useEffect(() => {
+    if (replaySessionNumber !== null || hudWidgets.length === 0 || hullShips.length === 0) return;
+    const updates = shipHullWidgetUpdates(hudWidgets, hullShips);
+    if (updates.length === 0) return;
+    let next = hudWidgets;
+    for (const update of updates) next = applyWidgetUpdate(update);
+    syncHudWidgetsToChatCache(next);
+  }, [hullShips, hudWidgets, replaySessionNumber, applyWidgetUpdate, syncHudWidgetsToChatCache]);
   /** What the inventory just did, shown for a moment: gains in green, everything else in red. */
   const [inventoryNotifications, setInventoryNotifications] = useState<Array<{ text: string; gain: boolean }>>([]);
   const [removingPartyMemberId, setRemovingPartyMemberId] = useState<string | null>(null);
