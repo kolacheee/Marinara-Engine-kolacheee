@@ -187,7 +187,7 @@ export async function mountDungeon3d(host, opts) {
   // (a map made by hand calls its props what they are: the model of that, where there is one)
   const east = /^wuxia/.test(opts.setting || '') && !house ? EAST_PROPS[map.set] : /^(?:the_1920s|modern)/.test(opts.setting || '') && !house ? PERIOD_PROPS[map.set] : /^(?:post_apo|cyber|space)/.test(opts.setting || '') && !house && map.set === 'dungeon_sewer' ? PERIOD_PROPS.dungeon_sewer : null;   // eastern or period pieces for medieval ones
   const own0 = SET_PROPS[map.set] || SET_PROPS.cave_rock, own = east ? own0.map((each, slot) => (slot === 3 && map.set === 'dungeon_sewer' && /^the_1920s/.test(opts.setting || '') ? null : east[slot]) || each) : own0, builders = map.drawnProps ? own.map((each, slot) => namedProp(map.words?.props?.[slot], SET_PROPS) || each) : own;
-  const tags = [], fixes = [], holes = new Set(), props = [], lights = [], lateBox = [], solids = [], sparks = [], smoke = [], cutDoors = [], high = [];
+  const faced = [], tags = [], fixes = [], holes = new Set(), props = [], lights = [], lateBox = [], solids = [], sparks = [], smoke = [], cutDoors = [], high = [];
   const addLight = (x, y, z, power, dist, color, prio = 1) => lights.push({ x, y, z, power, dist, color, prio });
   // a prop faces away from the wall it stands against (or the room, when free)
   const facing = (x, y) => solid(x, y - 1) ? 0 : solid(x - 1, y) ? Math.PI / 2 : solid(x + 1, y) ? -Math.PI / 2 : solid(x, y + 1) ? Math.PI : 0;
@@ -390,7 +390,7 @@ export async function mountDungeon3d(host, opts) {
   // the cutaway: a wall cell at or south of the party's row whose run northward ends in open floor stands in front of
   // the party's view, so it drops to a stub; everything north of the party stands full height
   const frontOf = (x, y, cut) => { if (y < cut) return false; let yy = y; while (yy >= 0 && solid(x, yy)) yy--; return yy >= 0 && open(x, yy) && yy >= cut - 1; };
-  let applyCut; const wallCells = [], grown = look.land && landWalls({ scene, look, MW, MH, G, open, solid, inside, hash, frontOf, stub: STUB, owTex });
+  let applyCut, wallCap = null; const wallCells = [], grown = look.land && landWalls({ scene, look, MW, MH, G, open, solid, inside, hash, frontOf, stub: STUB, owTex });
   if (grown && !grown.alongside) applyCut = (cut, at) => grown(cut, at);
   else if (look.cave) {
     // sculpted rock: a height field at 4 samples a cell, rising from the open floor's edge to the full wall height
@@ -422,7 +422,7 @@ export async function mountDungeon3d(host, opts) {
     const colors = new Float32Array(pos.count * 3); geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     const rockMat = triplanar(new THREE.MeshStandardMaterial({ map: look.wall(), color: look.wallTint, vertexColors: true, roughness: .95, flatShading: true,
       ...(look.wallE ? { emissiveMap: look.wallE(), emissive: new THREE.Color(0xff5a18), emissiveIntensity: .32 } : {}) }), look.wallScale || .5);
-    surfaces?.apply(rockMat, 'wall');
+    surfaces?.apply(rockMat, 'wall'); rockMat.userData.cutSquash = true;   /* (turned, the rock before the party is pressed down to a stub, as the cut does from the south) */
     const rockMesh = new THREE.Mesh(geo, rockMat);
     rockMesh.castShadow = rockMesh.receiveShadow = true; scene.add(rockMesh);
     const cellRow = (k) => Math.floor(Math.floor(k / GW) / S) - PAD, cellCol = (k) => Math.floor((k % GW) / S) - PAD;
@@ -473,7 +473,7 @@ export async function mountDungeon3d(host, opts) {
     const slabTop = /^(?:cyber|space|post_apo|modern)/.test(opts.setting || '') && (!!look.under || /sewer/.test(map.set || ''));   /* (metal and concrete walls get a plain slab top with a joint each tile, brick and stone a coursed one: round-30 panels, brick on steel) */
     const grainT = (() => { const N = 64, d = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) { const x = i % N, y = (i - x) / N, row = y >> 3, bx = (x + (row & 1) * 8) >> 4, joint = slabTop ? y === 32 || x === 32 :   /* (one slab per tile, its joints half a tile off the floor grid: round-31 panels, walls read as walkways) */ (y & 7) === 0 || ((x + (row & 1) * 8) & 15) === 0, v = joint ? 140 : 165 + Math.floor((slabTop ? hash((x + 32) >> 6, (y + 32) >> 6, 74) * .4 : hash(bx, row, 73)) * 45 + (hash(x, y, 71) * .6 + hash(x >> 2, y >> 2, 72) * .4) * 45);   /* (a coursed top: blocks in running bond with dark joints, each block its own tone: round-29 panels, a flat blank slab with no texture) */ d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; } const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; })();   /* (a faint grain, no joints: round-22 panels, untextured grey blockout) */
     const flatTop = new THREE.MeshBasicMaterial({ map: grainT, color: new THREE.Color(look.wallTint ?? 0xb0a898).multiplyScalar(.12) });   /* (the set's own wall colour seen from above, unlit at about 45% of the face, a faint grain and no joints: round-23 panels, earth tops merged with the void, soil over steel) */
-    const lipMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(look.wallTint ?? 0xb0a898).multiplyScalar(.2) });   /* (the lip: the top's own colour a shade lighter, no colour of its own: round-30 panels, teal and cold grey rims) */
+    wallCap = flatTop; const lipMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(look.wallTint ?? 0xb0a898).multiplyScalar(.2) });   /* (the lip: the top's own colour a shade lighter, no colour of its own: round-30 panels, teal and cold grey rims) */
     const avgOf = (t, tint) => { const im = t?.image; if (!im || !(im.width > 0)) return null; const cv = document.createElement('canvas'); cv.width = cv.height = 8; const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0, 8, 8); const d = cx.getImageData(0, 0, 8, 8).data; let r = 0, g = 0, b = 0; for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; b += d[k + 2]; } const n = d.length / 4; return new THREE.Color().setRGB(r / n / 255, g / n / 255, b / n / 255, THREE.SRGBColorSpace).multiply(new THREE.Color(tint ?? 0xffffff)); };
     let floorT = null; try { floorT = look.floor?.(); } catch { floorT = null; }
     let tintWait = 0; const tintTop = () => { try { const w = avgOf(tw, look.wallTint); if (!w) return false; const f0 = avgOf(floorT, look.floorTint); if (!f0 && floorT && ++tintWait < 40) return false; /* (wait for the floor texture too: round-67 panels, sewer tops flipped light/dark between runs when the floor loaded after the wall) */ const f = f0 || w; const c = w.clone(); const L = (k) => k.r * .3 + k.g * .59 + k.b * .11, lum = L(c); c.setRGB(lum + (c.r - lum) * 1.25, lum + (c.g - lum) * 1.25, lum + (c.b - lum) * 1.25); const want = Math.max(.07, Math.min(lum * .55, L(f) * .9, .13)); c.multiplyScalar(want / Math.max(lum, .002));   /* (round-33 panels: capped at .07 the tops fell to a fifth of the lit face and into the void; a floor of .07, saturation a little over the texture's to match the lit face) */   /* (the wall's own hue and saturation, no lamp tint or push; at about half the face and always under the floor beside it: round-32 panels, orange tops brighter than the floor, khaki on grey concrete) */ flatTop.color.copy(c); lipMat.color.copy(c).multiplyScalar(1.5); return true; } catch { return true; } };
@@ -530,7 +530,10 @@ export async function mountDungeon3d(host, opts) {
     const LIVED = /hall|chamber|solar|kitchen|chapel|sanctuary|nave|barracks|guard|gaoler|family crypt|study|parlour/i;
     const roomAt = (x, y) => (map.rooms || []).findIndex((r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h);
     const coldTorch = (x, y) => { if (!house) return false; const i = roomAt(x, y); if (i < 0) return hash(x, y, 61) < .6; return !LIVED.test(map.roomNames?.[i] || '') && hash(i, map.seed % 89, 62) < .7; };
-    const placed = {}, sconce = (x, y) => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .02); scene.add(g); fixes.push(g);
+    /* sconce(x, y, face): a fitting on the wall behind floor cell x, y. Face s hangs on a wall to the north and faces the
+       camera's usual side; n, e and w hang on the other walls for a turned view and show only while the camera looks at
+       them (faceView). The body is written for face s; lights made in it are turned to the face afterwards. */
+    const placed = {}, sconce = (x, y, face = 's') => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .02); scene.add(g); if (face === 's') fixes.push(g); g.userData.face = face; g.userData.wall = face === 'n' ? [x, y + 1] : face === 'e' ? [x - 1, y] : face === 'w' ? [x + 1, y] : [x, y - 1]; faced.push(g); const n0 = lights.length;
       if (look.under && !look.station && (/^(?:modern|post_apo)/.test(opts.setting || '') && hash(x, y, 65) < .85 || /^the_1920s/.test(opts.setting || '') && hash(x, y, 66) < .55)) {   /* (1920s: about half the bulbs blown, so a frame never holds a row of glaring sconces: round-19 panel) */ wallLamp(g, look); g.traverse((o) => { if (o.isSprite) o.visible = false; else if (o.material?.emissive) { o.material = o.material.clone(); o.material.emissiveIntensity = 0; } }); g.position.z = y; }   // dead power below a ruin of today (round-8 panels)
       else if (look.under) { const [lx, ly, lz, pw, dist, col] = wallLamp(g, look); if (/^the_1920s/.test(opts.setting || '')) g.traverse((o) => { if (o.isSprite) { o.material = o.material.clone(); o.material.opacity *= .3; } else if (o.material?.emissive && o.material.emissiveIntensity > 0) { o.material = o.material.clone(); o.material.emissiveIntensity *= .35; } }); g.position.z = y;   /* (round-34 panel: the glow round the crypt sconce in close-ups) */ addLight(x + .5 + lx, ly, y + lz, /^the_1920s/.test(opts.setting || '') ? pw * .6 : pw + .3, dist, col, 2);   /* (1920s: the lit ones dimmer too, round-27 to 31 panels, glow round each sconce) */ lights[lights.length - 1].wall = [x, y - 1]; }
       else if (house && ['lamp', 'neon', 'panel'].includes(look.fixture)) { const dead = house.derelict && hash(x, y, 63) < .96 || /^the_1920s/.test(opts.setting || '') && hash(x, y, 66) < .55; houseLamp(g, look.fixture, look.lamp, dead);   /* (1920s house lamps half out too: round-21 panel, manor glare) */ if (!dead) { addLight(x + .5, 1.75, y + .5, /^the_1920s/.test(opts.setting || '') ? 1.3 : 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; } }   // (a derelict building's power is mostly off)
@@ -544,9 +547,18 @@ export async function mountDungeon3d(host, opts) {
       else { const ir = plain(0x2a2628, { metal: .5, rough: .5 }); box(.06, .3, .06, ir, 0, 1.45, .06, g); box(.12, .05, .14, ir, 0, 1.6, .1, g);
         if (coldTorch(x, y) || /^(?:modern|post_apo)/.test(opts.setting || '') || /^the_1920s/.test(opts.setting || '') && hash(x, y, 66) < .55) box(.07, .12, .07, plain(0x1e1814, { rough: 1 }), 0, 1.68, .1, g);   // a burnt-out stub: nobody tends this room
         else { const tw2 = /^the_1920s/.test(opts.setting || ''); flame(g, 0, 1.64, .1, tw2 ? .35 : .8); addLight(x + .5, 1.8, y + (tw2 ? .7 : .25), tw2 ? 1.15 : 2.8,   /* (1920s: the light stands off the wall so the plaster beside the flame does not burn white: round-34 panel) */ 5.5, look.lamp, 2); } }
+      if (face !== 's') { const inset = g.position.z - y, [cx0, cz0, rot, wx, wy] = face === 'n' ? [x + .5, y + 1 - inset, Math.PI, x, y + 1] : face === 'e' ? [x + inset, y + .5, Math.PI / 2, x - 1, y] : [x + 1 - inset, y + .5, -Math.PI / 2, x + 1, y];
+        g.position.set(cx0, 0, cz0); g.rotation.y = rot; const c = Math.cos(rot), sn = Math.sin(rot);
+        for (let i = n0; i < lights.length; i++) { const L = lights[i], lx = L.x - (x + .5), lz = L.z - (y + inset); L.x = cx0 + lx * c + lz * sn; L.z = cz0 - lx * sn + lz * c; L.face = face; L.wall = [wx, wy]; } }
+      else for (let i = n0; i < lights.length; i++) { lights[i].face = 's'; if (!lights[i].wall) lights[i].wall = [x, y - 1]; }
       return g; };
     for (let y = 1; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || !solid(x, y - 1) || P(x, y) >= 0 || under?.walled.has(I(x, y - 1))) continue; const key = y, prev = placed[key] = placed[key] || [];
       if (prev.some((px) => Math.abs(px - x) < 5)) continue; if (!solid(x - 1, y - 1) || !solid(x + 1, y - 1)) continue; onWall(x, y - 1, sconce(x, y)); prev.push(x); }
+    /* the other three walls, for a turned view: the same spacing and rules, turned */
+    for (const [face, bx, by] of [['n', 0, 1], ['e', -1, 0], ['w', 1, 0]]) { const seen = {};
+      for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || !solid(x + bx, y + by) || P(x, y) >= 0 || under?.walled.has(I(x + bx, y + by))) continue;
+        if (!solid(x + bx - by, y + by - bx) || !solid(x + bx + by, y + by + bx)) continue; const line = bx ? 'c' + x : 'r' + y, along = bx ? y : x, prev = seen[line] = seen[line] || [];
+        if (prev.some((p) => Math.abs(p - along) < 5)) continue; onWall(x + bx, y + by, sconce(x, y, face)); prev.push(along); } }
     // doorways: where a corridor meets a room through a one-cell gap, a frame of the set's own (a stone arch with its
     // iron gate swung open, a sewer arch with the grate raised, a temple's gilded lintel, a station's hazard-striped
     // bulkhead); hidden with the wall it stands in when the cutaway drops that wall
@@ -744,7 +756,7 @@ export async function mountDungeon3d(host, opts) {
   const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const rg = g.createRadialGradient(32, 32, 4, 32, 32, 32); rg.addColorStop(0, 'rgba(0,0,0,0.55)'); rg.addColorStop(.6, 'rgba(0,0,0,0.3)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const charTex = (n) => { const t = new THREE.TextureLoader().load(hd2dAsset('cx/spr/' + n + '.png')); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; };
   const mkChar = (name) => { const t = charTex(name), w = 32 / 36 * 1.1, h = 48 / 36 * 1.1;
-    const m = new THREE.Mesh(figurePlane(w, h, 1, .76), new THREE.MeshStandardMaterial({ map: t, vertexColors: true, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .14 })); m.rotation.x = -.18; m.castShadow = true;
+    const m = new THREE.Mesh(figurePlane(w, h, 1, .76), new THREE.MeshStandardMaterial({ map: t, vertexColors: true, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .14 })); m.userData.noCut = true; m.rotation.order = 'YXZ'; m.rotation.x = -.18; m.castShadow = true;
     m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); scene.add(m);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(.24, 16), new THREE.MeshBasicMaterial({ map: blob, color: 0, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.5, .9, 1); scene.add(sh);
     return { m, sh, h, w, pos: new THREE.Vector2() }; };
@@ -760,7 +772,7 @@ export async function mountDungeon3d(host, opts) {
   };
   const setSheet = (C, png) => {
     if (C.png === png) return;
-    C.png = png; C.texture?.dispose(); C.texture = null; embody(C, png, .7); applyTexture(C, C.fallback, false);
+    C.png = png; C.texture?.dispose(); C.texture = null; C.m.rotation.y = 0; embody(C, png, .7);   /* (a 3D figure hangs under the plane by its turn at this moment: the plane faces the map's south then, so the figure keeps its own turn after a view turn) */ applyTexture(C, C.fallback, false);
     if (!png || C.body) return;
     const t = new THREE.TextureLoader().load(splitPet(upright(png))[0], () => {
       if (C.dead || C.texture !== t) { t.dispose(); return; }
@@ -787,9 +799,53 @@ export async function mountDungeon3d(host, opts) {
       setSheet(C, p.sheet ?? null); C.pos.set(p.x + .5, p.y + .5); C.last.copy(C.pos); } };
   const stepFolk = (dt) => folk.forEach((C, i) => { const dx = lead.pos.x - C.pos.x, dy = lead.pos.y - C.pos.y; C.moving = false;
     if (Math.hypot(dx, dy) < 3) { C.facing = creatureFacingToward(dx, dy, C.facing); if (C.body) { const by = Math.atan2(dx, dy) - C.body.turn; C.body.turn += Math.atan2(Math.sin(by), Math.cos(by)) * Math.min(1, dt * 6); } }
-    if (C.body) stepBody(C, dt, clock, i + 5, 0, 0); if (C.sheet) C.texture.offset.set(1 / 3, (3 - CREATURE_FACINGS.indexOf(C.facing)) / 4);
-    C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (C.sheet ? C.h * (C.fit.size - 1) / 2 - C.h * C.fit.size * C.fit.feet : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); });
+    if (C.body) stepBody(C, dt, clock, i + 5, 0, 0); if (C.sheet) C.texture.offset.set(1 / 3, (3 - CREATURE_FACINGS.indexOf(seen(C.facing))) / 4);
+    if (!C.body) C.m.rotation.y = yaw; C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (C.sheet ? C.h * (C.fit.size - 1) / 2 - C.h * C.fit.size * C.fit.feet : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); });
   disposers.push(() => folk.forEach(disposeChar)); setPeople(opts.people);
+  /* Turning the view (owner 2027-01-02): the camera swings round the party a quarter at a time, live. Seen from the map's
+     south (yaw 0) the walls are cut row by row as always; from any other side, or on the way round, every still piece
+     is cut in the shader instead (cutU): what stands above a stub's height between the camera and the party is not
+     drawn, and a dark cap at stub height stands in for the cut tops. */
+  let yaw = 0, yawGoal = 0, faceKey = '';
+  const FACE_N = { s: [0, 1], n: [0, -1], e: [1, 0], w: [-1, 0] };
+  /* fittings and their lights on walls the camera does not face are hidden; turned, the lights of walls the shader cuts go out */
+  const faceView = () => { const dx = Math.sin(yawGoal), dz = Math.cos(yawGoal), on = (f) => !f || FACE_N[f][0] * dx + FACE_N[f][1] * dz > .5, tn = turnedNow();
+    const cutAt = ([wx, wy]) => { const rx = wx + .5 - lead.pos.x, rz = wy + .5 - lead.pos.y, ah = rx * dx + rz * dz, sd = Math.abs(rx * dz - rz * dx); return ah > .55 && ah < 9 && sd < 7.5; };   /* (the shader's cut, for a whole cell) */
+    for (const g of faced) { if (!on(g.userData.face)) g.visible = false; else if (tn) g.visible = !cutAt(g.userData.wall); }   /* (a flame or glow has no cut of its own, so the whole fitting goes with its wall) */
+    for (const L of lights) { if (L.face !== undefined && !on(L.face)) { L.off = true; continue; } if (tn && L.wall) L.off = cutAt(L.wall); else if (tn) L.off = false; }
+    assign(lead.pos.x, lead.pos.y); };
+  const off = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) > 1e-3;
+  const turnedNow = () => off(yaw) || off(yawGoal);
+  /* a figure's facing as the camera sees it: its sheet row is drawn for a camera in the south */
+  const seen = (f) => { if (!off(yaw)) return f; const v = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] }[f] || [0, 1], sd = v[0] * Math.sin(yaw) + v[1] * Math.cos(yaw), sr = v[0] * Math.cos(yaw) - v[1] * Math.sin(yaw); return Math.abs(sd) >= Math.abs(sr) ? (sd > 0 ? 'down' : 'up') : (sr > 0 ? 'right' : 'left'); };
+  /* an offset from the party, turned with the view (the key light and the party's lamp keep their side of the camera) */
+  const spin = (dx, dz) => [dx * Math.cos(yaw) + dz * Math.sin(yaw), -dx * Math.sin(yaw) + dz * Math.cos(yaw)];
+  const cutU = { on: { value: 0 }, at: { value: new THREE.Vector2() }, dir: { value: new THREE.Vector2(0, 1) } };
+  const cutDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  const cutPatch = (mat) => {
+    if (!mat || mat.userData.cutPatched || mat.isShaderMaterial || mat.isRawShaderMaterial || mat.isSpriteMaterial || mat.isPointsMaterial || mat.isLineBasicMaterial || (mat.transparent && !mat.alphaTest && !mat.isMeshDepthMaterial)) return;
+    mat.userData.cutPatched = true; const before = mat.onBeforeCompile, key0 = mat.customProgramCacheKey?.bind(mat);
+    mat.onBeforeCompile = (sh, r) => { before?.call(mat, sh, r); sh.uniforms.uCutOn = cutU.on; sh.uniforms.uCutAt = cutU.at; sh.uniforms.uCutDir = cutU.dir;
+      const squash = mat.userData.cutSquash ? 'if (uCutOn > .5 && vCutW.y > ' + STUB.toFixed(2) + ') { vec2 rel = vCutW.xz - uCutAt; float ahead = dot(rel, uCutDir); float side = abs(rel.x * uCutDir.y - rel.y * uCutDir.x); if (ahead > .55 && ahead < 9.0 && side < 7.5) { transformed.y = ' + STUB.toFixed(2) + ' + (sin(vCutW.x * 7.3) * sin(vCutW.z * 6.1)) * .06; vCutW.y = 0.0; } }' : '';
+      sh.vertexShader = 'uniform float uCutOn; uniform vec2 uCutAt; uniform vec2 uCutDir; varying vec3 vCutW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec4 cw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\ncw = instanceMatrix * cw;\n#endif\nvCutW = (modelMatrix * cw).xyz; }\n' + squash);
+      if (mat.userData.cutSquash) return;
+      sh.fragmentShader = 'uniform float uCutOn; uniform vec2 uCutAt; uniform vec2 uCutDir; varying vec3 vCutW;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\nif (uCutOn > .5 && vCutW.y > ' + STUB.toFixed(2) + ') { vec2 rel = vCutW.xz - uCutAt; float ahead = dot(rel, uCutDir); float side = abs(rel.x * uCutDir.y - rel.y * uCutDir.x); if (ahead > .55 && ahead < 9.0 && side < 7.5) discard; }'); };
+    mat.customProgramCacheKey = () => (key0 ? key0() : '') + (mat.userData.cutSquash ? '|squash' : '|cut'); mat.needsUpdate = true; };
+  cutPatch(cutDepth);
+  let capSync = null;
+  /* the cap: a flat top at stub height over every solid cell, drawn only where the shader cuts, so a cut wall reads as a
+     stub and not as a hollow box */
+  { const P = [], N = [], U = [], ix = []; for (let y = -2; y < MH + 2; y++) for (let x = -2; x < MW + 2; x++) { if (!solid(x, y) || open(x, y)) continue; const b = P.length / 3;
+      P.push(x, STUB + .004, y, x + 1, STUB + .004, y, x, STUB + .004, y + 1, x + 1, STUB + .004, y + 1); N.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0); U.push(0, 1, 1, 1, 0, 0, 1, 0); ix.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+    if (ix.length && wallCap) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(ix);
+      const plain = look.station || look.fixture === 'strip', m = plain ? new THREE.MeshBasicMaterial({ color: new THREE.Color(look.wallTint ?? 0xb0a898).multiplyScalar(.07) }) : new THREE.MeshBasicMaterial({ map: wallCap.map }); if (!plain) capSync = () => m.color.copy(wallCap.color).multiplyScalar(.7);   /* (a shade under the solid ground's top, so a cut wall never reads as floor) */ /* (stations and strip-lit walls keep their plain dark metal top) */   /* (the same unlit grain top as solid ground seen whole; it shares the colour, which is set once the wall texture loads) */
+      m.onBeforeCompile = (sh) => { sh.uniforms.uCutOn = cutU.on; sh.uniforms.uCutAt = cutU.at; sh.uniforms.uCutDir = cutU.dir;
+        sh.vertexShader = 'varying vec3 vCutW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCutW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+        sh.fragmentShader = 'uniform float uCutOn; uniform vec2 uCutAt; uniform vec2 uCutDir; varying vec3 vCutW;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n{ vec2 rel = vCutW.xz - uCutAt; float ahead = dot(rel, uCutDir); float side = abs(rel.x * uCutDir.y - rel.y * uCutDir.x); if (uCutOn < .5 || !(ahead > .55 && ahead < 9.0 && side < 7.5)) discard; }'); };
+      m.customProgramCacheKey = () => 'cutcap'; const cap = new THREE.Mesh(g, m); cap.userData.noCut = true; scene.add(cap); disposers.push(() => { g.dispose(); m.dispose(); }); }
+  }
+  /* every still mesh under a root, its shadow too (a wall cut away casts none on the party) */
+  const cutAll = (o) => { if (o.userData.noCut) return; if (o.isMesh) { for (const m of Array.isArray(o.material) ? o.material : [o.material]) cutPatch(m); if (o.customDepthMaterial) cutPatch(o.customDepthMaterial); else if (o.castShadow && !o.isSkinnedMesh) o.customDepthMaterial = cutDepth; } for (const c of o.children) cutAll(c); };
   // whoever is hostile here, where the map's own walk has them
   const foes = foeFigures(scene, { open, kit: opts.setting, low }); disposers.push(() => foes.dispose());
   let trail = [], camAim = null;
@@ -907,7 +963,7 @@ export async function mountDungeon3d(host, opts) {
   // lift: the view aims this far south of the party, so the party stands higher on screen (above the Engine's narration)
   // the camera keeps to the part of the map that is built (a building's plan sits in a margin of solid ground)
   const camBox = (() => { let x0 = MW, x1 = 0, y0 = MH, y1 = 0; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (open(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return x1 < x0 ? { x0: 0, x1: MW, y0: 0, y1: MH } : { x0: x0 - 1, x1: x1 + 2, y0: y0 - 1, y1: y1 + 2 }; })();
-  const Z = opts.zoom || 1, LIFT = opts.lift || 0, camGoal = () => { const A = camAim || lead.pos;
+  const Z = opts.zoom || 1, LIFT = opts.lift || 0, camGoal = () => turnedNow() ? (() => { const A = camAim || lead.pos, d = LIFT + 9.9 * Z; return new THREE.Vector3(A.x + Math.sin(yaw) * d, 8.4 * Z, A.y + Math.cos(yaw) * d); })() : camGoal0(), camGoal0 = () => { const A = camAim || lead.pos;
     // the view slides toward the map so little of the frame is the void past its edge, the party kept well inside it
     // (round-6 to round-9 panels: zoomed shots half black)
     const hw = 6.2 * Z, hh = 3.6 * Z, fit = (v, half, lo, hi) => { const size = hi - lo, want = size > half * 2 ? Math.min(hi - half, Math.max(lo + half, v)) : lo + size / 2; return v + Math.max(-half * .3, Math.min(half * .3, want - v)); };
@@ -938,7 +994,7 @@ export async function mountDungeon3d(host, opts) {
     }
     cutThings();
   };
-  let lastCut = null, lastCutX = -99;
+  let lastCut = null, lastCutX = -99; const OFF = MH + 50;
   setThings(opts.things);
 
   // ---------- gathering nodes (shared dungeon-gather.ts) ----------
@@ -1007,21 +1063,24 @@ export async function mountDungeon3d(host, opts) {
       if (C.body) stepBody(C, globalThis.__d3still ? 0 : dt, clock, i, C.pos.x - C.last.x, C.pos.y - C.last.y);
       C.last.copy(C.pos); C.step = C.moving ? C.step + dt : 0;
       if (C.sheet) { const frame = C.moving ? [0, 1, 2, 1][Math.floor(C.step / .15) % 4] : 1;
-        C.texture.offset.set(frame / 3, (3 - CREATURE_FACINGS.indexOf(C.facing)) / 4); }
-      C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (C.sheet ? C.h * (C.fit.size - 1) / 2 - C.h * C.fit.size * C.fit.feet : C.moving && !C.body ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); stepPet(C, dt);
+        C.texture.offset.set(frame / 3, (3 - CREATURE_FACINGS.indexOf(seen(C.facing))) / 4); }
+      if (!C.body) C.m.rotation.y = yaw; C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (C.sheet ? C.h * (C.fit.size - 1) / 2 - C.h * C.fit.size * C.fit.feet : C.moving && !C.body ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); stepPet(C, dt);
     });
     stepFolk(dt); foes.step(dt, lead.pos.x, lead.pos.y);
     const cx = Math.floor(lead.pos.x), cy = party.reduce((m, C) => { const y = Math.floor(C.pos.y); return y < m && m - y <= 3 && Math.abs(C.pos.x - lead.pos.x) <= 6 ? y : m; }, Math.floor(lead.pos.y));   /* (the cut runs from the northmost member, so no wall before one who stands behind the leader hides them: round-26 panels) */
-    if (cy !== lastCut || Math.abs(cx - lastCutX) >= 2 || look.land && I(cx, cy) !== lastCell) { applyCut(cy, { x: cx, y: cy, s: party.reduce((m, C) => { const y = Math.floor(C.pos.y); return y > m && y - cy <= 4 && Math.abs(C.pos.x - lead.pos.x) <= 6 ? y : m; }, Math.floor(lead.pos.y)) }); lastCut = cy;   /* (s = southmost member: the window and the piers count from them, round-28 panels) */ lastCutX = cx; cutThings(); }
+    cutU.on.value = turnedNow() ? 1 : 0; if (turnedNow()) capSync?.(); cutU.at.value.set(lead.pos.x, lead.pos.y); cutU.dir.value.set(Math.sin(yaw), Math.cos(yaw));
+    if (turnedNow()) { if (lastCut !== OFF) { applyCut(OFF, { x: cx, y: OFF, s: OFF }); lastCut = OFF; lastCutX = cx; cutThings(); } const fk = I(cx, Math.floor(lead.pos.y)) + '/' + yawGoal; if (fk !== faceKey) { faceKey = fk; faceView(); } }   /* (turned: every wall stands, the shader cuts) */
+    else if (cy !== lastCut || Math.abs(cx - lastCutX) >= 2 || look.land && I(cx, cy) !== lastCell) { applyCut(cy, { x: cx, y: cy, s: party.reduce((m, C) => { const y = Math.floor(C.pos.y); return y > m && y - cy <= 4 && Math.abs(C.pos.x - lead.pos.x) <= 6 ? y : m; }, Math.floor(lead.pos.y)) }); lastCut = cy;   /* (s = southmost member: the window and the piers count from them, round-28 panels) */ lastCutX = cx; cutThings(); faceKey = ''; faceView(); }
     if (force || I(cx, cy) !== lastCell) { assign(lead.pos.x, lead.pos.y); lastCell = I(cx, cy); }
-    if (look.sun) key.position.set(lead.pos.x + look.sun[2][0], look.sun[2][1], lead.pos.y + look.sun[2][2]); else if (look.cave) key.position.set(lead.pos.x + 3, 7, lead.pos.y + 9); else key.position.set(lead.pos.x - 4, 12, lead.pos.y + 6); key.target.position.set(lead.pos.x, 0, lead.pos.y);
-    partyLight.position.set(lead.pos.x, 2.6, lead.pos.y + .7);
+    { const [kx, ky, kz] = look.sun ? look.sun[2] : look.cave ? [3, 7, 9] : [-4, 12, 6], [sx, sz] = look.sun ? [kx, kz] : spin(kx, kz); key.position.set(lead.pos.x + sx, ky, lead.pos.y + sz); } key.target.position.set(lead.pos.x, 0, lead.pos.y);
+    { const [px, pz] = spin(0, .7); partyLight.position.set(lead.pos.x + px, 2.6, lead.pos.y + pz); }
     for (const pl of pool) if (pl.userData.base) pl.intensity = pl.userData.base * (pl.userData.flick ? 1 + .07 * Math.sin(clock * 9 + pl.userData.seed) + .04 * Math.sin(clock * 23 + pl.userData.seed * 2) : 1);
     moveMotes();
     for (const s of sparks) s.visible = Math.sin(clock * 31 + s.id) > .55;
     for (const s of smoke) { const k = (clock * .4 + s.userData.smoke * .2) % 1; s.position.y = .4 + k * 1.4; s.material.opacity = .3 * (1 - k); s.scale.setScalar(.8 + k * 1.2); }
     if (look.liquidMesh?.material.map) look.liquidMesh.material.map.offset.set(clock * .02, clock * .013);
-    cam.position.lerp(camGoal(), force ? 1 : Math.min(1, dt * 5)); cam.lookAt(cam.position.x, .75, cam.position.z - 9.9 * Z - .5);
+    if (yaw !== yawGoal) { const d = yawGoal - yaw; yaw += Math.sign(d) * Math.min(Math.abs(d), dt * 4.5); if (Math.abs(yawGoal - yaw) < 1e-4) yaw = yawGoal; }   /* a quarter turn in about a third of a second */
+    if (yaw !== yawGoal) cam.position.copy(camGoal()); else cam.position.lerp(camGoal(), force ? 1 : Math.min(1, dt * 5)); cam.lookAt(cam.position.x - Math.sin(yaw) * (9.9 * Z + .5), .75, cam.position.z - Math.cos(yaw) * (9.9 * Z + .5));
   };
   tick(0, true);
   try { await compileAhead(renderer, composer, scene, cam); } catch { /* older drivers: compiled on first draw */ }
@@ -1036,6 +1095,7 @@ export async function mountDungeon3d(host, opts) {
   if (opts.focus !== false) setTimeout(() => el.focus({ preventScroll: true }), 0);
   opts.onReady?.();
 
+  cutAll(scene);   /* (patched while the scene is built, so the first turn does not stall on new shaders) */
   return {
     walk,
     setPartySheets,
@@ -1043,6 +1103,8 @@ export async function mountDungeon3d(host, opts) {
     setThings,
     setGather,
     setFoes: (list) => foes.set(list || []),
+    /** Turns the view to face the map from side k (0 south, 1 east, 2 north, 3 west; the same sides as turnFor in turn.js), swinging round the party. */
+    setTurn: (k, now) => { const goal = (((Math.round(k) % 4) + 4) % 4) * Math.PI / 2; let d = goal - yawGoal; d = Math.atan2(Math.sin(d), Math.cos(d)); yawGoal += d; if (now) yaw = yawGoal; cutAll(scene); if (now) tick(0, true); },
     /** Stops the party where it is. */
     halt: () => { walkJob?.done(); walkJob = null; },
     /** Where the party leader is, in cells and fractions of them. */

@@ -49,7 +49,7 @@ export function Dungeon3dView({
   hoard?: boolean;
   /** A cave's gathering nodes. */
   gather?: readonly Dungeon3dNode[];
-  /** Quarter turns of the view (turn.js): the map is drawn turned, every cell in and out stays in the map's own. */
+  /** Quarter turns of the view: the camera swings round the party to face the map from that side, with no rebuild. */
   turn?: number;
   onApi?: (api: Dungeon3dApi | null) => void;
   onPick?: (x: number, y: number) => void;
@@ -59,8 +59,11 @@ export function Dungeon3dView({
   const sceneRef = useRef<Dungeon3dApi | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [state, setState] = useState<"building" | "ready" | "failed">("building");
-  const live = useRef({ at, onApi, onPick, partySheets, people, things, gather });
-  live.current = { at, onApi, onPick, partySheets, people, things, gather };
+  const live = useRef({ at, onApi, onPick, partySheets, people, things, gather, turn });
+  live.current = { at, onApi, onPick, partySheets, people, things, gather, turn };
+  useEffect(() => {
+    sceneRef.current?.setTurn(turn);
+  }, [turn]);
   useEffect(() => {
     sceneRef.current?.setPartySheets(partySheets);
   }, [partySheets]);
@@ -81,13 +84,10 @@ export function Dungeon3dView({
     setState("building");
     void (async () => {
       try {
-        const [{ mountDungeon3d }, { mountDungeon3dTurned }] = await Promise.all([
-          import("../../lib/dungeon3d/scene.js"),
-          import("../../lib/dungeon3d/turn.js"),
-        ]);
+        const { mountDungeon3d } = await import("../../lib/dungeon3d/scene.js");
         if (cancelled) return;
         const weak = weakDevice();
-        api = await mountDungeon3dTurned(mountDungeon3d, host, {
+        api = await mountDungeon3d(host, {
           map,
           setting,
           variant,
@@ -106,7 +106,7 @@ export function Dungeon3dView({
           zoom: 1.3,
           lift: 1.6,
           onPick: (x, y) => live.current.onPick?.(x, y),
-        }, turn);
+        });
         if (!api) return;
         if (cancelled) {
           api.dispose();
@@ -118,6 +118,7 @@ export function Dungeon3dView({
         api.setPeople(live.current.people);
         api.setThings(live.current.things);
         api.setGather(live.current.gather);
+        api.setTurn(live.current.turn, true);
         live.current.onApi?.(api);
         if (import.meta.env.DEV) (window as { __dungeon3d?: unknown }).__dungeon3d = api;
       } catch (error) {
@@ -131,7 +132,7 @@ export function Dungeon3dView({
       live.current.onApi?.(null);
       api?.dispose();
     };
-  }, [map, setting, variant, tilePack, site, season, hour, hoard, turn]);
+  }, [map, setting, variant, tilePack, site, season, hour, hoard]);
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#07060a]" data-dungeon3d={state}>

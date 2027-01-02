@@ -16,6 +16,8 @@ export interface Dungeon3dApi {
   setGather(nodes?: readonly Dungeon3dNode[]): void;
   /** Whoever is hostile here and where each is now, once a frame. */
   setFoes(foes?: readonly Dungeon3dFoe[]): void;
+  /** Turns the view to face the map from side k (0 south, 1 east, 2 north, 3 west), swinging round the party; now skips the swing. */
+  setTurn(k: number, now?: boolean): void;
   /** Stop the party where it is; a walk under way ends there. */
   halt(): void;
   partyPoint(): { x: number; y: number };

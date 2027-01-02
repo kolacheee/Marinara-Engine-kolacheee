@@ -78,7 +78,7 @@ export function foeFigures(scene, { open, kit, low = false }) {
     shade.scale.setScalar(wide);
     ring.scale.setScalar(wide);
     root.add(picture.root, shade, ring);
-    scene.add(root);
+    root.userData.noCut = true; scene.add(root);
     return { root, body: picture, picture, k, tall: picture.tall * k, x: null, y: null, yaw: 0 };
   };
   const bodyFor = (G, who, i) => {
@@ -105,7 +105,7 @@ export function foeFigures(scene, { open, kit, low = false }) {
     root.traverse((o) => {
       if (o.isMesh && o !== shade && o !== ring) o.castShadow = !low;
     });
-    scene.add(root);
+    root.userData.noCut = true; scene.add(root);
     const box = new THREE.Box3().setFromBufferAttribute(body.g.attributes.position),
       tall = box.max.y * (body.who.tall ?? 1) * k,
       wide = min(2.2, max(1, ((box.max.z - box.min.z) * k) / 1.3));
