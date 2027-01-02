@@ -9,6 +9,8 @@ export interface GameShipView {
   item: string;
   name: string;
   called: string;
+  /** Sailing for the company's trade in lieu of a cart (ships/trade.ts): where it lies, or the port it is bound for. */
+  trader?: { at: string | null; bound: string | null };
   hullClass: string;
   size: number;
   line: string;
@@ -87,6 +89,8 @@ export interface GameShipsView {
     rank: string | null;
     navy: string;
   };
+  /** How much of the game is life at sea (ships/life.ts). */
+  life?: "full" | "light";
   /** The crew aboard and their one mood (ships/mutiny.ts), with what the captain can answer. */
   crewMood?: {
     watches: 1 | 2 | 3;

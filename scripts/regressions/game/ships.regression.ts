@@ -4,6 +4,13 @@
 import assert from "node:assert/strict";
 import {
   shipRooms,
+  shipAboard,
+  shipLodgingRoom,
+  companyHomeShip,
+  shipLifeFromMetadata,
+  shipLifeVoyageFactor,
+  shipTradeCart,
+  COMPANY_CART_CAPACITY,
   shipFurnitureWhyNot,
   shipFurniturePiece,
   SHIP_FURNITURE_FOR_SALE,
@@ -849,6 +856,36 @@ assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hul
   for (let n = 0; n < 40; n++) book = shipLogWith(book, "st", n, `entry ${n}`);
   assert.equal((book as Record<string, unknown[]>).st!.length, 30, "the log keeps its last thirty entries");
   assert.match(shipCharacterLine(star, book), /Kestrel Dawn has .* as its ship's AI.*day 39: entry 39/);
+}
+
+{
+  // a ship kept to travel or to carry the trade (the owner 2027-01-02): beds only for those aboard, no nagging, and a
+  // ship handed to the trade in lieu of a cart
+  const sloop = { id: "tr", item: "Sloop", name: "Tern", hullClass: "sail.sloop", hull: 1 } as GameShip;
+  sloop.hull = shipMaxHull(sloop);
+  const room = shipLodgingRoom(sloop);
+  const reserves = Array.from({ length: room + 3 }, (_, n) => ({
+    id: `npc:r${n}`,
+    name: `R${n}`,
+    post: { kind: "camp" },
+  }));
+  const meta = { gameShips: [sloop], gameCharacterCards: [{ name: "Ada" }], gameReserves: reserves };
+  const aboard = shipAboard(meta, "Me");
+  assert.equal(aboard.length, room, "only as many sail aboard as the ship sleeps; the rest keep camp");
+  assert.deepEqual(aboard.slice(0, 2), ["Me", "Ada"], "the party is always aboard");
+  assert.deepEqual(companyLodgings(meta, "Me")[0]!.people, aboard, "the Beds tab counts only those aboard");
+  assert.equal(shipLifeFromMetadata({}), "light", "a fantasy game keeps the ship light unless the player asks");
+  assert.equal(shipLifeFromMetadata({ gameWorldKit: { id: "pirate_isles" } }), "full");
+  assert.equal(
+    shipLifeFromMetadata({ gameWorldKit: { id: "pirate_isles" }, gameShipLife: { life: "light" } }),
+    "light",
+  );
+  assert.ok(shipLifeVoyageFactor("light") < shipLifeVoyageFactor("full"), "a light life meets less on a crossing");
+  const cart = shipTradeCart(sloop, "p11");
+  assert.ok(cart.ship!.capacity > COMPANY_CART_CAPACITY, "a ship holds more than a cart");
+  const traded = { ...sloop, trader: true };
+  assert.deepEqual(shipMeansNames([traded]), [], "the party can't sail in a ship away with the trade");
+  assert.equal(companyHomeShip({ gameShips: [traded] }), undefined, "nobody lives aboard a ship sailing for the trade");
 }
 
 console.log("ships regression passed");

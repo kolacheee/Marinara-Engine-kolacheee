@@ -338,6 +338,8 @@ export interface GameShip {
   layout?: import("../building-layout.js").BuildingLayout;
   /** Its figurehead (or ship's AI) and animal, in the player's words (character.ts). */
   character?: import("./character.js").ShipCharacter;
+  /** Handed to the company's trade (trade.ts): it sails for the trader in lieu of a cart, not with the party. */
+  trader?: boolean;
 }
 
 export const SHIP_NAME_MAX = 40;
@@ -460,7 +462,7 @@ export function shipsSynced(
  *  opens), unless it can't cross, or it is not in a state to sail at all. */
 export function shipMeansNames(ships: readonly GameShip[]): string[] {
   return ships
-    .filter((ship) => shipState(ship) !== "crippled")
+    .filter((ship) => shipState(ship) !== "crippled" && !ship.trader)
     .map((ship) => {
       const hull = shipHullClass(ship.hullClass)!;
       const means = SHIP_LINE_INFO[hull.line].means;

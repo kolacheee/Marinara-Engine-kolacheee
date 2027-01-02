@@ -15,6 +15,7 @@ import {
   type GameReserve,
   worldHomeSaid,
   companyCartRisk,
+  SHIP_TRADE_GUARDS,
   companyCartsHere,
   COMPANY_CART_CAPACITY,
   COMPANY_GROWTH,
@@ -1480,21 +1481,23 @@ function SendCart({
   view,
   send,
 }: {
-  cart: { id: string; words: string };
+  cart: { id: string; words: string; ship?: { id: string } };
   view: CompanyView;
   send: (action: Record<string, unknown>) => void;
 }) {
   const { t } = useSettingWords();
-  const [to, setTo] = useState(view.destinations?.[0]?.id ?? "");
+  // a ship sailing for the trade goes port to port by sea (ships/trade.ts)
+  const destinations = cart.ship ? view.seaDestinations : view.destinations;
+  const [to, setTo] = useState(destinations?.[0]?.id ?? "");
   const [members, setMembers] = useState<string[]>([]);
   const [hired, setHired] = useState(0);
   const here = view.reserves.filter((r) => r.post.kind === "place" && r.post.placeId === view.placeId);
-  const dest = view.destinations?.find((d) => d.id === to);
+  const dest = destinations?.find((d) => d.id === to);
   const days = dest?.days ?? 1;
   // a seller needs that town's permit when the cart gets there
   const arrives = (view.day ?? 0) + days;
   const permitted = dest?.permitUntil != null && dest.permitUntil >= arrives;
-  if (!view.destinations?.length) return null;
+  if (!destinations?.length) return null;
   return (
     <div className="gm-propsub">
       <label>
@@ -1504,7 +1507,7 @@ function SendCart({
           value={to}
           onChange={(e) => setTo(e.target.value)}
         >
-          {view.destinations.map((d) => (
+          {destinations.map((d) => (
             <option key={d.id} value={d.id}>
               {t("game.company.destinationDays", { name: d.name, days: d.days, count: d.days })}
             </option>
@@ -1584,7 +1587,10 @@ function SendCart({
       {/* the road's danger beside the guards that answer it (Sonnet company playtest, 2026-12-23: an unguarded cart
           lost its load with no word of the risk) */}
       {(() => {
-        const risk = companyCartRisk(days, Math.max(0, members.length - 1) + hired);
+        const risk = companyCartRisk(
+          days,
+          Math.max(0, members.length - 1) + hired + (cart.ship ? SHIP_TRADE_GUARDS : 0),
+        );
         const lost = Math.round(100 * risk.attacked * (1 - risk.foughtOff));
         return <p role="note">{t("game.company.cartRisk", { attacked: Math.round(100 * risk.attacked), lost })}</p>;
       })()}

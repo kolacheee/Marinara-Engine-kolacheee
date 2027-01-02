@@ -41,7 +41,8 @@ function shipNamedSleepSpace(ship: GameShip) {
 
 /** The ship the company lives on: its first that can sail, else its first. */
 export function companyHomeShip(meta: Record<string, unknown>): GameShip | undefined {
-  const ships = shipsFromMetadata(meta);
+  // a ship sailing for the company's trade (trade.ts) is not the party's to live on
+  const ships = shipsFromMetadata(meta).filter((ship) => !ship.trader);
   return ships.find((ship) => shipState(ship) !== "crippled") ?? ships[0];
 }
 
@@ -50,6 +51,23 @@ const partyNames = (meta: Record<string, unknown>) =>
     typeof card.name === "string" && card.name.trim() ? [card.name.trim()] : [],
   );
 
+/** Who is aboard the company's ship: the player and the active party, and of the companions following the party in
+ *  camp only as many as the ship sleeps (hotbeds and all). A ship that carries the company's trade needs beds only for
+ *  those on board (the owner 2027-01-02): the rest keep camp as they would without a ship, and companions posted to
+ *  a place live there. */
+export function shipAboard(meta: Record<string, unknown>, player?: string | null): string[] {
+  const ship = companyHomeShip(meta);
+  if (!ship) return [];
+  const members = companyFromMetadata(meta).members;
+  const party = [...new Set([...(player?.trim() ? [player.trim()] : []), ...partyNames(meta)])];
+  const room = Math.max(0, shipLodgingRoom(ship) - party.length);
+  const camp = gameReservesFromMetadata(meta)
+    .filter((r) => r.post.kind === "camp" && !members[r.id]?.captive && !party.includes(r.name))
+    .map((r) => r.name)
+    .slice(0, room);
+  return [...party, ...camp];
+}
+
 /** Every place the company sleeps, with who sleeps there. `player` joins the party aboard the ship. */
 export function companyLodgings(meta: Record<string, unknown>, player?: string | null): Lodging[] {
   const out: Lodging[] = [];
@@ -57,16 +75,13 @@ export function companyLodgings(meta: Record<string, unknown>, player?: string |
   const members = companyFromMetadata(meta).members;
   const free = reserves.filter((r) => !members[r.id]?.captive);
   const ship = companyHomeShip(meta);
-  if (ship) {
-    const people = [
-      ...new Set([
-        ...(player?.trim() ? [player.trim()] : []),
-        ...partyNames(meta),
-        ...free.filter((r) => r.post.kind === "camp").map((r) => r.name),
-      ]),
-    ];
-    out.push({ id: `ship:${ship.id}`, label: ship.name || ship.item, spaces: [shipNamedSleepSpace(ship)], people });
-  }
+  if (ship)
+    out.push({
+      id: `ship:${ship.id}`,
+      label: ship.name || ship.item,
+      spaces: [shipNamedSleepSpace(ship)],
+      people: shipAboard(meta, player),
+    });
   const company = companyFromMetadata(meta);
   const places = new Map<string, Lodging>();
   company.buildings.forEach((b) => {
@@ -156,9 +171,11 @@ export function shipCrewAboard(meta: Record<string, unknown>, lastReply: string 
   const held = gameShipFightFromMetadata(meta);
   if (!held?.deckTurn || !lastReply || held.deckTurn.trim() !== lastReply.trim() || !companyHomeShip(meta)) return [];
   const company = companyFromMetadata(meta);
+  const aboard = new Set(shipAboard(meta));
   return gameReservesFromMetadata(meta).filter(
     (r) =>
       !!r.card &&
+      aboard.has(r.name) &&
       r.post.kind === "camp" &&
       !company.members[r.id]?.captive &&
       !companyLaidUp(r) &&

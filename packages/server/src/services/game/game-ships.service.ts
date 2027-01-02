@@ -45,12 +45,17 @@ import {
   shipRooms,
   companyHomeShip,
   gameLoyaltyBook,
-  gameReservesFromMetadata,
   shipAnswer,
   shipCrewMood,
   shipMutinyFromMetadata,
   shipRefusers,
   SHIP_ANSWERS,
+  SHIP_LIVES,
+  shipLifeFromMetadata,
+  shipAboard,
+  shipTradeCart,
+  companyFromMetadata,
+  companyStash,
   SHIP_FURNITURE_FOR_SALE,
   buildingPiecePrice,
   shipBelongingPiece,
@@ -92,7 +97,6 @@ import { GameRouteRefusal } from "./game-request-results.js";
 import { gameFightOn, gameRosterPlace } from "./game-roster-place.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { createOverworld, overworldLabour } from "./overworld.service.js";
-import { gameCompanionNames } from "./game-loyalty.service.js";
 import { gameHomeGatherCoins, gameHomeMoney, gameHomePay, gameHomePlayerName } from "./game-homes.service.js";
 import {
   commitGameInventoryChange,
@@ -163,6 +167,11 @@ export const shipActionSchema = z.discriminatedUnion("action", [
     .strict(),
   // the watches the crew stand (ships/watches.ts)
   z.object({ action: z.literal("watches"), count: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict(),
+  // how much of the game is life at sea (ships/life.ts)
+  z.object({ action: z.literal("life"), life: z.enum(SHIP_LIVES) }).strict(),
+  // the ship handed to the company's trade in lieu of a cart, and taken back (ships/trade.ts)
+  z.object({ action: z.literal("trader"), shipId: z.string().min(1).max(120) }).strict(),
+  z.object({ action: z.literal("recall"), shipId: z.string().min(1).max(120) }).strict(),
   // build mode (building-layout.ts): what a room aboard is used as and called, keyed "f:room" (0 below, 1 the top deck)
   z
     .object({
@@ -194,6 +203,19 @@ function shipWaysOf(world: GameWorld, line: ShipLine): Set<string> {
 export function shipPortAt(world: GameWorld, placeId: string): boolean {
   const ways = shipWaysOf(world, shipLineOf(world.kit));
   return world.world.links.some((link) => (link.from === placeId || link.to === placeId) && ways.has(link.way));
+}
+
+/** The other ports a ship sails to from here, with how many days away each is. */
+export function shipPortsFrom(world: GameWorld, here: string) {
+  const at = world.world.places.find((place) => place.id === here)?.at;
+  const perCell = worldRoamGrid(world).perCell;
+  return world.world.places
+    .filter((place) => place.id !== here && place.at && shipPortAt(world, place.id))
+    .map((place) => ({
+      id: place.id,
+      name: place.name,
+      days: at ? Math.max(1, Math.round((Math.hypot(place.at!.x - at.x, place.at!.y - at.y) * perCell) / 2)) : 3,
+    }));
 }
 
 export function createGameShips(db: DB) {
@@ -259,6 +281,7 @@ export function createGameShips(db: DB) {
       port,
       ...(reason ? { reason } : {}),
       crewMood: await crewMood(chatId, meta, world, !!port),
+      life: shipLifeFromMetadata(meta),
       contracts: await contractsView(chatId, meta, world, ships, port),
       notoriety: (() => {
         const held = shipNotorietyOn(shipNotorietyFromMetadata(meta), dayOf(meta));
@@ -288,6 +311,16 @@ export function createGameShips(db: DB) {
           item: ship.item,
           name: ship.name,
           called: shipCalled(ship),
+          // sailing for the company's trade in lieu of a cart (ships/trade.ts): where it lies or is bound
+          ...(ship.trader
+            ? {
+                trader: (() => {
+                  const cart = (companyFromMetadata(meta).carts ?? []).find((each) => each.ship?.id === ship.id);
+                  const at = world?.world.places.find((place) => place.id === cart?.placeId);
+                  return { at: at?.name ?? null, bound: cart?.trip?.toName ?? null };
+                })(),
+              }
+            : {}),
           hullClass: hull.label,
           size: hull.size,
           line: hull.line,
@@ -397,8 +430,16 @@ export function createGameShips(db: DB) {
       await chats.patchMetadata(chatId, { gameShipWatches: { count: action.count } });
       return { saved: true, count: action.count };
     }
+    if (action.action === "life") {
+      await chats.patchMetadata(chatId, { gameShipLife: { life: action.life } });
+      return { saved: true, life: action.life };
+    }
     const ship = ships.find((each) => each.id === action.shipId);
     if (!ship) return new GameRouteRefusal(404, { error: "The company has no such ship." });
+    if (action.action === "trader" || action.action === "recall")
+      return trade(chatId, meta, world, ship, action.action);
+    if (ship.trader && action.action !== "rename" && action.action !== "character")
+      return new GameRouteRefusal(409, { error: "It sails for the company's trade. Take it back first." });
     if (action.action === "rename") {
       const name = shipNameClean(action.name);
       await chats.patchMetadata(chatId, (current) => ({
@@ -829,17 +870,61 @@ export function createGameShips(db: DB) {
     return { saved: true, ...(line ? { line } : {}) };
   }
 
-  /** The other ports a ship sails to from here, with how many days away each is. */
-  function portsFrom(world: GameWorld, here: string) {
-    const at = world.world.places.find((place) => place.id === here)?.at;
-    const perCell = worldRoamGrid(world).perCell;
-    return world.world.places
-      .filter((place) => place.id !== here && place.at && shipPortAt(world, place.id))
-      .map((place) => ({
-        id: place.id,
-        name: place.name,
-        days: at ? Math.max(1, Math.round((Math.hypot(place.at!.x - at.x, place.at!.y - at.y) * perCell) / 2)) : 3,
-      }));
+  const portsFrom = shipPortsFrom;
+
+  /** The ship handed to the company's trade at a port, to sail in lieu of a cart, or taken back where it lies. */
+  async function trade(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld | null,
+    ship: GameShip,
+    what: "trader" | "recall",
+  ) {
+    if (await gameFightOn(db, chatId, meta)) return new GameRouteRefusal(409, { error: "Finish the fight first." });
+    const place = world ? await gameRosterPlace(db, chatId, meta) : null;
+    const company = companyFromMetadata(meta);
+    const cart = (company.carts ?? []).find((each) => each.ship?.id === ship.id);
+    let line: string;
+    if (what === "trader") {
+      if (ship.trader) return new GameRouteRefusal(409, { error: "It already sails for the company's trade." });
+      const { port } = await where(chatId, meta, world);
+      if (!port) return new GameRouteRefusal(409, { error: "A ship can be handed to the trade only in a port." });
+      if (shipContractsFromMetadata(meta).length)
+        return new GameRouteRefusal(409, { error: "Deliver or drop the contracts aboard first." });
+      if (shipState(ship) === "crippled")
+        return new GameRouteRefusal(409, { error: "It can't sail until it is repaired." });
+      company.carts = [
+        ...(company.carts ?? []).filter((each) => each.ship?.id !== ship.id),
+        shipTradeCart(ship, port.id),
+      ];
+      line = `handed the ${shipCalled(ship)} to the company's trade in ${port.name}; it carries goods for the company in lieu of a cart`;
+    } else {
+      if (!ship.trader) return new GameRouteRefusal(409, { error: "It already sails with the party." });
+      if (cart?.trip) return new GameRouteRefusal(409, { error: `It is at sea on the way to ${cart.trip.toName}.` });
+      if (cart && place?.id !== cart.placeId)
+        return new GameRouteRefusal(409, { error: "The party must be where the ship lies to take it back." });
+      company.carts = (company.carts ?? []).filter((each) => each.ship?.id !== ship.id);
+      line = `took the ${shipCalled(ship)} back from the company's trade`;
+    }
+    await chats.patchMetadata(chatId, (current) => {
+      const pending = (current.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
+      const fresh = companyFromMetadata(current);
+      return {
+        gameShips: shipsFromMetadata(current).map((each) =>
+          each.id === ship.id ? { ...each, trader: what === "trader" ? true : undefined } : each,
+        ),
+        gameCompany: (() => {
+          // the carts as they stand now, with this ship's entry put in or taken out
+          const carts = (fresh.carts ?? []).filter((each) => each.ship?.id !== ship.id);
+          const mine = (company.carts ?? []).find((each) => each.ship?.id === ship.id);
+          const next = { ...fresh, carts: mine ? [...carts, mine] : carts };
+          if (mine) companyStash(next, mine.placeId);
+          return next;
+        })(),
+        gameActsPending: { ...pending, lines: [...pending.lines, line].slice(-60) },
+      };
+    });
+    return { saved: true, line };
   }
 
   /** What the company's ship can still take: cargo room and free berths, less what the contracts aboard take. */
@@ -974,15 +1059,9 @@ export function createGameShips(db: DB) {
   }
 
   /** The crew living aboard (everyone in the company not posted to a place), when the company has a ship. */
-  const crewAboard = (meta: Record<string, unknown>, player: string | null) => {
-    if (!companyHomeShip(meta)) return [];
-    const posted = new Set(
-      gameReservesFromMetadata(meta)
-        .filter((r) => r.post.kind === "place")
-        .map((r) => r.name),
-    );
-    return gameCompanionNames(meta, player).filter((name) => !posted.has(name));
-  };
+  // the companions on board (lodgings.ts shipAboard): the party and as many of the camp as the ship sleeps
+  const crewAboard = (meta: Record<string, unknown>, player: string | null) =>
+    shipAboard(meta, player).filter((name) => name !== player?.trim());
   const dayOf = (meta: Record<string, unknown>) =>
     Math.floor(((meta.gameTime as GameTime | undefined) ?? createInitialTime()).day ?? 0);
 
