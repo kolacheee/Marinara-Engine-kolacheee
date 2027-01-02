@@ -1,7 +1,7 @@
 // Choose Your Action on the screen: the place behind it, foes and party at its sides, what has happened down the middle,
 // and what the player may do under that. The server plays the fight (/game/cya); this shows it and sends one command at
 // a time.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LogOut, MessageCircle, Package, ScanEye, Sparkles, Swords, type LucideIcon } from "lucide-react";
 import type { CyaAction, CyaCommand, CyaMeter, CyaRoll, CyaView } from "@marinara-engine/shared";
@@ -17,9 +17,10 @@ import { cn } from "../../lib/utils";
 import { useRulesetStrings } from "../../hooks/use-capability-packages";
 import type { CombatSurfaceContext } from "./combat-styles";
 import { FightEnd, FightMenu, FightNotice, FightOrder, FightPortrait, type FightCommand } from "./FightHud";
+import { BoardPlaceContext } from "./Board3dBackdrop";
 import { FightScenery } from "./FightScenery";
 import { fightPictureAsk, useFightPicture } from "./fight-picture";
-import { sceneryTold } from "../../lib/fight-scenery-words";
+import { sceneryTold, toldAfloat, toldFightWeather } from "../../lib/fight-scenery-words";
 import { createEmptyGameState } from "../../hooks/use-game-state-patcher";
 import { useGameStateStore } from "../../stores/game-state.store";
 import { Meter } from "./menu/parts";
@@ -87,6 +88,9 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
   /** The fighters as they stood before the lines still to be told. */
   const [before, setBefore] = useState<Unit[] | null>(null);
   const shownAs = usePlayerShownAs();
+  const board = useContext(BoardPlaceContext);
+  const afloat = toldAfloat(fight?.look, fight?.scene);
+  const place = useMemo(() => (afloat ? { ...board, afloat } : board), [afloat, board]);
   const ground = fight?.scene ? sceneryTold(fight.look, fight.scene) : null;
   const picture = useFightPicture(
     fight?.scene
@@ -270,7 +274,14 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
   return (
     <div className="gm-skin gm-fight gm-cya" data-testid="cya-fight">
       {(overworld3dOn() || picture) && (
-        <FightScenery {...scenery} picture={picture} seed={`${chatId}:${fight.anchor}`} />
+        <BoardPlaceContext.Provider value={place}>
+          <FightScenery
+            {...scenery}
+            weather={toldFightWeather(ctx.chatMeta.gameWeather, fight.look, fight.scene ?? "")}
+            picture={picture}
+            seed={`${chatId}:${fight.anchor}`}
+          />
+        </BoardPlaceContext.Provider>
       )}
       <header className="gm-cya-top">
         <FightOrder

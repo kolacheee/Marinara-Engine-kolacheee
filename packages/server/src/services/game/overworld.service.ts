@@ -4054,6 +4054,15 @@ export function createOverworld(db: DB) {
     if (Math.hypot(path[0]!.x - stood.x, path[0]!.y - stood.y) > 3)
       return new GameRouteRefusal(409, { error: "The party has moved in the meantime. Try again." });
     const owned = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
+    // A wrecked ship stays where it is: with a hull of 0 it still crossed the stars (playtest N106, 2027-01-02).
+    if (world.kit.scale === "sector") {
+      const ships = shipsFromMetadata(meta);
+      const flies = world.kit.travel.some((way) => way.needs?.length && owned?.ways.has(way.id));
+      if (ships.length && !shipMeansNames(ships).length && !flies)
+        return new GameRouteRefusal(400, {
+          error: "The ship cannot fly until it is repaired. Repair it under Company, or ask for a tow in the story.",
+        });
+    }
     const pace =
       Math.max(
         1,

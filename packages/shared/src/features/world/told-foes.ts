@@ -175,6 +175,10 @@ function isOwnName(part: string): boolean {
   );
 }
 
+/** A count with nothing but looks after it: the foe itself is named behind the comma. */
+const ONLY_LOOKS =
+  /^\s*(?:\d{1,3}|an?|one|two|three|four|five|six|seven|eight)(?:\s+(?:very\s+)?(?:weak|strong|young|old|big|huge|large|small|tall|lean|gaunt|fat|thin|slow|fast|quick|lone|poor|cruel|fierce|feral|wild|rabid|sick|drunk|tough|green|raw|pale|dark|black|white|grey|gray|red|brown|hooded|masked|cloaked|hulking|\p{Ll}+(?:ed|less|ful|ing)|angry|hungry|burly|wiry|lanky|scrawny|skinny|heavy|bloody|filthy|dirty|ragged|nervous|desperate|hostile))+\s*$/iu;
+
 /**
  * A name and what its bearer is, parted by a comma, are one foe: "Old Teeth, Lupine in war form". (Sonnet V20
  * playtest, 2026-12-27: they were fought as two.) A number, several, or a second name is somebody else.
@@ -194,8 +198,9 @@ function toldByComma(list: string): string[] {
       /^(?:an?|the)\s/iu.test(said) &&
       ((/^\s*\p{Lu}\p{Ll}+\s*$/u.test(before ?? "") && !isKind(before!)) ||
         (/^an?\s+level\s+-?\d/iu.test(said) && /^\s*\p{Lu}[^\d]*$/u.test(before ?? "")));
-    if (before !== undefined && describes && (article || isOwnName(before)))
-      out[out.length - 1] = `${before.trim()}, ${said}`;
+    // ("1 weak, inexperienced pirate scout" is one scout: playtest N106, 2027-01-02)
+    if (before !== undefined && describes && (article || isOwnName(before) || ONLY_LOOKS.test(before)))
+      out[out.length - 1] = `${before.trim()}${ONLY_LOOKS.test(before) ? "" : ","} ${said}`;
     else out.push(part);
   }
   return out;
