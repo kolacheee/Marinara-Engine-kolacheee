@@ -14,6 +14,7 @@ import {
   gameReservesFromMetadata,
   payGameInventoryCoinsTogether,
   worldAgeSaid,
+  worldFightTemperamentHinted,
   worldCast,
   worldNobodyLives,
   worldHomeSaid,
@@ -62,11 +63,21 @@ const refused = (reason: GameHiringReason) => new GameRouteRefusal(409, { error:
 const sentence = (words: string): string => words.charAt(0).toUpperCase() + words.slice(1);
 
 const lookOf = (person: WorldPerson): string =>
-  sentence(
-    [person.sex ? `A ${person.sex}` : "", worldAgeSaid(person.age), person.build, person.skin, person.hair, person.mark]
-      .filter(Boolean)
-      .join(", "),
-  );
+  // (someone the setting describes looks as it says)
+  person.look
+    ? sentence(person.look)
+    : sentence(
+        [
+          person.sex ? `A ${person.sex}` : "",
+          worldAgeSaid(person.age),
+          person.build,
+          person.skin,
+          person.hair,
+          person.mark,
+        ]
+          .filter(Boolean)
+          .join(", "),
+      );
 
 export function createGameHiring(db: DB) {
   const chats = createChatsStorage(db);
@@ -119,8 +130,10 @@ export function createGameHiring(db: DB) {
           );
           return {};
         }
+        // (the setting's own people are offered only when it says they look for work, a prisoner never)
         const cast = worldCast(place.world, place.worldPlaceId).filter(
-          (person) => !names.has(person.name.normalize("NFKC").toLowerCase()),
+          (person) =>
+            !names.has(person.name.normalize("NFKC").toLowerCase()) && !person.held && (!person.told || person.hire),
         );
         // Two people in the company called by the same first name are hard to tell apart in the story (Sonnet village
         // playtest, 2026-12-23): someone with another name is offered while the settlement has anyone.
@@ -145,7 +158,13 @@ export function createGameHiring(db: DB) {
             id: `${place.id}:${period}:${person.id}`,
             name: person.name,
             look: lookOf(person),
-            line: `${sentence(`${person.role}, ${person.temperament}`)}. Cares about ${person.value}.`,
+            // (someone the setting describes is as it says: their manner and what they want, never drawn ones)
+            line: person.told
+              ? `${sentence(`${person.role}, ${person.manner ?? person.temperament}`)}.${person.wants ? ` ${sentence(person.wants)}.` : ""}`
+              : `${sentence(`${person.role}, ${person.temperament}`)}. Cares about ${person.value}.`,
+            ...(person.told && worldFightTemperamentHinted(person)
+              ? { temperament: worldFightTemperamentHinted(person) }
+              : {}),
             fee,
             feeSaid: worldHomeSaid(fee, money.family),
           };
@@ -217,7 +236,13 @@ export function createGameHiring(db: DB) {
             current,
             recruitId: recruitId!,
             recruitName: offer.name,
-            nextCard: { name: offer.name, shortDescription: offer.line, extra: { appearance: offer.look } },
+            // (a lore person fights as their trade says: the temperament opens their class tree)
+            nextCard: {
+              name: offer.name,
+              shortDescription: offer.line,
+              extra: { appearance: offer.look },
+              ...(offer.temperament ? { temperament: offer.temperament, temperamentInitial: offer.temperament } : {}),
+            },
             existingCardIndex: -1,
             fallbackSetupConfig: (current.gameSetupConfig ?? {}) as GameSetupConfig,
             chatCharacterIds: [],
