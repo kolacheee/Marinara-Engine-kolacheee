@@ -51,9 +51,11 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
           float w = fbm(q * .5), d = fbm(q + vec2(w * 2.1, -w * 1.6));
           float dens = d + m * .3 - .2 + (by - .5) * .12;   // the noise shapes the masses; the mask only fades them out at the patch's edge
           if (dens < ${th.toFixed(2)}) discard;
+          // the mask's edge ragged by the noise, or a sheet ends in one straight line where its ground stops (space playtest 2027-01-02)
+          float edge = smoothstep(.05, .5, m + (w - .5) * .5 + (by - .5) * .08); if (edge < .03) discard;
           vec3 c = mix(uA, uB, smoothstep(.45, .8, fbm(q * .7 + 31.)));
           c *= 1. + uFlash * ${flashy.toFixed(1)} * step(.55, d);
-          gl_FragColor = vec4(c, ${alpha.toFixed(2)} * smoothstep(${th.toFixed(2)}, ${(th + .12).toFixed(2)}, dens));
+          gl_FragColor = vec4(c, ${alpha.toFixed(2)} * edge * smoothstep(${th.toFixed(2)}, ${(th + .12).toFixed(2)}, dens));
         }`,
     }));
     m.rotation.x = -Math.PI / 2; m.position.set(W.UW / 2, y, W.UH / 2); m.renderOrder = 6; m.frustumCulled = false; group.add(m);

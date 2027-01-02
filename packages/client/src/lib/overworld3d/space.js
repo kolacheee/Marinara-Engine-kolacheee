@@ -29,7 +29,7 @@ const GLSL = `
   const vec3 NEB[18] = ${pal(NEB.flat())};
   uniform sampler2D tMask; uniform vec2 uSize; uniform vec3 uFog; uniform float uT;
   vec4 mk(vec2 p){ vec2 e = smoothstep(vec2(0.), vec2(9.), p) * smoothstep(vec2(0.), vec2(9.), uSize - p); return texture2D(tMask, p / uSize) * e.x * e.y; }
-  vec2 warp(vec2 tp){ return tp + (vec2(vn(tp * .21), vn(tp * .21 + 41.)) - .5) * 3.4; }
+  vec2 warp(vec2 tp){ return tp + (vec2(vn(tp * .21), vn(tp * .21 + 41.)) - .5) * 3.4 + (vec2(vn(tp * .06 + 7.), vn(tp * .06 + 83.)) - .5) * 9.; }   // the wide second sway breaks a nebula's edge along a row of cells into bays and capes
   int nebSel(vec2 tp, float by){ float s = vn(tp * .028 + 3.) + (by - .5) * .05; return s < .42 ? 0 : s < .58 ? 1 : 2; }
   float fogF(vec3 wp){ return smoothstep(80., 200., distance(wp, cameraPosition)); }`;
 const VS = 'varying vec3 vWP; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vWP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
@@ -293,7 +293,7 @@ export async function build(W, opt) {
   }
 
   // ---- nebulae: six stacked sheets, each showing the cloud where it is denser than the sheet's level (pixel terraces)
-  { const quads = []; for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { let on = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) on += cellAt(NEBI, x + dx, y + dy); if (on) quads.push(x, y); }
+  { const quads = []; for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { let on = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) on += cellAt(NEBI, x + dx, y + dy); if (on) quads.push(x, y); }   // three cells out: the warped cloud reaches past one, and was cut off there in a straight line (space playtest 2027-01-02)
     const pos = new Float32Array(quads.length / 2 * 18); for (let q = 0, o = 0; q < quads.length; q += 2) { const x0 = quads[q] * C, z0 = quads[q + 1] * C, x1 = x0 + C, z1 = z0 + C; pos.set([x0, 0, z0, x0, 0, z1, x1, 0, z1, x0, 0, z0, x1, 0, z1, x1, 0, z0], o); o += 18; }
     const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     for (let k = 0; k < 6; k++) {
