@@ -6,6 +6,8 @@ import {
   VOYAGE_EVENTS,
   voyageEventChance,
   voyageEventFor,
+  voyageDerelict,
+  derelictTrapRoll,
   voyageLine,
   voyageRoll,
   voyageShipAfter,
@@ -481,6 +483,21 @@ assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[ves
   assert.equal(voyageRoll("w", through, -20).passed, false);
   const sloop: GameShip = { id: "s", item: "Sloop", name: "", hullClass: "sail.sloop", hull: 5 };
   assert.equal(voyageShipAfter(sloop, { hull: -50 }, 40).hull, 1, "an event never sinks the ship");
+  // derelicts: a wreck of the setting's own line, the same for the same walk, something in most rooms
+  for (const line of ["sail", "steam", "space"] as const) {
+    const wreck = voyageDerelict("wreck-1", line);
+    assert.deepEqual(wreck, voyageDerelict("wreck-1", line));
+    assert.ok(wreck.hullClass.startsWith(`${line}.`), wreck.hullClass);
+    assert.equal(wreck.rooms.length, wreck.deck.rooms.length);
+    assert.equal(wreck.rooms[0]!.kind, "empty");
+  }
+  const kinds = new Set(
+    Array.from({ length: 30 }, (_, n) => voyageDerelict(`wreck-${n}`, "sail").rooms.map((room) => room.kind)).flat(),
+  );
+  assert.deepEqual([...kinds].sort(), ["empty", "loot", "trap"]);
+  const trap = { kind: "trap" as const, skill: "tinkering" as const, difficulty: 3 };
+  assert.equal(derelictTrapRoll("w", 2, trap, 20).passed, true);
+  assert.equal(derelictTrapRoll("w", 2, trap, -20).passed, false);
   const told = voyageLine(storm, through, false, "sail", "Mara", "Gull");
   assert.match(told, /storm.*Mara.*went badly.*damage/);
   const patrol = VOYAGE_EVENTS.find((event) => event.id === "patrol")!;

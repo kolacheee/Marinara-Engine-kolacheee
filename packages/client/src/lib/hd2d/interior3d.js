@@ -812,6 +812,16 @@ function buildInteriorCore(pl, opt = {}) {
       else if (wn && wn.kind === 'shut') { mk(DOORH, wallH - .02, wm); mk(DOORH - .1, DOORH + .02, mats.beam); const dd = mk(0, DOORH - .1, mats.fence); dd.scale[horiz ? 'z' : 'x'] = .6; mk(DOORH * .45, DOORH * .45 + .08, mats.iron, full, .02); }   /* a closed door to somewhere the walk does not go (the wall walk, the far side of a barn) */
       else if (wn && wn.kind === 'loop') { mk(0, .7, wm); mk(1.9, wallH - .02, wm); for (const s2 of [-1, 1]) { const j = mk(.7, 1.9, wm); j.scale.set(horiz ? .42 / (len + t) : 1, 1, horiz ? 1 : .42 / (len + t)); j.position[horiz ? 'x' : 'z'] += s2 * .29; }
         L.lights.push({ win: true, x: horiz ? mx : mx + inSide(e)[0] * .5, z: horiz ? mz + inSide(e)[1] * .5 : mz, side: wn.side, horiz }); }   /* an arrow loop: a narrow slit, splayed inside */
+      else if (wn && wn.kind === 'port') { const a = 1.08, b = 1.56, hw = .26, ym = (a + b) / 2, jw = (len + t - hw * 2) / 2;   // a porthole in a ship's side (ship-deck.js, the owner 2027-01-02): a round glass in a brass ring, a steel one on an engine ship or a starship, the wall plated round it
+        mk(0, a, wm); mk(b, wallH - .02, wm); for (const s2 of [-1, 1]) { const j = mk(a, b, wm); j.scale.set(horiz ? jw / (len + t) : 1, 1, horiz ? 1 : jw / (len + t)); j.position[horiz ? 'x' : 'z'] += s2 * (hw + jw / 2); }
+        const gl = mk(a, b, mats.glass); gl.scale.set(horiz ? hw * 2 / (len + t) : .3, 1, horiz ? .3 : hw * 2 / (len + t));
+        const ring = plain(pl.aboard === 'sea' ? 0xb08a3a : 0x8a9098, { metal: .65, rough: .38 }), sh = new THREE.Shape(); sh.moveTo(-hw, -hw); sh.lineTo(hw, -hw); sh.lineTo(hw, hw); sh.lineTo(-hw, hw); sh.lineTo(-hw, -hw);
+        const hole = new THREE.Path(); hole.absarc(0, 0, .18, 0, Math.PI * 2, true); sh.holes.push(hole); const plate = new THREE.ShapeGeometry(sh, 24);
+        for (const s2 of [-1, 1]) { const fg = new THREE.Group(); fg.position.set(mx, ym, mz); fg.rotation.y = horiz ? (s2 > 0 ? 0 : Math.PI) : s2 * Math.PI / 2; full.add(fg);
+          const pm = new THREE.Mesh(plate, wm); pm.position.z = t / 2 + .004; pm.receiveShadow = true; fg.add(pm);
+          const tr = new THREE.Mesh(new THREE.TorusGeometry(.19, .035, 8, 24), ring); tr.position.z = t / 2 + .02; tr.castShadow = true; fg.add(tr);
+          if (s2 > 0) for (let k = 0; k < 6; k++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(.014, 6, 4), ring); const an = k * Math.PI / 3; bt.position.set(Math.cos(an) * .235, Math.sin(an) * .235, t / 2 + .012); fg.add(bt); } }
+        { const [sx, sz] = inSide(e); L.lights.push({ win: true, x: horiz ? mx : mx + sx * .6, z: horiz ? mz + sz * .6 : mz, side: wn.side, horiz }); } }
       else if (wn && wn.kind === 'grate') { mk(0, wallH - .5, wm); mk(wallH - .1, wallH - .02, wm); const gr = mk(wallH - .5, wallH - .1, mats.iron); gr.scale.set(horiz ? .6 : 1, 1, horiz ? 1 : .6); }
       else if (wn) { mk(0, .9, wm); mk(1.8, wallH - .02, wm); const gl = mk(.9, 1.8, mats.glass); gl.scale.set(horiz ? .64 : .3, 1, horiz ? .3 : .64); mk(.84, .92, mats.wood, full, .05); mk(1.78, 1.86, mats.beam, full, .03);
         for (const s of [-1, 1]) { const j = mk(.9, 1.8, mats.beam); j.scale.set(horiz ? .1 / (len + t) : 1, 1, horiz ? 1 : .1 / (len + t)); j.position[horiz ? 'x' : 'z'] += s * .36; }

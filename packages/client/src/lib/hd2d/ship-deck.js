@@ -14,9 +14,9 @@ const DIRS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1],
 /**
  * Mounts the deck in `host`. `deck` is the shared ShipDeck, `kit` the setting's interior kit (kits.js interiorKitFor),
  * `sheets` the party's walking sheets, `onRoom(index)` is told each room the party walks into, `onExit()` when it
- * climbs the ladder. Returns { dispose }.
+ * climbs the ladder. `dark` lights it by lamps only (a derelict). Returns { dispose }.
  */
-export async function mountShipDeck(host, { deck, kit = null, sheets = null, onRoom, onExit } = {}) {
+export async function mountShipDeck(host, { deck, kit = null, sheets = null, onRoom, onExit, dark = false } = {}) {
   await assetPacksReady();
   const wanted = kit ? kitModels(kit) : GLB_NAMES.filter((name) => !name.startsWith('kit_'));
   await preloadGLB([...wanted].filter((name) => !HASGLB(name)));
@@ -25,16 +25,17 @@ export async function mountShipDeck(host, { deck, kit = null, sheets = null, onR
   const x0 = Math.min(...deck.rooms.map((room) => room.x)), bottom = deck.height - 2;
   const roomAt = (X, Y) => { const x = X + x0, y = bottom - Y, cell = y * deck.width + x;
     for (let i = deck.rooms.length - 1; i >= 0; i--) { const q = deck.rooms[i]; if (q.cells ? q.cells.includes(cell) : x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) return i; } return -1; };
-  // below deck: no street windows, and every room decked (plank or plate, interior3d.js inShip)
+  // below deck: portholes in the ship's sides (the far side and the two ends; the near side is cut low and not seen),
+  // and every room decked (plank or plate, interior3d.js inShip)
   plan.aboard = deck.era || 'sea';
-  for (const F of plan.floors) { F.windows = []; for (const q of F.rooms) q.floor = 'boards'; }
+  for (const F of plan.floors) { F.windows = (F.windows || []).filter((w) => w.side !== 'f').map((w) => ({ ...w, kind: 'port' })); for (const q of F.rooms) q.floor = 'boards'; }
   plan.zone = (f, X, Y) => { const i = roomAt(X, Y); return i >= 0 ? [deck.names[i], ''] : null; };
-  const I = buildInterior(plan, { kit, day: true, shadows: true });
+  const I = buildInterior(plan, { kit, day: !dark, shadows: true });
   const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
     const rg = g.createRadialGradient(32, 32, 4, 32, 32, 32); rg.addColorStop(0, 'rgba(0,0,0,0.55)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
     return new THREE.CanvasTexture(c); })();
   const tex = ['knight', 'mage', 'rogue', 'cleric'].map((name) => { const t = new THREE.TextureLoader().load(hd2dAsset('cx/spr/' + name + '.png')); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; });
-  const W = makeWalk(I, tex, { blob, sheets, day: true });
+  const W = makeWalk(I, tex, { blob, sheets, day: !dark });
   W.enter();
 
   const renderer = new THREE.WebGLRenderer({ antialias: false });
