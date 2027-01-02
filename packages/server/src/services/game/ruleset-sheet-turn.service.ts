@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "../../platform/deep-equal.js";
+import { storyHoursMinutes } from "./story-shift.js";
 import { roomHostIdentity } from "../multiplayer/generation-policy.js";
 // Game: one turn of a ruleset game's live sheet state
 // The Game Master records what happens to a character sheet with `[sheet: ...]` commands. The
@@ -362,7 +363,11 @@ export async function loadGameRulesetSheetContext(
     ...(away.length ? { away } : {}),
     ...(itemHealsUser ? { itemHealsUser } : {}),
     ...(clock !== undefined ? { clock } : {}),
-    ...((days) => (days > 0 ? { daysTold: days * 1440 } : {}))(reply ? worldDaysTold(reply.content) : 0),
+    // (a day and more told in hours is days told: D&D playtest N105, 2027-01-02, where the night at its end was refused)
+    ...((days, hours) => (days > 0 ? { daysTold: days * 1440 } : hours >= 1440 ? { daysTold: hours } : {}))(
+      reply ? worldDaysTold(reply.content) : 0,
+      reply ? storyHoursMinutes(reply.content) : 0,
+    ),
   };
 }
 

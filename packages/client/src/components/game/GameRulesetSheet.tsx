@@ -27,7 +27,7 @@ import {
   readRulesetPartySheet,
   rulesetSheetStamp,
   defaultRulesetSheetBuild,
-  evaluateRulesetSheet,
+  evaluateRulesetSheetLive,
   readRulesetLive,
   rulesetAdvancementDue,
   rulesetLiveAfterLevel,
@@ -602,8 +602,8 @@ export function GameRulesetSheet({
   // Against the live state as it stands, so a value that reads a track or a pool shows what it is now,
   // and against what the character holds, so one that reads their items does too.
   const evaluated = useMemo(
-    () => evaluateRulesetSheet(definition, build, items ? { ...resolved, items } : resolved),
-    [definition, build, items, resolved],
+    () => evaluateRulesetSheetLive(definition, build, live, items),
+    [definition, build, items, live],
   );
 
   // The level a pool's slots are cast at, for one that names its own (5e's pact slots).

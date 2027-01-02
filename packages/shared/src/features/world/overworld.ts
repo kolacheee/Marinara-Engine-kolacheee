@@ -440,7 +440,14 @@ export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink
     // the party's own flier (an airplane, an aerodyne, a flying sword) beats a slower open way (loop panel r3: a
     // bought airplane never flew, every trip still went by rail)
     const flier = means.kit
-      .filter((way) => means.ways.has(way.id) && way.crosses === "any" && way.needs?.length)
+      .filter(
+        (way) =>
+          means.ways.has(way.id) &&
+          way.needs?.length &&
+          // (and a horse of their own beats the road on foot: Old-School playtest N105, 2027-01-02)
+          (way.crosses === "any" ||
+            ((way.crosses ?? "open") === "open" && (own?.crosses ?? "open") === "open" && !own?.needs?.length)),
+      )
       .sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
     if (!flier || (flier.speed ?? 1) <= (own?.speed ?? 1)) return link;
     return {
