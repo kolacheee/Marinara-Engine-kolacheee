@@ -88,7 +88,15 @@ const hullsOf = (
       const k = key as keyof typeof stats;
       stats[k] = Math.max(0, Math.round(stats[k] * (by ?? 1)));
     }
-    return { size: n, label, words: words[index] ?? [], ...stats, price: Math.round(base * [0.5, 1, 2.5, 6][index]!) };
+    // in days of one member's food: ten times the line's base, so a brig costs about half a house and a galleon far more
+    // than one (laptop playtest 2027-01-02: a brig sold for 4 gold)
+    return {
+      size: n,
+      label,
+      words: words[index] ?? [],
+      ...stats,
+      price: Math.round(base * 10 * [0.5, 1, 2.5, 6][index]!),
+    };
   });
 
 export const SHIP_LINE_INFO: Readonly<Record<ShipLine, LineInfo>> = Object.freeze({

@@ -166,7 +166,18 @@ export function GameDeckWalk({
 /** Aboard one of the company's ships: the top deck first (its fittings, the hatch down), then below deck by the hatch,
  *  where the room the party stands in is named with who sleeps there (the Beds tab's assignment). The ladder below
  *  comes back up; the gangway off the top deck, the button or Escape leaves the ship. */
-export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: GameShipView; onClose: () => void }) {
+export function GameShipDeck({
+  chatId,
+  ship,
+  inPort = false,
+  onClose,
+}: {
+  chatId: string;
+  ship: GameShipView;
+  /** Furniture is bought only in a port. */
+  inPort?: boolean;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const { data: beds } = useGameBerths(chatId);
   const [below, setBelow] = useState(false);
@@ -227,6 +238,7 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
           ? t("game.ships.arrange.picked", { kind: picked.kind.replace(/_/g, " ") })
           : t("game.ships.arrange.hint")}
       </p>
+      {!inPort ? <p className="gm-muted">{t("game.ships.arrange.buyInPort")}</p> : null}
       {arrange.why ? <p role="alert">{t("game.ships.arrange.cant", { why: arrange.why })}</p> : null}
       {change.error ? <p role="alert">{change.error.message}</p> : null}
       <div className="flex flex-wrap items-center gap-2">
@@ -258,6 +270,8 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
         <button
           type="button"
           className="gm-button is-small"
+          disabled={!inPort}
+          title={inPort ? undefined : t("game.ships.arrange.buyInPort")}
           onClick={() => {
             // a bought piece goes on the first free floor cell; the player moves it from there
             for (let y = 0; y < ship.deck.height; y++)
@@ -282,7 +296,15 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
           {t("game.ships.arrange.buy")}
         </button>
       </div>
-      {arrange.bought.length ? <p className="gm-muted">{t("game.ships.arrange.paidAtSave")}</p> : null}
+      {(() => {
+        // bought pieces that still stand aboard: one bought and then removed again is not paid for
+        const had = new Map<string, number>();
+        for (const piece of ship.deck.furniture) had.set(piece.kind, (had.get(piece.kind) ?? 0) + 1);
+        for (const piece of arrange.furniture) had.set(piece.kind, (had.get(piece.kind) ?? 0) - 1);
+        return [...had.values()].some((n) => n < 0) ? (
+          <p className="gm-muted">{t("game.ships.arrange.paidAtSave")}</p>
+        ) : null;
+      })()}
       <div className="flex gap-2">
         <button
           type="button"
@@ -304,7 +326,8 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
     </div>
   ) : null;
   const roomsPanel = roomsOpen ? (
-    <div className="fixed right-3 top-16 z-[81] max-h-[80vh] overflow-auto">
+    // a screen-sized layer: the panel places itself in it as it does in a town (playtest 2027-01-02: it opened off screen)
+    <div className="pointer-events-none fixed inset-0 z-[81]">
       <Hd2dRoomsPanel
         rooms={() => (floorHere ? { key: ship.id, floors: [floorHere] } : null)}
         buildingId={ship.id}

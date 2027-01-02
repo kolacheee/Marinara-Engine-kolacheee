@@ -179,9 +179,9 @@ assert.ok(
 
 // Selling: three fifths of its worth by condition, salvage when crippled.
 const whole = shipSellDays(first[0]!);
-assert.equal(whole, 120);
+assert.equal(whole, 1200);
 assert.ok(shipSellDays({ ...first[0]!, hull: 40 }) < whole);
-assert.equal(shipSellDays({ ...first[0]!, hull: 0 }), 20);
+assert.equal(shipSellDays({ ...first[0]!, hull: 0 }), 200);
 
 // The Game Master hears what the company owns and that it mends only by repair.
 const said = shipsContext([{ ...first[0]!, hull: 30, down: ["weapons"] }]).join("\n");
