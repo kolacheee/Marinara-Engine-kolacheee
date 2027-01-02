@@ -68,6 +68,8 @@ export interface Hd2dTownOptions {
   arriveAt?: [number, number] | null;
   /** The weather where the party stands (WeatherType), drawn from the first frame. */
   weather?: string | null;
+  /** What an alien sky's rain or snow is made of (acid, ash, methane). */
+  exotic?: string | null;
   /** false: the hour is set by the Engine (setHour), not run by the scene. */
   clock?: boolean;
   focus?: boolean;
@@ -136,7 +138,8 @@ export interface Hd2dTownApi {
   setFeast(on: boolean, statue?: boolean): void;
   setSiege(on: boolean): void;
   /** The weather where the party stands (WeatherType): sky, light, fog, what falls, and how many stay in. */
-  setWeather(weather: string | null): void;
+  /** `exotic`: an alien sky's rain or snow (acid, ash, methane), laid over the weather of that kind. */
+  setWeather(weather: string | null, exotic?: string | null): void;
   setHq(on: boolean): void;
   pause(on: boolean): void;
   setPartySheets(sheets: readonly (string | null)[] | null): void;

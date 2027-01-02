@@ -84,7 +84,11 @@ export interface WorldClimate {
   yearStart?: number;
   /** In space: what the spot is (a nebula, an asteroid field, a gravity well, near a star, or open space). */
   space?: WorldSpaceGround;
+  /** On an alien world: what its rain or snow is made of (owner 2027-01-02: acid rain, methane snow). */
+  exotic?: WorldExoticSky;
 }
+/** What falls from an alien sky: acid rain on toxic worlds, ash on lava worlds, methane snow on ice worlds. */
+export type WorldExoticSky = "acid" | "ash" | "methane";
 export type WorldSpaceGround = "open" | "nebula" | "asteroids" | "gravity_well" | "star";
 
 // ── Reading the ground ──
@@ -781,6 +785,8 @@ export interface WorldWeather {
   seasonLabel: string;
   /** What this place cannot have right now, for the Game Master. */
   impossible: WeatherType[];
+  /** On an alien world, what its rain or snow is made of. */
+  exotic?: WorldExoticSky;
 }
 
 /** The day's temperature curve: coldest at dawn, warmest mid-afternoon. */
@@ -915,6 +921,7 @@ export function worldWeatherAt(input: WorldWeatherInput): WorldWeather {
       season: local.season,
       seasonLabel: local.label,
       impossible: impossibleNow(climate, 0, 0),
+      ...(climate.exotic ? { exotic: climate.exotic } : {}),
     };
   }
   const air = airAt(input);
@@ -979,6 +986,7 @@ export function worldWeatherAt(input: WorldWeatherInput): WorldWeather {
     season: local.season,
     seasonLabel: local.label,
     impossible: impossibleNow(climate, low, high),
+    ...(climate.exotic ? { exotic: climate.exotic } : {}),
   };
 }
 
@@ -1077,6 +1085,7 @@ export function worldWeatherFit(
     visibility: VISIBILITY[type],
     impossible: natural.impossible,
     asked: wanted,
+    ...(input.climate.exotic ? { exotic: input.climate.exotic } : {}),
   };
 }
 
@@ -1135,9 +1144,16 @@ export function spaceWeatherShipEffects(type: WeatherType | string | null | unde
   }
 }
 
+/** What an alien sky's rain or snow is, for the Game Master. */
+const EXOTIC_NOTE: Readonly<Record<WorldExoticSky, string>> = {
+  acid: "On this world the rain is acid: it stings skin and eats cloth and metal, so people outside in it want cover or sealed suits.",
+  ash: "On this world what falls in a storm is hot ash, not rain: it chokes, greys everything and piles in drifts.",
+  methane: "On this world the snow is frozen methane: deadly cold, it never melts on skin, and no one breathes it unmasked.",
+};
+
 /** One line for the Game Master on the climate and what the place cannot have now. */
 export function worldWeatherNote(
-  weather: Pick<WorldWeather, "zone" | "seasonLabel" | "impossible"> & { type?: WeatherType },
+  weather: Pick<WorldWeather, "zone" | "seasonLabel" | "impossible" | "exotic"> & { type?: WeatherType },
 ): string {
   const words = (list: readonly WeatherType[]) => list.map((type) => type.replace(/_/g, " ")).join(", ");
   const label = `Climate here: ${WORLD_CLIMATE_LABELS[weather.zone]}, ${weather.seasonLabel}.`;
@@ -1148,7 +1164,7 @@ export function worldWeatherNote(
     return `${label} Only space weather happens here${can.length ? `: ${words(can)}` : " (none at this spot)"}.${can.length ? " The current weather is only where things stand now, not a rule: when the story or the player calls for one of these, let it arrive and say so plainly in the narration, naming it (\"an ion storm rolls in\"). If the player says one of these has come, it has. Use no [environment] tag for it: that tag makes a weather permanent." : ""} It harms only people out in the open (on a hull or spacewalking), never anyone inside a ship or station.${weather.type && spaceWeatherShipEffects(weather.type).gm ? ` ${spaceWeatherShipEffects(weather.type).gm}` : ""}`;
   }
   const cannot = weather.impossible.filter((type) => type !== "clear" && !SPACE_WEATHER_TYPES.includes(type as never));
-  return `${label}${cannot.length ? ` Not possible here now: ${words(cannot)}.` : ""}`;
+  return `${label}${cannot.length ? ` Not possible here now: ${words(cannot)}.` : ""}${weather.exotic ? ` ${EXOTIC_NOTE[weather.exotic]}` : ""}`;
 }
 
 /**

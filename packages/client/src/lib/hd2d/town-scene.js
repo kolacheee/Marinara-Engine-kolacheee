@@ -2463,7 +2463,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const sun = new THREE.DirectionalLight(day ? (HAUNT ? 0xd8d6cc : 0xffe6c0) : 0x8aa0f0, day ? (HAUNT ? 2.1 : 3.4) : HAUNT ? .9 : 1.25);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 50 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(sun); scene.add(sun.target);
-  scene.add(new THREE.HemisphereLight(day ? 0xcfe0f8 : 0x6c7898, day ? 0x5a4a38 : 0x1c2238, day ? 1.25 : XK ? 2.6 : 1.35));   // (a setting's dark flat roofs fill the view by a north door: at the old light nothing but black showed, Sonnet cyberpunk playtest, 2026-12-24)
+  scene.add(scene.userData.hemi = new THREE.HemisphereLight(day ? 0xcfe0f8 : 0x6c7898, day ? 0x5a4a38 : 0x1c2238, day ? 1.25 : XK ? 2.6 : 1.35));   // (a setting's dark flat roofs fill the view by a north door: at the old light nothing but black showed, Sonnet cyberpunk playtest, 2026-12-24)
   scene.add(new THREE.AmbientLight(day ? 0x8a8478 : 0x4a5068, day ? .35 : XK ? 1.5 : .6));
   U.inner.value = day ? .62 : .22;
   const rim = new THREE.DirectionalLight(day ? 0xa8b8e8 : 0x8090d0, day ? .45 : .2); scene.add(rim); scene.add(rim.target);
@@ -3210,16 +3210,23 @@ const WXT = {
   nebula_surge: { space: true, dim: .98, sun: .85, fogN: .55, fogF: .7, tint: 0xc048d8, tm: .35, band: [200, 80, 220], indoors: .15 },
   gravity_lensing: { space: true, dim: 1, sun: 1, fogN: 1, fogF: 1, tint: 0xc0b8ff, tm: .08, indoors: .05 },
 };
+// alien skies (owner 2027-01-02): a toxic world's rain is acid (sickly yellow-green), a lava world's storms drop ash,
+// an ice world's snow is frozen methane (pale blue); laid over the plain weather of the same kind
+const WXX = {
+  acid: { rain: { tint: 0x9cae4a, tm: .72, pc: 0xd8ee66 }, heavy_rain: { tint: 0x8ea042, tm: .78, pc: 0xd8ee66 }, storm: { tint: 0x5e6a2c, tm: .86, pc: 0xc8e05a } },
+  ash: { rain: { p: 'ash', n: 3000, fall: 1.5, tint: 0x8a7a6a, tm: .75 }, heavy_rain: { p: 'ash', n: 4600, fall: 1.9, tint: 0x76685c, tm: .8 }, storm: { p: 'ash', n: 5600, fall: 2.4, wind: 6, tint: 0x5e5248, tm: .86 } },
+  methane: { snow: { tint: 0x8eb2e6, tm: .9, pc: 0xcfe6ff }, blizzard: { tint: 0x9cbcec, tm: .95, pc: 0xcfe6ff } },
+};
 let WX = WXT.clear, wxKind = '', wxP = null, wxFlash = 0, wxNext = 3, wxLamp = 1, wxAlert = 0, wxSpike = false, wxDip = 0, wxDipNext = 1, wxShake = 0, wxShakeNext = 4;
 const wxPulse = new THREE.Color();
 const wxSky = new THREE.Color(), wxTint = new THREE.Color();
-function setWeather(kind) { const k = WXT[kind] ? kind : 'clear'; if (k === wxKind) return; wxKind = k; WX = WXT[k]; S.weather = k;
+function setWeather(kind, exotic) { const k = WXT[kind] ? kind : 'clear', key = k + '|' + (exotic || ''); if (key === wxKind) return; wxKind = key; WX = { ...WXT[k], ...(WXX[exotic]?.[k] || {}) }; S.weather = k; S.exotic = exotic || null;
   if (wxP) { MS.remove(wxP.obj); wxP.obj.geometry.dispose(); wxP.obj.material.dispose(); wxP = null; } if (WX.p) wxP = wxMake(WX.p, WX.n); }
 function wxMake(kind, n) { const box = [28, 12, 24], line = kind === 'rain', base = new Float32Array(n * 3), pos = new Float32Array(n * (line ? 6 : 3));
   for (let i = 0; i < n * 3; i += 3) { base[i] = Math.random() * box[0]; base[i + 1] = Math.random() * box[1]; base[i + 2] = Math.random() * box[2]; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const obj = line ? new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xd4dcea, transparent: true, opacity: .62, depthWrite: false }))
-    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xa88252, leaf: 0xc0a044, grit: 0xd0a878 }[kind], size: { snow: .15, hail: .1, dust: .1, leaf: .2, grit: .09 }[kind], transparent: true, opacity: kind === 'dust' ? .62 : kind === 'grit' ? .85 : .92, depthWrite: false }));
+  const obj = line ? new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: WX.pc ?? 0xd4dcea, transparent: true, opacity: .62, depthWrite: false }))
+    : new THREE.Points(g, new THREE.PointsMaterial({ color: WX.pc ?? { snow: 0xffffff, hail: 0xe6edf4, dust: 0xa88252, leaf: 0xc0a044, grit: 0xd0a878, ash: 0xb4aca2 }[kind], size: { snow: .15, hail: .1, dust: .1, leaf: .2, grit: .09, ash: .16 }[kind], transparent: true, opacity: kind === 'dust' ? .62 : kind === 'grit' || kind === 'ash' ? .85 : .92, depthWrite: false }));
   obj.frustumCulled = false; obj.renderOrder = 5; MS.add(obj); return { kind, n, obj, base, box, line }; }
 // lightning: a jagged pixel bolt from the sky to the ground somewhere ahead of the party with each storm flash
 let wxBolt = null, wxBoltHold = false;
@@ -3287,7 +3294,8 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   wxAlert = WX.pulse ? alert : 0;
   // space weather lights the deck itself: the sun's colour turns toward the storm's tint and swells with an alert
   if (!W.sun.userData.c0) W.sun.userData.c0 = W.sun.color.clone();
-  W.sun.color.copy(W.sun.userData.c0); if (WX.space) { if (WX.tint) W.sun.color.lerp(wxTint.setHex(WX.tint), WX.tm); if (WX.pulse) W.sun.color.lerp(wxPulse, alert * .12); }
+  { const hemi = W.scene.userData.hemi; if (hemi) { if (!hemi.userData.c0) hemi.userData.c0 = hemi.color.clone(); hemi.color.copy(hemi.userData.c0); if (S.exotic && WXX[S.exotic]?.[S.weather] && WX.tint) hemi.color.lerp(wxTint.setHex(WX.tint), WX.tm * .75); } }   // an alien sky's cast reaches the whole street, not only the sky
+  W.sun.color.copy(W.sun.userData.c0); if (WX.space || (S.exotic && WXX[S.exotic]?.[S.weather])) { if (WX.tint) W.sun.color.lerp(wxTint.setHex(WX.tint), WX.space ? WX.tm : WX.tm * .6); if (WX.pulse) W.sun.color.lerp(wxPulse, alert * .12); }
   // an ion storm: the lamps dip for a moment now and then, the light with them
   wxLamp = 1;
   if (WX.flicker) { wxDipNext -= dt; if (wxDipNext <= 0) { wxDip = .08 + Math.random() * .14; wxDipNext = .6 + Math.random() * 3; } wxSpike = false; if (wxDip > 0) { wxDip -= dt; if (Math.random() < .5) { wxLamp = .15; ex *= .9; } else wxSpike = true; } }
@@ -3299,7 +3307,7 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   if (!wxP) return; const { n, base, box, line } = wxP, a = wxP.obj.geometry.attributes.position.array, fall = WX.fall, wind = WX.wind || 0;
   const ox = L.pos.x - box[0] / 2, oy = W.camY - 1, oz = L.pos.y - box[2] + 6, t = clock, leaf = wxP.kind === 'leaf';
   for (let i = 0, j = 0; i < n * 3; i += 3) { const ph = base[i] * 1.7 + base[i + 2];
-    const y = ((base[i + 1] - fall * t) % box[1] + box[1]) % box[1], x = ((base[i] + wind * t + (leaf || wxP.kind === 'snow' ? Math.sin(t * 1.3 + ph) * .35 : 0)) % box[0] + box[0]) % box[0], z = base[i + 2];
+    const y = ((base[i + 1] - fall * t) % box[1] + box[1]) % box[1], x = ((base[i] + wind * t + (leaf || wxP.kind === 'snow' || wxP.kind === 'ash' ? Math.sin(t * 1.3 + ph) * .35 : 0)) % box[0] + box[0]) % box[0], z = base[i + 2];
     // hail lands on the ground (about the party's height) and bounces up once before it goes
     const Y = wxP.kind === 'hail' ? oy + 1 + (y >= .45 ? y - .45 : (.45 - y) * .8) : oy + (leaf ? y * .35 : y), X = ox + x, Z = oz + z;
     a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .6 / fall; a[j++] = Y + .6; a[j++] = Z; } }   // the streak trails up-wind, so a storm's rain slants
@@ -3544,7 +3552,7 @@ setWeather(S.weather || 'clear');
 
 Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, alone: !!opts.alone, below: opts.below || null, hq: opts.hq ?? S.hq });
 S.day = !DERELICT && S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
-setWeather(opts.weather || 'clear');
+setWeather(opts.weather || 'clear', opts.exotic);
 await readPieces();
 if (opts.zoom) S.zoom = opts.zoom;
 load(opts.arriveAt || null);
@@ -3556,7 +3564,7 @@ const api = {
   setFeast(on, statue) { if (!!on !== S.feast || !!statue !== S.statue) { S.feast = !!on; S.statue = !!statue; if (world && !IN) load(world.lead.cell); } },
   setSiege(on) { S.siege = !!on; },
   setSeason(s) { if (s && s !== S.season && world) { S.season = s; load(world.lead.cell); } },
-  setWeather(w) { setWeather(w || 'clear'); },
+  setWeather(w, exotic) { setWeather(w || 'clear', exotic); },
   setHq(v) { S.hq = !!v; if (gtao) gtao.enabled = S.hq; tilts.forEach((p) => (p.enabled = S.hq)); },
   pause(v) { paused = !!v; keys.clear(); },
   /** The town's streets, for the tunnels under it. */
