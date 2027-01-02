@@ -289,6 +289,12 @@ export function createGameShips(db: DB) {
       port && world && money
         ? ((await createOverworld(db).overworldProvisionsPrice(chatId, meta, world)) ?? money.everyday)
         : null;
+    // the ship that leads (the one a ship fight is fought with) and the party aboard it, for the Sailors block
+    const leadId = (
+      ships.find((ship) => !ship.trader && !ship.escort && shipState(ship) !== "crippled") ??
+      ships.find((ship) => !ship.trader)
+    )?.id;
+    const partyAboard = crewAboard(meta, await gameHomePlayerName(db, chatId)).length + 1;
     return {
       port,
       ...(reason ? { reason } : {}),
@@ -394,6 +400,8 @@ export function createGameShips(db: DB) {
           figureheadKind: shipFigureheadKind(hull.line),
           // hired sailors and escort duty (ships/crew.ts)
           crewNeed: shipCrewNeed(ship),
+          lead: ship.id === leadId,
+          partyAboard: ship.id === leadId ? partyAboard : 0,
           hands: shipHandsOn(ship, dayOf(meta)),
           handsUntil: shipHandsOn(ship, dayOf(meta)) ? (ship.hands?.until ?? null) : null,
           hirePerHand: money && dayFood ? worldHomeSaid(Math.ceil(shipHireCost(1) * dayFood), money.family) : null,

@@ -144,13 +144,14 @@ export function GameShips({ chatId }: { chatId: string }) {
                     .join(", "),
                 })}
           </p>
-          {data.crewMood.ringleader && data.crewMood.mood !== "calm" ? (
+          {/* with life at sea set to "Just a way to travel" there is no mutiny to answer (ships/life.ts) */}
+          {data.life !== "light" && data.crewMood.ringleader && data.crewMood.mood !== "calm" ? (
             <p className="gm-muted">{t("game.ships.crew.ringleader", { name: data.crewMood.ringleader })}</p>
           ) : null}
           {data.crewMood.refusing.length ? (
             <p className="gm-muted">{t("game.ships.crew.refusing", { names: data.crewMood.refusing.join(", ") })}</p>
           ) : null}
-          {data.crewMood.mood !== "calm" || data.crewMood.mean < 50 ? (
+          {data.life !== "light" && (data.crewMood.mood !== "calm" || data.crewMood.mean < 50) ? (
             <>
               <p className="gm-muted">
                 {data.crewMood.answered ? t("game.ships.crew.answered") : t("game.ships.crew.hint")}
@@ -505,13 +506,19 @@ function Sailors({
   onEscort: (on: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const [count, setCount] = useState(Math.max(ship.hands, ship.crewNeed));
+  // the party aboard counts as crew: only the rest need hiring
+  const short = Math.max(0, ship.crewNeed - ship.partyAboard);
+  const [count, setCount] = useState(Math.max(1, ship.hands || short || 1));
   return (
     <div className="flex flex-col gap-1">
       <p>
         {ship.hands
           ? t("game.ships.sailors.aboard", { count: ship.hands, need: ship.crewNeed, day: ship.handsUntil })
-          : t("game.ships.sailors.none", { need: ship.crewNeed })}
+          : ship.partyAboard >= ship.crewNeed
+            ? t("game.ships.sailors.partyEnough", { count: ship.partyAboard, need: ship.crewNeed })
+            : ship.partyAboard
+              ? t("game.ships.sailors.partyShort", { count: ship.partyAboard, need: ship.crewNeed, short })
+              : t("game.ships.sailors.none", { need: ship.crewNeed })}
       </p>
       {port ? (
         <p className="gm-proprow">
@@ -541,7 +548,9 @@ function Sailors({
       ) : !port ? (
         <small className="gm-muted">{t("game.ships.sailors.inPort")}</small>
       ) : null}
-      {many ? (
+      {many && ship.lead && !ship.escort ? (
+        <p className="gm-muted text-sm">{t("game.ships.sailors.lead")}</p>
+      ) : many ? (
         <label className="gm-proprow">
           <input
             type="checkbox"
@@ -552,7 +561,9 @@ function Sailors({
           {t("game.ships.sailors.escort")}
         </label>
       ) : null}
-      {many && !ship.escort && ship.escortWhyNot ? <small className="gm-muted">{ship.escortWhyNot}</small> : null}
+      {many && !ship.lead && !ship.escort && ship.escortWhyNot ? (
+        <small className="gm-muted">{ship.escortWhyNot}</small>
+      ) : null}
     </div>
   );
 }

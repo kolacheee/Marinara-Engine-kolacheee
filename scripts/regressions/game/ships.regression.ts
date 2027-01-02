@@ -1006,7 +1006,7 @@ assert.equal(shipHullFromName("Salvage tug Flare Runner", "space")?.id, "space.c
   assert.equal(shipUnmannedSkill(hired, 2, 10), 1);
   assert.equal(shipHireWhyNot(frigate, 12), null);
   assert.match(shipHireWhyNot(frigate, 13) ?? "", /room for 12/);
-  assert.equal(shipHireCost(2), 60);
+  assert.equal(shipHireCost(2), 240);
   const sloop: GameShip = { id: "s", item: "Sloop", name: "Tern", hullClass: "sail.sloop", hull: 40, escort: true };
   assert.match(shipEscortWhyNot(sloop, 10) ?? "", /needs at least 1 hired sailor/);
   const crewed = { ...sloop, hands: { count: 1, until: 40 } };
@@ -1045,5 +1045,8 @@ assert.equal(shipToldRange("Grapnels bite into the rail as the pirates haul clos
 assert.equal(shipToldRange("The raider comes alongside."), "close");
 assert.equal(shipToldRange("They close to within hail."), "medium");
 assert.equal(shipToldRange("A black sail on the horizon."), null);
+
+// A second ship of a class already owned becomes a ship too: bag stacks count with `quantity`.
+assert.equal(shipsSynced([], [{ name: "Brig", quantity: 2 }], "sail").length, 2);
 
 console.log("ships regression passed");

@@ -398,7 +398,8 @@ export function shipFightRound(
       if (ship.out) return;
       const theirs = foeOrders.get(ship.id)!;
       const standing = fleet.filter((one) => !one.out);
-      const at = standing[n % Math.max(1, standing.length)] ?? party;
+      // the turn moves on each round, so a lone foe fires at the escort too (playtest 2027-01-02)
+      const at = standing[(n + next.round) % Math.max(1, standing.length)] ?? party;
       fire(ship, at, theirs.aim ?? "hull", skillAt(foePosts, "guns") - lifeLoss(ship), at === party && partyBrace);
     });
   };
