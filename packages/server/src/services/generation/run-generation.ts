@@ -13847,47 +13847,51 @@ export function createGenerationRunner(
               return;
             // Cleared first, so a failed write never leaves a told walk pending to be told twice.
             let clock: GameTime | undefined;
+            let savedTime: unknown = chatMeta.gameTime;
             await store.patchMetadata(
               input.chatId,
-              (fresh) => ({
-                ...(turnWorldDay0 !== undefined && fresh.gameWorldDay0 === undefined
-                  ? { gameWorldDay0: turnWorldDay0 }
-                  : {}),
-                ...(turnToldWalk && worldWalkFromMetadata(fresh)?.id === turnToldWalk.id
-                  ? { gameWorldWalk: null }
-                  : {}),
-                ...(turnToldVisit && worldTownVisitFromMetadata(fresh)?.id === turnToldVisit.id
-                  ? { gameTownVisit: null }
-                  : {}),
-                ...(turnToldHomes.length
-                  ? {
-                      gameHomesPending: worldHomesPendingFromMetadata(fresh).filter(
-                        (tag) => !turnToldHomes.includes(tag),
-                      ),
-                    }
-                  : {}),
-                ...(turnToldActs && !input.regenerateMessageId
-                  ? (() => {
-                      // Only the lines this reply read: a take made while the reply was written waits for the next.
-                      const now = worldActsFromMetadata(fresh);
-                      const left = now ? now.lines.slice(turnToldActs.lines.length) : [];
-                      return { gameActsPending: left.length ? { lines: left } : null };
-                    })()
-                  : {}),
-                ...(opening && !fresh.gameTime
-                  ? { gameTime: (clock = opening) }
-                  : minutesPassed(fresh.gameTime as GameTime | undefined) > 0
+              (fresh) => {
+                savedTime = fresh.gameTime;
+                return {
+                  ...(turnWorldDay0 !== undefined && fresh.gameWorldDay0 === undefined
+                    ? { gameWorldDay0: turnWorldDay0 }
+                    : {}),
+                  ...(turnToldWalk && worldWalkFromMetadata(fresh)?.id === turnToldWalk.id
+                    ? { gameWorldWalk: null }
+                    : {}),
+                  ...(turnToldVisit && worldTownVisitFromMetadata(fresh)?.id === turnToldVisit.id
+                    ? { gameTownVisit: null }
+                    : {}),
+                  ...(turnToldHomes.length
                     ? {
-                        gameTime: (clock = addMinutes(
-                          // (a game whose clock was never set starts from the tracker's hour, not from 08:00)
-                          (fresh.gameTime as GameTime) ??
-                            gameTimeFromLabel(baseGameStateSnapshot?.time) ??
-                            createInitialTime(),
-                          (passed = minutesPassed(fresh.gameTime as GameTime | undefined)),
-                        )),
+                        gameHomesPending: worldHomesPendingFromMetadata(fresh).filter(
+                          (tag) => !turnToldHomes.includes(tag),
+                        ),
                       }
                     : {}),
-              }),
+                  ...(turnToldActs && !input.regenerateMessageId
+                    ? (() => {
+                        // Only the lines this reply read: a take made while the reply was written waits for the next.
+                        const now = worldActsFromMetadata(fresh);
+                        const left = now ? now.lines.slice(turnToldActs.lines.length) : [];
+                        return { gameActsPending: left.length ? { lines: left } : null };
+                      })()
+                    : {}),
+                  ...(opening && !fresh.gameTime
+                    ? { gameTime: (clock = opening) }
+                    : minutesPassed(fresh.gameTime as GameTime | undefined) > 0
+                      ? {
+                          gameTime: (clock = addMinutes(
+                            // (a game whose clock was never set starts from the tracker's hour, not from 08:00)
+                            (fresh.gameTime as GameTime) ??
+                              gameTimeFromLabel(baseGameStateSnapshot?.time) ??
+                              createInitialTime(),
+                            (passed = minutesPassed(fresh.gameTime as GameTime | undefined)),
+                          )),
+                        }
+                      : {}),
+                };
+              },
               { metadataQueueHeld: !!tx },
             );
             const toldDay = remembers ? (clock ?? (chatMeta.gameTime as GameTime | undefined))?.day : undefined;
@@ -13920,8 +13924,9 @@ export function createGenerationRunner(
             // A regenerated reply took no time of its own, and its row shows the hour the turn it replaces reached.
             const rowClock =
               clock ??
-              (input.regenerateMessageId && chatMode === "game" && gameClockMinutes(chatMeta.gameTime) !== undefined
-                ? { ...createInitialTime(), ...(chatMeta.gameTime as GameTime) }
+              // (the clock as this save read it: a time advance made during the reroll counts)
+              (input.regenerateMessageId && chatMode === "game" && gameClockMinutes(savedTime) !== undefined
+                ? { ...createInitialTime(), ...(savedTime as GameTime) }
                 : undefined);
             if (!rowClock) return;
             const state = tx ? createGameStateStorage(tx) : gameStateStore;
