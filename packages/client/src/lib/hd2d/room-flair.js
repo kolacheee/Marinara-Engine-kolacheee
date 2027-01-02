@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { PROP } from './interior.js';
 import { buildingRoomUseOf, buildingPieceMovable } from '@marinara-engine/shared';
 import { whyNot } from './build-mode.js';
+import { styleOfPeople, STYLE_OF } from './peoples-pieces.js';
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 /** Colours people like: each member has a main one and an accent. */
@@ -29,8 +30,11 @@ export function flairOf(name, about = '', wears = null) {
   const second = TASTES[(TASTES.findIndex(([t]) => t === taste) + 1 + (h >>> 8) % (TASTES.length - 1)) % TASTES.length][0];
   const worn = hex(wears?.colour), trim = hex(wears?.accent);
   const culture = cultureOf(wears?.people, about);
-  if (worn !== null) return { colour: worn, accent: trim !== null && trim !== worn ? trim : COLOURS[(h >>> 4) % COLOURS.length], taste, second, culture };
-  return { culture, colour: COLOURS[h % COLOURS.length], accent: COLOURS[(h >>> 4) % COLOURS.length === h % COLOURS.length ? (h + 3) % COLOURS.length : (h >>> 4) % COLOURS.length], taste, second };
+  // the people whose own household pieces (peoples-pieces.js) their bed and things are made as: their made figure's,
+  // else the first people their card names
+  const people = wears?.people && styleOfPeople(wears.people) ? wears.people : Object.keys(STYLE_OF).find((k) => new RegExp(`\\b${k}`, 'i').test(about)) ?? null;
+  if (worn !== null) return { colour: worn, accent: trim !== null && trim !== worn ? trim : COLOURS[(h >>> 4) % COLOURS.length], taste, second, culture, people };
+  return { culture, people, colour: COLOURS[h % COLOURS.length], accent: COLOURS[(h >>> 4) % COLOURS.length === h % COLOURS.length ? (h + 3) % COLOURS.length : (h >>> 4) % COLOURS.length], taste, second };
 }
 /** A keepsake from a member's own people (owner 2027-01-02: a dwarf throws something dwarven into their room). From the
  *  people their made figure has, else from their card's words. */
@@ -48,6 +52,8 @@ export const cultureOf = (race, about = '') => (CULTURES.find(([, re]) => race &
 const CULTURE_PIECE = { hold: ['flairhold', 'flairaxes', 'flairanvil'], grove: ['flairgrove', 'flairharp', 'flairsapling'], trophy: ['flairtrophy', 'flairdrum', 'flairtotem'], pantry: ['flairpantry', 'flairgarden'], gizmo: ['flairgizmo', 'flairorrery'], nest: ['flairnest', 'flairperch'], hoard: ['flairhoard', 'flairbask'] };
 /** What build mode calls a member's pieces. */
 export const FLAIR_LABELS = { flairrug: 'Rug', flairpaint: 'Painted wall', flairbooks: 'Bookcase', flairarms: 'Weapon stand', flairicon: 'Shrine', flairplant: 'Potted plant', flairlute: 'Lute on a stand', flairsea: 'Sea chest', flairtools: 'Tool chest', flairhold: 'Ancestor stone', flairgrove: 'Carved screen', flairtrophy: 'War banner', flairpantry: 'Pantry cupboard', flairgizmo: 'Tinkered clock', flairnest: 'Cushion basket', flairhoard: 'Warm stone hoard', flairaxes: 'Crossed axes and shield', flairanvil: 'Keepsake anvil', flairharp: 'Harp', flairsapling: 'Silver sapling', flairdrum: 'War drum', flairtotem: 'Carved totem', flairgarden: 'Herb box', flairorrery: 'Brass orrery', flairperch: 'Climbing post', flairbask: 'Basking stone' };
+/** Everyday pieces a member may bring made in their own people's style (the set must have them: peoples-pieces.js). */
+const OWN_PIECES = ['chest', 'candlestand', 'shelf'];
 const TASTE_PIECE = { books: 'flairbooks', arms: 'flairarms', faith: 'flairicon', green: 'flairplant', music: 'flairlute', sea: 'flairsea', craft: 'flairtools' };
 
 const SLEEPS = (t) => !!PROP[t]?.sleeps || /bed|bunk|pallet|cot\b|hammock|futon|berth|capsule/.test(t);
@@ -87,12 +93,15 @@ export function styleBedrooms(pl, rooms) {
     const moved = [];
     const solo = people.length === 1;
     people.forEach((who, k) => { const fl = flairOf(who.name, who.about, who.wears), bed = room.beds[k % room.beds.length];
-      if (bed && (k < room.beds.length)) bed.cover = fl.colour;
+      const style = (hash(who.name) >>> 16) % 3;   // which version of their people's pieces, theirs alone
+      if (bed && (k < room.beds.length)) { bed.cover = fl.colour; if (fl.people) Object.assign(bed, { people: fl.people, style }); }
       const by = bed ? [bed.x + Math.floor(bed.w / 2), bed.y + Math.floor(bed.h / 2)] : [r.x0, r.y0]; if (k < room.beds.length) tidy(bed, by);
       if (!solo) { const c = take(by, false); if (c) F.props.push({ type: 'flairrug', room: r.id, x: c[0], y: c[1], w: 1, h: 1, rot: 0, colour: fl.colour, accent: fl.accent, walk: 1, flair: who.name }); }
       const t = take(by, true); if (t) F.props.push({ type: TASTE_PIECE[fl.taste], room: r.id, x: t[0], y: t[1], w: 1, h: 1, rot: turnOf(t, r), colour: fl.colour, accent: fl.accent, flair: who.name });
-      if (fl.culture) { const c = take(by, true); if (c) F.props.push({ type: CULTURE_PIECE[fl.culture][(hash(who.name) >>> 12) % CULTURE_PIECE[fl.culture].length], room: r.id, x: c[0], y: c[1], w: 1, h: 1, rot: turnOf(c, r), colour: fl.colour, accent: fl.accent, flair: who.name }); }
-      if (solo) { const t2 = fl.culture ? null : take(by, true); if (t2) F.props.push({ type: TASTE_PIECE[fl.second], room: r.id, x: t2[0], y: t2[1], w: 1, h: 1, rot: turnOf(t2, r), colour: fl.accent, accent: fl.colour, flair: who.name });
+      // one thing of their people's: a keepsake, or a chest, candle stand or shelf made as their people make them
+      const pool = [...(fl.culture ? CULTURE_PIECE[fl.culture] : []), ...(fl.people ? OWN_PIECES : [])];
+      if (pool.length) { const c = take(by, true), kind = pool[(hash(who.name) >>> 12) % pool.length]; if (c) F.props.push({ type: kind, ...(OWN_PIECES.includes(kind) ? { people: fl.people, style } : {}), room: r.id, x: c[0], y: c[1], w: 1, h: 1, rot: turnOf(c, r), colour: fl.colour, accent: fl.accent, flair: who.name }); }
+      if (solo) { const t2 = pool.length ? null : take(by, true); if (t2) F.props.push({ type: TASTE_PIECE[fl.second], room: r.id, x: t2[0], y: t2[1], w: 1, h: 1, rot: turnOf(t2, r), colour: fl.accent, accent: fl.colour, flair: who.name });
         // repainted: a coloured dado round the walls and a rug in the middle of the floor
         F.props.push({ type: 'flairpaint', room: r.id, x: r.x0, y: r.y0, w: r.x1 - r.x0 + 1, h: r.y1 - r.y0 + 1, rot: 0, colour: fl.colour, walk: 1, flair: who.name, gaps: doorGaps(F, r) });
         const w = Math.max(1, Math.min(3, r.x1 - r.x0 - 1)), h = Math.max(1, Math.min(2, r.y1 - r.y0 - 1));

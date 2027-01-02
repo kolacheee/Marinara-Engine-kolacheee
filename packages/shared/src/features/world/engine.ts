@@ -11,6 +11,7 @@ import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed } from "./edits.js";
 import { worldPreEdit, type GameWorld } from "./game-world.js";
 import { worldFullName } from "./people.js";
+import type { WorldCrew } from "./survivors.js";
 import { stepWar, worldGroupFights, worldHasStrife, type WorldWar } from "./war.js";
 
 /** Days in one step of the world in play. */
@@ -57,6 +58,8 @@ export interface WorldEngineState {
   gone: string[];
   groups: Array<{ name: string; kind: string; seat?: string }>;
   news: WorldNews[];
+  /** Survivor groups of a post-apocalyptic world (survivors.ts). Missing from a fold made before them. */
+  crews?: WorldCrew[];
   pending: WorldPending[];
   /** The wars of the world's powers, the last one last (war.ts), and the settlements they took, by who holds them now.
    *  Missing from a fold made before them. */

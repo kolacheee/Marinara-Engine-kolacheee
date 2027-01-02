@@ -82,3 +82,45 @@ export function roomWants(F, room) {
   if (use === 'bedroom' && !pieces.some((t) => /chest|coffer|cupboard|dresser|clothshelf/.test(t))) needs.push('storage');
   return [...new Set(needs)].map((n) => buildingPieceFor(n)?.type).filter(Boolean);
 }
+
+// ---------- step 5 (owner 2027-01-02, design: walls take building days): inner walls put up and taken down ----------
+const plainRoom = (r) => r && !r.has && !r.open && !/passage|lobby|yard|stair/.test(r.t || '');
+/** Where a room may be split in two: down the middle of its longer side, each half at least two cells. */
+export function splitAt(r) {
+  if (!plainRoom(r)) return null; const w = r.x1 - r.x0 + 1, h = r.y1 - r.y0 + 1;
+  if (w >= h && w >= 4) return { axis: 'v', at: r.x0 + Math.floor(w / 2) };
+  if (h >= 4) return { axis: 'h', at: r.y0 + Math.floor(h / 2) };
+  return null;
+}
+/** The rooms a room may be joined with: plain rooms sharing a whole side with it. */
+export function joinable(F, r) {
+  if (!plainRoom(r)) return [];
+  return (F.rooms || []).filter((o) => o !== r && plainRoom(o) && ((o.y0 === r.y0 && o.y1 === r.y1 && (o.x0 === r.x1 + 1 || o.x1 === r.x0 - 1)) || (o.x0 === r.x0 && o.x1 === r.x1 && (o.y0 === r.y1 + 1 || o.y1 === r.y0 - 1))));
+}
+/** Puts up or takes down a wall on a floor of the plan: { op: 'split', room, axis, at } gives the room's far half to a new
+ *  room with a door between; { op: 'merge', a, b } makes the two one room and takes away the doors between them. Returns
+ *  the floor changed, or null when the change no longer fits the plan. */
+export function wallChange(F, ch) {
+  if (ch.op === 'split') { const r = (F.rooms || []).find((q) => q.id === ch.room); if (!plainRoom(r)) return null;
+    const v = ch.axis === 'v', lo = v ? r.x0 : r.y0, hi = v ? r.x1 : r.y1; if (!(ch.at > lo + 1 && ch.at <= hi - 1)) return null;
+    const id = Math.max(...F.rooms.map((q) => q.id)) + 1, nr = { ...r, id, ...(v ? { x0: ch.at } : { y0: ch.at }), name: undefined, label: null, use: null, paint: null, floor: null };
+    if (v) r.x1 = ch.at - 1; else r.y1 = ch.at - 1; F.rooms.push(nr);
+    // the door between goes where nothing stands on either side of it, as near the middle as can be
+    const span = v ? [r.y0, r.y1] : [r.x0, r.x1], mid = Math.floor((span[0] + span[1]) / 2), order = [];
+    for (let d = 0; d <= span[1] - span[0]; d++) for (const s of d ? [mid - d, mid + d] : [mid]) if (s >= span[0] && s <= span[1]) order.push(s);
+    const solid = (x, y) => (F.props || []).some((p) => !p.walk && x >= p.x && x < p.x + (p.w || 1) && y >= p.y && y < p.y + (p.h || 1));
+    const s = order.find((s) => (v ? !solid(ch.at - 1, s) && !solid(ch.at, s) : !solid(s, ch.at - 1) && !solid(s, ch.at))) ?? mid;
+    F.doors = [...(F.doors || []), v ? { e: `v,${ch.at},${s}`, x: ch.at, y: s, a: r.id, b: id } : { e: `h,${s},${ch.at}`, x: s, y: ch.at, a: r.id, b: id }];
+    for (const d of F.doors) { const [k, a, b] = String(d.e ?? d).split(','), x = +a, y = +b; if (d.a === r.id || d.b === r.id) { const inNew = k === 'h' ? (y - 1 >= nr.y0 && y - 1 <= nr.y1 && x >= nr.x0 && x <= nr.x1) || (y >= nr.y0 && y <= nr.y1 && x >= nr.x0 && x <= nr.x1) : (x - 1 >= nr.x0 && x - 1 <= nr.x1 && y >= nr.y0 && y <= nr.y1) || (x >= nr.x0 && x <= nr.x1 && y >= nr.y0 && y <= nr.y1); if (inNew && !(d.a === r.id && d.b === id)) { if (d.a === r.id) d.a = id; else d.b = id; } } }
+    return F; }
+  if (ch.op === 'merge') { const a = (F.rooms || []).find((q) => q.id === ch.a), b = (F.rooms || []).find((q) => q.id === ch.b); if (!a || !b || !joinable(F, a).includes(b)) return null;
+    Object.assign(a, { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) });
+    F.rooms = F.rooms.filter((q) => q !== b); F.doors = (F.doors || []).filter((d) => !((d.a === a.id && d.b === b.id) || (d.a === b.id && d.b === a.id))).map((d) => (d.a === b.id ? { ...d, a: a.id } : d.b === b.id ? { ...d, b: a.id } : d));
+    return F; }
+  return null;
+}
+/** Applies the walls built so far to a plan, then gives every piece the room it now stands in. */
+export function applyWalls(pl, walls) {
+  for (const ch of walls || []) { const F = pl?.floors?.find((q) => q.f === ch.f); if (F) wallChange(F, ch); }
+  for (const F of pl?.floors || []) for (const p of F.props || []) { const r = roomOf(F, p.x, p.y); if (r) p.room = r.id; }
+}

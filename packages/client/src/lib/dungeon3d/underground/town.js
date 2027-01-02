@@ -3,6 +3,14 @@
 import { PI, dye, frame, lampAt, lit, mixed, motif, opening, outline, paint, pick, quad, seeThrough, slab, doorway } from './kit.js';
 import { awning, bones, cap, goods, icicles, sag, skull, web } from './fronts.js';
 import { shroom } from './homes.js';
+import { peoplesPieces } from '../../hd2d/peoples-pieces.js';
+
+// The everyday furniture of a hold or a cavern is its people's own (the owner, 2027-01-02), in the cloth of the place; each
+// named place makes it one of its people's ways. People with none (the shanties, the shelters) keep the plain set.
+const FURNITURE = peoplesPieces({ tone: dye, SZ: {}, wares() {}, flame: (g, x, y, z, s) => { (g.userData.flames ||= []).push([x, y, z, s]); } });
+const HOUSE_STYLE = { dwarf: 'dwarf', drow: 'shadow', gnome: 'gnome', goblin: 'goblin', fungus: 'fungal', vampire: 'crypt', water: 'tidal' };
+const ownPiece = (K, type) => { const S = K.S, style = S.id.startsWith('kobold') ? 'scaled' : HOUSE_STYLE[S.people]; return style && !K.metal ? FURNITURE.kitFor(style, [...S.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) >>> 1)?.build[type] : null; };
+const clothOf = (K) => ({ c1: K.cloth, c2: K.cloth2, l: K.linen });
 
 export const barrel = (W, m, hoop, x, z, r = .2, h = .52, y = 0) => { W.turn(m, [[r * .82, 0], [r, h * .3], [r, h * .7], [r * .82, h]], x, y, z, 14); W.cyl(m, r * .78, r * .78, .02, x, y + h - .03, z, 14); for (const q of [.16, .84]) W.ring(hoop, r * .92, .012, x, y + h * q, z, undefined, 18, 2 * PI, 4); };
 export const crate = (W, K, s, x, y, z, a = 0, m = K.bright) => W.at(x, y, z, [0, a, 0], () => { W.box(m, s, s * .9, s, 0, 0, 0, 0, .012); for (const q of [.04, .76]) W.box(K.old, s * 1.03, s * .12, s * 1.03, 0, s * q, 0, 0, .006); });
@@ -76,8 +84,10 @@ export const TOWN_PIECES = {
     if (p === 'drow' && K.S.id === 'drow_spider') { const c = paint(0x382c44, 0, .5); for (const [x, z, a] of [[-.3, .2, .6], [.4, -.2, 3.6]]) W.at(x, 0, z, [0, a, 0], () => { W.ball(c, .2, 0, .24, -.16, [1, .8, 1.2], 11).ball(c, .11, 0, .22, .12, undefined, 9); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) W.pipe(c, [[s * .08, .22, .12 - i * .06], [s * .3, .42, .22 - i * .14], [s * .4, 0, .32 - i * .2]], .018, 5); for (const e of [-.04, .04]) W.ball(lit(0xc060ff, 1), .014, e, .27, .22, undefined, 5); }); const t = paint(0xb8b4c8, .1, .5); web(W, t, .85, .1, -.85, .8, PI * .5, PI, 4); }
     else if (p === 'drow') { const c = paint(0x5c6c80, 0, .6); beast(W, c, -.3, .15, .7, 1.05, { low: true, tail: true, shell: paint(0x3c4458, 0, .6) }); beast(W, c, .4, -.25, 3.9, .9, { low: true, tail: true, shell: paint(0x3c4458, 0, .6) }); } else if (p === 'rat' || p === 'vampire' || p === 'goblin') for (const [x, z, a] of [[-.4, .3, .4], [.3, .1, 2.2], [0, -.35, 4], [.5, .5, 5.4], [-.5, -.1, 1.7]]) beast(W, paint(pick(rnd, [0x5c4c44, 0x443c3c, 0x7c6c5c]), 0, 1), x, z, a, .48, { low: true, tail: true }); else { beast(W, paint(0xc8bca8, 0, 1), -.32, .2, .8, 1, { horns: true }); beast(W, paint(0x7c6450, 0, 1), .42, -.2, 3.7, .92, { horns: true }); beast(W, paint(0xb8a890, 0, 1), .1, .55, 1.8, .6, {}); } } },
   table: { make(g, W, K, rnd) {
+    const own = ownPiece(K, 'table'); if (own) { W.at(0, 0, 0, null, () => own(1.8, .84, { g, W, mats: clothOf(K), p: { x: Math.floor(rnd() * 9) } })); return; }
     const p = K.S.people, m = K.metal ? K.steel : p === 'dwarf' && K.rich ? K.pale : K.leaf === K.steel ? K.wood : K.leaf; W.box(m, 1.5, .07, .56, 0, .5, 0, 0, .02); for (const s of [-1, 1]) W.box(m, .1, .5, .42, s * .56, 0, 0, 0, .02); for (const s of [-1, 1]) { W.box(m, 1.4, .05, .18, 0, .28, s * .4, 0, .012); for (const q of [-.5, .5]) W.box(m, .05, .28, .14, q, 0, s * .4, 0, .01); } for (let i = 0; i < 4; i++) W.cyl(K.trim, .035, .04, .09, -.56 + i * .36, .57, (i % 2 - .5) * .28, 9).cyl(K.pale, .08, .06, .015, -.4 + i * .32, .57, (.5 - i % 2) * .26, 12); W.turn(paint(0xa8703c, 0, .9), [[.1, 0], [.12, .04], [.08, .09], [0, .1]], .1, .57, 0, 10); if (K.S.light !== 'electric') { candle(W, -.14, .57, .03, .12); return [[-.14, .95, .1, .9, 2.4, 0xffb868]]; } return []; } },
   beds: { make(g, W, K, rnd) {
+    const own = K.S.wealth === 'poor' && K.S.people !== 'goblin' ? null : ownPiece(K, 'bed'); if (own) { for (const s of [-1, 1]) W.at(s * .5, 0, 0, null, () => own(1, 2, { g, W, mats: s > 0 ? clothOf(K) : { ...clothOf(K), c1: K.cloth2, c2: K.cloth }, p: { x: s + 3 } })); return; }
     // a grown person lies in one: two cells long, the head at the back
     const m = K.metal ? K.steel : K.leaf, single = K.S.people === 'gnome' || K.S.wealth === 'rich', LONG = 1.86, E = LONG / 2 - .04;
     for (const x of [-.5, .5]) {
