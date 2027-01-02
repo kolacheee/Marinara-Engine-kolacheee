@@ -10799,7 +10799,11 @@ function GameSurfaceComponent({
         ? "city"
         : combatSceneMeta?.battlefield?.exposure === "sheltered"
           ? "mansion"
-          : fightScene
+          : // (on the wet pavement before the club "The Vault", told as open to the sky, they fought in an office: whole
+            // V20 game N104, 2027-01-02)
+            combatSceneMeta?.battlefield?.exposure === "exposed" && fightScene === "mansion"
+            ? "city"
+            : fightScene
       : fightScene;
   // Out of doors the ground lies as the map shows it (Sonnet V20 playtest, 2026-12-28: told in the snow of 1999, fought
   // on summer grass).
