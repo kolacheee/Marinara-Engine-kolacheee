@@ -23,6 +23,9 @@ import {
   shipsFromMetadata,
   shipsFromVesselsTag,
   shipRefusers,
+  SHIP_CHASE_CHOICES,
+  shipChase,
+  shipChaseWeather,
   shipNotorietyAfterFight,
   shipNotorietyFromMetadata,
   shipNotorietyOn,
@@ -86,6 +89,10 @@ export const shipFightActionSchema = z.discriminatedUnion("action", [
     })
     .strict(),
   z.object({ action: z.literal("close") }).strict(),
+  // before the first round (ships/chase.ts): run, close in, or stand and fight; `helm` is who steers
+  z
+    .object({ action: z.literal("chase"), choice: z.enum(SHIP_CHASE_CHOICES), helm: z.string().max(120).optional() })
+    .strict(),
 ]);
 export type ShipFightAction = z.infer<typeof shipFightActionSchema>;
 
@@ -164,6 +171,8 @@ export function createGameShipFight(db: DB) {
       log: held.log.slice(-40),
       outcome: held.fight.outcome ?? null,
       settled: !!held.settled,
+      // the chase comes first, before the first round (ships/chase.ts)
+      chase: !held.chased && held.fight.round === 0 && !held.fight.outcome,
     };
   }
 
@@ -179,6 +188,29 @@ export function createGameShipFight(db: DB) {
       return { closed: true };
     }
     if (held.fight.outcome) return new GameRouteRefusal(409, { error: "The ship fight is over." });
+    if (action.action === "chase") {
+      if (held.chased || held.fight.round > 0)
+        return new GameRouteRefusal(409, { error: "The chase is already over." });
+      const weather = shipChaseWeather(
+        (loaded.meta.gameWeather as { type?: string } | undefined)?.type,
+        held.fight.line,
+      );
+      const helm = action.helm ? postSkill(loaded.meta, action.helm, "helm") : 0;
+      const roll =
+        ([...`${held.anchor}:chase`].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7) % 1000) / 1000;
+      const chased = shipChase(held.fight, action.choice, { helm, weather, roll });
+      const words = {
+        escaped: "The chase: the ship outran them and got clean away before a shot was fired.",
+        caught: "The chase: they ran them down, and the fight begins at long range.",
+        closed: "The chase: the ship closed in fast, and the fight begins at close range.",
+        "held-off": "The chase: the enemy kept their distance, and the fight begins at medium range.",
+        stood: "The ship stands to fight.",
+      }[chased.result];
+      const next: GameShipFight = { ...held, fight: chased.fight, chased: true, log: [...held.log, words].slice(-200) };
+      await chats.patchMetadata(chatId, { gameShipFight: next });
+      if (next.fight.outcome) return { fight: shown(await settle(chatId, next)) };
+      return { fight: shown(next) };
+    }
     // the watches (ships/watches.ts): a single watch is tired; at night those off duty are asleep for the first round
     const watches = shipWatchesFromMetadata(loaded.meta);
     const crew = await createOverworld(db).overworldWorkers(chatId, loaded.meta);

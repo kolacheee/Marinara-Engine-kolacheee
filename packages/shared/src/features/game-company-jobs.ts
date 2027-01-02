@@ -34,6 +34,7 @@ import {
   companyMenuStation,
 } from "./game-business.js";
 import { companyHerdTend } from "./game-livestock.js";
+import { buildingYardSeats } from "./building-layout.js";
 import {
   companyBathDay,
   companyBathExtras,
@@ -820,7 +821,9 @@ export function companyJobDay(args: {
       seats: Math.round(
         (companyBusinessSeats(business.kind, business.upgrades?.comfort ?? 0) +
           companyRoomsGive(companyBuildingShape(business)).seats +
-          (bath?.seats ?? 0)) *
+          (bath?.seats ?? 0) +
+          // a yard's outdoor seats serve guests who stay (build mode yards): a beer garden
+          (/^(tavern|food|gaming)$/.test(business.trade ?? "") ? buildingYardSeats(business.layout) : 0)) *
           (business.works ? 0.5 : 1),
       ),
       // drink kept in a cellar ages into something better

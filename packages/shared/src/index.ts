@@ -545,6 +545,8 @@ export * from "./features/ships/space-weather.js";
 export * from "./features/ships/mutiny.js";
 export * from "./features/ships/watches.js";
 export * from "./features/ships/notoriety.js";
+export * from "./features/ships/contracts.js";
+export * from "./features/ships/chase.js";
 export * from "./features/ships/voyage.js";
 export * from "./features/game-livestock.js";
 export * from "./features/game-building-growth.js";

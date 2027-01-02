@@ -748,4 +748,63 @@ assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hul
   assert.equal(shipNotorietyLine(base, "sail", false), "", "an unknown trader needs no line");
 }
 
+{
+  // trade runs and passengers: a port's offers hold all day, fit the room aboard, and pay half when late
+  const { shipContractOffers, shipContractPay, shipContractsLine } =
+    await import("../../../packages/shared/src/index.js");
+  const ask = {
+    here: { id: "a", name: "Port Royal" },
+    ports: [
+      { id: "a", name: "Port Royal", days: 0 },
+      { id: "b", name: "Tortuga", days: 3 },
+    ],
+    day: 4,
+    line: "sail" as const,
+    cargoRoom: 60,
+    berthsFree: 2,
+    dayFood: 10,
+  };
+  const offers = shipContractOffers(ask);
+  assert.deepEqual(offers, shipContractOffers(ask), "the same offers all day");
+  assert.notDeepEqual(offers, shipContractOffers({ ...ask, day: 5 }), "new ones the next");
+  assert.ok(
+    offers.every((one) => one.to === "b"),
+    "never to the port it is offered in",
+  );
+  assert.ok(
+    offers.some((one) => one.kind === "passengers" && one.size <= 2),
+    "passengers fit the free berths",
+  );
+  assert.ok(offers.filter((one) => one.kind === "cargo").every((one) => one.size <= 60 && one.goods));
+  const first = offers[0]!;
+  assert.equal(shipContractPay(first, first.due), first.pay);
+  assert.equal(shipContractPay(first, first.due + 1), Math.max(1, Math.round(first.pay / 2)), "late pays half");
+  assert.match(
+    shipContractsLine([{ ...first, kind: "passengers", trouble: "fugitive" }]),
+    /bound for Tortuga \(secretly, one is a fugitive/,
+  );
+  assert.deepEqual(shipContractOffers({ ...ask, ports: [ask.ports[0]!] }), [], "a lone port offers nothing");
+}
+
+{
+  // chases: speed, the helm and the weather settle a run before the guns come out
+  const { shipChase, shipChaseChance, shipChaseWeather, shipFightStart, shipFighterOf } =
+    await import("../../../packages/shared/src/index.js");
+  const sloop = shipFighterOf({ id: "s", item: "Sloop", name: "", hullClass: "sail.sloop", hull: 40 }, "party");
+  const galleon = {
+    ...shipFighterOf({ id: "g", item: "Galleon", name: "", hullClass: "sail.galleon", hull: 300 }, "g"),
+    role: "navy",
+  };
+  const fight = shipFightStart("sail", sloop, [galleon], 3);
+  const clear = shipChaseWeather("clear", "sail");
+  const fog = shipChaseWeather("fog", "sail");
+  assert.ok(shipChaseChance(fight, 0, fog, "run") > shipChaseChance(fight, 0, clear, "run"), "fog helps a runner");
+  assert.ok(shipChaseChance(fight, 6, clear, "run") > shipChaseChance(fight, 0, clear, "run"), "a good helm helps");
+  assert.equal(shipChase(fight, "run", { helm: 0, weather: clear, roll: 0 }).fight.outcome?.kind, "escaped");
+  assert.equal(shipChase(fight, "run", { helm: 0, weather: clear, roll: 0.99 }).fight.outcome, undefined, "caught");
+  const closed = shipChase(fight, "close", { helm: 0, weather: clear, roll: 0 }).fight;
+  assert.equal(closed.ships.find((one) => one.side === "foe")!.range, "close", "closing in starts it near");
+  assert.equal(fight.ships.find((one) => one.side === "foe")!.range, "long", "the fight passed in is untouched");
+}
+
 console.log("ships regression passed");
