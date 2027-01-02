@@ -64,5 +64,5 @@ Object.assign(MOVES, {
 });
 
 /** What the crowd of a town knows how to do; the tool each one needs is in tools.js. */
-export const DOINGS = ['sit', 'sittalk', 'sitread', 'sitdrink', 'floor', 'fish', 'doze', 'talk', 'tell', 'listen', 'laugh', 'wave', 'offer', 'sweep_floor', 'hoe', 'hammering', 'lute', 'clap', 'dance', 'hop', 'squat', 'pray', 'stretch', 'sleep', 'stir', 'knead', 'writing', 'typing', 'scrub', 'tray', 'rock', 'lecture', 'armsfold', 'smoke', 'siteat', 'eat', 'sitsew'];
+export const DOINGS = ['sit', 'sittalk', 'sitread', 'sitdrink', 'floor', 'fish', 'doze', 'talk', 'tell', 'listen', 'laugh', 'wave', 'offer', 'sweep_floor', 'hoe', 'hammering', 'lute', 'clap', 'dance', 'hop', 'squat', 'pray', 'stretch', 'sleep', 'stir', 'knead', 'writing', 'typing', 'scrub', 'tray', 'rock', 'lecture', 'armsfold', 'smoke', 'siteat', 'eat', 'sitsew', 'salvage'];
 export const SITS = new Set(['sit', 'sittalk', 'sitread', 'sitdrink', 'fish', 'doze', 'writing', 'typing', 'siteat', 'sitsew']);
