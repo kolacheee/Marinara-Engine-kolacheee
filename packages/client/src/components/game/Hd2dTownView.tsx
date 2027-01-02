@@ -54,6 +54,7 @@ import {
   worldSettlementOf,
   COMPANY_ANIMAL_SPECS,
   type CompanyAnimal,
+  heldAtDusk,
 } from "@marinara-engine/shared";
 import {
   townHomeAsk,
@@ -930,6 +931,7 @@ export function Hd2dTownView({
           ),
           spec: { ...planSpec, chron: sceneChron },
           hour: live.current.skyHour ?? live.current.hour,
+          dusk: heldAtDusk(skyHour),
           day: live.current.day,
           season: live.current.season,
           mood: ["haunted", "derelict", "victorian", "flooded", "frozen"].includes(worldKitVariant(game.kit) ?? "")
@@ -1301,7 +1303,7 @@ export function Hd2dTownView({
       placingRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [specKey, settlementId]);
+  }, [specKey, settlementId, heldAtDusk(skyHour)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The hour and season follow the game's clock.
   useEffect(() => {

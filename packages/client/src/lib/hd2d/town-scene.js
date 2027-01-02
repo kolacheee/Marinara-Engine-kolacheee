@@ -64,6 +64,8 @@ setKitPeriod(opts.townKit);
 const DERELICT = opts.mood === 'derelict';
 const VICT = opts.mood === 'victorian';   // the Victorian period over the 1920s streets: no motorcars, carts and horses instead   // the derelict condition (dead stations): always dark, the lamps emergency red, colour drained
 const XK = ((k) => k && DERELICT ? { ...k, lampC: 0xff3a28 } : k)(extKitFor(opts.townKit || opts.kit));
+// a place its world holds at dusk (environment.ts): lamps and windows lit under a violet sky, a last warm light from low
+const DUSK = opts.dusk === true, dayAt = (h) => !DERELICT && !DUSK && h >= 6 && h < 20;
 const HAUNT = opts.mood === 'haunted';   // the haunted condition (gothic, small-town horror): a grey dusk, mist close in, colour drained in the grade   // a setting's town exterior kit (null = the medieval town); townKit: a period's own streets over a shared interior kit (the 1920s over the modern flat)
 const NM = (s) => (XK?.rename ? XK.rename(s) : s);   // a name as the setting says it
 const LC = XK?.lampC ?? 0xffb060;   // the setting's lamp light (warm in the old world, cyan in the stacks, cold white in the hab)
@@ -307,7 +309,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const cornerOf = (x, y, cx, cz) => { const f = flatAt(x, y); return f === f ? f : hn(cx, cz); };
   const hAt = (px, pz) => { const f = flatAt(Math.floor(px), Math.floor(pz)); return f === f ? f : hnF(px, pz); };
   const scene = new THREE.Scene();
-  const sky = day ? (HAUNT ? 0x8e9a98 : 0xa9c4dc) : HAUNT ? 0x0a1014 : 0x0e1428; scene.background = new THREE.Color(sky); scene.fog = HAUNT ? new THREE.Fog(sky, 11, 28) : new THREE.Fog(sky, 18, 40);
+  const sky = day ? (HAUNT ? 0x8e9a98 : 0xa9c4dc) : DUSK ? 0x54466e : HAUNT ? 0x0a1014 : 0x0e1428; scene.background = new THREE.Color(sky); scene.fog = HAUNT ? new THREE.Fog(sky, 11, 28) : new THREE.Fog(sky, 18, 40);
   const Mt = mats(day, season), Bk = Buckets(), { quad, quadF, tri, cube, geo, V, group } = Bk;
   if (LAKE && !Mt.lakeWater) { Mt.lakeWater = Mt.water.clone(); if (season !== 'winter') { Mt.lakeWater.color.setHex(0x6f9c80); Mt.lakeWater.roughness = .05; } }
   // open water off a city of our own day: bright under the sky, not the deep green of a pond (a black Lake Michigan, 2026-12-26)
@@ -2566,11 +2568,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
 
   yield;
   // ---------- light ----------
-  const sun = new THREE.DirectionalLight(day ? (HAUNT ? 0xd8d6cc : 0xffe6c0) : 0x8aa0f0, day ? (HAUNT ? 2.1 : 3.4) : HAUNT ? .9 : 1.25);
+  const sun = new THREE.DirectionalLight(day ? (HAUNT ? 0xd8d6cc : 0xffe6c0) : DUSK ? 0xffa274 : 0x8aa0f0, day ? (HAUNT ? 2.1 : 3.4) : DUSK ? 1.9 : HAUNT ? .9 : 1.25);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 50 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(sun); scene.add(sun.target);
-  scene.add(new THREE.HemisphereLight(day ? 0xcfe0f8 : 0x6c7898, day ? 0x5a4a38 : 0x1c2238, day ? 1.25 : XK ? 2.6 : 1.35));   // (a setting's dark flat roofs fill the view by a north door: at the old light nothing but black showed, Sonnet cyberpunk playtest, 2026-12-24)
-  scene.add(new THREE.AmbientLight(day ? 0x8a8478 : 0x4a5068, day ? .35 : XK ? 1.5 : .6));
+  scene.add(new THREE.HemisphereLight(day ? 0xcfe0f8 : DUSK ? 0x9a88c0 : 0x6c7898, day ? 0x5a4a38 : DUSK ? 0x40303c : 0x1c2238, day ? 1.25 : XK ? 2.6 : DUSK ? 1.9 : 1.35));   // (a setting's dark flat roofs fill the view by a north door: at the old light nothing but black showed, Sonnet cyberpunk playtest, 2026-12-24)
+  scene.add(new THREE.AmbientLight(day ? 0x8a8478 : 0x4a5068, day ? .35 : XK ? 1.5 : DUSK ? .9 : .6));
   U.inner.value = day ? .62 : .22;
   const rim = new THREE.DirectionalLight(day ? 0xa8b8e8 : 0x8090d0, day ? .45 : .2); scene.add(rim); scene.add(rim.target);
   // lantern shadows only at night (by day the sun swamps them); their maps are redrawn on demand, not every frame. By day
@@ -3490,7 +3492,7 @@ function tick(dt, force) {
       let hid = false; for (const ox of [-.45, 0, .45]) for (let d = .15; d < 12 && !hid; d += .2) if (W.topW(Math.floor(C.pos.x + ox), Math.floor(C.pos.y + d)) - W.hAt(C.pos.x, C.pos.y) > d * 1.12 - .15) hid = true; C.m.visible = C.sh.visible = !hid && !C.away; C.tex?.userData.breathe?.(clock); }
     const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + (C.moving ? Math.abs(Math.sin(clock * 10 + C.speed * 7)) * .035 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); }
   if (opts.clock !== false) S.hour = (S.hour + dt / 60) % 24;   // one game minute a second
-  if (S.day !== (!DERELICT && S.hour >= 6 && S.hour < 20)) turnDay();
+  if (S.day !== dayAt(S.hour)) turnDay();
   { const mm = Math.floor(S.hour * 60); if (mm !== W.lastMin) { W.lastMin = mm; const t = $('clock'); if (t) t.textContent = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0'); } }
   W.guests ??= []; if (!IN) tickGuests(W, W, dt);
   trains.tick(W, clock, S.hour);
@@ -3718,7 +3720,7 @@ const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, fla
 setWeather(S.weather || 'clear');
 
 Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, alone: !!opts.alone, below: opts.below || null, hq: opts.hq ?? S.hq });
-S.day = !DERELICT && S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
+S.day = dayAt(S.hour); S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
 setWeather(opts.weather || 'clear');
 await readPieces();
 if (opts.zoom) S.zoom = opts.zoom;
@@ -3726,7 +3728,7 @@ load(opts.arriveAt || null);
 if (opts.kit) preloadGLB(kitModels(opts.kit));   // the setting's furniture, fetched behind the standing town for when a door is opened
 const api = {
   S, __in, __walk, get world() { return world; }, get inside() { return IN; },
-  setHour(h, day) { if (day != null) S.dayNo = day; if (!world || IN) { S.hour = h; return; } const d = !DERELICT && h >= 6 && h < 20; S.hour = h; if (d !== S.day) turnDay(); },
+  setHour(h, day) { if (day != null) S.dayNo = day; if (!world || IN) { S.hour = h; return; } const d = dayAt(h); S.hour = h; if (d !== S.day) turnDay(); },
   // A feast day begins or ends: the square is decked, or cleared again. A statue to the party goes up in it.
   setFeast(on, statue) { if (!!on !== S.feast || !!statue !== S.statue) { S.feast = !!on; S.statue = !!statue; if (world && !IN) load(world.lead.cell); } },
   setSiege(on) { S.siege = !!on; },

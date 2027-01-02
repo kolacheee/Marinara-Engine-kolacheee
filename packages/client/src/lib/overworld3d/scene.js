@@ -38,7 +38,7 @@ export async function mountOverworld3d(host, opts) {
   // the detail tier: 'low' on weak devices (few cores, little memory, phones): no tilt-shift blur, half the trees,
   // a smaller shadow map; 'auto' (default) picks by the device
   const low = opts.detail === 'low' || (opts.detail !== 'high' && weakDevice());
-  const P = { season: opts.season ?? 1, night: opts.night ?? data.kit === 'cyberpunk', hq: opts.hq !== false && !low, d: opts.distance ?? 34, pitch: opts.pitch ?? 52, low };
+  const P = { season: opts.season ?? 1, night: opts.dusk || (opts.night ?? data.kit === 'cyberpunk'), dusk: opts.dusk === true, hq: opts.hq !== false && !low, d: opts.distance ?? 34, pitch: opts.pitch ?? 52, low };
   // a story that holds the whole map at one season: the map in that one
   if (opts.seasonCells?.length && opts.seasonCells[0] != null && opts.seasonCells.every((s) => s === opts.seasonCells[0])) P.season = opts.seasonCells[0];
   // nuclear winter: the whole map under snow, whatever the calendar says
@@ -98,8 +98,8 @@ export async function mountOverworld3d(host, opts) {
   // the other conditions' day light (panel 2027-01-01: every setting had the same sunny noon): the fallen city under an
   // overcast, nuclear winter under an ash-grey sky, the Victorian town under a sooty one; [sky, sun colour, sun strength]
   const VL = { overgrown: [0x98a2a0, 0xe0dcd0, 2.3], flooded: [0x94a0a4, 0xd8dcd8, 2.3], frozen: [0xa09c94, 0xd4ccc0, 2.1], victorian: [0x989488, 0xdccca8, 2.0] }[data.variant];
-  const sky = day ? (HA ? 0x8c9896 : VL ? VL[0] : 0x9fc3e0) : neonNight ? 0x1a1030 : HA ? 0x0a1014 : 0x0c1226;
-  const sun = new THREE.DirectionalLight(day ? (HA ? 0xd8d4c8 : VL ? VL[1] : 0xffe2b8) : 0xa3b9df, day ? (HA ? 1.9 : VL ? VL[2] : 3.1) : HA ? .8 : 1.15);
+  const sky = day ? (HA ? 0x8c9896 : VL ? VL[0] : 0x9fc3e0) : P.dusk ? 0x54466e : neonNight ? 0x1a1030 : HA ? 0x0a1014 : 0x0c1226;
+  const sun = new THREE.DirectionalLight(day ? (HA ? 0xd8d4c8 : VL ? VL[1] : 0xffe2b8) : P.dusk ? 0xffa880 : 0xa3b9df, day ? (HA ? 1.9 : VL ? VL[2] : 3.1) : P.dusk ? 1.9 : HA ? .8 : 1.15);
   scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 60, 140);
   let fitD = 0, fitA = 0;
   // the sun draws only the ground the camera sees (a sun's shadow falls straight along its light, so a thing outside
@@ -121,7 +121,7 @@ export async function mountOverworld3d(host, opts) {
   sun.castShadow = true; sun.shadow.mapSize.setScalar(low ? 2048 : 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .04;
   Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 });
   scene.add(sun, sun.target);
-  const hemi = new THREE.HemisphereLight(day ? (HA ? 0xb8c4c4 : 0xcfe0f8) : neonNight ? 0x7a68b8 : 0x5c6890, day ? (HA ? 0x3e3a34 : 0x5a4a38) : neonNight ? 0x184048 : 0x1c2238, day ? (HA ? 1.2 : 1.15) : neonNight ? 1.5 : 1.0);
+  const hemi = new THREE.HemisphereLight(day ? (HA ? 0xb8c4c4 : 0xcfe0f8) : P.dusk ? 0x9a88c0 : neonNight ? 0x7a68b8 : 0x5c6890, day ? (HA ? 0x3e3a34 : 0x5a4a38) : neonNight ? 0x184048 : 0x1c2238, day ? (HA ? 1.2 : 1.15) : P.dusk || neonNight ? 1.5 : 1.0);
   const ambient = new THREE.AmbientLight(day ? (HA ? 0x7a807c : 0x8a8478) : 0x4a5068, day ? .5 : .55);
   scene.add(hemi, ambient);
   if (SPACE) SPACE.light(scene, sun);

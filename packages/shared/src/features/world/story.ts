@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { promptSafeText } from "../../schemas/prompt-safe-text.js";
 import { gameIntroSchema } from "./game-intro.js";
-import { worldTripDays, type GameWorld } from "./game-world.js";
+import { worldOutInTheLand, worldTripDays, type GameWorld } from "./game-world.js";
 import { worldTrip } from "./sites.js";
 import { WORLD_DEED_KINDS, readWorldLedger, type WorldDeed, type WorldLedgerEntry } from "./ledger.js";
 import { worldPlaceNamed } from "./edits.js";
@@ -1907,13 +1907,19 @@ export function storyCompanionsNamed(written: StoryScript): string[] {
   ];
 }
 
-/** The Capability API minor a script needs: 1.890 for a fight with a map's own enemies, 1.889 for choices, skill checks, twists and what it does to the world and its people, 1.888 for what a quest can hold since and for conditions on the world, 1.887 for time limits and what a quest's beginning, steps and failing bring, 1.886 for a spot of a town, 1.884 for opening a place, 1.879 for quests and starting companions, 1.370 for gives of alternatives, 1.369 for held ground's release, 1.368 for sheet actions, 1.366 for held ground, 1.365 for exposures spared by a shade, 1.364 for exposure saves and stops, 1.363 for fight adjusts,
+/** The Capability API minor a script needs: 1.980 for money the party pays, 1.890 for a fight with a map's own enemies, 1.889 for choices, skill checks, twists and what it does to the world and its people, 1.888 for what a quest can hold since and for conditions on the world, 1.887 for time limits and what a quest's beginning, steps and failing bring, 1.886 for a spot of a town, 1.884 for opening a place, 1.879 for quests and starting companions, 1.370 for gives of alternatives, 1.369 for held ground's release, 1.368 for sheet actions, 1.366 for held ground, 1.365 for exposures spared by a shade, 1.364 for exposure saves and stops, 1.363 for fight adjusts,
  *  1.362 for exposures, 1.361 for holds over everything inside, 1.360 for party size conditions and variants for parties above
  *  six, 1.358 for its reach, 1.356 for fight variants, 1.353 for more than 64 flags, 1.351 for held seasons, 1.349 for rest, travel and idle events, party conditions and more
  *  than 128 events, 1.348 for knowledge, 1.347 for companions, 1.345 for music cues, 1.343 for fights, endings and its give, move, fight and
  *  ending actions, 1.342 for clocks, else 0 (any Engine with stories reads it). */
 export function storyCapabilityMinor(written: StoryScript): number {
   const story = storyAsPlayed(written);
+  if (
+    story.events.some((event) =>
+      event.do.some((action) => "earn" in action && /^\s*[-\u2212]/u.test(action.earn.amount)),
+    )
+  )
+    return 980;
   if (story.events.some((event) => event.when.on === "fight" && event.when.foe)) return 890;
   if (
     written.choices.length ||
@@ -2248,7 +2254,7 @@ const ANIMAL =
   /\b(?:rat|mite|tick|beetle|spider|bat|wolf|hound|dog|boar|bear|snake|viper|adder|serpent|leech|centipede|scorpion|crow|raven|hawk|owl|lynx|ooze|slime|jelly|toad|frog|crab|eel|wasp|fly|worm|ant|gnawer|swarm)e?s?$/iu;
 /** The player's words for going up to somebody, with who it is after them. */
 const WENT_UP_TO =
-  /\b(?:(?:go|walk|step|head|come)(?:s|es)?\s+(?:up|over|back)?\s*to|(?:talk|speak|chat)(?:s|ing)?\s+(?:to|with)|approach(?:es)?|greet(?:s)?|(?:sit|sits)\s+down\s+(?:with|beside|next to)|turn(?:s)?\s+to)\s+(?:the\s+|old\s+|young\s+)?(\p{Lu}(?:\p{L}{1,3}\.\s)?[^\n.,!?;:]*)/gu;
+  /\b(?:(?:go|walk|step|head|come)(?:s|es)?\s+(?:up|over|back)?\s*to|(?:talk|speak|chat)(?:s|ing)?\s+(?:to|with)|approach(?:es)?|greet(?:s)?|ask(?:s)?|question(?:s)?|(?:sit|sits)\s+down\s+(?:with|beside|next to)|turn(?:s)?\s+to)\s+(?:the\s+|old\s+|young\s+)?(\p{Lu}(?:\p{L}{1,3}\.\s)?[^\n.,!?;:]*)/gu;
 /** Whether a won fight was only with animals that happened on the party, where its quest waits for a fight with those who
  *  hold its place: three ticks in the nave were not the raiders' guard (Sonnet builder playtest, 2027-01-01). */
 function strayFight(story: StoryScript, event: StoryEvent, world: Pick<StoryTurnWorld, "game" | "player">): boolean {
@@ -2366,13 +2372,32 @@ export function storyChoiceShown(story: StoryScript, state: StoryState, party?: 
   return open.filter((option) => option.choice === open[0]!.choice).map((option) => option.text);
 }
 
+/** Whether a choice the Game Master's own reply brought about waits one reply: what its maker has told before it (a twist
+ *  revealed, a scene) only reaches the Game Master with the next, so the truth came after the player had chosen (Sonnet
+ *  builder playtest, 2027-01-02). */
+export function storyChoiceWaits(story: StoryScript, reply: string): boolean {
+  return readStoryLedger([reply]).some((entry) => {
+    const event = entry.by !== "engine" && entry.event && story.events.find((each) => each.id === entry.event);
+    if (!event) return false;
+    const acts = event.do.filter((_, index) => !entry.acts || entry.acts.includes(index));
+    const asks = acts.findIndex(
+      (action) =>
+        "set" in action &&
+        action.value === STORY_ASKED &&
+        story.flags.some((flag) => flag.id === action.set && flag.choice),
+    );
+    return acts.slice(0, Math.max(0, asks)).some((action) => "tell" in action || "cutscene" in action);
+  });
+}
+
 /** The question the shown choice asks, where its maker wrote one: the player only saw its answers (Sonnet builder playtest,
  *  2027-01-01). */
 export function storyChoiceQuestion(story: StoryScript, state: StoryState, party?: StoryParty): string | undefined {
   if (!storyChoiceShown(story, state, party).length) return undefined;
   const first = storyOptionsOpen(story, state.flags, party)[0]!.choice;
   const text = story.flags.find((flag) => flag.id === first)?.choice?.text?.trim();
-  return text?.endsWith("?") ? text : undefined;
+  // ("Zahra offers to guide you for 30 fals." stands over its answers as well as a question does)
+  return text && /[.?!…]$/u.test(text) ? text : undefined;
 }
 
 export interface StoryTurn {
@@ -2726,7 +2751,10 @@ function storyActionTags(
     } else if ("earn" in action) {
       const clean = (text: string) => text.replace(/["[\]]/g, "");
       const who = action.earn.who ? ` who="${clean(action.earn.who)}"` : "";
-      tags.push(`[inventory: action="earn" amount="${clean(action.earn.amount)}"${who}]`);
+      // "-30 fals" is paid (1.980): it was refused, and the guide came along for nothing (Sonnet builder playtest, 2027-01-02).
+      const amount = clean(action.earn.amount).trim();
+      const paid = /^[-\u2212]\s*(?=\d)/u.exec(amount)?.[0];
+      tags.push(`[inventory: action="${paid ? "pay" : "earn"}" amount="${amount.slice(paid?.length ?? 0)}"${who}]`);
     } else if ("move" in action) {
       const place = game.world.places.find((each) => each.id === action.move);
       if (place) tags.push(`[place: name="${place.name.replace(/["[\]]/g, "")}"]`);
@@ -3013,6 +3041,13 @@ export function storyScenesAhead(
   }).ahead.filter((pages) => !reply.includes(pages));
 }
 
+/** Whether a place of the world lies out in the land by the settlement it belongs to, and not in it. */
+function worldOutInTheLandOf(game: GameWorld, placeId: string, settlementId: string): boolean {
+  const place = game.world.places.find((each) => each.id === placeId);
+  const town = game.world.places.find((each) => each.id === settlementId);
+  return !!place && town?.rank !== undefined && worldOutInTheLand(place, town);
+}
+
 /** A sentence that names somebody who isn't there: awaited, missed, written or talked about (Sonnet builder playtest,
  *  2027-01-01: "Word in the lane is that Rupert Vane has not yet come down" counted as meeting Vane). */
 const SPOKEN_OF_ONLY = new RegExp(
@@ -3056,7 +3091,11 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
   const inside = (placeId: string | null, target: string) => {
     for (let at = placeId ?? undefined, hops = 0; at && hops < 64; hops++) {
       if (at === target) return true;
-      at = parents.get(at) ?? undefined;
+      const up = parents.get(at) ?? undefined;
+      // A tomb two hours out in the land is not at the oasis it belongs to (Sonnet builder playtest, 2027-01-02: "arrive at
+      // the oasis" was done by going to the tomb).
+      if (up === target && worldOutInTheLandOf(game, at, up)) return false;
+      at = up;
     }
     return false;
   };
@@ -4082,7 +4121,7 @@ export function storyQuestTripsText(
       }),
     );
     return [
-      `${place.name}${town ? ` (in ${town.name})` : ""} ${worldTripDays(game.kit, left(place.at, trip.days))}${boats.size ? ` (partly by ${[...boats].join(" and ")})` : ""}`,
+      `${place.name}${town ? ` (${worldOutInTheLandOf(game, place.id, town.id) ? "out in the land by" : "in"} ${town.name})` : ""} ${worldTripDays(game.kit, left(place.at, trip.days))}${boats.size ? ` (partly by ${[...boats].join(" and ")})` : ""}`,
     ];
   });
   return ways.length
@@ -4250,7 +4289,7 @@ export function storyTurnPromptText(
   if (shownNow.length) {
     const about = story.flags.find((flag) => flag.id === shownNow[0]!.choice)?.choice?.text?.replace(/[\s.]+$/u, "");
     lines.push(
-      `The player has a choice to make${about ? `: ${about}` : ""}. The Engine shows it under your reply, so lead the scene to it, end where they have to choose, and never write a [choices:] tag or choose for them:`,
+      `The player has a choice to make${about ? `: ${about}${/[?!]$/u.test(about) ? "" : "."}` : "."} The Engine shows it under your reply, so lead the scene to it, end where they have to choose, and never write a [choices:] tag or choose for them:`,
       ...shownNow.map((option) => `- ${option.text}`),
       ...(() => {
         // One that isn't open was asked for and nothing said why not (Sonnet builder playtest, 2027-01-01).

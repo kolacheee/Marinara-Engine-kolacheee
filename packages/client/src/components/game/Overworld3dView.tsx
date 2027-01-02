@@ -31,6 +31,8 @@ interface Overworld3dViewProps {
   game: GameWorld;
   tilePack?: TilePack | null;
   time: { day: number; hour: number; minute: number } | null;
+  /** The land is held at dusk, whatever the clock says (environment.ts). */
+  dusk?: boolean;
   /** The places the story holds at a season of their own. */
   seasons?: Readonly<Record<string, WorldSeason>>;
   /** The party's map cell when the scene is built (moved later through the handle). */
@@ -67,6 +69,7 @@ export function Overworld3dView({
   game,
   tilePack,
   time,
+  dusk = false,
   seasons,
   party,
   onApi,
@@ -255,6 +258,7 @@ export function Overworld3dView({
           season: season < 0 ? 1 : season,
           seasonCells,
           night,
+          dusk,
           party,
           partySheet: live.current.leaderSheet,
           target: party,
@@ -305,7 +309,7 @@ export function Overworld3dView({
         built.el.remove();
       } else if (shown.current?.el !== el) el.remove();
     };
-  }, [data, season, seasonCells, night, tilePack]);
+  }, [data, season, seasonCells, night, dusk, tilePack]);
   useEffect(
     () => () => {
       live.current.onApi?.(null);

@@ -125,7 +125,7 @@ export function gameDungeonThings(
     id: door.id,
     x: door.x,
     y: door.y,
-    name: door.name ?? "locked door",
+    name: withoutArticle(door.name) || "locked door",
     ...(door.key ? { key: door.key } : {}),
     dc: door.dc ?? WORLD_MAP_DC,
     ...(was("open", door.id) ? { open: true as const } : {}),
@@ -144,7 +144,7 @@ export function gameDungeonThings(
     id: chest.id,
     x: chest.x,
     y: chest.y,
-    name: chest.name ?? "chest",
+    name: withoutArticle(chest.name) || "chest",
     holds: (chest.holds ?? []).map((each) => ({ item: each.item, count: each.count ?? 1 })),
     ...(chest.money ? { money: chest.money } : {}),
     ...(chest.locked && !was("open", chest.id) ? { locked: true as const } : {}),
@@ -315,13 +315,16 @@ export const dungeonTrapSettled = (said: string | undefined): string =>
     ? `The Engine has settled it: ${said} Describe exactly that, with no roll and no more harm.`
     : "Resolve it by the rules (a save, or its harm) and describe it.";
 
+/** A door's or chest's name as it follows a "the": "Open the A birch-bark casket" (Sonnet builder playtest, 2027-01-02). */
+const withoutArticle = (name: string | undefined) => name?.replace(/^(?:the|an?)\s+(?=\S)/iu, "");
+
 /** What a use did, for the Game Master and the story: joined to the walk not yet told. */
 export function gameDungeonUseLine(use: Extract<GameDungeonUse, { ok: true }>): string {
   const held = [
     ...(use.holds ?? []).map((each) => (each.count > 1 ? `${each.count} ${each.item}` : each.item)),
     ...(use.money ? [use.money] : []),
   ];
-  const plain = (name: string) => name.replace(/^the /iu, "");
+  const plain = (name: string) => withoutArticle(name) || name;
   return `They opened the ${plain(use.name)}${use.key ? ` with the ${plain(use.key)}` : ""}${
     use.holds ? (held.length ? ` and took ${held.join(", ")}, in their bags already` : " and found it empty") : ""
   }.${

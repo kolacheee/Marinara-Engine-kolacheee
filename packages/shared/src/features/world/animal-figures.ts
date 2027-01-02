@@ -38,6 +38,7 @@ const ANIMAL_WORDS: ReadonlyArray<readonly [string, string]> = [
   ["deer", "deer|stags?|does?|fawns?|elks?|moose|reindeer"],
   ["horse", "horses?|pon(?:y|ies)|mares?|stallions?"],
   ["donkey", "donkeys?|mules?"],
+  ["camel", "camels?|dromedar(?:y|ies)|llamas?|alpacas?"],
   ["elephant", "elephants?"],
   ["monkey", "monkeys?|apes?|chimpanzees?|gorillas?"],
   ["duck", "ducks?|drakes?|ducklings?|mallards?"],
@@ -197,10 +198,13 @@ export function worldAnimalPeople(game: Pick<GameWorld, "brief" | "edits">): str
 
 /** What an added person is, when they are an animal and nothing more: a dog who came along, and not a talking badger in a
  *  waistcoat. Undefined where a figure was chosen for them, where they are told of like a person, and in a world whose
- *  people are animals. */
+ *  people are animals, unless this one is told of as an ordinary animal there. */
 export function worldPlainAnimal(
   game: Pick<GameWorld, "brief" | "edits">,
-  person: Pick<NonNullable<NonNullable<GameWorld["edits"]>["addedPeople"]>[number], "species" | "figure"> & {
+  person: Pick<
+    NonNullable<NonNullable<GameWorld["edits"]>["addedPeople"]>[number],
+    "species" | "figure" | "noFigure"
+  > & {
     look?: string;
     role?: string;
     manner?: string;
@@ -220,7 +224,8 @@ export function worldPlainAnimal(
     .replace(COAT, " ");
   const said = `${like}. ${person.manner ?? ""}`;
   if (!FOUR_LEGS.test(said) && (LIKE_A_PERSON.test(like) || SPEAKS.test(said))) return undefined;
-  return worldAnimalPeople(game) ? undefined : animal;
+  // ("An ordinary owl" among talking foxes flew beside the player as a winged knight, Sonnet builder playtest, 2027-01-02)
+  return worldAnimalPeople(game) && !person.noFigure && !FOUR_LEGS.test(said) ? undefined : animal;
 }
 /** An animal's own coat is no clothing: "a brindle dog with a wiry coat". */
 const COAT =

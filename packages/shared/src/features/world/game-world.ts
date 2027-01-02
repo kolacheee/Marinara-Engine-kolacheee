@@ -607,9 +607,18 @@ export function worldWhereYouAreText(
     if (!worldPlaceUnasked(game, up)) chain.push(up);
   }
   const around = added ? [place, ...chain] : chain;
+  // A tomb two hours out was told as in the oasis and as two hours from it at once (Sonnet builder playtest, 2027-01-02).
+  const byIt = !added && around[0]?.rank !== undefined && worldOutInTheLand(place, around[0]) ? around[0] : undefined;
   lines.push(
     `The party is in ${added ? added.place.name : describe(game, place, present)}${
-      around.length ? `, in ${around.map((each) => describe(game, each, present)).join(", ")}` : ""
+      byIt ? `, out in the land by ${describe(game, byIt, present)} and not in it` : ""
+    }${
+      around.length > (byIt ? 1 : 0)
+        ? `, in ${around
+            .slice(byIt ? 1 : 0)
+            .map((each) => describe(game, each, present))
+            .join(", ")}`
+        : ""
     }.`,
   );
   // (Sonnet wasteland playtest, 2026-12-23: asked for work in a shop, the party was put back on the highway to another
@@ -728,9 +737,10 @@ export function worldWhereYouAreText(
     lines.push(
       `- ${settlement && settlement.id !== place.id ? `Also in ${settlement.name}` : "Inside it"}: ${within.map(told).join(", ")}.`,
     );
-  if (out.length)
+  const others = out.filter((each) => each.id !== place.id);
+  if (others.length)
     lines.push(
-      `- Out in the land by it, a journey away and not inside it: ${out
+      `- Out in the land by ${settlement!.id === place.id ? "it" : settlement!.name}, a journey away and not inside it: ${others
         .map((each) => {
           const days = worldTrip(game, settlement!.id, each.id, means)?.days;
           const foes = byId.get(each.id)?.foes;
@@ -754,7 +764,7 @@ export function worldWhereYouAreText(
       .sort((a, b) => a.by.days - b.by.days);
     if (routes.length) {
       lines.push(
-        `- From here: ${routes
+        `- From ${byIt ? settlement.name : "here"}: ${routes
           .map(
             ({ other, by: link }) =>
               `${describe(game, other, present)}, ${worldTripDays(kit, link.days)} by ${labelOf(kit.travel, link.way)}`,

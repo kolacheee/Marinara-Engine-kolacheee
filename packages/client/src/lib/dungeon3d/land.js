@@ -94,6 +94,14 @@ function undergrowth(W, r, season) {
   if (season === 'autumn') for (let i = 0; i < 9; i++) W.rock(fall[i % 3], .14 + r() * .08, (r() - .5) * .9, .02, (r() - .5) * .9, r, 1.4, .4, 1.1, 5, 1);
   else for (let i = 0; i < 9; i++) { const x = (r() - .5) * .8, z = (r() - .5) * .8, a = r() * 6.28; W.rod(paint(0x5c8a3c, 0, 1), [x, 0, z], [x + Math.cos(a) * .18, .3 + r() * .2, z + Math.sin(a) * .18], .014, 3, .003); }
 }
+/** A clipped hedge a cell wide, `h` high: leaves right up to its edges, so a run of them is one green wall. */
+function hedgeBlock(W, r, season, h) {
+  const leaf = season === 'winter' ? M('leaves_autumn', { rough: 1, color: 0x8a7a68 }) : M('leaves', { rough: 1, color: season === 'autumn' ? 0xf0e8a0 : 0xf0ffd8 });
+  const g = new THREE.BoxGeometry(1.02, h, 1.02, 5, Math.max(1, Math.round(h * 5)), 5), p = g.attributes.position, a = r() * 9;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = .035 * Math.sin(x * 11 + a) * Math.cos(y * 9 + z * 8 + a), top = y > h / 2 - .01 ? .03 * Math.sin(x * 13 + z * 9 + a) : 0; p.setXYZ(i, x + Math.sign(x) * n, y + top, z + Math.sign(z) * n); }
+  g.computeVertexNormals(); W.put(g, leaf, 0, h / 2, 0);
+  if (season === 'winter') W.box(paint(0xf0f4fa, 0, 1), .98, .07, .98, 0, h - .01, 0, 0, .02);
+}
 function reedClump(W, r, season) { const a = paint(season === 'winter' ? 0xc8b890 : season === 'autumn' ? 0xb09a5a : 0x6a8a44, 0, 1), h = paint(0x5a3c26, 0, 1); for (let i = 0; i < 16; i++) { const x = (r() - .5) * .8, z = (r() - .5) * .8, y = .5 + r() * .7, l = (r() - .5) * .3; W.rod(a, [x, -.05, z], [x + l, y, z + l * .4], .014, 3, .005); if (i % 4 === 0) W.cyl(h, .026, .026, .15, x + l, y - .02, z + l * .4, 6); } }
 
 /**
@@ -136,9 +144,14 @@ export function landWalls({ scene, look, MW, MH, G, open, solid, inside, hash, f
     const alone = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => open(x + a, y + b));
     // a marsh's walls that hang together away from the edge are a hut's: wattle between posts
     const hut = new Set(); if (kind === 'marsh') { const seen = new Set(); for (const [x0, y0] of cells) { const k0 = `${x0},${y0}`; if (seen.has(k0) || !inside(x0, y0)) continue; const part = [], q = [[x0, y0]]; let rim = false; seen.add(k0); while (q.length) { const [x, y] = q.pop(); part.push([x, y]); if (edge(x, y)) rim = true; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = `${x + a},${y + b}`; if (inside(x + a, y + b) && solid(x + a, y + b) && !seen.has(k)) { seen.add(k); q.push([x + a, y + b]); } } } if (!rim && part.length > 3) for (const [x, y] of part) hut.add(`${x},${y}`); } }
-    const trees = [], low = [], reeds = [], walls = [], species = kind === 'orchard' ? 'pear' : kind === 'marsh' ? 'dead' : 'beech';
+    // a garden maze: walls of a park that run on from cell to cell are a clipped hedge, and so is its edge then (Sonnet
+    // builder playtest, 2027-01-02: a hedge maze was a wood of tall trunks that hid the way)
+    const runs = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => inside(x + a, y + b) && solid(x + a, y + b)).length > 1;
+    const maze = kind === 'park' && cells.filter(([x, y]) => inside(x, y) && !edge(x, y) && runs(x, y)).length >= 6, hedge = (x, y) => maze && inside(x, y) && (edge(x, y) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inside(x + a, y + b) && solid(x + a, y + b)));
+    const hedges = [], trees = [], low = [], reeds = [], walls = [], species = kind === 'orchard' ? 'pear' : kind === 'marsh' ? 'dead' : 'beech';
     for (const [x, y] of cells) {
       if (hut.has(`${x},${y}`)) { walls.push(item(x, y, { turn: 0, size: 1 })); continue; }
+      if (hedge(x, y)) { hedges.push(item(x, y, { turn: 0, size: 1 })); continue; }
       const h = hash(x, y, 68);
       if (kind === 'orchard') { if (inside(x, y) && !edge(x, y) || (x % 4 === 0 && y % 3 === 0)) trees.push(item(x, y, { size: 1 + h * .25 })); else if (!look.wet && h < .3) low.push(item(x, y)); }
       // a park or a green: trees where they stand alone, a hedge round it and a few trees beyond
@@ -151,7 +164,8 @@ export function landWalls({ scene, look, MW, MH, G, open, solid, inside, hash, f
     const tops = species === 'dead' && s !== 'winter' ? () => {} : mixed(scene, trees, 3, (W, r, i) => crownOf(W, r, species, s, i !== 1 && gold), hash);
     mixed(scene, low, 3, (W, r) => undergrowth(W, r, s), hash); mixed(scene, reeds, 3, (W, r) => reedClump(W, r, s), hash);
     const hutH = many(scene, walls, (W) => { const w = M('board', { color: 0xa08a64 }), p = M('wood', { color: 0x6a5238 }); W.box(w, 1, 1.75, .82, 0, 0, 0, 0, .01); for (let i = 0; i < 7; i++) W.box(p, 1.02, .035, .86, 0, .2 + i * .24, 0, 0, .008); W.box(p, .13, 1.95, .94, -.44, -.1, 0, 0, .02).box(p, 1.06, .1, .98, 0, 1.75, 0, 0, .02); }), hutL = many(scene, walls, (W) => { const w = M('board', { color: 0xa08a64 }), p = M('wood', { color: 0x6a5238 }); W.box(w, 1, .34, .82, 0, 0, 0, 0, .01).box(p, .13, .48, .94, -.44, -.1, 0, 0, .02).box(p, 1.02, .04, .86, 0, .32, 0, 0, .008); });
-    return (cut, at) => { tops((q) => (kind === 'orchard' ? before(q, at, 2, 1.6) : before(q, at, 6, 7)) ? 0 : 1); hutH((q) => frontOf(q.cx, q.cy, cut) ? 0 : 1); hutL((q) => frontOf(q.cx, q.cy, cut) ? 1 : 0); };
+    const hedgeH = mixed(scene, hedges, 3, (W, r) => hedgeBlock(W, r, s, 1.15), hash), hedgeL = mixed(scene, hedges, 2, (W, r) => hedgeBlock(W, r, s, .4), hash);
+    return (cut, at) => { hedgeH((q) => before(q, at, 2, 1.6) ? 0 : 1); hedgeL((q) => before(q, at, 2, 1.6) ? 1 : 0); tops((q) => (kind === 'orchard' ? before(q, at, 2, 1.6) : before(q, at, 6, 7)) ? 0 : 1); hutH((q) => frontOf(q.cx, q.cy, cut) ? 0 : 1); hutL((q) => frontOf(q.cx, q.cy, cut) ? 1 : 0); };
   }
   if (kind === 'ruins' || kind === 'graveyard') {
     // masonry only where it stands against open ground; behind it grass, and trees further off

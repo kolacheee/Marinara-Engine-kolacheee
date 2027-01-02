@@ -36,6 +36,8 @@ import {
   worldLinkBy,
   storyChoiceQuestion,
   storyChoiceShown,
+  storyChoiceWaits,
+  storyCapabilityMinor,
   storyState,
   readStoryLedger as ledgerOf,
   worldBuildingHasRooms,
@@ -46,7 +48,7 @@ import {
   type StoryTurnWorld,
 } from "../../../packages/shared/src/index.js";
 import { setupCardsWithPlayer } from "../../../packages/server/src/services/game/game-setup.service.js";
-import { withQuestItemsSourced } from "../../../packages/server/src/services/game/story-gifts.js";
+import { withQuestItemsSourced, withoutGiftsAgain } from "../../../packages/server/src/services/game/story-gifts.js";
 import { resolveGameInventoryHolder } from "../../../packages/shared/src/index.js";
 import { worldSpareNames } from "../../../packages/shared/src/features/world/person-names.js";
 import { partyKitContext } from "../../../packages/server/src/services/game/combat-encounter-context.js";
@@ -731,3 +733,65 @@ assert.equal(brawlTurn("I rest."), false);
 assert.equal(brawlTurn("I go up to Tom Ruddock."), true);
 brawlTurn("", "victory");
 assert.equal(brawlTurn("I go up to Tom Ruddock."), false);
+
+// Round 19: a tomb out in the land is not at the oasis it belongs to; money is taken as well as given; a twist told with a
+// choice comes before it; the story's reward is paid once.
+const oasis = titled.world.places.find((each) => each.rank !== undefined)!;
+const far = { x: (oasis.at.x + 6) % titled.world.width, y: oasis.at.y };
+const tomb = {
+  ...oasis,
+  id: "e77",
+  name: "Tomb of Ashet",
+  parentId: oasis.id,
+  at: far,
+  rank: undefined,
+  size: undefined,
+};
+const desert = {
+  ...titled,
+  world: { ...titled.world, places: [...titled.world.places, tomb] },
+} as unknown as GameWorld;
+const expedition = checkStoryScript(desert, {
+  storyVersion: 1,
+  twists: [{ id: "queen", truth: "The queen was never dead." }],
+  choices: [
+    {
+      id: "crown",
+      text: "What of the crown?",
+      options: [
+        { id: "a", text: "Seal it" },
+        { id: "b", text: "Sell it" },
+      ],
+    },
+  ],
+  events: [
+    { id: "water", when: { on: "arrive", place: oasis.id }, do: [{ tell: "The camel drinks." }] },
+    { id: "hired", when: { on: "arrive", place: "e77" }, do: [{ earn: { amount: "-30 silver" } }] },
+    { id: "truth", when: { on: "turn", turn: 40 }, gm: true, do: [{ reveal: "queen" }, { choose: "crown" }] },
+    { id: "plain", when: { on: "turn", turn: 40 }, gm: true, do: [{ choose: "crown" }] },
+  ],
+});
+assert.ok(expedition.ok, JSON.stringify(expedition));
+assert.equal(storyCapabilityMinor(expedition.story), 980);
+const dig = gameStoryFromMetadata({ gameStory: expedition.story }, desert)!;
+const dug = storyTurn(dig, {
+  game: desert,
+  replies: ['[place: name="Tomb of Ashet" result="ok"] Dust.'],
+  latest: '[place: name="Tomb of Ashet" result="ok"] Dust.',
+  repliesBefore: 1,
+  told: [],
+  day: 1,
+  party: [],
+  player: "",
+} as unknown as StoryTurnWorld);
+assert.deepEqual(dug.tripped, ["hired"]);
+assert.match(dug.prepend, /action="pay" amount="30 silver"/u);
+const waits = (id: string) => {
+  const state = storyState(dig, []);
+  return storyChoiceWaits(dig, applyStoryTags(`She smiles. [story: event="${id}"]`, dig, desert, state, []));
+};
+assert.equal(waits("truth"), true);
+assert.equal(waits("plain"), false);
+const paid = '[inventory: action="earn" amount="40 silver"]';
+assert.equal(withoutGiftsAgain(`Here. [inventory: action="earn" item="silver" count="40"]`, paid).trim(), "Here.");
+assert.match(withoutGiftsAgain(`Here. [inventory: action="earn" amount="5 silver"]`, paid), /5 silver/u);

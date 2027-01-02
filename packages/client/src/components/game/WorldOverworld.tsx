@@ -71,6 +71,7 @@ import {
   type WorldGatherKind,
   type WeatherType,
   type WorldSeason,
+  heldAtDusk,
 } from "@marinara-engine/shared";
 import { overworldCellWeather, type OverworldWeatherScene } from "./overworld-weather";
 import {
@@ -1173,7 +1174,13 @@ export function WorldOverworld({
     .join(" · ");
   useEffect(() => {
     useGameMenuStore.setState({
-      spot: spotName ? { name: spotName, detail: spotDetail, weather: partyInSpace && partyWeather === "clear" ? null : partyWeather } : null,
+      spot: spotName
+        ? {
+            name: spotName,
+            detail: spotDetail,
+            weather: partyInSpace && partyWeather === "clear" ? null : partyWeather,
+          }
+        : null,
     });
     return () => useGameMenuStore.setState({ spot: null });
   }, [spotDetail, spotName, partyWeather, partyInSpace]);
@@ -1192,6 +1199,7 @@ export function WorldOverworld({
           game={game}
           tilePack={tilePack}
           time={time && skyHour != null ? { ...time, hour: Math.floor(skyHour), minute: (skyHour % 1) * 60 } : time}
+          dusk={heldAtDusk(skyHour)}
           seasons={overworld?.seasons}
           party={roamAt ?? (homeAt ? homeAt.at : null)}
           onApi={setScene3d}

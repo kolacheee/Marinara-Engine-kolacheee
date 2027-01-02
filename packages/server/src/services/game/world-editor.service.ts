@@ -244,24 +244,34 @@ export function storyNamesOf(game: GameWorld) {
   return {
     /** Nobody has written yet what this world is: it still has its setting kit's general description. */
     ...(game.brief.premise === game.kit.summary ? { unwritten: true } : {}),
-    places: game.world.places.filter((place) => !worldPlaceUnasked(game, place)).map((place) => {
-      const parent = byId.get(place.parentId ?? "");
-      const walk = worldTrip(game, game.world.startId, place.id, onFoot)?.days;
-      return {
-        id: place.id,
-        name: place.name,
-        parentId: place.parentId ?? null,
-        settlement: place.rank !== undefined,
-        /** How many days on foot it is from where the game starts. */
-        ...(walk ? { walk } : {}),
-        // What a place above the settlements is: "Sector", "Kingdom".
-        ...(place.rank === undefined && !inSettlement(place) && game.kit.layers[place.depth]
-          ? { kind: game.kit.layers[place.depth]!.label }
-          : {}),
-        // Out in the land its settlement stands in, not in its streets.
-        ...(parent?.rank !== undefined && worldOutInTheLand(place, parent) ? { out: true } : {}),
-      };
-    }),
+    /** Its maker's festivals that are over before the day games begin, in the same season. */
+    past: (game.edits?.begins?.day === undefined ? [] : (game.brief.festivals ?? []))
+      .filter(
+        ({ season, day }) =>
+          WORLD_SEASONS[Math.floor(game.edits!.begins!.day! / 90)] === season &&
+          day < (game.edits!.begins!.day! % 90) + 1,
+      )
+      .map(({ name }) => name),
+    places: game.world.places
+      .filter((place) => !worldPlaceUnasked(game, place))
+      .map((place) => {
+        const parent = byId.get(place.parentId ?? "");
+        const walk = worldTrip(game, game.world.startId, place.id, onFoot)?.days;
+        return {
+          id: place.id,
+          name: place.name,
+          parentId: place.parentId ?? null,
+          settlement: place.rank !== undefined,
+          /** How many days on foot it is from where the game starts. */
+          ...(walk ? { walk } : {}),
+          // What a place above the settlements is: "Sector", "Kingdom".
+          ...(place.rank === undefined && !inSettlement(place) && game.kit.layers[place.depth]
+            ? { kind: game.kit.layers[place.depth]!.label }
+            : {}),
+          // Out in the land its settlement stands in, not in its streets.
+          ...(parent?.rank !== undefined && worldOutInTheLand(place, parent) ? { out: true } : {}),
+        };
+      }),
     groups: game.brief.groups.map((group) => group.name),
     powers: worldPowersOf(game),
     deeds: (Object.keys(WORLD_DEED_KINDS) as Array<keyof typeof WORLD_DEED_KINDS>).filter(

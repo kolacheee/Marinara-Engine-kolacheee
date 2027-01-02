@@ -479,6 +479,7 @@ import {
   storyTurn,
   storyChoiceQuestion,
   storyChoiceShown,
+  storyChoiceWaits,
   stripChoicesTags,
   storyTurnParty,
   storyPaceNotice,
@@ -7053,7 +7054,7 @@ export function createGenerationRunner(
                     marketPlaceIn(promptWorld, await promptPlace(), promptKitItems.definition.items?.market?.places),
                   )
                 : undefined;
-          const promptMarket = promptWorld?.world.places.some((each) => each.sells?.length)
+          const promptMarketTold = promptWorld?.world.places.some((each) => each.sells?.length)
             ? await gameMarketWithMakersWares(
                 db,
                 input.chatId,
@@ -7062,6 +7063,18 @@ export function createGenerationRunner(
                 promptMarketListed,
               )
             : promptMarketListed;
+          // A maze its maker drew, where nothing is sold, was told with a whole town's goods and beds (Sonnet builder
+          // playtest, 2027-01-02).
+          const marketName = (await promptPlace())?.name;
+          const marketAt = promptWorld?.world.places.find((each) => each.name === marketName);
+          const promptMarket =
+            marketAt &&
+            marketAt.rank === undefined &&
+            !marketAt.sells?.length &&
+            !marketAt.tags.includes("market") &&
+            promptWorld?.edits?.maps?.some((map) => map.place === marketAt.id)
+              ? promptMarketTold && `MARKET: ${marketAt.name} has no market.`
+              : promptMarketTold;
           const promptLootAhead =
             !input.impersonate && pinnedGameRuleset?.status === "ok"
               ? gameLootAheadText(pinnedGameRuleset.definition, promptItemBook, turnLootSeed)
@@ -13168,7 +13181,9 @@ export function createGenerationRunner(
                   storyState(storyTurnTold.story, readStoryLedger([...replies.all, fullResponse])),
                   storyTurnParty(storyTurnTold.turn),
                 ] as const;
-                const options = storyChoiceShown(...choosing);
+                const options = storyChoiceWaits(storyTurnTold.story, fullResponse)
+                  ? []
+                  : storyChoiceShown(...choosing);
                 if (options.length) {
                   const question = storyChoiceQuestion(...choosing);
                   const asked = question && !fullResponse.includes(question) ? `\n\n${question}` : "";

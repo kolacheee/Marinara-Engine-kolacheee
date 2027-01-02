@@ -2009,7 +2009,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.959: a settlement nobody lives in any more (`abandoned` on `edits.places` and `edits.added`).
 // 1.960: the look "park" of a map made by hand (WORLD_PLACE_LOOKS).
 // 1.961: a `figure` can be an animal and nothing more, "beast:dog" (WORLD_BEAST_FIGURES).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 961 } as const);
+// 1.980: the figures "camel" and "beast:camel", and a story's `earn` with a negative amount, which the party pays.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 980 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

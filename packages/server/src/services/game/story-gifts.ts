@@ -2,6 +2,19 @@
 // hands it over as well, under a name of its own ("the talisman" beside the story's "Cowl talisman").
 
 const GIFT = /\[inventory:[^\]]*\baction="add"[^\]]*\]/giu;
+const EARNING = /\[inventory:[^\]]*\baction="earn"[^\]]*\]/giu;
+/** An earning as its count and coin, however the tag writes it: amount="40 silver", or item="silver" count="40". */
+const earned = (tag: string) => {
+  const of = (key: string) => new RegExp(`\\b${key}="([^"]*)"`, "iu").exec(tag)?.[1]?.trim() ?? "";
+  const said = of("amount") || `${of("count") || of("quantity") || "1"} ${of("item") || of("items")}`;
+  const [, count, coin = ""] = /^(\d+)\s*(.*)$/u.exec(said) ?? [];
+  const named = coin
+    .toLowerCase()
+    .replace(/\b(?:pieces?|coins?)\b/gu, "")
+    .trim()
+    .replace(/s$/u, "");
+  return count ? `${Number(count)} ${named}` : "";
+};
 const SMALL = new Set(["a", "an", "the", "of", "old", "small", "her", "his", "their", "from", "s"]);
 
 const wordsOf = (name: string) =>
@@ -13,6 +26,14 @@ const within = (a: Set<string>, b: Set<string>) => a.size > 0 && [...a].every((w
  *  only leaves out or adds words. One that is paid for, or bought, is another. */
 export function withoutGiftsAgain(reply: string, given: string): string {
   const gifts = [...given.matchAll(GIFT)].map((tag) => wordsOf(itemOf(tag[0])));
+  // Its money too: a reward was paid by the story and then by the Game Master (live playtest, 2027-01-02).
+  const sums = [...given.matchAll(EARNING)].map((tag) => earned(tag[0]));
+  reply = reply.replace(EARNING, (tag) => {
+    const at = sums.findIndex((sum) => sum !== "" && sum === earned(tag));
+    if (at < 0) return tag;
+    sums.splice(at, 1);
+    return "";
+  });
   if (!gifts.length) return reply;
   return reply.replace(GIFT, (tag) => {
     const words = wordsOf(itemOf(tag));

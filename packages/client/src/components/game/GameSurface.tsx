@@ -10247,7 +10247,8 @@ function GameSurfaceComponent({
       (each) =>
         (each.look || each.noFigure || each.species || each.figure) && called.includes(each.name.trim().toLowerCase()),
     );
-    if (written?.noFigure) return { none: true };
+    // (an animal there is a body for is drawn as it: "no 3D figure" came from a generator that only knew of clothed ones)
+    if (written?.noFigure && !(gameWorld && worldPlainAnimal(gameWorld, written))) return { none: true };
     if (written) {
       const { years, look = "", species, figure } = written;
       // (one whose maker said neither is what the Game Master is told: a "he" had a woman's face, Sonnet builder
@@ -16641,7 +16642,10 @@ function GameSurfaceComponent({
       }
     : undefined;
   const menuLoading = <p className="gm-muted p-4">{localizeUi("game.menu.loading")}</p>;
-  const gameTimeLabel = String(gameSnapshot?.time ?? metaTime ?? "").replace(/^Day \d+,\s*/, "");
+  const gameTimeLabel = String(gameSnapshot?.time ?? metaTime ?? "")
+    .replace(/^Day \d+,\s*/, "")
+    // ("always dusk" said "08:00 (morning)", Sonnet builder playtest, 2027-01-02)
+    .replace(/\([^)]*\)$/, (said) => (lightHold && heldHour ? `(${localizeUi(`game.hud.held.${lightHold}`)})` : said));
   const gameMenu =
     !introCinematicActive && !replayActive && !experienceOwnsGame && activeChatId ? (
       <GameMenu
@@ -17013,6 +17017,7 @@ function GameSurfaceComponent({
                         }
                         onLeft={() => undefined}
                         hour={typeof gameTimeMeta?.hour === "number" ? normalizeGameHour(gameTimeMeta.hour) : undefined}
+                        skyHour={heldHour ? parseFloat(heldHour) : undefined}
                         day={typeof gameTimeMeta?.day === "number" ? normalizeGameDay(gameTimeMeta.day) : undefined}
                         dungeonLooks={mapPackQuery.data?.dungeons}
                         onCaught={() => {

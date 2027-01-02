@@ -226,3 +226,5 @@ export const GAME_LIGHT_HOURS: Readonly<Record<GameLightHold, string>> = Object.
   dusk: "19:30",
   day: "12:00",
 });
+/** Whether the hour a scene's sky is held at is dusk's. */
+export const heldAtDusk = (skyHour: number | null | undefined): boolean => skyHour === 19.5;

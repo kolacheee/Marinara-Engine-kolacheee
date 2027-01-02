@@ -90,6 +90,22 @@ assert.equal(worldAnimalCompanion(kennel, "sooty"), "dog");
 const chosen = worldEditsSchema.parse({ editsVersion: 1, addedPeople: [{ ...hound, figure: "beast:dog" }] });
 assert.equal(worldEditsCapabilityMinor(chosen), 961);
 
+// (round 19: an ordinary owl among talking foxes is an owl, and a camel is a camel)
+const foxes = ["Russet", "Vix", "Tod"].map((name, i) => ({
+  ...hound,
+  id: `${home.id}-e${i + 2}`,
+  name,
+  species: "fox",
+  role: "a talking fox",
+}));
+const owl = { ...hound, name: "Marigold", species: "owl", role: "An ordinary owl", noFigure: true as const };
+const court = { ...game, edits: { ...edits, addedPeople: [owl, ...foxes] } } as GameWorld;
+assert.equal(worldAnimalCompanion(court, "Marigold"), "owl");
+assert.equal(worldAnimalCompanion(court, "Russet"), undefined);
+assert.equal(animal({ species: "camel", role: "Pack camel" }), "camel");
+const ridden = worldEditsSchema.parse({ editsVersion: 1, addedPeople: [{ ...hound, figure: "beast:camel" }] });
+assert.equal(worldEditsCapabilityMinor(ridden), 980);
+
 // (round 18: the job "puppy" with no species, drawn as a dog, is no middle-aged woman)
 const pup = { id: `${home.id}-e1`, placeId: home.id, name: "Bramble", role: "puppy" };
 const litter = (more: object) => ({ ...game, edits: { ...edits, addedPeople: [{ ...pup, ...more }] } }) as GameWorld;

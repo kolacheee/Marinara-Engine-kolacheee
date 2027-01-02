@@ -156,6 +156,7 @@ export function DungeonMapView({
   held = null,
   onLeft,
   hour,
+  skyHour,
   day,
   dungeonLooks,
   onCaught,
@@ -173,6 +174,8 @@ export function DungeonMapView({
   onLeft: () => void;
   /** The game's hour, for who stands on a hand-made map's spots. */
   hour?: number;
+  /** The hour the sky shows where the light is held, whatever the clock says (always dusk). */
+  skyHour?: number;
   /** The game's day, for the season outdoors. */
   day?: number;
   /** The Experience's own looks for maps made by hand (1.357), named by a map's pack. */
@@ -533,14 +536,15 @@ export function DungeonMapView({
     : (overworld?.seasons?.[kept.place ?? ""] ??
       overworld?.seasons?.["*"] ??
       (game && day !== undefined ? worldDrawnSeason(game, day) : undefined));
+  const lit = skyHour ?? hour;
   const light =
-    !kept?.look || hour === undefined
+    !kept?.look || lit === undefined
       ? undefined
-      : hour >= 8 && hour < 17
+      : lit >= 8 && lit < 17
         ? 11
-        : hour < 5 || hour >= 20
+        : lit < 5 || lit >= 20
           ? 0
-          : hour < 12
+          : lit < 12
             ? 6
             : 18;
   const enterMutation = useDungeonEnter();

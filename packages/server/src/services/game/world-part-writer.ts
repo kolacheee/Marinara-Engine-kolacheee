@@ -193,7 +193,7 @@ const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
       : []),
     `- "place" is the id of the settlement they live in, or better of the place inside one where the words or their work put them. "role" is their work or standing in a few words (at most 40 characters).`,
     `- "sex" is "woman" or "man", "years" how old they are in whole years. Leave either out for someone it does not fit.`,
-    `- "species" is what they are when they are not human ("fox", "dwarf", "house spirit"). Leave it out for humans. Animals who live like people are drawn as animals in clothes. "noFigure" is true only for someone who can't be drawn that way, such as an animal that goes on four legs, a dragon or a voice in a machine.`,
+    `- "species" is what they are when they are not human ("fox", "dwarf", "house spirit"). Leave it out for humans. Animals who live like people are drawn as animals in clothes. For someone who is only an animal, with no clothes and no speech, the "role" says so ("an ordinary owl", "a pack camel"). "noFigure" is true only for someone with no body of a person or an animal, such as a dragon or a voice in a machine.`,
     `- "look" is one line on their body, hair, skin and clothes, only what can be seen. "manner" is one line on how they speak and act, something a player would remember.`,
     `- "wants" is one line on what they are after right now. "secret" is one line on what they hide, and when they would admit it. Only the Game Master reads both. Leave "secret" out for someone with nothing to hide.`,
     `- "leads" is a group's name from the list, only for the person who leads it. Leave it out for everyone else.`,

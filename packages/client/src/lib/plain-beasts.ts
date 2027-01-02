@@ -27,6 +27,7 @@ export const PLAIN_BEASTS: Readonly<Record<string, readonly [body: string, long:
   deer: ["=deer", 1.7],
   horse: ["=horse", 2.2],
   donkey: ["=donkey", 1.8],
+  camel: ["=camel", 2.6],
   elephant: ["=elephant", 3],
   goose: ["=goose", 0.85],
   duck: ["=duck", 0.5],
