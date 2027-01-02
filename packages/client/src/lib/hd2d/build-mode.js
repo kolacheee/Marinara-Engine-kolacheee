@@ -65,16 +65,29 @@ export function decorRooms(pl) {
 }
 
 /** A new piece put in the first spot of the room where it fits: the piece, or why not. */
+/** A new piece of a catalogue type, not yet set down: a rug is walked over, a hanging stands on a wall. */
+export const newPiece = (type, extra = {}) => ({ type, ...(type === 'flairrug' || type === 'hanging' ? { walk: type === 'flairrug' ? 1 : 0 } : {}), ...extra });
+
+/** Where a w x h piece held over a cell would stand (its middle on the cell), and why it can't, or null when it can. The
+ *  Sims-like build mode (owner 2027-01-02) shows this as a green or red ghost under the pointer. */
+export function spotFor(F, piece, cx, cy, w, h) {
+  const x = cx - Math.floor((w - 1) / 2), y = cy - Math.floor((h - 1) / 2);
+  return { x, y, w, h, why: whyNot(F, piece, x, y, w, h) };
+}
+
 export function placeNew(F, room, type, extra = {}) {
   const c = buildingCataloguePiece(type); if (!c) return { why: 'fixed' };
   for (const [w, h, rot] of [[c.w, c.h, 0], [c.h, c.w, 1]]) for (let y = room.y1; y >= room.y0; y--) for (let x = room.x0; x <= room.x1; x++) {
-    const piece = { type, room: room.id, x, y, w, h, rot, ...(type === 'flairrug' || type === 'hanging' ? { walk: type === 'flairrug' ? 1 : 0 } : {}), ...extra };
+    const piece = newPiece(type, { room: room.id, x, y, w, h, rot, ...extra });
     if (!whyNot(F, piece, x, y, w, h)) { F.props.push(piece); return { piece }; } }
   return { why: 'full' };
 }
 
 /** What a room still needs for the use it has (the player's, else what the plan made it), and a little light and seating
  *  for a room used for living. */
+/** What a room is used for: the player's choice, else what the plan made it. */
+export const roomUse = (room) => room.use || buildingRoomUseOf(room.t);
+
 export function roomWants(F, room) {
   const use = room.use || buildingRoomUseOf(room.t), pieces = (F.props || []).filter((p) => p.room === room.id).map((p) => p.type);
   const needs = [...buildingRoomMissing(use, pieces)];
