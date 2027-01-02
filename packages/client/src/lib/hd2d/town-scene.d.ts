@@ -200,6 +200,8 @@ export interface Hd2dBuildState {
   mended: Array<{ type: string; w: number; h: number; made?: string }>;
   /** The yard's pieces as they will be saved. */
   yard: string[];
+  /** The yard as build mode found it. */
+  yardStart: string[];
   /** Why the last change was refused: room, door, taken, fixed, full or furnished. */
   why: string | null;
   /** The room being worked on: the picked piece's, else the one the party stands in. */
