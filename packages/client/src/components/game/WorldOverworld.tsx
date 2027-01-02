@@ -321,6 +321,7 @@ export function WorldOverworld({
   // to that door (Sonnet modern playtest, 2026-12-25: told in the library, and the map stayed until the town was entered
   // by hand). A turn already there when the map opened is not followed again.
   // A game that opens in a town begins in its streets, not over the map (Sonnet modern day playtest, 2026-12-25).
+  const awayFromHome = useRef(false);
   const turnSeen = useRef(opening && !followedTurns.has(chatId) ? null : turnKey);
   const toldPlace = told?.place ? worldPlaceByName(world, told.place) : undefined;
   const district =
@@ -365,7 +366,9 @@ export function WorldOverworld({
   const inSettlement = homeAt?.rank !== undefined && !siteIds.has(homeAt.id) && !overworld?.walk;
   useEffect(() => {
     if (turnSeen.current === turnKey || !turnKey) return;
-    if (!goesIn || !inSettlement) return;
+    // Not while the party is away from the town it last stood at: "I go back to the viewport" aboard a ship drifting in
+    // a nebula opened a room "Viewport" in the colony it had flown from (space weather playtest, 2027-01-02).
+    if (!goesIn || !inSettlement || awayFromHome.current) return;
     // Under the ground only where the story goes there: a told town 2 hours from a watchtower opened the gate of the dwarf
     // hold nearest to it on the map. (Sonnet D&D playtest, 2027-01-01)
     if (homeAt?.hold && !opening && !district && toldPlace?.id !== homeAt.id) return;
@@ -1153,6 +1156,7 @@ export function WorldOverworld({
           : herePlace.rank !== undefined
             ? onEnterTown
             : undefined;
+  awayFromHome.current = away;
   const spotNear = herePlace && away ? t("game.hud.near", { name: herePlace.name }) : undefined;
   // Out in the land the story's own name for the spot comes first (Sonnet Trophy playtest, 2026-12-26: the wood of the
   // tale was called after the ruins beside it).
