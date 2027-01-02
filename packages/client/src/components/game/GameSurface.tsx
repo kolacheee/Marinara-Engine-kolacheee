@@ -1878,6 +1878,7 @@ const AvatarStage = lazy(async () => {
 const GameDmPanel = lazy(async () => ({ default: (await import("./GameDmPanel")).GameDmPanel }));
 // (the gate is small and eager; the screen loads when a fight between ships starts)
 const GameShipFight = lazy(async () => ({ default: (await import("./ships/GameShipFight")).GameShipFight }));
+const GameVoyageEvent = lazy(async () => ({ default: (await import("./ships/GameVoyageEvent")).GameVoyageEvent }));
 const GameDmScreen = lazy(async () => ({ default: (await import("./GameDmScreen")).GameDmScreen }));
 const GameSessionHistory = lazy(async () => {
   const module = await import("./GameSessionHistory");
@@ -17058,9 +17059,11 @@ function GameSurfaceComponent({
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
                         // out in space or in a sealed habitat: no sky, so no sun icon or "Clear" (space playtest 2027-01-01)
                         partyInSpace:
-                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space",
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
+                          "space",
                         partyIceWorld:
-                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "ice",
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
+                          "ice",
                         weatherEffects: weatherEffectsEnabled,
                       };
                       return (
@@ -18628,6 +18631,15 @@ function GameSurfaceComponent({
           </>
         )}
       </div>
+      {/* what the company's ship met on a crossing (ships/voyage.ts): once a walk, over the map */}
+      {activeChatId && walkSinceTurn && !shipFightOpen
+        ? createPortal(
+            <Suspense fallback={null}>
+              <GameVoyageEvent chatId={activeChatId} walkId={walkSinceTurn.id} />
+            </Suspense>,
+            document.body,
+          )
+        : null}
       {shipFightOpen && activeChatId
         ? createPortal(
             <Suspense fallback={null}>

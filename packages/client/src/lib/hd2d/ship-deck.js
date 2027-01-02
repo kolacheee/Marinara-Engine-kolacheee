@@ -25,7 +25,9 @@ export async function mountShipDeck(host, { deck, kit = null, sheets = null, onR
   const x0 = Math.min(...deck.rooms.map((room) => room.x)), bottom = deck.height - 2;
   const roomAt = (X, Y) => { const x = X + x0, y = bottom - Y, cell = y * deck.width + x;
     for (let i = deck.rooms.length - 1; i >= 0; i--) { const q = deck.rooms[i]; if (q.cells ? q.cells.includes(cell) : x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) return i; } return -1; };
-  plan.aboard = true;
+  // below deck: no street windows, and every room decked (plank or plate, interior3d.js inShip)
+  plan.aboard = deck.era || 'sea';
+  for (const F of plan.floors) { F.windows = []; for (const q of F.rooms) q.floor = 'boards'; }
   plan.zone = (f, X, Y) => { const i = roomAt(X, Y); return i >= 0 ? [deck.names[i], ''] : null; };
   const I = buildInterior(plan, { kit, day: true, shadows: true });
   const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');

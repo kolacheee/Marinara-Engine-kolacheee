@@ -13,11 +13,13 @@ export interface ShipDeck extends WorldInterior {
   names: string[];
   /** Each room's berth room id (berths.ts), in the order of `rooms`; null for a room nobody sleeps in. */
   berths: Array<string | null>;
+  /** Timber below deck, or steel (a steamer's, a motor ship's, a starship's). */
+  era: "sea" | "engine" | "space";
 }
 
 const OLD_LINES: readonly ShipLine[] = ["sail", "longship", "dhow", "eastern"];
-const WORDS: Record<"old" | "engine" | "space", { passage: string; galley: string; hold: string }> = {
-  old: { passage: "Lower deck", galley: "Galley", hold: "Hold" },
+const WORDS: Record<"sea" | "engine" | "space", { passage: string; galley: string; hold: string }> = {
+  sea: { passage: "Lower deck", galley: "Galley", hold: "Hold" },
   engine: { passage: "Passage", galley: "Galley", hold: "Hold" },
   space: { passage: "Corridor", galley: "Galley", hold: "Cargo bay" },
 };
@@ -25,11 +27,7 @@ const WORDS: Record<"old" | "engine" | "space", { passage: string; galley: strin
 /** The deck below of a company's ship. */
 export function shipDeck(ship: GameShip): ShipDeck {
   const hull = shipHullClass(ship.hullClass)!;
-  const era = OLD_LINES.includes(hull.line)
-    ? "old"
-    : hull.line === "space" || hull.line === "scrap"
-      ? "space"
-      : "engine";
+  const era = OLD_LINES.includes(hull.line) ? "sea" : hull.line === "space" ? "space" : "engine";
   const words = WORDS[era];
   const space = shipSleepSpace(ship);
   const cabins = space.rooms.filter((room) => room.id !== "crew");
@@ -101,7 +99,7 @@ export function shipDeck(ship: GameShip): ShipDeck {
       }
     } else {
       // the galley: its stove (a hearth on old ships) and shelves against the back wall, a table to eat at
-      const cook: WorldFurniture = era === "old" ? "hearth" : "counter";
+      const cook: WorldFurniture = era === "sea" ? "hearth" : "counter";
       put(x + 2, TOP, cook);
       put(x + 3, TOP, cook);
       if (room.w > 4) put(x + room.w - 1, TOP, "shelf");
@@ -159,6 +157,7 @@ export function shipDeck(ship: GameShip): ShipDeck {
     seats: {},
     names,
     berths,
+    era,
   };
 }
 
