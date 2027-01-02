@@ -1,6 +1,7 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
 import { shipsFromMetadata } from "./ships/ships.js";
 import { gameCampSize } from "./ships/lodgings.js";
+import { SHIP_TRADE_GUARDS } from "./ships/trade.js";
 import {
   buildingLayoutWords,
   buildingLayoutBeds,
@@ -367,6 +368,8 @@ export interface CompanyCart {
   id: string;
   words: string;
   placeId: string;
+  /** A ship carrying the company's trade in lieu of a cart (ships/trade.ts): its hold and berths, by its size. */
+  ship?: { id: string; capacity: number; beds: number };
   /** On the road to another settlement, with its goods and who goes with it. */
   trip?: CompanyCartTrip;
 }
@@ -643,13 +646,16 @@ export function companyCapacity(company: GameCompany, placeId: string) {
         buildingLayoutStore(b.layout),
       0,
     ) +
-    companyCartsHere(company, placeId).length * COMPANY_CART_CAPACITY
+    companyCartsHere(company, placeId).reduce((sum, cart) => sum + (cart.ship?.capacity ?? COMPANY_CART_CAPACITY), 0)
   );
 }
 /** The beds one building holds: its kind's own, the beds bought for it and the bedrooms it has grown. */
 export function companyBuildingBeds(b: Pick<CompanyBuilding, "kind" | "upgrades" | "shape" | "layout">): number {
   // build mode, step 4: an arranged building has the beds that stand in it
-  return buildingLayoutBeds(b.layout) ?? COMPANY_BEDS[b.kind] + 2 * (b.upgrades?.beds ?? 0) + companyRoomsGive(companyBuildingShape(b)).beds;
+  return (
+    buildingLayoutBeds(b.layout) ??
+    COMPANY_BEDS[b.kind] + 2 * (b.upgrades?.beds ?? 0) + companyRoomsGive(companyBuildingShape(b)).beds
+  );
 }
 /** The comfort a building gives: what was bought for it, or how it's furnished, whichever is more. */
 export const companyBuildingComfort = (b: Pick<CompanyBuilding, "upgrades" | "layout">) =>
@@ -657,7 +663,7 @@ export const companyBuildingComfort = (b: Pick<CompanyBuilding, "upgrades" | "la
 export function companyBeds(company: GameCompany, placeId: string): number {
   return (
     companyBuildingsHere(company, placeId).reduce((sum, b) => sum + companyBuildingBeds(b), 0) +
-    companyCartsHere(company, placeId).length * COMPANY_CART_BEDS
+    companyCartsHere(company, placeId).reduce((sum, cart) => sum + (cart.ship?.beds ?? COMPANY_CART_BEDS), 0)
   );
 }
 /** Beds nobody has at a place. When a rental ends its people stay on, but nobody joins them until there is a bed. */
@@ -1029,7 +1035,8 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
   for (const cart of company.carts ?? []) {
     const trip = cart.trip;
     if (!trip || trip.arrive > now) continue;
-    const guards = Math.max(0, trip.members.length - 1) + trip.hired;
+    // a ship's guns and hull count for two guards (ships/trade.ts)
+    const guards = Math.max(0, trip.members.length - 1) + trip.hired + (cart.ship ? SHIP_TRADE_GUARDS : 0);
     const risk = companyCartRisk(trip.days, guards);
     const seed = [...cart.id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, trip.arrive >>> 0);
     const roll = (n: number) => worldGatherHash(seed, n);
@@ -1037,12 +1044,15 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     const arrived = Math.floor(trip.arrive / 1440);
     if (roll(1) < risk.attacked) {
       if (roll(2) < risk.foughtOff) {
-        tell(`${cart.words} was set upon on the road to ${trip.toName}; its guards fought the attackers off.`, arrived);
+        tell(
+          `${cart.words} was set upon ${cart.ship ? "at sea" : "on the road"} to ${trip.toName}; its guards fought the attackers off.`,
+          arrived,
+        );
         guardsFoughtOff(trip.members.slice(1), arrived);
       } else {
         const kept = Math.floor(cargo.length / 2);
         tell(
-          `${cart.words} was robbed on the road to ${trip.toName}${guards ? " despite its guards" : ""}: ${
+          `${cart.words} was robbed ${cart.ship ? "at sea" : "on the road"} to ${trip.toName}${guards ? " despite its guards" : ""}: ${
             cargo.length === 1
               ? "its one load was taken"
               : kept === 0
@@ -1641,10 +1651,9 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       // a handful out of the cash box: a quarter of a full one was two weeks' earnings (2026-12-23)
       // a coffer in an arranged building here keeps the coin from them (build mode, step 4)
       const safe = companyBuildingsHere(company, placeId).some((b) => buildingLayoutHasSafe(b.layout));
-      const takenMoney = safe ? 0 : Math.min(
-        Math.floor(stash.money / 4),
-        Math.round(COMPANY_THEFT_COIN_DAYS * Math.max(1, here?.dayFood ?? 1)),
-      );
+      const takenMoney = safe
+        ? 0
+        : Math.min(Math.floor(stash.money / 4), Math.round(COMPANY_THEFT_COIN_DAYS * Math.max(1, here?.dayFood ?? 1)));
       stash.money -= takenMoney;
       const lost: string[] = [];
       if (best) {
@@ -1657,9 +1666,17 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       if (takenMoney) lost.push(jobs.say?.(takenMoney) ?? `${takenMoney} in coin`);
       // the coffer kept the coin, but they forced it: it keeps nothing until it is mended (build mode, damage and loss)
       const forced = safe
-        ? companyBuildingsHere(company, placeId).some((b) => buildingLayoutHasSafe(b.layout) && buildingLayoutBreak(b.layout, 1, roll, /coffer|safe\b|strongbox/i).length)
+        ? companyBuildingsHere(company, placeId).some(
+            (b) =>
+              buildingLayoutHasSafe(b.layout) &&
+              buildingLayoutBreak(b.layout, 1, roll, /coffer|safe\b|strongbox/i).length,
+          )
         : false;
-      if (forced) tell(`The thieves forced the coffer at ${companyThe(words)} open; it keeps no coin safe until it is mended.`, day);
+      if (forced)
+        tell(
+          `The thieves forced the coffer at ${companyThe(words)} open; it keeps no coin safe until it is mended.`,
+          day,
+        );
       if (lost.length)
         tell(
           `Thieves broke into ${companyThe(words)} in the night and took ${lost.join(" and ")}.${
@@ -1729,7 +1746,9 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
           coin,
         );
         // they smash furniture on the way (build mode, damage and loss): broken pieces give nothing until mended
-        const broke = companyBuildingsHere(company, raid.placeId).flatMap((b) => buildingLayoutBreak(b.layout, 1 + Math.floor(roll(3) * 3), (i) => roll(20 + i)));
+        const broke = companyBuildingsHere(company, raid.placeId).flatMap((b) =>
+          buildingLayoutBreak(b.layout, 1 + Math.floor(roll(3) * 3), (i) => roll(20 + i)),
+        );
         warn(
           `${raid.who} attacked ${words} with the party away: they ${took}.${broke.length ? ` They broke ${broke.length === 1 ? "a piece" : `${broke.length} pieces`} of furniture, which give nothing until mended.` : ""}`,
           raid.day,

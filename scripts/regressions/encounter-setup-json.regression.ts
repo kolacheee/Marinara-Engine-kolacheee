@@ -16,4 +16,12 @@ assert.deepEqual(parseJSON('{\n"a": 1\n}'), { a: 1 });
 assert.throws(() => parseJSON('{"a": tru}'));
 assert.throws(() => parseJSON("no json here"));
 
+// "Nothing" written as null is left out, so the fight opens.
+const { combatDirectorStartSchema } = await import("../../packages/shared/src/schemas/combat-director.schema.js");
+const begun = combatDirectorStartSchema.shape.itemEffects.parse([
+  { name: "Lance Battery", target: "enemy", type: "damage", description: "A spare charge.", power: null, status: null },
+]);
+assert.equal(begun[0]!.status, undefined);
+assert.deepEqual(combatDirectorStartSchema.shape.itemEffects.parse(undefined), []);
+
 console.log("Encounter setup JSON: raw line breaks inside strings read, everything else unchanged.");

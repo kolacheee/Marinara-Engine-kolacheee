@@ -36,6 +36,9 @@ function withSettingCreatures(definition: RulesetDefinition, kit: WorldKit): Rul
   return { ...definition, ...(catalogs ? { catalogs } : {}), ...(foes ? { cya: { ...cya!, foes } } : {}) };
 }
 
+/** Beasts to ride or to carry, which any town's market has, whatever they cost; a war horse is a city's. */
+const MARKET_BEAST = /^(?!.*\bwar).*\b(?:horse|pony|mule|donkey|camel|ox)\b/iu;
+
 /** Things no shop has, by the word a ruleset ranks them with. */
 const NEVER_SOLD = /unique|artifact|legendary|relic/iu;
 
@@ -81,7 +84,9 @@ function withSettingMarket(definition: RulesetDefinition, kit: WorldKit): Rulese
                 entries: one.entries.map((entry) => {
                   const { item } = entry;
                   const days = item?.cost ? (item.cost.amount * coin(item.cost.unit)) / day : 0;
-                  const rank = days >= 150 ? last - 1 : days >= 40 ? 1 : 0;
+                  const dear = days >= 150 ? last - 1 : days >= 40 ? 1 : 0;
+                  // (a town of the start sold no horse: Old-School playtest N108, 2027-01-02)
+                  const rank = MARKET_BEAST.test(entry.label) ? Math.min(dear, 2) : dear;
                   return !item || item.sold || item.rarity !== items.rarities?.[0]?.id || rank < 1 || rank > last
                     ? entry
                     : { ...entry, item: { ...item, sold: { place: places[rank]!.id } } };

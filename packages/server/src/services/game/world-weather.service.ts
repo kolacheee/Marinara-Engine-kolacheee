@@ -20,6 +20,7 @@ import {
   worldWeatherFit,
   worldWeatherNote,
   worldWalkFromMetadata,
+  worldWeatherCellOf,
   WORLD_CLIMATE_LABELS,
   type GameWorld,
   type WorldSpaceGround,
@@ -97,6 +98,7 @@ async function climateHere(
   location: string,
   day: number,
   asked?: string,
+  told = "",
 ): Promise<{
   climate: WorldClimate;
   seed: number;
@@ -116,22 +118,15 @@ async function climateHere(
       const placeId = asked ?? (await gamePartyPlace(world, chatId, meta, replies));
       const place = world.world.places.find((each) => each.id === placeId);
       const start = world.world.places.find((each) => each.id === world.world.startId);
-      // On a star map a district or building of a colony stands on its planet: read the planet's own cell, where its
-      // sky is (space playtest 2027-01-01: a colony got "open space" weather at 20 °C from a district's cell).
-      let planet = place;
-      if (world.kit.scale === "sector")
-        for (let i = 0; planet && planet.layer !== "world" && planet.parentId && i < 8; i++) {
-          const up: string = planet.parentId;
-          planet = world.world.places.find((each) => each.id === up);
-        }
-      let at = (planet?.layer === "world" ? planet.at : place?.at) ??
+      let at =
+        (place ? worldWeatherCellOf(world, place) : undefined) ??
         toldSpotAt(world, location, meta) ??
         start?.at ?? { x: 0, y: 0 };
       // The story has the party off the planet, not on it ("beside the wreck", "in orbit", "on the hull"): the space round
       // it (space recheck 2027-01-02: a flare spacewalk by a wreck read the capital world's cloudy sky).
       if (
         world.kit.scale === "sector" &&
-        OFF_WORLD.test(location) &&
+        (OFF_WORLD.test(location) || OUTSIDE.test(told)) &&
         worldClimateAt(world, at.y * world.world.width + at.x).zone !== "space"
       )
         at = nearestSpace(world, at, SPOT_KINDS.find(([, words]) => words.test(location))?.[0] ?? null, 4) ?? at;
@@ -160,6 +155,11 @@ async function climateHere(
     where: location,
   };
 }
+
+/** Words in the player's line or the reply that put the party outside the ship, whatever the story calls the spot (space
+ *  recheck 2027-01-02: a spacewalk by a wreck at "Buoy Line, Third Marker" read the planet's sky, and its flare hurt no one). */
+const OUTSIDE =
+  /\b(?:space ?walk(?:s|ing|ed)?|eva|tethered|mag-?boots?|outside the (?:ship|hull|airlock)|out on the hull|on the (?:outer )?hull|in orbit|beside the wreck|adrift)\b/i;
 
 /** Words that put the party out in space, off the planet it is near. */
 const OFF_WORLD =
@@ -280,7 +280,7 @@ export async function gameWeatherNow(
   db: DB,
   chatId: string,
   meta: Record<string, unknown>,
-  options: { location?: string; wanted?: WeatherType | null; place?: string } = {},
+  options: { location?: string; wanted?: WeatherType | null; place?: string; story?: string } = {},
 ): Promise<GameWeatherState> {
   const time = (meta.gameTime as GameTime | undefined) ?? createInitialTime();
   const minutes = minutesOf(time);
@@ -291,6 +291,7 @@ export async function gameWeatherNow(
     options.location ?? "",
     time.day,
     options.place,
+    options.story ?? "",
   );
   const input = {
     seed,
@@ -309,7 +310,7 @@ export async function gameWeatherNow(
   const standing =
     !options.wanted &&
     previous?.forced &&
-    (previous.forced.where === undefined || previous.forced.where === where || sameSpot) &&
+    (previous.forced.where === where || sameSpot) &&
     previous.forced.until > minutes &&
     previous.forced.until - minutes <= 24 * 60
       ? previous.forced
@@ -319,8 +320,19 @@ export async function gameWeatherNow(
   const fitted = worldWeatherFit(input, wanted);
   // out in space a kind the spot can't have is not held as its stand-in: a debris shower told in a nebula was kept as a
   // forced "clear", and the ion storm told next was refused (recheck 2027-01-02)
-  if (climate.zone === "space" && fitted.type !== wanted)
+  if (climate.zone === "space" && fitted.type !== wanted) {
+    // a storm already told here keeps going (recheck 2027-01-02: "radiation wash" told in a nebula wiped an ion storm
+    // with 8 hours left)
+    const still =
+      previous?.forced &&
+      (previous.forced.where === where || sameSpot) &&
+      previous.forced.until > minutes &&
+      previous.forced.until - minutes <= 24 * 60
+        ? previous.forced
+        : null;
+    if (still) return { ...stateOf(worldWeatherFit(input, still.asked), seed, minutes, hold), ...at, forced: { ...still, where } };
     return { ...stateOf(worldWeatherAt(input), seed, minutes, hold), ...at };
+  }
   return {
     ...stateOf(fitted, seed, minutes, hold),
     ...at,
@@ -332,7 +344,7 @@ export async function gameWeatherNow(
         standing?.until ??
         (previous?.forced &&
         previous.forced.asked === wanted &&
-        (previous.forced.where === undefined || previous.forced.where === where || sameSpot) &&
+        (previous.forced.where === where || sameSpot) &&
         previous.forced.until > minutes &&
         previous.forced.until - minutes <= 24 * 60
           ? previous.forced.until

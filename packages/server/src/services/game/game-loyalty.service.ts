@@ -1,6 +1,13 @@
 // Game: companions' loyalty (hookup plan, phase 9). The rules are shared (game-loyalty.ts); here they meet the game:
 // how the story treats a companion, what the days bring, and one who has had enough walking out.
-import { companyHomeShip, lodgingsNights, shipMutinyDays, shipMutinyFromMetadata } from "@marinara-engine/shared";
+import {
+  companyHomeShip,
+  lodgingsNights,
+  shipAboard,
+  shipLifeFromMetadata,
+  shipMutinyDays,
+  shipMutinyFromMetadata,
+} from "@marinara-engine/shared";
 import {
   COMPANY_WARNING_TITLE,
   activeGamePartyCards,
@@ -95,12 +102,13 @@ export function loyaltyDayPatch(
   // they can't stand, the bed's quality
   if (last !== null) book = lodgingsNights(meta, book, now.day - last, now.player).book;
   // the crew living aboard the company's ship share one mood: grumbling, refusing orders, mutiny (ships/mutiny.ts)
+  // (only on a full life at sea: a ship kept to travel or for the trade never turns to mutiny, ships/life.ts)
   const mutiny =
-    last !== null && companyHomeShip(meta)
+    last !== null && companyHomeShip(meta) && shipLifeFromMetadata(meta) === "full"
       ? shipMutinyDays(
           shipMutinyFromMetadata(meta),
           book,
-          names.filter((name) => !posted.has(name)),
+          shipAboard(meta).filter((name) => names.includes(name)),
           now.day,
           now.player?.trim() || undefined,
         )

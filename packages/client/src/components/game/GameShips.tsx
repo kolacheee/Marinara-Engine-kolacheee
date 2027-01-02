@@ -28,6 +28,8 @@ export function GameShips({ chatId }: { chatId: string }) {
           onYard={() => change.mutate({ action: "yard", shipId: ship.id })}
           onBuild={(upgrade) => change.mutate({ action: "build", shipId: ship.id, upgrade })}
           onBelow={() => setBelow(ship.id)}
+          onCharacter={(change_) => change.mutate({ action: "character", shipId: ship.id, ...change_ })}
+          onTrade={(what) => change.mutate({ action: what, shipId: ship.id })}
           fighting={data.reason === "combat"}
         />
       ))}
@@ -94,6 +96,24 @@ export function GameShips({ chatId }: { chatId: string }) {
         </div>
       ) : null}
       {data.notoriety ? <Flag view={data.notoriety} busy={change.isPending} send={change.mutate} /> : null}
+      {/* how much of the game is life at sea (ships/life.ts): the player's choice */}
+      {data.life ? (
+        <div className="gm-propcard">
+          <h3>{t("game.ships.life.title")}</h3>
+          <label>
+            {t("game.ships.life.label")}{" "}
+            <select
+              value={data.life}
+              disabled={change.isPending}
+              onChange={(event) => change.mutate({ action: "life", life: event.target.value })}
+            >
+              <option value="light">{t("game.ships.life.light")}</option>
+              <option value="full">{t("game.ships.life.full")}</option>
+            </select>
+          </label>
+          <p className="gm-muted">{t(`game.ships.life.${data.life}Hint`)}</p>
+        </div>
+      ) : null}
       {data.crewMood ? (
         <div className="gm-propcard">
           <h3>{t("game.ships.crew.title")}</h3>
@@ -243,6 +263,8 @@ function Ship({
   onYard,
   onBuild,
   onBelow,
+  onCharacter,
+  onTrade,
   fighting,
 }: {
   ship: GameShipView;
@@ -254,6 +276,8 @@ function Ship({
   onYard: () => void;
   onBuild: (upgrade: string) => void;
   onBelow: () => void;
+  onCharacter: (change: { figurehead?: string; mascot?: string }) => void;
+  onTrade: (what: "trader" | "recall") => void;
   fighting: boolean;
 }) {
   const { t } = useTranslation();
@@ -263,6 +287,36 @@ function Ship({
     <div className="gm-propcard">
       <h3>{ship.called}</h3>
       <p>{t("game.ships.classLine", { hullClass: ship.hullClass, item: ship.item })}</p>
+      {/* in lieu of a cart: the ship carries the company's trade, sent from the Company tab's carts (ships/trade.ts) */}
+      {ship.trader ? (
+        <p className="gm-proprow">
+          <span>
+            {ship.trader.bound
+              ? t("game.ships.trade.bound", { place: ship.trader.bound })
+              : t("game.ships.trade.lies", { place: ship.trader.at ?? "?" })}
+          </span>
+          <button
+            type="button"
+            className="gm-button is-small"
+            disabled={busy || fighting || !!ship.trader.bound}
+            onClick={() => onTrade("recall")}
+          >
+            {t("game.ships.trade.recall")}
+          </button>
+        </p>
+      ) : port ? (
+        <p className="gm-proprow">
+          <span className="gm-muted">{t("game.ships.trade.hint")}</span>
+          <button
+            type="button"
+            className="gm-button is-small"
+            disabled={busy || fighting}
+            onClick={() => onTrade("trader")}
+          >
+            {t("game.ships.trade.give")}
+          </button>
+        </p>
+      ) : null}
       <p>
         <label>
           {t("game.ships.hull")}{" "}
@@ -292,6 +346,43 @@ function Ship({
         })}
       </p>
       <p className="gm-muted">{t("game.ships.noRegen")}</p>
+      {ship.character ? (
+        <>
+          <label className="gm-proprow">
+            <span>{t("game.ships.character.figurehead", { word: ship.figureheadWord })}</span>
+            <input
+              defaultValue={ship.character.figurehead}
+              maxLength={80}
+              disabled={busy}
+              onBlur={(event) =>
+                event.target.value.trim() !== ship.character!.figurehead &&
+                onCharacter({ figurehead: event.target.value })
+              }
+            />
+          </label>
+          <label className="gm-proprow">
+            <span>{t("game.ships.character.mascot")}</span>
+            <input
+              defaultValue={ship.character.mascot}
+              maxLength={80}
+              disabled={busy}
+              onBlur={(event) =>
+                event.target.value.trim() !== ship.character!.mascot && onCharacter({ mascot: event.target.value })
+              }
+            />
+          </label>
+        </>
+      ) : null}
+      {ship.log?.length ? (
+        <details>
+          <summary>{t("game.ships.character.log")}</summary>
+          <ol className="gm-muted">
+            {ship.log.map((entry, n) => (
+              <li key={n}>{t("game.ships.character.logEntry", { day: entry.day, text: entry.text })}</li>
+            ))}
+          </ol>
+        </details>
+      ) : null}
       <p>
         <button type="button" className="gm-button is-small" onClick={onBelow}>
           {t("game.ships.below")}

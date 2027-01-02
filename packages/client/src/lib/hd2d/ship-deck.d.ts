@@ -9,6 +9,8 @@ export function mountShipDeck(
     onRoom?: (index: number) => void;
     onExit?: () => void;
     onHatch?: () => void;
+    /** Build mode: a click on a cell of the deck (its own coordinates); true when it took the click. */
+    onCell?: (x: number, y: number) => boolean;
     dark?: boolean;
     sleepers?: Array<Array<{ name: string; about?: string }>> | null;
   },

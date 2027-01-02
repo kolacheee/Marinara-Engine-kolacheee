@@ -11,9 +11,13 @@ import {
   shipNotorietyLine,
   shipContractsFromMetadata,
   shipContractsLine,
+  shipCharacterLine,
+  shipLogFromMetadata,
+  shipState,
   shipNotorietyOn,
   shipsFromMetadata,
   shipsSynced,
+  toldAlienWeather,
   toldSpaceWeather,
   worldAnimalCompanion,
   worldPlayerText,
@@ -32,6 +36,9 @@ function shipsPromptLines(meta: Record<string, unknown>, kit: Parameters<typeof 
     ships.some((ship) => (ship.upgrades?.hidden ?? 0) > 0),
   );
   if (name) watches.push(name);
+  // the ship the company lives on, as a character (ships/character.ts)
+  const home = ships.find((ship) => shipState(ship) !== "crippled") ?? ships[0];
+  if (home) watches.push(shipCharacterLine(home, shipLogFromMetadata(meta)));
   const carried = shipContractsLine(shipContractsFromMetadata(meta));
   if (carried) watches.push(carried);
   return ships.length ? `\n${[...shipsContext(ships), ...watches, ...(mood ? [mood] : [])].join("\n")}` : "";
@@ -500,7 +507,10 @@ export async function injectGameGmPromptRuntime(args: {
       (args.chatMetadata.gameWeather as { type?: unknown } | undefined)?.type
     ) {
       const location = (snap as { location?: string } | null)?.location ?? "";
-      let fresh = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, { location });
+      const playerSaid = promptMessageText(
+        [...args.mappedMessages].reverse().find((message) => message.role === "user")?.content,
+      );
+      let fresh = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, { location, story: playerSaid });
       // The player's own line brings a space weather the spot can have ("the ion storm has caught us"): it is there
       // before the Game Master answers, or the Game Master talked it down for turns (space recheck 2027-01-02).
       const playerLine = promptMessageText(
@@ -508,9 +518,19 @@ export async function injectGameGmPromptRuntime(args: {
       );
       // (a question, "is there an ion storm ahead?", brings nothing)
       const statements = playerLine.replace(/[^.!?\n]*\?/gu, " ");
-      const asked = fresh.climate?.zone === "space" && statements.trim() ? toldSpaceWeather(statements) : null;
+      const asked = !statements.trim()
+        ? null
+        : fresh.climate?.zone === "space"
+          ? toldSpaceWeather(statements)
+          : fresh.climate?.exotic
+            ? toldAlienWeather(statements)
+            : null;
       if (asked && asked !== fresh.type) {
-        const brought = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, { location, wanted: asked });
+        const brought = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, {
+          location,
+          wanted: asked,
+          story: playerSaid,
+        });
         if (brought.type === asked) {
           fresh = brought;
           await createChatsStorage(args.db)

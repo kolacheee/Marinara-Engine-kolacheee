@@ -1131,6 +1131,8 @@ export function toldSpaceWeather(
     for (const hit of text.matchAll(pattern)) {
       const around = text.slice(Math.max(0, hit.index - 60), hit.index + hit[0].length + 60);
       if (passing.test(around)) continue;
+      // one seen far off is not here yet ("an ion front on the horizon", "a storm ahead"): recheck 2027-01-02
+      if (/\b(?:ahead of us|up ahead|in the distance|far off|far away|distant|on the horizon|on (?:the )?(?:long-range )?scopes?|on sensors|light-?(?:minutes|hours) (?:off|away)|out past)\b/.test(around)) continue;
       if (!best || hit.index > best.at) best = { at: hit.index, kind };
     }
   // told and then told over ("an ion storm rolls through... that storm spent itself while we slept"): no new storm
