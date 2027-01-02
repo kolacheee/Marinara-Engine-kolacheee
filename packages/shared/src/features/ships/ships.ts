@@ -323,6 +323,41 @@ export function shipHullFromName(name: string, line: ShipLine): ShipHullClass | 
   return words.find(({ word }) => holds(plain, word))?.each;
 }
 
+/** The bag item for the ship a game's hull meter belongs to ("Lark Hull"), called by its class where the story's own
+ *  words name one ("the tug Lark" is a "Tug Lark"). A meter that names no ship ("Hull Integrity") says nothing. */
+export function shipOfHullMeter(meta: Record<string, unknown>, line: ShipLine): string | null {
+  const plan = meta.gameBlueprint as { hudWidgets?: unknown } | null | undefined;
+  const widgets = [meta.gameWidgetState, plan?.hudWidgets].flatMap((list) => (Array.isArray(list) ? list : []));
+  for (const widget of widgets as Array<{ label?: unknown } | null>) {
+    const label = typeof widget?.label === "string" ? widget.label.trim() : "";
+    const name = shipNameClean(/^(?:the\s+)?(.+?)(?:['’]s)?\s+hull(?:\s+integrity)?$/iu.exec(label)?.[1]);
+    if (!name || /^(?:ship|vessel|outer|inner|enemy|station|our|your|total|current)$/iu.test(name)) continue;
+    if (shipHullFromName(name, line)) return name;
+    const story = JSON.stringify([
+      meta.gameStartAsked,
+      meta.gameWorldOverview,
+      meta.gameStoryArc,
+      meta.gameBlueprint,
+      meta.gameNpcs,
+      (meta.gameSetupConfig as { setting?: unknown } | undefined)?.setting,
+    ]).replace(/\\?["“”‘’*]/gu, "");
+    const said = name.replace(/["“”‘’*]/gu, "").replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+    const word = shipHullClasses(line)
+      .flatMap((each) => each.words)
+      .sort((a, b) => b.length - a.length)
+      .find((each) =>
+        new RegExp(
+          `\\b${each},?\\s+(?:(?:called|named|the)\\s+)*${said}\\b|\\b${said},?\\s+(?:is\\s+)?an?\\s+(?:[\\w-]+,?\\s+){0,3}${each}\\b`,
+          "iu",
+        ).test(story),
+      );
+    const kind = word ?? (line === "space" ? "courier ship" : "ship");
+    const item = `${kind[0]!.toUpperCase()}${kind.slice(1)} ${name}`;
+    if (shipHullFromName(item, line)) return item;
+  }
+  return null;
+}
+
 /** A ship the company owns. */
 export interface GameShip {
   id: string;

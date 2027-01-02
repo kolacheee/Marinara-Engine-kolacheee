@@ -295,12 +295,16 @@ export function WorldOverworld({
   // Settlements and sites nearest the party first, by the days the way takes; those no way reaches last.
   const settlements = useMemo(() => {
     const days = (place: WorldPlace) =>
-      place.id === here ? -1 : here ? (worldTrip(game, here, place.id, means)?.days ?? Infinity) : 0;
+      place.id === here
+        ? -1
+        : here
+          ? (worldTripInShipWeather(kit, worldTrip(game, here, place.id, means), shipWeather)?.days ?? Infinity)
+          : 0;
     return world.places
       .filter((place) => place.rank !== undefined || siteIds.has(place.id))
       .map((place) => ({ place, days: days(place) }))
       .sort((a, b) => a.days - b.days || a.place.name.localeCompare(b.place.name));
-  }, [game, here, means, siteIds, world]);
+  }, [game, here, kit, means, shipWeather, siteIds, world]);
 
   // ── The clock (Pixelforge's): a game minute every five real seconds while the overworld waits ──
   const { flush } = useOverworldClock(chatId, clockRunning, () => walkingRef.current, handleRef);
