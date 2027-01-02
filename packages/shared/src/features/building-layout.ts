@@ -229,7 +229,7 @@ export const BUILDING_CATALOGUE: readonly BuildingCataloguePiece[] = Object.free
       ["chest", "storage", 1, 1], ["coffer", "storage", 1, 1], ["cupboard", "storage", 1, 1], ["shelf", "storage", 1, 1], ["dresser", "storage", 2, 1], ["barrel", "storage", 1, 1], ["crate", "storage", 1, 1], ["clothshelf", "storage", 2, 1],
       ["candlestand", "light", 1, 1], ["brazier", "light", 1, 1],
       ["washstand", "comfort", 1, 1], ["closestool", "comfort", 1, 1], ["washtub", "comfort", 1, 1],
-      ["flairrug", "decor", 2, 1], ["flairplant", "decor", 1, 1], ["flairbooks", "decor", 1, 1], ["hanging", "decor", 3, 1],
+      ["flairrug", "decor", 2, 1], ["flairplant", "decor", 1, 1], ["flairbooks", "decor", 1, 1], ["hanging", "decor", 3, 1], ["stage", "decor", 3, 2],
       ["stove", "kitchen", 2, 1],
     ] as Array<[string, BuildingCatalogueGroup, number, number]>
   ).map(([type, group, w, h]) => ({ type, group, w, h })),
