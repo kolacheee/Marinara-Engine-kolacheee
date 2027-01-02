@@ -539,7 +539,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // small band holds out; a loner camped on a roof; every other house empty. HOLD.inside keeps the crowd, stalls and the
   // town's trades within the compounds.
   const HOLD = XK?.name === 'fallen' ? (() => { const rh = rngOf(seed * 733 + 5), rk = P.rank | 0;
-    const cx0 = Math.round(P.mx > 0 && P.mx < MW ? P.mx + 1 : MW / 2), cy0 = Math.round(P.ey > 0 && P.ey < MH ? P.ey : MH / 2);
+    let cx0 = Math.round(P.mx > 0 && P.mx < MW ? P.mx + 1 : MW / 2), cy0 = Math.round(P.ey > 0 && P.ey < MH ? P.ey : MH / 2);
+    // a city's square is wide and has no houses on it: the market group's walls take in the houses nearest along its side, with the square's edge,
+    // so the group's own rooms (its lab, its homes) stand inside them (the owner 2027-01-02: a makeshift lab for Haven's doctor)
+    if (spec.cpop) { const ch = (L) => Math.max(Math.abs(L.x + L.w / 2 - cx0), Math.abs(L.y + L.d / 2 - cy0)), L0 = lots.filter((L) => L.x + L.w / 2 > 6 && L.y + L.d / 2 > 6 && L.x + L.w / 2 < MW - 7 && L.y + L.d / 2 < MH - 7).sort((a, b) => ch(a) - ch(b))[0];
+      if (L0 && ch(L0) > 3) { const lx = L0.x + L0.w / 2, ly = L0.y + L0.d / 2, dd = ch(L0); cx0 = Math.round(lx + (cx0 - lx) * 2 / dd); cy0 = Math.round(ly + (cy0 - ly) * 2 / dd); } }
     // the world's own groups where the story has them (survivors.ts, opts.crews): the market's compound is the biggest group
     // that trades, the rest by size; a large group's walls take in far more of the streets, a band's few houses
     const CR = (opts.crews || []).slice().sort((a, b) => b.size - a.size), tr = CR.findIndex((c) => c.temper === 'friendly' || c.temper === 'wary');
@@ -552,8 +556,18 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // walls a group took from another by force stand under its name too, smaller, and walls whose group broke up stand empty, the gate open
     const walled = [...own, ...own.flatMap((c) => (c.taken || []).map((hold) => ({ name: hold, temper: c.temper, size: Math.max(12, Math.round(c.size / 3)), takenBy: c }))).slice(0, 2),
       ...(opts.emptyHolds || []).slice(0, 2).map((hold) => ({ name: hold, temper: 'wary', size: 12, empty: true }))];   // an empty hold drawn small, so it fits beside the living groups
-    const comps = [{ cx: cx0, cy: cy0, r: CR[0] ? Math.max(4, rOf(CR[0])) : 4 + Math.min(2, rk) }], want = walled.length ? walled.length : opts.crews ? 1 : 1 + Math.min(2, rk);   // the world's groups, never made-up ones beside them
+    // a city drawn a map at a time (spec.win): each compound stands on one map only, the market group's on the market's map and the rest
+    // on it or the maps beside it, the same one every visit, so walking on never shows the same group's walls again
+    if (spec.cpop && spec.win) { const T0 = townNow(), kx = T0.core % T0.W, ky = (T0.core / T0.W) | 0, near = [];
+      for (let y = ky - 1; y <= ky + 1; y++) for (let x = kx - 1; x <= kx + 1; x++) if (x >= 0 && y >= 0 && x < T0.W && y < T0.H) near.push([x, y]);
+      const mapOf = (W, i) => { if (i === 0 && !W.takenBy && !W.empty) return [kx, ky]; let h = 2166136261; for (const ch of W.name) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return near[h % near.length]; };
+      const mine = walled.filter((W, i) => { const [x, y] = mapOf(W, i); return x === spec.win[0] && y === spec.win[1]; }); walled.length = 0; walled.push(...mine); }
+    // where the town gave a group on another map its rooms before that map was drawn (Hd2dTownView, opts.holdAnchor): its walls go round them
+    const anchorOf = (W) => { const a = W && !W.empty && !W.takenBy && spec.win ? opts.holdAnchor?.(W.name) : null; if (!a) return null; const x = Math.round(a[0] - spec.win[0] * MW), y = Math.round(a[1] - spec.win[1] * MH); return x >= 5 && y >= 5 && x < MW - 5 && y < MH - 5 ? [x, y] : null; };
+    if (walled[0] && walled[0] !== CR[0] && anchorOf(walled[0])) [cx0, cy0] = anchorOf(walled[0]);
+    const comps = [{ cx: cx0, cy: cy0, r: walled[0] ? (walled[0] === CR[0] ? Math.max(4, rOf(CR[0])) : rOf(walled[0])) : 4 + Math.min(2, rk) }], want = walled.length ? walled.length : opts.crews ? 1 : 1 + Math.min(2, rk);   // the world's groups, never made-up ones beside them
     const cand = lots.filter((L) => !dropLot.has(L.id)).map((L) => [Math.round(L.x + L.w / 2), Math.round(L.y + L.d / 2), rh()]).sort((a, b) => a[2] - b[2]);
+    for (let k = walled.length - 1; k >= 1; k--) { const a = anchorOf(walled[k]); if (a && walled.slice(1, k).every(anchorOf)) cand.unshift([...a, 0]); }   // tried first, in the groups' order
     for (const gap of [6, 3, 1]) for (const [x, y] of cand) { if (comps.length >= want) break; const r = walled[comps.length] ? rOf(walled[comps.length]) : 3 + Math.floor(rh() * 2); if (x < r + 3 || y < r + 3 || x > MW - r - 4 || y > MH - r - 4) continue;
       if (comps.some((c) => Math.max(Math.abs(c.cx - x), Math.abs(c.cy - y)) < c.r + r + gap)) continue; comps.push({ cx: x, cy: y, r }); }   // a crowded town packs its compounds closer
     const st0 = Math.floor(rh() * 3); comps.forEach((c, i) => { c.style = (st0 + i) % 3; const W = walled[i]; if (W?.takenBy) { const k = walled.indexOf(W.takenBy); if (comps[k]) c.style = comps[k].style; } });   // taken walls rebuilt the winner's way   // 0 containers, 1 bus hulks, 2 sandbags and wire: no two groups alike
@@ -562,7 +576,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const NAMES = ['the Depot crew', 'the Mall folk', 'the Saint Jude\'s people', 'the Rail Yard', 'the Red Hands', 'the Tower lot', 'the School camp', 'the Dogs', 'the Garden', 'the Fire Hall'];
     const TEMPER = { friendly: 'who take in strangers and trade with anyone', wary: 'who let strangers in only after questions and a search', hostile: 'who turn outsiders away at gunpoint', raiders: 'who raid other survivors for food and fuel' };
     const n0 = Math.floor(rh() * NAMES.length); comps.forEach((c, i) => { c.name = NAMES[(n0 + i * 3) % NAMES.length]; c.temper = i === 0 ? (rh() < .5 ? 'friendly' : 'wary') : ['hostile', 'raiders', 'friendly', 'wary'][Math.floor(rh() * 4)]; const W = walled[i]; if (W) { c.name = W.name; c.temper = TEMPER[W.temper] ? W.temper : c.temper; c.crew = W; c.empty = !!W.empty; c.takenBy = W.takenBy?.name; }
-      else if (opts.crews && !CR.length && i === 0) { c.name = 'the drifters\' camp'; c.temper = 'wary'; c.drifters = true; }   // a district of a great city no group holds: loners camp together by the market
+      else if (opts.crews && !walled.length && i === 0) { c.name = 'the drifters\' camp'; c.temper = 'wary'; c.drifters = true; }   // a district of a great city no group holds: loners camp together by the market
       c.words = c.drifters ? 'a camp of drifters and loners who belong to no group' : c.empty ? `${c.name}, an abandoned compound: the group that lived here broke up, and its gate is open to the zombies` : c.takenBy ? `${c.name}, a compound that ${c.takenBy} took by force; ${c.takenBy} are a group ${TEMPER[c.temper]}` : c.name + ', ' + TEMPER[c.temper] + (W?.leader ? `, led by ${W.leader}` : ''); });
     const groupAt = (x, y) => comps.find((c) => Math.abs(Math.floor(x) - c.cx) <= c.r + 1 && Math.abs(Math.floor(y) - c.cy) <= c.r + 1)?.words ?? null;
     const inside = (x, y) => comps.some((c) => !c.empty && Math.abs(Math.floor(x) - c.cx) <= c.r && Math.abs(Math.floor(y) - c.cy) <= c.r);
@@ -3903,6 +3917,12 @@ const api = {
   /** Those the story has before the party just now: [{ name, sheet }], and the turn that told of them. */
   setGuests,
   /** Which doors lead into venues the story names: door key -> the building's words. */
+  /** A dead city's walled compounds, in town cells: each survivor group's, for giving the world's buildings of its people a lot inside. */
+  /** In a city drawn a map at a time: which map (gx, gy) each group's walls stand on, the same rule as the scene's, and the map's size in cells. */
+  holdMaps() { if (!(opts.crews?.length) || !(+S.cpop)) return null; const T0 = townNow(), kx = T0.core % T0.W, ky = (T0.core / T0.W) | 0, near = []; for (let y = ky - 1; y <= ky + 1; y++) for (let x = kx - 1; x <= kx + 1; x++) if (x >= 0 && y >= 0 && x < T0.W && y < T0.H) near.push([x, y]);
+    const CR = opts.crews.slice().sort((a, b) => b.size - a.size), tr = CR.findIndex((c) => c.temper === 'friendly' || c.temper === 'wary'); if (tr > 0) CR.unshift(CR.splice(tr, 1)[0]);
+    const out = {}; CR.forEach((c, i) => { if (i === 0) { out[c.name] = [kx, ky, MW, MH]; return; } let h = 2166136261; for (const ch of c.name) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; const [x, y] = near[h % near.length]; out[c.name] = [x, y, MW, MH]; }); return out; },
+  holds() { const out = []; for (const W of new Set([world, ...worlds.values()])) for (const c of W?.hold?.comps || []) if (!c.drifters) out.push({ name: c.name, cx: c.cx + (W.gx | 0) * MW, cy: c.cy + (W.gy | 0) * MH, r: c.r, empty: !!c.empty }); return world?.hold ? out : null; },
   setVenues(m) { readVenues(m); for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressVenues(W); },
   /** What the party's company has here: { rooms: door key -> { kind, stations }, pieces: 'cart' | 'stall' | 'field' each }. */
   /** Build mode in the owned building the party is in: start, turn or sell the picked piece, undo and redo, and stop
