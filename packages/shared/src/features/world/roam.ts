@@ -140,6 +140,13 @@ export const worldLeftByRoad = (said: string, name: string): boolean =>
 const OUT_SITE_DAYS = 0.02;
 /** Whether a place's name says by itself that it lies outside every settlement: a road out, a wood, a moor. */
 export const worldOutThere = (name: string): boolean => OUT_THERE.test(name.trim());
+/** Whether a name on a star map is of a stretch of space and of nothing that is landed on: "Ashen Gyre", "Hollow Veil
+ *  Nebula", "off Orembraveth". */
+export const worldAdrift = (name: string): boolean =>
+  worldOutThere(name) ||
+  /^off \S|\b(?:nebula[es]?|gyre|veil|shroud|drift|expanse|shoals?|void|rift|maelstrom|eddy|gas cloud|ion cloud|debris (?:field|cloud)|asteroid (?:belt|field)|gravity well|black hole|singularity|event horizon)$/iu.test(
+    name.trim(),
+  );
 /** Whether a name is one of those, or of a farm, a watchtower or a bend in the road, which a walk out has to lead to. The
  *  story puts them on the map under the town it set out from, and they are still no part of it. */
 export const worldOutSite = (name: string): boolean =>

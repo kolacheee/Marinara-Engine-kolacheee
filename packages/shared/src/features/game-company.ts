@@ -167,6 +167,10 @@ export interface CompanyBuilding extends WorldHome {
   lastServed?: number;
   /** Bath rooms bought for a bathhouse (game-business-baths.ts). */
   baths?: string[];
+  /** Each bath's size, by pool (main, second); medium when unset. */
+  bathSizes?: Partial<Record<string, string>>;
+  /** Who each bath is for once separate baths are built (men, women, mixed). */
+  bathFor?: Partial<Record<string, string>>;
   /** What those rooms did on its last day open, for the business panel. */
   bathDay?: { scented: number; private: number; sauna: boolean };
   /** Its menu, specials, signature and what its regulars have tired of (game-business-menu.ts). */
@@ -583,6 +587,8 @@ export const companyBuildingId = worldHomeStoreKey;
 export const COMPANY_BUILDING_KEPT = [
   "trade",
   "baths",
+  "bathSizes",
+  "bathFor",
   "bathDay",
   "tradeName",
   "standing",

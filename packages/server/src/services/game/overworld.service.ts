@@ -73,6 +73,7 @@ import {
   worldRoadTo,
   worldLandEntered,
   worldLandNamed,
+  worldAdrift,
   worldOutDays,
   worldOutSite,
   worldToldInTown,
@@ -517,6 +518,11 @@ export function overworldLeavesDungeon(meta: Record<string, unknown>): Record<st
 /** A rest taken on the map, as its line for the Game Master reads: the clock already moved for it, so a turn that tells
  *  it again (a [mend:] and "a solid stretch of rest") must not move the clock a second time. */
 export const OVERWORLD_RESTED = /\(a long rest\)|slept rough/;
+/** The minutes those rests took, as their lines say ("rested aboard 8 h"). */
+export const overworldRestedMinutes = (lines: readonly string[]): number =>
+  lines
+    .filter((line) => OVERWORLD_RESTED.test(line))
+    .reduce((sum, line) => sum + Number(/(\d+(?:\.\d+)?) h\b/.exec(line)?.[1] ?? 8) * 60, 0);
 /** The same for a shift worked on the map. */
 export const OVERWORLD_WORKED = /worked \d+ hours in /;
 
@@ -558,6 +564,8 @@ export function createOverworld(db: DB) {
       : null;
   };
 
+  const adriftAt = (world: GameWorld, name: string | null | undefined): boolean =>
+    world.kit.scale === "sector" && !!name && worldAdrift(name) && !worldPlaceByName(world.world, name);
   const overworldPlace = async (chatId: string, meta: Record<string, unknown>, world: GameWorld) => {
     const replies = await gameRepliesBefore(db, chatId);
     // Homes bought at a door count from the moment they are paid for, before a reply tells them (fork).
@@ -588,7 +596,11 @@ export function createOverworld(db: DB) {
     const listed = worldLastListedPlace(world, present, replies.scoped);
     // (or where the reply said it lies outside the town that lists it: Pathfinder playtest N56, 2026-12-31)
     const outAt = !!told?.out && !!roam?.place && roam.place === told.name;
-    const at = roam && (outAt || listed.since.has((roam.place ?? "").toLowerCase())) ? { x: roam.x, y: roam.y } : null;
+    // (or a made-up stretch of space, which the story's map had put under the colony the ship last left: space weather
+    // recheck, 2027-01-02)
+    const adrift = adriftAt(world, told?.name);
+    const at =
+      roam && (outAt || adrift || listed.since.has((roam.place ?? "").toLowerCase())) ? { x: roam.x, y: roam.y } : null;
     // Told as outside the settlement and not on the map: near the town, and in none of its beds.
     const toldAt = told?.out && told.name ? worldPlaceByName(world.world, told.name) : undefined;
     const out =
@@ -2345,7 +2357,8 @@ export function createOverworld(db: DB) {
         (card) =>
           (readRulesetBuilderState((card as { rulesetSheet?: unknown }).rulesetSheet).startingGear ?? []).length,
       ) &&
-      (!!(await overworldRulesetDefinition(meta))?.items?.currencies?.length ||
+      // (asked of the ruleset alone: in a setting it is given that setting's coins, N103, 2027-01-02)
+      (!!(await overworldRulesetDefinition({ ...meta, gameWorldKit: null }))?.items?.currencies?.length ||
         (!!money && gameHomePayers(stored).some((holder) => gameInventoryCoinWorth(stored, holder, money.family) > 0)));
     const worth =
       money && !kitted
@@ -3686,7 +3699,7 @@ export function createOverworld(db: DB) {
         told?.name &&
         (worldLandNamed(world, told.name) ||
           (!worldPlaceByName(world.world, told.name) &&
-            (worldOutSite(told.name) || !worldAddedPlace(world, present, told.name))))
+            (adriftAt(world, told.name) || worldOutSite(told.name) || !worldAddedPlace(world, present, told.name))))
           ? { spot: told.name }
           : {}),
         // Who can be asked to do the work, with what each has practised (life skills, phase 9).

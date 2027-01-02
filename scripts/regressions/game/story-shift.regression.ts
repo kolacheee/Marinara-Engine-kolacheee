@@ -4,6 +4,7 @@ import {
   STORY_SHIFT_MINUTES,
   gameToldRemovals,
   storyClockLag,
+  toldBesideRest,
   storyClockStands,
   storyDayPartLag,
   storyNightWakes,
@@ -114,6 +115,10 @@ for (const [told, asked] of [
 ] as const)
   assert.equal(storyWaitDaysWhole(told, asked), told, told);
 
+assert.deepEqual(
+  [30, 5 * 60, 8 * 60, 12 * 60, 16 * 60].map((told) => toldBesideRest(told, 8 * 60)),
+  [30, 0, 0, 4 * 60, 16 * 60],
+);
 console.log("story-shift: ok");
 for (const [told, clock] of [
   ["Rain and neon: it is night over Lowline, and by morning someone will be dead.", [22, 0]],

@@ -62,6 +62,7 @@ import {
   worldTownWork,
   worldCityQuarter,
   worldSeenBits,
+  worldAdrift,
   worldOutThere,
   worldPlaceReach,
   WORLD_GATHER_MINUTES,
@@ -1126,7 +1127,7 @@ export function WorldOverworld({
       ((siteIds.has(herePlace.id) || partyInSpace) &&
         !!overworld?.spot &&
         overworld.spot.toLowerCase() !== herePlace.name.toLowerCase() &&
-        worldOutThere(overworld.spot)));
+        (partyInSpace ? worldAdrift : worldOutThere)(overworld.spot)));
   const enterSite = (place: string) =>
     enterMutation.mutate(
       { chatId, place },

@@ -2668,6 +2668,13 @@ interface FightToTell {
 /** The lost fights that wait for the player's word, by chat. */
 const untoldDefeats = new Map<string, FightToTell>();
 
+/** A reply as the weather reads it: a retried reply keeps its id but not its words (space recheck 2027-01-02: a retry
+ *  that told an ion storm never reached the place window). */
+function weatherReplyKey(message: { id: string; content?: string | null }): string {
+  const text = message.content ?? "";
+  return `${message.id}:${text.length}:${text.slice(-48)}`;
+}
+
 function GameSurfaceComponent({
   activeChatId,
   chat,
@@ -5331,7 +5338,7 @@ function GameSurfaceComponent({
       isRestoredRef.current = true;
       endedDirectedFightRef.current = null;
       sceneReadyMsgIdRef.current = latestAssistantMsg?.id;
-      weatherMsgRef.current = latestAssistantMsg?.id ?? null;
+      weatherMsgRef.current = latestAssistantMsg ? weatherReplyKey(latestAssistantMsg) : null;
     }
     seenCheckpointRef.current = { scope: sceneRuntimeScopeKey, id: loadedCheckpointId };
   }
@@ -5341,7 +5348,7 @@ function GameSurfaceComponent({
       // Returning to an existing game — mark scene as ready and skip weather/intro
       isRestoredRef.current = true;
       sceneReadyMsgIdRef.current = latestAssistantMsg.id;
-      weatherMsgRef.current = latestAssistantMsg.id;
+      weatherMsgRef.current = weatherReplyKey(latestAssistantMsg);
     } else {
       sceneReadyMsgIdRef.current = "__none__";
       weatherMsgRef.current = null;
@@ -5956,10 +5963,10 @@ function GameSurfaceComponent({
   useEffect(() => {
     if (!latestAssistantMsg?.content || isStreaming) return;
     if (latestAssistantDirectAddressMode) return;
-    if (hostedRoom || weatherMsgRef.current === latestAssistantMsg.id) return;
+    if (hostedRoom || weatherMsgRef.current === weatherReplyKey(latestAssistantMsg)) return;
     const action = resolveMessageWeatherAction(gameState, latestAssistantMsg.content);
     if (!action) return;
-    weatherMsgRef.current = latestAssistantMsg.id;
+    weatherMsgRef.current = weatherReplyKey(latestAssistantMsg);
     // out in space, a storm the story tells moves the weather even with no scene model to read it; the server judges
     // whether the party is in space after this reply (recheck 2027-01-02: the first reply at a new spot never counted)
     const told = toldSpaceWeather(latestAssistantMsg.content);
@@ -10194,7 +10201,11 @@ function GameSurfaceComponent({
       );
       const beast = tamedBeast(stored);
       // (a card made for the game says who they are where the library's says nothing: "female, Bram's sister")
-      const known = cardLook(member.about, card as Parameters<typeof cardLook>[1]);
+      const known = cardLook(
+        member.about,
+        card as Parameters<typeof cardLook>[1],
+        gameWorld && worldAnimalPeople(gameWorld) ? "" : member.name,
+      );
       return { ...member, known, ...(weapon ? { weapon } : {}), ...(beast ? { beast } : {}) };
     });
   }, [
@@ -10203,7 +10214,7 @@ function GameSurfaceComponent({
     characters,
     characterMap,
     gameState,
-    gameWorld?.edits?.player,
+    gameWorld,
     npcs,
     peopleKit,
     personaInfo,
@@ -10221,7 +10232,7 @@ function GameSurfaceComponent({
     () => [...npcs, ...cardMembers, ...gameReservesFromMetadata(chatMeta)].map(({ name }) => name),
     [cardMembers, chatMeta, npcs],
   );
-  const tellingOf = useTellings(activeChatId, toldStory, everybody);
+  const tellingOf = useTellings(activeChatId, toldStory, everybody, !!gameWorld && !!worldAnimalPeople(gameWorld));
   const namesOf = useToldNames(activeChatId, toldStory);
   /** The colors of the group whose member somebody is, by their name or what the story says of them. */
   const inColors = (look: FigureLook | undefined, name: string, said?: string): FigureLook | undefined => {
@@ -10795,7 +10806,11 @@ function GameSurfaceComponent({
         ? "city"
         : combatSceneMeta?.battlefield?.exposure === "sheltered"
           ? "mansion"
-          : fightScene
+          : // (on the wet pavement before the club "The Vault", told as open to the sky, they fought in an office: whole
+            // V20 game N104, 2027-01-02)
+            combatSceneMeta?.battlefield?.exposure === "exposed" && fightScene === "mansion"
+            ? "city"
+            : fightScene
       : fightScene;
   // Out of doors the ground lies as the map shows it (Sonnet V20 playtest, 2026-12-28: told in the snow of 1999, fought
   // on summer grass).

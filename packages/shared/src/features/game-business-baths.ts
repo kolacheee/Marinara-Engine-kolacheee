@@ -49,6 +49,77 @@ const POWERED = new Set(["jazz_age", "modern", "scifi"]);
 /** A sauna in a powered setting heats by electricity and burns nothing. */
 export const companySaunaPowered = (family: string | undefined) => POWERED.has(family ?? "fantasy");
 
+/** Each bath's size (owner 2027-01-02: "Pick a size per bath"). The great bath always stands; the second one once it is
+ *  built. A bath is medium until it is rebuilt. */
+export const COMPANY_BATH_POOLS = ["main", "second"] as const;
+export type CompanyBathPool = (typeof COMPANY_BATH_POOLS)[number];
+export const COMPANY_BATH_SIZES = ["small", "medium", "large"] as const;
+export type CompanyBathSize = (typeof COMPANY_BATH_SIZES)[number];
+export interface CompanyBathSizeSpec {
+  /** Price to rebuild the bath to this size, in days of food at a rank-0 place (grows a fifth with each rank). */
+  days: number;
+  /** Places to bathe it adds or takes away. */
+  seats: number;
+  /** Customers a day, times this. */
+  draw: number;
+}
+export const COMPANY_BATH_SIZE_SPECS: Readonly<Record<CompanyBathSize, CompanyBathSizeSpec>> = Object.freeze({
+  small: { days: 5, seats: -3, draw: 0.95 },
+  medium: { days: 15, seats: 0, draw: 1 },
+  large: { days: 30, seats: 6, draw: 1.05 },
+});
+export const companyBathSizeOf = (b: { bathSizes?: Partial<Record<string, string>> }, pool: CompanyBathPool) =>
+  ((COMPANY_BATH_SIZES as readonly string[]).includes(b.bathSizes?.[pool] ?? "")
+    ? b.bathSizes![pool]
+    : "medium") as CompanyBathSize;
+export function companyBathSizeAsk(size: CompanyBathSize, rank: number, dayFood: number): number {
+  return Math.max(1, Math.round(COMPANY_BATH_SIZE_SPECS[size].days * (1 + 0.2 * Math.max(0, rank)) * dayFood));
+}
+/** Why a bath can't be rebuilt to this size now, or undefined. */
+export function companyBathSizeReason(
+  b: {
+    trade?: string;
+    baths?: readonly string[];
+    bathSizes?: Partial<Record<string, string>>;
+    how?: string;
+    lapsed?: boolean;
+  },
+  pool: CompanyBathPool,
+  size: CompanyBathSize,
+): string | undefined {
+  if (b.trade !== "bathhouse") return "needs-bathhouse";
+  if (b.how === "rented" || b.how === "provided") return "needs-owned";
+  if (b.lapsed) return "lapsed";
+  if (pool === "second" && !companyBathHasSecond(b)) return "needs-second-bath";
+  if (companyBathSizeOf(b, pool) === size) return "same-size";
+  return undefined;
+}
+
+/** A second pool stands once a second great bath or separate baths are built. */
+export const companyBathHasSecond = (b: { baths?: readonly string[] }) =>
+  !!b.baths?.includes("second") || !!b.baths?.includes("split");
+/** Who each bath is for, once separate baths are built (owner 2027-01-02: separate rooms the player assigns). Separate
+ *  baths bring their extra customers only when one room is for men and the other for women. */
+export const COMPANY_BATH_FOR = ["men", "women", "mixed"] as const;
+export type CompanyBathFor = (typeof COMPANY_BATH_FOR)[number];
+export function companyBathForOf(
+  b: { baths?: readonly string[]; bathFor?: Partial<Record<string, string>> },
+  pool: CompanyBathPool,
+): CompanyBathFor {
+  if (!b.baths?.includes("split")) return "mixed";
+  const set = b.bathFor?.[pool];
+  return (COMPANY_BATH_FOR as readonly string[]).includes(set ?? "")
+    ? (set as CompanyBathFor)
+    : pool === "main"
+      ? "men"
+      : "women";
+}
+export const companyBathSeparated = (b: { baths?: readonly string[]; bathFor?: Partial<Record<string, string>> }) => {
+  const one = companyBathForOf(b, "main"),
+    two = companyBathForOf(b, "second");
+  return !!b.baths?.includes("split") && one !== "mixed" && two !== "mixed" && one !== two;
+};
+
 export const companyBathRoomsOf = (b: { baths?: readonly string[] }): CompanyBathRoom[] =>
   COMPANY_BATH_ROOMS.filter((room) => b.baths?.includes(room));
 
@@ -71,7 +142,11 @@ export function companyBathReason(
 
 /** What the bath rooms do to a day. `fuel`: the store has firewood (or the sauna is electric). */
 export function companyBathDay(
-  b: { baths?: readonly string[] },
+  b: {
+    baths?: readonly string[];
+    bathSizes?: Partial<Record<string, string>>;
+    bathFor?: Partial<Record<string, string>>;
+  },
   opts: { family?: string; fuel?: boolean },
 ): { draw: number; seats: number; sauna: boolean } {
   const rooms = companyBathRoomsOf(b);
@@ -80,9 +155,16 @@ export function companyBathDay(
   const sauna = rooms.includes("sauna") && (companySaunaPowered(opts.family) || !!opts.fuel);
   for (const room of rooms) {
     if (room === "sauna" && !sauna) continue;
+    if (room === "split" && !companyBathSeparated(b)) continue;
     const spec = COMPANY_BATH_SPECS[room];
     draw *= room === "split" && MODEST.has(opts.family ?? "fantasy") ? COMPANY_BATH_SPLIT_MODEST : (spec.draw ?? 1);
     seats += spec.seats ?? 0;
+  }
+  for (const pool of COMPANY_BATH_POOLS) {
+    if (pool === "second" && !companyBathHasSecond(b)) continue;
+    const size = COMPANY_BATH_SIZE_SPECS[companyBathSizeOf(b, pool)];
+    draw *= size.draw;
+    seats += size.seats;
   }
   return { draw, seats, sauna };
 }

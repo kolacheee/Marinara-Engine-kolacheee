@@ -41,6 +41,9 @@ export interface Hd2dCompany {
         /** The company's own people working it: drawn at the counter (serve), the stove or bench (cook), or by the door (guard). */
         /** A bathhouse's bath rooms (game-business-baths.ts): drawn in its plan. */
         baths?: readonly string[];
+        /** Each bath's size (small, medium, large) and, with separate baths, who it is for (men, women, mixed). */
+        bathSizes?: Partial<Record<string, string>>;
+        bathFor?: Partial<Record<string, string>>;
         staff?: ReadonlyArray<{ name: string; sheet: string; job: "serve" | "cook" | "guard" }>;
       },
     ]
