@@ -1118,6 +1118,28 @@ export function toldSpaceWeather(content: string): "ion_storm" | "solar_flare" |
   return best?.kind ?? null;
 }
 
+/**
+ * The rain or snow of an alien sky that a reply tells ("methane snow drifts down", "acid rain hisses on the dome"), as the
+ * plain weather it is laid over, or null (owner 2027-01-02: acid rain, methane snow). Counted only on a world whose sky
+ * is that kind (the server checks), so the words mean nothing elsewhere.
+ */
+export function toldAlienWeather(content: string): "rain" | "heavy_rain" | "storm" | "snow" | "blizzard" | null {
+  const text = stripGmTagsKeepReadables(content).toLowerCase();
+  const kinds: Array<[RegExp, "rain" | "heavy_rain" | "storm" | "snow" | "blizzard"]> = [
+    [/\bmethane (?:snow|frost|flurr(?:y|ies)|snowfall)\b/g, "snow"],
+    [/\bmethane (?:blizzard|whiteout|squall)s?\b/g, "blizzard"],
+    [/\bacid(?:ic)? (?:rain|drizzle|showers?)\b/g, "rain"],
+    [/\bacid(?:ic)? (?:downpour|deluge)s?\b/g, "heavy_rain"],
+    [/\bacid(?:ic)? storms?\b/g, "storm"],
+    [/\bash ?(?:fall|falling|flakes|drifts)\b|\bfalling ash\b/g, "rain"],
+    [/\bash ?storms?\b|\bash clouds? (?:roll|rolls|pour|pours)\b/g, "storm"],
+  ];
+  let best: { at: number; kind: (typeof kinds)[number][1] } | null = null;
+  for (const [pattern, kind] of kinds)
+    for (const hit of text.matchAll(pattern)) if (!best || hit.index > best.at) best = { at: hit.index, kind };
+  return best?.kind ?? null;
+}
+
 // Unbounded in length, as the tag always was, so a long action is still read and stripped rather than
 // left in the narration; a body never holds "[", so "[reputation:" repeated without a "]" cannot make
 // every start scan to the end of the text.

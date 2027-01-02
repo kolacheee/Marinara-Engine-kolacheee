@@ -878,6 +878,9 @@ ul.gm-picks small {
   color: var(--gm-muted);
   font-size: 0.875rem;
 }
+ul.gm-picks small.gm-pick-forecast {
+  display: block;
+}
 ul.gm-picks button.is-on {
   background: var(--primary);
   color: var(--primary-foreground);

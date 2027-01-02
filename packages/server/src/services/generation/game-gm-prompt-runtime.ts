@@ -480,7 +480,18 @@ export async function injectGameGmPromptRuntime(args: {
         }
       }
       const note = fresh.note?.trim() ?? "";
-      weatherContext = `${note.includes("not a rule") ? "Weather at the moment" : "Current weather"}: ${fresh.type.replace(/_/g, " ")}, ${fresh.temperature}°C${note ? `\n${note}` : ""}`;
+      // a told storm ends on its own: say when, or the Game Master told one raging an hour past its end (space recheck
+      // 2027-01-02)
+      const clockNow = args.chatMetadata.gameTime as GameTime | undefined;
+      const leftMin =
+        fresh.forced && fresh.type !== "clear" && clockNow
+          ? fresh.forced.until - ((clockNow.day - 1) * 1440 + clockNow.hour * 60 + clockNow.minute)
+          : null;
+      const ending =
+        leftMin !== null && leftMin > 0 && leftMin <= 24 * 60
+          ? ` It ends by itself in about ${leftMin < 90 ? `${Math.max(5, Math.round(leftMin / 5) * 5)} minutes` : `${Math.round(leftMin / 60)} hours`}: if the story passes that time, it is over, so tell it dying away.`
+          : "";
+      weatherContext = `${note.includes("not a rule") ? "Weather at the moment" : "Current weather"}: ${fresh.type.replace(/_/g, " ")}, ${fresh.temperature}°C.${ending}${note ? `\n${note}` : ""}`;
     }
   } catch {
     /* ignore */

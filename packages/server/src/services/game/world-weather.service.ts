@@ -113,9 +113,18 @@ async function climateHere(
           const up: string = planet.parentId;
           planet = world.world.places.find((each) => each.id === up);
         }
-      const at = (planet?.layer === "world" ? planet.at : place?.at) ??
+      let at =
+        (planet?.layer === "world" ? planet.at : place?.at) ??
         toldSpotAt(world, location, meta) ??
         start?.at ?? { x: 0, y: 0 };
+      // The story has the party off the planet, not on it ("beside the wreck", "in orbit", "on the hull"): the space round
+      // it (space recheck 2027-01-02: a flare spacewalk by a wreck read the capital world's cloudy sky).
+      if (
+        world.kit.scale === "sector" &&
+        OFF_WORLD.test(location) &&
+        worldClimateAt(world, at.y * world.world.width + at.x).zone !== "space"
+      )
+        at = nearestSpace(world, at, SPOT_KINDS.find(([, words]) => words.test(location))?.[0] ?? null, 4) ?? at;
       const climate = worldClimateAt(world, at.y * world.world.width + at.x);
       const story = gameStoryFromMetadata(meta, world);
       const season = story
@@ -141,6 +150,10 @@ async function climateHere(
     where: location,
   };
 }
+
+/** Words that put the party out in space, off the planet it is near. */
+const OFF_WORLD =
+  /\b(?:in orbit|orbit(?:ing)?|wreck(?:age)?|derelict|adrift|drifting|deep space|open space|the void|space ?walk(?:ing)?|on the hull|outer hull|airlock|debris field|asteroids?|nebula|hulk)\b/i;
 
 // A spot the story makes up (final space playtest 2027-01-02: "off Orembraveth", "Blackgravel Shoals" were read at the
 // start place, an asteroid field, so an ion storm told in a nebula became debris).
@@ -279,10 +292,14 @@ export async function gameWeatherNow(
   const at = spot ? { spot } : {};
   if (hold.weather) return { ...stateOf(worldWeatherFit(input, hold.weather, true), seed, minutes, hold), ...at };
   const previous = meta.gameWeather as GameWeatherState | undefined;
+  // out in space the same map cell is the same weather, whatever the story calls the spot ("the hull", "the cargo
+  // bay"): stepping onto the hull restarted a debris shower's clock (space recheck 2027-01-02)
+  const sameSpot =
+    climate.zone === "space" && !!previous?.spot && !!spot && previous.spot.x === spot.x && previous.spot.y === spot.y;
   const standing =
     !options.wanted &&
     previous?.forced &&
-    (previous.forced.where === undefined || previous.forced.where === where) &&
+    (previous.forced.where === undefined || previous.forced.where === where || sameSpot) &&
     previous.forced.until > minutes &&
     previous.forced.until - minutes <= 24 * 60
       ? previous.forced
@@ -304,7 +321,7 @@ export async function gameWeatherNow(
         standing?.until ??
         (previous?.forced &&
         previous.forced.asked === wanted &&
-        (previous.forced.where === undefined || previous.forced.where === where) &&
+        (previous.forced.where === undefined || previous.forced.where === where || sameSpot) &&
         previous.forced.until > minutes &&
         previous.forced.until - minutes <= 24 * 60
           ? previous.forced.until
