@@ -419,7 +419,7 @@ export function createGamePlaces(db: DB) {
   // map cell and the game's clock, so it drifts instead of being rolled fresh. "set" (the scene analyzer,
   // the Game Master) asks for a weather, which is fitted to the place: never snow in a hot desert.
   const updateWeather = async (input: z.infer<typeof gameRouteWeatherUpdateBodySchema>) => {
-    const { chatId, action, location, type } = input;
+    const { chatId, action, location, type, spaceTold } = input;
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
     if (!chat) throw new Error("Chat not found");
@@ -431,7 +431,13 @@ export function createGamePlaces(db: DB) {
       wanted = normalizeWeatherType(type) ?? null;
       if (!wanted) return { changed: false, weather: meta.gameWeather ?? null };
     }
-    const weather = await gameWeatherNow(db, chatId, meta, { location, wanted });
+    let weather = await gameWeatherNow(db, chatId, meta, { location, wanted });
+    // a space weather the prose told counts only out in space (the same words on a planet are a story's, not the sky's)
+    const told = spaceTold ? normalizeWeatherType(spaceTold) : null;
+    if (told && weather.climate?.zone === "space") {
+      wanted = told;
+      weather = await gameWeatherNow(db, chatId, meta, { location, wanted });
+    }
     const changed =
       !!wanted ||
       previous?.type !== weather.type ||
