@@ -83,6 +83,12 @@ const briefPersonTold = z
     wants: promptSafeText(200).optional().catch(undefined),
     /** What the setting says they hide ("secretly possessive"): told to the Game Master, never shown to the player. */
     secret: promptSafeText(200).optional().catch(undefined),
+    /** Others of the setting's people they are bound to, and how ("Cobra": "older brother"). People only, never groups. */
+    ties: z
+      .array(z.object({ name: promptSafeText(80), how: promptSafeText(80) }).strict())
+      .max(6)
+      .optional()
+      .catch(undefined),
     /** Their kin as the setting names them ("younger brother of Cobra"), told in place of a drawn household. */
     kin: promptSafeText(160).optional().catch(undefined),
     /** Other names the story may call them by ("Cobra", "Boss" for Marcus Ranta). */
