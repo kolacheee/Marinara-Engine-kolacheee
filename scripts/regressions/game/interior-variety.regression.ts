@@ -151,6 +151,37 @@ console.log("interior variety: ok");
   assert.deepEqual([bed.x, bed.y], [1, 1]);
   assert.equal(movePiece(F, bed, 0, 0, true), null, "turned in place");
   assert.deepEqual([bed.w, bed.h, bed.rot], [2, 1, 1]);
+  // owner 2027-01-02: in a full room a member moves an old piece out to another room instead of going without, and
+  // keeps the chest by their bed
+  const tight = {
+    floors: [
+      {
+        f: 0,
+        rooms: [
+          { id: 0, t: "chamber", x0: 0, y0: 0, x1: 2, y1: 2 },
+          { id: 1, t: "hall", x0: 3, y0: 0, x1: 6, y1: 2 },
+        ],
+        doors: [{ e: "v,3,1" }],
+        props: [
+          { type: "bed", room: 0, x: 0, y: 1, w: 1, h: 2, rot: 0 },
+          { type: "chest", room: 0, x: 1, y: 2, w: 1, h: 1, rot: 0 },
+          { type: "cupboard", room: 0, x: 2, y: 2, w: 1, h: 1, rot: 0 },
+          { type: "shelf", room: 0, x: 2, y: 0, w: 1, h: 1, rot: 0 },
+        ] as Array<Record<string, unknown>>,
+      },
+    ],
+  };
+  const [bram] = styleBedrooms(tight, [[{ name: "Bram", about: "", wears: { people: "dwarf" } }]]);
+  assert.ok(bram.moved.length > 0 && bram.moved.every((m: { to: number }) => m.to === 1), "old pieces went to the hall");
+  assert.equal(tight.floors[0]!.props.find((p) => p.type === "chest")?.room, 0, "the bedside chest stays");
+  // real bedrooms come before a pallet in the goods room
+  const house = {
+    floors: [
+      { f: 0, rooms: [{ id: 0, t: "goods", x0: 0, y0: 0, x1: 3, y1: 3 }], doors: [], props: [{ type: "pallet", room: 0, x: 0, y: 0, w: 1, h: 2, rot: 0 }] as Array<Record<string, unknown>> },
+      { f: 1, rooms: [{ id: 0, t: "chamber", x0: 0, y0: 0, x1: 3, y1: 3 }], doors: [], props: [{ type: "bed", room: 0, x: 0, y: 0, w: 1, h: 2, rot: 0 }] as Array<Record<string, unknown>> },
+    ],
+  };
+  assert.equal(styleBedrooms(house, [[{ name: "Ada", about: "" }]])[0].floor, 1);
   // step 3: a new piece goes where it first fits; a bedroom wants storage; paint and floor are drawn, never kept
   const { placeNew, roomWants, decorRooms, snapshot } = await import("../../../packages/client/src/lib/hd2d/build-mode.js");
   const shop = plan(), S = shop.floors[0]!, R = S.rooms[0]! as Record<string, unknown> & { id: number; x0: number; y0: number; x1: number; y1: number };
@@ -165,4 +196,31 @@ console.log("interior variety: ok");
   const { buildingPiecePrice, buildingLayoutWith } = await import("../../../packages/shared/src/index.js");
   assert.ok(buildingPiecePrice("chair", 1, 1, "masterwork", 10) > buildingPiecePrice("chair", 1, 1, "plain", 10));
   assert.deepEqual(buildingLayoutWith(undefined, "0:1", { paint: "sage", floor: "lava" }).rooms, { "0:1": { paint: "sage" } });
+  // step 4: the company's rules read an arranged building's pieces
+  const sh = await import("../../../packages/shared/src/index.js");
+  const arranged = {
+    rooms: { "0:1": { name: "Loft", paint: "sky", floor: "carpet" } },
+    floors: [
+      {
+        f: 0,
+        props: [
+          { type: "kingbed", x: 0, y: 0, w: 2, h: 2, rot: 0, room: 1, made: "masterwork" },
+          { type: "bunk", x: 3, y: 0, w: 1, h: 2, rot: 0, room: 2 },
+          { type: "coffer", x: 4, y: 0, w: 1, h: 1, rot: 0, room: 2 },
+          { type: "candlestand", x: 5, y: 0, w: 1, h: 1, rot: 0, room: 2 },
+          ...["fine", "fine", "masterwork", "masterwork"].map((made, i) => ({ type: "chair", x: i, y: 3, w: 1, h: 1, rot: 0, room: 1, made })),
+        ],
+      },
+    ],
+  };
+  assert.equal(sh.buildingLayoutBeds(arranged), 4);
+  assert.equal(sh.buildingLayoutBeds({}), null, "never arranged: the building's own count stands");
+  assert.deepEqual(
+    sh.buildingLayoutSleepRooms(arranged)!.map((r) => [r.label, r.beds, r.quality]),
+    [["Loft", 2, "fine"], ["Room 2", 2, "plain"]],
+  );
+  assert.equal(sh.buildingLayoutLamps(arranged), 1);
+  assert.equal(sh.buildingLayoutStore(arranged), 8);
+  assert.equal(sh.buildingLayoutComfort(arranged), 1);
+  assert.ok(sh.buildingLayoutHasSafe(arranged));
 }

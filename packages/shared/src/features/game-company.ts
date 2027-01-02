@@ -1,7 +1,14 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
 import { shipsFromMetadata } from "./ships/ships.js";
 import { gameCampSize } from "./ships/lodgings.js";
-import { buildingLayoutWords, type BuildingLayout } from "./building-layout.js";
+import {
+  buildingLayoutWords,
+  buildingLayoutBeds,
+  buildingLayoutComfort,
+  buildingLayoutStore,
+  buildingLayoutHasSafe,
+  type BuildingLayout,
+} from "./building-layout.js";
 import { companyMenuNews, type CompanyMenu } from "./game-business-menu.js";
 import { companySellers, companySupplyDay, type CompanySupplyOrder } from "./game-business-supply.js";
 import { companyHerdDay, type CompanyHerd, type CompanyPen } from "./game-livestock.js";
@@ -630,16 +637,21 @@ export function companyCapacity(company: GameCompany, placeId: string) {
       (sum, b) =>
         sum +
         Math.round(COMPANY_CAPACITY[b.kind] * (1 + 0.5 * (b.upgrades?.store ?? 0))) +
-        companyRoomsGive(companyBuildingShape(b)).store,
+        companyRoomsGive(companyBuildingShape(b)).store +
+        buildingLayoutStore(b.layout),
       0,
     ) +
     companyCartsHere(company, placeId).length * COMPANY_CART_CAPACITY
   );
 }
 /** The beds one building holds: its kind's own, the beds bought for it and the bedrooms it has grown. */
-export function companyBuildingBeds(b: Pick<CompanyBuilding, "kind" | "upgrades" | "shape">): number {
-  return COMPANY_BEDS[b.kind] + 2 * (b.upgrades?.beds ?? 0) + companyRoomsGive(companyBuildingShape(b)).beds;
+export function companyBuildingBeds(b: Pick<CompanyBuilding, "kind" | "upgrades" | "shape" | "layout">): number {
+  // build mode, step 4: an arranged building has the beds that stand in it
+  return buildingLayoutBeds(b.layout) ?? COMPANY_BEDS[b.kind] + 2 * (b.upgrades?.beds ?? 0) + companyRoomsGive(companyBuildingShape(b)).beds;
 }
+/** The comfort a building gives: what was bought for it, or how it's furnished, whichever is more. */
+export const companyBuildingComfort = (b: Pick<CompanyBuilding, "upgrades" | "layout">) =>
+  Math.max(b.upgrades?.comfort ?? 0, buildingLayoutComfort(b.layout));
 export function companyBeds(company: GameCompany, placeId: string): number {
   return (
     companyBuildingsHere(company, placeId).reduce((sum, b) => sum + companyBuildingBeds(b), 0) +
@@ -1622,7 +1634,9 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       }
       const best = [...stash.items].sort((a, b) => valueOf(b) - valueOf(a))[0];
       // a handful out of the cash box: a quarter of a full one was two weeks' earnings (2026-12-23)
-      const takenMoney = Math.min(
+      // a coffer in an arranged building here keeps the coin from them (build mode, step 4)
+      const safe = companyBuildingsHere(company, placeId).some((b) => buildingLayoutHasSafe(b.layout));
+      const takenMoney = safe ? 0 : Math.min(
         Math.floor(stash.money / 4),
         Math.round(COMPANY_THEFT_COIN_DAYS * Math.max(1, here?.dayFood ?? 1)),
       );
@@ -1745,7 +1759,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
   for (const r of reserves) {
     if (r.post.kind !== "place" || company.members[r.id]?.captive) continue;
     const placeId = r.post.placeId;
-    const comfort = Math.max(0, ...companyBuildingsHere(company, placeId).map((b) => b.upgrades?.comfort ?? 0));
+    const comfort = Math.max(0, ...companyBuildingsHere(company, placeId).map(companyBuildingComfort));
     const weeks = Math.floor(today / 7) - Math.floor(from / 7);
     if (comfort && weeks > 0) loyalty = gameLoyaltyMove(loyalty, r.name, comfort * Math.min(4, weeks)).book;
   }

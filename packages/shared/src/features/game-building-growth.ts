@@ -3,6 +3,7 @@
 // cell of the 3D town). It grows outward a row of bays at a time until it fills the plot's buildable part, then up a
 // storey at a time to the setting's limit, and down by basements where the ground allows. Each new bay is given to a
 // room when it is built: seats, beds, store, workshop room, or (below ground) a cellar. Numbers are first-pass calls.
+import { buildingLayoutLamps, type BuildingLayout } from "./building-layout.js";
 
 type Building = "home" | "stall" | "storefront" | "workshop" | "warehouse" | "field";
 
@@ -203,8 +204,13 @@ export interface CompanyBuildingLighting {
   windows: number;
   lamps: number;
 }
-export function companyBuildingLighting(b: { kind: Building; lighting?: Partial<CompanyBuildingLighting> }) {
-  return { windows: b.lighting?.windows ?? WINDOWS[b.kind], lamps: b.lighting?.lamps ?? 0 };
+export function companyBuildingLighting(b: {
+  kind: Building;
+  lighting?: Partial<CompanyBuildingLighting>;
+  layout?: BuildingLayout;
+}) {
+  // build mode, step 4: candle stands and braziers standing in an arranged building are its lamps, with any bought
+  return { windows: b.lighting?.windows ?? WINDOWS[b.kind], lamps: (b.lighting?.lamps ?? 0) + (buildingLayoutLamps(b.layout) ?? 0) };
 }
 export type CompanyLight = "dark" | "dim" | "lit";
 /** How well a building's benches are lit at an hour: "dark" (no bench work), "dim" (slower, rougher work) or "lit".
