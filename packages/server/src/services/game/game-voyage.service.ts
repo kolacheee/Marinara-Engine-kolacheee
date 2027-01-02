@@ -339,7 +339,7 @@ export function createGameVoyage(db: DB) {
     const voyage = held(meta);
     const walk = worldWalkFromMetadata(meta);
     if (!voyage?.event || voyage.walkId !== walk?.id || voyage.closed)
-      return new GameRouteRefusal(409, { error: "Nothing waits on the voyage." });
+      return new GameRouteRefusal(409, { error: "There is no voyage event to answer." });
     if (voyage.chosen) return new GameRouteRefusal(409, { error: "That was already decided." });
     const kind = VOYAGE_EVENTS.find((each) => each.id === voyage.event)!;
     const choice = kind.choices.find((each) => each.id === choiceId);

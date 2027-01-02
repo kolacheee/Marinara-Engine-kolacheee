@@ -6928,7 +6928,8 @@ function GameSurfaceComponent({
     }
 
     if (!hostedRoom && result.timeOfDay) {
-      _advanceTime.mutate({ chatId: activeChatId, action: result.timeOfDay });
+      // The turn's own time is on the clock already: the label never starts another day.
+      _advanceTime.mutate({ chatId: activeChatId, action: result.timeOfDay, afterTurn: true });
     }
     if (!hostedRoom && result.reputationChanges?.length) {
       // The GM's own [reputation:] tags speak for the people they name this turn; the Scene Analyzer only fills in
@@ -14134,7 +14135,11 @@ function GameSurfaceComponent({
         if (
           kept?.climate?.zone === "space" &&
           (kept.type === "solar_flare" || kept.type === "radiation" || kept.type === "debris_shower") &&
-          /\b(?:space ?walk(?:ing|s)?|eva|suit(?:s|ing)? up|go(?:es|ing)? outside|step(?:s|ping)? outside|(?:out|onto|up) (?:on |onto )?the hull|out (?:of|through) the airlock|cycle the airlock)\b/iu.test(
+          /\b(?:space ?walk(?:ing|s)?|eva|suit(?:s|ing)? up|go(?:es|ing)? outside|step(?:s|ping)? outside|(?:out|onto|up) (?:on |onto )?the hull|out (?:of|through) the airlock)\b/iu.test(
+            message,
+          ) &&
+          // (coming back in is not going out: "cycle the airlock" on the way in warned of the flare, recheck 2027-01-02)
+          !/\b(?:back (?:in|inside|aboard)|get(?:ting)? (?:back )?inside|come (?:back )?in|head(?:ing)? in|into the airlock|inner (?:door|hatch))\b/iu.test(
             message,
           )
         )

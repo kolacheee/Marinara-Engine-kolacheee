@@ -113,18 +113,18 @@ export function partyDefeatLine(options: {
   for (const char of options.seed) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
   const fate = fates[(hash + options.before) % fates.length]!;
   return [
-    `${START}losing changes the story, it does not end it.`,
+    `${START}losing the fight changes the story but does not end the game.`,
     options.permadeath
-      ? "Lives are at stake in this game, so one companion may die of it if these foes would kill, never the player's own character."
-      : "Nobody of the party dies of it, unless this recap calls them dead: the rest are beaten, hurt and alive.",
+      ? "This game allows character death, so one companion may die from this defeat if these foes would kill. The player's own character never dies here."
+      : "No party member dies from this defeat unless this recap says they are dead. Everyone else is beaten and hurt, but alive.",
     options.yielded
       ? "They are prisoners now: say where they are held, by whom and what for."
-      : `What could follow from these foes: ${fate}. Tell that, or another fate (capture, prison, ransom, robbery, a debt, a rescue, being left for dead) that follows better from who won, what they want and what the party was after.${fate === RESCUED ? "" : " Not a kind stranger who found them and carried them home."}`,
-    'Make it cost something that can be won back: write what is taken with [inventory: action="remove" ...], never all they own, and know who has it.',
-    `Write the time that passed with [world: hours="N"] or [world: days="N"], where they are now with [place: name="..."] (for a hideout, a den or a prison to break out of room by room, [map: kind="dungeon" name="..."] instead), and ${options.rest ? `[sheet: who="party" op="rest" rest="${options.rest}"]` : `[mend: who="party" amount="half"]`} if they were cared for or lay a night.`,
+      : `What could follow from these foes: ${fate}. Tell that, or another fate (capture, prison, ransom, robbery, a debt, a rescue, being left for dead) that follows better from who won, what they want and what the party was after.${fate === RESCUED ? "" : " Do not use a kind stranger who finds them and carries them home."}`,
+    'Make the defeat cost something the party can win back. Write what is taken with [inventory: action="remove" ...], never take everything they own, and decide who has it now.',
+    `Write the time that passed with [world: hours="N"] or [world: days="N"], where they are now with [place: name="..."] (for a hideout, a den or a prison to break out of room by room, [map: kind="dungeon" name="..."] instead), and ${options.rest ? `[sheet: who="party" op="rest" rest="${options.rest}"]` : `[mend: who="party" amount="half"]`} if someone cared for them or they lay there overnight.`,
     PARTY_HELD_PROMPT,
-    "Keep the main story going: the foes' side gets ahead by it, and the party learns something it did not know.",
-    "End on the party awake with at least two ways forward to choose from (escape, bargain, wait, call for help). Do not play the way out for them.",
+    "Keep the main story going: the winning side gains an advantage from the defeat, and the party learns something new.",
+    "End the reply with the party awake and at least two ways forward to choose from (escape, bargain, wait, call for help). Do not choose the way out for them.",
   ].join(" ");
 }
 

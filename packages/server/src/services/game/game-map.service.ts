@@ -437,7 +437,8 @@ export function createGamePlaces(db: DB) {
     if (!chat) throw new Error("Chat not found");
     // On arrival the page may still hold the last place's name; the trip already wrote the new one (recheck 2027-01-02:
     // landing at Solvindris from "Orembrel Derelict" read the derelict's "Calm space" until the next reply).
-    if (action === "arrive") {
+    // (and the clock move right after it, which still named the last place: recheck 2027-01-02)
+    if (action === "arrive" || action === "time") {
       const latest = (await createGameStateStorage(db).getLatest(chatId)) as { location?: string | null } | null;
       if (latest?.location) location = latest.location;
     }
@@ -528,7 +529,7 @@ export function createGamePlaces(db: DB) {
       return met?.patch ?? {};
     });
     const done = met as ReturnType<typeof dungeonMetPatch>;
-    if (!done) return new GameRouteRefusal(409, { error: "Nobody like that is on this map." });
+    if (!done) return new GameRouteRefusal(409, { error: "Nobody matching that is on this map." });
     return { map: done.map, name: done.name };
   };
 
@@ -541,7 +542,7 @@ export function createGamePlaces(db: DB) {
     const held = await partyHeld(db, chatId);
     if (held) return held;
     if (gameDungeonMapFromMetadata(parseMeta(chat.metadata)))
-      return new GameRouteRefusal(409, { error: "The party is on a map, not in the streets." });
+      return new GameRouteRefusal(409, { error: "The party is inside a dungeon map, not in the town streets." });
     await chats.patchMetadata(chatId, () => ({
       gameTownDead: { n: body.n, ...(body.place ? { place: body.place } : {}) },
     }));
@@ -752,7 +753,7 @@ export function createGamePlaces(db: DB) {
     const kept = gameDungeonMapFromMetadata(meta);
     const at = kept?.id === mapId ? gameDungeonRoadEnd(kept) : null;
     const road = worldDeepRoads(started).find((each) => each.name === kept?.name);
-    if (!kept || at === null || !road) return new GameRouteRefusal(400, { error: "The way out is elsewhere." });
+    if (!kept || at === null || !road) return new GameRouteRefusal(400, { error: "There is no exit here." });
     const { here, walk } = await overworldPlace(chatId, meta, started);
     const end = road.ends[at];
     const back = !!end.placeId && end.placeId === here;
@@ -760,7 +761,7 @@ export function createGamePlaces(db: DB) {
     const secret = end.placeId ? undefined : worldHiddenHoldNamed(started, end.name);
     if (secret) {
       const message = (await chats.listMessages(chatId)).at(-1)?.id;
-      if (!message) return new GameRouteRefusal(409, { error: "The party cannot get out here yet." });
+      if (!message) return new GameRouteRefusal(409, { error: "The party can't leave from here yet." });
       await chats.patchMetadata(chatId, (fresh) => ({
         gameWorld: {
           ...(fresh.gameWorld as object),
@@ -775,7 +776,7 @@ export function createGamePlaces(db: DB) {
       ? ((await loadGameWorld(db, chatId, parseMeta((await chats.getById(chatId))?.metadata))) ?? started)
       : started;
     const place = world.world.places.find((each) => each.name === end.name && each.rank !== undefined);
-    if (!place) return new GameRouteRefusal(409, { error: "The way out has fallen in." });
+    if (!place) return new GameRouteRefusal(409, { error: "This exit is blocked." });
     const minutes = back ? 0 : roadStretchMinutes(road);
     let map: GameDungeonMap | undefined;
     const updated = await chats.patchMetadata(chatId, (fresh) => {
@@ -841,7 +842,7 @@ export function createGamePlaces(db: DB) {
       }
       const road = kept.road && world ? worldDeepRoads(world).find((each) => each.name === kept.name) : undefined;
       if (kept.road) {
-        if (!road) throw Object.assign(new Error("The road ends here."), { statusCode: 409 });
+        if (!road) throw Object.assign(new Error("There is no road onward from here."), { statusCode: 409 });
         map = worldDeepRoadMap({
           road,
           seed: kept.siteSeed,
@@ -917,7 +918,7 @@ export function createGamePlaces(db: DB) {
     if (body.below) {
       const found = await townOf(chatId, meta, world);
       below = worldTownBelow(world, found?.town.settlementId);
-      if (!below) return new GameRouteRefusal(400, { error: "There is no going down here." });
+      if (!below) return new GameRouteRefusal(400, { error: "There is no way down here." });
       building = { id: below.settlementId, name: below.name };
     } else if (body.place) {
       const { here, locks } = await overworldPlace(chatId, meta, world);

@@ -206,7 +206,7 @@ export function createGameShipFight(db: DB) {
         caught: "The chase: they ran them down, and the fight begins at long range.",
         closed: "The chase: the ship closed in fast, and the fight begins at close range.",
         "held-off": "The chase: the enemy kept their distance, and the fight begins at medium range.",
-        stood: "The ship stands to fight.",
+        stood: "The ship stays to fight.",
       }[chased.result];
       const next: GameShipFight = { ...held, fight: chased.fight, chased: true, log: [...held.log, words].slice(-200) };
       await chats.patchMetadata(chatId, { gameShipFight: next });
@@ -239,7 +239,7 @@ export function createGameShipFight(db: DB) {
 
   async function start(chatId: string, messageId: string) {
     const offer = await offered(chatId, messageId);
-    if (!offer) return new GameRouteRefusal(409, { error: "This turn starts no fight between ships." });
+    if (!offer) return new GameRouteRefusal(409, { error: "This turn doesn't start a ship fight." });
     const held = gameShipFightFromMetadata(offer.meta);
     if (held && held.anchor === messageId && !held.closed) return { fight: shown(held) };
     if (held && !held.fight.outcome && !held.closed)
@@ -248,7 +248,7 @@ export function createGameShipFight(db: DB) {
     const line: ShipLine = shipLineOf(world?.kit ?? null);
     const own = shipsFromMetadata(offer.meta).map((ship) => ship.name);
     const foes = shipFoesFromTag(shipsFromVesselsTag(offer.tag, line, own));
-    if (!foes.length) return new GameRouteRefusal(409, { error: "The turn names no ships." });
+    if (!foes.length) return new GameRouteRefusal(409, { error: "This turn doesn't name any ships." });
     const level = Math.max(1, Math.round(gamePartyLevel(offer.meta) ?? 3));
     const seed = [...messageId].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
     // space weather out there knocks the same systems out on every ship in it while it lasts (ships/space-weather.ts)
