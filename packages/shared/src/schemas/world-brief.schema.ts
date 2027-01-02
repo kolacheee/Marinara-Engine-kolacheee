@@ -81,6 +81,8 @@ const briefPersonTold = z
      *  rather scavenge"), as the setting gives it: the Game Master plays them by it (the owner, 2027-01-02). */
     manner: promptSafeText(200).optional().catch(undefined),
     wants: promptSafeText(200).optional().catch(undefined),
+    /** What the setting says they hide ("secretly possessive"): told to the Game Master, never shown to the player. */
+    secret: promptSafeText(200).optional().catch(undefined),
     /** Their kin as the setting names them ("younger brother of Cobra"), told in place of a drawn household. */
     kin: promptSafeText(160).optional().catch(undefined),
     /** Other names the story may call them by ("Cobra", "Boss" for Marcus Ranta). */

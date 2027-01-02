@@ -330,6 +330,17 @@ export function worldHabitsTold(
   return toldEntryOf(brief, name)?.habits?.trim() || undefined;
 }
 
+/** A manner with the traits it calls secret taken out: "friendly; charismatic; secretly possessive" is friendly and
+ *  charismatic, and hides that they are possessive. */
+function splitSecret(manner: string | undefined): [string | undefined, string | undefined] {
+  const parts = (manner ?? "").split(/\s*[;,]\s*/).filter(Boolean);
+  const hidden = parts.filter((part) =>
+    /\b(?:secret(?:ly)?|hidden|hides?|in private|behind closed doors)\b/i.test(part),
+  );
+  const shown = parts.filter((part) => !hidden.includes(part));
+  return [shown.length ? shown.join(", ") : undefined, hidden.length ? hidden.join("; ") : undefined];
+}
+
 /** How the setting says one of its named people behaves and what they want (a group's `looks` manner and wants). */
 export function worldTemperTold(brief: Pick<GameWorld["brief"], "groups" | "loners">, name: string) {
   return toldEntryOf(brief, name);
@@ -700,7 +711,11 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       // (how they behave and what they want, told in place of a drawn temperament: the Game Master plays them by it)
       const temper = worldTemperTold(brief, said.name);
       person.told = true;
-      if (temper?.manner?.trim()) person.manner = temper.manner.trim();
+      // (a trait the setting calls secret is the Game Master's alone, never part of the manner the player may be shown)
+      const [manner, hidden] = splitSecret(temper?.manner);
+      if (manner) person.manner = manner;
+      const secret = [temper?.secret?.trim(), hidden].filter(Boolean).join("; ");
+      if (secret) person.secret = secret;
       if (temper?.wants?.trim()) person.wants = temper.wants.trim();
       // (their kin as told, never a drawn household; other names; held captive; looking for work)
       if (temper?.kin?.trim()) person.family = temper.kin.trim();
