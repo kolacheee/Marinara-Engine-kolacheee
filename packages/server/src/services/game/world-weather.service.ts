@@ -164,13 +164,13 @@ async function climateHere(
 /** Words in the player's line or the reply that put the party outside the ship, whatever the story calls the spot (space
  *  recheck 2027-01-02: a spacewalk by a wreck at "Buoy Line, Third Marker" read the planet's sky, and its flare hurt no one). */
 const OUTSIDE =
-  /\b(?:space ?walk(?:s|ing|ed)?|tethered|mag-?boots?|outside the (?:ship|hull|airlock|station)|out on the hull|on the (?:outer )?hull|beside the wreck|adrift|untethered|open vacuum)\b/i;
+  /\b(?:space ?walk(?:s|ing|ed)?|tethered|untethered|(?:clip|clips|clipped|clipping) (?:\w+ )?tether|tether (?:line|clips?)|mag-?boots?|outside the (?:ship|hull|airlock|station)|out on the hull|on the (?:outer )?hull|(?:against|along|across|over) the (?:\w+ )?(?:hull|flank|outer plating)|airlock (?:spits|lets|throws|opens onto|yawns onto) (?:you|them|us|the party)(?: out)?|out into (?:the )?(?:void|vacuum|black|dark)|beside the wreck|adrift|open vacuum)\b/i;
 
 /** Whether a reply tells the party outside a ship or station, in space's weather. */
 export function gameToldOutside(text: string | undefined): boolean {
   // the prose only: hidden tags hold the player's next choices ("Cycle back inside"), not where they are (recheck
   // 2027-01-02: a choice cancelled every spacewalk)
-  const prose = (text ?? "").replace(/\[[^\]]*\]/gu, " ");
+  const prose = (text ?? "").replace(/\[(?:choices?|options?|actions?)\b[^\]]*\]/giu, " ");
   const out = [...prose.matchAll(new RegExp(OUTSIDE.source, "gi"))].at(-1);
   if (!out) return false;
   // back inside only after the last time the reply had them out
