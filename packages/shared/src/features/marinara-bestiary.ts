@@ -3111,13 +3111,18 @@ export function marinaraFitEncounter(input: {
     const escort = foes.filter((foe) => foe.tier !== "boss");
     // So does whoever leads them: those they lead are lowered first.
     const led = escort.filter((foe) => !foe.lead && canLower(foe));
+    // With two and more against them a captain stays above their own band: Corra, an elite of the story, had fought as one
+    // more of her thugs (Turn-Based playtest N112, 2027-01-02).
+    const stays = (foe: MarinaraEncounterFoe) =>
+      !!foe.lead && foe.tier === "standard" && foes.length > 1 && party.size >= 1.5;
     const top = [...(led.length ? led : escort.length ? escort : foes)]
+      .filter((foe) => !stays(foe) || foe.level > levelFloor(foe))
       // (a captain lowered to her two thugs' tier was worth the most of the three and sent away: 2027-01-01)
       .filter((foe) => canLower(foe) || (foes.length > (input.keep ?? 0) && (!foe.lead || foes.length === 1)))
       .sort((a, b) => worth(b) - worth(a))[0];
     if (!top) break;
     const index = foes.indexOf(top);
-    const lower = lowerTier(top);
+    const lower = stays(top) ? null : lowerTier(top);
     if (lower) {
       foes[index] = { ...top, tier: lower };
       changes.push(`${top.familyId}: ${top.tier} → ${lower} to fit a ${input.difficulty} fight.`);

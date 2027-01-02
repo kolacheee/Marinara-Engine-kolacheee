@@ -13,6 +13,10 @@ import {
   shipFightRound,
   shipFightStart,
   shipFighterOf,
+  shipToldRange,
+  shipCrewInFight,
+  shipEscorts,
+  shipUnmannedSkill,
   shipFoePosts,
   shipFoesFromTag,
   shipHullClass,
@@ -118,7 +122,15 @@ export function createGameShipFight(db: DB) {
 
   /** The party's ship that fights: the first one that is not crippled, else a crippled one (dead in the water, it is
    *  boarded at once rather than the ships turning into people on dry land). */
-  const fightingShip = (ships: readonly GameShip[]) => ships.find((ship) => shipState(ship) !== "crippled") ?? ships[0];
+  const fightingShip = (ships: readonly GameShip[]) => {
+    // a ship sailing for the trade is not with the party; an escort follows the ship that leads (crew.ts)
+    const near = ships.filter((ship) => !ship.trader);
+    return (
+      near.find((ship) => !ship.escort && shipState(ship) !== "crippled") ??
+      near.find((ship) => shipState(ship) !== "crippled") ??
+      near[0]
+    );
+  };
 
   /** What the story turn asks: a fight between vessels, when the company has a ship to fight it with. */
   async function offered(chatId: string, messageId: string) {
@@ -130,7 +142,7 @@ export function createGameShipFight(db: DB) {
     if (gameShipFightFromMetadata(loaded.meta)?.anchor === messageId) return null;
     const tag = shipVesselsTag(message.content);
     const ship = fightingShip(shipsFromMetadata(loaded.meta));
-    return tag && ship ? { ...loaded, tag, ship } : null;
+    return tag && ship ? { ...loaded, tag, ship, told: message.content ?? "" } : null;
   }
 
   async function view(chatId: string, messageId?: string) {
@@ -257,12 +269,36 @@ export function createGameShipFight(db: DB) {
       ...fighter,
       down: [...new Set([...fighter.down, ...shipWeatherDown(ship, weather)])],
     });
-    const party = weathered(shipFighterOf(offer.ship, "party"), offer.ship);
+    // hired sailors fill the crew and serve the stations nobody of the party takes; escorts sail with the party
+    // (ships/crew.ts)
+    const day = Math.floor((offer.meta.gameTime as { day?: number } | undefined)?.day ?? 0);
+    const aboard = (await createOverworld(db).overworldWorkers(chatId, offer.meta)).length;
+    const party = weathered(
+      shipFighterOf(offer.ship, "party", {
+        crew: shipCrewInFight(offer.ship, aboard, day),
+        unmanned: shipUnmannedSkill(offer.ship, aboard, day),
+      }),
+      offer.ship,
+    );
+    const escorts = shipEscorts(shipsFromMetadata(offer.meta), offer.ship.id, day).map((escort) =>
+      weathered(
+        shipFighterOf(escort, "party", {
+          escort: true,
+          crew: shipCrewInFight(escort, 0, day),
+          unmanned: shipUnmannedSkill(escort, 0, day),
+        }),
+        escort,
+      ),
+    );
+    // the story's own distance: grapnels on the rail or a ship alongside starts the fight at close range (playtest
+    // 2027-01-02: the story had grapnels flying and the fight opened at long range)
+    const range = shipToldRange(offer.told.replace(/\[[^\]]*\]/g, " "));
     const fight = shipFightStart(
       line,
       party,
-      foes.map((foe) => weathered(foe, foe)),
+      foes.map((foe) => ({ ...weathered(foe, foe), ...(range ? { range } : {}) })),
       seed,
+      escorts,
     );
     // a ship already dead in the water cannot fight: the first foe comes alongside and boards
     if (shipState(offer.ship) === "crippled") {
@@ -280,8 +316,12 @@ export function createGameShipFight(db: DB) {
       anchor: messageId,
       shipId: offer.ship.id,
       level,
+      // grapnels already on the rail leave no chase to run
+      ...(range === "close" ? { chased: true } : {}),
       fight,
-      log: [`The ${shipCalled(offer.ship)} against ${foes.map((foe) => foe.name).join(", ")}.`],
+      log: [
+        `The ${shipCalled(offer.ship)}${escorts.length ? ` with ${escorts.map((escort) => `the ${escort.name}`).join(" and ")}` : ""} against ${foes.map((foe) => foe.name).join(", ")}.`,
+      ],
     };
     await chats.patchMetadata(chatId, { gameShipFight: made });
     if (fight.outcome) return { fight: shown(await settle(chatId, made)) };
@@ -308,7 +348,10 @@ export function createGameShipFight(db: DB) {
     const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
     await commitGameInventoryChange(db, chatId, (stacks, current) => {
       let ships = shipsFromMetadata(current).map((ship) =>
-        ship.id === held.shipId ? shipAfterFight(ship, held.fight) : ship,
+        // the ship that led and every escort keep their damage
+        held.fight.ships.some((one) => one.side === "party" && one.id === ship.id)
+          ? shipAfterFight(ship, held.fight)
+          : ship,
       );
       let next = stacks;
       const journal: Array<{ item: string; action: "used"; quantity: number }> = [];
@@ -395,7 +438,14 @@ export function createGameShipFight(db: DB) {
           ? `The party goes across onto the deck of the ${foe}. ${boarders} of its ${who}crew stand to meet them.`
           : `The ${foe} comes alongside the ${called}, and ${boarders} ${who}boarders swarm over the rail onto its deck.`;
       // while this turn is the last reply, the crew living aboard fight beside the party (lodgings.ts shipCrewAboard)
-      const deckTurn = `${onDeck}\n\n[foes: ${boarders} ${who}boarders]\n[state: combat]`;
+      // each boarder by a name of its own: "2 raider boarders" came out as "boarders" and "boarders 2" (playtest
+      // 2027-01-02)
+      const one = `${role ? `${role[0]!.toUpperCase()}${role.slice(1)} ` : "Enemy "}boarder`;
+      const list =
+        boarders <= 8
+          ? Array.from({ length: boarders }, (_, n) => (boarders === 1 ? one : `${one} ${n + 1}`)).join("; ")
+          : `${boarders} ${who}boarders`;
+      const deckTurn = `${onDeck}\n\n[foes: ${list}]\n[state: combat]`;
       await chats.patchMetadata(chatId, (current) => ({
         gameShipFight: { ...(gameShipFightFromMetadata(current) ?? held), settled: true, deckTurn },
       }));

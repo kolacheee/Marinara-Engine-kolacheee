@@ -368,6 +368,19 @@ for (const input of WORLD_STARTER_KITS) {
     );
     town.people[0]!.habits = "keeps no test subjects, only samples in books";
     assert.equal(worldTownHeld(world, town).get(lab.id), undefined, "a lab the lore says holds none");
+    // a zombie lore played with another kit: its premise makes the lab hold an infected all the same
+    town.people[0]!.habits = "";
+    const zombieLore = {
+      ...world,
+      brief: { ...world.brief, premise: "Seattle two years after the zombie outbreak" },
+    } as GameWorld;
+    assert.equal(
+      worldTownHeld(zombieLore, town)
+        .get(lab.id)
+        ?.find((each) => each.hold === "cage")?.what,
+      "infected",
+      "a zombie premise in another kit",
+    );
   }
   const venn = capital.find((each) => each.name === "Dr. Ivo Venn")!;
   assert.equal(venn.role, "scientist of The Crown of Aldmark", `${what}: a job told apart makes the trade`);
@@ -433,6 +446,21 @@ for (const input of WORLD_STARTER_KITS) {
     worldBriefWithLorePeople(edited.brief, { groups: [churchNow] }).changed.length,
     0,
     `${what}: reading the same lore again changes nothing`,
+  );
+  // A group's base wins over its seat: its people live in the town it is based in, where its compound is drawn.
+  const based = {
+    ...world,
+    brief: {
+      ...world.brief,
+      groups: world.brief.groups.map((group) =>
+        group.name === "The Rusty Anchor" ? { ...group, base: "the Calder" } : group,
+      ),
+    },
+  } as GameWorld;
+  assert.equal(
+    worldToldPersonNamed(based, OWNER)?.placeId,
+    place("Calder").id,
+    `${what}: the keeper lives at the base`,
   );
   kits++;
 }

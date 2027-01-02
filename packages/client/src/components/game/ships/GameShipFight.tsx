@@ -77,7 +77,7 @@ export function GameShipFight({
   }, [crew]);
 
   const fight = data?.fight && data.fight.anchor === messageId ? data.fight : null;
-  const party = fight?.ships.find((ship) => ship.side === "party");
+  const party = fight?.ships.find((ship) => ship.side === "party" && !ship.escort);
   const foes = useMemo(() => fight?.ships.filter((ship) => ship.side === "foe") ?? [], [fight]);
   const live = foes.filter((ship) => !ship.out);
   const aimAt = live.find((ship) => ship.id === target) ?? live[0];
@@ -126,6 +126,11 @@ export function GameShipFight({
       <p className="text-sm opacity-70">{t("game.shipFight.round", { round: fight.round })}</p>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         <ShipCard ship={party} line={fight.line as ShipLine} />
+        {fight.ships
+          .filter((ship) => ship.side === "party" && ship.escort)
+          .map((ship) => (
+            <ShipCard key={ship.id} ship={ship} line={fight.line as ShipLine} />
+          ))}
         {foes.map((ship) => (
           <ShipCard key={ship.id} ship={ship} line={fight.line as ShipLine} target={ship.id === aimAt?.id} />
         ))}
@@ -323,7 +328,7 @@ function ShipCard({ ship, line, target }: { ship: ShipFightShipView; line: ShipL
       <h3 className="font-semibold">{ship.name}</h3>
       <p className="opacity-70">
         {ship.side === "party"
-          ? t("game.shipFight.yours", { hull: ship.label.toLowerCase() })
+          ? t(ship.escort ? "game.shipFight.escort" : "game.shipFight.yours", { hull: ship.label.toLowerCase() })
           : t("game.shipFight.theirs", { hull: ship.label.toLowerCase() })}
       </p>
       <label>
@@ -341,7 +346,10 @@ function ShipCard({ ship, line, target }: { ship: ShipFightShipView; line: ShipL
       ) : null}
       {ship.out ? (
         <p>
-          <strong>{t(`game.shipFight.out.${ship.out}`)}</strong>
+          <strong>
+            {/* a ship beaten to no hull is disabled, not surrendered (playtest 2027-01-02) */}
+            {t(`game.shipFight.out.${ship.out === "struck" && ship.hull <= 0 ? "crippled" : ship.out}`)}
+          </strong>
         </p>
       ) : null}
     </div>

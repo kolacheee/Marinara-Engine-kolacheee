@@ -597,13 +597,13 @@ try {
       };
       for (const id of ["juno", "bram"]) await command({ type: "control", unitId: id, controller: "ai" });
       for (let step = 0; step < 300 && !session.outcome; step++) await command({ type: "continue" });
-      if (session.outcome === "victory") won = { chatId: game.chatId, session };
+      // A table's weapon line finds nothing on a foe with no arms, so a won fight may drop nothing: fight on then.
+      if (session.outcome === "victory" && session.summary?.loot?.length) won = { chatId: game.chatId, session };
     }
-    assert.ok(won, "one of the fights was won");
+    assert.ok(won, "one of the fights was won and dropped something");
     const { chatId, session } = won!;
     const dropped = session.summary?.loot;
     assert.ok(Array.isArray(dropped), `a won fight says what it dropped: ${JSON.stringify(session.summary)}`);
-    assert.ok(dropped!.length >= 1, "the moth's table always picks something");
     const bags = (await saved(chatId)).gameInventory;
     // Counted past what the party carried in, since the table may drop another hand axe.
     const count = (stacks: GameInventoryStack[], name: string) =>

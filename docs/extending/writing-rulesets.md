@@ -98,17 +98,17 @@ The reference pages:
 
 Before you start, turn on **Allow custom agent imports** under **Settings → Advanced → Security**. Imported rulesets use the same safety switch as imported agents, so it is off until you turn it on. Importing also needs localhost access or the admin secret (**Settings → Advanced → Security**).
 
-1. Open **Library → Agents** and click **Import agents** (the download icon next to **Starter kits**). In the classic layout, it is the download icon at the top of the **Agents** panel.
-2. Pick **Game mode ruleset** and choose your JSON file, or a ruleset package file ending in `.ruleset.json` (see [Sharing your ruleset](#sharing-your-ruleset)).
+1. Open **Library → Assets → Rulesets** and click **Import** (the download icon at the top of the page).
+2. Choose your JSON file, or a ruleset package file ending in `.ruleset.json` (see [Sharing your ruleset](#sharing-your-ruleset)).
 3. Read the review. It shows the name, version, license, what the ruleset covers and the Game Master text. Choose **Import**.
 
-Your ruleset appears in the setup wizard's **Rules** choice for new games, and in the classic **Agents** panel's **Rules** section. A ruleset imported from a file is filed as `local/<your id>`, so it is never confused with an official ruleset or somebody else's.
+Your ruleset appears in the setup wizard's **Rules** choice for new games and in the **Rulesets** list. A ruleset imported from a file is filed as `local/<your id>`, so it is never confused with an official ruleset or somebody else's.
 
 ### Change a ruleset you already imported
 
 An imported version is never rewritten. If you import a changed file with the same `version`, the import is refused and asks you to raise the number. A game stays on the version it was created on until the player chooses **Update this game** in its Journal, so an import never changes the math of a running campaign.
 
-While you draft, the loop is: edit, raise `version`, import, then start a new game or update the one you test in. Old versions stay installed beside the new one until you remove the ruleset from the **Rules** section. Removing a ruleset that a game still uses makes that game say its ruleset is missing until you import it again.
+While you draft, the loop is: edit, raise `version`, import, then start a new game or update the one you test in. Old versions stay installed beside the new one until you remove the ruleset from the **Rulesets** list. Removing a ruleset that a game still uses makes that game say its ruleset is missing until you import it again.
 
 If you change the shape of the sheet (add, remove, or rename things), raise `sheet.version` too. Existing sheets are read tolerantly: values the new sheet does not know are kept, and missing ones take their defaults.
 

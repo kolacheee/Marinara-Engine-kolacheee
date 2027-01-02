@@ -667,6 +667,22 @@ function inspectWords(found: RulesetInspectFound, trueName: string | undefined):
 
 /** The most items the Game Master's market block lists for one seller; the rest are bought by name. */
 const MARKET_PROMPT_ITEMS = 12;
+/** What a shop called by its trade shows first. A capital's stable listed ale, torches and hoes, the cheapest dozen of
+ *  the town, and the Game Master said it had no horse (Turn-Based playtest N112, 2027-01-02). */
+const SHOP_SHOWS: ReadonlyArray<readonly [RegExp, RegExp]> = [
+  [
+    /\b(?:stables?|livery|horses?|ostler|hostler|coach|paddock|corral|bridle|saddler\w*|farrier)\b/iu,
+    /\b(?:\w*horses?|pony|ponies|mules?|donkeys?|camels?|oxen|ox|saddles?|bridles?|tack|harness|fodder|feed|carts?|wagons?)\b/iu,
+  ],
+  [
+    /\b(?:smith\w*|\w+smith|forge|armou?r\w*|weapons?|guns?|arsenal|fletcher)\b/iu,
+    /\b(?:\w*swords?|\w*blades?|daggers?|knife|\w*axe|mace|\w*hammer|spear|\w*bow|arrows?|bolts?|armou?r|mail|shield|helm\w*|pistols?|revolvers?|rifles?|shotguns?|rounds|ammunition)\b/iu,
+  ],
+  [
+    /\b(?:apothecary|herbalist|chemist|pharmac\w+|infirmary|clinic|healers?|alchemist)\b/iu,
+    /\b(?:potions?|elixirs?|salves?|bandages?|antidotes?|antitoxins?|tonics?|pills?|first.aid|healers?|medicines?|herbs?)\b/iu,
+  ],
+];
 
 /**
  * The Game Master's market block for the place the scene is in (#6917, #6934): the place and its size,
@@ -718,8 +734,10 @@ export function rulesetMarketPromptText(
     seller = "",
     honest = true,
   ) => {
+    const shows = SHOP_SHOWS.find(([shop]) => shop.test(where))?.[1];
+    const last = (ware: (typeof sold)[number]) => (shows && !shows.test(ware.name) ? 1 : 0);
     const listed = [...wares]
-      .sort((a, b) => a.price.owed - b.price.owed)
+      .sort((a, b) => last(a) - last(b) || a.price.owed - b.price.owed)
       .slice(0, MARKET_PROMPT_ITEMS)
       .map(
         (ware) =>

@@ -149,6 +149,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
 
   // the chosen place: a slow gold ring on the ground round it
   const pickRing = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 48), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .75, depthWrite: false }));
+  let dots = null;
   pickRing.rotation.x = -Math.PI / 2; pickRing.visible = false; pickRing.renderOrder = 2; scene.add(pickRing);
   const v = new THREE.Vector3();
   return {
@@ -163,6 +164,19 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
     /** A line under a place's name (an army before its walls), by the place's id. */
     setNotes(notes) { for (const L of labels) { if (L.id === undefined) continue; const text = notes?.[L.id] ?? ''; if ((L.note?.textContent ?? '') === text) continue;
       L.note?.remove(); L.note = null; L.ew = undefined; if (!text) continue; L.note = document.createElement('span'); L.note.className = 'n'; L.note.textContent = text; L.el.appendChild(L.note); } },
+    /** Dots the way to the chosen place along world points [x, z], on the ground and over the water, or none. */
+    setRoute(points) {
+      if (dots) { scene.remove(dots); dots.geometry.dispose(); dots.material.dispose(); dots.dispose(); dots = null; }
+      if (space || !points || points.length < 2) return;
+      const at = []; let rest = 1;
+      for (let i = 1; i < points.length && at.length < 900; i++) { const [ax, az] = points[i - 1], [bx, bz] = points[i], len = Math.hypot(bx - ax, bz - az);
+        for (let d = rest; d <= len; d += 1.1) at.push([ax + (bx - ax) * d / len, az + (bz - az) * d / len]);
+        rest = len < rest ? rest - len : 1.1 - (len - rest) % 1.1; }
+      if (!at.length) return;
+      dots = new THREE.InstancedMesh(new THREE.CircleGeometry(.17, 10).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .9, depthWrite: false }), at.length);
+      const m = new THREE.Matrix4(); at.forEach(([x, z], i) => dots.setMatrixAt(i, m.makeTranslation(x, Math.max(W.heightAt(x, z), 0) + .09, z)));
+      dots.renderOrder = 2; dots.frustumCulled = false; scene.add(dots);
+    },
     /** Rings the chosen place (world x, z and radius), or none. */
     setSelected(at) { pickRing.visible = !!at; if (at) { pickRing.position.set(at[0], Math.max(W.heightAt(at[0], at[1]), 0) + .06, at[1]); pickRing.scale.setScalar(at[2]); } },
     tick(t, cam) {

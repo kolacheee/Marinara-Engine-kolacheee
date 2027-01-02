@@ -28,7 +28,7 @@ import {
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { holdRootFlag } from "../../lib/root-flags";
 import type { Hd2dBuildState, Hd2dTownApi } from "../../lib/hd2d/town-scene";
-import { surfacePicture, type TintChannel } from "../../lib/hd2d/tint";
+import type { TintChannel } from "../../lib/hd2d/tint";
 
 type Tab = "furniture" | "paint" | "walls" | "yard";
 /** The palette's ready colours; "Custom colour" opens the system's colour picker for any other. */
@@ -394,7 +394,7 @@ export function Hd2dBuildPanel({
                           build?.wall(f);
                         }}
                       >
-                        <img className="hd2d-build-surface" alt="" src={surfacePicture(f, wallHex)} />
+                        <img className="hd2d-build-surface" alt="" src={build?.picture(f, wallHex)} />
                         <span className="hd2d-build-name">{t(`game.town3d.build.finishes.${f ?? "none"}`)}</span>
                       </button>
                     );
@@ -420,7 +420,7 @@ export function Hd2dBuildPanel({
                         }}
                       >
                         {f ? (
-                          <img className="hd2d-build-surface" alt="" src={surfacePicture(f, room.floorTint)} />
+                          <img className="hd2d-build-surface" alt="" src={build?.picture(f, room.floorTint)} />
                         ) : (
                           <span className="hd2d-build-surface is-none" />
                         )}

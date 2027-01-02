@@ -65,6 +65,12 @@ import {
   SHIP_CHARACTER_MAX,
   shipCharacterOf,
   shipFigureheadKind,
+  shipCrewNeed,
+  shipEscortWhyNot,
+  shipHandsOn,
+  shipHireCost,
+  shipHireWhyNot,
+  SHIP_HANDS_DAYS,
   shipLogFromMetadata,
   shipLogWith,
   shipCargoTaken,
@@ -173,6 +179,11 @@ export const shipActionSchema = z.discriminatedUnion("action", [
   // the ship handed to the company's trade in lieu of a cart, and taken back (ships/trade.ts)
   z.object({ action: z.literal("trader"), shipId: z.string().min(1).max(120) }).strict(),
   z.object({ action: z.literal("recall"), shipId: z.string().min(1).max(120) }).strict(),
+  // hired sailors signed on at a port for 30 days, and a ship sailing with the party as an escort (ships/crew.ts)
+  z
+    .object({ action: z.literal("hire"), shipId: z.string().min(1).max(120), count: z.number().int().min(0).max(99) })
+    .strict(),
+  z.object({ action: z.literal("escort"), shipId: z.string().min(1).max(120), on: z.boolean() }).strict(),
   // build mode (building-layout.ts): what a room aboard is used as and called, keyed "f:room" (0 below, 1 the top deck)
   z
     .object({
@@ -278,6 +289,12 @@ export function createGameShips(db: DB) {
       port && world && money
         ? ((await createOverworld(db).overworldProvisionsPrice(chatId, meta, world)) ?? money.everyday)
         : null;
+    // the ship that leads (the one a ship fight is fought with) and the party aboard it, for the Sailors block
+    const leadId = (
+      ships.find((ship) => !ship.trader && !ship.escort && shipState(ship) !== "crippled") ??
+      ships.find((ship) => !ship.trader)
+    )?.id;
+    const partyAboard = crewAboard(meta, await gameHomePlayerName(db, chatId)).length + 1;
     return {
       port,
       ...(reason ? { reason } : {}),
@@ -381,6 +398,15 @@ export function createGameShips(db: DB) {
           }),
           character: shipCharacterOf(ship),
           figureheadKind: shipFigureheadKind(hull.line),
+          // hired sailors and escort duty (ships/crew.ts)
+          crewNeed: shipCrewNeed(ship),
+          lead: ship.id === leadId,
+          partyAboard: ship.id === leadId ? partyAboard : 0,
+          hands: shipHandsOn(ship, dayOf(meta)),
+          handsUntil: shipHandsOn(ship, dayOf(meta)) ? (ship.hands?.until ?? null) : null,
+          hirePerHand: money && dayFood ? worldHomeSaid(Math.ceil(shipHireCost(1) * dayFood), money.family) : null,
+          escort: !!ship.escort,
+          escortWhyNot: shipEscortWhyNot(ship, dayOf(meta)),
           log: (shipLogFromMetadata(meta)[ship.id] ?? []).slice(-10),
           mends,
           mendsHeld: stacks
@@ -451,6 +477,26 @@ export function createGameShips(db: DB) {
       return { saved: true, name };
     }
     if (action.action === "furnish") return furnish(chatId, meta, world, ship, action.furniture, action.bought ?? []);
+    if (action.action === "hire") return hire(chatId, meta, world, ship, action.count);
+    if (action.action === "escort") {
+      const why = action.on ? shipEscortWhyNot(ship, dayOf(meta)) : null;
+      if (why) return new GameRouteRefusal(409, { error: why });
+      const line = action.on
+        ? `the ${shipCalled(ship)} now sails with the party as an escort, crewed by hired sailors`
+        : `the ${shipCalled(ship)} no longer sails as an escort`;
+      await chats.patchMetadata(chatId, (current) => {
+        const pending = (current.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? {
+          lines: [],
+        };
+        return {
+          gameShips: shipsFromMetadata(current).map((each) =>
+            each.id === ship.id ? { ...each, escort: action.on ? true : undefined } : each,
+          ),
+          gameActsPending: { ...pending, lines: [...pending.lines, line].slice(-60) },
+        };
+      });
+      return { saved: true, escort: action.on };
+    }
     if (action.action === "character") {
       const character = {
         ...ship.character,
@@ -879,6 +925,67 @@ export function createGameShips(db: DB) {
     if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
     if (refused) return new GameRouteRefusal(409, { error: refused });
     return { saved: true, ...(line ? { line } : {}) };
+  }
+
+  /** Hired sailors signed on in a port: `count` sailors for the next 30 days, paid now. 0 dismisses them. */
+  async function hire(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld | null,
+    ship: GameShip,
+    count: number,
+  ) {
+    if (await gameFightOn(db, chatId, meta)) return new GameRouteRefusal(409, { error: "Finish the fight first." });
+    const why = shipHireWhyNot(ship, count);
+    if (why) return new GameRouteRefusal(409, { error: why });
+    const day = dayOf(meta);
+    let price = 0;
+    let money: Awaited<ReturnType<typeof gameHomeMoney>> = null;
+    if (count > 0) {
+      if (!(await where(chatId, meta, world)).port || !world)
+        return new GameRouteRefusal(409, { error: "Sailors can only be hired in a port. Sail to a port first." });
+      money = await gameHomeMoney(db, chatId);
+      if (!money) return new GameRouteRefusal(409, { error: "This game has no money to pay sailors with." });
+      const dayFood = (await createOverworld(db).overworldProvisionsPrice(chatId, meta, world)) ?? money.everyday;
+      price = Math.ceil(shipHireCost(count) * dayFood);
+    }
+    const line =
+      count > 0 && money
+        ? `signed on ${count} sailor${count === 1 ? "" : "s"} for the ${shipCalled(ship)} for ${SHIP_HANDS_DAYS} days, paying ${worldHomeSaid(price, money.family)}`
+        : `paid off the hired sailors of the ${shipCalled(ship)}`;
+    let refused: string | null = null;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      let next = stacks;
+      const journal: Array<{ item: string; action: "used"; quantity: number }> = [];
+      if (price && money) {
+        const paid = gameHomePay(stacks, money, price);
+        if (!paid.ok) {
+          refused = `${count} sailor${count === 1 ? "" : "s"} for ${SHIP_HANDS_DAYS} days cost ${worldHomeSaid(price, money.family)}, and the party can't pay it. Hire fewer sailors.`;
+          return { stacks, journal: [], value: null };
+        }
+        next = paid.stacks;
+        for (const each of paid.paid) journal.push({ item: each.name, action: "used", quantity: each.count });
+      }
+      const pending = (current.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
+      return {
+        stacks: next,
+        journal,
+        value: null,
+        metadata: {
+          gameShips: shipsFromMetadata(current).map((each) => {
+            if (each.id !== ship.id) return each;
+            const { hands: _hands, ...rest } = each;
+            // an escort without enough sailors stops sailing as one
+            const kept = count > 0 ? { ...rest, hands: { count, until: day + SHIP_HANDS_DAYS } } : rest;
+            return shipEscortWhyNot(kept, day) ? { ...kept, escort: undefined } : kept;
+          }),
+          gameActsPending: { ...pending, lines: [...pending.lines, line].slice(-60) },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    return { saved: true, line };
   }
 
   const portsFrom = shipPortsFrom;

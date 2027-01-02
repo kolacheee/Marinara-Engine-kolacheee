@@ -390,6 +390,10 @@ export interface GameShip {
   character?: import("./character.js").ShipCharacter;
   /** Handed to the company's trade (trade.ts): it sails for the trader in lieu of a cart, not with the party. */
   trader?: boolean;
+  /** Hired sailors aboard and the day they leave (crew.ts). */
+  hands?: import("./crew.js").ShipHands;
+  /** Sails with the party as an escort and joins its ship fights (crew.ts). */
+  escort?: boolean;
 }
 
 export const SHIP_NAME_MAX = 40;
@@ -489,7 +493,7 @@ const idFor = (item: string, taken: ReadonlySet<string>) => {
  *  a renamed ship stays the same ship. `day` dates new records. */
 export function shipsSynced(
   ships: readonly GameShip[],
-  items: ReadonlyArray<{ name: string; count?: number; nickname?: string }>,
+  items: ReadonlyArray<{ name: string; count?: number; quantity?: number; nickname?: string }>,
   line: ShipLine,
   day?: number,
 ): GameShip[] {
@@ -499,7 +503,9 @@ export function shipsSynced(
   for (const stack of items) {
     const hull = shipHullFromName(stack.name, line);
     if (!hull) continue;
-    for (let n = 0; n < Math.max(1, Math.floor(stack.count ?? 1)); n++) {
+    // bag stacks count with `quantity`: read only `count`, a second brig, bought or won, never became a ship (ship
+    // playtest 2027-01-02)
+    for (let n = 0; n < Math.max(1, Math.floor(stack.quantity ?? stack.count ?? 1)); n++) {
       const at = left.findIndex((each) => each.item.toLowerCase() === stack.name.toLowerCase());
       if (at >= 0) {
         const kept = left.splice(at, 1)[0]!;

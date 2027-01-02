@@ -1090,7 +1090,9 @@ export function Hd2dTownView({
                   : who.kind === "stall"
                     ? "a market stall and its keeper"
                     : who.kind === "guard"
-                      ? "the guards at the gate"
+                      ? who.group
+                        ? `a guard of ${who.group}`
+                        : "the guards at the gate"
                       : "a passer-by") +
             (who.building ? ` in ${who.building}` : "") +
             (who.where && who.where.toLowerCase() !== who.building?.toLowerCase() ? ` (${who.where})` : "");
@@ -1365,6 +1367,15 @@ export function Hd2dTownView({
                   api?.holdMaps(),
                 );
                 holdAnchorsRef.current = anchors ?? {};
+                // the houses where a survivor group holds a prisoner: a guard of theirs at the door (shared held.ts)
+                api?.setHeld(
+                  [...byKey].flatMap(([key, id]) => {
+                    const building = live.current.town?.buildings.find((each) => each.id === id);
+                    return (building?.held ?? []).flatMap((each) =>
+                      each.kind === "person" && each.by ? [{ key, by: each.by, who: each.what }] : [],
+                    );
+                  }),
+                );
                 // The inn the party has a room at is the town's inn, under its own name.
                 for (const home of live.current.town?.homes ?? []) {
                   const house = lodgingOf(home);
@@ -1550,8 +1561,8 @@ export function Hd2dTownView({
       ({ name, about }) => {
         const sheet = sheetOf(name, about);
         // (a prisoner of this building stands in their cell or chains)
-        const held = placedHere?.held?.some((each) => each.kind === "person" && each.what === name);
-        return sheet ? [{ name, sheet, ...(held ? { held: true as const } : {}) }] : [];
+        const held = placedHere?.held?.find((each) => each.kind === "person" && each.what === name);
+        return sheet ? [{ name, sheet, ...(held ? { held: held.by ?? (true as const) } : {}) }] : [];
       },
     ),
   );
