@@ -26,7 +26,7 @@ import { whyNot as whyNotPiece, pieceAt, movePiece, sellPiece, snapshot, restore
 import { buildingCataloguePiece, buildingPieceMovable } from '@marinara-engine/shared';
 import { planInterior, cellarSteps, kitRoomNames, kitDress, lootPlan, MODERN_KITS, ROOM, PROP } from './interior.js';
 import { buildInterior, makeWalk, furniturePiece } from './interior3d.js';
-import { CHANNELS, channelsIn } from './tint.js';
+import { CHANNELS, channelsIn, surfacePicture } from './tint.js';
 const CHAN = new Map();
 import { planChurch } from './church.js';
 import { PLANNERS } from './buildings.js';
@@ -3992,6 +3992,8 @@ const api = {
     /** Moves the held piece's ghost over a cell, as the pointer does (for tests and the dev chat). */
     hover(x, y) { if (!BM?.hold) return false; ghostAt(x, y); return true; },
     /** Small pictures of catalogue pieces in this setting's furniture, as data URLs, for the catalogue cards. */
+    /** A small picture of a wall finish or floor in a color, for the Paint cards. */
+    picture(kind, hex) { return surfacePicture(kind, hex ?? null); },
     thumbs(types, size = 96) { const out = {}; let r = null; try { r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch { return out; }
       r.setSize(size, size, false); r.outputColorSpace = renderer.outputColorSpace; r.toneMapping = renderer.toneMapping; r.toneMappingExposure = renderer.toneMappingExposure;
       const sc = new THREE.Scene(), sun = new THREE.DirectionalLight(0xfff2dc, 2.4); sc.add(new THREE.HemisphereLight(0xfff8ee, 0x6a5a48, 1.6)); sun.position.set(2, 5, 4); sc.add(sun);

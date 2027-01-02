@@ -5,6 +5,8 @@ import { api } from "../lib/api-client";
 export interface ShipFightShipView {
   id: string;
   side: "party" | "foe";
+  /** A second ship of the company sailing with the party. */
+  escort?: boolean;
   name: string;
   label: string;
   hull: number;

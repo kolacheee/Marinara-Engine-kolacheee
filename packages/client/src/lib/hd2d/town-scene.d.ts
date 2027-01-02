@@ -267,6 +267,7 @@ export interface Hd2dTownApi {
     lift(): boolean;
     drop(): boolean;
     hover(x: number, y: number): boolean;
+    picture(kind: string | null, hex?: string | null): string;
     thumbs(types: readonly string[], size?: number): Record<string, string>;
     buy(type: string, quality?: "plain" | "fine" | "masterwork"): boolean;
     furnish(): boolean;

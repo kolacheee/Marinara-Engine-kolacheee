@@ -18,8 +18,11 @@ export function channelOf(mat) {
   if ((mat.metalness ?? 0) > .35) return 'trim';
   if (mat.opacity < .9) return null;   // glass
   const name = mat.map?.__name || mat.map?.name || '';
-  mat.color.getHSL(hsl);
-  const pale = hsl.s < .35 && hsl.l > .55;
+  const c = seen(mat); c.getHSL(hsl);
+  // pale, lightly coloured cloth (sheets, a mattress tick, pillows) is the second fabric; measured as HSV (HSL
+  // saturation runs away near white)
+  const sr = [c.r, c.g, c.b].map((v) => (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055));   // as seen on screen
+  const hi = Math.max(...sr), lo = Math.min(...sr), pale = hi > .6 && (hi - lo) / hi < .32;
   if (FABRIC.test(name)) return pale || /linen/.test(name) && hsl.s < .2 ? 'fabric2' : 'fabric';
   if (FRAME.test(name)) return 'frame';
   // untextured parts: browns and near-blacks are the frame, pale cloth is the second fabric, gold and bright yellow
@@ -44,6 +47,19 @@ function greyMap(tex) {
   g = new THREE.CanvasTexture(c); for (const k of ['wrapS', 'wrapT', 'magFilter', 'minFilter', 'colorSpace', 'generateMipmaps', 'flipY']) g[k] = tex[k]; g.repeat.copy(tex.repeat); g.offset.copy(tex.offset); g.__name = tex.__name;
   GREY.set(tex.uuid, g); return g;
 }
+
+/** The colour a material shows: its colour, times its texture's average when it has one (a toned texture's colour is
+ *  a ratio to that average, not the colour seen). */
+const AVG = new Map(), seenC = new THREE.Color();
+function texAvg(tex) {
+  const img = tex?.image; if (!img || !img.width) return null;
+  let a = AVG.get(tex.uuid); if (a) return a;
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const px = x.getImageData(0, 0, c.width, c.height).data; let r = 0, g = 0, b = 0; const n = px.length / 4;
+  for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; }
+  a = new THREE.Color().setRGB(r / n / 255, g / n / 255, b / n / 255, THREE.SRGBColorSpace); AVG.set(tex.uuid, a); return a;
+}
+function seen(mat) { seenC.copy(mat.color); const a = mat.map ? texAvg(mat.map) : null; if (a) seenC.multiply(a); seenC.r = Math.min(1, seenC.r); seenC.g = Math.min(1, seenC.g); seenC.b = Math.min(1, seenC.b); return seenC; }
 
 /** The material recoloured to `hex` ("#rrggbb"), made once per material and colour. */
 export function tinted(mat, hex) {

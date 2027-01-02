@@ -27,7 +27,7 @@ export function shipChaseChance(
   weather: { hide: number; speed: number },
   choice: ShipChaseChoice,
 ): number {
-  const party = fight.ships.find((ship) => ship.side === "party")!;
+  const party = fight.ships.find((ship) => ship.side === "party" && !ship.escort)!;
   const fastest = Math.max(0, ...fight.ships.filter((ship) => ship.side === "foe").map(speed));
   const edge = speed(party) + weather.speed + helm / 2 - fastest;
   const hide = choice === "run" ? weather.hide : 0;
