@@ -1104,7 +1104,7 @@ export function toldSpaceWeather(
       "ion_storm",
     ],
     [
-      /\b(?:solar|stellar) (?:flares?|storms?|wind surges?|eruptions?)\b|\bflare (?:wave|front|burst)s?\b|\bproton storms?\b|\bcoronal mass ejection\b|\bcme\b/g,
+      /\b(?:solar|stellar) (?:flares?|storms?|wind surges?|eruptions?)\b|\bflare (?:wave|front|burst)s?\b|\bproton storms?\b|\bcoronal mass ejection\b|\bcme\b|\bflares? (?:is |are )?(?:rolling|sweeping|washing|breaking|slamming|rolls|sweeps|washes|breaks|slams) (?:\w+ )?(?:over|across|in|into|through)\b/g,
       "solar_flare",
     ],
     [
@@ -1120,12 +1120,12 @@ export function toldSpaceWeather(
       "radiation",
     ],
     [
-      /\bgravitational lens(?:ing)?\b|\bgravity lens(?:ing)?\b|\b(?:starlight|(?:the )?stars?) (?:bends?|warps?|smears?) (?:around|round|into)\b|\bthe lensing (?:trace|field|effect|distortion)\b/g,
+      /\bgravitational lens(?:ing)?\b|\bgravity lens(?:ing)?\b|\b(?:starlight|(?:the )?stars?) (?:\w+ )?(?:bends?|bending|warps?|warping|smears?|smearing) (?:around|round|into)\b|\bthe lensing (?:trace|field|effect|distortion)\b/g,
       "gravity_lensing",
     ],
   ];
   const passing =
-    /\b(?:passe[sd]|behind (?:you|them|us)|fades?|faded|clear(?:s|ed) (?:of|out)|is over|has ended|no more|left the|spent itself|spends itself|blew over|blown over|died down|dies down|dying down|ended|broke up|breaks up|eased off|eases off|subsided|subsides|gone quiet)\b/;
+    /\b(?:passe[sd]|behind (?:you|them|us)|fades?|faded|clear(?:s|ed) (?:of|out)|is over|has ended|no more|left the|spent itself|spends itself|blew over|blown over|died down|dies down|dying down|ended|broke up|breaks up|eased off|eases off|subsided|subsides|gone quiet|died away|dies away|dying away|burn(?:ed|t|s) out|wore off|wears off|ran its course|runs its course)\b/;
   let best: { at: number; kind: (typeof kinds)[number][1] } | null = null;
   for (const [pattern, kind] of kinds)
     for (const hit of text.matchAll(pattern)) {

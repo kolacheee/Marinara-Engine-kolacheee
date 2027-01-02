@@ -167,7 +167,15 @@ const OUTSIDE =
   /\b(?:space ?walk(?:s|ing|ed)?|tethered|mag-?boots?|outside the (?:ship|hull|airlock|station)|out on the hull|on the (?:outer )?hull|beside the wreck|adrift|untethered|open vacuum)\b/i;
 
 /** Whether a reply tells the party outside a ship or station, in space's weather. */
-export const gameToldOutside = (text: string | undefined): boolean => !!text && OUTSIDE.test(text) && !INSIDE_AGAIN.test(text);
+export function gameToldOutside(text: string | undefined): boolean {
+  // the prose only: hidden tags hold the player's next choices ("Cycle back inside"), not where they are (recheck
+  // 2027-01-02: a choice cancelled every spacewalk)
+  const prose = (text ?? "").replace(/\[[^\]]*\]/gu, " ");
+  const out = [...prose.matchAll(new RegExp(OUTSIDE.source, "gi"))].at(-1);
+  if (!out) return false;
+  // back inside only after the last time the reply had them out
+  return !INSIDE_AGAIN.test(prose.slice(out.index + out[0].length));
+}
 
 /** A reply that ends with the party back inside, or only talks of the hull from within (recheck 2027-01-02: "hull
  *  plating" and "EVAs" told from inside a belted cabin raised the dose). */
@@ -209,7 +217,9 @@ function toldSpotAt(
     // "off Orembraveth" is the space round the planet, not its surface (recheck 2027-01-02: a spot off a desert world
     // got 27 °C and clear skies)
     const kindNear = SPOT_KINDS.find(([, words]) => words.test(location))?.[0];
-    if (worldClimateAt(world, named.at.y * world.world.width + named.at.x).zone === "space") return named.at;
+    // ("Gravity well off Kaventhar", a station already in space, is the well next to it: recheck 2027-01-02)
+    if (worldClimateAt(world, named.at.y * world.world.width + named.at.x).zone === "space")
+      return (kindNear && nearestSpace(world, named.at, kindNear, 4)) || named.at;
     return nearestSpace(world, named.at, kindNear ?? null, 4) ?? nearestSpace(world, named.at, null, 4) ?? named.at;
   }
   const from =
