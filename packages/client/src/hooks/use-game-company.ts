@@ -152,6 +152,16 @@ export interface CompanyView {
     permits?: Array<{ length: "day" | "week" | "season"; price: number }>;
     permitUntil?: number | null;
   }>;
+  /** Ports a ship sailing for the trade can be sent to from here, by sea (ships/trade.ts). */
+  seaDestinations?: Array<{
+    id: string;
+    name: string;
+    days: number;
+    permitUntil?: number | null;
+    wants?: string[];
+    plenty?: string[];
+    permits?: Array<{ length: "day" | "week" | "season"; price: number }>;
+  }>;
   /** A hired guard's price for one day on the road. */
   guard?: number | null;
   /** Beds where the party stands. */

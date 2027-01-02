@@ -22,6 +22,8 @@ import {
   shipVoyageEra,
   voyageEffectFor,
   voyageEventFor,
+  shipLifeFromMetadata,
+  shipLifeVoyageFactor,
   voyageLine,
   voyageRoll,
   voyageShipAfter,
@@ -313,7 +315,14 @@ export function createGameVoyage(db: DB) {
       // a crossing the ship made: one of the walk's ways is one the company's ship opens
       const names = shipMeansNames([ship]);
       const sailed = walk.ways.some((way) => worldWayVehicle(kit, way, names));
-      if (sailed) event = voyageEventFor(walk.id, walk.days, shipHullClass(ship.hullClass)!.line)?.id ?? null;
+      if (sailed)
+        event =
+          voyageEventFor(
+            walk.id,
+            walk.days,
+            shipHullClass(ship.hullClass)!.line,
+            shipLifeVoyageFactor(shipLifeFromMetadata(meta)),
+          )?.id ?? null;
     }
     await chats.patchMetadata(chatId, (fresh) => {
       // another look got there first

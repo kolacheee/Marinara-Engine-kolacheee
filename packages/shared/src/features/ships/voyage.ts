@@ -160,9 +160,10 @@ const seedOf = (text: string) => [...text].reduce((h, c) => Math.imul(h ^ c.char
 export const voyageEventChance = (days: number) => Math.min(0.85, 1 - Math.pow(2 / 3, Math.max(0, days)));
 
 /** What a crossing meets, if anything: by the walk's id, its days and the ship's line. */
-export function voyageEventFor(walkId: string, days: number, line: ShipLine): VoyageEventKind | null {
+/** `factor` scales the chance: a third on a light life at sea (ships/life.ts). */
+export function voyageEventFor(walkId: string, days: number, line: ShipLine, factor = 1): VoyageEventKind | null {
   const rnd = mulberry(seedOf(`voyage:${walkId}`));
-  if (rnd() >= voyageEventChance(days)) return null;
+  if (rnd() >= voyageEventChance(days) * factor) return null;
   const era = shipVoyageEra(line);
   const open = VOYAGE_EVENTS.filter((event) => event.eras.includes(era));
   let pick = rnd() * open.reduce((sum, event) => sum + event.weight, 0);
