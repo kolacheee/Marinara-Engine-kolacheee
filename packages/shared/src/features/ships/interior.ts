@@ -215,7 +215,9 @@ export function shipLaidOut<
   const rooms = shipRooms(ship, deck, prefix);
   const styled = new Set((ship.layout?.rooms ?? []).filter((room) => room.belongings).map((room) => room.id));
   if (!styled.size) return { ...deck, names: rooms.map((room) => room.name) };
-  const own = (ship.layout?.rooms ?? []).flatMap((room) => (styled.has(room.id) ? (room.belongings ?? []) : []));
+  const own = (ship.layout?.rooms ?? []).flatMap((room) =>
+    styled.has(room.id) ? (room.belongings ?? []).map((item) => ({ ...item, own: true })) : [],
+  );
   const kept = deck.belongings.filter((item) => {
     const index = shipDeckRoomAt(deck, item.x, item.y);
     return index < 0 || !styled.has(rooms[index]!.id);

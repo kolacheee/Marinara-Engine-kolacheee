@@ -934,7 +934,7 @@ function buildInteriorCore(pl, opt = {}) {
       const sun = new THREE.PointLight(day ? 0xfff0d8 : 0x8090c0, day ? 3.2 : .9, 4.5, 1.6); sun.position.set(CS.top[0] + .5, top + 1.1, Di - .2); g.add(sun);
       L.csteps = CS; }
     // below deck on a ship (ship-deck.js): no street past the way out, but the ladder up to the deck in the passage's end
-    if (kind === 'ground' && pl.topdeck) { const d = pl.topdeck !== 'space' && F.doors.find((q) => q.street); if (d) { const gp = box(.8, .06, 1.9, mats.wood, d.x + .5, -.45, Di + .85, g); gp.rotation.x = -.5; } }   // the gangplank down to the quay
+    if (kind === 'ground' && pl.topdeck && !pl.noGangplank) { const d = pl.topdeck !== 'space' && F.doors.find((q) => q.street); if (d) { const gp = box(.8, .06, 1.9, mats.wood, d.x + .5, -.45, Di + .85, g); gp.rotation.x = -.5; } }   // the gangplank down to the quay
     else if (kind === 'ground' && pl.aboard) { const d = F.doors.find((q) => q.street); if (d) { const lx = d.x + .5, lz = Di + .45;
       for (const sx of [-.32, .32]) box(.07, 2.4, .07, mats.wood, lx + sx, 1.1, lz + .25, g).rotation.x = -.2;
       for (let r = 0; r < 7; r++) box(.6, .05, .06, mats.wood, lx, .2 + r * .32, lz + .45 - r * .065, g); } }
@@ -1144,7 +1144,7 @@ export function makeWalk(I, tex, opt = {}) {
       for (const p of W.trail) { acc += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; if (acc >= want) { tgt = p; break; } }
       const px = C.pos.x, pz = C.pos.y; if (tgt) { const gx = tgt[0] - px, gz = tgt[1] - pz, dd = Math.hypot(gx, gz), st = Math.min(dd, SPEED * 1.25 * dt); if (dd > .02) { C.pos.x += gx / dd * st; C.pos.y += gz / dd * st; if (Math.abs(gx) > .01) C.m.scale.x = gx < 0 ? -1 : 1; } }
       C.moving = C.pos.x !== px || C.pos.y !== pz; });
-    W.party.forEach((C, i) => { C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + stepFigure(C, dt, W.clock, i), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); C.m.visible = C.sh.visible = true; });
+    W.party.forEach((C, i) => { const up = opt.rise ? opt.rise(C.pos.x, C.pos.y) : 0;   /* a floor that is not level (a ship's raised decks, ship-deck.js): how high it stands here */ C.m.position.set(C.pos.x, up + C.h / 2 - 1 / 32 + stepFigure(C, dt, W.clock, i), C.pos.y + .05); C.sh.position.set(C.pos.x, up + .012, C.pos.y + .07); C.m.visible = C.sh.visible = true; });
     lamp.position.set(Ld.pos.x, 1.8, Ld.pos.y + 1.2);
     // out through the street door: back to the town
     if (!W.exiting && Ld.pos.y > Di + .9) W.exiting = 1e-6;
