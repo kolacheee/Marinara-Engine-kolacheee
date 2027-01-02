@@ -182,6 +182,18 @@ export const combatDirectorCoordSchema = z.object({
   y: z.number().int().min(0).max(63),
 });
 
+/** What a fight's setup wrote without the fields it left at null: a model says "none" that way, and `"status": null` on
+ *  one item had kept a fight from opening (live playtest, 2027-01-02). */
+export function withoutNullFields<T>(value: T): T {
+  if (Array.isArray(value)) return value.filter((each) => each !== null).map(withoutNullFields) as T;
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([, each]) => each !== null)
+      .map(([key, each]) => [key, withoutNullFields(each)]),
+  ) as T;
+}
+
 export const combatDirectorItemEffectSchema = z.object({
   name: combatDirectorKeySchema,
   target: z.enum(["self", "ally", "enemy", "any"]).catch("any"),
@@ -361,7 +373,7 @@ export const combatDirectorStartSchema = z.object({
     )
     .max(32)
     .default([]),
-  itemEffects: z.array(combatDirectorItemEffectSchema).max(200).default([]),
+  itemEffects: z.preprocess(withoutNullFields, z.array(combatDirectorItemEffectSchema).max(200).default([])),
   /** A Classic Marinara fight's own difficulty for bestiary foes (easy to deadly). */
   encounterDifficulty: z.enum(["easy", "normal", "hard", "deadly"]).optional(),
   inventory: z

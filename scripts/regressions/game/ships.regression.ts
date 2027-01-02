@@ -88,6 +88,7 @@ assert.equal(shipHullFromName("Pirate frigate", "sail")?.label, "Frigate");
 assert.equal(shipHullFromName("Courier ship", "space")?.label, "Cutter");
 assert.equal(shipHullFromName("Courier", "space")?.label, "Cutter");
 assert.equal(shipHullFromName("Lander", "space")?.label, "Shuttle");
+assert.equal(shipHullFromName("Salvage tug Marrow", "space")?.label, "Cutter");
 assert.equal(shipHullFromName("Patrol boat", "motor")?.label, "Patrol boat");
 assert.equal(shipHullFromName("Ship's deed", "sail")?.label, "Brig");
 assert.equal(shipHullFromName("Ship in a bottle", "sail"), undefined);
