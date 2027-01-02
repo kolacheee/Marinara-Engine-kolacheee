@@ -272,7 +272,10 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
   useEffect(() => {
     const layer = registerModalOverlay(() => ref.current);
     const onKey = (event: KeyboardEvent) => {
-      if (ref.current && event.target instanceof Node && ref.current.contains(event.target)) return;
+      // Esc has no use inside the fight window, and let through it opened the Main menu over the fight (ship
+      // playtest 2027-01-02).
+      if (event.key !== "Escape" && ref.current && event.target instanceof Node && ref.current.contains(event.target))
+        return;
       event.preventDefault();
       event.stopImmediatePropagation();
     };

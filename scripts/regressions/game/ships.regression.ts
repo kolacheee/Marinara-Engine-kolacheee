@@ -3,6 +3,7 @@
 // and sells for what it is worth in the shape it is in.
 import assert from "node:assert/strict";
 import {
+  shipHullWidgetUpdates,
   shipRooms,
   shipAboard,
   shipHullClass,
@@ -960,6 +961,23 @@ assert.equal(shipHullFromName("Salvage tug Flare Runner", "space")?.id, "space.c
   assert.equal(meter("The Tern's Hull", "The Tern is an old sloop.", "sail"), "Sloop Tern");
   assert.equal(meter("Hull Integrity", "You own the tug Lark."), null);
   assert.equal(meter("Ship Hull", ""), null);
+}
+
+// The story's own hull meter follows the Engine's hull.
+{
+  const lark: GameShip = { id: "l", item: "Tug Lark", name: "", hullClass: "space.cutter", hull: 43 };
+  const max = shipMaxHull(lark);
+  const bar = (label: string, value: number, barMax = max) =>
+    ({ id: label, type: "progress_bar", label, position: "hud_left", config: { value, max: barMax } }) as const;
+  assert.deepEqual(shipHullWidgetUpdates([bar("Lark Hull", 20)], [lark]), [
+    { widgetId: "Lark Hull", changes: { value: 43 } },
+  ]);
+  assert.deepEqual(shipHullWidgetUpdates([bar("Ship Hull", 43)], [lark]), []);
+  assert.deepEqual(shipHullWidgetUpdates([bar("Hull Integrity", 100, 100)], [lark]), [
+    { widgetId: "Hull Integrity", changes: { value: Math.round((43 / max) * 100) } },
+  ]);
+  assert.deepEqual(shipHullWidgetUpdates([bar("Gull Hull", 5)], [lark]), []);
+  assert.deepEqual(shipHullWidgetUpdates([bar("Ship Hull", 5)], [lark, { ...lark, id: "m", item: "Sloop" }]), []);
 }
 
 console.log("ships regression passed");
