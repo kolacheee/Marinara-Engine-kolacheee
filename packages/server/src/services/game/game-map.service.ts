@@ -119,7 +119,13 @@ import { loadGameWorld } from "./game-world.service.js";
 import { ensureGameMapId, getGameMapId, getGameMapsFromMeta, withActiveGameMapMeta } from "./map-position.service.js";
 import { buildMapGenerationPrompt, normalizeMapGenerationContext } from "./map.service.js";
 import { type GameTime, addMinutes, createInitialTime, formatGameTime } from "./time.service.js";
-import { gameWeatherNow } from "./world-weather.service.js";
+import {
+  gameRadiationAfter,
+  gameRadiationNow,
+  gameRadiationStage,
+  gameToldOutside,
+  gameWeatherNow,
+} from "./world-weather.service.js";
 
 export function createGameMaps(db: DB) {
   const { buildHydratedGameMeta } = createGameMetaLoaders(db);
@@ -223,6 +229,7 @@ export function createGameMaps(db: DB) {
     // #10341: read, change and write the map inside the per-chat metadata queue, so a save that lands in
     // between (Chat Settings, a map being generated) is not overwritten with an older copy of the chat.
     let movedMap: GameMap | null = null;
+    let movedTo: string | null = null;
     const saved = await chats.patchMetadata(chatId, async (current) => {
       const maps = getGameMapsFromMeta(current);
       const targetMapId =
@@ -256,6 +263,7 @@ export function createGameMaps(db: DB) {
         typeof position === "string"
           ? (updatedMap.nodes?.find((node) => node.id === position)?.label ?? position)
           : (updatedMap.cells?.find((cell) => cell.x === position.x && cell.y === position.y)?.label ?? null);
+      movedTo = explicitLocation;
 
       const hydratedMeta = await buildHydratedGameMeta(chatId, withActiveGameMapMeta(current, updatedMap), {
         explicitLocation,
@@ -280,6 +288,9 @@ export function createGameMaps(db: DB) {
       };
     });
     if (!saved) throw new Error("Chat not found");
+    // The tracker's place follows the move. Left as it was, the next hydration put the party back where the tracker
+    // last said, and the Game Master kept telling the old place.
+    if (movedTo) await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { location: movedTo });
     const finalMeta = parseMeta(saved.metadata);
 
     return {
@@ -419,10 +430,17 @@ export function createGamePlaces(db: DB) {
   // map cell and the game's clock, so it drifts instead of being rolled fresh. "set" (the scene analyzer,
   // the Game Master) asks for a weather, which is fitted to the place: never snow in a hot desert.
   const updateWeather = async (input: z.infer<typeof gameRouteWeatherUpdateBodySchema>) => {
-    const { chatId, action, location, type, spaceTold, story } = input;
+    const { chatId, action, type, spaceTold, story } = input;
+    let location = input.location;
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
     if (!chat) throw new Error("Chat not found");
+    // On arrival the page may still hold the last place's name; the trip already wrote the new one (recheck 2027-01-02:
+    // landing at Solvindris from "Orembrel Derelict" read the derelict's "Calm space" until the next reply).
+    if (action === "arrive") {
+      const latest = (await createGameStateStorage(db).getLatest(chatId)) as { location?: string | null } | null;
+      if (latest?.location) location = latest.location;
+    }
 
     const meta = parseMeta(chat.metadata);
     const previous = meta.gameWeather as { type?: string; temperature?: number } | undefined;
@@ -435,17 +453,30 @@ export function createGamePlaces(db: DB) {
     // a space weather the prose told counts only out in space (the same words on a planet are a story's, not the sky's)
     const told = spaceTold ? normalizeWeatherType(spaceTold) : null;
     // (and an alien sky's own rain or snow only on a world that has it: "methane snow" on an ice world)
-    const alien = told && ["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) && !!weather.climate?.exotic;
-    if (told && (weather.climate?.zone === "space" ? !["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) : alien)) {
+    const alien =
+      told && ["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) && !!weather.climate?.exotic;
+    if (
+      told &&
+      (weather.climate?.zone === "space" ? !["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) : alien)
+    ) {
       wanted = told;
       weather = await gameWeatherNow(db, chatId, meta, { location, wanted, story });
+    }
+    // a reply that had the party outside in a flare or a radiation belt adds to its dose (owner 2027-01-02)
+    const dose = story ? gameRadiationAfter(meta, weather.type, gameToldOutside(story)) : null;
+    let radiation: { stage: number; rose: boolean } | undefined;
+    if (dose) {
+      const before = gameRadiationStage(gameRadiationNow(meta));
+      await chats.patchMetadata(chatId, { gameRadiation: dose });
+      const stage = gameRadiationStage(dose.dose);
+      radiation = { stage, rose: stage > before };
     }
     const changed =
       !!wanted ||
       previous?.type !== weather.type ||
       Math.abs((previous?.temperature ?? NaN) - weather.temperature) >= 1;
     if (!changed && previous && (previous as { note?: string }).note === weather.note) {
-      return { changed: false, weather: meta.gameWeather ?? null };
+      return { changed: false, weather: meta.gameWeather ?? null, ...(radiation ? { radiation } : {}) };
     }
 
     // #5076: narrow queued patch so a concurrent metadata write is merged, not clobbered.
@@ -456,7 +487,7 @@ export function createGamePlaces(db: DB) {
       weather: weather.type,
       temperature: `${weather.temperature}°C`,
     });
-    return { changed, weather };
+    return { changed, weather, ...(radiation ? { radiation } : {}) };
   };
 
   const readDungeonMap = async (chatId: string) => {
@@ -511,7 +542,9 @@ export function createGamePlaces(db: DB) {
     if (held) return held;
     if (gameDungeonMapFromMetadata(parseMeta(chat.metadata)))
       return new GameRouteRefusal(409, { error: "The party is on a map, not in the streets." });
-    await chats.patchMetadata(chatId, () => ({ gameTownDead: { n: body.n, ...(body.place ? { place: body.place } : {}) } }));
+    await chats.patchMetadata(chatId, () => ({
+      gameTownDead: { n: body.n, ...(body.place ? { place: body.place } : {}) },
+    }));
     return { n: body.n };
   };
 

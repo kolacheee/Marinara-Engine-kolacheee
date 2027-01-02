@@ -2,7 +2,7 @@
 // figurehead (a ship's AI in space, a mascot badge on modern hulls), a ship's animal, and a ship's log of what it has
 // been through, which the crew talk about. The player names them in the Ships tab; the Engine writes the log.
 import { isJsonRecord } from "../../utils/json-record.js";
-import { shipHullClass, type GameShip, type ShipLine } from "./ships.js";
+import { shipHullClass, shipsFromMetadata, type GameShip, type ShipLine } from "./ships.js";
 
 export interface ShipCharacter {
   /** The figurehead, or the ship's AI in space. */
@@ -89,4 +89,13 @@ export function shipCharacterLine(ship: GameShip, book: ShipLogBook): string {
   const called = ship.name ? `The ${ship.name}` : `The ${ship.item}`;
   const log = (book[ship.id] ?? []).slice(-3).map((one) => `day ${one.day}: ${one.text}`);
   return `- ${called} has ${who.figurehead} as its ${shipFigureheadWord(line)} and ${who.mascot} aboard; give them a moment now and then.${log.length ? ` The crew still talk about what its log says: ${log.join("; ")}.` : ""}`;
+}
+
+/** The party's own starship's AI, in the words its sheet has it ("a cheerful AI called Pip"), or null when the party
+ *  has no starship (storm warnings come from it, owner 2027-01-02). */
+export function shipAiOf(meta: Record<string, unknown> | null | undefined): string | null {
+  const ship = shipsFromMetadata(meta).find(
+    (each) => !each.trader && shipHullClass(each.hullClass)?.line === "space",
+  );
+  return ship ? shipCharacterOf(ship).figurehead : null;
 }
