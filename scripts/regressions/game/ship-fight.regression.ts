@@ -89,7 +89,7 @@ try {
   }
   if (outcome!.kind === "boarding" || outcome!.kind === "crippled") {
     const last = (await chats.listMessages(chatId)).at(-1)!;
-    assert.match(last.content, /\[foes: \d+ pirate boarders\]\n\[state: combat\]/);
+    assert.match(last.content, /\[foes: Pirate boarder( \d+)?(; Pirate boarder \d+)*\]\n\[state: combat\]/);
   }
 
   // Yielding costs money, never a life, and the fight closes.
@@ -186,7 +186,7 @@ try {
   };
   assert.equal(sunk.fight.outcome?.kind, "crippled");
   const deckTurn = (await chats.listMessages(third)).at(-1)!.content;
-  assert.match(deckTurn, /\[foes: \d+ pirate boarders\]/);
+  assert.match(deckTurn, /\[foes: Pirate boarder( \d+)?(; Pirate boarder \d+)*\]/);
   const { shipCrewAboard } = await import("../../../packages/shared/src/index.js");
   assert.deepEqual(
     shipCrewAboard(await meta(third), deckTurn).map((one) => one.name),
@@ -312,6 +312,23 @@ try {
   assert.ok(pendingLines.some((one) => one.startsWith("on the voyage")));
   assert.ok((await voyages.act(sea, { action: "choose", choice: sure.id })) instanceof GameRouteRefusal);
   assert.deepEqual(await voyages.act(sea, { action: "close" }), { voyage: null });
+  // the hours a result costs move the scene's clock too, which the header shows
+  let stormWalk = "";
+  for (let n = 0; n < 400 && !stormWalk; n++)
+    if (voyageEventFor(`s${n}`, 3, "sail")?.id === "storm") stormWalk = `s${n}`;
+  const stormy = await game([brig]);
+  await chats.patchMetadata(stormy, {
+    gameTime: { day: 2, hour: 21, minute: 12 },
+    gameWorldWalk: { id: stormWalk, from: "a", to: "b", days: 3, ways: [seaWay.id] },
+  });
+  const { createGameStateStorage } =
+    await import("../../../packages/server/src/services/storage/game-state.storage.js");
+  const states = createGameStateStorage(db);
+  await states.create({ chatId: stormy, messageId: "", swipeIndex: 0, time: "21:18" } as never);
+  await voyages.act(stormy, { action: "check" });
+  const around = (await voyages.act(stormy, { action: "choose", choice: "around" })) as { voyage: { time: string } };
+  assert.match(around.voyage.time, /15:12/);
+  assert.equal((await states.getLatest(stormy))?.time, around.voyage.time);
   // a walk on foot meets nothing at sea
   const land = await game([brig]);
   await chats.patchMetadata(land, { gameWorldWalk: { id: walkId, from: "a", to: "b", days: 3, ways: [] } });

@@ -334,7 +334,9 @@ function Ship({
           <meter min={0} max={ship.maxHull} low={ship.maxHull * 0.5} high={ship.maxHull * 0.75} value={ship.hull} />{" "}
           {ship.hull}/{ship.maxHull}
         </label>{" "}
-        <strong>{t(`game.ships.state.${ship.state}`)}</strong>
+        <strong>
+          {t(`game.ships.state.${ship.state === "sound" && ship.hull < ship.maxHull ? "scratched" : ship.state}`)}
+        </strong>
       </p>
       {ship.down.length ? <p>{t("game.ships.down", { systems: ship.down.join(", ") })}</p> : null}
       {!ship.trader ? (

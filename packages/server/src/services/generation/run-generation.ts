@@ -685,6 +685,7 @@ import {
   gameMarketWorldPlace,
   gameRepliesBefore,
   loadGameKitMarket,
+  marketListWithRooms,
   loadGameMarket,
 } from "../game/game-market.service.js";
 import { SESSION_UNPAID_LINE, sessionAwardOwed } from "../game/session-begins.js";
@@ -7045,7 +7046,7 @@ export function createGenerationRunner(
                   await promptPlace(),
                 )
               : undefined;
-          const promptMarketListed =
+          const promptMarketPlain =
             promptMarketBook && promptMarketDay && pinnedGameRuleset?.status === "ok"
               ? rulesetMarketPromptText(
                   pinnedGameRuleset.definition,
@@ -7076,6 +7077,12 @@ export function createGenerationRunner(
                     marketPlaceIn(promptWorld, await promptPlace(), promptKitItems.definition.items?.market?.places),
                   )
                 : undefined;
+          const promptRooms =
+            promptMarketPlain && promptKitItems && promptWorld && pinnedGameRuleset?.status !== "ok"
+              ? await createOverworld(db).overworldRoomsAsk(input.chatId, chatMeta, promptWorld)
+              : null;
+          const promptMarketListed =
+            promptMarketPlain && promptRooms ? marketListWithRooms(promptMarketPlain, promptRooms) : promptMarketPlain;
           const promptMarket = promptWorld?.world.places.some((each) => each.sells?.length)
             ? await gameMarketWithMakersWares(
                 db,

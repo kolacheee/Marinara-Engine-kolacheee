@@ -3,6 +3,7 @@
 // and sells for what it is worth in the shape it is in.
 import assert from "node:assert/strict";
 import {
+  shipToldRange,
   shipHullWidgetUpdates,
   shipHandsOn,
   shipCrewInFight,
@@ -1038,5 +1039,11 @@ assert.equal(shipHullFromName("Salvage tug Flare Runner", "space")?.id, "space.c
   );
   assert.ok(shots.some((one) => one.ship.startsWith("foe") && one.at === "f"));
 }
+
+// The story's own distance sets where a ship fight starts.
+assert.equal(shipToldRange("Grapnels bite into the rail as the pirates haul close."), "close");
+assert.equal(shipToldRange("The raider comes alongside."), "close");
+assert.equal(shipToldRange("They close to within hail."), "medium");
+assert.equal(shipToldRange("A black sail on the horizon."), null);
 
 console.log("ships regression passed");

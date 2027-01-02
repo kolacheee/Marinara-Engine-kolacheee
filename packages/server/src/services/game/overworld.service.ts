@@ -1489,7 +1489,9 @@ export function createOverworld(db: DB) {
     const linked = new Set(world.world.links.map((link) => link.way));
     const flying = new Set(world.kit.travel.filter((way) => way.crosses === "any").map((way) => way.id));
     for (const car of online ? [] : worldVehicleShopGoods(world.kit)) {
-      if (!car.ways.some((way) => linked.has(way) || flying.has(way))) continue;
+      // (no road is laid as a rider's own, and a horse goes faster along every road: a capital sold none, playtest N112)
+      if (!car.ways.some((way) => linked.has(way) || flying.has(way) || (way === "horseback" && linked.size > 0)))
+        continue;
       const found = priced(car.name);
       if (!found || found.rank > town.rank) continue;
       if (owned.some((each) => each.toLowerCase() === found.name.toLowerCase())) continue;

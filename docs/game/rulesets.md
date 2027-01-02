@@ -26,11 +26,11 @@ Importing uses the same **Allow custom agent imports** switch as imported agents
 
 Before you start: turn on **Allow custom agent imports**.
 
-1. Open the **Agents** panel and choose **Import agents** (the download icon at the top of the panel).
-2. Pick **Game mode ruleset** and choose the ruleset's `.json` or `.ruleset.json` file.
+1. Open **Library → Assets → Rulesets** and click **Import** (the download icon at the top of the page).
+2. Choose the ruleset's `.json` or `.ruleset.json` file.
 3. Read the review and choose **Import**.
 
-The ruleset appears in the panel's **Rules** section and in the setup wizard's **Rules** choice. For more, such as importing a changed version, see [Try your ruleset](../extending/writing-rulesets.md#try-your-ruleset). To write a ruleset file by hand, see [Writing Game Mode Rulesets](../extending/writing-rulesets.md).
+The ruleset appears in the **Rulesets** list and in the setup wizard's **Rules** choice. For more, such as importing a changed version, see [Try your ruleset](../extending/writing-rulesets.md#try-your-ruleset). To write a ruleset file by hand, see [Writing Game Mode Rulesets](../extending/writing-rulesets.md).
 
 A ruleset's own text, such as skill names, spells and Game Master (GM) text, follows the language set in **Settings**. An official ruleset downloads only that language's translation, fetches a new one when you switch, and falls back to English for a language it lacks. A ruleset imported from a file keeps only the translation for the language you had at import. To switch, import the file again.
 

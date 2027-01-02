@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api-client";
 import type { ShipDeck } from "@marinara-engine/shared";
+import { useGameStateStore } from "../stores/game-state.store";
 import { chatKeys } from "./use-chats";
 
 /** What a crossing in the company's own ship met on the way (server game-voyage.service.ts). */
@@ -10,6 +11,8 @@ export interface GameVoyageView {
     event: string;
     era: "sea" | "engine" | "space";
     ship: string;
+    /** The game's clock as the header says it, with the hours the result cost. */
+    time?: string;
     choices: Array<{ id: string; skill?: string; by?: string | null; level?: number; need?: number }>;
     chosen?: string;
     passed?: boolean;
@@ -46,6 +49,9 @@ export function useGameVoyage(chatId: string | null | undefined) {
       client.setQueryData(["game-voyage", chatId], view);
       if (change.action === "choose" || change.action === "search") {
         void client.invalidateQueries({ queryKey: chatKeys.detail(chatId!) });
+        const shown = useGameStateStore.getState().current;
+        if (view.voyage?.time && (view.voyage.effect?.hours ?? 0) > 0 && shown && shown.chatId === chatId)
+          useGameStateStore.getState().setGameState({ ...shown, time: view.voyage.time });
         void client.invalidateQueries({ queryKey: ["game-ships", chatId] });
       }
     },

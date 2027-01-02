@@ -255,7 +255,8 @@ export function worldSeaSpot(
   days: number,
   toldOut = false,
 ): WorldPoint | null {
-  const n = name.trim();
+  // ("Open sea, adrift": what follows the comma says how, not where)
+  const n = name.split(",")[0]!.trim();
   if (game.kit.scale === "sector" || !(AT_SEA.test(n) || (toldOut && MAYBE_SEA.test(n)))) return null;
   const { world } = game;
   const { width, height } = world;
