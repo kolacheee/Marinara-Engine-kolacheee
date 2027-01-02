@@ -27,6 +27,7 @@ export function Stage3dFigures({
   party,
   enemies,
   indoors = false,
+  airless = false,
   fight,
   activeId,
   targetIds,
@@ -40,6 +41,8 @@ export function Stage3dFigures({
   enemies: readonly Combatant[];
   /** The fight is under a roof: the hour outside does not colour its light. */
   indoors?: boolean;
+  /** Out on a ship's hull: everybody wears a helmet. */
+  airless?: boolean;
   /** Which fight it is: a foe the Game Master made up keeps one look through it. */
   fight: string;
   activeId?: string;
@@ -101,8 +104,8 @@ export function Stage3dFigures({
   // A render that changes nobody leaves the figures as they are.
   const key = JSON.stringify(people);
   const steady = useMemo(() => JSON.parse(key) as Standing[], [key]);
-  const live = useRef({ steady, onFigures, onFeet, onFailed, hour });
-  live.current = { steady, onFigures, onFeet, onFailed, hour };
+  const live = useRef({ steady, onFigures, onFeet, onFailed, hour, airless });
+  live.current = { steady, onFigures, onFeet, onFailed, hour, airless };
 
   /** Puts everybody on their card's spot, if a spot or somebody changed. */
   const placed = useRef("");
@@ -166,6 +169,7 @@ export function Stage3dFigures({
         });
         stage.current = made;
         made.light(live.current.hour);
+        made.airless(live.current.airless);
         placed.current = "";
         follow();
         sizes.observe(scene);
@@ -194,6 +198,8 @@ export function Stage3dFigures({
   useEffect(() => put.current(), [steady]);
 
   useEffect(() => stage.current?.light(hour), [hour, stage]);
+
+  useEffect(() => stage.current?.airless(airless), [airless, stage]);
 
   useEffect(() => {
     if (outcome === "victory") stage.current?.perform([{ do: "cheer", side: "party" }]);

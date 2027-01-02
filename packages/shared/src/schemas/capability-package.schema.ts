@@ -2004,7 +2004,9 @@ const capabilityPackageManifestBaseSchema = z
 //        settlements, places and residents the Engine would add; `POST /api/game-worlds` and `/write` take it).
 //        A world says who the player's character is (`edits.player`: name, role, sex, species, years, look, figure).
 // 1.956: a world says when its games begin (`edits.begins`: the day of the year and the hour).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 956 } as const);
+// 1.957: `raised` on the `invoke` of `cya` (rows that better an invocation, each once a fight).
+// 1.958: `blows` on `combat.attackRoll.aims` (a way to attack only up close, or only with what shoots).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 958 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

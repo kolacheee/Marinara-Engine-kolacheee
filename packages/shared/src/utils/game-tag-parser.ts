@@ -15,6 +15,7 @@ import {
   stripDanglingTagClosers,
   stripEngineResultBlocks,
   renderOocNotes,
+  stripGmTagsKeepReadables,
 } from "./game-narration-text.js";
 import { stripClockCommandTags } from "./clock-command-tag.js";
 import { stripSheetCommandTags } from "./sheet-command-tag.js";
@@ -345,6 +346,9 @@ function parseCombatStatusTagBody(body: string): CombatStatusTag | null {
  * content (the part after the colon, trimmed).  Also returns the text with
  * all matched tags removed.  Handles nested `[]` inside the tag body.
  */
+/** A choice that only hands the Game Master a roll's result. */
+const ASKS_RESULT =
+  /^\W*(?:provide|give|report|supply|share|state|enter|tell)\b.{0,80}\b(?:results?|outcome|roll(?:ed)?)\b/iu;
 /**
  * Every `[choices: …]` tag, found the same way for reading and for stripping so the two always agree (QC7 p11-04:
  * a tag the reader took apart once stayed in the narration as raw text). Brackets inside double quotes (straight or
@@ -727,7 +731,10 @@ export function parseGmTags(content: string, options: { lastState?: boolean } = 
         .split("|")
         .map((c) => c.trim().replace(/^["'\u201c\u2018]|["'\u201d\u2019]$/g, ""))
         // a stray quote or bracket is no choice (Sonnet Fate playtest, 2026-12-26)
-        .filter((c) => /[\p{L}\p{N}]/u.test(c));
+        .filter((c) => /[\p{L}\p{N}]/u.test(c))
+        // the Engine rolled it: there is no result for the player to give (playtest N98, 2027-01-01: "Provide Oswin's Find
+        // Secret Doors result")
+        .filter((c) => !/\[skill_check:/iu.test(content) || !ASKS_RESULT.test(c));
       if (choices.length > 0) result.choices = choices;
     }
     text = remaining;
@@ -1077,6 +1084,38 @@ export function resolveMessageWeatherAction(state: string, content: string): "tr
   const tags = parseGmTags(content);
   if (state === "combat" || tags.stateChange === "combat" || tags.combatEncounter) return null;
   return state === "travel_rest" ? "travel" : state === "exploration" ? "explore" : "turn";
+}
+
+/**
+ * The space weather a reply tells the party is in, the last one named, or null. Read only out in space, where the
+ * story's own words are the one way a Game Master without a scene model moves the weather (space playtest
+ * 2027-01-01: an ion storm told three times never reached the map). A line that says the storm is gone, past or
+ * behind the party does not count.
+ */
+export function toldSpaceWeather(content: string): "ion_storm" | "solar_flare" | "nebula_surge" | "debris_shower" | "radiation" | "gravity_lensing" | null {
+  const text = stripGmTagsKeepReadables(content).toLowerCase();
+  const kinds: Array<[RegExp, "ion_storm" | "solar_flare" | "nebula_surge" | "debris_shower" | "radiation" | "gravity_lensing"]> = [
+    [/\bion(?:ic)? (?:storm|squall|tempest|front)s?\b/g, "ion_storm"],
+    [/\b(?:solar|stellar) (?:flare|storm)s?\b|\bcoronal mass ejection\b/g, "solar_flare"],
+    [/\bnebula(?:r)? (?:surge|storm|squall)s?\b/g, "nebula_surge"],
+    [/\bdebris (?:shower|storm|rain|swarm)s?\b|\bmeteor (?:shower|storm)s?\b|\bmicrometeor(?:ite|oid)s?\b/g, "debris_shower"],
+    [/\bradiation (?:belt|storm|surge|wash|spike)s?\b/g, "radiation"],
+    [/\bgravitational lens(?:ing)?\b|\bgravity lens(?:ing)?\b/g, "gravity_lensing"],
+  ];
+  const passing =
+    /\b(?:passe[sd]|behind (?:you|them|us)|fades?|faded|clear(?:s|ed) (?:of|out)|is over|has ended|no more|left the|spent itself|spends itself|blew over|blown over|died down|dies down|dying down|ended|broke up|breaks up|eased off|eases off|subsided|subsides|gone quiet)\b/;
+  let best: { at: number; kind: (typeof kinds)[number][1] } | null = null;
+  for (const [pattern, kind] of kinds)
+    for (const hit of text.matchAll(pattern)) {
+      const around = text.slice(Math.max(0, hit.index - 60), hit.index + hit[0].length + 60);
+      if (passing.test(around)) continue;
+      if (!best || hit.index > best.at) best = { at: hit.index, kind };
+    }
+  // told and then told over ("an ion storm rolls through... that storm spent itself while we slept"): no new storm
+  // (space recheck 2027-01-02)
+  if (best && new RegExp(`\\b(?:storm|squall|flare|surge|shower|it)\\b[^.!?]{0,40}${passing.source}`).test(text.slice(best.at + 8)))
+    return null;
+  return best?.kind ?? null;
 }
 
 // Unbounded in length, as the tag always was, so a long action is still read and stripped rather than

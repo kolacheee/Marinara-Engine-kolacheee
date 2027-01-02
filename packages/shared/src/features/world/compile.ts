@@ -2144,7 +2144,12 @@ function settingPlaceNames(seed: number, kit: WorldKit): (culture: string) => st
       `${kit.id} ${kit.label} ${kit.summary} ${kit.layers.map((layer) => layer.id).join(" ")}`,
     );
   const vocab =
-    family === "wuxia"
+    kit.variant === "japanese"
+      ? [
+          "Aki Fuji Hana Kawa Kita Matsu Mori Naka Nishi Oka Sakura Shira Taka Yama Yoshi Kuro Hiro Tsuru",
+          "mura machi zawa hara kawa yama saki shima da ta oka hama",
+        ]
+      : family === "wuxia"
       ? [
           "Qing Yun Bai Jin Long Shan Hai Yue Feng Tian Lin Nan Bei Dong Xi He",
           "an zhou shan cheng ning yang guan ping ling kou yuan xiang",

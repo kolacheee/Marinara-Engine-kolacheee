@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { standingMessages } from "./checkpoint.service.js";
+import { isGameMasterReply } from "./game-market.service.js";
 import { isActiveGameFighter } from "./game-party-roster.js";
 
 // The work behind the combat encounter routes: setting a fight up, a turn of a model-run fight, and its summary.
@@ -76,6 +77,7 @@ import {
   readChatMeta,
   roomPersonaContext,
   withRoomCharacters,
+  withMakersPlayer,
   withStandIn,
 } from "./combat-encounter-context.js";
 import {
@@ -233,7 +235,7 @@ export function createCombatEncounters(db: DB) {
       const room = roomCharacterNames(chatMeta);
       const { personaName, personaCtx } = room?.host
         ? roomPersonaContext(room.host, room.others)
-        : withStandIn(identity, chatMeta);
+        : withStandIn(withMakersPlayer(identity, chatMeta), chatMeta);
       // The game's ruleset, read once: it may name the combat styles its games play (1.379), and a fight
       // it resolves gets its brief below.
       const resolvedRuleset =
@@ -686,10 +688,7 @@ export function createCombatEncounters(db: DB) {
           isActiveGameFighter(chatMeta!, p.name ?? ""),
         );
         // A companion the page that began the fight has somewhere else sits it out; never the player's own character.
-        const absent = toldAbsent(
-          [...chatMessages].reverse().find((one: { role?: unknown }) => one.role === "assistant")?.content as
-            string | undefined,
-        );
+        const absent = toldAbsent([...chatMessages].reverse().find(isGameMasterReply)?.content);
         const there = (combatState.party as Array<{ name?: string }>).filter(
           (p) => p.name?.trim().toLowerCase() === personaName.trim().toLowerCase() || !absent(p.name ?? ""),
         );
@@ -762,7 +761,10 @@ export function createCombatEncounters(db: DB) {
       );
       const characterCtx = await buildCharacterContext(chars, characterIds, chat.id);
       const { personaName, personaCtx } = withStandIn(
-        await buildPersonaContext(chars, chat.personaId ?? null, chat.mode, chat.personaCharacterId, chat.id),
+        withMakersPlayer(
+          await buildPersonaContext(chars, chat.personaId ?? null, chat.mode, chat.personaCharacterId, chat.id),
+          readChatMeta(chat.metadata),
+        ),
         readChatMeta(chat.metadata),
       );
       const spellbookCtx = await loadSpellbookContext(lbStorage, spellbookId);
@@ -869,7 +871,10 @@ export function createCombatEncounters(db: DB) {
       );
       const characterCtx = await buildCharacterContext(chars, characterIds, chat.id);
       const { personaName, personaCtx } = withStandIn(
-        await buildPersonaContext(chars, chat.personaId ?? null, chat.mode, chat.personaCharacterId, chat.id),
+        withMakersPlayer(
+          await buildPersonaContext(chars, chat.personaId ?? null, chat.mode, chat.personaCharacterId, chat.id),
+          readChatMeta(chat.metadata),
+        ),
         readChatMeta(chat.metadata),
       );
 

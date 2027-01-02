@@ -1034,10 +1034,11 @@ export function rulesetActiveConditions(
   ]);
 }
 
-/** The ruleset's own ways to make a weapon attack (1.919), as modes of a weapon that does harm of this kind. */
-export function rulesetAimModes(combat: RulesetCombat, type: string | undefined): RulesetCombatMode[] {
+/** The ruleset's own ways to make a weapon attack (1.919), as modes of a weapon that does harm of this kind. `shoots` is
+ *  one that only shoots: a bow is offered no feint of the blade (1.958). */
+export function rulesetAimModes(combat: RulesetCombat, type: string | undefined, shoots = false): RulesetCombatMode[] {
   return (combat.attackRoll?.aims ?? []).flatMap((aim) =>
-    aim.kinds && !(type && aim.kinds.includes(type))
+    (aim.kinds && !(type && aim.kinds.includes(type))) || (aim.blows && (aim.blows === "ranged") !== shoots)
       ? []
       : [{ id: `aim-${aim.id}`, label: aim.label, toHit: aim.toHit, aim }],
   );
@@ -4179,7 +4180,7 @@ function itemAttackActions(
       return [moded];
     };
     const offHand = attack.offHand && combat.offHand ? combat.offHand : undefined;
-    const aimModes = rulesetAimModes(combat, type);
+    const aimModes = rulesetAimModes(combat, type, reach === undefined && normal !== undefined);
     const weapon: RulesetCombatAction = {
       id: `item:${index}`,
       kind: "attack",
@@ -5392,7 +5393,15 @@ function abilityActions(
     // A hand-typed row says nothing in numbers, so there is nothing to resolve.
     if (typeof ref !== "string" || seen.has(ref)) return;
     const always = source.alwaysWhen && columnValue(row, source.alwaysWhen.column) === source.alwaysWhen.equals;
-    if (!always && source.onlyWhen && !rulesetRowSet(columnValue(row, source.onlyWhen))) return;
+    if (
+      !always &&
+      source.onlyWhen &&
+      // (a cell never ticked is its column's default, as on the sheet: a divine font's Heal was no choice in a fight)
+      !rulesetRowSet(
+        columnValue(row, source.onlyWhen) ?? listColumns.find((column) => column.id === source.onlyWhen)?.default,
+      )
+    )
+      return;
     const entry = byRef.get(ref);
     if (!entry) return;
     const name = rowName(definition, source.list, row, entry.label);

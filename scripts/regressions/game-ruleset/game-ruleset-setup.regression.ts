@@ -168,7 +168,7 @@ const { default: Fastify } = await import("../../../packages/server/node_modules
 const { getDB } = await import("../../../packages/server/src/db/connection.js");
 const { applyGeneratedGameCharacterCards } =
   await import("../../../packages/server/src/services/game/game-party-roster.js");
-const { buildSessionConclusionMessages } =
+const { buildSessionConclusionMessages, sessionEndSheets } =
   await import("../../../packages/server/src/services/game/session-conclusion.js");
 const { gameRoutes } = await import("../../../packages/server/src/routes/game.routes.js");
 const db = await getDB();
@@ -516,6 +516,7 @@ try {
       transcriptMessageCount: 0,
       transcriptTruncated: false,
       latestState: null,
+      partySheets: await sessionEndSheets(after, null),
       currentStoryArc: null,
       currentPlotTwists: [],
       currentPartyArcs: [],
@@ -528,6 +529,8 @@ try {
     assert.match(text, /Tam the Bold/);
     assert.ok(after.gameCharacterCards.some((card: { rulesetSheet?: unknown }) => card.rulesetSheet));
     assert.doesNotMatch(text, /rulesetSheet/);
+    // What their sheets say at the end is told apart, for the summary's numbers.
+    assert.match(text, /sheets as the session ends[^]*Tam the Bold[^]*Hit points/i);
   }
 
   // A game with no ruleset gets no sheets.

@@ -40,6 +40,7 @@ assert.equal(worldHoldKindOf("Shelter 12", undefined), "bunker");
 assert.equal(worldHoldKindOf("Saltdeep", "miners' town carved into the rock"), "human");
 assert.equal(worldHoldKindOf("Millford", "a market town near the old dwarven mines"), null);
 assert.equal(worldHoldKindOf("Hillgate", "trades with the dwarves of the hold"), null);
+assert.equal(worldHoldKindOf("Cinder Falls", "A mill town with a logging road, and old caves in the hills."), null);
 assert.equal(worldHoldKindOf("Anvil", "dwarves who live above ground"), null);
 
 const make = (kitId: string, seed: number, brief: Record<string, unknown>): GameWorld => {

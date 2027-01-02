@@ -17,7 +17,14 @@ import {
   worldPlaceMap,
   worldSiteLocks,
   storyObjectives,
+  storyQuestTripsText,
+  storyTurnPromptText,
+  parseInventoryTagBody,
+  worldTown,
+  worldTownHoursText,
+  worldCalendarStartTold,
   storyTurn,
+  worldCast,
   worldCalendarStartDescribed,
   worldEditsCapabilityMinor,
   worldEditsEmpty,
@@ -27,9 +34,21 @@ import {
   type GameWorld,
   type StoryTurnWorld,
 } from "../../../packages/shared/src/index.js";
+import { setupCardsWithPlayer } from "../../../packages/server/src/services/game/game-setup.service.js";
 import { withQuestItemsSourced } from "../../../packages/server/src/services/game/story-gifts.js";
 import { partyKitContext } from "../../../packages/server/src/services/game/combat-encounter-context.js";
 import { storyOpeningClock } from "../../../packages/server/src/services/game/story-shift.js";
+
+// Without a persona the card of the maker's player is the player's own, not a companion beside them.
+const cardNames = (names: string[], made: string | undefined, alone: boolean) =>
+  setupCardsWithPlayer(
+    names.map((name) => ({ name })),
+    made,
+    alone,
+  ).map(({ name }) => name);
+assert.deepEqual(cardNames(["Miss Ivy Penrose"], undefined, true), ["Player"]);
+assert.deepEqual(cardNames(["Wren", "ivy penrose"], "Ivy Penrose", false), ["Wren", "Player"]);
+assert.deepEqual(cardNames(["Wren"], "Ivy Penrose", false), ["Wren"]);
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
 assert.ok(parsed.ok);
@@ -224,3 +243,145 @@ assert.ok(readStoryLedger(played).length);
 // A building its maker locked is shut inside its town too, until the Game Master opens it.
 assert.equal(worldSiteLocks(mapped, null, []).get(house.id), "sealed");
 assert.equal(worldSiteLocks(mapped, null, ['[map: reveal name="Cheese House"]']).has(house.id), false);
+
+// The maker's people are who their names and work say, and nobody drawn has a first name of theirs (round 9).
+const made: GameWorld = (() => {
+  const inputs = {
+    kit,
+    ...stored,
+    edits: worldEditsSchema.parse({
+      editsVersion: 1,
+      places: [{ id: place("Ashford").id, name: "Dry Fork" }],
+      player: { name: "Tobin Reyes" },
+      addedPeople: [
+        { id: `${place("Ashford").id}-e1`, placeId: place("Ashford").id, name: "Josie", role: "kid with a lost dog" },
+        { id: `${place("Ashford").id}-e2`, placeId: place("Ashford").id, name: "Rhonda Ames", role: "mechanic" },
+        { id: `${place("Ashford").id}-e3`, placeId: place("Ashford").id, name: "Pete", role: "mother of a child" },
+      ],
+    }),
+  };
+  return { ...inputs, world: compileGameWorld(inputs) };
+})();
+const cast = worldCast(made, place("Ashford").id);
+const josie = cast.find((each) => each.name === "Josie")!;
+assert.equal(josie.sex, "woman");
+assert.ok(josie.years! >= 7 && josie.years! <= 12, `a kid of ${josie.years}`);
+const rhonda = cast.find((each) => each.name === "Rhonda Ames")!;
+assert.equal(rhonda.sex, "woman");
+assert.ok(rhonda.years! >= 18 && rhonda.years! < 60, `a mechanic of ${rhonda.years}`);
+assert.ok(cast.find((each) => each.name === "Pete")!.years! >= 18);
+assert.ok(!cast.some((each) => /^tobin\b/iu.test(each.name)));
+
+// Somebody who never joined the party is not sent out of it; one who travels along is.
+const leaving = checkStoryScript(made, {
+  storyVersion: 1,
+  flags: [{ id: "told", kind: "bool", initial: false }],
+  events: [
+    {
+      id: "parting",
+      when: { on: "start" },
+      do: [{ dismiss: `${place("Ashford").id}-e2` }, { set: "told", value: true }],
+    },
+  ],
+});
+assert.ok(leaving.ok, JSON.stringify(leaving));
+const parting = gameStoryFromMetadata({ gameStory: leaving.story }, made)!;
+const left = (names: string[]) => {
+  const turn = storyTurn(parting, {
+    game: made,
+    replies: [],
+    latest: null,
+    repliesBefore: 0,
+    told: [],
+    day: 1,
+    party: names,
+    player: "",
+  } as unknown as StoryTurnWorld);
+  return JSON.stringify(turn).includes('change=\\"remove\\"');
+};
+assert.equal(left([]), false);
+assert.equal(left(["Tobin Reyes"]), false);
+assert.equal(left(["Tobin Reyes", "Rhonda Ames"]), true);
+
+// Round 10: a month told with a word before it is the month it begins in.
+const dated = {
+  calendar: WORLD_STARTER_KITS.map((each) => each.calendar).find((each) => each.months?.includes("January"))!,
+};
+const january = worldCalendarStartTold(dated as typeof kit, "January 1, and the harbour is empty.");
+assert.notEqual(january, undefined);
+assert.equal(worldCalendarStartTold(dated as typeof kit, "It is a grey January and the harbour is empty."), january);
+
+// A reward of a bare number is that much of the game's money.
+const bare = parseInventoryTagBody('action="earn" amount="200"')!;
+assert.deepEqual([bare.count, bare.items], [200, ["coins"]]);
+
+// Somebody with a title is met by their name, the way to them is told, and so is who gives the quest.
+const titled: GameWorld = {
+  ...game,
+  edits: worldEditsSchema.parse({
+    editsVersion: 1,
+    addedPeople: [
+      { id: `${place("Millbrook").id}-e1`, placeId: place("Millbrook").id, name: "Mr. Pettifer", role: "shopkeeper" },
+      { id: `${place("Millbrook").id}-e2`, placeId: place("Millbrook").id, name: "Nell Ruddock", role: "keeper" },
+      { id: `${place("Millbrook").id}-e3`, placeId: place("Millbrook").id, name: "Tom Ruddock", role: "fisher" },
+    ],
+  }),
+};
+const meeting = checkStoryScript(titled, {
+  storyVersion: 1,
+  quests: [
+    {
+      id: "returns",
+      title: "The wet returns",
+      summary: "Ask who lent the book.",
+      main: true,
+      from: `${place("Millbrook").id}-e2`,
+      steps: [
+        { text: "Talk to Mr. Pettifer.", done: { on: "meet", person: `${place("Millbrook").id}-e1` } },
+        { text: "Go home.", done: { on: "gm" } },
+      ],
+    },
+  ],
+});
+assert.ok(meeting.ok, JSON.stringify(meeting));
+const asking = gameStoryFromMetadata({ gameStory: meeting.story }, titled)!;
+const replies: string[] = [];
+const turnAfter = (said: string) => {
+  const turn = storyTurn(asking, {
+    game: titled,
+    replies: [...replies],
+    latest: replies.at(-1) ?? null,
+    repliesBefore: replies.length,
+    told: [],
+    day: 1,
+    party: [],
+    player: "",
+  } as unknown as StoryTurnWorld);
+  replies.push(`${turn.prepend}${said}`);
+  return turn;
+};
+const opened = turnAfter(
+  'Inside, the old man looks up. Mr. Pettifer wipes his hands. [Pettifer] [main] [neutral]: "Yes?"',
+);
+assert.match(
+  storyQuestTripsText(asking, opened, titled, place("Ashford").id),
+  /^By the map, from here: Millbrook about/u,
+);
+assert.match(
+  storyTurnPromptText(
+    asking,
+    opened,
+    (id) => worldCast(titled, place("Millbrook").id).find((each) => each.id === id)?.name,
+  ),
+  /Nell Ruddock gives the party this quest\./u,
+);
+assert.equal(Number(turnAfter("On it goes.").state.flags["quest-returns"]), 2);
+
+// People the maker made live apart unless they share a family name, and nobody in the party is told as somewhere in town.
+const streets = worldTown(titled, place("Millbrook").id)!;
+const homeOf = (n: number) => streets.homeOf[`${place("Millbrook").id}-e${n}`];
+assert.equal(homeOf(2), homeOf(3));
+assert.notEqual(homeOf(1), homeOf(2));
+const hours = worldTownHoursText(streets, 15, 1, ["Nell Ruddock"]);
+assert.match(hours, /Mr\. Pettifer: the home of Mr\. Pettifer/u);
+assert.doesNotMatch(hours, /Nell Ruddock:/u);

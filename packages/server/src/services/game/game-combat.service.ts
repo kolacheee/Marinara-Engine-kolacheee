@@ -15,6 +15,7 @@ import {
   tacticalHazardBrief,
   WORLD_DEFAULT_BATTLEFIELDS,
   worldSceneLike,
+  worldSceneTold,
   type Combatant,
   type TacticalAction,
   type TacticalCombatState,
@@ -24,7 +25,6 @@ import { z } from "zod";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
-import { createGameStateStorage } from "../storage/game-state.storage.js";
 import { resolveCombatRound, type CombatantStats } from "./combat.service.js";
 import { parseMeta } from "./game-chat-records.js";
 import { loadGameFightItems, loadGameFightUseEffects } from "./game-inventory.service.js";
@@ -33,6 +33,7 @@ import { GameRouteRefusal } from "./game-request-results.js";
 import { gameBattlefieldHere } from "./made-battlefield.service.js";
 import { resolveTacticalStartPreferences } from "./tactical-battlefield.service.js";
 import { resolveCombatWeather } from "./weather.service.js";
+import { gameFightWeather } from "./world-weather.service.js";
 
 /** Why an item the fight does not offer is refused: one nobody holds, one of the ruleset's items with
  *  no use (or, in screen-played Tactical, any of them), or any item of Game Mode's own that the ruleset
@@ -155,11 +156,12 @@ export function createGameCombat(db: DB) {
     // A board painted for where the fight starts is fought on as painted, in its own scene;
     // the brief's terrain is not used.
     const here = await gameBattlefieldHere(db, chatId, meta, preferences.seed);
+    const sky = await gameFightWeather(db, chatId, meta);
     // A scene in the setting's own words is laid out like the battlefield it names.
     const environment =
       here?.scene ??
       worldSceneLike(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, input.environment) ??
-      input.environment;
+      (input.environment || worldSceneTold(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, sky.place));
 
     if (!here)
       preferences.battlefield = tacticalHazardBrief(
@@ -178,9 +180,10 @@ export function createGameCombat(db: DB) {
             ? undefined
             : (weather ??
               resolveCombatWeather(
-                meta.gameWeather ?? (await createGameStateStorage(db).getLatestCommitted(chatId))?.weather,
+                sky.weather,
                 environment,
                 here ? undefined : preferences.battlefield?.exposure,
+                sky.place,
               )),
         difficulty,
         ...(gameWorldElementSet(meta) ? { elements: gameWorldElementSet(meta) } : {}),

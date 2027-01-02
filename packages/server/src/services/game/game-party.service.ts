@@ -1,5 +1,6 @@
 // Game: changes to a game's party (#10605): a character sheet redrawn, a recruit or a removal, a room player joining
 // an MRPG game under way, and a Legacy game's upgrade to Classic classes.
+import { standingMessages } from "./checkpoint.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { gameRosterPlace } from "./game-roster-place.js";
 import { addEventEntry, createJournal, type Journal } from "./journal.service.js";
@@ -276,7 +277,7 @@ export function createGameParty(db: DB) {
     });
 
     const historyMessages: ChatMessage[] = applyGameSegmentEditsForPrompt(
-      await chats.listMessages(input.chatId),
+      standingMessages(await chats.listMessages(input.chatId)),
       meta,
     ).flatMap((message) => {
       if (message.role === "system" || isSessionConclusionMessage(message.content)) return [];
@@ -691,11 +692,14 @@ export function createGameParty(db: DB) {
 
     // Somebody the world's maker wrote joins as they were written: a hedgehog friend met in the first scene became a
     // human stranger's card (live check, 2026-12-31).
-    if (npcRecruit && !companions && (fallbackTrackedNpc || !npcRecruit.description?.trim())) {
+    // The maker's words also win over what the setup's model wrote for somebody of that name.
+    if (npcRecruit && !companions && !(npcRecruit.descriptionSource === "user" && npcRecruit.description?.trim())) {
       const world = await loadGameWorld(db, input.chatId, meta);
       const person = world && worldAddedPersonNamed(world, npcRecruit.name);
       if (person) {
-        npcRecruit = { ...npcRecruit, ...worldPersonNpc(world, person), id: npcRecruit.id };
+        const { id, reputation, notes, location } = npcRecruit;
+        npcRecruit = { ...npcRecruit, ...worldPersonNpc(world, person), id, reputation, notes };
+        if (location?.trim() && location !== "Unknown") npcRecruit.location = location;
         // (kept so too: the Game Master read the blank stranger's sheet from then on, builder playtest, 2027-01-01)
         if (fallbackTrackedNpc) fallbackTrackedNpc = npcRecruit;
       }
@@ -774,7 +778,10 @@ export function createGameParty(db: DB) {
         const provider = await createGameMainProvider(connections, conn, baseUrl);
         const generationParameters = resolveStoredGameGenerationParameters(meta, defaultGenerationParameters);
         const latestState = await stateStore.getLatest(input.chatId);
-        const recentMessages = applyGameSegmentEditsForPrompt(await chats.listMessages(input.chatId), meta);
+        const recentMessages = applyGameSegmentEditsForPrompt(
+          standingMessages(await chats.listMessages(input.chatId)),
+          meta,
+        );
         const recentTranscript = recentMessages
           .filter((message) => message.role !== "system")
           .slice(-12)

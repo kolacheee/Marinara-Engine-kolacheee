@@ -344,9 +344,29 @@ export function worldTripDays(kit: WorldKit, count: number): string {
   return `about ${rounded} ${rounded === 1 ? day : plural(day)}`;
 }
 
+/** Lines written before the world's maker renamed its places, with the names they have now: a people was still found
+ *  "beyond Rustpit" in a world whose Rustpit had become Dry Fork (Sonnet builder playtest, 2027-01-01). */
+function renamed(world: CompiledWorld, lines: string[]): string[] {
+  const now = world.places.flatMap((place) => (place.aliases ?? []).map((alias) => [alias, place.name] as const));
+  const taken = new Set(world.places.map((place) => place.name.toLowerCase()));
+  return now.reduce(
+    (told, [alias, name]) =>
+      taken.has(alias.toLowerCase())
+        ? told
+        : told.map((line) =>
+            line.replace(
+              new RegExp(`(?<![\\p{L}\\p{N}])${alias.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}(?![\\p{L}\\p{N}])`, "gu"),
+              () => name,
+            ),
+          ),
+    lines,
+  );
+}
+
 function describe(kit: WorldKit, place: WorldPlace, present?: WorldPresent): string {
-  // A place renamed by hand says what it was called, so earlier narration still reads.
-  const once = place.aliases?.length ? `, once called ${place.aliases.join(", ")}` : "";
+  // A place renamed by hand says what it was called, so earlier narration still reads; never as a fact of the world,
+  // for most were renamed while the world was made (Sonnet builder playtest, 2027-01-01).
+  const once = place.aliases?.length ? `; older messages may say ${place.aliases.join(", ")}` : "";
   const layer = labelOf(kit.layers, place.layer);
   if (place.size === undefined) return `${place.name} (${layer}${once})`;
   const state = present?.ruined.includes(place.id) ? "in ruins" : (present?.prosperity[place.id] ?? place.prosperity);
@@ -415,9 +435,34 @@ export function worldOverviewPromptText(game: GameWorld): string {
     ...worldFolkAndFaithLines(world, brief),
     ...(() => {
       // Generator 9: the peoples who are not human, one line each; their rules come with the places near them.
+      // In a world of only what its maker wrote, only the maker's, in the maker's words (Sonnet builder playtest,
+      // 2027-01-01: three invented peoples of the sea were told beside the one it had).
+      if (game.edits?.onlyMade)
+        return brief.peoples.length
+          ? [
+              `- Not human:`,
+              ...brief.peoples.map(
+                (people) =>
+                  `  - ${[people.name, people.kind].filter(Boolean).join(", ")}${[
+                    people.form,
+                    people.note,
+                    people.want && `They want ${people.want}`,
+                  ]
+                    .filter((each): each is string => !!each)
+                    .map((each) => `. ${each.replace(/\.$/u, "")}`)
+                    .join("")}.`,
+              ),
+            ]
+          : [];
       const peoples = worldPeoples(kit, world, brief.peoples);
       return peoples.length
-        ? [`- Not human:`, ...peoples.flatMap((people) => worldPeopleLines(people, false).map((line) => `  ${line}`))]
+        ? [
+            `- Not human:`,
+            ...renamed(
+              world,
+              peoples.flatMap((people) => worldPeopleLines(people, false).map((line) => `  ${line}`)),
+            ),
+          ]
         : [];
     })(),
     // Places the setting holds outside nature from the first day (environment.ts), as LASTING ENVIRONMENTS.
@@ -609,7 +654,7 @@ export function worldWhereYouAreText(
     // (whom the maker never wrote stays out: the generated ones have a spokesman of their own)
     (game.edits?.onlyMade ? [] : worldPeoplesNear(peoples, home))
       .slice(0, 2)
-      .forEach((people, index) => lines.push(...worldPeopleLines(people, index === 0, peoples)));
+      .forEach((people, index) => lines.push(...renamed(world, worldPeopleLines(people, index === 0, peoples))));
     const past = worldPlacePast(history, home, 4);
     if (past.length) lines.push(`- Its past: ${past.map(worldHistoryLine).join(" ")}`);
     // What its past still leaves in the town (the chronicle).
@@ -695,7 +740,7 @@ export function worldWhereYouAreText(
         .filter((way) => way?.needs?.length);
       if (gated.length)
         lines.push(
-          `- The player's own travel goes ${gated.map((way) => `by ${way!.label} only with ${way!.needs!.join(" / ")} in the party's inventory`).join("; ")}. When the story gives the party one (bought, lent, won), or says it already has one of its own, add it to the inventory with that word in its name ("Second Wind, freighter"); someone who takes them there you play out yourself.`,
+          `- The player's own travel goes ${gated.map((way) => `by ${way!.label} only with ${way!.needs!.join(" / ")} in the party's inventory`).join("; ")}. When the story gives the party one (bought, lent, won), or says it already has one of its own, add it to the inventory with that word in its name ("Freighter Second Wind", with no comma); someone who takes them there you play out yourself.`,
         );
     }
   }

@@ -1,6 +1,12 @@
 // The company's words shared by its pane and its overview: a station by the setting's own name, and why a job can't run.
 import type { TFunction } from "i18next";
-import { COMPANY_STATIONS, companyBuildingsHere, type CompanyJob, type CompanyStation } from "@marinara-engine/shared";
+import {
+  COMPANY_STATIONS,
+  companyBuildingsHere,
+  companyMenuStation,
+  type CompanyJob,
+  type CompanyStation,
+} from "@marinara-engine/shared";
 import type { CompanyView } from "../../hooks/use-game-company";
 
 export const stationWords = (t: TFunction, view: Pick<CompanyView, "stations">, station: CompanyStation) =>
@@ -33,9 +39,13 @@ export function companyCraftHere(view: Pick<CompanyView, "company" | "recipes">,
   const buildings = placeId ? companyBuildingsHere(view.company, placeId) : [];
   const stations = buildings.flatMap((each) => each.stations);
   const recipes = view.recipes.filter((each) => stations.includes(each.station));
-  const first: CompanyJob | undefined = recipes[0]
-    ? { kind: "craft", station: recipes[0].station, recipe: recipes[0].id }
-    : undefined;
+  // a business's stove (or still, forge...) defaults to cooking from the menu
+  const menu = companyMenuStation(view.company.buildings, placeId) as CompanyStation | undefined;
+  const first: CompanyJob | undefined = menu
+    ? { kind: "craft", station: menu }
+    : recipes[0]
+      ? { kind: "craft", station: recipes[0].station, recipe: recipes[0].id }
+      : undefined;
   const reason = first
     ? undefined
     : !placeId
@@ -43,5 +53,5 @@ export function companyCraftHere(view: Pick<CompanyView, "company" | "recipes">,
       : buildings.length
         ? "needs-any-station"
         : "needs-building";
-  return { recipes, first, reason };
+  return { recipes, first, reason, menu };
 }

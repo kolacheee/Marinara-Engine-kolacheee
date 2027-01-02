@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { WORLD_RECIPE_BOOK } from "../../../packages/shared/src/features/world/recipe-book.js";
+import { WORLD_ANIMAL_RECIPES, WORLD_RECIPE_BOOK } from "../../../packages/shared/src/features/world/recipe-book.js";
 import { WORLD_STARTER_KITS } from "../../../packages/shared/src/features/world/starter-kits.js";
 import { worldSupplies } from "../../../packages/shared/src/features/world/supplies.js";
 import {
@@ -11,6 +11,7 @@ import {
 import { worldKitArtFamily } from "../../../packages/shared/src/features/world/art-family.js";
 import type { GameWorld } from "../../../packages/shared/src/features/world/game-world.js";
 import { GAME_LIFE_SKILLS } from "../../../packages/shared/src/features/game-life-skills.ts";
+import { COMPANY_ANIMAL_SPECS, companyAnimalsOf } from "../../../packages/shared/src/features/game-livestock.js";
 import type { CombatItemEffect } from "../../../packages/shared/src/types/combat-encounter.js";
 
 // What each kind of setting's land yields, read through the gather module (a kit of that family stands in for a game).
@@ -20,7 +21,19 @@ const yieldsOf = (family: string) => {
   const game = { kit } as Pick<GameWorld, "kit"> as GameWorld;
   return [...worldGatherYields(game), ...worldSeasonCrops(game)];
 };
-const stations = ["camp", "town", "forge", "workbench", "still", "loom", "stove", "enchanting", "tannery"];
+const stations = [
+  "camp",
+  "town",
+  "forge",
+  "workbench",
+  "still",
+  "loom",
+  "stove",
+  "enchanting",
+  "tannery",
+  "dairy",
+  "smokehouse",
+];
 const types: CombatItemEffect["type"][] = ["heal", "damage", "buff", "debuff", "status", "utility"];
 const targets: CombatItemEffect["target"][] = ["self", "ally", "enemy", "any"];
 const materialIds = new Set([
@@ -47,10 +60,16 @@ const count = (v: unknown) => Number.isSafeInteger(v) && Number(v) > 0;
 const familyIds = new Map<string, Set<string>>();
 for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "scifi"]) {
   const recipes = WORLD_RECIPE_BOOK[family]!;
-  assert(recipes.length >= 48 && recipes.length <= 62);
+  // some forty-five to sixty of the setting's own, and up to thirty more from the company's animals (2027-01-01)
+  assert(recipes.length >= 48 && recipes.length <= 95, `${family}: ${recipes.length}`);
   // the legendary finds only a master gatherer turns up (2027-01-01)
   const legends = new Set(Object.values(WORLD_LEGENDARY_FINDS[family] ?? {}));
-  const available = new Set([...yieldsOf(family).flatMap((each) => [each.item, each.rare]), ...legends]);
+  // what the land gives, the legends, and what the company's animals give (game-livestock.ts)
+  const animals = companyAnimalsOf(family).flatMap((kind) => {
+    const spec = COMPANY_ANIMAL_SPECS[kind];
+    return [...Object.keys(spec.daily ?? {}), ...Object.keys(spec.seasonal ?? {}), ...Object.keys(spec.butcher ?? {})];
+  });
+  const available = new Set([...yieldsOf(family).flatMap((each) => [each.item, each.rare]), ...legends, ...animals]);
   const rare = new Set(yieldsOf(family).map((each) => each.rare));
   const made = new Set<string>(),
     ids = new Set<string>(),
@@ -84,7 +103,7 @@ for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "sc
     assert(difficulty >= 1 && difficulty <= 10, label);
     assert(Number.isInteger(r.minutes) && r.minutes >= 20 && r.minutes <= 240, label);
     assert(difficulty <= 3 || source !== "known", label);
-    sources[source]++;
+    if (!WORLD_ANIMAL_RECIPES.has(r.id)) sources[source]++;
     assert(difficulty < 8 || source === "ruin", `${label}: hardest recipes belong in ruins`);
     assert(r.graded === undefined || r.graded === true, label);
     assert(
@@ -165,7 +184,8 @@ for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "sc
 for (const [family, ids] of familyIds) {
   for (const [other, otherIds] of familyIds) {
     if (family >= other) continue;
-    const shared = [...ids].filter((id) => otherIds.has(id));
+    // the company's animal recipes are the same in every setting that keeps the animals; the rest are each setting's own
+    const shared = [...ids].filter((id) => otherIds.has(id) && !WORLD_ANIMAL_RECIPES.has(id));
     assert(shared.length <= 12, `${family}/${other}: share ${shared.length} ids (maximum 12): ${shared.join(", ")}`);
   }
 }

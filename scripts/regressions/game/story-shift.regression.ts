@@ -4,6 +4,7 @@ import {
   STORY_SHIFT_MINUTES,
   gameToldRemovals,
   storyClockLag,
+  toldBesideRest,
   storyClockStands,
   storyDayPartLag,
   storyNightWakes,
@@ -50,6 +51,7 @@ for (const [told, hours] of [
   ['[world: hours="3" result="ok"] The street empties. Two hours later a van pulls up.', 3],
   ['"Two hours later he was dead," she says.', 0],
   ['Ten hours later, dawn. [world: days="1"]', 0],
+  ["Grey light finds the shutters. Eight solid hours have passed.", 8],
   ["She has worked here for six hours.", 0],
   ["You watch for hours. Nothing moves.", 3],
   ["The rain thins. Hours crawl by.", 3],
@@ -57,6 +59,8 @@ for (const [told, hours] of [
 ] as const)
   assert.equal(storyHoursMinutes(told), hours * 60, told);
 assert.equal(storyHoursMinutes('The taxi drops you off. [world: minutes="25" result="ok"]'), 25);
+assert.equal(storyClockLag("Sixteen hours pass. By 19:40, the hold is quiet.", { hour: 3, minute: 40 }), 16 * 60);
+assert.equal(storyClockLag("They leave at 07:14, he says.", { hour: 2, minute: 29 }), 0);
 assert.equal(
   storyHoursMinutes('[world: minutes="40"] [world: hours="10"] [world: hours="10"] [world: hours="19"]'),
   2380,
@@ -111,6 +115,10 @@ for (const [told, asked] of [
 ] as const)
   assert.equal(storyWaitDaysWhole(told, asked), told, told);
 
+assert.deepEqual(
+  [30, 5 * 60, 8 * 60, 12 * 60, 16 * 60].map((told) => toldBesideRest(told, 8 * 60)),
+  [30, 0, 0, 4 * 60, 16 * 60],
+);
 console.log("story-shift: ok");
 for (const [told, clock] of [
   ["Rain and neon: it is night over Lowline, and by morning someone will be dead.", [22, 0]],
@@ -214,6 +222,11 @@ const tended = '[world: minutes="10"] You sleeplessly tend the wound. [place: na
 assert.equal(storyNightMends(tended.replace("sleeplessly", "asleep")), undefined, "ten minutes past midnight");
 assert.equal(storyNewDayLag(tended, { day: 1, hour: 23, minute: 51 }, { day: 2, hour: 0, minute: 1 }), 0);
 assert.equal(storyNightMends('[world: hours="6"] The afternoon goes by.'), undefined);
+assert.equal(
+  storyNightMends('Six hours pass in the med berth while Samira patches your shoulder. [world: hours="6"]'),
+  "half",
+  "hours of care",
+);
 assert.equal(storyNightMends(`${inn}[mend: who="Lin" amount="4"]`), undefined, "the reply said itself who mends");
 assert.equal(storyHoursAfterDays('[world: hours="2"]'), 0);
 const road =
@@ -241,6 +254,11 @@ const slept = '[world: hours="8"][place: name="Shut Row" day="new"] Grey light i
 assert.equal(storyNewDayLag(slept, { day: 34, hour: 15, minute: 32 }, { day: 34, hour: 23, minute: 52 }), 8 + 7 * 60);
 assert.equal(storyNewDayLag(slept, { day: 34, hour: 23, minute: 46 }, { day: 35, hour: 0, minute: 1 }), 7 * 60 - 1);
 assert.equal(storyNewDayLag(slept, { day: 34, hour: 23, minute: 46 }, { day: 35, hour: 7, minute: 46 }), 0);
+assert.equal(
+  storyNewDayLag(`${slept} [world: hours="8"]`, { day: 34, hour: 20, minute: 25 }, { day: 35, hour: 4, minute: 25 }),
+  0,
+  "eight hours told are eight",
+);
 assert.equal(storyNewDayLag(slept, { day: 35, hour: 7, minute: 0 }, { day: 35, hour: 7, minute: 0 }, true), 0);
 // Arrived late at night with nobody asleep: only just the new day, not its morning.
 const lateIn =

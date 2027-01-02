@@ -16,11 +16,12 @@ import { kitModels, setKitPeriod, kitPeriod } from './kits.js';
 import { venueOf, planVenue, fitStations, companyTradeRoom } from './venues.js';
 import { isDwelling } from './dwellings.js';
 import { venueFront } from './venue-fronts.js';
-import { companyPiece, COMPANY_PIECES } from './company-pieces.js';
+import { companyPiece, COMPANY_PIECES, PEN_KINDS, penAnimals } from './company-pieces.js';
 import { mergeStill } from './merge-static.js';
 import { worded } from '../dungeon3d/prop-words.js';
 import { buildPiece } from '../dungeon3d/underground/index.js';
-import { planInterior, cellarSteps, kitRoomNames, kitDress, lootPlan, MODERN_KITS } from './interior.js';
+import { styleBedrooms } from './room-flair.js';
+import { planInterior, cellarSteps, kitRoomNames, kitDress, lootPlan, MODERN_KITS, ROOM } from './interior.js';
 import { buildInterior, makeWalk } from './interior3d.js';
 import { planChurch } from './church.js';
 import { PLANNERS } from './buildings.js';
@@ -59,7 +60,10 @@ const owns = (e) => { if (paused) return false; const on = document.activeElemen
 host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="gm-skin gm-prompt hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
 const $ = (id) => host.querySelector('[data-h2="' + id + '"]');
 setKitPeriod(opts.townKit);
-const XK = extKitFor(opts.townKit || opts.kit);   // a setting's town exterior kit (null = the medieval town); townKit: a period's own streets over a shared interior kit (the 1920s over the modern flat)
+const DERELICT = opts.mood === 'derelict';
+const VICT = opts.mood === 'victorian';   // the Victorian period over the 1920s streets: no motorcars, carts and horses instead   // the derelict condition (dead stations): always dark, the lamps emergency red, colour drained
+const XK = ((k) => k && DERELICT ? { ...k, lampC: 0xff3a28 } : k)(extKitFor(opts.townKit || opts.kit));
+const HAUNT = opts.mood === 'haunted';   // the haunted condition (gothic, small-town horror): a grey dusk, mist close in, colour drained in the grade   // a setting's town exterior kit (null = the medieval town); townKit: a period's own streets over a shared interior kit (the 1920s over the modern flat)
 const NM = (s) => (XK?.rename ? XK.rename(s) : s);   // a name as the setting says it
 const LC = XK?.lampC ?? 0xffb060;   // the setting's lamp light (warm in the old world, cyan in the stacks, cold white in the hab)
 
@@ -185,7 +189,13 @@ function Buckets() {
 }
 
 // ---------- materials ----------
-const MATC = {}; function mats(day, season) { const k = day + season + (opts.townKit || opts.kit || ''); return MATC[k] || (MATC[k] = mats0(day, season)); }
+const MATC = {}; function mats(day, season) { const k = day + season + (opts.townKit || opts.kit || ''); return MATC[k] || (MATC[k] = derelictMats(mats0(day, season))); }
+// a derelict station's windows mostly dark, its light strips and lamps the red of emergency power
+function derelictMats(M) { if (!DERELICT) return M;
+  for (const [k, m] of Object.entries(M)) { if (!m?.emissive || !(m.emissiveIntensity > 0)) continue;
+    if (k === 'glass_lit') { m.emissive.set(0x5a1008); m.emissiveIntensity = .5; m.color?.set(0x1a1a1e); }
+    else if (/^(lamp|neon|strip|light)/.test(k)) { m.emissive.set(0xff3020); m.emissiveIntensity *= .7; } }
+  return M; }
 function mats0(day, season) {
   const T = (n, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: tex('m/' + n), roughness: o.rough ?? .9, color: o.color ?? 0xffffff, metalness: o.metal ?? 0 });
     if (o.emissive) { m.emissive = new THREE.Color(o.emissive); m.emissiveIntensity = o.ei ?? 1; } return seeThrough(m, false, true, o.extra ?? 0); };
@@ -206,7 +216,7 @@ function mats0(day, season) {
     lead: P(0x5a6070, { metal: .5, rough: .4 }), copper: P(0x6a9f8a, { metal: .25, rough: .6 }), gold: P(0xd8a840, { metal: .7, rough: .35 }),
     stained: (() => { const m = T('stained', { emissive: 0xffffff, ei: day ? .55 : 1.5, rough: .3, color: 0x9098a8 }); m.emissiveMap = m.map; return m; })(),
     floor: seeThrough(new THREE.MeshStandardMaterial({ map: tex('m/floor_wood'), color: 0xa88a72, roughness: .9 })), fl_r: P(0xc8403a), fl_y: P(0xe8c040), fl_w: P(0xf0ece0), fl_p: P(0xb070c0), fl_g: P(0x4a7a38, { rough: 1 }),
-    dust: P(0xb39a78), ice: P(0xdcecff, { rough: .2, metal: .1 }), flags: T('pave', { color: snow ? 0xe8ecf2 : 0xc8c4bc }), path: T('path', { rough: 1, color: snow ? 0xe8ecf2 : 0xffffff }), soil: T(snow ? 'snow' : 'dirt', { rough: 1, color: snow ? 0xffffff : 0xb8a898 }), spoil: T('dirt', { rough: 1, color: 0x8c847c }), boat_b: P(0x5a88b8), boat_r: P(0xb85a44), boat_g: P(0x5a9a68), boat_w: P(0xe8e2d4), boat_in: T('floor_wood', { color: 0xd8b890 }),
+    dust: P(0xb39a78), ice: P(0xdcecff, { rough: .2, metal: .1 }), flags: T('pave', { color: snow ? 0xe8ecf2 : 0xc8c4bc }), path: T('path', { rough: 1, color: snow ? 0xe8ecf2 : 0xffffff }), soil: T(snow ? 'snow' : 'dirt', { rough: 1, color: snow ? 0xe6e9ef : 0xb8a898 }), spoil: T('dirt', { rough: 1, color: 0x8c847c }), boat_b: P(0x5a88b8), boat_r: P(0xb85a44), boat_g: P(0x5a9a68), boat_w: P(0xe8e2d4), boat_in: T('floor_wood', { color: 0xd8b890 }),
     net: (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#5a4a3a'; for (let i = 0; i < 32; i += 4) { g.fillRect(i, 0, 1, 32); g.fillRect(0, i, 32, 1); }
       const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return seeThrough(new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide, roughness: 1 }), false, false); })(),
   };
@@ -295,7 +305,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const cornerOf = (x, y, cx, cz) => { const f = flatAt(x, y); return f === f ? f : hn(cx, cz); };
   const hAt = (px, pz) => { const f = flatAt(Math.floor(px), Math.floor(pz)); return f === f ? f : hnF(px, pz); };
   const scene = new THREE.Scene();
-  const sky = day ? 0xa9c4dc : 0x0e1428; scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 18, 40);
+  const sky = day ? (HAUNT ? 0x8e9a98 : 0xa9c4dc) : HAUNT ? 0x0a1014 : 0x0e1428; scene.background = new THREE.Color(sky); scene.fog = HAUNT ? new THREE.Fog(sky, 11, 28) : new THREE.Fog(sky, 18, 40);
   const Mt = mats(day, season), Bk = Buckets(), { quad, quadF, tri, cube, geo, V, group } = Bk;
   if (LAKE && !Mt.lakeWater) { Mt.lakeWater = Mt.water.clone(); if (season !== 'winter') { Mt.lakeWater.color.setHex(0x6f9c80); Mt.lakeWater.roughness = .05; } }
   // open water off a city of our own day: bright under the sky, not the deep green of a pond (a black Lake Michigan, 2026-12-26)
@@ -427,6 +437,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (t === 'snowdust') { const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ map: tex('m/snowpatch'), alphaTest: .5, roughness: .9 })); m.receiveShadow = true; scene.add(m); continue; }
     const mat = XG[t] && !snow ? XG[t] : t === 'sea' ? (Mt.openWater && !snow ? Mt.openWater : LAKE ? Mt.lakeWater : Mt.water) : t === 'water' ? (snow ? new THREE.MeshStandardMaterial({ color: 0xc8d8e8, roughness: .3, metalness: .1 }) : Mt.water) : new THREE.MeshStandardMaterial({ map: tex('m/' + (t === 'snowdust' ? 'snow' : TEXF[t] || t)), roughness: t === 'pave' ? .75 : .95, color: groundTint[t] ?? 0xffffff, transparent: over, opacity: t === 'snowdust' ? .55 : 1, alphaTest: t === 'leaves_fall' ? .5 : 0, depthWrite: !over });
     const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true; scene.add(m); }
+  // past the map's open sides the land goes on: a frame of the outer ground out to the fog, so a camera near an edge (the
+  // party comes in at the gate) never shows the grey void under the town (panel 2027-01-01, every setting)
+  { const ot = snow ? 'snowfull' : GT.out || 'grass', F = 40, geos = [];
+    for (const [x0, z0, x1, z1, sd] of [[-F, -F, MW + F, 0, 'n'], [-F, MH, MW + F, MH + F, 's'], [-F, 0, 0, MH, 'w'], [MW, 0, MW + F, MH, 'e']]) { if (EB?.[sd]?.exists) continue;
+      const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, -.02, (z0 + z1) / 2);
+      const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, -p.getZ(i) / 4); geos.push(g); }
+    if (geos.length) { const mat = ot === 'snowfull' ? new THREE.MeshStandardMaterial({ map: tex('m/snow'), roughness: .9 }) : XG[ot] && !snow ? XG[ot] : new THREE.MeshStandardMaterial({ map: tex('m/' + (TEXF[ot] || ot)), roughness: .95, color: groundTint[ot] ?? 0xffffff });
+      const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true; scene.add(m); } }
   // a modern street's painted line: one dash after another down its middle, the way the street runs (the owner, 2026-12-26:
   // they were part of the asphalt's picture, so they ran north to south everywhere, wherever that picture fell)
   if (XK?.name === 'modern' && !snow) { const ROADK = new Set(['main', 'street', 'road', 'bridge']), is = (x, y) => ROADK.has(at(x, y)), LANEK = new Set(['lane', 'alley']), beside = (x, y) => LANEK.has(at(x, y)), geos = [], gox = P.ox ?? 0, goy = P.oy ?? 0;
@@ -644,7 +662,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // a village of the old world builds low (fantasy panel r8 2026-12-31: three-storey town houses on the green), and the eastern house is one or two storeys under its roof (eastern panels r6-r8)
     if ((!XK && (P.rank | 0) === 0) || XK?.paper) st = Math.min(st, 2);
     if (!XK && (P.rank | 0) === 0 && !isInn) st = Math.min(st, L.street === 'square' ? (L.id % 2 ? 2 : 1) : (L.id % 4 === 0 ? 2 : 1));   // a village of cottages, the odd two-storey house on the green (fantasy panels r24-r30 2026-12-31: tall two-storey boxes)
-    if (XK?.paper && (P.rank | 0) === 0 && L.id % 3 && !isInn) st = 1;   // an eastern village is mostly single-storey houses round their courts (eastern panel r9 2026-12-31: houses too tall)
+    if (XK?.paper && (P.rank | 0) === 0 && L.id % 3 && !isInn) st = 1;
+    if (XK?.name === 'western') st = Math.min(st, (P.rank | 0) >= 2 ? 3 : 2);   // a frontier town: one and two storeys of frame, a three-storey hotel at most   // an eastern village is mostly single-storey houses round their courts (eastern panel r9 2026-12-31: houses too tall)
     if (XK?.stack && L.f !== 'N') st = L.f === 'S' && L.y + L.d < P.ey + 2 ? Math.min(9, st + 2 + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 3 : 1) + (L.id % 3)) : Math.min(5, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // towers on the rows facing south north of the market (behind their street from the camera, a skyline over the square), mid-rises elsewhere   // cyber stacks: a storey or two over the town's own height
     if (XK?.paper && !isInn) st = Math.min(st, (P.rank | 0) === 0 ? 1 : L.street === 'main' || L.street === 'square' ? 2 : (L.id % 3 === 0 ? 2 : 1));   /* eastern houses are one storey, shophouses on the main street two (eastern panels r20-r30 2026-12-31: houses too tall) */
     // cyber (panels 2026-12-31): height follows the centre: towers by the market, mid-rises past it, low sprawl at the edge
@@ -998,8 +1017,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (XK?.paper) {   // an eastern roof: the slope sags (concave) and the eaves sweep up toward the corners
         const em = (p0, p1, p2, p3) => { quad(roofTex(rk), p0, p1, p2, p3, 64, 64, 0, 0); const dn = V(0, -.03, 0); quad('beam', p1.clone().add(dn), p0.clone().add(dn), p3.clone().add(dn), p2.clone().add(dn), 32, 32); };   // and the soffit under it, seen where the eaves sweep up
         const vwF = (front - fo) / (mid - fo), vwB = (bo - D) / (bo - mid);
-        sweptSlope(em, P3(a0, fo, eave - dropF), P3(a1, fo, eave - dropF), P3(a1, mid, ry), P3(a0, mid, ry), { vw: vwF });
-        sweptSlope(em, P3(a1, bo, eave - dropF), P3(a0, bo, eave - dropF), P3(a0, mid, ry), P3(a1, mid, ry), { vw: vwB });
+        sweptSlope(em, P3(a0, fo, eave - dropF), P3(a1, fo, eave - dropF), P3(a1, mid, ry), P3(a0, mid, ry), { vw: vwF, lift: XK.lift });
+        sweptSlope(em, P3(a1, bo, eave - dropF), P3(a0, bo, eave - dropF), P3(a0, mid, ry), P3(a1, mid, ry), { vw: vwB, lift: XK.lift });
       } else {
       quad(roofTex(rk), P3(a0, fo, eave - dropF), P3(a1, fo, eave - dropF), P3(a1, mid, ry), P3(a0, mid, ry), 64, 64, 0, 0);
       quad(roofTex(rk), P3(a1, bo, eave - dropF), P3(a0, bo, eave - dropF), P3(a0, mid, ry), P3(a1, mid, ry), 64, 64, 0, 0); }
@@ -1051,6 +1070,12 @@ function* raiseWorld(spec, day, season, arriveAt) {
       else if ((hasC || L.dist === 'rich' || L.dist === 'ware' || XK?.name === 'twenties') && (!XK || XK.name === 'twenties')) { group(() => { const ca = hasC ? (r() < .5 ? .45 : W - .45) : (L.id % 2 ? .45 : W - .45), cd = mid + (hasC ? (r() < .5 ? .3 : -.1) : .3); lbox(L.dist === 'craft' || XK?.name === 'twenties' ? 'brick' : 'stone', ca - .2, cd - .16, ry - .6, ca + .2, cd + .16, ry + .55, 32, 32, 'b');
         lbox('stone', ca - .25, cd - .21, ry + .55, ca + .25, cd + .21, ry + .63, 32, 32, ''); lbox('dark', ca - .12, cd - .08, ry + .631, ca + .12, cd + .08, ry + .632, 16, 16, '');
         HS.chim = [ca, cd]; houseInfo.push({ smoke: P3(ca, cd, ry + .7) }); }); }
+      // a frontier street's false front (western, polish r2 2027-01-01: the walk-in town read as gabled cottages): a square board front stands up past the roof, a cornice on top and the painted sign band across it
+      if (XK?.name === 'western' && /^(main|street|square|lane)$/.test(L.street || '') && ((P.rank | 0) >= 1 || HS.shop || HS.inn) && L.id % 5 !== 2) group(() => { const top = ry + .3 + (L.id % 3) * .12, step = L.id % 4 === 1 && W >= 2;
+        lbox(wallK, -.04, front - .07, eave - .02, W + .04, front, step ? top - .3 : top, 64, 64, '');
+        if (step) lbox(wallK, W * .25, front - .07, top - .3, W * .75, front, top, 64, 64, '');
+        lbox('wood', -.08, front - .16, (step ? top - .3 : top), W + .08, front + .02, (step ? top - .3 : top) + .08, 32, 32, ''); if (step) lbox('wood', W * .25 - .04, front - .16, top, W * .75 + .04, front + .02, top + .08, 32, 32, '');
+        lbox(L.id % 2 ? 'plaster_white' : 'shutter_g', W * .12, front - .09, eave + .12, W * .88, front - .06, eave + .42, 32, 32, ''); });
       houseInfo.push({ id: L.id, top: ry });
     } else {
       // gable facing the street: ridge runs from front to back; the gable wall is the front, stepped or plain
@@ -1077,7 +1102,20 @@ function* raiseWorld(spec, day, season, arriveAt) {
       win('f', mid + (timber ? .32 : 0), eave + .25, .34, .5, topJ);
       lbox('beam', mid - .05, front - .5, ry - .45, mid + .05, front, ry - .35, 32, 32, '');
       if ((r() < .7 || L.dist === 'rich' || L.dist === 'ware') && !XK) { const cd = D * .65; lbox('stone', W - .45, cd - .16, eave + rise * .45, W - .05, cd + .16, ry + .5, 32, 32, 'b'); lbox('stone', W - .5, cd - .21, ry + .5, W, cd + .21, ry + .58, 32, 32, ''); HS.chim = [W - .25, cd]; houseInfo.push({ smoke: P3(W - .25, cd, ry + .65) }); }
+      // a frontier street's false front (western, polish r2 2027-01-01: the walk-in town read as gabled cottages): a square board front stands up past the roof, a cornice on top and the painted sign band across it
+      if (XK?.name === 'western' && /^(main|street|square|lane)$/.test(L.street || '') && ((P.rank | 0) >= 1 || HS.shop || HS.inn) && L.id % 5 !== 2) group(() => { const top = ry + .3 + (L.id % 3) * .12, step = L.id % 4 === 1 && W >= 2;
+        lbox(wallK, -.04, front - .07, eave - .02, W + .04, front, step ? top - .3 : top, 64, 64, '');
+        if (step) lbox(wallK, W * .25, front - .07, top - .3, W * .75, front, top, 64, 64, '');
+        lbox('wood', -.08, front - .16, (step ? top - .3 : top), W + .08, front + .02, (step ? top - .3 : top) + .08, 32, 32, ''); if (step) lbox('wood', W * .25 - .04, front - .16, top, W * .75 + .04, front + .02, top + .08, 32, 32, '');
+        lbox(L.id % 2 ? 'plaster_white' : 'shutter_g', W * .12, front - .09, eave + .12, W * .88, front - .06, eave + .42, 32, 32, ''); });
       houseInfo.push({ id: L.id, top: ry });
+    }
+    // a frontier store's false front: a tall flat board over the street face that hides the roof, with a cornice along its top
+    if (XK?.name === 'western' && (isShop || L.street === 'main' || L.street === 'square')) {
+      const top = eave + (gableFront ? Math.min(1.7, W * .62) : Math.min(1.5, (D + topJ) * .5)) + .3 + (L.id % 3) * .15, fz = -topJ;
+      lbox(wallK, -.02, fz - .07, eave - .05, W + .02, fz - .01, top, 32, 32, '');
+      lbox('beam', -.12, fz - .2, top, W + .12, fz - .01, top + .12, 32, 32, ''); lbox('beam', -.12, fz - .14, eave - .12, W + .12, fz - .01, eave - .04, 32, 32, '');
+      if (L.id % 2) lbox('beam', W * .3, fz - .12, top + .12, W * .7, fz - .02, top + .4, 32, 32, '');   // a raised crest over the middle
     }
     // snow on sills and roofs is the roof material swap; autumn adds nothing to houses
   }
@@ -1402,7 +1440,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // and a hall's or church's door keeps a wider space clear before it (modern panel r11 2027-01-01: a market stall blocked the town hall door)
   const civDoors = P.BLDS ? P.BLDS.flatMap((b) => (b.doors || []).filter((d) => !d.water)) : [], nearDoor = (x, z, r0) => HOUSES.some((h) => h.door && Math.hypot(h.door[0] - x, h.door[1] - z) < r0) || civDoors.some((d) => Math.hypot(d.x + .5 - x, d.y + .5 - z) < r0 + 1.2);   // nothing solid stands in front of a door
   // a setting's own stand-ins for the medieval props: hydroponic columns for trees (space), dead trees (scrap), canisters and drums for barrels, no carts in the hab or the stacks
-  const kitProp = (name, seed) => { const K = XK?.name; if (!K || K === 'eastern' || (K === 'twenties' && name !== 'vehicle') || (K === 'modern' && name !== 'barrel' && name !== 'crate_sacks' && name !== 'vehicle' && name !== 'cart')) return null; if (name === 'cart') name = 'vehicle'; const g = new THREE.Group(), add = (k, geo2, x2 = 0, y2 = 0, z2 = 0, rz = 0, ry = 0) => { const m = new THREE.Mesh(geo2, Mt[k] || Mt.stone); m.position.set(x2, y2, z2); m.rotation.set(0, ry, rz); g.add(m); return m; };
+  const kitProp = (name, seed) => { const K = XK?.name; if (!K || K === 'eastern' || (K === 'twenties' && (name !== 'vehicle' || VICT)) || (K === 'modern' && name !== 'barrel' && name !== 'crate_sacks' && name !== 'vehicle' && name !== 'cart')) return null; if (name === 'cart') name = 'vehicle'; const g = new THREE.Group(), add = (k, geo2, x2 = 0, y2 = 0, z2 = 0, rz = 0, ry = 0) => { const m = new THREE.Mesh(geo2, Mt[k] || Mt.stone); m.position.set(x2, y2, z2); m.rotation.set(0, ry, rz); g.add(m); return m; };
     const rr = rngOf((seed | 0) * 31 + 7);
     if (name === 'tree' && K === 'space') { add('plant', new THREE.CylinderGeometry(.42, .48, .5, 12), 0, .25); add('stained', new THREE.CylinderGeometry(.36, .36, 1.6, 12, 1, true), 0, 1.3); add('fl_g', new THREE.SphereGeometry(.3, 8, 6), 0, .85); add('fl_g', new THREE.SphereGeometry(.26, 8, 6), 0, 1.35); add('fl_g', new THREE.SphereGeometry(.2, 8, 6), 0, 1.8);
       add('plant', new THREE.CylinderGeometry(.42, .42, .14, 12), 0, 2.15); add('lamp', new THREE.TorusGeometry(.38, .03, 4, 16).rotateX(Math.PI / 2), 0, 2.1); g.userData.fp = { w: 1, d: 1 }; return g; }
@@ -1583,14 +1621,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
         const wd = fw ? .4 : .08, x0 = dx > 0 ? x + 1 - wd : x, x1 = dx < 0 ? x + wd : x + 1, z0 = dy > 0 ? y + 1 - wd : y, z1 = dy < 0 ? y + wd : y + 1;
         if (fw) { cube('flags', dx ? x0 : x, 0, dy ? z0 : y, dx ? x1 : x + 1, .07, dy ? z1 : y + 1, 32, 32, ''); const kx0 = dx > 0 ? x0 : dx < 0 ? x1 - .05 : x, kx1 = dx > 0 ? x0 + .05 : dx < 0 ? x1 : x + 1, kz0 = dy > 0 ? z0 : dy < 0 ? z1 - .05 : y, kz1 = dy > 0 ? z0 + .05 : dy < 0 ? z1 : y + 1; cube('stone', kx0, 0, kz0, kx1, .1, kz1, 32, 32, ''); }
         else cube('stone', dx ? x0 : x, 0, dy ? z0 : y, dx ? x1 : x + 1, .1, dy ? z1 : y + 1, 32, 32, ''); } } }
-  const lamp = (x, z) => { if (XK && XK.roof !== 'pitch' && !XK.gaslamp) { group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.9, z + .05, 16, 16, ''); cube('iron', x - .1, 0, z - .1, x + .1, .3, z + .1, 16, 16, '');
+  const lamp = (x, z) => { if (XK?.doorLit) return; if (XK && XK.roof !== 'pitch' && !XK.gaslamp) { group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.9, z + .05, 16, 16, ''); cube('iron', x - .1, 0, z - .1, x + .1, .3, z + .1, 16, 16, '');
       cube('iron', x - .04, 2.82, z - .5, x + .04, 2.9, z + .04, 16, 16, ''); cube('lamp', x - .1, 2.74, z - .62, x + .1, 2.84, z - .32, 16, 16, ''); if (XK.neon) cube('neon_cloth_teal', x - .055, 1.2, z - .055, x + .055, 2.2, z + .055, 16, 16, ''); });
     addLight(x, 2.6, z - .45, day ? 0 : 4.2, 7.5, XK.lampC ?? 0xfff0d8, 2); solids.push([x - .1, z - .1, x + .1, z + .1]); return; }
     if (XK && !XK.gaslamp) { group(() => { cube('beam', x - .06, 0, z - .06, x + .06, 2.5, z + .06, 16, 16, ''); cube('beam', x - .05, 2.38, z - .45, x + .05, 2.46, z + .06, 16, 16, '');   // a timber post and arm with a red paper lantern
         cube('lamp', x - .14, 1.84, z - .58, x + .14, 2.28, z - .3, 16, 16, ''); cube('beam', x - .1, 2.28, z - .54, x + .1, 2.34, z - .34, 16, 16, ''); cube('beam', x - .1, 1.78, z - .54, x + .1, 1.84, z - .34, 16, 16, ''); });
       addLight(x, 2.0, z - .44, day ? 0 : 4.2, 7.5, XK.lampC ?? 0xff6a40, 2); solids.push([x - .08, z - .08, x + .08, z + .08]); return; }
     // the medieval town (fantasy panel r3 2026-12-31: a post lantern is a 19th-century fitting): a fire basket on an iron stand, and none on a village green
-    if (!XK) { return;   // (fantasy panel r7 2026-12-31: the fire baskets still read as street lamps from above; a medieval street is lit by door lanterns only)
+    if (!XK || XK.doorLit) { return;   // (fantasy panel r7 2026-12-31: the fire baskets still read as street lamps from above; a medieval street is lit by door lanterns only)
        group(() => { for (const [a, b] of [[-1, -1], [1, -1], [0, 1]]) { const m = new THREE.Matrix4().makeRotationX(b * .12).premultiply(new THREE.Matrix4().makeRotationZ(-a * .12)).setPosition(x + a * .1, .55, z + b * .1); geo('iron', new THREE.CylinderGeometry(.018, .022, 1.1, 5), m); }
         geo('iron', new THREE.CylinderGeometry(.2, .1, .18, 8, 1, true), new THREE.Matrix4().makeTranslation(x, 1.16, z)); geo('lamp', new THREE.CylinderGeometry(.16, .1, .12, 8), new THREE.Matrix4().makeTranslation(x, 1.18, z)); });
       addLight(x, 1.5, z, day ? 0 : 4.2, 7.5, 0xffa050, 2); solids.push([x - .15, z - .15, x + .15, z + .15]); return; }
@@ -1644,7 +1682,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       const name = WHAT[put.length % WHAT.length], g = worded(name, k); g.position.set(x, hAt(x, z), z); g.rotation.y = (k % 5 - 2) * .3; g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(g); put.push([x, z]); solids.push([x - .22, z - .2, x + .22, z + .2]); if (!day && name === 'turnip_lantern') addLight(x + .16, 1.32, z + .1, 3.4, 6, 0xffa850, 1); } }
   const notWalk = (x, y) => !WALKK.has(at(x, y)) || at(x, y) === 'yard';
   if (P.rank >= 1) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y);
-    if (!XK) continue;   // fantasy panel r4 2026-12-31: no free-standing lights along medieval streets, only fire baskets on the square
+    if (!XK || XK.doorLit) continue;   // fantasy panel r4 2026-12-31: no free-standing lights along medieval streets, only fire baskets on the square
     if (Math.hypot(x - (P.mx ?? MW / 2), y - (P.ey ?? MH / 2)) > ((P.rank | 0) === 0 ? 11 : 20) && !/^(cyber|space)$/.test(XK?.name || '')) continue;
     { let hs = 0; for (let dy = -3; dy <= 3 && !hs; dy++) for (let dx = -3; dx <= 3; dx++) { const q = at(x + dx, y + dy); if (q === 'lot' || q === 'bld' || q === 'square') { hs = 1; break; } } if (!hs && !/^(cyber|space)$/.test(XK?.name || '')) continue; }   // and never past the last house on a street (1920s panel 5 2027-01-01: lamps standing in the fields by the church)
     // lamps stop where the houses stop (1920s rewrite panel 4 2027-01-01: lines of lamps across the meadows)
@@ -1663,8 +1701,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     else if (P.green && P.green(x, y)) { if (x % 3 === 1 && y % 3 === 1 && r() < .85 && !g2NoTree(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => P.green(x + dx, y + dy))) treeCells.push([x, y, 1]); }
     // open garden ground behind the houses, out of reach of any of them, is an orchard in rows (1920s panel r9 2026-12-31: empty walled lawns at the map edges)
     else if (k === 'yard' && (!XK || XK.name === 'twenties' || XK.name === 'modern') && x % 3 === 1 && y % 3 === 1 && nb && !g2NoTree(x, y) && (() => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const i2 = I(x + dx, y + dy); if (x + dx >= 0 && y + dy >= 0 && x + dx < MW && y + dy < MH && lotId[i2] >= 0 && !dropLot.has(lotId[i2])) return false; } return true; })()) treeCells.push([x, y, 1]);
-    else if ((k === 'yard' || k === 'yardC') && nb && r() < (k === 'yardC' ? .14 : .22) * (XK?.name === 'space' ? .2 : XK?.neon ? .08 : 1) && !g2NoTree(x, y)) treeCells.push([x, y]);
-    if (k === 'out' && XK?.name !== 'space' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([dx, dy]) => at(x + dx, y + dy) === 'out' || at(x + dx, y + dy) === 'field') && r() < (XK?.name === 'cyber' ? 0 : .07)) treeCells.push([x, y]); }
+    else if ((k === 'yard' || k === 'yardC') && nb && r() < (k === 'yardC' ? .14 : .22) * (XK?.name === 'space' ? .2 : XK?.neon ? .08 : XK?.name === 'western' ? .25 : 1) && !g2NoTree(x, y)) treeCells.push([x, y]);
+    if (k === 'out' && XK?.name !== 'space' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([dx, dy]) => at(x + dx, y + dy) === 'out' || at(x + dx, y + dy) === 'field') && r() < (XK?.name === 'cyber' ? 0 : XK?.name === 'western' ? .015 : .07)) treeCells.push([x, y]); }
   for (const [x, y, orch] of treeCells) { if (XK?.name === 'space') break;   // (space panel r7 2026-12-31: a lone hydroponic column on bare plating reads as a stray tank)
     if (treeCells.some(([a, b]) => (a !== x || b !== y) && Math.abs(a - x) + Math.abs(b - y) < 2 && a * 100 + b < x * 100 + y)) continue;
     const t = place('tree', x + .5, y + .5, r() * 6, orch ? .58 + r() * .14 : .85 + r() * .3, true, x * 7 + y); if (t) treeObjs.push([x, y, t]); }
@@ -1755,6 +1793,15 @@ function* raiseWorld(spec, day, season, arriveAt) {
         if (at(x, y + 1) === 'yard' && pairOn(ownL(x, y), ownL(x, y + 1), vil ? .85 : 1)) wall(x, y + .93, x + 1, y + 1.07);
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && ownL(x, y) >= 0 && (x * 3 + y * 5) % 6 !== 0) wall(dx > 0 ? x + .88 : x, dy > 0 ? y + .88 : y, dx < 0 ? x + .12 : x + 1, dy < 0 ? y + .12 : y + 1);
         continue; }
+      if (XK?.fence === 'bamboo') { // Samurai Japan (polish r2 2027-01-01: walled Chinese courts): gardens behind low open bamboo fences (yotsume-gaki), posts and three rails, a gap for the gate
+        const LANE = new Set(['street', 'main', 'lane', 'alley', 'road']), fence0 = (x0, z0, x1, z1) => { const along = x1 - x0 > z1 - z0, len = along ? x1 - x0 : z1 - z0;
+          for (let t = 0; t <= len + .01; t += .5) { const px = along ? x0 + t : (x0 + x1) / 2, pz = along ? (z0 + z1) / 2 : z0 + t; cube('bamboo', px - .03, 0, pz - .03, px + .03, 1, pz + .03, 16, 16, ''); }
+          for (const h of [.3, .6, .9]) cube('bamboo', along ? x0 : (x0 + x1) / 2 - .02, h, along ? (z0 + z1) / 2 - .02 : z0, along ? x1 : (x0 + x1) / 2 + .02, h + .04, along ? (z0 + z1) / 2 + .02 : z1, 16, 16, ''); solids.push([x0, z0, x1, z1]); },
+          fence = (a, b, c, d) => segAdd(a, b, c, d, () => fence0(a, b, c, d));
+        if (at(x + 1, y) === 'yard' && pairOn(ownL(x, y), ownL(x + 1, y), .7)) fence(x + .97, y, x + 1.03, y + 1);
+        if (at(x, y + 1) === 'yard' && pairOn(ownL(x, y), ownL(x, y + 1), .7)) fence(x, y + .97, x + 1, y + 1.03);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && ownL(x, y) >= 0 && (x * 3 + y * 5) % 4 !== 0) fence(dx > 0 ? x + .94 : x, dy > 0 ? y + .94 : y, dx < 0 ? x + .06 : x + 1, dy < 0 ? y + .06 : y + 1);
+        continue; }
       if (XK?.paper) { // eastern (panel 2026-12-31): yards are courts behind blank walls, lime plaster under a tiled coping, not paling fences;
         // walls on the lines between houses' courts and along the lanes, a gap every few cells for a court gate
         const LANE = new Set(['street', 'main', 'lane', 'alley', 'road']), wall = (x0, z0, x1, z1) => { cube('plaster_cream', x0, 0, z0, x1, 1.75, z1, 32, 32, ''); cube('roof_slate', x0 - .06, 1.75, z0 - .06, x1 + .06, 1.9, z1 + .06, 32, 32, ''); solids.push([x0, z0, x1, z1]); };
@@ -1810,7 +1857,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // cars drawn up round the edge of the square, and in the 1920s bicycles against the shop fronts (1920s and modern panels r7 2026-12-31: no car or bicycle at either market)
   if (XK && (XK.name === 'twenties' || XK.name === 'modern')) { const rq = rngOf(seed * 29 + 5), edge = [], HARDK = new Set(['lot', 'bld']);
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (at(x, y) !== 'square') continue; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => HARDK.has(at(x + dx, y + dy))); if (nb) edge.push([x, y, nb, rq()]); }
-    edge.sort((a, b) => a[3] - b[3]); let cars2 = 0, bikes = 0; const spots = [], maxC = XK.name === 'twenties' ? 3 : 0, maxB = XK.name === 'twenties' ? 4 : 0;
+    edge.sort((a, b) => a[3] - b[3]); let cars2 = 0, bikes = 0; const spots = [], maxC = XK.name === 'twenties' && !VICT ? 3 : 0, maxB = XK.name === 'twenties' ? 4 : 0;
     for (const [x, y, [dx, dy]] of edge) { if (cars2 >= maxC && bikes >= maxB) break; const along = dy !== 0, near = (cx, cz, m) => spots.some(([a, b]) => Math.hypot(a - cx, b - cz) < m) || stallSpots.some(([a, b]) => Math.hypot(a - cx, b - cz) < 2.4) || nearDoor(cx, cz, 1.3) || Math.hypot(cx - P.start[0] - .5, cz - P.start[1] - .5) < 2.5 || P.BLDS.some((b) => b.monument && Math.hypot(b.x0 + (b.W || 1) / 2 - cx, b.y0 + (b.H || 1) / 2 - cz) < 2.6);   // never on the memorial's steps (1920s panel r9)
       if (bikes < maxB && rq() < .5) { const cx = x + .5 + dx * .38, cz = y + .5 + dy * .38; if (near(cx, cz, 1.6) || solids.some((q) => cx + .5 > q[0] && cx - .5 < q[2] && cz + .5 > q[1] && cz - .5 < q[3])) continue;
         group(() => { for (const t of [-.32, .32]) geo('dark', new THREE.TorusGeometry(.2, .025, 4, 12).rotateY(along ? 0 : Math.PI / 2), new THREE.Matrix4().makeTranslation(cx + (along ? t : 0), .22, cz + (along ? 0 : t)));
@@ -2503,7 +2550,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
 
   yield;
   // ---------- light ----------
-  const sun = new THREE.DirectionalLight(day ? 0xffe6c0 : 0x8aa0f0, day ? 3.4 : 1.25);
+  const sun = new THREE.DirectionalLight(day ? (HAUNT ? 0xd8d6cc : 0xffe6c0) : 0x8aa0f0, day ? (HAUNT ? 2.1 : 3.4) : HAUNT ? .9 : 1.25);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 50 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(sun); scene.add(sun.target);
   scene.add(new THREE.HemisphereLight(day ? 0xcfe0f8 : 0x6c7898, day ? 0x5a4a38 : 0x1c2238, day ? 1.25 : XK ? 2.6 : 1.35));   // (a setting's dark flat roofs fill the view by a north door: at the old light nothing but black showed, Sonnet cyberpunk playtest, 2026-12-24)
@@ -2530,7 +2577,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     pool.forEach((pl, i) => { const o = i < SHADOWED ? slot[i] : rest[i - SHADOWED]; if (!o) { pl.intensity = 0; pl.userData.base = 0; pl.userData.lamp = null; return; }
       const moved = pl.userData.lamp !== o.L; pl.userData.lamp = o.L;
       pl.position.set(o.L.x, o.L.y, o.L.z); pl.color.setHex(o.L.color); pl.distance = o.L.dist; if (pl.castShadow && moved) { pl.shadow.camera.far = Math.max(1.5, o.L.dist); pl.shadow.camera.updateProjectionMatrix(); pl.shadow.needsUpdate = true; } pl.userData.base = o.L.power; pl.userData.seed = (o.L.x * 13.1 + o.L.z * 7.7) % 6.28; }); };
-  const partyLight = new THREE.PointLight(0xffe2c0, day ? .6 : 1.6, 4.2, 1.6); scene.add(partyLight);
+  const partyLight = new THREE.PointLight(0xffe2c0, day ? (S.season === 'winter' ? .15 : .6) : 1.6, 4.2, 1.6);   // on fresh snow by day the party's light made a white blotch round them (space playtest 2027-01-02) scene.add(partyLight);
 
   yield;
   // ---------- walking ----------
@@ -2763,8 +2810,15 @@ function* raiseWorld(spec, day, season, arriveAt) {
       const pl = PL.find((q) => q.hid === id); for (const q of [...here, ...due]) if (q.brief) q.doing = pl?.kind === 'shop' ? 'shopping' : pl?.kind === 'inn' ? 'tavern' : pl?.kind === 'temple' ? 'pray' : 'visit';
       if (pl?.kind === 'school' || pl?.kind === 'temple') { const pupils = here.filter((q) => q.doing === 'lessons'), clerk = here.find((q) => q.staff); if (clerk && pupils.length) clerk.doing = 'lessons'; }
       return { here, due }; };
+    // the customers of one of the party's own businesses (they keep no rounds of their own there): townsfolk who are out
+    // and about, the same ones each visit of a day, with the business's hired hands behind the counter
+    const visitors = (h, count, doing, hands = 0) => { if (!F3 || !(count + hands)) return null; const key = [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, seed | 0), here = [], used = new Set();
+      const pickOne = (k) => { for (let t = 0; t < n; t++) { const i = (key + (k + t) * 7919) % n; if (used.has(i) || P_role[i] === 2 || st[i] === ST_IN) continue; used.add(i); return i; } return -1; };
+      for (let k = 0; k < hands; k++) { const i = pickOne(k); if (i >= 0) here.push({ i, who: F3.who(i), seed: seed * 977 + i, kid: false, job: k ? 'clerk' : 'keeper', doing: 'work', staff: true, lives: false, brief: false }); }
+      for (let k = 0; k < count; k++) { const i = pickOne(hands + k); if (i >= 0) here.push({ i, who: F3.who(i), seed: seed * 977 + i, kid: false, job: P_job[i], doing, staff: false, lives: false, brief: false }); }
+      return { here, due: [] }; };
     const stats = () => { const o = {}; for (let i = 0; i < n; i++) { const k = (plan[i]?.doing ?? '?') + (st[i] === ST_IN ? '' : st[i] === ST_WALK ? ':walk' : ':out'); o[k] = (o[k] ?? 0) + 1; } return o; };
-    return { inside, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
+    return { inside, visitors, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
   })();
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
@@ -2773,7 +2827,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
 
 // ---------- camera and post (as the dungeon walk) ----------
 const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
-let composer, gtao, bloom, tilts = [], insetPx = 0;
+let composer, gtao, bloom, tilts = [], insetPx = 0, heatPass = null;
+const heatU = { uHeat: { value: 0 }, uT: { value: 0 } };   // heat shimmer (a heat wave), set each frame by wxTick
 const vs = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
 function makeComposer(scene) {
   const w = hostW(), h = hostH();
@@ -2783,6 +2838,12 @@ function makeComposer(scene) {
   gtao = new GTAOPass(scene, cam, w, h); gtao.updateGtaoMaterial({ radius: .35, distanceExponent: 1, thickness: .25, scale: 1.1 }); seeThrough(gtao.normalMaterial); if (has3dFolk(FOLK)) rigNormals(gtao); gtao.normalMaterial.side = THREE.DoubleSide; gtao.blendIntensity = .8; gtao.enabled = S.hq; composer.addPass(gtao);
   { const orig = gtao.render.bind(gtao); gtao.render = (...a) => { const fx = world ? world.puffs : []; fx.forEach((s) => (s.visible = false)); orig(...a); fx.forEach((s) => (s.visible = true)); }; }
   composer.addPass(bloom = new UnrealBloomPass(new THREE.Vector2(w, h), .4, .4, .85)); setBloom();
+  // heat shimmer: rows of the picture shifted sideways by whole pixels, wavering, strongest low in the view
+  heatPass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, ...heatU }, vertexShader: vs,
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uHeat, uT; uniform vec2 res; varying vec2 vUv;
+    void main(){ vec2 uv = vUv; float row = floor(vUv.y * res.y / 3.), w = sin(row * .9 + uT * 5.) + .6 * sin(row * .37 - uT * 3.1);
+      uv.x += floor(w * uHeat * (1.4 - vUv.y) + .5) / res.x; gl_FragColor = texture2D(tDiffuse, uv); }` });
+  heatPass.uniforms.uHeat = heatU.uHeat; heatPass.uniforms.uT = heatU.uT; heatPass.enabled = false; composer.addPass(heatPass);
   const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, dir: { value: dir }, focus: { value: .55 }, band: { value: .36 }, amount: { value: 2.6 * Math.min(1, w / 1600) + .8 } }, vertexShader: vs,
     fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; uniform vec2 dir; uniform float focus, band, amount; varying vec2 vUv;
     void main(){ float dy = vUv.y - focus; float b = dy < 0. ? band * 1.55 : band; float d = max(0., abs(dy) - b) / (0.5 - b); float r = amount * d * d;
@@ -2793,7 +2854,9 @@ function makeComposer(scene) {
   composer.addPass(new OutputPass());
   composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: vs,
     fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
-      c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5; gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
+      c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5;${HAUNT ? `
+      float g = dot(c, vec3(.299,.587,.114)); c = mix(vec3(g), c, .45) * vec3(.94,1.,.98); c = pow(c, vec3(1.1)) * .93 + vec3(.03,.035,.04);` : DERELICT ? `
+      float g = dot(c, vec3(.299,.587,.114)); c = mix(vec3(g) * vec3(1.05,.95,.95), c, .5); c = pow(c, vec3(1.15));` : ''} gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
 }
 const setBloom = () => { bloom.strength = S.day ? .18 : .4; bloom.threshold = S.day ? .97 : .85; };
 function resize() { renderer.setSize(hostW(), hostH()); cam.aspect = hostW() / hostH(); cam.fov = hostW() < hostH() ? 44 : 30; frame(); if (world) makeComposer(IN ? IN.I.scene : MS); }
@@ -2819,13 +2882,15 @@ const doorKey = (h) => h.gen2 ? 'b' + h.bid : h.plot != null ? 'p' + h.plot : h.
 const venueAt = (h) => h.owned || h.empty ? null : venues.get(doorKey(h)) ?? null;
 // What the party's company has here: rooms (door key -> { kind, stations }) for the buildings it owns, and the pieces it
 // keeps out of doors (its carts and stalls on the square, its fields on open ground).
-let company = { rooms: new Map(), pieces: [] }, fieldMap = null;   // fieldMap: the map of a large town its fields are on
-const readCompany = (c) => { fieldMap = null; company = { rooms: new Map(c?.rooms || []), pieces: [...(c?.pieces || [])].filter((k) => COMPANY_PIECES[k]).slice(0, 12) }; };
+let company = { rooms: new Map(), pieces: [] }, fieldMap = null, penMap = new Map();   // penMap: the map each pen went on (by its place in the list), the first with room for it   // fieldMap: the map of a large town its fields are on
+/** Build mode: each room of a building the party owns takes the use and name the player chose (building-layout.ts). */
+function nameRooms(pl, layout) { for (const F of pl?.floors || []) for (const r of F.rooms || []) { const ch = layout?.rooms?.[`${F.f}:${r.id}`]; r.label = ch?.name || null; r.use = ch?.use || null; } }
+const readCompany = (c) => { fieldMap = null; penMap = new Map(); company = { rooms: new Map(c?.rooms || []), pieces: [...(c?.pieces || [])].filter((k) => COMPANY_PIECES[k.split('|')[0]]).slice(0, 16) }; };   // a pen's piece is 'pen|sheep,goat': the pen, then the animals shown in it
 readCompany(opts.company);
 const ROOMS = { storefront: { kind: 'shopfloor', room: 'Shop floor' }, workshop: { kind: 'workshop' }, warehouse: { kind: 'depot' } };
 // a business the company runs there is furnished as that trade's house in this setting (a bar, a bakery, a garage), where a venue plan has one
 // the trade's words where the setting's own name for it has a plan of its own elsewhere (a medieval "Tavern" is an inn's word), else a plain word that has one
-const roomsAt = (h) => { const c = h.owned ? company.rooms.get(doorKey(h)) : null; if (!c) return null; const trade = c.business ? venueOf(c.business, opts.kit || null) ?? companyTradeRoom(c.trade, opts.kit || null, kitPeriod()) : null; return trade ? { ...trade, stations: c.stations || [] } : ROOMS[c.kind] ? { ...ROOMS[c.kind], stations: c.stations || [] } : null; };
+const roomsAt = (h) => { const c = h.owned ? company.rooms.get(doorKey(h)) : null; if (!c) return null; const trade = c.business ? venueOf(c.business, opts.kit || null) ?? companyTradeRoom(c.trade, opts.kit || null, kitPeriod()) : null; return trade ? { ...trade, stations: c.stations || [], ...(c.trade === 'bathhouse' ? { bought: c.baths || [], sizes: c.bathSizes || {}, bathFor: c.bathFor || {} } : {}) } : ROOMS[c.kind] ? { ...ROOMS[c.kind], stations: c.stations || [] } : null; };
 // Those the story has before the party (the ones its last turn had speak): they stand by the leader once the party has
 // come to rest, face it while it is near, and stay there until the story goes on. (Sonnet wuxia playtest, 2026-12-25: the
 // people the player was talking to were nowhere to be seen in the town.)
@@ -2854,7 +2919,7 @@ function tickGuests(H, walk, dt) { H.guests ??= []; if (!guests.list.length && !
     C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i + 5), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); }); }
 function turnGuest(C, to, k) { const dx = to.x - C.pos.x, dy = to.y - C.pos.y; C.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; if (C.body) { const by = Math.atan2(dx, dy) - C.body.turn; C.body.turn += Math.atan2(Math.sin(by), Math.cos(by)) * k; } }
 /** The one of them the party stands by. */
-function guestNear(H, walk, r = 1.75) { const L = walk?.lead?.pos; let best = null, bd = r; for (const C of H?.guests || []) { if (IN && C.f !== walk.f) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = C; } } return best && { kind: 'guest', name: best.name }; }
+function guestNear(H, walk, r = 1.75) { const L = walk?.lead?.pos; let best = null, bd = r; for (const C of [...(H?.guests || []), ...(H?.staff || [])]) { if (IN && C.f !== walk.f) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = C; } } return best && { kind: 'guest', name: best.name }; }
 function dressVenues(W) {
   if (W.fronts) { W.fronts.traverse((o) => o.geometry?.dispose?.()); W.fronts.removeFromParent(); W.fronts = null; }
   if (!venues.size && !company.rooms.size) return;
@@ -2867,25 +2932,30 @@ function dressVenues(W) {
   if (!all.children.length) return; W.fronts = new THREE.Group(); mergeStill(all, W.fronts); W.root.add(W.fronts); }
 function dressCompany(W) {
   if (W.goods) { W.goods.traverse((o) => o.geometry?.dispose?.()); W.goods.removeFromParent(); W.goods = null; for (const b of W.goodsBox) { const i = W.solids.indexOf(b); if (i >= 0) W.solids.splice(i, 1); } for (const c of W.goodsCell) W.blockedCell.delete(c); }
+  if (W.herds) { W.herds.traverse((o) => o.geometry?.dispose?.()); W.herds.removeFromParent(); W.herds = null; }
   W.goodsAt = []; W.goodsBox = []; W.goodsCell = []; if (!company.pieces.length) return;
   // in a town of several maps the carts and stalls stand on the market's own; fields too, else on the first map found with open ground
   const T = MULTI() ? townNow() : null, core = !T || cellAtG(W.gx, W.gy) === T.core, key = wkey(W.gx, W.gy);
   const g = W.P.g, at = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH ? null : g[W.I(x, y)]), stalls = W.stalls || [], doors = [...(W.P.HOUSES || []), ...(W.P.BENTRY || []), W.P.CHURCH, W.P.GUILD].filter((h) => h?.door).map((h) => h.door), trees = new Set((W.treeCells || []).map(([x, y]) => W.I(x, y)));
   const mid = stalls.length ? [stalls.reduce((n, q) => n + q[0], 0) / stalls.length, stalls.reduce((n, q) => n + q[1], 0) / stalls.length] : [MW / 2, MH / 2], lead = W === world && W.lead ? W.lead.pos : null;
   // the free ground of a kind nearest the market: level, clear of doors, stalls, trees and whatever else stands there
-  const spot = (kinds, w, d, gap, room = 1) => { let best = null, bs = 1e9; for (let y = 1; y + d < MH; y++) for (let x = 1; x + w < MW; x++) { const cx = x + w / 2, cy = y + d / 2, far = Math.hypot(cx - mid[0], cy - mid[1]) + (w > 3 && [1, 2, 3].some((k) => at(Math.floor(cx), y + d - 1 + k) === 'lot') ? 24 : 0); if (far >= bs) continue; let ok = true, lo = 1e9, hi = -1e9;
-      for (let j = 0; j < d && ok; j++) for (let i = 0; i < w && ok; i++) { const q = W.I(x + i, y + j), e = W.hAt(x + i + .5, y + j + .5); lo = Math.min(lo, e); hi = Math.max(hi, e); ok = kinds.includes(at(x + i, y + j)) && !W.blockedCell.has(q) && !trees.has(q) && hi - lo < .3; }
+  const spot = (kinds, w, d, gap, room = 1, near = null, tg = 0, flat = .3) => { let best = null, bs = 1e9, c0 = near || mid; for (let y = 1; y + d < MH; y++) for (let x = 1; x + w < MW; x++) { const cx = x + w / 2, cy = y + d / 2, far = Math.hypot(cx - c0[0], cy - c0[1]) + (w > 3 && [1, 2, 3].some((k) => at(Math.floor(cx), y + d - 1 + k) === 'lot') ? 24 : 0); if (far >= bs) continue; let ok = true, lo = 1e9, hi = -1e9;
+      for (let j = 0; j < d && ok; j++) for (let i = 0; i < w && ok; i++) { const q = W.I(x + i, y + j), e = W.hAt(x + i + .5, y + j + .5); lo = Math.min(lo, e); hi = Math.max(hi, e); ok = kinds.includes(at(x + i, y + j)) && !W.blockedCell.has(q) && !trees.has(q) && hi - lo < flat; }
+      for (let j = -tg; j < d + tg * 3 && ok; j++) for (let i = -tg; i < w + tg && ok; i++) if ((i < 0 || j < 0 || i >= w || j >= d) && trees.has(W.I(Math.max(0, Math.min(MW - 1, x + i)), Math.max(0, Math.min(MH - 1, y + j))))) ok = false;   // a pen keeps clear of the trees' crowns, and of any between it and the camera
       if (!ok || W.solids.some((b) => x - gap < b[2] && x + w + gap > b[0] && y - gap < b[3] && y + d + gap > b[1])) continue;
       if (doors.some((q) => q[0] > x - 1.3 && q[0] < x + w + 1.3 && q[1] > y - 1.3 && q[1] < y + d + 1.6) || stalls.some((q) => Math.abs(q[0] - cx) < w / 2 + 1.3 * room && Math.abs(q[1] - cy) < d / 2 + 1.1 * room) || W.goodsAt.some((q) => Math.abs(q.x - cx) < (w + q.w) / 2 + .6 * room && Math.abs(q.z - cy) < (d + q.d) / 2 + .8 * room) || (lead && lead.x > x - .4 && lead.x < x + w + .4 && lead.y > y - .4 && lead.y < y + d + .4)) continue;
-      best = [cx, cy, lo]; bs = far; } return best; };
+      best = [cx, cy, flat > .3 ? (lo + hi) / 2 - .05 : lo]; bs = far; } return best; };
   const all = new THREE.Group();
-  for (const kind of company.pieces) { if (kind === 'field' ? fieldMap !== null && fieldMap !== key : !core) continue;
-    const [w, d] = COMPANY_PIECES[kind], at2 = kind === 'field' ? spot(['field', 'out'], w, d, .1) ?? spot(['yard'], w, d, .1) : spot(['square'], w, d, .25) ?? spot(['square', 'main'], w, d, 0, .45) ?? spot(['square', 'main', 'street', 'yard', 'out', 'field'], w, d, 0, .45); if (!at2) continue; if (kind === 'field') fieldMap = key;
+  const herds = new THREE.Group(); let penN = 0, farm = null;
+  for (const [n, piece] of company.pieces.entries()) { const [kind, kept = ''] = piece.split('|'), pen = PEN_KINDS.has(kind); if (pen ? penMap.has(n) && penMap.get(n) !== key : kind === 'field' ? fieldMap !== null && fieldMap !== key : !core) continue;
+    const [w, d] = COMPANY_PIECES[kind], at2 = pen ? spot(['out', 'yard', 'field'], w, d, .7, 1, farm, 1) ?? spot(['out', 'yard', 'field', 'lot'], w, d, .45, 1, farm) ?? spot(['out', 'yard', 'field', 'lot'], w, d, .3, .5) ?? spot(['out', 'yard', 'field', 'lot', 'green'], w, d, 0, .4) ?? spot(['out', 'yard', 'field', 'lot', 'green'], w, d, .3, .4, farm, 0, .55) ?? spot(['out', 'yard', 'field', 'lot', 'green', 'cliff'], w, d, 0, .1, null, 0, .8) : kind === 'field' ? spot(['field', 'out'], w, d, .1) ?? spot(['yard'], w, d, .1) : spot(['square'], w, d, .25) ?? spot(['square', 'main'], w, d, 0, .45) ?? spot(['square', 'main', 'street', 'yard', 'out', 'field'], w, d, 0, .45); if (!at2) continue; if (kind === 'field') fieldMap = key; if (pen) penMap.set(n, key); if (pen || kind === 'field') farm ??= [at2[0], at2[1]];   // the pens gather by the first of the farm's pieces
     const [x, z, y] = at2, q = companyPiece(kind, { kit: opts.kit || null, townKit: opts.townKit || null, day: S.day }); q.position.set(x, y, z); all.add(q); W.goodsAt.push({ kind, x, z, w, d });
+    if (pen && kept) { const h = penAnimals(kind, kept.split(','), ((W.gx || 0) * 31 + (W.gy || 0) * 7 + penN++ * 17 + 3) | 0); h.position.set(x, y, z); herds.add(h); }
     // a cart or stall is solid, and folk walk round it; a field may be walked into
-    if (kind !== 'field') { const b = [x - 1.1, z - .65, x + 1.1, z + .6]; W.solids.push(b); W.goodsBox.push(b); for (let cy = Math.floor(b[1]); cy <= Math.floor(b[3]); cy++) for (let cx = Math.floor(b[0]); cx <= Math.floor(b[2]); cx++) { const c = W.I(cx, cy); if (!W.blockedCell.has(c)) { W.blockedCell.add(c); W.goodsCell.push(c); } } } }
+    if (kind !== 'field') { const b = pen ? [x - w / 2 + .1, z - d / 2 + .1, x + w / 2 - .1, z + d / 2 - .1] : [x - 1.1, z - .65, x + 1.1, z + .6]; W.solids.push(b); W.goodsBox.push(b); for (let cy = Math.floor(b[1]); cy <= Math.floor(b[3]); cy++) for (let cx = Math.floor(b[0]); cx <= Math.floor(b[2]); cx++) { const c = W.I(cx, cy); if (!W.blockedCell.has(c)) { W.blockedCell.add(c); W.goodsCell.push(c); } } } }
   W.goods = new THREE.Group(); mergeStill(all, W.goods); const glass = []; all.traverse((o) => { if (o.isMesh) glass.push(o); }); for (const o of glass) W.goods.attach(o);   // the dome's glass is not joined
-  W.root.add(W.goods); }
+  if (opts.debug) { (window.__goodsBy ??= {})[key] = W.goodsAt.map((q) => ({ ...q, X: (W.gx ?? AC.x) * MW + q.x, Y: (W.gy ?? AC.y) * MH + q.z })); window.__goods = Object.values(window.__goodsBy).flat(); }   // review stills: where the company's pieces went
+  W.root.add(W.goods); if (herds.children.length) { W.herds = herds; W.root.add(herds); } }
 // Pieces a maker put down in the town (WorldTown.pieces): a prop's name, where in town-wide cells and how it is turned.
 let pieces = [...(opts.pieces || [])]; const unread = new Set();
 /** The models the pieces need that no scene has read yet: true once any came. */
@@ -2962,7 +3032,7 @@ function linkWalk(W) { W.ext.fn = !MULTI() ? null : (x, y) => { const dx = x < 0
 /** Morning and nightfall: the maps change over one at a time, the party's own first, each raised a little a frame while
  *  the old one still shows (rebuilding them all at once held the picture for a second, and the streets beside vanished). */
 // a sealed habitat has no sun over it: it is lit by its own lamps at every hour (space playtest 2027-01-01: Halimara lit like a sunny open day)
-function isDayHour(h) { return !opts.habitat && h >= 6 && h < 20; }
+function isDayHour(h) { return !DERELICT && !opts.habitat && h >= 6 && h < 20; }
 function turnDay() { S.day = !S.day; save(); scheduleRing(); }
 /** Puts a map raised anew where the party's own is, everyone and the camera where they were. */
 function swapIn(N) {
@@ -3220,6 +3290,7 @@ const doorInfo = (h) => ({ key: doorKey(h), label: names.get(doorKey(h)) || NM(h
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it
 // brings, rain, snow, hail or dust falling round the party, lightning in a storm, and fewer people out in it ----------
 // dim: light (tone exposure); sun: how much of the sun (and its shadows) gets through; fogN/fogF: how near the fog closes in; tint/tm: the sky and fog colour it turns to, and how far;
+// near: how far in front of the party a haze already starts (fog, blizzard, sandstorm), so it is hazy up close too;
 // p/n: what falls and how much of it; fall: its speed; wind: how hard it drives across; indoors: the share of people who stay in
 const WXT = {
   clear: { dim: 1, sun: 1, fogN: 1, fogF: 1, indoors: 0 },
@@ -3227,22 +3298,22 @@ const WXT = {
   overcast: { dim: .86, sun: .25, fogN: .82, fogF: .82, tint: 0x99a1ab, tm: .55, indoors: .1 },
   rain: { dim: .8, sun: .18, fogN: .7, fogF: .72, tint: 0x8a929c, tm: .6, p: 'rain', n: 2200, fall: 13, wind: .6, indoors: .55 },
   heavy_rain: { dim: .72, sun: .12, fogN: .5, fogF: .58, tint: 0x78808a, tm: .7, p: 'rain', n: 3800, fall: 15, wind: 1.2, indoors: .8 },
-  storm: { dim: .62, sun: .08, fogN: .45, fogF: .52, tint: 0x5c6472, tm: .75, p: 'rain', n: 4200, fall: 16, wind: 3, flash: true, indoors: .9 },
+  storm: { dim: .5, sun: .05, fogN: .42, fogF: .5, tint: 0x464e5e, tm: .82, p: 'rain', n: 4600, fall: 17, wind: 7, flash: true, indoors: .9 },
   snow: { dim: .95, sun: .35, fogN: .7, fogF: .72, tint: 0xd6dbe2, tm: .55, p: 'snow', n: 2400, fall: 1.1, wind: .4, indoors: .4 },
-  blizzard: { dim: .88, sun: .15, fogN: .25, fogF: .36, tint: 0xe2e6ec, tm: .85, p: 'snow', n: 5000, fall: 2.4, wind: 5, indoors: .85 },
-  fog: { dim: .9, sun: .3, fogN: .02, fogF: .17, tint: 0xc6cace, tm: .8, indoors: .2 },
-  wind: { dim: 1, sun: 1, fogN: 1, fogF: 1, p: 'leaf', n: 140, fall: .7, wind: 3.5, indoors: .15 },
+  blizzard: { dim: .88, sun: .15, fogN: .25, fogF: .36, near: 5, tint: 0xe2e6ec, tm: .85, p: 'snow', n: 5000, fall: 2.4, wind: 5, indoors: .85 },
+  fog: { dim: .9, sun: .3, fogN: .02, fogF: .17, near: 7, tint: 0xc6cace, tm: .8, indoors: .2 },
+  wind: { dim: 1, sun: 1, fogN: 1, fogF: 1, p: 'leaf', n: 450, fall: .7, wind: 3.5, indoors: .15 },
   hail: { dim: .75, sun: .15, fogN: .62, fogF: .66, tint: 0x8a929c, tm: .6, p: 'hail', n: 2200, fall: 11, wind: .8, indoors: .85 },
-  sandstorm: { dim: .8, sun: .3, fogN: .22, fogF: .38, tint: 0xc4a274, tm: .85, p: 'dust', n: 3400, fall: .4, wind: 7, indoors: .85 },
-  heat_wave: { dim: 1.06, sun: 1.1, fogN: .9, fogF: 1, tint: 0xf2e2c2, tm: .25, indoors: .35 },
+  sandstorm: { dim: .74, sun: .12, fogN: .04, fogF: .22, near: 7, tint: 0xb89464, tm: .9, p: 'dust', n: 6500, fall: .4, wind: 9, indoors: .85 },
+  heat_wave: { dim: 1.08, sun: 1.1, fogN: .75, fogF: .9, tint: 0xf4dcb0, tm: .4, heat: 1, indoors: .35 },
   // space weather (owner, 2027-01-01) reaches a station or a sealed dome only through its hull: flickering lights and arcs in
   // an ion storm, an amber alert pulsing through a flare, a green one under radiation, the deck shaking as debris strikes
   // flicker: lamps dip now and then; pulse: an alert colour the light swells toward and back; shake: how hard the view jolts
   ion_storm: { space: true, dim: .95, sun: .85, fogN: 1, fogF: 1, tint: 0x8a9cff, tm: .08, flash: true, flicker: 1, indoors: .4 },
-  solar_flare: { space: true, dim: 1.03, sun: 1.05, fogN: 1, fogF: 1, tint: 0xffc890, tm: .08, pulse: 0xffb020, indoors: .6 },
+  solar_flare: { space: true, dim: 1.03, sun: 1.05, fogN: 1, fogF: 1, tint: 0xffc890, tm: .1, pulse: 0xff9a10, lampK: 3.5, indoors: .6 },
   debris_shower: { space: true, dim: .97, sun: .9, fogN: 1, fogF: 1, shake: .07, p: 'grit', n: 700, fall: 1.2, wind: .2, indoors: .35 },
   radiation: { space: true, dim: 1, sun: 1, fogN: 1, fogF: 1, pulse: 0x40ff70, indoors: .7 },
-  nebula_surge: { space: true, dim: .98, sun: .85, fogN: .55, fogF: .7, tint: 0xb070ff, tm: .35, indoors: .15 },
+  nebula_surge: { space: true, dim: .98, sun: .85, fogN: .55, fogF: .7, tint: 0xc048d8, tm: .35, band: [200, 80, 220], indoors: .15 },
   gravity_lensing: { space: true, dim: 1, sun: 1, fogN: 1, fogF: 1, tint: 0xc0b8ff, tm: .08, indoors: .05 },
 };
 let WX = WXT.clear, wxKind = '', wxP = null, wxFlash = 0, wxNext = 3, wxLamp = 1, wxAlert = 0, wxSpike = false, wxDip = 0, wxDipNext = 1, wxShake = 0, wxShakeNext = 4;
@@ -3254,22 +3325,41 @@ function wxMake(kind, n) { const box = [28, 12, 24], line = kind === 'rain', bas
   for (let i = 0; i < n * 3; i += 3) { base[i] = Math.random() * box[0]; base[i + 1] = Math.random() * box[1]; base[i + 2] = Math.random() * box[2]; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const obj = line ? new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xd4dcea, transparent: true, opacity: .62, depthWrite: false }))
-    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xbf9a68, leaf: 0x7a8a3a, grit: 0x9aa0a8 }[kind], size: { snow: .15, hail: .07, dust: .07, leaf: .14, grit: .05 }[kind], transparent: true, opacity: kind === 'dust' ? .45 : kind === 'grit' ? .7 : .92, depthWrite: false }));
+    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xa88252, leaf: 0xc0a044, grit: 0xd0a878 }[kind], size: { snow: .15, hail: .1, dust: .1, leaf: .2, grit: .09 }[kind], transparent: true, opacity: kind === 'dust' ? .62 : kind === 'grit' ? .85 : .92, depthWrite: false }));
   obj.frustumCulled = false; obj.renderOrder = 5; MS.add(obj); return { kind, n, obj, base, box, line }; }
+// lightning: a jagged pixel bolt from the sky to the ground somewhere ahead of the party with each storm flash
+let wxBolt = null, wxBoltHold = false;
+window.__wxBolt = () => { if (world) { wxStrike(world, world.lead); wxBoltHold = true; } };   // review stills: a bolt that stays lit
+function wxStrike(W, L) {
+  if (!wxBolt) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(5000 * 3), 3));
+    const core = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xf4f8ff, size: 3, sizeAttenuation: false, depthWrite: false, fog: false }));
+    const glow = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8fa8ff, size: 8, sizeAttenuation: false, transparent: true, opacity: .45, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+    core.frustumCulled = glow.frustumCulled = false; core.renderOrder = 9; glow.renderOrder = 8; core.visible = glow.visible = false; MS.add(glow, core); wxBolt = { g, core, glow }; }
+  const a = wxBolt.g.attributes.position.array, x0 = L.pos.x + (Math.random() < .5 ? -1 : 1) * (3 + Math.random() * 6), z0 = L.pos.y - 4 - Math.random() * 5, gy = W.hAt(x0, z0); let n = 0;
+  const run = (x, y, z, toY, branch) => { while (y > toY && n < 5000) { const ny = y - (.3 + Math.random() * .8), nx = x + (Math.random() - .5) * 1.6, nz = z + (Math.random() - .5) * .4, k = Math.ceil(Math.hypot(y - ny, nx - x) / .015);
+    for (let i = 0; i < k && n < 5000; i++, n++) { const f = i / k; a.set([x + (nx - x) * f, y + (ny - y) * f, z + (nz - z) * f], n * 3); }
+    if (branch && Math.random() < .2) run(nx, ny, nz, ny - 1.5 - Math.random() * 3, false); x = nx; y = ny; z = nz; } };
+  run(x0, W.camY + 10, z0, gy, true); wxBolt.g.setDrawRange(0, n); wxBolt.g.attributes.position.needsUpdate = true; }
 // alert beacons: a small hard-edged light on each nearby lamp post that pulses the alert colour (amber in a flare, green
 // under radiation) and blinks cyan-white with an ion storm's spikes; hidden in any other weather
 let beaconTex = null;
 const beacons = [];
 function wxBeacons(W) {
   // the edge of the view washes with the alert colour as it pulses, and flicks cyan-white with an ion storm's spikes
-  { const c = wxSpike ? [191, 232, 255] : WX.pulse ? [wxPulse.r, wxPulse.g, wxPulse.b].map((v) => Math.round(v * 255)) : null;
-    const o = wxSpike ? .4 : WX.pulse ? .45 + wxAlert * .55 : 0;
-    if (c) alertGlow.style.background = `radial-gradient(ellipse at center, rgba(${c},0) 45%, rgba(${c},.6) 100%)`;
+  // drawn in hard bands, like the pixel art under it, never a soft airbrushed falloff
+  { const c = wxSpike ? [191, 232, 255] : WX.pulse ? [wxPulse.r, wxPulse.g, wxPulse.b].map((v) => Math.round(v * 255)) : WX.band || null;
+    const o = wxSpike ? .4 : WX.pulse ? .45 + wxAlert * .55 : WX.band ? .8 + .2 * Math.sin(clock * .7) : 0;
+    const bg = !c ? '' : !wxSpike && !WX.pulse
+      // a nebula surge: the gas banked over the deck in stepped layers from the top of the view
+      ? `linear-gradient(to bottom, rgba(${c},.34) 0 10%, rgba(${c},.22) 10% 20%, rgba(${c},.12) 20% 31%, rgba(${c},.05) 31% 42%, rgba(${c},0) 42%)`
+      // an alert: a stepped frame round the edge of the view, two hard bands deep
+      : ['top', 'bottom', 'left', 'right'].map((d) => `linear-gradient(to ${d}, rgba(${c},.5) 0 1.6vmin, rgba(${c},.22) 1.6vmin 3.6vmin, rgba(${c},0) 3.6vmin)`).join(',');
+    if (bg && alertGlow.dataset.bg !== bg) { alertGlow.style.background = bg; alertGlow.dataset.bg = bg; }
     alertGlow.style.opacity = o.toFixed(2); }
   const on = wxAlert > 0 || wxSpike || (WX.pulse && wxKind);
   if (!on && !beacons.some((b) => b.visible)) return;
   if (!beaconTex) { const n = 16, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d');
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.hypot(x + .5 - n / 2, y + .5 - n / 2) / (n / 2); if (r > 1) continue; g.fillStyle = `rgba(255,255,255,${r < .35 ? 1 : r < .7 ? .55 : .2})`; g.fillRect(x, y, 1, 1); }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.hypot(x + .5 - n / 2, y + .5 - n / 2) / (n / 2); if (r > 1) continue; const a = r < .3 ? 1 : r < .5 ? .6 : r > .72 && r < .9 ? .35 : 0; if (!a) continue; g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x, y, 1, 1); }
     beaconTex = new THREE.CanvasTexture(c); beaconTex.magFilter = THREE.NearestFilter; beaconTex.colorSpace = THREE.SRGBColorSpace; }
   const L = W.lead.pos, near = (W.lamps || []).filter((o) => o.power > 0 && Math.abs(o.x - L.x) < 16 && Math.abs(o.z - L.y) < 14).slice(0, 40);
   for (let i = 0; i < Math.max(near.length, beacons.length); i++) {
@@ -3291,10 +3381,14 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   const alert = WX.pulse ? .5 + .5 * Math.sin(clock * 2.6) : 0;
   if (WX.pulse) { wxPulse.setHex(WX.pulse); wxSky.lerp(wxPulse, alert * .06); fog.color.lerp(wxPulse, alert * .06); }
   MS.background = wxSky;
-  { const d0 = 13 * zEff; fog.near = d0 + (fog.near - d0) * WX.fogN; fog.far = d0 + (fog.far - d0) * WX.fogF; }   // measured past the party, never in front of it
+  { const d0 = 13 * zEff; fog.near = d0 + (fog.near - d0) * WX.fogN - (WX.near || 0); fog.far = d0 + (fog.far - d0) * WX.fogF; }   // measured past the party; only a thick haze (near) starts in front of it
   if (W.sun.userData.i0 === undefined) W.sun.userData.i0 = W.sun.intensity; W.sun.intensity = W.sun.userData.i0 * (day ? WX.sun : 1);
+  // no hard sun shadows under cloud (space playtest 2027-01-01: an ice colony under cloud cast crisp noon shadows)
+  if (W.sun.userData.sh0 === undefined) W.sun.userData.sh0 = W.sun.castShadow; W.sun.castShadow = W.sun.userData.sh0 && !(day && WX.sun <= .55);
   let ex = day ? WX.dim : 1 - (1 - WX.dim) * .5;
-  if (WX.flash) { wxNext -= dt; if (wxNext <= 0) { wxFlash = .16; wxNext = 3 + Math.random() * 9; } if (wxFlash > 0) { wxFlash -= dt; ex *= 1 + 2.6 * Math.max(0, wxFlash) / .16; } }
+  if (day && S.season === 'winter' && WX.sun > .55) ex *= .78;   // fresh snow under a clear noon sun glared white over the figures (space playtest 2027-01-02)
+  if (heatPass) { heatU.uHeat.value = WX.heat && day ? 1 : 0; heatU.uT.value = clock; heatPass.enabled = heatU.uHeat.value > 0; }
+  if (WX.flash) { wxNext -= dt; if (wxNext <= 0) { wxFlash = .16; wxNext = 3 + Math.random() * 9; if (!WX.space) wxStrike(W, L); } if (wxFlash > 0) { wxFlash -= dt; ex *= 1 + 2.6 * Math.max(0, wxFlash) / .16; } }
   if (WX.pulse) ex *= 1 + .02 * alert;
   wxAlert = WX.pulse ? alert : 0;
   // space weather lights the deck itself: the sun's colour turns toward the storm's tint and swells with an alert
@@ -3307,12 +3401,14 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   // debris striking the hull: the view jolts for half a second every few seconds
   if (WX.shake) { wxShakeNext -= dt; if (wxShakeNext <= 0) { wxShake = .5; wxShakeNext = 2 + Math.random() * 6; }
     if (wxShake > 0) { wxShake -= dt; wxLamp = Math.min(wxLamp, .5 + Math.random() * .5); const k = WX.shake * wxShake * 2; cam.position.x += (Math.random() - .5) * k; cam.position.y += (Math.random() - .5) * k; } }
+  if (wxBolt) { const on = wxFlash > .04 || wxBoltHold; wxBolt.core.visible = wxBolt.glow.visible = on; }
   if (!wxP) return; const { n, base, box, line } = wxP, a = wxP.obj.geometry.attributes.position.array, fall = WX.fall, wind = WX.wind || 0;
   const ox = L.pos.x - box[0] / 2, oy = W.camY - 1, oz = L.pos.y - box[2] + 6, t = clock, leaf = wxP.kind === 'leaf';
   for (let i = 0, j = 0; i < n * 3; i += 3) { const ph = base[i] * 1.7 + base[i + 2];
     const y = ((base[i + 1] - fall * t) % box[1] + box[1]) % box[1], x = ((base[i] + wind * t + (leaf || wxP.kind === 'snow' ? Math.sin(t * 1.3 + ph) * .35 : 0)) % box[0] + box[0]) % box[0], z = base[i + 2];
-    const X = ox + x, Y = oy + (leaf ? y * .35 : y), Z = oz + z;
-    a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .04; a[j++] = Y - .6; a[j++] = Z; } }
+    // hail lands on the ground (about the party's height) and bounces up once before it goes
+    const Y = wxP.kind === 'hail' ? oy + 1 + (y >= .45 ? y - .45 : (.45 - y) * .8) : oy + (leaf ? y * .35 : y), X = ox + x, Z = oz + z;
+    a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .6 / fall; a[j++] = Y + .6; a[j++] = Z; } }   // the streak trails up-wind, so a storm's rain slants
   wxP.obj.geometry.attributes.position.needsUpdate = true; }
 function tick(dt, force) {
   if (world && !IN && !ED) promptOutdoors();
@@ -3371,7 +3467,7 @@ function tick(dt, force) {
     pl.intensity = pl.userData.base * wxLamp * (1 + .06 * Math.sin(clock * 9 + pl.userData.seed) + .03 * Math.sin(clock * 23 + pl.userData.seed * 2));
     // space weather: the station's lamps turn into alert lights (amber in a flare, green under radiation) or spike cyan-white in an ion storm
     pl.color.setHex(pl.userData.lamp?.color ?? 0xffffff);
-    if (wxAlert > 0) { pl.color.lerp(wxPulse, .85); pl.intensity = Math.max(pl.intensity, pl.userData.base) * (1 + wxAlert * 2.5); }
+    if (wxAlert > 0) { pl.color.lerp(wxPulse, WX.lampK ? 1 : .85); pl.intensity = Math.max(pl.intensity, pl.userData.base) * (1 + wxAlert * (WX.lampK || 2.5)); }
     if (wxSpike) { pl.color.setHex(0xbfe8ff); pl.intensity = pl.userData.base * 3; }
   }
   for (const s of W.puffs) { const t = (clock * .18 + s.userData.ph) % 1; s.position.set(s.userData.base.x + t * .5, s.userData.base.y + t * 1.6, s.userData.base.z - t * .2); s.scale.setScalar(.25 + t * .45); s.material.opacity = .26 * Math.sin(t * Math.PI); }
@@ -3510,8 +3606,32 @@ function planOf(name, o) { return PLANNERS[(name === 'parish' && !(XK && XK.name
 /** The people of the building the party is in, at this hour. */
 function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(IN.folk.group); IN.folk = null; IN.hour = S.hour;
   if (lived.has(doorKey(IN.h))) return;   // the story says who is in its own houses: strangers sat about a murdered professor's study
-  const list = world.crowd?.inside?.(IN.h); if (!list || !(list.here.length + list.due.length)) return;
-  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones }); }
+  for (const C of [...(IN.staff || [])]) dropStaff(C);
+  const own = IN.h?.owned ? company.rooms.get(doorKey(IN.h)) : null, staff = own?.trade && OWN_BUSY(S.hour) > 0 ? (own.staff || []).filter((m) => m?.sheet && !guests.list.some((g) => g.name === m.name)).slice(0, 6) : [];
+  const list = (world.crowd?.inside?.(IN.h) ?? ownCustomers(IN.h)) || (staff.length ? { here: [], due: [] } : null); if (!list || !(list.here.length + list.due.length + staff.length)) return;
+  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones, keep: staff.map((m) => m.job) });
+  placeStaff(staff, IN.folk.kept || [], own?.trade); }
+/** The company's own people working the business: drawn as their own figures at the counter, the stove or the door, where
+ *  E speaks to them like anyone the story names. Whoever finds no such spot stands on some free bit of floor. */
+/** what a company member does at their post, by the business's trade: a life skill's work loop (work.js) or a plain doing */
+const CRAFT_AT = { tavern: 'cooking', food: 'cooking', bathhouse: 'cooking', brewery: 'cooking', apothecary: 'medicine', smithy: 'smithing', outfitter: 'tailoring', enchanter: 'enchanting' };
+const staffJob = (job, trade, at) => (job === 'guard' ? 'armsfold' : job === 'cook' && at?.kind !== 'floor' ? CRAFT_AT[trade] ?? 'trading' : 'trading');
+function placeStaff(staff, kept, trade) { IN.staff = []; const W = IN.W, free = (IN.folk?.spots || []).filter((s) => s.f === 0 && s.kind === 'floor' && s.busy < 0);
+  staff.forEach((m, k) => { const at = kept[k] ?? free.shift(); if (!at) return; if (!kept[k]) at.busy = 1e9;
+    const C = Object.assign(W.figure(), { name: m.name, staffAt: at }); setFigureSheet(C, m.sheet); C.pos.set(at.x, at.z); C.last.copy(C.pos); C.f = at.f; IN.staff.push(C); if (C.body) C.body.job = staffJob(m.job, trade, at);
+    const turn = m.job === 'guard' ? 0 : at.turn; turnGuest(C, { x: at.x + Math.sin(turn) * 9, y: at.z + Math.cos(turn) * 9 }, 1); }); }   // a guard watches the street door
+function dropStaff(C) { IN.staff.splice(IN.staff.indexOf(C), 1); if (C.staffAt) C.staffAt.busy = -1; C.m.removeFromParent(); C.sh.removeFromParent(); dropFigure(C); C.m.geometry.dispose(); C.m.material.dispose(); C.sh.geometry.dispose(); C.sh.material.dispose(); }
+function tickStaff(dt) { const W = IN.W; (IN.staff || []).forEach((C, i) => { C.m.visible = C.sh.visible = C.f === W.f;
+  C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i + 11), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); }); }
+/** Who is in one of the party's own businesses at this hour: a share of the customers it served on its last day open,
+ *  most at midday and in the evening, none in the small hours; its hired hands while it is open. */
+/** what customers of a trade come in to do, where it isn't eating and drinking or shopping (indoors.js wants) */
+const CUSTOMER_DOING = { bathhouse: 'bathe', gaming: 'gaming', stable: 'stable' };
+const EATERIES = new Set(['tavern', 'food', 'brewery', 'bathhouse', 'gaming', 'escort']);
+const OWN_BUSY = (h) => (h < 7 || h >= 23 ? 0 : (h >= 11.5 && h < 14) || (h >= 18 && h < 22) ? .4 : .15);
+function ownCustomers(h) { const own = h?.owned ? company.rooms.get(doorKey(h)) : null; if (!own?.trade) return null;
+  const busy = OWN_BUSY(S.hour), open = busy > 0, count = Math.min(18, Math.round((own.served || 0) * busy));
+  return world.crowd?.visitors?.(h, count, CUSTOMER_DOING[own.trade] ?? (EATERIES.has(own.trade) ? 'tavern' : 'shopping'), open ? Math.min(3, own.hands || 0) : 0) ?? null; }
 /** Who stands or sits next to the party in a room: E speaks to them. */
 function talkIndoors() { const met = guestNear(IN, IN?.W); if (met) return { ...met, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null }; const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
 const DOOR_STATE = new Map();   // per building: picked locks and doors the party left open (interior3d addLeaf)
@@ -3524,6 +3644,8 @@ function enterHouse(h, o = {}) {
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
   const hand = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = hand ? planByHand(hand, h) : v?.planner ? planOf(v.planner, { seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }) : v ? planVenue({ ...v, seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
   { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length && !hand) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
+  if (pl && h.owned) nameRooms(pl, company.rooms.get(doorKey(h))?.layout);   // build mode: the rooms' uses and names the player chose
+  if (pl && h.owned && !hand) styleBedrooms(pl, company.rooms.get(doorKey(h))?.sleepers);   // members' own rooms, dressed to their taste (room-flair.js)
   if (pl && opts.kit && !v && !hand) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   if (pl && !hand && XK?.name === 'fallen') lootPlan(pl, [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1));   // a fallen town's rooms are picked over
   // the doors inside: locked ones by what lies behind them, never in the party's own place or a place it lodges; a lock once
@@ -3533,7 +3655,7 @@ function enterHouse(h, o = {}) {
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day, unlocked, lockSkill: () => opts.lockSkill?.() ?? 0, onDoor: (ev) => opts.onDoor?.({ ...ev, building: doorInfo(h) }) });
   if (!(o.cellar && W.enterCellar())) W.enter(); $('sky').hidden = true; IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
-function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; for (const C of [...(IN.guests || [])]) dropGuest(IN, C); IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
+function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; for (const C of [...(IN.guests || [])]) dropGuest(IN, C); for (const C of [...(IN.staff || [])]) dropStaff(C); IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
   // back on the street just outside the door (or up the cellar steps beside the flaps), facing away from it
   const L = world.lead, [ix, iy] = inward(h), ax = -ix, ay = -iy, n = 1, o = fromCellar ? h.cellarAt : h.door, od = fromCellar ? .4 : .35;
   L.pos.set(o[0] + ax / n * od, o[1] + ay / n * od); L.queue = []; world.trail = []; setBeside(ax / n * .3, ay / n * .3);
@@ -3544,7 +3666,7 @@ function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellar
   opts.onExit?.(); }
 function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   if (Math.abs(((S.hour - (IN.hour ?? S.hour) + 36) % 24) - 12) > .75 && world.crowd?.inside) { world.crowd.settle(S.hour); fillRoom(); }
-  W.tick(dt, [vx, vy]); tickGuests(IN, W, dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
+  W.tick(dt, [vx, vy]); tickGuests(IN, W, dt); tickStaff(dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
   if (W.prompt) showPrompt([['stairsUp', null, 'KeyW'], ['stairsDown', null, 'KeyS']]); else if (W.hint) showPrompt([W.hint.door ? [W.picking ? 'doorPicking' : W.hint.door.locked ? 'doorLocked' : W.hint.door.open ? 'doorShut' : 'doorOpen', W.hint.door.room, W.picking ? null : 'KeyE'] : ['hatch', null, 'KeyE']]); else if (W.picking) showPrompt([['doorPicking', W.picking.D.room, null]]); else if (talkTurn()) promptTalk(talkIndoors());
   const [rn, ln] = W.roomName(), key = rn + ln; if (key !== IN.lastRoom) { IN.lastRoom = key; $('where').innerHTML = `${rn || '…'}<small>${ln}</small>`; }
   cam.position.lerp(W.camGoal(IN.zEff), force ? 1 : Math.min(1, dt * 5)); W.lookAt(cam, IN.zEff);
@@ -3561,7 +3683,7 @@ load(opts.arriveAt || null);
 if (opts.kit) preloadGLB(kitModels(opts.kit));   // the setting's furniture, fetched behind the standing town for when a door is opened
 const api = {
   S, __in, __walk, get world() { return world; }, get inside() { return IN; },
-  setHour(h, day) { if (day != null) S.dayNo = day; if (!world || IN) { S.hour = h; return; } const d = h >= 6 && h < 20; S.hour = h; if (d !== S.day) turnDay(); },
+  setHour(h, day) { if (day != null) S.dayNo = day; if (!world || IN) { S.hour = h; return; } const d = !DERELICT && h >= 6 && h < 20; S.hour = h; if (d !== S.day) turnDay(); },
   // A feast day begins or ends: the square is decked, or cleared again. A statue to the party goes up in it.
   setFeast(on, statue) { if (!!on !== S.feast || !!statue !== S.statue) { S.feast = !!on; S.statue = !!statue; if (world && !IN) load(world.lead.cell); } },
   setSiege(on) { S.siege = !!on; },
@@ -3578,7 +3700,10 @@ const api = {
   /** Which doors lead into venues the story names: door key -> the building's words. */
   setVenues(m) { readVenues(m); for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressVenues(W); },
   /** What the party's company has here: { rooms: door key -> { kind, stations }, pieces: 'cart' | 'stall' | 'field' each }. */
-  setCompany(c) { readCompany(c); for (const W of new Set([world, ...worlds.values()])) if (W?.root) { dressVenues(W); dressCompany(W); } },
+  /** The rooms of the owned building the party is in, floor by floor, for the Rooms list; null anywhere else. */
+  roomsHere() { if (!IN?.h?.owned || !IN.pl) return null; const names = IN.pl.roomNames || {};
+    return { key: doorKey(IN.h), floors: IN.pl.floors.map((F) => ({ f: F.f, rooms: (F.rooms || []).filter((r) => r.t !== 'passage' && r.t !== 'lobby' && r.t !== 'yard').map((r) => ({ key: `${F.f}:${r.id}`, kind: r.t, name: String(names[r.t] || ROOM[r.t]?.name || r.name || r.t), label: r.label || null, use: r.use || null, pieces: (F.props || []).filter((q) => q.room === r.id).map((q) => q.type) })) })) }; },
+  setCompany(c) { readCompany(c); if (IN?.h?.owned && IN.pl) nameRooms(IN.pl, company.rooms.get(doorKey(IN.h))?.layout); for (const W of new Set([world, ...worlds.values()])) if (W?.root) { dressVenues(W); dressCompany(W); } },
   /** The pieces a maker put down, drawn anew. */
   setPieces(list) { pieces = [...(list || [])]; const draw = () => { for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressPieces(W); }; draw(); void readPieces().then((more) => { if (more && !disposed) draw(); }); },
   /** For a maker (opts.editor): the building framed (its door key), and names over buildings ([{ key, name }]). */
@@ -3614,6 +3739,6 @@ const api = {
     ringGen++; if (IN) { IN.guests?.forEach(dropFigure); try { IN.W.dispose(); } catch {} IN = null; } for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world); world = null;
     composer?.dispose?.(); renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); alertGlow.remove(); host.querySelectorAll('[data-h2]').forEach((e) => e.remove()); },
 };
-if (opts.debug) window.__hd2d = api;
+if (opts.debug) { window.__hd2d = api; window.__hd2dDoors = { list: () => doorsHere().filter((q) => q?.door).map((q) => ({ key: doorKey(q), owned: !!q.owned })), enter: (key) => { const h = doorsHere().find((q) => q?.door && doorKey(q) === key); return !!(h && enterHouse(h)); }, go: (x, z) => { if (!IN) return false; for (const C of IN.W.party) { C.pos.set(x, z); C.last?.copy?.(C.pos); } return true; }, staff: () => (IN?.staff || []).map((C) => ({ name: C.name, x: +C.pos.x.toFixed(2), z: +C.pos.y.toFixed(2), kind: C.staffAt?.kind, f: C.f, png: !!C.png, body: !!C.body })) }; }   // review stills: into a building by its door key
 return api;
 }

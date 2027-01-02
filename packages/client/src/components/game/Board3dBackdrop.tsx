@@ -170,7 +170,8 @@ export function Board3dBackdrop({
   /** Handed the scene while it is up, so that the board can have its fighters act things out. */
   stage?: RefObject<Board3dApi | null>;
   /** Which fighters stand there as 3D figures now: the board hides their pictures. */
-  onFigures?: (ids: ReadonlySet<string>) => void;
+  /** who stands there as a figure, and how tall, in grown people */
+  onFigures?: (ids: ReadonlyMap<string, number>) => void;
   onFailed?: () => void;
   /** A hex board (1.893): laid out as the flat board draws it, half a hex wider, and never turned. */
   hexes?: boolean;
@@ -228,7 +229,9 @@ export function Board3dBackdrop({
     const tell = () => {
       if (api.current !== scene) return;
       const now = live.current.fighters ?? [];
-      live.current.onFigures?.(new Set(now.filter((one) => scene.figure(one.id)).map((one) => one.id)));
+      live.current.onFigures?.(
+        new Map(now.filter((one) => scene.figure(one.id)).map((one) => [one.id, scene.tall(one.id)])),
+      );
     };
     const loading = scene.fighters(list);
     if (loading) loading.then(tell, (error) => console.error("[board3d] figures", error));

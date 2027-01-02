@@ -101,7 +101,7 @@ const EXPECTED_ON_BLOCK = [
   ``,
   `- ONLY IF THE NUMBER ITSELF HAS TO DECIDE BETWEEN THREE OR MORE DIFFERENT OUTCOMES, ask for the value instead: write [skill_check: skill="Skill Name" dc="1-20"] or [dice: 3d8+2] and stop at the attempt. The engine rolls it and records it. Narrate what it meant at the start of your next turn, with the [inventory] add of anything a success made or gathered.`,
   ``,
-  `- If you write a check in none of these forms, the engine rolls and records it, and this turn ends without the outcome; narrate what the number meant at the start of your next turn.`,
+  `- If you write a check in none of these forms, the engine rolls and records it, and this turn ends without the outcome; narrate what the number meant at the start of your next turn. The result comes from the engine, never from the player: do not ask them for it, and do not offer giving it as a choice.`,
   ``,
   `- Never invent a die result, a modifier, a total, or an outcome. Never write both a branch block and a placeholder for the same check.`,
 ].join("\n");

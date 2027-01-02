@@ -43,6 +43,7 @@ import {
   tacticalHazardBrief,
   gameWorldBattlefields,
   worldSceneLike,
+  worldSceneTold,
   type CombatItemEffect,
   combatDirectorDirectedCombatantSchema,
   combatDirectorStartSchema,
@@ -63,6 +64,7 @@ import {
   loadGameInventoryItemBook,
 } from "./game-inventory.service.js";
 import { resolveCombatWeather } from "./weather.service.js";
+import { gameFightWeather } from "./world-weather.service.js";
 import { gameClockMinutes, type GameTime } from "./time.service.js";
 import { addGameLoot, planGameVictoryLoot, planMarinaraVictoryLoot } from "./game-loot.service.js";
 import { rollDieSecurely } from "./dice-rng.js";
@@ -187,6 +189,7 @@ import {
 import { loadGameWorld } from "./game-world.service.js";
 import {
   activeGamePartyCards,
+  toldAbsent,
   companyFightersAt,
   companySplitFightCards,
   gameReservesFromMetadata,
@@ -1156,9 +1159,8 @@ export function createCombatDirectorSessions(
         const committedWeather = (await createGameStateStorage(db).getLatestCommitted(input.chatId))?.weather;
         // Restores rewind the committed scene without rewinding campaign metadata.
         // Fresh starts still prefer metadata, which may be newer than the accepted scene.
-        const weatherSource = checkpointRestore
-          ? (committedWeather ?? meta.gameWeather)
-          : (meta.gameWeather ?? committedWeather);
+        const told = await gameFightWeather(db, input.chatId, meta);
+        const weatherSource = checkpointRestore ? (committedWeather ?? meta.gameWeather) : told.weather;
         // An invented sheet's open choices are filled by how it fights, so it is given its tactics now,
         // from the same unit and seed the fight would later give them from, and both read the same.
         for (const enemy of input.enemies) {
@@ -1302,7 +1304,7 @@ export function createCombatDirectorSessions(
         const environment =
           here?.scene ??
           worldSceneLike(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, input.environment) ??
-          input.environment;
+          (input.environment || worldSceneTold(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, told.place));
         // Lava, sewage or bog on the ground where the place has it (fork): a patch of it on the board.
         if (!here)
           battlefield.battlefield = tacticalHazardBrief(
@@ -1539,6 +1541,7 @@ export function createCombatDirectorSessions(
               weatherSource,
               environment,
               here ? undefined : battlefield.battlefield?.exposure,
+              told.place,
             ),
             // The setting's own elements, when its kit names them.
             ...(elements ? { elements } : {}),
@@ -1678,6 +1681,8 @@ export function createCombatDirectorSessions(
             ? {
                 away: cardNames.filter((name) => !roster.has(normalizeCharacterLookupName(name))),
                 sitsOut: cardNames.filter((name) => noncombatants.has(buildPartyNpcId(name))),
+                // (left out of the setup's party, they were put back as missing: Pathfinder playtest N100, 2027-01-01)
+                elsewhere: cardNames.filter(toldAbsent(anchor.content)),
                 idFor: (name: string) => roster.get(normalizeCharacterLookupName(name)) ?? "",
               }
             : undefined;

@@ -75,7 +75,9 @@ const skyWin = (day) => art('skywin' + day, .62, .84, (px, W, H, rnd) => { for (
 
 /** The dressing for one interior: h = the scene's helpers, kit = { name, pal } or null (medieval). */
 export function makeDressing(h, kit) {
-  const { box, cyl, plain, mat, flame, furn, SH } = h, name = kit ? kit.name : 'medieval', { jug, bowl, wd, fabric, linen, brass } = furn, P = (kit && kit.pal) || {};
+  const { box, cyl, plain, mat, flame, furn, SH } = h;
+  let name = kit ? kit.name : 'medieval';
+  const { jug, bowl, wd, fabric, linen, brass } = furn, P = (kit && kit.pal) || {};
   const glow = (c, ei = 1.6) => plain(c, { emissive: c, ei, rough: .5 }), iron = () => mat.iron(), herb = [0x66793e, 0x84904e, 0x8d6f8c, 0xa88a4c];
   const strip = (w2, c, x, y, z, g, h2 = .03) => { const b = box(w2, h2, .025, glow(c, 2), x, y, z, g); b.castShadow = false; return b; };
   const frame = (w, ht, m, x, y, z, g, t = .035) => { for (const sx of [-1, 1]) box(t, ht + t, .035, m, x + sx * w / 2, y, z, g); for (const sy of [-1, 1]) box(w + t, t, .035, m, x, y + sy * ht / 2, z, g); };
@@ -160,6 +162,12 @@ export function makeDressing(h, kit) {
     scrap: { live: ['tarp', 'plates', 'pinmap', 'lights', 'hubcaps', 'wallshelf'], bed: ['tarp', 'hooks', 'lights', 'plates'], cook: ['pans', 'wallshelf', 'hubcaps', 'plates'], work: ['tools', 'hubcaps', 'plates', 'pinmap'], other: ['plates', 'hooks', 'hubcaps'] },
     eastern: { live: ['scrolls', 'vases', 'lattice', 'scroll', 'booksh', 'scrolls', 'fan'], bed: ['scroll', 'lattice', 'vases', 'scroll'], cook: ['pans', 'herbs', 'vases'], work: ['tools', 'scroll', 'vases', 'tools'], other: ['scroll', 'lattice', 'vases'] } };   // fans and paper lanterns are rare indoors (QC eastern panel: one set on every wall)
   // no weapons, trophies or hanging meat in a cozy world, whose people may be animals
+  // below deck (ship-deck.js): sea chests' pegs, charts, lanterns and the galley's pans on a wooden ship; lockers,
+  // handrails and readouts on a steel one; no tapestries, antlers or banners anywhere aboard
+  SETS.ship = { live: ['map', 'sconce', 'pegs', 'sconce'], liveP: ['pegs', 'sconce'], bed: ['pegs', 'sconce', 'map'], cook: ['pans', 'crocks', 'hams'], work: ['pegs', 'tools', 'sconce'], other: ['sconce', 'pegs', 'map'] };
+  SETS.steel = { live: ['handrail', 'locker', 'vent', 'map'], bed: ['locker', 'handrail', 'vent'], cook: ['cabinets', 'vent'], work: ['tools', 'locker', 'conduits'], other: ['handrail', 'vent', 'locker'] };
+  const name0 = name;
+  if (h.aboard && name0 !== 'space') name = h.aboard === 'sea' ? 'ship' : 'steel';
   const S = unarmedWorld() ? Object.fromEntries(Object.entries(SETS[name] || SETS.medieval).map(([room, list]) => [room, list.filter((x) => !/^(arms|antlers|hams)$/.test(x))])) : SETS[name] || SETS.medieval;
 
   // ---------------------------------------------------------------- the wall behind it: panelling, studs, wall lights
@@ -208,6 +216,7 @@ export function makeDressing(h, kit) {
 
   // ---------------------------------------------------------------- a rug (or rushes, or mats) in the middle of a room
   function floors(rooms, pl, zOf, clear, seed, g, tall) { if (['dojo', 'cinema', 'station', 'club', 'gaming', 'shopfloor', 'gym', 'smithy', 'stable', 'guardhall', 'baths', 'brewery', 'enchanter'].includes(pl.venue)) return;   /* mats, seats and dance floors of their own */ let nRug = 0; for (const [i, q] of rooms.entries()) { const w = q.x1 - q.x0 + 1, d = q.y1 - q.y0 + 1, k = kindOf(q.t); if (q.open || q.floor === 'tiles' || q.t === 'ward' || q.t === 'cell' || w < 3 || d < 3 || pl.tier === 'church' || pl.tier === 'works' || pl.kind === 'church') continue;
+      if (h.aboard) continue;   /* no carpets below deck */
       if (pl.H && (pl.H.inn || pl.H.ale) && q.t === 'hall') continue;   /* no carpet under the drinkers: a taproom's floor is scrubbed flags or boards */ if (!kit && pl.tier === 'artisan' && hash(seed, i, 4) % 2 === 0) continue; if ((name === 'cyber' || name === 'space' || name === 'scrap') && (!/merchant|patrician/.test(pl.tier || '') || k !== 'live' || nRug++)) continue;   /* one rug in a rich flat, none elsewhere (QC cyber panel: a rug mid-floor in every room) */ if (name === 'eastern' && !(k === 'live' && /merchant|patrician|civic/.test(pl.tier || '') && hash(seed, i, 6) % 3)) continue;   /* an eastern house: bare tile and boards, a carpet only in a rich man's hall, no tatami in Chinese rooms */ const poor = !kit && (pl.tier === 'poor' || pl.tier === 'artisan'); if (!(k === 'live' || k === 'bed' || (poor && k !== 'work')) || (!kit && pl.tier === 'artisan' && k === 'live' && hash(seed, i) % 3 === 0)) continue;   // a carpet on the floor was a rich man's thing: artisans strew rushes or leave the boards bare
       const W = Math.min(w - 1.2, k === 'bed' ? 2.6 : 3.6), D = Math.min(d - 1.2, W > 3 ? 2.2 : 1.8); let best = null, bs = -1e9; const nw = Math.ceil(W), nd = Math.ceil(D);
       for (let x = q.x0; x + nw - 1 <= q.x1; x++) for (let y = q.y0; y + nd - 1 <= q.y1; y++) { let s = 0; for (let a = 0; a < nw; a++) for (let b = 0; b < nd; b++) { const c = clear(x + a, y + b); s += c === 0 ? 1 : c === 1 ? -.6 : -30; } s -= .25 * Math.hypot(x + nw / 2 - (q.x0 + q.x1 + 1) / 2, y + nd / 2 - (q.y0 + q.y1 + 1) / 2); if (s > bs) { bs = s; best = [x + nw / 2, y + nd / 2]; } }

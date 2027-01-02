@@ -1816,7 +1816,11 @@ export function rulesetTrackNamed<T extends { id: string; label: string }>(
   tracks: readonly T[],
   name: string,
 ): T | undefined {
-  return tracks.find((entry) => sameName(entry.id, name)) ?? tracks.find((entry) => sameName(entry.label, name));
+  const named = tracks.find((entry) => sameName(entry.id, name)) ?? tracks.find((entry) => sameName(entry.label, name));
+  if (named) return named;
+  // "Blood Bond steps" for "Blood Bond steps (to the regnant)", where no other track is called that.
+  const short = tracks.filter((entry) => sameName(entry.label.replace(/\s*\([^)]*\)\s*$/u, ""), name));
+  return short.length === 1 ? short[0] : undefined;
 }
 
 /** Where a track command leaves a plain track, or why it moves nothing. */
@@ -3334,7 +3338,13 @@ export function rulesetUseHealOutsideFight(
     return done ?? { ok: false, reason: "cannot-heal" };
   }
   const healed = applyRulesetSheetOp(definition, build, stored, { op: "restore", pool, amount: total }, roll, items);
-  return healed.ok && mechanics.sparesWounded ? { ...healed, sparesWounded: true } : healed;
+  if (!healed.ok) return healed;
+  const label = definition.sheet.live.pools.find((one) => one.id === pool)?.label ?? pool;
+  return {
+    ...healed,
+    now: `heals ${total}: ${label} ${healed.now}`,
+    ...(mechanics.sparesWounded ? { sparesWounded: true as const } : {}),
+  };
 }
 
 /** How many creature names a refusal lists, so its reason stays a line long. */

@@ -15,6 +15,27 @@ import {
   worldCellHabitats,
   COMPANY_STANDING_START,
   COMPANY_HANDS_MAX,
+  COMPANY_PENS,
+  COMPANY_ANIMALS,
+  COMPANY_ANIMAL_SPECS,
+  COMPANY_PEN_SPECS,
+  companyAnimalsOf,
+  companyAnimalPrice,
+  companyAnimalRoom,
+  companyAnimalPlural,
+  companyButcher,
+  COMPANY_TRADE_SPECS,
+  companyGoodUse,
+  COMPANY_MENU_MAX,
+  COMPANY_USE_TASTES,
+  COMPANY_CONTRACT_DAYS,
+  companyContractsBroken,
+  companyGoodTags,
+  companyMenuSize,
+  companyMenuToday,
+  companySellers,
+  companySignatureReady,
+  type CompanySupplyOrder,
   COMPANY_HAND_WAGE,
   COMPANY_LICENCE_DAYS,
   companyDrinkLaw,
@@ -27,6 +48,7 @@ import {
   COMPANY_GROWTH,
   COMPANY_WARNING_TITLE,
   worldKitArtFamily,
+  worldKitWordsFamily,
   worldWarFelt,
   type WorldPresent,
   COMPANY_STATIONS,
@@ -48,6 +70,8 @@ import {
   GAME_GEAR_PARTS,
   companyStash,
   companyBuildingId,
+  companyBuildingKept,
+  companyMenuStation,
   companyPropertyAsk,
   companyBuildingWords,
   companyThe,
@@ -120,12 +144,33 @@ import {
   worldRoamGrid,
   worldTaxingTown,
   type CompanyLandTax,
+  COMPANY_BATH_ROOMS,
+  COMPANY_BATH_SPLIT_STANDING,
+  companyBathAsk,
+  buildingLayoutWith,
+  BUILDING_ROOM_USES,
+  BUILDING_ROOM_KEY,
+  BUILDING_ROOM_NAME_MOST,
+  companyBathSizeAsk,
+  companyBathSizeReason,
+  companyBathSizeOf,
+  companyBathForOf,
+  companyBathHasSecond,
+  companyBathSeparated,
+  COMPANY_BATH_POOLS,
+  COMPANY_BATH_SIZES,
+  COMPANY_BATH_FOR,
+  companyBathReason,
+  companyBathFuel,
+  companyBathScented,
+  companySaunaPowered,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { withCombatDirectorLock } from "./combat-director-queue.js";
 import { parseMeta } from "./game-chat-records.js";
 import { gameFightOn, gameInDungeon, gameRosterPlace } from "./game-roster-place.js";
+import { shipsFromMetadata } from "@marinara-engine/shared";
 import { gameServiceView } from "./game-service.service.js";
 import { gameHomeMoney, gameHomeWorth, type GameHomeMoney } from "./game-homes.service.js";
 import { createOverworld } from "./overworld.service.js";
@@ -194,6 +239,80 @@ export const companyActionSchema = z.discriminatedUnion("action", [
     })
     .strict(),
   z.object({ action: z.literal("licence"), buildingId: z.string() }).strict(),
+  /** A bath room for a bathhouse: separate baths, a scented bath, private baths, a second great bath or a sauna. */
+  z.object({ action: z.literal("bath"), buildingId: z.string(), room: z.enum(COMPANY_BATH_ROOMS) }).strict(),
+  z
+    .object({
+      action: z.literal("room"),
+      buildingId: z.string(),
+      room: z.string().regex(BUILDING_ROOM_KEY),
+      use: z.enum(BUILDING_ROOM_USES).nullable().optional(),
+      name: z
+        .string()
+        .max(BUILDING_ROOM_NAME_MOST * 2)
+        .nullable()
+        .optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("bathsize"),
+      buildingId: z.string(),
+      pool: z.enum(COMPANY_BATH_POOLS),
+      size: z.enum(COMPANY_BATH_SIZES),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("bathfor"),
+      buildingId: z.string(),
+      pool: z.enum(COMPANY_BATH_POOLS),
+      for: z.enum(COMPANY_BATH_FOR),
+    })
+    .strict(),
+  /** A business's menu: items kept on it, today's special and the house's signature (lower-case good names). */
+  z
+    .object({
+      action: z.literal("menu"),
+      buildingId: z.string(),
+      pinned: z.array(z.string().max(80)).max(COMPANY_MENU_MAX),
+      special: z.string().max(80).nullable(),
+      signature: z.string().max(80).nullable(),
+    })
+    .strict(),
+  /** Builds a pen, coop, byre, hive stand, silk house or culture tank at a building the company owns. */
+  z.object({ action: z.literal("pen"), buildingId: z.string(), pen: z.enum(COMPANY_PENS) }).strict(),
+  /** Buys animals at the town's market, sells them there, or butchers them for meat, hides and lard. */
+  z
+    .object({
+      action: z.literal("herd"),
+      buildingId: z.string(),
+      op: z.enum(["buy", "sell", "butcher"]),
+      kind: z.enum(COMPANY_ANIMALS),
+      count: z.number().int().min(1).max(100),
+    })
+    .strict(),
+  /** A business's standing orders: each ingredient kept in stock, the most paid for one in coin, and its sellers in
+   *  order; `contract` signs one with the first seller for two weeks. */
+  z
+    .object({
+      action: z.literal("supply"),
+      buildingId: z.string(),
+      orders: z
+        .array(
+          z
+            .object({
+              item: z.string().min(1).max(80),
+              keep: z.number().int().min(0).max(999),
+              most: z.number().min(0).max(1e9),
+              sellers: z.array(z.string().max(120)).min(1).max(4),
+              contract: z.boolean().optional(),
+            })
+            .strict(),
+        )
+        .max(24),
+    })
+    .strict(),
   /** Runs a business from a building (a tavern, a smithy), under a name of the player's; null closes it. */
   z
     .object({
@@ -331,6 +450,8 @@ async function hydrateCompany(
       lapsed: prior?.lapsed,
       lapseRecorded: prior?.lapseRecorded,
       ...(prior?.upgrades ? { upgrades: prior.upgrades } : {}),
+      // what the company made of the place lives only in its own record, not in the home's tag
+      ...(prior ? companyBuildingKept(prior) : {}),
       ...(tax ? { tax } : {}),
       ...(prior?.seized ? { seized: true } : {}),
     } satisfies CompanyBuilding;
@@ -408,7 +529,7 @@ function growthAt(
   const rank = town?.rank ?? 0;
   const habitats = town ? worldCellHabitats(world, town.at) : [];
   const place = {
-    family: worldKitArtFamily(world.kit) ?? "fantasy",
+    family: worldKitWordsFamily(world.kit) ?? "fantasy",
     rank,
     wet: habitats.includes("coast") || habitats.includes("swamp"),
   };
@@ -478,10 +599,12 @@ function companyRaidersNear(
       {
         modern: "armed robbers",
         jazz_age: "men from a rival mob",
+        frontier: "outlaws from the hills",
+        victorian: "a gang of roughs",
         wasteland: "raiders",
         scifi: "pirates",
         wuxia: "bandits",
-      }[family] ?? "bandits",
+      }[worldKitWordsFamily(world.kit) ?? family] ?? "bandits",
     peril: 1,
   };
 }
@@ -520,7 +643,7 @@ function companyJobWorld(
     const riches = worldRichesAt(world, at.at);
     const soil = [...riches.values()].find((each) => each.kind === "crop");
     places[at.id] = {
-      ...(town ? { townId: at.id, rank: at.rank } : {}),
+      ...(town ? { townId: at.id, townName: at.name, rank: at.rank } : {}),
       gather: [
         ...new Map(
           near.map((n) => [
@@ -558,8 +681,10 @@ function companyJobWorld(
     supplies: company.supplies.filter((s) => s.use === "day").flatMap((s) => s.names),
     say: (amount) => worldHomeSaid(amount, money.family),
     uses: companyGoodUses(every),
-    family: worldKitArtFamily(world.kit) ?? "fantasy",
+    family: worldKitWordsFamily(world.kit) ?? "fantasy",
     winter: worldDrawnSeason(world, day + 1) === "winter",
+    season: worldDrawnSeason(world, day + 1),
+    seasonOf: (d) => worldDrawnSeason(world, d),
     hideout: (near) => {
       const at = near.flatMap((id) => world.world.places.find((p) => p.id === id)?.at ?? []);
       if (!at.length) return undefined;
@@ -660,6 +785,7 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
           !learnt &&
           !felt &&
           !reserves &&
+          !result.ships &&
           JSON.stringify(result.company) === JSON.stringify(meta.gameCompany) &&
           JSON.stringify(pending) === JSON.stringify(meta.gameHomesPending ?? [])
         )
@@ -694,6 +820,7 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
             ...(learnt ? { gameLifeSkills: result.skills } : {}),
             ...(felt ? { gameLoyalty: result.loyalty } : {}),
             ...(reserves ? { gameReserves: reserves } : {}),
+            ...(result.ships ? { gameShips: result.ships } : {}),
             ...(colors !== undefined ? { gameCompanyColors: colors } : {}),
           },
           value: result.company,
@@ -803,6 +930,8 @@ export function createGameCompany(db: DB) {
     return {
       company,
       service: await gameServiceView(db, chatId, meta, lived?.world ?? null, lived?.present ?? null, threads),
+      // how many ships the company owns, for the repair job (ships.ts)
+      ships: shipsFromMetadata(meta).length,
       reason,
       gather,
       placeId: place.id,
@@ -906,20 +1035,170 @@ export function createGameCompany(db: DB) {
             hire: {
               wage: Math.round(COMPANY_HAND_WAGE * money.everyday),
               max: COMPANY_HANDS_MAX,
-              drink: companyDrinkLaw(place.world ? worldKitArtFamily(place.world.kit) : undefined),
+              drink: companyDrinkLaw(place.world ? worldKitWordsFamily(place.world.kit) : undefined),
               licence: Math.round(COMPANY_LICENCE_DAYS * money.everyday),
             },
           }
         : {}),
+      // each bathhouse's bath rooms: what each costs and why it can't be built yet, and what the store holds for them
+      baths:
+        place.world && money
+          ? companyBuildingsHere(company, place.id)
+              .filter((b) => b.trade === "bathhouse")
+              .map((b) => {
+                const rank = place.world!.world.places.find((p) => p.id === place.id)?.rank ?? 0;
+                const items = (company.stashes[place.id]?.items ?? []).filter((s) => !s.holder && s.quantity > 0);
+                return {
+                  buildingId: companyBuildingId(b),
+                  rooms: COMPANY_BATH_ROOMS.map((room) => ({
+                    room,
+                    price: companyBathAsk(room, rank, money.everyday),
+                    built: !!b.baths?.includes(room),
+                    ...(companyBathReason(b, room) && !b.baths?.includes(room)
+                      ? { reason: companyBathReason(b, room) }
+                      : {}),
+                  })),
+                  // each pool: its size and the price of each other size, and who it is for once the baths are separate
+                  pools: COMPANY_BATH_POOLS.filter((pool) => pool === "main" || companyBathHasSecond(b)).map(
+                    (pool) => ({
+                      pool,
+                      size: companyBathSizeOf(b, pool),
+                      for: companyBathForOf(b, pool),
+                      sizes: COMPANY_BATH_SIZES.map((size) => ({
+                        size,
+                        price: companyBathSizeAsk(size, rank, money.everyday),
+                        ...(companyBathSizeReason(b, pool, size)
+                          ? { reason: companyBathSizeReason(b, pool, size) }
+                          : {}),
+                      })),
+                    }),
+                  ),
+                  separate: !!b.baths?.includes("split"),
+                  separated: companyBathSeparated(b),
+                  firewood: items.filter((s) => companyBathFuel(s.name)).reduce((n, s) => n + s.quantity, 0),
+                  scents: items.filter((s) => companyBathScented(s.name)).reduce((n, s) => n + s.quantity, 0),
+                  powered: companySaunaPowered(worldKitArtFamily(place.world!.kit)),
+                  ...(b.bathDay ? { lastDay: b.bathDay } : {}),
+                };
+              })
+          : [],
       // the businesses a building here can run, in the setting's words, and why one can't yet
       trades: companyBuildingsHere(company, place.id).flatMap((b) =>
         COMPANY_TRADES.map((trade) => ({
           buildingId: companyBuildingId(b),
           trade,
-          words: companyTradeWords(trade, place.world ? worldKitArtFamily(place.world.kit) : undefined),
+          words: companyTradeWords(trade, place.world ? worldKitWordsFamily(place.world.kit) : undefined),
           ...(companyTradeReason(b, trade) ? { reason: companyTradeReason(b, trade) } : {}),
         })),
       ),
+      // each business's menu today and the week behind it, and who sells it ingredients (prices in coin)
+      businesses:
+        jobs && money
+          ? companyBuildingsHere(company, place.id)
+              .filter((b) => b.trade)
+              .map((b) => {
+                const spec = COMPANY_TRADE_SPECS[b.trade!];
+                const stash = company.stashes[place.id] ?? { items: [], money: 0, orders: [] };
+                const servable = stash.items.filter(
+                  (s) => !s.holder && spec.serves.some((use) => companyGoodUse(s.name, jobs.uses) === use),
+                );
+                const menued = spec.serves.some((use) => COMPANY_USE_TASTES[use]);
+                const menu = b.menu ?? {};
+                const at = jobs.places[place.id];
+                const food = Math.max(1, at?.dayFood ?? money.everyday);
+                const sellers = companySellers({
+                  places: jobs.places,
+                  at: place.id,
+                  carts: (company.carts ?? []).length > 0,
+                  wanted: (b.orders ?? []).map((o) => o.item),
+                });
+                const today = companyMenuToday({
+                  menu,
+                  stock: servable.map((s) => ({
+                    name: s.name,
+                    quantity: s.quantity,
+                    use: companyGoodUse(s.name, jobs.uses),
+                  })),
+                  size: companyMenuSize(b.kind, at?.rank ?? 0, b.trade),
+                });
+                const day = Math.floor(companyNow(meta) / 1440);
+                return {
+                  buildingId: companyBuildingId(b),
+                  menued,
+                  menu: menued
+                    ? {
+                        today: today.map((name) => ({
+                          name,
+                          stock: servable
+                            .filter((s) => s.name.toLowerCase() === name)
+                            .reduce((sum, s) => sum + s.quantity, 0),
+                          tags: companyGoodTags(name),
+                          appeal: menu.appeal?.[name] ?? 1,
+                          week: menu.week?.[name] ?? 0,
+                          ready: companySignatureReady(menu, name),
+                        })),
+                        pinned: menu.pinned ?? [],
+                        special: menu.special ?? null,
+                        signature: menu.signature ?? null,
+                        missed: menu.missed ?? {},
+                      }
+                    : null,
+                  orders: (b.orders ?? []).map((o) => ({
+                    ...o,
+                    most: Math.round(o.most * food),
+                    ...(o.contract && o.contract.until < day ? { contract: undefined } : {}),
+                  })),
+                  sellers: sellers.map((one) => ({
+                    id: one.id,
+                    kind: one.kind,
+                    townName: one.townName ?? null,
+                    haul: one.haul,
+                    refused: (b.refused?.[one.id] ?? -1) >= day,
+                    goods: Object.entries(one.goods).map(([item, g]) => ({
+                      item,
+                      price: Math.max(1, Math.round(g.price * food)),
+                      daily: g.daily,
+                    })),
+                  })),
+                };
+              })
+          : [],
+      // the animals each building here keeps, the pens it could build, and what the market sells (prices in coin)
+      livestock:
+        place.world && money
+          ? (() => {
+              const family = worldKitArtFamily(place.world!.kit);
+              const at = jobs?.places[place.id];
+              const pasture =
+                !!at &&
+                [...at.gather, ...(at.farm ? [at.farm] : [])].some((l) => l.kind === "crop" || l.kind === "game");
+              const kinds = companyAnimalsOf(family);
+              return {
+                market: town
+                  ? kinds.map((kind) => ({
+                      kind,
+                      pen: COMPANY_ANIMAL_SPECS[kind].pen,
+                      price: Math.max(1, Math.round(companyAnimalPrice(kind, pasture) * money.everyday)),
+                      butcher: COMPANY_ANIMAL_SPECS[kind].butcher ?? null,
+                    }))
+                  : [],
+                pens: [...new Set(kinds.map((k) => COMPANY_ANIMAL_SPECS[k].pen))].map((pen) => ({
+                  pen,
+                  holds: COMPANY_PEN_SPECS[pen].holds,
+                  price: Math.round(COMPANY_PEN_SPECS[pen].price * money.everyday),
+                })),
+                buildings: companyBuildingsHere(company, place.id).map((b) => ({
+                  buildingId: companyBuildingId(b),
+                  owned: !worldHomeIsTenancy(b),
+                  pens: b.pens ?? {},
+                  herds: (b.herds ?? []).map((h) => ({
+                    ...h,
+                    room: companyAnimalRoom(b.pens, b.herds, h.kind),
+                  })),
+                })),
+              };
+            })()
+          : null,
       guard: money ? companyGuardAsk(money.everyday, 1) : null,
       recipes: place.world
         ? knownRecipes(place.world, worldRecipesResearched(meta)).map((r) => ({
@@ -1157,7 +1436,7 @@ export function createGameCompany(db: DB) {
               const town = place.world.world.places.find((p) => p.id === place.id);
               const habitats = town ? worldCellHabitats(place.world, town.at) : [];
               const why = companyGrowthReason(building, action.work, action.room, {
-                family: worldKitArtFamily(place.world.kit) ?? "fantasy",
+                family: worldKitWordsFamily(place.world.kit) ?? "fantasy",
                 rank: town?.rank ?? 0,
                 wet: habitats.includes("coast") || habitats.includes("swamp"),
               });
@@ -1221,6 +1500,130 @@ export function createGameCompany(db: DB) {
               line = action.enabled
                 ? `${building.tradeName || companyThe(building.words)} buys from the market in ${place.name} what its store runs out of.`
                 : `${building.tradeName || companyThe(building.words)} serves only what its store holds.`;
+            } else if (action.action === "pen") {
+              if (!building) throw refused("needs-building");
+              if (worldHomeIsTenancy(building)) throw refused("needs-owned");
+              if (
+                !companyAnimalsOf(worldKitArtFamily(place.world.kit)).some(
+                  (k) => COMPANY_ANIMAL_SPECS[k].pen === action.pen,
+                )
+              )
+                throw refused("no-such-pen");
+              const price = Math.round(COMPANY_PEN_SPECS[action.pen].price * money.everyday);
+              pay(price);
+              building.pens = { ...building.pens, [action.pen]: (building.pens?.[action.pen] ?? 0) + 1 };
+              line = `Built a ${action.pen} at ${companyThe(building.words)} in ${place.name} for ${worldHomeSaid(price, money.family)}; it holds ${COMPANY_PEN_SPECS[action.pen].holds}.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "herd") {
+              if (!building) throw refused("needs-building");
+              const kind = action.kind;
+              if (!companyAnimalsOf(worldKitArtFamily(place.world.kit)).includes(kind)) throw refused("no-such-animal");
+              const town = place.world.world.places.find((p) => p.id === place.id);
+              const pasture = (companyJobWorld(meta, place.world, company, money)?.places[place.id]?.gather ?? []).some(
+                (l) => l.kind === "crop" || l.kind === "game",
+              );
+              const each = Math.max(1, Math.round(companyAnimalPrice(kind, pasture) * money.everyday));
+              const herds = (building.herds ??= []);
+              const herd = herds.find((h) => h.kind === kind);
+              const many = action.count === 1 ? kind : companyAnimalPlural(kind);
+              if (action.op === "buy") {
+                if (town?.rank === undefined) throw refused("needs-town");
+                if (companyAnimalRoom(building.pens, herds, kind) < action.count) throw refused("needs-pen");
+                pay(each * action.count);
+                // animals bought today give nothing until tomorrow's round
+                if (!herds.length) building.herdDay = Math.floor(companyNow(meta) / 1440);
+                if (herd) herd.count += action.count;
+                else herds.push({ kind, count: action.count });
+                line = `Bought ${action.count} ${many} for ${companyThe(building.words)} in ${place.name} for ${worldHomeSaid(each * action.count, money.family)}.`;
+              } else {
+                if (!herd || herd.count < action.count) throw refused("not-enough-animals");
+                herd.count -= action.count;
+                if (!herd.count) herds.splice(herds.indexOf(herd), 1);
+                const stash = companyStash(company, place.id);
+                if (action.op === "sell") {
+                  if (town?.rank === undefined) throw refused("needs-town");
+                  const got = Math.floor(each * action.count * 0.6);
+                  stash.money += got;
+                  line = `Sold ${action.count} ${many} at the market in ${place.name} for ${worldHomeSaid(got, money.family)}.`;
+                } else {
+                  const goods = companyButcher(kind, action.count);
+                  if (!Object.keys(goods).length) throw refused("cannot-butcher");
+                  for (const [good, n] of Object.entries(goods)) {
+                    const there = stash.items.find((s) => s.name === good && !s.quality && !s.holder);
+                    if (there) there.quantity += n;
+                    else
+                      stash.items.push({
+                        id: `butcher-${place.id}-${good}-${Date.now().toString(36)}`,
+                        name: good,
+                        quantity: n,
+                      });
+                  }
+                  line = `Butchered ${action.count} ${many} at ${companyThe(building.words)}: ${Object.entries(goods)
+                    .map(([good, n]) => `${n} ${good}`)
+                    .join(", ")} went into the store.`;
+                }
+              }
+              if (!herds.length) delete building.herds;
+            } else if (action.action === "menu") {
+              if (!building?.trade) throw refused("needs-business");
+              const clean = (name: string | null) => name?.trim().toLowerCase() || undefined;
+              const menu = (building.menu ??= {});
+              const pinned = [...new Set(action.pinned.map(clean).filter((n): n is string => !!n))];
+              if (pinned.length) menu.pinned = pinned;
+              else delete menu.pinned;
+              const special = clean(action.special);
+              if (special) menu.special = special;
+              else delete menu.special;
+              const signature = clean(action.signature);
+              if (signature && signature !== menu.signature && !companySignatureReady(menu, signature))
+                throw refused("signature-not-ready");
+              if (signature) menu.signature = signature;
+              else delete menu.signature;
+              const house = building.tradeName || companyThe(building.words);
+              line = signature
+                ? `${house} in ${place.name} is known for its ${signature}.`
+                : `Changed the menu of ${house} in ${place.name}.`;
+              if (signature) pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "supply") {
+              if (!building?.trade) throw refused("needs-business");
+              const today = Math.floor(now / 1440);
+              const food = Math.max(1, money.everyday);
+              const before = building.orders ?? [];
+              // one row per ingredient: a second row for the same one adds its sellers to the first (business playtest)
+              const rows: typeof action.orders = [];
+              for (const o of action.orders) {
+                const same = rows.find((r) => r.item.toLowerCase() === o.item.toLowerCase());
+                if (!same) rows.push({ ...o, sellers: [...o.sellers] });
+                else
+                  for (const id of o.sellers)
+                    if (!same.sellers.includes(id) && same.sellers.length < 4) same.sellers.push(id);
+              }
+              const after: CompanySupplyOrder[] = rows.map((o) => {
+                const had = before.find((b) => b.item === o.item);
+                const seller = o.sellers[0]!;
+                const kept = had?.contract && had.contract.seller === seller && had.contract.until >= today;
+                if (o.contract && !kept && (building.refused?.[seller] ?? -1) >= today)
+                  throw refused("contract-refused");
+                return {
+                  item: o.item,
+                  keep: o.keep,
+                  most: o.most / food,
+                  sellers: o.sellers,
+                  ...(o.contract
+                    ? { contract: kept ? had!.contract! : { seller, until: today + COMPANY_CONTRACT_DAYS } }
+                    : {}),
+                };
+              });
+              const broken = companyContractsBroken(before, after, today);
+              for (const seller of broken) (building.refused ??= {})[seller] = today + 30;
+              if (after.length) building.orders = after;
+              else delete building.orders;
+              const house = building.tradeName || companyThe(building.words);
+              line = after.length
+                ? `${house} in ${place.name} keeps ${after.map((o) => `${o.keep} ${o.item}`).join(", ")} in stock, bought each morning.`
+                : `${house} in ${place.name} no longer buys ingredients.`;
+              if (broken.length)
+                line += ` Breaking ${broken.length === 1 ? "a contract" : "contracts"} early means ${broken.length === 1 ? "that seller refuses" : "those sellers refuse"} new contracts for 30 days.`;
             } else if (action.action === "hands") {
               if (!building?.trade) throw refused("needs-business");
               if (action.count) building.hands = action.count;
@@ -1230,9 +1633,61 @@ export function createGameCompany(db: DB) {
                 ? `${house} in ${place.name} has ${action.count} hired hand${action.count === 1 ? "" : "s"}, paid ${worldHomeSaid(Math.round(action.count * COMPANY_HAND_WAGE * money.everyday), money.family)} a day.`
                 : `${house} in ${place.name} let its hired hands go.`;
               pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "bath") {
+              if (!building) throw refused("needs-building");
+              const why = companyBathReason(building, action.room);
+              if (why) throw refused(why);
+              const rank = place.world.world.places.find((p) => p.id === place.id)?.rank ?? 0;
+              const price = companyBathAsk(action.room, rank, money.everyday);
+              pay(price);
+              building.baths = [...(building.baths ?? []), action.room];
+              if (action.room === "split")
+                building.standing = Math.min(
+                  100,
+                  (building.standing ?? COMPANY_STANDING_START) + COMPANY_BATH_SPLIT_STANDING,
+                );
+              const said = {
+                split: "separate men's and women's baths",
+                scented: "a scented bath",
+                private: "private baths",
+                second: "a second great bath",
+                sauna: "a sauna",
+              }[action.room];
+              line = `Built ${said} at ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(price, money.family)}.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "room") {
+              // build mode: a room's use and name (any building the party has, rented ones too: furniture and names
+              // are the tenant's; walls are not touched here)
+              if (!building || building.lapsed) throw refused("needs-building");
+              building.layout = buildingLayoutWith(building.layout, action.room, {
+                ...(action.use !== undefined ? { use: action.use } : {}),
+                ...(action.name !== undefined ? { name: action.name } : {}),
+              });
+              const chosen = building.layout.rooms?.[action.room];
+              line = chosen?.name
+                ? `A room at ${building.tradeName || companyThe(building.words)} in ${place.name} is now called "${chosen.name}"${chosen.use ? ` and used as a ${chosen.use}` : ""}.`
+                : `A room at ${building.tradeName || companyThe(building.words)} in ${place.name} is now used as a ${chosen?.use ?? "room"}.`;
+            } else if (action.action === "bathsize") {
+              if (!building) throw refused("needs-building");
+              const why = companyBathSizeReason(building, action.pool, action.size);
+              if (why) throw refused(why);
+              const rank = place.world.world.places.find((p) => p.id === place.id)?.rank ?? 0;
+              const price = companyBathSizeAsk(action.size, rank, money.everyday);
+              pay(price);
+              building.bathSizes = { ...(building.bathSizes ?? {}), [action.pool]: action.size };
+              line = `Rebuilt the ${action.pool === "main" ? "first" : "second"} bath at ${building.tradeName || companyThe(building.words)} in ${place.name} as a ${action.size} bath for ${worldHomeSaid(price, money.family)}.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "bathfor") {
+              if (!building) throw refused("needs-building");
+              if (building.trade !== "bathhouse") throw refused("needs-bathhouse");
+              if (!building.baths?.includes("split")) throw refused("needs-separate-baths");
+              building.bathFor = { ...(building.bathFor ?? {}), [action.pool]: action.for };
+              const who = { men: "men", women: "women", mixed: "everyone" }[action.for];
+              line = `The ${action.pool === "main" ? "first" : "second"} bath at ${building.tradeName || companyThe(building.words)} in ${place.name} is now for ${who}.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
             } else if (action.action === "licence") {
               if (!building?.trade) throw refused("needs-business");
-              if (companyDrinkLaw(worldKitArtFamily(place.world.kit)) !== "licence") throw refused("no-licence-here");
+              if (companyDrinkLaw(worldKitWordsFamily(place.world.kit)) !== "licence") throw refused("no-licence-here");
               if (building.licence) throw refused("has-licence");
               const price = Math.round(COMPANY_LICENCE_DAYS * money.everyday);
               pay(price);
@@ -1256,7 +1711,7 @@ export function createGameCompany(db: DB) {
                 else delete building.tradeName;
                 // a new trade starts over in the town's eyes
                 if (changed || building.standing === undefined) building.standing = COMPANY_STANDING_START;
-                const words = companyTradeWords(action.trade, worldKitArtFamily(place.world.kit));
+                const words = companyTradeWords(action.trade, worldKitWordsFamily(place.world.kit));
                 line = `${companyThe(building.words).replace(/^the/, "The")} in ${place.name} now runs as a ${words.toLowerCase()}${name ? ` called "${name}"` : ""}.`;
               }
               pending = pendingWith(meta, tagFor(building, place.name));
@@ -1416,10 +1871,16 @@ export function createGameCompany(db: DB) {
                 }
                 if (
                   job.kind === "craft" &&
-                  (!job.recipe ||
-                    !knownRecipes(place.world, worldRecipesResearched(meta)).some(
-                      (r) => r.id === job.recipe && companyRecipeStation(r) === job.station,
-                    ))
+                  (!job.recipe
+                    ? // no recipe: the cook follows the menu of a business here that uses this station
+                      !companyMenuStation(
+                        company.buildings,
+                        reserve.post.kind === "place" ? reserve.post.placeId : undefined,
+                        job.station,
+                      )
+                    : !knownRecipes(place.world, worldRecipesResearched(meta)).some(
+                        (r) => r.id === job.recipe && companyRecipeStation(r) === job.station,
+                      ))
                 )
                   throw refused("recipe");
                 member.job = action.job;

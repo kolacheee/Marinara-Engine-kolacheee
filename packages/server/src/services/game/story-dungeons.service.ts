@@ -98,16 +98,19 @@ export async function keepStoryDungeons(
   // A town the party has come to that the world lacks (playtests, 2026-12-25: Mallow Reach, Yanbo Quay): the story went on
   // there and the screen stayed in the town before.
   const { arrived } = input;
-  const sameSizeHere = async (size: string) => {
+  const hoursOff = async (size: string) => {
     const at = await createOverworld(db).overworldPlace(input.chatId, metaKept, base);
     const here = base.world.places.find((place) => place.id === (at?.here ?? base.world.startId));
-    return !!here?.size && worldStoryTownSize(base.kit, size) === here.size;
+    // A town under the sky is no part of a settlement underground, which was only the nearest on the map (Sonnet D&D
+    // playtest, 2027-01-01: Lowmere, two hours from a watchtower, was taken for a dwarf hold).
+    if (here?.hold) return 0.04;
+    return !!here?.size && worldStoryTownSize(base.kit, size) === here.size ? 0.5 : 0.1;
   };
   if (
     arrived &&
     // told as large as the town the party is in and only hours off, it is likelier a part of that town (playtest, 2026-12-25:
     // "Lowside", a ward, told as a city)
-    arrived.days >= ((await sameSizeHere(arrived.size)) ? 0.5 : 0.1) &&
+    arrived.days >= (await hoursOff(arrived.size)) &&
     !tags.some((tag) => !tag.leave && same(tag.name, arrived.name)) &&
     !worldPlaceByName(base.world, arrived.name) &&
     worldNamesTown(base, arrived.name)

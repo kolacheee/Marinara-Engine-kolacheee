@@ -203,6 +203,41 @@ try {
   assert.deepEqual([held.build, held.live.ticked], [undefined, ["sure"]], "a sheet that cannot be saved waits");
   assert.ok(!applyRulesetSheetOp(definition, build, {}, { op: "tick", skill: "Lore" }).ok);
 
+  // The Rest button in a session that has only its recap yet: the skill grows on the card, kept with the recap.
+  {
+    const { getDB, closeDB } = await import("../../../packages/server/src/db/connection.js");
+    const { createChatsStorage } = await import("../../../packages/server/src/services/storage/chats.storage.js");
+    const { createGameRulesetsStorage } =
+      await import("../../../packages/server/src/services/storage/game-rulesets.storage.js");
+    const { restGameRulesetCharacter, writeGameRulesetLive } =
+      await import("../../../packages/server/src/services/game/game-item-use.service.js");
+    const db = await getDB();
+    try {
+      await createGameRulesetsStorage(db).put({
+        rulesetId: "local/percentile",
+        version: 1,
+        sourceKind: "local",
+        definition: JSON.stringify(doc()),
+      });
+      const chats = createChatsStorage(db);
+      const chat = (await chats.create({ name: "Two", mode: "game", characterIds: [] }))!;
+      await chats.patchMetadata(chat.id, {
+        gameRuleset: { id: "local/percentile", version: 1, packageId: null, options: {} },
+        gameCharacterCards: [{ name: "Bram", rulesetSheet: { v: 1, build: weak } }],
+      });
+      await chats.createMessage({ chatId: chat.id, role: "narrator", characterId: null, content: "Before this..." });
+      await writeGameRulesetLive(db, chat.id, null, { bram: { ticked: ["sure"] } });
+      const grown = await restGameRulesetCharacter(db, chat.id, "Bram", "week", (sides) => (sides === 100 ? 90 : 6));
+      assert.ok(grown.ok && grown.grown, JSON.stringify(grown));
+      assert.equal(grown.rulesetLive.bram?.ticked, undefined);
+      const meta = (await chats.getById(chat.id))!.metadata as unknown;
+      const cards = (typeof meta === "string" ? JSON.parse(meta) : meta).gameCharacterCards;
+      assert.equal(cards[0].rulesetSheet.build.fields.sure_value, 46);
+    } finally {
+      await closeDB();
+    }
+  }
+
   // The Game Master reads the skills somebody is good at, though every one has the same rank.
   const good = structuredClone(build);
   good.fields.hopeless_value = 35;

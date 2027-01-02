@@ -95,8 +95,11 @@ export async function mountOverworld3d(host, opts) {
   // ---- light: a warm low sun from the south-east (shadows fall north-west, toward the back of the view), cool sky fill
   const day = !P.night, neonNight = !day && data.kit === 'cyberpunk', HA = data.variant === 'haunted';
   // the haunted condition: an overcast grey-green dusk by day, a colder night, fog closer in
-  const sky = day ? (HA ? 0x8c9896 : 0x9fc3e0) : neonNight ? 0x1a1030 : HA ? 0x0a1014 : 0x0c1226;
-  const sun = new THREE.DirectionalLight(day ? (HA ? 0xd8d4c8 : 0xffe2b8) : 0xa3b9df, day ? (HA ? 1.9 : 3.1) : HA ? .8 : 1.15);
+  // the other conditions' day light (panel 2027-01-01: every setting had the same sunny noon): the fallen city under an
+  // overcast, nuclear winter under an ash-grey sky, the Victorian town under a sooty one; [sky, sun colour, sun strength]
+  const VL = { overgrown: [0x98a2a0, 0xe0dcd0, 2.3], flooded: [0x94a0a4, 0xd8dcd8, 2.3], frozen: [0xa09c94, 0xd4ccc0, 2.1], victorian: [0x989488, 0xdccca8, 2.0] }[data.variant];
+  const sky = day ? (HA ? 0x8c9896 : VL ? VL[0] : 0x9fc3e0) : neonNight ? 0x1a1030 : HA ? 0x0a1014 : 0x0c1226;
+  const sun = new THREE.DirectionalLight(day ? (HA ? 0xd8d4c8 : VL ? VL[1] : 0xffe2b8) : 0xa3b9df, day ? (HA ? 1.9 : VL ? VL[2] : 3.1) : HA ? .8 : 1.15);
   scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 60, 140);
   let fitD = 0, fitA = 0;
   // the sun draws only the ground the camera sees (a sun's shadow falls straight along its light, so a thing outside
@@ -124,7 +127,7 @@ export async function mountOverworld3d(host, opts) {
   if (SPACE) SPACE.light(scene, sun);
   // weather (weather.js): cloud shadows, local rain/snow/dust/fog, the light where the view is; none in space
   const WX = SPACE
-    ? SPACEWX.build(W, { scene, sun, hemi, ambient, floorH: SPACE.floorH, wells: SPACE.wells, stars: data.places.filter((p) => p.layer === 'system').map((p) => { const [x, z] = W.cellPos(p.at.x, p.at.y); return { x, z }; }) })
+    ? SPACEWX.build(W, { scene, sun, hemi, ambient, renderer, floorH: SPACE.floorH, wells: SPACE.wells, stars: data.places.filter((p) => p.layer === 'system').map((p) => { const [x, z] = W.cellPos(p.at.x, p.at.y); return { x, z }; }) })
     : WEATHER.build(W, { scene, sun, hemi, ambient, day });
   if (WX && (opts.weather || data.variant === 'haunted')) WX.set(opts.weather || null);   // haunted: its standing mist even in clear weather (weather.js)
 
@@ -142,12 +145,18 @@ export async function mountOverworld3d(host, opts) {
 
   // ---- post: bloom, tilt-shift (top and bottom of the frame soft), vignette, grade
   const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }';
-  let composer = null;
+  let composer = null, heatPass = null;
   function makeComposer() {
     const [w, h] = size();
     composer?.dispose();
     composer = new EffectComposer(renderer); composer.setPixelRatio(1); composer.setSize(w, h);
     composer.addPass(new RenderPass(scene, cam));
+    // heat shimmer: rows of the picture shifted sideways by whole pixels, wavering, strongest low in the view (a heat wave)
+    heatPass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uHeat: { value: 0 }, uT: { value: 0 }, res: { value: new THREE.Vector2(w, h) } }, vertexShader: vs,
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float uHeat, uT; uniform vec2 res; varying vec2 vUv;
+      void main(){ vec2 uv = vUv; float row = floor(vUv.y * res.y / 3.), w = sin(row * .9 + uT * 5.) + .6 * sin(row * .37 - uT * 3.1);
+        uv.x += floor(w * uHeat * (1.6 - vUv.y) + .5) / res.x; gl_FragColor = texture2D(tDiffuse, uv); }` });
+    heatPass.enabled = false; composer.addPass(heatPass);
     composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), ...(SPACE ? SPACE.bloom : [day ? .16 : neonNight ? .7 : .45, .45, day ? .96 : .78])));
     const strongTilt = opts.tiltShift === 'strong';
     const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, dir: { value: dir }, focus: { value: .5 }, band: { value: strongTilt ? .26 : .38 }, amount: { value: strongTilt ? 2.4 * Math.min(1, w / 1600) + .8 : .35 * Math.min(1, w / 1600) } }, vertexShader: vs,
@@ -162,7 +171,8 @@ export async function mountOverworld3d(host, opts) {
       fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
         c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5;${data.variant === 'haunted' ? `
         // the haunted condition: colour drained toward a cold grey-green, the shadows deepened, a faint mist lifting the darks
-        float g = dot(c, vec3(.299,.587,.114)); c = mix(vec3(g), c, .42) * vec3(.94,1.,.98); c = pow(c, vec3(1.12)) * .92 + vec3(.035,.04,.045);` : ''} gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
+        float g = dot(c, vec3(.299,.587,.114)); c = mix(vec3(g), c, .42) * vec3(.94,1.,.98); c = pow(c, vec3(1.12)) * .92 + vec3(.035,.04,.045);` : ''}${({ overgrown: 1, flooded: 1, frozen: 1, victorian: 1 }[data.variant]) ? `
+        float g = dot(c, vec3(.299,.587,.114)); c = ${({overgrown: 'mix(vec3(g), c, .68) * vec3(1.,.99,.93)', flooded: 'mix(vec3(g), c, .66) * vec3(.96,1.,1.)', frozen: 'mix(vec3(g), c, .5) * vec3(1.,.97,.93)', victorian: 'mix(vec3(g), c, .45) * vec3(1.04,.98,.88)'}[data.variant])};` : ''} gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
   }
   makeComposer();
   // ---- at rest the map draws less: after REST ms with no input, no walking and a settled camera only the water, the
@@ -323,7 +333,7 @@ export async function mountOverworld3d(host, opts) {
     NODES.tick(now / 1000); UNSEEN?.tick(now / 1000);
     if (opts.onNodeNear) { const [pcx, pcy] = partyCell(), n = NODES.near(pcx, pcy, opts.nodeReach ?? 1.1), id = n ? n.id : null;
       if (id !== nodeNear) { nodeNear = id; NODES.setActive(id); opts.onNodeNear(n); } }
-    water.tick(now / 1000); for (const x of extras) x.tick?.(now / 1000, cam); WX?.tick(now / 1000, cam, tgt);
+    water.tick(now / 1000); for (const x of extras) x.tick?.(now / 1000, cam); WX?.tick(now / 1000, cam, tgt); { const ht = WX?.heat?.() ?? 0; if (heatPass) { heatPass.enabled = ht > .05; heatPass.uniforms.uHeat.value = ht; heatPass.uniforms.uT.value = now / 1000; } }
     composer.render(); frames++;
     if (frames === 3) { log('ready'); readyCb?.(); readyCb = null; }
   }

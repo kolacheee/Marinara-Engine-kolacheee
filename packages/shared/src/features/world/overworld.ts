@@ -3,6 +3,7 @@
 // cheapest route between two settlements, and the walk a game has pending until its next turn tells
 // the Game Master. The overworld runs on the game's clock as Pixelforge's world does: real time passes
 // while it is in front, and a walk passes its days.
+import { SHIP_LINE_INFO, shipHullFromName, shipLineOf } from "../ships/ships.js";
 import { z } from "zod";
 import { answeredGamePlaces } from "../../utils/game-place-tag.js";
 import { WORLD_GROUND_LOOKS, type WORLD_TERRAIN_KINDS, type WorldGroundLook } from "../../schemas/world-kit.schema.js";
@@ -358,13 +359,20 @@ export function worldTravelMeans(
 
 /** The held thing that opens a way that needs one (play22 F14: "Go by Sailing boat", not "by sea lane"), if any. */
 export function worldWayVehicle(
-  kit: { travel: ReadonlyArray<{ id: string; needs?: readonly string[] }> },
+  kit: { id?: string; family?: string; travel: ReadonlyArray<{ id: string; needs?: readonly string[] }> },
   wayId: string,
   items: ReadonlyArray<string>,
 ): string | undefined {
   const needs = kit.travel.find((way) => way.id === wayId)?.needs;
   if (!needs?.length) return undefined;
-  return items.find((item) => needs.some((need) => wordsIn(item).includes(wordsIn(need))));
+  const named = items.find((item) => needs.some((need) => wordsIn(item).includes(wordsIn(need))));
+  if (named) return named;
+  // a ship by its hull class ("Brig" sails where a "ship" is needed: ships.ts)
+  const line = shipLineOf(kit);
+  const means = SHIP_LINE_INFO[line].means;
+  return needs.some((need) => need === means || need === "ship" || need === "boat")
+    ? items.find((item) => shipHullFromName(item, line))
+    : undefined;
 }
 
 /** What a closed way needs, said for the player: its first word with its article ("a ship"). */

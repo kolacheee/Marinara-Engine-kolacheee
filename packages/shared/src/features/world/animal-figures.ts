@@ -123,6 +123,11 @@ export function worldAnimalFigure(text: string | null | undefined): string | und
   return found ? animalOf(found.toLowerCase()) : undefined;
 }
 
+/** Whether words end in what somebody does, which is no animal: "Ysolde actually does." made a doe of her, "She has to
+ *  duck." would a duck (playtest N98, 2027-01-01). */
+export const worldAnimalDoing = (text: string): boolean => DOING.test(text);
+const DOING =
+  /(?:\s(?:does|ducks|bears|rams|hounds|dogs|hogs|crows|hawks|swallows?|badgers|ferrets|weasels|monkeys|apes|rats|cows|wolfs|pigs|moles|robins|squirrels)|\s(?:to|will|can|must|would|could|should|may|might|not|and)\s+\S+)[\s.!?]*$/iu;
 /** The same out of a whole description, by how it opens: "A stout old badger in a green waistcoat". Only one who is
  *  told of like a person: a stray dog in the street is a dog. */
 const OPENS = new RegExp(
@@ -135,7 +140,8 @@ const FOUR_LEGS =
   /\b(?:on (?:all )?fours|four-legged|quadruped|stray|pet|leash|kennel|saddle[ds]?|ordinary|feral|wild (?:animal|beast)|packs? of|barks?|growls)\b/iu;
 export function worldAnimalTold(text: string | null | undefined, sure = false): string | undefined {
   if (!text || FOUR_LEGS.test(text)) return undefined;
-  const found = OPENS.exec(text)?.[1];
+  const opened = OPENS.exec(text);
+  const found = opened && !worldAnimalDoing(opened[0]) ? opened[1] : undefined;
   return found && (sure || LIKE_A_PERSON.test(text)) ? animalOf(found.toLowerCase()) : undefined;
 }
 

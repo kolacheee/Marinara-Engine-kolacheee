@@ -10,8 +10,9 @@ requireClient("react-dom").createPortal = (children: unknown) => children;
 
 // Phone panel p8-09: the repair dialog said "JSON is valid." above `{}` while the server rejected it for missing
 // fields. Both now use one list of required setup fields.
-assert.deepEqual(findMissingGameSetupFields({}), ["storyArc", "worldOverview", "plotTwists", "startingNpcs"]);
-assert.deepEqual(findMissingGameSetupFields(null), ["storyArc", "worldOverview", "plotTwists", "startingNpcs"]);
+assert.deepEqual(findMissingGameSetupFields({}), ["storyArc", "worldOverview", "startingNpcs"]);
+// (a story asked for without twists starts without them)
+assert.deepEqual(findMissingGameSetupFields(null), ["storyArc", "worldOverview", "startingNpcs"]);
 assert.deepEqual(
   findMissingGameSetupFields({
     storyArc: "arc",
@@ -31,7 +32,7 @@ const { validateJson } = await import("../../../packages/client/src/components/g
 assert.deepEqual(validateJson("```json\n{}\n```", "game_setup"), {
   valid: false,
   parsed: {},
-  missing: ["storyArc", "worldOverview", "plotTwists", "startingNpcs"],
+  missing: ["storyArc", "worldOverview", "startingNpcs"],
 });
 assert.equal(validateJson("{}").valid, true, "other repairs only need JSON that parses");
 assert.equal(validateJson("{ nope", "game_setup").valid, false);
@@ -45,7 +46,7 @@ assert.match(
 );
 // The server rejects the same payload with the same list.
 const { validateGameSetupPayload } = await import("../../../packages/server/src/services/game/game-setup-blueprint.js");
-assert.match(validateGameSetupPayload({ storyArc: "a" }) ?? "", /missing: worldOverview, plotTwists, startingNpcs\./u);
+assert.match(validateGameSetupPayload({ storyArc: "a" }) ?? "", /missing: worldOverview, startingNpcs\./u);
 assert.equal(
   validateGameSetupPayload({ storyArc: "a", worldOverview: "w", plotTwists: ["t"], startingNpcs: [{ name: "Ada" }] }),
   null,
@@ -61,7 +62,7 @@ console.info("Game setup repair: the dialog and the server agree on the required
   assert.deepEqual(validateJson("{\u201CstoryArc\u201D: \u201Cx\u201D}", "game_setup"), {
     valid: false,
     parsed: { storyArc: "x" },
-    missing: ["worldOverview", "plotTwists", "startingNpcs"],
+    missing: ["worldOverview", "startingNpcs"],
   });
   // The dialog names the fields in words and says what failed, not "Repair Game Setup JSON".
   for (const field of ["storyArc", "worldOverview", "plotTwists", "startingNpcs", "startingNpcs[1].name"]) {

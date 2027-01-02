@@ -13,7 +13,7 @@ import { twentiesPieces } from './twenties.js';
 /** A period with rooms of its own over another kit's: the 1920s over the present day. A page shows one world, so each
  *  scene sets it for its world before it furnishes a room. */
 let PERIOD = null;
-export const setKitPeriod = (setting) => { PERIOD = setting === 'the_1920s' || setting === 'twenties' ? 'twenties' : null; };
+export const setKitPeriod = (setting) => { PERIOD = setting === 'the_1920s' || setting === 'twenties' || setting === 'western' ? 'twenties' : null; };
 export const kitPeriod = () => PERIOD;
 
 /** Which kit a world furnishes its houses with, by its art family and its kit's id (null: the medieval interior). */
@@ -32,6 +32,10 @@ export function interiorKitFor(family, kitId) {
 /** The exterior kit a world's towns wear over their interior kit, where it has its own (null: the interior kit's): the 1920s
  *  streets over the modern flat, the overgrown town over the modern houses. */
 export function townKitFor(family, kitId, variant) {
+  if (variant === 'western' || kitId === 'wild_west') return 'western';
+  if (variant === 'japanese' || kitId === 'feudal_japan') return 'japanese';
+  if (['norse', 'arabian', 'pirate'].includes(variant)) return variant;   // fantasy interiors, the variant's own streets (extkits.js)
+  if (kitId === 'norse_saga') return 'norse'; if (kitId === 'arabian_nights') return 'arabian'; if (kitId === 'pirate_isles') return 'pirate';
   if (family === 'jazz_age') return 'twenties';
   if (['overgrown', 'frozen', 'flooded'].includes(variant) || ['zombie_outbreak', 'nuclear_winter', 'drowned_world'].includes(kitId)) return 'fallen';
   return null;

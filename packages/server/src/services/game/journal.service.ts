@@ -358,7 +358,7 @@ export function buildStructuredRecap(journal: Journal, sessionNumber: number): s
   const sections: string[] = [`Session ${sessionNumber} Recap:`];
 
   if (journal.locations.length > 0) {
-    sections.push(`\nLocations visited: ${journal.locations.join(", ")}`);
+    sections.push(`\nPlaces they know of, not all of them visited: ${journal.locations.join(", ")}`);
   }
 
   const activeQuests = journal.quests.filter((q) => q.status === "active");

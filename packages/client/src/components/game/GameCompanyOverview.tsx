@@ -25,7 +25,7 @@ import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWord
 import { CompanyColors } from "./GearColors";
 import { CompanionNotes } from "../overhaul/CompanionNotes";
 
-const JOBS = ["rest", "gather", "farm", "craft", "sell", "serve", "work", "guard"] as const;
+const JOBS = ["rest", "gather", "farm", "tend", "craft", "sell", "serve", "work", "guard", "repair"] as const;
 
 /** Whom the party serves: as what, for how much, what they want of it, and the way out. */
 function InService({ chatId, services, view }: { chatId: string; services: CompanyService[]; view: CompanyView }) {
@@ -580,7 +580,7 @@ function Person({
               if (job) onJob(job);
             }}
           >
-            {JOBS.map((kind) => {
+            {JOBS.filter((kind) => kind !== "repair" || !!view.ships).map((kind) => {
               // the same reasons as the Party tab's list, said beside the job (playtest, 2026-12-23)
               const job = jobFor(kind);
               const reason =

@@ -26,6 +26,7 @@ import { createChatsStorage } from "../storage/chats.storage.js";
 import { type NpcStoryProfile, buildNpcStoryProfileMessages, parseNpcStoryProfiles } from "./npc-story-profile.js";
 import { getGameDynamicImagePromptTimeoutMs } from "../../config/runtime-config.js";
 import { findCharAvatarFuzzy } from "./npc-avatar-utils.js";
+import { standingMessages } from "./checkpoint.service.js";
 import { createAgentsStorage } from "../storage/agents.storage.js";
 import { addGameIllustratorAppearanceGrounding } from "./game-illustration-assets.js";
 import { systemMessageWithTexts, userMessageWithTexts } from "../generation/prompt-texts.js";
@@ -597,7 +598,7 @@ export async function readNpcStoryProfiles(args: {
   if (args.names.length === 0) return new Map();
   try {
     const transcript = formatGameTranscript(
-      applyGameSegmentEditsForPrompt(await args.chats.listMessages(args.chat.id), args.meta)
+      applyGameSegmentEditsForPrompt(standingMessages(await args.chats.listMessages(args.chat.id)), args.meta)
         .filter((message) => message.role !== "system")
         .filter((message) => !isSessionConclusionMessage(message.content)),
       { dmNotes: "drop" },

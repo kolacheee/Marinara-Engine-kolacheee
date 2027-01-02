@@ -75,6 +75,7 @@ export function boards(K, F, w, h, x, y, z, R, rot = 0) {
  */
 export function deadTower(K, F, w, d, storeys, R) {
   const fac = FACADES[Math.floor(R() * FACADES.length)], key = `${fac}${GRIME[Math.floor(R() * GRIME.length)]}!d`, h = storeys * SH;
+  waterline(K, F, w, d);
   const fallen = storeys >= 5 && R() < .35, keep = fallen ? Math.max(3, Math.round(storeys * (.45 + R() * .3))) : storeys, hk = keep * SH;
   box(K, F, 'concrete#a8a49a', w, SH, d, 0, -.05, 0);                          // the ground floor
   box(K, F, key, w, hk - SH + .05, d, 0, SH - .05, 0);
@@ -96,7 +97,7 @@ export function deadTower(K, F, w, d, storeys, R) {
 
 /** An empty house of the suburbs: the modern detached house, unlit, yard gone wild, ivy, sometimes a caved roof. */
 export function deadHouse(K, F, w, d, R, winter) {
-  unlit(K, () => MODERN.house(K, F, w, d, 1, { R, winter, zone: 2 }));
+  unlit(K, () => MODERN.house(K, F, w, d, 1, { R, winter, zone: 2 })); waterline(K, F, w * .92, d * .92);
   const hw = Math.min(.42, w * .62), hd = Math.min(.34, d * .5);
   if (R() < .35) { const g = new THREE.BoxGeometry(hw * (.3 + R() * .25), .05, hd * .45); g.translate((R() - .5) * hw * .3, .3 + R() * .05, (R() - .5) * hd * .2); K.push('#18161a', F.apply(g)); }   // a hole in the roof
   if (R() < .5) boards(K, F, .08, .08, (R() < .5 ? -1 : 1) * hw * .3, .05, d / 2 - .12 + .006, R);
@@ -106,9 +107,18 @@ export function deadHouse(K, F, w, d, R, winter) {
     if (R() < .6) K.push(IVY[Math.floor(R() * IVY.length)], F.apply(clump(.04 + R() * .05, x, .03, z, Math.floor(R() * 999), .7, 0))); else sprout(K, F, x, -.04, z, R, 1 + R()); }
 }
 
+/** The drowned world: a pale silt line and a ring of scum where the standing water (flood level .22, scene.js) meets a
+ *  building of w x d, so each house reads as standing IN the water, not on a teal ground. */
+function waterline(K, F, w, d) {
+  if (LOOK !== 'flooded') return; const lift = .22 - F.m.elements[13]; if (lift < .005 || lift > 1.2) return;
+  for (const [x, z, a, b] of [[0, d / 2, w + .03, .012], [0, -d / 2, w + .03, .012], [w / 2, 0, .012, d], [-w / 2, 0, .012, d]]) {
+    box(K, F, '#9aa89a', a, .008, b, x, lift - .004, z);                                  // the ring of scum at the surface
+    box(K, F, '#5a5e50', a - .004, .03, b - .002, x, lift + .004, z); }                    // the wet stain above it
+}
+
 // ---- the holdouts (settlements)
 function holdHouse(K, F, w, d, storeys, c) {
-  MODERN.house(K, F, w, d, storeys, c); const R = c.R;
+  MODERN.house(K, F, w, d, storeys, c); const R = c.R; waterline(K, F, w * .92, d * .92);
   // the drowned world: a skiff tied up at the front door where the water stands over the street (flood level .22, scene.js)
   if (LOOK === 'flooded') { const lift = .22 - F.m.elements[13]; if (lift > .03 && R() < .6) { const x = (R() - .5) * w * .5, z = d / 2 + .16, t = R() < .5 ? 0 : .3;
     const S = F.sub(x, lift - .03, z, t); box(K, S, 'wood', .34, .06, .13, 0, 0, 0); box(K, S, '#3a2e24', .28, .02, .09, 0, .035, 0); box(K, S, 'wood', .04, .015, .13, .05, .05, 0); } }
@@ -139,10 +149,22 @@ function camp(K, F) {
   for (let i = 0; i < 3; i++) box(K, F, 'wood', .07, .06, .07, -.45 + i * .08, -.05, .22);
 }
 
+/** Nuclear winter's landmark where the fallen city had its stadium: the cracked cooling towers of the plant that failed,
+ *  their concrete stained, one broken open at the rim, snow drifted at their feet (panel 2027-01-01). */
+function coolingTowers(K, F, sz, big) {
+  const n = big ? 2 : 1;
+  for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * sz * .5, r = sz * .2, h = sz * .62, pts = [];
+    for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push(new THREE.Vector2(r * (1 - .38 * Math.sin(Math.PI * Math.min(1, t * 1.15))), t * h)); }
+    const g = new THREE.LatheGeometry(pts, 20, 0, i === 0 ? Math.PI * 1.78 : Math.PI * 2); g.translate(x, 0, 0); K.push('#a8a49c', F.apply(g));   // the first one broken open on its far side
+    const gi = g.clone(); gi.scale(-1, 1, 1); gi.translate(2 * x, 0, 0); K.push('#5a5650', F.apply(gi));   // its dark inside face
+    box(K, F, '#3a3834', .012, h * .5, .012, x + r * .78, h * .15, r * .35);   // a crack down the shell
+    box(K, F, '#eef2f4', r * 2.2, .02, r * 2.2, x, -.03, 0); }   // snow drifted round the foot
+}
 /** The settlement style for an overgrown world: modern.js's town, held and patched, behind the wasteland's barricade. */
 export function overgrownStyle(scrap) {
   return {
-    ...MODERN, name: 'overgrown', house: holdHouse, walls: scrap.walls, noWalls: false, centre: camp, fill: scrap.fill,
+    ...MODERN, name: 'overgrown', house: holdHouse, walls: scrap.walls, get noWalls() { return LOOK === 'flooded'; },   // the drowned holdouts have no wall: the water is their moat
+    centre: camp, fill: scrap.fill, get castle() { return LOOK === 'frozen' ? coolingTowers : MODERN.castle; },
     lamp: null, turbine: null, lighthouse: false, ship: null, stoneKey: 'concrete',
   };
 }

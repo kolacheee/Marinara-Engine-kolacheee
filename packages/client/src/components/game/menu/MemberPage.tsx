@@ -244,11 +244,19 @@ export function MemberPage({
               </section>
               <section className="gm-window">
                 <h3>{t("game.menu.effects")}</h3>
-                <p className={conditions.length ? undefined : "gm-muted"}>
-                  {conditions.length
-                    ? conditions.map((each) => each.charAt(0).toUpperCase() + each.slice(1)).join(". ")
-                    : t("game.menu.effectsNone")}
-                </p>
+                {conditions.length || !ofRuleset?.told?.length ? (
+                  <p className={conditions.length ? undefined : "gm-muted"}>
+                    {conditions.length
+                      ? conditions.map((each) => each.charAt(0).toUpperCase() + each.slice(1)).join(". ")
+                      : t("game.menu.effectsNone")}
+                  </p>
+                ) : null}
+                {/* (the marks the wood left stood on the full sheet alone: Sonnet Trophy Dark playtest, 2027-01-01) */}
+                {ofRuleset?.told?.map((each) => (
+                  <p key={each.name}>
+                    <b>{each.name}:</b> {each.value}
+                  </p>
+                ))}
                 {untreated.length && onSendTurn && !fighting ? (
                   <button
                     type="button"

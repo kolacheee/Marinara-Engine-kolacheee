@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   commandCya,
+  cyaRecapLines,
   createRulesetCya,
   cyaArmedFoe,
   cyaContext,
@@ -16,7 +17,6 @@ import {
   cyaSteppedFoe,
   cyaFoeKinds,
   cyaLikely,
-  cyaRecapLines,
   cyaRulesetLives,
   cyaRulesetProvider,
   cyaSummary,
@@ -49,8 +49,9 @@ import {
   throwCya,
 } from "../../../packages/shared/src/features/cya-ruleset/throws.js";
 
-const table = (definition: RulesetDefinition, foes: string[], seed = 7, lists: Doc = {}) => {
-  const build = { ...defaultRulesetSheetBuild(definition), lists } as never;
+const table = (definition: RulesetDefinition, foes: string[], seed = 7, lists: Doc = {}, fields: Doc = {}) => {
+  const start = defaultRulesetSheetBuild(definition);
+  const build = { ...start, lists, fields: { ...start.fields, ...fields } } as never;
   const live = undefined;
   const party = ["ada", "bo"].map((id) => ({ id, name: id, build, live }));
   const provider = cyaRulesetProvider(definition, Object.fromEntries(party.map((one) => [one.id, one])))!;
@@ -510,6 +511,49 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
       /Invoke: it takes 1 from .* gives \+2 .*buy="invoke"/su,
     );
   }
+  // A stunt that betters invoking one aspect, once a fight and on its own skill only (1.957).
+  {
+    const doc = sum() as Doc;
+    doc.fields = [...(doc.fields ?? []), { id: "concept", label: "Concept", type: "text", maxLength: 80 }];
+    doc.lists
+      .find((one: Doc) => one.id === "stunts")
+      .columns.push({ id: "invokes", label: "Betters", type: "enum", values: ["none", "concept"], default: "none" });
+    doc.cya.invoke.fields = ["concept"];
+    doc.cya.invoke.raised = { list: "stunts", name: "name", field: "invokes", skill: "skill", by: 1 };
+    const bettered = make(doc as never);
+    const offers = (skill: string) => {
+      const said = new Set<string>();
+      let most = 0;
+      for (let seed = 1; seed < 40; seed++) {
+        const one = table(
+          bettered,
+          ["fair"],
+          seed,
+          { stunts: [{ name: "Old guard", skill, bonus: 0, invokes: "concept" }] },
+          { concept: "Last of the watch" },
+        );
+        let times = 0;
+        const end = playOut(
+          one,
+          (view) => {
+            const raised = view.asking?.options.find((each) => each.label.endsWith("(Old guard)"));
+            if (raised) said.add(raised.chance!);
+            return raised ? { option: raised.id } : {};
+          },
+          60,
+        );
+        for (const unit of ["ada", "bo"]) {
+          times = end.log.filter(
+            (entry) => entry.actor === unit && String(entry.values?.what ?? "").endsWith("(Old guard)"),
+          ).length;
+          most = Math.max(most, times);
+        }
+      }
+      return { said: [...said], most };
+    };
+    assert.deepEqual(offers("Fight"), { said: ["+3"], most: 1 });
+    assert.deepEqual(offers("Provoke"), { said: [], most: 0 });
+  }
   const lists = {
     aspects: [{ name: "Last of the watch" }],
     stunts: [{ name: "Heavy hand", skill: "Fight", bonus: 2 }],
@@ -575,6 +619,32 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
       words: "Out by the window",
     });
     assert.ok(left.ok && left.state.log.some((each) => each.values?.words === "Out by the window"));
+    // And given as the answer to a blow, it reaches the story too.
+    let told = false;
+    for (let seed = 1; seed < 40 && !told; seed++) {
+      const one = table(definition, ["fair"], seed, lists);
+      let now = one.state;
+      for (let step = 0; step < 12 && !now.outcome && !told; step++) {
+        const view = cyaView(one.provider, now);
+        const gives = view.asking?.options.find((each) => each.id === "concede");
+        const done = commandCya(
+          one.provider,
+          now,
+          view.asking
+            ? gives
+              ? { type: "answer", asking: view.asking.id, option: gives.id, words: "Hands open, up the walk" }
+              : { type: "answer", asking: view.asking.id, option: view.asking.options[0]!.id }
+            : { type: "pass", unit: view.turn!.unit },
+        );
+        assert.ok(done.ok);
+        now = done.state;
+        if (gives) {
+          told = true;
+          assert.match(cyaRecapLines(now).join("\n"), /in their words "Hands open, up the walk"/u);
+        }
+      }
+    }
+    assert.ok(told, "conceding is offered as an answer");
   }
 
   // An aspect that was made carries its free uses, and conceding pays.

@@ -748,6 +748,20 @@ function tierOf(foe: MarinaraFoeBrief, partyHp: number): MarinaraEnemyTier {
   return "standard";
 }
 
+/** Which of the foes leads them, where one clearly does: the highest tier, then the story's word, then the most health. */
+function leadOf(foes: readonly MarinaraFoeBrief[]): number {
+  if (foes.length < 2) return -1;
+  const marks = foes.map((foe) => {
+    const told = foe.marinara?.family?.tier;
+    const tier = told ?? tierOf(foe, 0);
+    const word = foe.boss || foe.aiHints?.leader ? 2 : foe.aiHints?.named ? 1 : 0;
+    return [MARINARA_TIER_COST[tier], word, foe.maxHp ?? foe.hp ?? 0];
+  });
+  const order = (a: number, b: number) => marks[b]!.reduce((sum, one, i) => sum || one - marks[a]![i]!, 0);
+  const [first, second] = foes.map((_, index) => index).sort(order);
+  return order(first!, second!) ? first! : -1;
+}
+
 /**
  * The one ability a foe the Game Master invents (no bestiary family, no class) fights with, by its
  * archetype. Without it such a foe had only its basic attack, and a lone invented boss was won 100% of
@@ -830,7 +844,11 @@ export function marinaraFoeFighters(input: {
     // A told foe the bestiary has no room for (a second healer, no such creature at this level) still fights, as a plain
     // minion: Brask was announced and stayed out of a fight with two (Sonnet cyberpunk playtest, 2026-12-24).
     const room = Math.max(0, (input.keepNumber ?? 0) - fromBestiary.fighters.length - rest.length);
-    const kept = bestiary.filter((foe) => fromBestiary.left.includes(foe.id)).slice(0, room);
+    const leader = input.foes[leadOf(input.foes)];
+    const kept = bestiary
+      .filter((foe) => fromBestiary.left.includes(foe.id))
+      .sort((a, b) => Number(b === leader) - Number(a === leader))
+      .slice(0, room);
     const plain = kept.map((foe) => ({
       ...foe,
       marinara: { ...foe.marinara, family: undefined, tier: "minion" as const },
@@ -858,6 +876,7 @@ export function marinaraFoeFighters(input: {
         tiers,
         marinaraEncounterBudget(input.partyLevels.length, input.difficulty),
         input.keepNumber,
+        leadOf(input.foes),
       );
   const notes: string[] = [];
   const fighters: MarinaraFighter[] = [];
@@ -949,6 +968,7 @@ function marinaraBestiaryFoes(input: {
     };
   });
   const notes: string[] = [];
+  const lead = leadOf(input.foes);
   let fitted: MarinaraEncounterFoe[] = asked;
   let softer = 1;
   if (!input.keepAll) {
@@ -960,7 +980,12 @@ function marinaraBestiaryFoes(input: {
         // Brutal breaks the level cap.
         ...(input.difficulty === "brutal" ? { brutal: true } : {}),
       },
-      foes: asked.map(({ familyId, tier, level }) => ({ familyId, tier, level })),
+      foes: asked.map(({ familyId, tier, level }, index) => ({
+        familyId,
+        tier,
+        level,
+        ...(index === lead ? { lead: true } : {}),
+      })),
       difficulty: input.encounter ?? "normal",
       ...(input.keepNumber ? { keep: input.keepNumber } : {}),
       // The land's own foes keep the levels it gave them: the fight shrinks instead (region spawns).
@@ -975,11 +1000,16 @@ function marinaraBestiaryFoes(input: {
     if (input.soften && fit.threat > room) softer = Math.max(0.4, (room / fit.threat) ** 0.75);
     notes.push(...fit.changes);
   }
-  // The fitter keeps foes in order and drops some: each fitted foe is the next asked one of its family.
+  // The fitter keeps foes in order and drops some: each fitted foe is the next asked one of its family, and the one
+  // who leads them is that one.
   const fighters: MarinaraFighter[] = [];
   const used = new Set<number>();
   for (const foe of fitted) {
-    const index = asked.findIndex((one, i) => !used.has(i) && one.familyId === foe.familyId);
+    const index = foe.lead
+      ? lead
+      : asked.findIndex(
+          (one, i) => !used.has(i) && one.familyId === foe.familyId && (i !== lead || input.keepAll === true),
+        );
     if (index < 0) continue;
     used.add(index);
     const brief = asked[index]!.brief;

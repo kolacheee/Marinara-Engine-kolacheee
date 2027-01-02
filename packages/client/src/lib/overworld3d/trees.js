@@ -91,6 +91,31 @@ export function treeMats(kind, season) {
   }
 }
 
+// the wind the woods lean in (weather.js sets it from the weather where the view is): x time in seconds, y strength 0-1,
+// zw the way it blows. Only the instanced woods bend; the higher a part of a tree, the further it swings.
+export const TREE_WIND = { uTreeWind: { value: new THREE.Vector4(0, 0, .8, .6) } };
+const swaying = new WeakSet();
+function sway(m) {
+  if (!m || swaying.has(m)) return; swaying.add(m);
+  const before = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    before?.call(m, sh, r);
+    sh.uniforms.uTreeWind = TREE_WIND.uTreeWind;
+    sh.vertexShader = 'uniform vec4 uTreeWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+      {
+        vec2 ph = instanceMatrix[3].xz; float hh = max(transformed.y, 0.);
+        float gust = .7 + .3 * sin(uTreeWind.x * 2.3 + ph.x * .9 + ph.y * .6);
+        float bend = uTreeWind.y * .07 * hh * hh * gust + uTreeWind.y * .02 * hh * sin(uTreeWind.x * 6. + ph.x * 3.1 + ph.y * 2.3);
+        mat3 m3 = mat3(instanceMatrix); float s2 = max(dot(m3[0], m3[0]), 1e-4);
+        transformed += transpose(m3) * vec3(uTreeWind.z, 0., uTreeWind.w) * bend / s2;
+      }
+#endif`);
+  };
+  m.customProgramCacheKey = () => 'treesway';
+  m.needsUpdate = true;
+}
+
 // instanced in chunks of CH units for frustum culling
 export class Forest {
   constructor(CH = 48) { this.CH = CH; this.bins = new Map(); this.group = new THREE.Group(); }
@@ -104,6 +129,7 @@ export class Forest {
     for (const b of this.bins.values()) {
       if (!geos.has(b.key)) geos.set(b.key, b.geoFn());
       const im = new THREE.InstancedMesh(geos.get(b.key), b.mats, b.items.length);
+      for (const m of [b.mats].flat()) sway(m);
       b.items.forEach(([x, y, z, rot, sc, t], i) => { Qn.setFromAxisAngle(up, rot); M.compose(V.set(x, y, z), Qn, Sc.set(sc, sc, sc)); im.setMatrixAt(i, M); im.setColorAt(i, col.setScalar(t)); });
       im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); this.group.add(im);
     }

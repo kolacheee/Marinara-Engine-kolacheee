@@ -252,6 +252,15 @@ try {
       });
     const slept = { [bran]: { ...(hurt as object), rested: { long: { at: 1260 } } } as never };
     assert.equal(dailyTurn(slept, 1260 + 9 * 60).outcomes[0]!.reason, "rested-already", "the next morning");
+    const dayTold = applySheetCommandTags(long, {
+      definition: daily,
+      cards: [{ name: "Bran", build: cleric }],
+      playerName: "Bran",
+      live: { [bran]: { ...(hurt as object), rested: { long: { at: 1260, fresh: true } } } as never },
+      clock: 1260 + 9 * 60,
+      daysTold: 1440,
+    });
+    assert.equal(dayTold.outcomes[0]!.ok, true, "the reply itself tells a day before it");
     assert.equal(dailyTurn(slept, 1260 + 24 * 60).outcomes[0]!.ok, true, "a day on");
 
     // The player is told in plain words.

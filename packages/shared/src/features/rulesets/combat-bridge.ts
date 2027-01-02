@@ -496,6 +496,9 @@ export function combatSkillsFromSheet(
     }
   }
 
+  const readyBy = (listId: string, columnId: string) =>
+    definition.sheet.lists.find((list) => list.id === listId)?.columns.find((column) => column.id === columnId)
+      ?.default;
   const skills: CombatSkill[] = [];
   const seen = new Set<string>();
   for (const source of battle.skills) {
@@ -507,7 +510,12 @@ export function combatSkillsFromSheet(
       const ref = own(cells, RULESET_CATALOG_ROW_KEY);
       if (typeof ref !== "string" || seen.has(ref)) continue;
       const always = source.alwaysWhen && own(cells, source.alwaysWhen.column) === source.alwaysWhen.equals;
-      if (!always && source.onlyWhen && !rulesetRowSet(own(cells, source.onlyWhen))) continue;
+      if (
+        !always &&
+        source.onlyWhen &&
+        !rulesetRowSet(own(cells, source.onlyWhen) ?? readyBy(source.list, source.onlyWhen))
+      )
+        continue;
       const found = byRef.get(ref);
       if (!found) continue;
       const skill = combatSkillFromEntry(battle, found.entry, ref, found.perCell);

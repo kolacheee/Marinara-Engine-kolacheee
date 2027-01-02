@@ -354,7 +354,7 @@ export async function build(W, o) {
   // ---- herds: sheep on hills and meadows, cattle on grass, near settlements
   const sheepGeo = () => { const b = new THREE.IcosahedronGeometry(.07, 0); b.scale(1.3, .9, 1); b.translate(0, .08, 0); const h = new THREE.BoxGeometry(.035, .04, .04); h.translate(.09, .09, 0);
     const m = mergeGeometries([b.toNonIndexed(), h.toNonIndexed()].map((g) => { g.deleteAttribute('uv'); return g; })); m.clearGroups(); m.addGroup(0, b.attributes.position.count, 0); m.addGroup(b.attributes.position.count, Infinity, 1); return m; };
-  for (const s of W.settlements) { if (s.rank > 2 || R() < .3) continue;
+  for (const s of W.settlements) { if (s.rank > 2 || R() < (W.data?.variant === 'haunted' ? 2 : .3)) continue;   // (no flocks grazing in the haunted country)
     for (let t = 0; t < 40; t++) { const a = R() * 6.28, r = 3 + R() * 5, x = s.centre[0] + Math.cos(a) * r, z = s.centre[1] + Math.sin(a) * r, L = W.lookName(x, z);
       if (!['grass', 'plains', 'hills'].includes(L) || !free(x, z, .8)) continue;
       const cows = L === 'grass' && R() < .4, n = 4 + Math.floor(R() * 5);

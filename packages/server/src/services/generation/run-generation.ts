@@ -109,7 +109,7 @@ import {
   nightOpening,
   rulesetNightToldTags,
 } from "../game/game-world-rules.service.js";
-import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
+import { collectGameHomeRent, gameHomePlayerName, gameMarketWithMakersWares } from "../game/game-homes.service.js";
 import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
 import { storyCastMetadata } from "../game/story-cast.js";
 import { settleGameHomesToldInTurn } from "../game/game-homes-told.js";
@@ -175,12 +175,20 @@ import {
   storyNightAfterArrival,
   storyNightMends,
   storyNightWakes,
+  hoursBesideWalk,
+  toldBesideRest,
   storyHoursMinutes,
   storyMealTold,
   storyOpeningClock,
   storyShiftMinutes,
 } from "../game/story-shift.js";
-import { createOverworld, marinaraShopPlace, OVERWORLD_RESTED, OVERWORLD_WORKED } from "../game/overworld.service.js";
+import {
+  createOverworld,
+  marinaraShopPlace,
+  OVERWORLD_RESTED,
+  OVERWORLD_WORKED,
+  overworldRestedMinutes,
+} from "../game/overworld.service.js";
 import { readMapPackPeople } from "../game/map-pack.service.js";
 import {
   gameNoncombatants,
@@ -431,6 +439,7 @@ import {
   createPlaceTagRegex,
   gamePlaceTagBeginsDay,
   worldKitSize,
+  worldVehicleShopGoods,
   worldRoadTold,
   parseGmTags,
   worldLeftByRoad,
@@ -474,6 +483,7 @@ import {
   storyTurnParty,
   storyPaceNotice,
   storyQuestTripsText,
+  storyPerson,
   worldOverworldSpot,
   storyTurnPromptText,
   gameIntroFor,
@@ -668,6 +678,8 @@ import {
   loadGameKitMarket,
   loadGameMarket,
 } from "../game/game-market.service.js";
+import { SESSION_UNPAID_LINE, sessionAwardOwed } from "../game/session-begins.js";
+import { gameInDungeon } from "../game/game-roster-place.js";
 import {
   applyGameInventoryChangeHeld,
   commitGameInventoryChange,
@@ -1110,6 +1122,7 @@ import {
   addMinutes,
   createInitialTime,
   formatGameTime,
+  gameLimitClock,
   gameStoryClock,
   toldDaysMinutes,
   type GameTime,
@@ -2882,7 +2895,7 @@ export function createGenerationRunner(
                   // What items' uses spent of story numbers in fights (1.359), recorded this turn.
                   spends: gameStorySpends(chatMeta),
                   // The game's clock, for what being in a place does over time (1.362).
-                  clock: gameStoryClock(chatMeta.gameTime),
+                  clock: gameLimitClock(chatMeta.gameTime, chatMeta.gameWorld),
                   // A shade carried lit (1.365), for the exposures it keeps off.
                   shade: storyPartyCarriesShade(exposureSheets),
                   player: input.userMessage ?? replies.player,
@@ -6677,7 +6690,11 @@ export function createGenerationRunner(
           const promptStoryNow = [
             // A guided intro (1.339), on the reply that opens the game.
             gameIntroGuidanceText(await gameIntroNow()),
-            promptTurnStory ? storyTurnPromptText(promptTurnStory.story, promptTurnStory.turn) : "",
+            promptTurnStory
+              ? storyTurnPromptText(promptTurnStory.story, promptTurnStory.turn, (id) =>
+                  promptWorld ? storyPerson(promptWorld, id)?.name : undefined,
+                )
+              : "",
             promptPeople && promptWorld
               ? experienceCompanionsPromptText(promptWorld, promptPeople, canonicalGamePartyNames)
               : "",
@@ -6821,7 +6838,14 @@ export function createGenerationRunner(
                         `- ${regionDangerLine(spawns, place.at)}\n</where_you_are>`,
                       )
                     : where;
-                const visitInside = visit && visitTown ? worldInterior(promptWorld, visitTown, visit.to) : null;
+                const visitInside =
+                  visit &&
+                  visitTown &&
+                  // (what its maker drew is told by that map: a cave was told as a house with a kitchen as well, Sonnet
+                  // builder playtest, 2027-01-01)
+                  !promptWorld.edits?.maps?.some((map) => map.place === visit.to)
+                    ? worldInterior(promptWorld, visitTown, visit.to)
+                    : null;
                 const visitLine =
                   visit && visitTown
                     ? `${worldTownVisitText(promptWorld, visitTown, visit, turnHour, visitInside ? worldInteriorWords(visitInside, worldKitArtFamily(promptWorld.kit)) : undefined, turnDay)}\n`
@@ -6837,7 +6861,7 @@ export function createGenerationRunner(
                 const hd2dTown = hd2dPlace ? worldTown(promptWorld, hd2dPlace.id, present) : null;
                 const layoutLine =
                   hd2dBrief && hd2dPlace
-                    ? `${worldTownHd2dBriefText(hd2dBrief, hd2dPlace.name, hd2dTown ? worldTownHoursText(hd2dTown, turnHour, turnDay) : undefined)}\n`
+                    ? `${worldTownHd2dBriefText(hd2dBrief, hd2dPlace.name, hd2dTown ? worldTownHoursText(hd2dTown, turnHour, turnDay, canonicalGamePartyNames) : undefined)}\n`
                     : "";
                 // Homes bought or rented at a door since the last turn (fork): the Game Master narrates them.
                 const homesTold = (await turnHomesPromise).length
@@ -6995,7 +7019,7 @@ export function createGenerationRunner(
                   await promptPlace(),
                 )
               : undefined;
-          const promptMarket =
+          const promptMarketListed =
             promptMarketBook && promptMarketDay && pinnedGameRuleset?.status === "ok"
               ? rulesetMarketPromptText(
                   pinnedGameRuleset.definition,
@@ -7026,6 +7050,15 @@ export function createGenerationRunner(
                     marketPlaceIn(promptWorld, await promptPlace(), promptKitItems.definition.items?.market?.places),
                   )
                 : undefined;
+          const promptMarket = promptWorld?.world.places.some((each) => each.sells?.length)
+            ? await gameMarketWithMakersWares(
+                db,
+                input.chatId,
+                promptWorld,
+                (await promptPlace())?.name,
+                promptMarketListed,
+              )
+            : promptMarketListed;
           const promptLootAhead =
             !input.impersonate && pinnedGameRuleset?.status === "ok"
               ? gameLootAheadText(pinnedGameRuleset.definition, promptItemBook, turnLootSeed)
@@ -7210,11 +7243,18 @@ export function createGenerationRunner(
                               chat.personaId,
                             ),
                           ),
+                          ...(chatMeta.gameSessionUnpaid === true &&
+                          sessionAwardOwed(
+                            chatMeta,
+                            (await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? null)).all,
+                          )
+                            ? [SESSION_UNPAID_LINE]
+                            : []),
                           ...rulesetRestsWaiting(
                             pinnedGameRuleset.definition,
                             turnSheetCards,
                             parseStoredRulesetLive((await turnStartRulesetSnapshot())?.rulesetLive),
-                            gameStoryClock(chatMeta.gameTime),
+                            gameStoryClock(chatMeta.gameTime, chatMeta.gameWorld),
                           ),
                         ],
                       }
@@ -12687,6 +12727,14 @@ export function createGenerationRunner(
                 },
               );
               if (sheetContext) sheetContext.ended = checkEnded;
+              // A night slept first and a roll after it, in the order the Game Master wrote them: a rewrite around the real
+              // dice puts every roll's record last.
+              const restAt = gameDraftWithCommands.search(/\[sheet:[^\]]*\bop="rest"/iu);
+              if (sheetContext && checkSpendLive && restAt >= 0) {
+                const rollAt = gameDraftWithCommands.search(/\[skill_check:/iu);
+                if (rollAt > restAt)
+                  sheetContext.checksAfterRest = { from: (await turnStartRulesetLive()) ?? {}, to: checkSpendLive };
+              }
               turnSheetContext = sheetContext;
               if (sheetContext) {
                 // What the places the party has been in did to it (1.362), applied with the reply's own.
@@ -13441,6 +13489,7 @@ export function createGenerationRunner(
                         },
                         marketDay.day,
                         rooms,
+                        turnWorld ? worldVehicleShopGoods(turnWorld.kit) : undefined,
                       )
                     : undefined;
               // A new item's rolled charges depend on its stack ID. Replay the same sequence
@@ -13680,14 +13729,13 @@ export function createGenerationRunner(
                   ) +
                   storyHoursAfterDays(fullResponse)
               : turnToldWalk && turnToldWalk.days > 0
-                ? 0
+                ? // (a few steps on the map before a night's rest are not the night: Pathfinder playtest N100, 2027-01-01)
+                  hoursBesideWalk(turnHoursTold, turnToldWalk.days)
                 : // a rest taken on the map is already on the clock, and the turn only tells it (Sonnet company
                   // playtest, 2026-12-23: rooms from 08:46 to 16:49, then the turn telling them moved 8 h more to 00:52)
                   // (a few minutes told are what came after it: the walk to town, Pathfinder playtest N53)
                   turnToldActs?.lines.some((line) => OVERWORLD_RESTED.test(line))
-                  ? turnHoursTold < 4 * 60
-                    ? turnHoursTold
-                    : 0
+                  ? toldBesideRest(turnHoursTold, overworldRestedMinutes(turnToldActs.lines))
                   : turnHoursMinutes && !turnToldActs?.lines.some((line) => OVERWORLD_WORKED.test(line))
                     ? turnHoursMinutes
                     : turnShiftMinutes && !turnToldActs?.lines.some((line) => OVERWORLD_WORKED.test(line))
@@ -14278,6 +14326,10 @@ export function createGenerationRunner(
                   input.chatId,
                   turnPlaceTold,
                   turnPlace?.name === turnPlaceTold ? turnPlace.size : undefined,
+                  {
+                    names: answeredGamePlaces([fullResponse]).flatMap(({ place }) => (place.name ? [place.name] : [])),
+                    dungeon: gameInDungeon(chatMeta),
+                  },
                 );
               if (chatMode === "game" && turnWorld && turnPlace?.name && !input.regenerateMessageId)
                 await createOverworld(db).overworldTripTold(

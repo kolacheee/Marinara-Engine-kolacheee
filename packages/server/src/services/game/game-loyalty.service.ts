@@ -1,5 +1,6 @@
 // Game: companions' loyalty (hookup plan, phase 9). The rules are shared (game-loyalty.ts); here they meet the game:
 // how the story treats a companion, what the days bring, and one who has had enough walking out.
+import { lodgingsNights } from "@marinara-engine/shared";
 import {
   COMPANY_WARNING_TITLE,
   activeGamePartyCards,
@@ -90,6 +91,9 @@ export function loyaltyDayPatch(
   else if (last !== null)
     for (const name of names.filter((each) => !posted.has(each)))
       for (let day = last; day < now.day; day++) book = gameLoyaltyKept(book, name);
+  // how everybody slept (ships/berths.ts): no bed, a shared bed, a room shared against their wishes or with someone
+  // they can't stand, the bed's quality
+  if (last !== null) book = lodgingsNights(meta, book, now.day - last, now.player).book;
   const day = gameLoyaltyDay(book, names, now.day);
   // Nobody walks out before the party has heard their warning in a turn: a warning still waiting in the acts to be told
   // holds them, so one long walk can't warn and lose the whole company unseen (Sonnet company playtest, 2026-12-23: a

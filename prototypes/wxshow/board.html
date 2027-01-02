@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><title>board weather</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#111}#h{position:absolute;inset:0}</style>
+<script type="importmap">{"imports":{"three":"../overworld3d/three/build/three.module.js","three/addons/":"../overworld3d/three/examples/jsm/","@marinara-engine/shared":"../overworld3d/shared-stub.js"}}</script>
+</head><body><div id="h"></div><script type="module">
+// ?weather=rain&wind=windy&vis=reduced&env=forest&light=day&open=1 (scenery behind a Classic fight)
+globalThis.HD2D_ASSETS = '/packages/client/public/hd2d/assets/';
+globalThis.OW3D_ASSETS = '/packages/client/public/overworld3d/';
+const q = new URLSearchParams(location.search);
+const { mountBoard3d, BOARD3D_TILT } = await import('/packages/client/src/lib/board3d/scene.js');
+const host = document.getElementById('h'), RW = innerWidth, RH = innerHeight;
+const weather = q.get('weather') && q.get('weather') !== 'none' ? { type: q.get('weather'), wind: q.get('wind') || 'breezy', visibility: q.get('vis') || 'clear', exposure: 'exposed' } : null;
+const env = q.get('env') || 'forest';
+if (q.get('open') === '1') {
+  const { paintScenery } = await import('/packages/client/src/lib/board3d/scenery.js');
+  const cv = document.createElement('canvas'); Object.assign(cv.style, { position: 'absolute', inset: 0, width: '100%', height: '100%' }); host.appendChild(cv);
+  paintScenery(cv, { width: RW, height: RH, environment: env, place: { dungeonSet: null, town: false, light: q.get('light') || 'day' }, weather, seed: 7, feet: RH * .42, onDrawn: () => { overlay(); document.body.dataset.ready = '1'; } });
+  // one still frame of FightWeather.tsx's falling layer (same numbers), drawn over the painted scenery as the app does
+  function overlay() { const FALLS = { rain: [150, 900, 90, 20, 1.2, 'rgba(200,216,240,0.38)'], heavy_rain: [330, 1100, 140, 26, 1.3, 'rgba(200,216,240,0.42)'], storm: [330, 1150, 220, 28, 1.3, 'rgba(200,216,240,0.42)'], hail: [140, 800, 60, 0, 2.2, 'rgba(240,246,255,0.8)'], snow: [130, 70, 30, 0, 2.1, 'rgba(255,255,255,0.8)'], blizzard: [380, 170, 260, 0, 2, 'rgba(255,255,255,0.75)'], sandstorm: [260, 40, 620, 14, 1.3, 'rgba(224,192,144,0.45)'] };
+    const WIND = { calm: .15, breezy: .6, windy: 1, gale: 1.7 }; const f = weather && FALLS[weather.type]; if (!f) return;
+    const [many, speed, drift0, length, size, color] = f, drift = drift0 * WIND[weather.wind], pace = Math.hypot(speed, drift);
+    const c = document.createElement('canvas'); c.width = RW; c.height = RH; Object.assign(c.style, { position: 'absolute', inset: 0 }); host.appendChild(c); const pen = c.getContext('2d'); pen.beginPath();
+    const n = Math.min(700, Math.round(RW * RH * many / 1e6));
+    for (let i = 0; i < n; i++) { const x = Math.random() * RW, y = Math.random() * RH, near = .55 + Math.random() * .45;
+      if (length) { const r = length * near / pace; pen.moveTo(x, y); pen.lineTo(x - drift * r, y - speed * r); } else { pen.moveTo(x, y); pen.arc(x, y, size * near, 0, 6.3); } }
+    if (length) { pen.strokeStyle = color; pen.lineWidth = size; pen.stroke(); } else { pen.fillStyle = color; pen.fill(); } }
+} else {
+  const api = await mountBoard3d(host, { full: true });
+  const W = 12, H = 8, cells = [];
+  const rnd = (i) => { const x = Math.sin(i * 91.7) * 43758.5; return x - Math.floor(x); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; let terrain = 'plains', height = 0, solid = false;
+    if ((x < 2 || x > 9) && rnd(i) < .45) terrain = 'forest';
+    if (x === 6 && y >= 2 && y <= 5) { terrain = 'rock'; solid = true; }
+    if (y <= 1 && x >= 3 && x <= 8) height = 1;
+    if (x === 4 && y === 6) terrain = 'ruin';
+    cells.push({ x, y, terrain, height, solid, road: y === 4 && (x < 5 || x > 7) }); }
+  api.update({ width: W, height: H, environment: env, cells, place: { dungeonSet: null, town: false, light: q.get('light') || 'day', winter: q.get('winter') === '1' }, weather, turn: 0 });
+  const size = Math.min(RW / (W + 2), RH / (H + 3));
+  api.layout({ roomW: RW, roomH: RH, perspective: RW * 1.4, cx: RW / 2, cy: RH / 2 + size * .3, size, tilt: BOARD3D_TILT });
+  const f = (id, side, x, y, seat, kit) => ({ id, side, x, y, z: 0, who: { id, name: id, ally: true, seat, kit } });
+  await api.fighters([f('a', 'party', 3, 3, 0, 'high_fantasy'), f('b', 'party', 3, 5, 1, 'high_fantasy'), f('c', 'party', 2, 4, 2, 'high_fantasy'), f('e1', 'enemy', 8, 3, 3, 'post_apocalyptic'), f('e2', 'enemy', 9, 5, 0, 'post_apocalyptic')]);
+  window.__b = api;
+  setTimeout(() => (document.body.dataset.ready = '1'), +(q.get('wait') || 8000));
+}
+</script></body></html>

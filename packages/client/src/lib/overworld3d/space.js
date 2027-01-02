@@ -29,7 +29,7 @@ const GLSL = `
   const vec3 NEB[18] = ${pal(NEB.flat())};
   uniform sampler2D tMask; uniform vec2 uSize; uniform vec3 uFog; uniform float uT;
   vec4 mk(vec2 p){ vec2 e = smoothstep(vec2(0.), vec2(9.), p) * smoothstep(vec2(0.), vec2(9.), uSize - p); return texture2D(tMask, p / uSize) * e.x * e.y; }
-  vec2 warp(vec2 tp){ return tp + (vec2(vn(tp * .21), vn(tp * .21 + 41.)) - .5) * 3.4; }
+  vec2 warp(vec2 tp){ return tp + (vec2(vn(tp * .21), vn(tp * .21 + 41.)) - .5) * 3.4 + (vec2(vn(tp * .06 + 7.), vn(tp * .06 + 83.)) - .5) * 9.; }   // the wide second sway breaks a nebula's edge along a row of cells into bays and capes
   int nebSel(vec2 tp, float by){ float s = vn(tp * .028 + 3.) + (by - .5) * .05; return s < .42 ? 0 : s < .58 ? 1 : 2; }
   float fogF(vec3 wp){ return smoothstep(80., 200., distance(wp, cameraPosition)); }`;
 const VS = 'varying vec3 vWP; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vWP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
@@ -44,7 +44,17 @@ function smat(key) {
   if (fl.includes('e')) { if (name) { o.emissive = 0xffffff; o.ei = 1.15; o.emap = name + '_e'; } else { o.emissive = o.color; o.ei = 1.9; } }
   return mat(name || null, o);
 }
-const done = (K, shadow = true) => { const g = K.mesh(smat); g.traverse((m) => { if (m.isMesh) { m.castShadow = shadow; m.receiveShadow = shadow; } }); return g; };
+// the derelict condition (kit variant 'derelict'): stations gone dark, hulls grimed, one light in seven left burning emergency red
+let DERELICT = false;
+function derelictKit(K) {
+  const b = new Map(), add = (k, g) => { let a = b.get(k); if (!a) b.set(k, (a = [])); a.push(g); };
+  for (const [key, list] of K.b) list.forEach((g, i) => {
+    if (key.includes('!e')) add(((i * 7 + key.length * 3) % 7) === 0 ? '#d83020!e' : '#1a1c20!d', g);
+    else add(/^[a-z]/.test(key) && !key.includes('#') ? key.replace(/(!\w+)?$/, '#9a968e$1') : key, g);
+  });
+  K.b = b; return K;
+}
+const done = (K, shadow = true) => { if (DERELICT) derelictKit(K); const g = K.mesh(smat); g.traverse((m) => { if (m.isMesh) { m.castShadow = shadow; m.receiveShadow = shadow; } }); return g; };
 function torus(K, F, key, R, r, arc = Math.PI * 2, tubeSegs = 6, a0 = 0) {
   const g = new THREE.TorusGeometry(R, r, tubeSegs, Math.max(6, Math.round(28 * arc / 6.283)), arc); const uv = g.attributes.uv;
   const U = Math.max(1, Math.round(arc * R * TD / 32)), V = Math.max(1, Math.round(6.283 * r * TD / 32));
@@ -173,9 +183,20 @@ function planet(type, r, R, anim, o = {}) {
   }
   g.userData.tilt = tilt; return g;
 }
+/** A piece of wreckage: a bent hull plate or two and a snapped strut, dark metal with a scorched edge, tumbling slowly. */
+const DEBRIS_M = [new THREE.MeshStandardMaterial({ color: 0x4a4c52, metalness: .5, roughness: .6, flatShading: true }), new THREE.MeshStandardMaterial({ color: 0x2a2624, roughness: .9, flatShading: true })];
+function debris(R, anim) {
+  const g = new THREE.Group();
+  for (let i = 0, n = 1 + Math.floor(R() * 3); i < n; i++) { const w = .08 + R() * .16, m = new THREE.Mesh(new THREE.BoxGeometry(w, .012 + R() * .02, w * (.4 + R() * .6)), DEBRIS_M[R() < .75 ? 0 : 1]);
+    m.position.set((R() - .5) * .14, (R() - .5) * .06, (R() - .5) * .14); m.rotation.set(R() * 3, R() * 3, R() * 3); m.castShadow = true; g.add(m); }
+  if (R() < .6) { const st = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .16 + R() * .12, 5), DEBRIS_M[0]); st.rotation.set(R() * 3, 0, R() * 3); g.add(st); }
+  const sx = (R() - .5) * .6, sz = (R() - .5) * .6; anim.push((t) => { g.rotation.x = t * sx; g.rotation.z = t * sz; });
+  return g;
+}
 function moon(r, R, anim) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 10), mat('space/moon_' + 'abc'[Math.floor(R() * 3)], { rough: 1 })); m.castShadow = m.receiveShadow = true; const s = .1 + R() * .1; anim.push((t) => { m.rotation.y = t * s; }); return m; }
 
 export async function build(W, opt) {
+  DERELICT = W.data?.variant === 'derelict';
   const { GW, GH, UW, UH, seed } = W, root = new THREE.Group(), anim = [], U = { uT: { value: 0 } };
   // ---- cell indicators (padded grid) and their smooth samplers
   const ind = (name) => { const f = new Float32Array(GW * GH); for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) f[y * GW + x] = W.cl(x, y) === LID[name] ? 1 : 0; return f; };
@@ -272,7 +293,7 @@ export async function build(W, opt) {
   }
 
   // ---- nebulae: six stacked sheets, each showing the cloud where it is denser than the sheet's level (pixel terraces)
-  { const quads = []; for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { let on = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) on += cellAt(NEBI, x + dx, y + dy); if (on) quads.push(x, y); }
+  { const quads = []; for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { let on = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) on += cellAt(NEBI, x + dx, y + dy); if (on) quads.push(x, y); }   // three cells out: the warped cloud reaches past one, and was cut off there in a straight line (space playtest 2027-01-02)
     const pos = new Float32Array(quads.length / 2 * 18); for (let q = 0, o = 0; q < quads.length; q += 2) { const x0 = quads[q] * C, z0 = quads[q + 1] * C, x1 = x0 + C, z1 = z0 + C; pos.set([x0, 0, z0, x0, 0, z1, x1, 0, z1, x0, 0, z0, x1, 0, z1, x1, 0, z0], o); o += 18; }
     const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     for (let k = 0; k < 6; k++) {
@@ -312,7 +333,9 @@ export async function build(W, opt) {
         r = 1.5; cy = 1.9; body = new THREE.Group(); const tl = new THREE.Group(), w = station(wheel, 1.05); tl.rotation.set(-.3, 0, .25 + R() * .2); tl.add(w); body.add(tl); anim.push((t) => { w.rotation.y = t * .12; }); orb = 2.1;
       } else {
         // the planet's type is the shared pick (colony towns take their weather from it); one draw kept so the rest stays as it was
-        R(); const type = worldPlanetTypes(W.data.places, seed).get(p.id) || 'barren';
+        R(); const type0 = worldPlanetTypes(W.data.places, seed).get(p.id) || 'barren';
+        // the derelict's worlds are dead ones: no blue-green living planet under a dead station (panel 2027-01-01)
+        const type = DERELICT ? ({ terran_a: 'barren', terran_b: 'rust', ocean: 'ice', toxic: 'rust' })[type0] ?? type0 : type0;
         r = [.8, 1.05, 1, 1.6, 2.4][rank] * (.94 + R() * .12) * (TYPES[type].gas ? 1.3 : 1); cy = r + .5;
         body = planet(type, r, R, anim, rank === 4 ? { ring: false } : {}); orb = Math.max(r * 1.22 + .5, (body.userData.ringR || 0) + .45);
       }
@@ -338,6 +361,8 @@ export async function build(W, opt) {
         if (t === 'frontier') sats.push([station(defence), .08], [station(defence), .08]);
       }
       const nm = hab ? 0 : rank >= 3 ? 1 + (R() < .5) : R() < .3 ? 1 : 0; for (let i = 0; i < nm; i++) sats.push([moon(.16 + R() * .14 + rank * .025, R, anim), .04 + R() * .04]);
+      // a derelict's wreckage drifting on its orbits: torn hull plates and snapped struts round every station (panel 2027-01-01)
+      if (DERELICT) for (let i = 0, n = 3 + rank; i < n; i++) sats.push([debris(R, anim), (R() < .5 ? 1 : -1) * (.02 + R() * .05)]);
       // orbits with clearance: everything sits on shells around the body's centre. The body (atmosphere, rings, ring
       // station) fills the inner sphere; each lane is a shell wide enough for its members' boxes (long hulls fly
       // tangentially), shells are GAP apart, and a lane's members share one angular speed, evenly spaced, so they never meet.
@@ -432,6 +457,7 @@ export async function build(W, opt) {
   // ---- hyperspace lanes: a dashed light strip between the places' rings, ships along some of them
   const lanePts = [];
   // A party between two stations stands on the lane as it is drawn (it bends, and starts at a place's ring), low over it; at a place it stays above it.
+  W.partyShip = () => ship(0);   // what the party flies between worlds
   W.onLane = (x, z) => {
     for (const p of P.values()) if (Math.hypot(p.x - x, p.z - z) < Math.min(p.r * .4, 3)) return null;
     let best = null, far = 12;
@@ -502,6 +528,7 @@ export async function build(W, opt) {
     tick(t, cam) { U.uT.value = t; for (const f of anim) f(t, cam); for (const b of bills) b.quaternion.copy(cam.quaternion); },
     // the scene's look: black sky, a cool key light with little fill, so bodies keep a dark side
     light(scene, sun) { scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 80, 200); sun.color.set(0xfff2e0); sun.intensity = 2.7;
-      scene.traverse((o) => { if (o.isHemisphereLight) { o.color.set(0x7888d8); o.groundColor.set(0x382850); o.intensity = 1.0; } if (o.isAmbientLight) { o.color.set(0x404878); o.intensity = .45; } }); },
+      scene.traverse((o) => { if (o.isHemisphereLight) { o.color.set(0x7888d8); o.groundColor.set(0x382850); o.intensity = 1.0; } if (o.isAmbientLight) { o.color.set(0x404878); o.intensity = .45; } });
+      if (DERELICT) { scene.background = new THREE.Color(0x020308); scene.fog.color.set(0x020308); sun.color.set(0xc8d0e0); sun.intensity = 1.1; scene.traverse((o) => { if (o.isHemisphereLight) o.intensity = .3; if (o.isAmbientLight) o.intensity = .18; }); } },   // the dead sector: a far, weak sun
     bloom: [.36, .45, .9] };
 }

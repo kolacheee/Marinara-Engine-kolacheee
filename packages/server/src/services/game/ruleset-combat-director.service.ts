@@ -812,7 +812,13 @@ export interface RulesetFightSeed {
    *  left out of `party` joins the fight, unless its member has left the party (`away`) or never
    *  fights (`sitsOut`), each by name. `idFor` is the id a joining member fights under. Left out (a
    *  test, a preview), the fight's party is `party` as it was sent. */
-  roster?: { away: string[]; sitsOut: string[]; idFor: (name: string) => string };
+  roster?: {
+    away: string[];
+    sitsOut: string[];
+    /** Companions the story told as somewhere else when the fight began (`[absent: Marcus]`). */
+    elsewhere?: string[];
+    idFor: (name: string) => string;
+  };
   /** Every companion the player does not play themselves is the Engine's from the start ("companions should default to AI in solo games"). */
   companionsOnTheirOwn?: boolean;
   /** Party members, by id, the Engine plays from the start whatever the game says of companions, and who never
@@ -886,6 +892,7 @@ function rulesetFightWholeParty(
       : undefined;
   const away = new Set(roster.away.map(key));
   const sitsOut = new Set(roster.sitsOut.map(key));
+  const elsewhere = new Set((roster.elsewhere ?? []).map(key));
   const ids = new Set(party.map((member) => member.id));
   for (const card of Array.isArray(input.cards) ? (input.cards as Array<{ name?: unknown }>) : []) {
     const name = typeof card?.name === "string" ? card.name.trim() : "";
@@ -894,6 +901,10 @@ function rulesetFightWholeParty(
     listed.add(at);
     if (away.has(at)) {
       adjustments.push(`${name} has left the party and sits out the fight.`);
+      continue;
+    }
+    if (elsewhere.has(at)) {
+      adjustments.push(`${name} is somewhere else and sits out the fight.`);
       continue;
     }
     if (sitsOut.has(at)) {
@@ -4780,6 +4791,24 @@ function rulesetCandidates(
           own.splice(index, 1);
       }
   }
+  // What only serves its holder's own next blow and goes with the round (a sure success) is wasted where no
+  // blow comes next: nobody within a walk of it, or wounds to close that matter more.
+  if (actor) {
+    const all = [...here, ...moved];
+    const struck = Math.max(
+      0,
+      ...all
+        .filter((one) => one.targetId && rulesetCombatant(encounter, one.targetId)?.side !== actor.side)
+        .map((one) => (one.damage ? worth(one) : 0)),
+    );
+    const mended = Math.max(0, ...all.map((one) => (one.healing ? worth(one) : 0)));
+    if (struck <= 0 || mended > struck)
+      for (let index = own.length - 1; index >= 0; index--) {
+        const option = own[index]!.action.option;
+        if (option.targets.side === "self" && rulesetForNextBlow(actor.actions.find((one) => one.id === option.id)))
+          own.splice(index, 1);
+      }
+  }
   // Nor is it entered again while it holds: the use is spent for nothing.
   if (actor) {
     const idle = new Set(
@@ -8279,6 +8308,20 @@ function rulesetTurnsHeld(duration: RulesetCombatApplies["duration"]): number {
   if (duration === "round-end") return 1;
   if (duration === "until-dispelled" || duration.untilDispelled) return 2;
   return Math.min(2, Math.max(1, duration.rounds));
+}
+
+/** Whether all an action does is put something on its user that their own next blow uses up this round. */
+function rulesetForNextBlow(action: RulesetCombatAction | undefined): boolean {
+  return (
+    !!action?.applies?.length &&
+    !action.damage &&
+    !action.heal &&
+    action.applies.every(
+      (one) =>
+        (!!one.endsWhenHolder?.attacks || one.endsAfter === "own-attack") &&
+        (one.duration === "round-end" || one.duration === "instant" || one.duration === "this-action"),
+    )
+  );
 }
 
 /** Whether somebody has a blow left for this turn and an opponent near enough to walk to and strike. */
