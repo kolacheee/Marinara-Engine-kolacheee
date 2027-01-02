@@ -96,6 +96,7 @@ import type {
 } from "../../lib/hd2d/town-scene";
 import type { Hd2dTownIndex } from "../../lib/hd2d/town-index";
 import { instrumentName } from "../../lib/hd2d/folk3d/instrument-names";
+import { useGameAssetManifest } from "../../hooks/use-game-assets";
 import { createTownMusic } from "../../lib/hd2d/town-music";
 import { setRealCity } from "../../lib/hd2d/real-cities.js";
 import { useChat } from "../../hooks/use-chats";
@@ -627,10 +628,13 @@ export function Hd2dTownView({
   // Read once a town is mounted, never to remount it.
   const partySheets = usePartyWalkers() ?? null;
   const fighting = useGameModeStore((state) => state.gameState === "combat");
+  const { data: gameAssets } = useGameAssetManifest();
+  const songs = gameAssets?.byCategory.songs ?? [];
   const live = useRef({
     hour,
     skyHour,
     day,
+    songs,
     season,
     feast,
     statue,
@@ -651,6 +655,7 @@ export function Hd2dTownView({
     hour,
     skyHour,
     day,
+    songs,
     season,
     feast,
     statue,
@@ -882,7 +887,7 @@ export function Hd2dTownView({
     let cancelled = false;
     let api: Hd2dTownApi | null = null;
     let goingBack = false;
-    const music = createTownMusic();
+    const music = createTownMusic(() => ({ day: live.current.day ?? 0, songs: live.current.songs }));
     setReady(false);
     setPlaced(false);
     setInside(false);

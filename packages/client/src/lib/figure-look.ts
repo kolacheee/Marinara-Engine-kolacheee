@@ -18,6 +18,8 @@ export interface FigureLook {
   none?: boolean;
   /** The colours of the group they serve (shared group-colors.ts); a mark is only a sash. */
   colours?: { main: string; second: string; mark?: boolean; full?: boolean };
+  /** The instrument in their bag, which they play when they have time (shared world/instruments.ts). */
+  plays?: string;
   /** The colours the player gave this one's own gear, by the figure's slots. */
   gear?: Record<string, string>;
   /** The name their face, hair and build are made from, for somebody the story knew by another one before. */

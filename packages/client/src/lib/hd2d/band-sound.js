@@ -2,6 +2,7 @@
 // The sound of the town's musicians: every note is worked out here, by a model of how its instrument makes it (a plucked string, a
 // bow, a reed, a flute, brass, a struck skin or bar), so no recordings are needed. `createBands` plays the acts near the party through
 // the game's own sound output, nearer ones louder; `mixdown` gives the same as plain samples.
+import { arrange } from './band-songs.js';
 import { tune } from './band-tunes.js';
 
 const RATE = 32000, TAU = Math.PI * 2, hz = (m) => 440 * 2 ** ((m - 69) / 12), noise = (() => { let a = 99; return () => { a = (Math.imul(a, 1664525) + 1013904223) | 0; return a / 2147483648; }; })();
@@ -77,15 +78,16 @@ const sound = (k, n) => { const V = VOICES[k] ?? FALL; if (n.held) return even(h
 
 /** the band behind the decks */
 const DECKS = ['padrig', 'electricbass', 'keyboard', 'keytar'];
-/** what an act plays: its tunes one after another, with a breath between; each tune comes round twice */
-export function setOf(style, act, seed, count = 3) { const who = act.includes('djdeck') ? DECKS : act, parts = who.map((k) => { const V = VOICES[k] ?? FALL; return { role: V.role, lo: V.lo ?? 48, hi: V.hi ?? 80, long: V.long, hum: V.hum, full: V.full, rare: V.rare }; });
+/** what an act plays: its tunes one after another, with a breath between; each tune comes round twice. songs: the user's own (band-songs.js),
+ *  played in turn with the made-up ones */
+export function setOf(style, act, seed, count = 3, songs = []) { const who = act.includes('djdeck') ? DECKS : act, parts = who.map((k) => { const V = VOICES[k] ?? FALL; return { role: V.role, lo: V.lo ?? 48, hi: V.hi ?? 80, long: V.long, hum: V.hum, full: V.full, rare: V.rare }; });
   // where nobody carries a tune, the first who can does; a gong only marks the bars
-  const list = [], stay = act.includes('djdeck'); let t = 0; for (let k = 0; k < count; k++) { const T = tune(stay ? 'cyber' : style, parts, seed * 7 + k * 131 + 1), twice = [0, T.length]; for (const off of twice) for (const n of T.notes) { if (parts[n.p].rare && who.length > 1 && (n.hit !== 'o' || Math.round(n.t / (T.pulse * T.bar) * 100) % 200 > 12)) continue; list.push({ ...n, t: t + off + n.t + 0.05 }); } t += T.length * 2 + (stay ? 0 : 5); }
+  const list = [], stay = act.includes('djdeck'); let t = 0; for (let k = 0, s = 0; k < count; k++) { if (k % 2 === 0 && songs[s]) { const A = arrange(songs[s++], parts); for (const n of A.notes) list.push({ ...n, t: t + n.t + 0.05 }); t += A.length + (stay ? 0.5 : 5); continue; } const T = tune(stay ? 'cyber' : style, parts, seed * 7 + k * 131 + 1), twice = [0, T.length]; for (const off of twice) for (const n of T.notes) { if (parts[n.p].rare && who.length > 1 && (n.hit !== 'o' || Math.round(n.t / (T.pulse * T.bar) * 100) % 200 > 12)) continue; list.push({ ...n, t: t + off + n.t + 0.05 }); } t += T.length * 2 + (stay ? 0 : 5); }
   return { who, notes: list, length: t }; }
 const PAN = (i, n) => (n > 1 ? (i / (n - 1) - 0.5) * 0.7 : 0), gainOf = (who, n) => (n.v ?? 1) * (VOICES[who[n.p]]?.g ?? 1) * (who.length > 1 ? 1 / Math.sqrt(who.length * 0.75) : 1);
 
 /** The same as plain samples, left and right, for a listening page or a check. */
-export function mixdown(style, act, seed, seconds) { const { who, notes } = setOf(style, act, seed, 1), N = Math.ceil(seconds * RATE), L = new Float32Array(N), R = new Float32Array(N), cache = new Map(); for (const n of notes) { if (n.t > seconds) break; const k = [n.p, n.m, n.d.toFixed(2), n.hit, n.from, n.held].join(); let x = cache.get(k); if (!x) cache.set(k, (x = sound(who[n.p], n))); const at0 = Math.max(0, Math.round(n.t * RATE)), g = gainOf(who, n), p = PAN(n.p, who.length), gl = g * Math.cos(((p + 1) * Math.PI) / 4) * 1.3, gr = g * Math.sin(((p + 1) * Math.PI) / 4) * 1.3; for (let i = 0; i < x.length && at0 + i < N; i++) { L[at0 + i] += x[i] * gl; R[at0 + i] += x[i] * gr; } }
+export function mixdown(style, act, seed, seconds, song) { const { who, notes } = setOf(style, act, seed, 1, song ? [song] : []), N = Math.ceil(seconds * RATE), L = new Float32Array(N), R = new Float32Array(N), cache = new Map(); for (const n of notes) { if (n.t > seconds) break; const k = [n.p, n.m, n.d.toFixed(2), n.hit, n.from, n.held].join(); let x = cache.get(k); if (!x) cache.set(k, (x = sound(who[n.p], n))); const at0 = Math.max(0, Math.round(n.t * RATE)), g = gainOf(who, n), p = PAN(n.p, who.length), gl = g * Math.cos(((p + 1) * Math.PI) / 4) * 1.3, gr = g * Math.sin(((p + 1) * Math.PI) / 4) * 1.3; for (let i = 0; i < x.length && at0 + i < N; i++) { L[at0 + i] += x[i] * gl; R[at0 + i] += x[i] * gr; } }
   for (const X of [L, R]) { const wet = new Float32Array(N), gs = X === L ? [1116, 1277, 1422, 1617] : [1139, 1300, 1445, 1640]; for (const d of gs) { const b = new Float32Array(d); let k = 0, lp = 0; for (let i = 0; i < N; i++) { const y = b[k]; lp += (y - lp) * 0.55; b[k] = X[i] + lp * 0.72; k = (k + 1) % d; wet[i] += y * 0.25; } } for (let i = 0; i < N; i++) { const fd = Math.min(1, (N - i) / (RATE * 1.2)); X[i] = Math.tanh((X[i] + wet[i] * 0.16) * 1.1) * fd; } }
   return { rate: RATE, left: L, right: R }; }
 
@@ -96,7 +98,7 @@ export function createBands(ctx, out) {
   const bands = new Map(), cache = new Map(); let room = null;
   const hall = () => { if (room) return room; const n = Math.round(ctx.sampleRate * 0.9), b = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { lp += (noise() - lp) * 0.45; d[i] = lp * Math.exp((-i / n) * 6.5) * 0.5; } } room = ctx.createConvolver(); room.buffer = b; room.connect(out); return room; };
   const bufferOf = (k, n) => { const key = [k, n.m, n.d.toFixed(2), n.hit, n.from, n.held].join(), have = cache.get(key); if (have) { cache.delete(key); cache.set(key, have); return have; } const x = sound(k, n), b = ctx.createBuffer(1, x.length, RATE); b.copyToChannel(x, 0); cache.set(key, b); if (cache.size > 260) cache.delete(cache.keys().next().value); return b; };
-  const open = (q) => { const main = ctx.createGain(), pan = ctx.createStereoPanner?.() ?? ctx.createGain(), wet = ctx.createGain(); main.gain.value = 0; wet.gain.value = q.indoors ? 0.5 : 0.16; main.connect(pan); pan.connect(out); main.connect(wet); wet.connect(hall()); const set = setOf(q.style, q.act, q.seed), seats = set.who.map((_, i) => { const p = ctx.createStereoPanner?.() ?? ctx.createGain(); if (p.pan) p.pan.value = PAN(i, set.who.length); p.connect(main); return p; });
+  const open = (q) => { const main = ctx.createGain(), pan = ctx.createStereoPanner?.() ?? ctx.createGain(), wet = ctx.createGain(); main.gain.value = 0; wet.gain.value = q.indoors ? 0.5 : 0.16; main.connect(pan); pan.connect(out); main.connect(wet); wet.connect(hall()); const set = setOf(q.style, q.act, q.seed, 3, q.songs), seats = set.who.map((_, i) => { const p = ctx.createStereoPanner?.() ?? ctx.createGain(); if (p.pan) p.pan.value = PAN(i, set.who.length); p.connect(main); return p; });
     // they have been at it for a while already: the party comes in somewhere in the middle
     const now = ctx.currentTime, start = q.fresh ? now + 0.05 : now - ((Date.now() / 1000 + q.seed) % set.length); return { set, seats, main, pan, wet, start, next: 0, playing: new Set(), quiet: 0 }; };
   const shut = (id) => { const B = bands.get(id); bands.delete(id); for (const s of B.playing) { try { s.stop(); } catch { /* over already */ } } for (const n of [B.main, B.pan, B.wet, ...B.seats]) n.disconnect(); };

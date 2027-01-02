@@ -55,6 +55,8 @@ function beastIn(sheet, down) {
   I.drop = () => { gone = true; root.removeFromParent(); body?.dispose(); body = null; };
   return I;
 }
+/** what they play: as their card's sprite was made, else the instrument in their bag */
+const playsOwn = (who, plays) => (who.plays || !plays ? who : { ...who, plays });
 /** png: the member's walk sheet. Null when it is their own drawing, or none. down: they lie on the ground until the party walks on.
  *  works: they play the Overworld's work (work.js WORKING) while it is theirs: the places the party stands in pass it, pictures don't. */
 export function standIn(sheet, down = false, works = false) {
@@ -62,7 +64,7 @@ export function standIn(sheet, down = false, works = false) {
   const [png, dye] = splitGear(sheet);
   const made = readRecipe(png), m = made ? [png, '', String(made.parts.length % 4)] : png && STOCK.exec(png); if (!m || !(made || m[1] === 'high_fantasy' || PARTIES[m[1]])) return null;
   const cozy = unarmedWorld(), bare = (who) => (cozy ? disarmed(who) : who);
-  const own = !made && m[3], F = made ? new Solo(bare(dye ? inGear(inColours(figureOf(made), dye.colours), dye.gear) : figureOf(made))) : own ? companionFigure(m[1], named(own), undefined, cozy ? { ...lookOf(m[4]), unarmed: true } : lookOf(m[4])) : m[1] === 'high_fantasy' && cozy ? companionFigure(m[1], 'traveler ' + m[2], undefined, { folk: true, unarmed: true }) : m[1] === 'high_fantasy' ? new Cast(+m[2], dye) : partyFigure(m[1], +m[2], undefined, (who) => bare(dye ? inGear(inColours(who, dye.colours), dye.gear) : who)), root = F.root, M = F.mover, busy = m[1] === 'high_fantasy' && !own && !cozy ? +m[2] !== 2 && !F.away.length : !!M && !['none', undefined].includes(M.held), I = { root, figure: F, turn: 0, speed: 0, still: 0, next: 16 + +m[2] * 7, round: +m[2] };
+  const own = !made && m[3], F = made ? new Solo(bare(dye ? playsOwn(inGear(inColours(figureOf(made), dye.colours), dye.gear), dye.plays) : figureOf(made))) : own ? companionFigure(m[1], named(own), undefined, cozy ? { ...lookOf(m[4]), unarmed: true } : lookOf(m[4])) : m[1] === 'high_fantasy' && cozy ? companionFigure(m[1], 'traveler ' + m[2], undefined, { folk: true, unarmed: true }) : m[1] === 'high_fantasy' ? new Cast(+m[2], dye) : partyFigure(m[1], +m[2], undefined, (who) => bare(dye ? inGear(inColours(who, dye.colours), dye.gear) : who)), root = F.root, M = F.mover, busy = m[1] === 'high_fantasy' && !own && !cozy ? +m[2] !== 2 && !F.away.length : !!M && !['none', undefined].includes(M.held), I = { root, figure: F, turn: 0, speed: 0, still: 0, next: 16 + +m[2] * 7, round: +m[2] };
   /** standing about for long: a while of something, then a while of nothing */
   const lie = (walks) => { if (walks) { I.lies = false; I.still = 0; if (M.rest === 'die') M.keep(null); } else if (!I.lies && (I.still += 1) > 20) { I.lies = true; M.play('die', { after: 'die', speed: I.fell ? 2 : 50 }); I.fell = true; } };
   if (down && M?.play) { I.lies = I.fell = true; M.play('die', { after: 'die', speed: 50 }); }

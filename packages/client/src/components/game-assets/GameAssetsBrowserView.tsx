@@ -31,13 +31,14 @@ import { FolderTree } from "./FolderTree";
 import { Toolbar } from "./Toolbar";
 import { AssetGrid } from "./AssetGrid";
 import { ImagePreviewModal } from "./ImagePreviewModal";
+import { SongModal } from "./SongModal";
 import { AudioPlayerModal } from "./AudioPlayerModal";
 import { ImageInfoPopover } from "./ImageInfoPopover";
 import { FileEditorModal } from "./FileEditorModal";
 import { GameAssetFileEditorPane, GameAssetsPageHead } from "./GameAssetsPageParts";
 import { ActionDropdown } from "./ActionDropdown";
 import { DEFAULT_DESCRIPTIONS } from "./constants";
-import { isImage, isAudio, isEditableText, countItems } from "./utils";
+import { isImage, isAudio, isEditableText, isSong, countItems } from "./utils";
 import { resolveGameAssetFileUrl } from "../../lib/game-asset-urls";
 import { saveExportUrl } from "../../lib/file-download";
 import { useUIStore } from "../../stores/ui.store";
@@ -59,7 +60,7 @@ import { Checkbox } from "../ui/Checkbox";
 import { Input } from "../ui/Input";
 import { pickFiles } from "../../lib/pick-files";
 
-const PROTECTED_PATHS = new Set(["", "music", "sfx", "ambient", "sprites", "backgrounds"]);
+const PROTECTED_PATHS = new Set(["", "music", "sfx", "ambient", "songs", "sprites", "backgrounds"]);
 
 // The dialogs' titles, except Delete's, which names a file or a folder. The bulk titles count the selected files.
 const MODAL_TITLE_KEYS = {
@@ -138,6 +139,7 @@ export function GameAssetsBrowserView({
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; node: TreeNode } | null>(null);
   const [actionMenu, setActionMenu] = useState<{ node: TreeNode; x: number; y: number } | null>(null);
   const [previewImage, setPreviewImage] = useState<TreeNode | null>(null);
+  const [openSong, setOpenSong] = useState<TreeNode | null>(null);
   const [previewAudio, setPreviewAudio] = useState<TreeNode | null>(null);
   const [editingFile, setEditingFile] = useState<{ node: TreeNode; mode: "edit" | "preview" } | null>(null);
   // The Library page: Back (mouse, browser, swipe) first closes an open file (asking about unsaved edits), then goes
@@ -682,7 +684,9 @@ export function GameAssetsBrowserView({
   const [descriptionValue, setDescriptionValue] = useState("");
 
   const handleSelectFile = useCallback((node: TreeNode) => {
-    if (isImage(node.ext)) {
+    if (isSong(node)) {
+      setOpenSong(node);
+    } else if (isImage(node.ext)) {
       setPreviewImage(node);
     } else if (isAudio(node.ext)) {
       setPreviewAudio(node);
@@ -1143,6 +1147,8 @@ export function GameAssetsBrowserView({
       )}
 
       {previewImage && <ImagePreviewModal node={previewImage} onClose={() => setPreviewImage(null)} />}
+
+      {openSong && <SongModal path={openSong.path} name={openSong.name} onClose={() => setOpenSong(null)} />}
 
       {previewAudio && (
         <AudioPlayerModal path={previewAudio.path} name={previewAudio.name} onClose={() => setPreviewAudio(null)} />

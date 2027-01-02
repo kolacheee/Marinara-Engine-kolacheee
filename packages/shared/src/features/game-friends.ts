@@ -39,7 +39,7 @@ export function gameGiftKind(name: string, category = "", gathered?: WorldGather
   if (gathered === "fish" || gathered === "game") return "meal";
   if (gathered) return "stuff";
   const trade = worldWareTrade(name, category);
-  return trade === "ride" || trade === "sundry" ? "stuff" : trade;
+  return trade === "ride" || trade === "music" || trade === "sundry" ? "stuff" : trade;
 }
 
 const keyOf = (name: string) => name.trim().toLowerCase();

@@ -138,6 +138,7 @@ export * from "./features/world/reroll.js";
 export * from "./features/world/roam.js";
 export * from "./features/world/gather.js";
 export * from "./features/world/riches.js";
+export * from "./features/world/instruments.js";
 export * from "./features/world/recipe-book.js";
 export * from "./features/world/market.js";
 export * from "./features/world/shop-wares.js";

@@ -5,10 +5,18 @@ import { NotAvailableOnDeviceError } from "../lib/app-error.js";
 import { temporaryPathFor } from "../platform/atomic-write.js";
 import { join, extname, basename, dirname, relative, resolve, sep } from "../platform/host-path.js";
 import { z } from "zod";
-import { assetTagNeedsMatch, base64ToBytes, utf8ByteLength } from "@marinara-engine/shared";
+import {
+  GAME_SONGS_FOLDER,
+  GAME_SONG_PLACES,
+  GAME_SONG_STYLES,
+  assetTagNeedsMatch,
+  base64ToBytes,
+  utf8ByteLength,
+} from "@marinara-engine/shared";
 import {
   GAME_ASSETS_DIR,
   buildAssetManifest,
+  carryGameAssetMeta,
   getAssetManifest,
   openRealGameAssets,
   readGameAssetMeta,
@@ -437,6 +445,27 @@ export async function gameAssetsRoutes(app: FastifyInstance) {
     return { name: "game-assets", path: "", type: "folder" as const, children, description: meta[""]?.description };
   });
 
+  // PUT /game-assets/song
+  // Which settings and places play a song of the player's own (songs/).
+  app.put("/song", async (req, reply) => {
+    const { path, ...song } = z
+      .object({
+        path: z.string().min(1).max(500),
+        styles: z.array(z.enum(GAME_SONG_STYLES)).max(GAME_SONG_STYLES.length),
+        places: z.array(z.enum(GAME_SONG_PLACES)).max(GAME_SONG_PLACES.length),
+        off: z.literal(true).optional(),
+      })
+      .parse(req.body);
+    if (!isSafePath(path)) return reply.status(400).send({ error: "Invalid path" });
+    const entry = getAssetManifest().byCategory[GAME_SONGS_FOLDER]?.find((each) => each.path === path);
+    if (!entry) return notFound(reply, "Song not found");
+    const meta = readGameAssetMeta();
+    meta[path] = { ...meta[path], song };
+    writeGameAssetMeta(meta);
+    buildAssetManifest();
+    return { path, song };
+  });
+
   app.patch("/folders/description", async (req, reply) => {
     const schema = z.object({
       path: z.string().min(1).max(300),
@@ -590,9 +619,10 @@ export async function gameAssetsRoutes(app: FastifyInstance) {
     }
 
     assets.moveSync(oldFull, newFull);
-    buildAssetManifest();
-    const rel = filePath.replace(/\/[^/]+$/, "");
+    const rel = filePath.includes("/") ? filePath.replace(/\/[^/]+$/, "") : "";
     const newRel = rel ? `${rel}/${basename(newFull)}` : basename(newFull);
+    carryGameAssetMeta(filePath, newRel);
+    buildAssetManifest();
     return { oldPath: filePath, newPath: newRel };
   });
 
@@ -639,9 +669,10 @@ export async function gameAssetsRoutes(app: FastifyInstance) {
     const safeName = uniqueFilename(assets, destDir, basename(filePath));
     const newFull = join(destDir, safeName);
     assets.moveSync(oldFull, newFull);
+    const newRel = `${targetFolder}/${safeName}`;
+    carryGameAssetMeta(filePath, newRel);
     buildAssetManifest();
 
-    const newRel = `${targetFolder}/${safeName}`;
     return { oldPath: filePath, newPath: newRel };
   });
 
@@ -707,7 +738,7 @@ export async function gameAssetsRoutes(app: FastifyInstance) {
     }
     if (!assets.existsSync(destDir)) makeFolderSync(assets.pathOf(destDir));
 
-    const { succeeded, failed } = moveGameAssetFiles(assets, destDir, paths);
+    const { succeeded, failed } = moveGameAssetFiles(assets, destDir, paths, targetFolder);
     return { succeeded, failed, targetFolder };
   });
 

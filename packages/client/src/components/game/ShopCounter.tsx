@@ -37,6 +37,10 @@ const VEHICLE_SHOP =
   /\b(garage|motor\w*|vehicles?|cars?|boats?|shipyard|spaceport|hangar|stables?|livery|cart\w*|wagon\w*)\b/iu;
 /** Words that say a building of the story's own sells things over a counter. */
 export const SHOP_WORDS = /\b(shops?|stores?|grocer\w*|baker\w*|butcher\w*|shambles|chandler\w*|market stalls?)\b/iu;
+const MUSIC_SHOP =
+  /\b(music(?:al)? (?:shop|store|dealer\w*|stall|instruments?)|instrument\w*|luthier\w*|(?:piano|guitar|record|synth) (?:shop|store))\b/iu;
+/** What others brought in: trinkets, and now and then a fiddle. */
+const PAWN_SHOP = /\b(pawn\w*|curio\w*|antique\w*|second-?hand|thrift)\b/iu;
 const PAPER_SHOP = /\b(book\w*|stationer\w*|scriven\w*|data|paper|post|mail)\b/iu;
 
 /** Supplies a vehicle runs on are called differently in every setting; the rest by these. */
@@ -47,6 +51,8 @@ const SUPPLIES = new Set(["provisions", "water", "light", "tent", "tool", "recip
 const COUNTERS: ReadonlyArray<readonly [RegExp, readonly string[]]> = [
   [OTHER_TRADE, []],
   [VEHICLE_SHOP, ["vehicle", "ride", "upkeep"]],
+  [MUSIC_SHOP, ["music"]],
+  [PAWN_SHOP, ["charm", "music"]],
   [CHARM_SHOP, ["charm"]],
   [ARMS_SHOP, ["arms", "dress"]],
   [REMEDY_SHOP, ["remedy"]],
@@ -72,6 +78,7 @@ const KINDS = {
   remedy: ["remedy"],
   charm: ["charm"],
   paper: ["recipe", "paper"],
+  music: ["music"],
   vehicle: ["vehicle", "ride"],
   other: ["sundry"],
 } satisfies Record<string, readonly string[]>;

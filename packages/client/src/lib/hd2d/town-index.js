@@ -6,7 +6,7 @@
 // The same spec and the same world town give the same placing on every visit: a city's wards round its
 // main market are filled before the index is read, whatever the party walked through first.
 // ──────────────────────────────────────────────
-import { venueOf } from './venues.js';
+import { musicDoor, venueOf } from './venues.js';
 import { isDwelling } from './dwellings.js';
 import { townOf } from './gen2/adapt.js';
 import { extKitFor } from './extkits.js';
@@ -273,7 +273,7 @@ export function spotWords(index, key, info = {}) {
   // half a trade quarter's shops are its trade's, the rest everyday ones (Sonnet space playtest, 2026-12-24: all ten
   // shops on a small town's one square were jewelers)
   let odd = 5381; for (const c of String(key)) odd = (Math.imul(odd, 33) ^ c.charCodeAt(0)) >>> 0;
-  const shop = !q || !one || (odd ^ (odd >>> 13)) % 2 ? shopKind(index.kit, key) : /(shop|stall|store|bar|garage|bakery|kitchen)$/.test(one) ? `${an(one)} ${one}` : `${an(one)} ${one}'s shop`;
+  const shop = musicDoor(key) ? (['modern', 'twenties', 'western', 'cyber', 'space'].includes(index.kit) ? 'a music shop' : "an instrument maker's shop") : !q || !one || (odd ^ (odd >>> 13)) % 2 ? shopKind(index.kit, key) : /(shop|stall|store|bar|garage|bakery|kitchen)$/.test(one) ? `${an(one)} ${one}` : `${an(one)} ${one}'s shop`;
   const kind = info.empty ? 'an empty house' : info.inn ? (index.kit ? 'an inn' : 'an alehouse') : info.shop ? shop : 'a house';
   return `${kind}${where}`.slice(0, 120);
 }

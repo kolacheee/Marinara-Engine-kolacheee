@@ -250,6 +250,7 @@ import {
   shipsFromMetadata,
   shipsSynced,
   worldToolShopGoods,
+  worldInstrumentShopGoods,
   worldLandTax,
   worldLandTaxRate,
   worldWalkFromMetadata,
@@ -1379,6 +1380,7 @@ export function createOverworld(db: DB) {
       ...(world.kit.shop ?? []),
       ...worldSupplyShopGoods(world.kit),
       ...worldToolShopGoods(world.kit),
+      ...worldInstrumentShopGoods(world.kit),
       ...worldVehicleShopGoods(world.kit),
       ...worldShipMendsGoods(world.kit),
     ].filter((thing) => !thing.service);
@@ -1504,6 +1506,19 @@ export function createOverworld(db: DB) {
       if (goods.some((each) => each.name === found.name)) continue;
       goods.push({
         supply: "tool",
+        name: found.name,
+        price: found.price,
+        said: worldHomeSaid(found.price, money.family),
+      });
+    }
+    // Instruments (instruments.ts, the owner 2027-01-02): what the setting's musicians play.
+    for (const instrument of worldInstrumentShopGoods(world.kit)) {
+      const found = priced(instrument.name);
+      if (!found || found.rank > rank) continue;
+      if (goods.some((each) => each.name === found.name)) continue;
+      goods.push({
+        supply: "ware",
+        trade: "music",
         name: found.name,
         price: found.price,
         said: worldHomeSaid(found.price, money.family),

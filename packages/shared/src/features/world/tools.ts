@@ -89,6 +89,20 @@ export function worldTools(kit: { id: string; family?: string }): Record<WorldTo
   return (/cyber/iu.test(kit.id) ? TOOLS.modern : TOOLS[worldKitArtFamily(kit) ?? "fantasy"]) ?? TOOLS.fantasy!;
 }
 
+/** What a day's food costs in a kit's own shop: what its tools and instruments are priced by. */
+export function worldKitMeal(kit: {
+  shop?: ReadonlyArray<{ name: string; price: number; from?: number; service?: boolean }>;
+}): number {
+  const goods = (kit.shop ?? []).filter((thing) => !thing.service);
+  if (!goods.length) return 1;
+  const cheapest = Math.max(
+    1,
+    Math.min(...goods.filter((thing) => (thing.from ?? 0) === 0).map((thing) => thing.price), Infinity) ||
+      goods[0]!.price,
+  );
+  return goods.find((thing) => FOOD.test(thing.name))?.price ?? Math.max(1, Math.round(cheapest * 1.5));
+}
+
 /** The tools a settlement's shop sells, in every place, for a kit that has a shop: one for each work, unless the kit's
  *  own shop already sells a thing by that name. */
 export function worldToolShopGoods(kit: {
@@ -98,12 +112,7 @@ export function worldToolShopGoods(kit: {
 }): Array<{ name: string; price: number; from: number; service?: undefined; tool: WorldToolWork }> {
   const goods = (kit.shop ?? []).filter((thing) => !thing.service);
   if (!goods.length) return [];
-  const cheapest = Math.max(
-    1,
-    Math.min(...goods.filter((thing) => (thing.from ?? 0) === 0).map((thing) => thing.price), Infinity) ||
-      goods[0]!.price,
-  );
-  const meal = goods.find((thing) => FOOD.test(thing.name))?.price ?? Math.max(1, Math.round(cheapest * 1.5));
+  const meal = worldKitMeal(kit);
   const have = new Set(goods.map((thing) => thing.name.toLowerCase()));
   const round = (value: number) => {
     const step = value >= 1000 ? 50 : value >= 100 ? 10 : 1;

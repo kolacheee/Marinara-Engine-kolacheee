@@ -14,7 +14,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kitModels, setKitPeriod, kitPeriod } from './kits.js';
-import { venueOf, planVenue, fitStations, companyTradeRoom } from './venues.js';
+import { venueOf, planVenue, musicDoor, MUSIC_ROOM, fitStations, companyTradeRoom } from './venues.js';
 import { isDwelling } from './dwellings.js';
 import { venueFront } from './venue-fronts.js';
 import { companyPiece, COMPANY_PIECES, PEN_KINDS, penAnimals } from './company-pieces.js';
@@ -2976,7 +2976,7 @@ const readVenues = (m) => { venues = new Map(); names = new Map(); noShop = new 
 const sellsAt = (h) => h.shop && !lived.has(doorKey(h)) && !noShop.has(doorKey(h));
 readVenues(opts.venues);
 const doorKey = (h) => h.gen2 ? 'b' + h.bid : h.plot != null ? 'p' + h.plot : h.gate ? 'gate' : 'other';
-const venueAt = (h) => h.owned || h.empty ? null : venues.get(doorKey(h)) ?? null;
+const venueAt = (h) => h.owned || h.empty ? null : venues.get(doorKey(h)) ?? (h.shop && !h.inn && !names.has(doorKey(h)) && musicDoor(doorKey(h)) ? MUSIC_ROOM : null);
 // What the party's company has here: rooms (door key -> { kind, stations }) for the buildings it owns, and the pieces it
 // keeps out of doors (its carts and stalls on the square, its fields on open ground).
 let company = { rooms: new Map(), pieces: [] }, fieldMap = null, penMap = new Map();   // penMap: the map each pen went on (by its place in the list), the first with room for it   // fieldMap: the map of a large town its fields are on
@@ -3524,8 +3524,8 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
 /** Who is heard from where the party is: the street's acts, or the musicians of the room. Told about five times a second. */
 let heardT = 0, heardAny = false;
 function hearMusic(dt) { heardT -= dt; if (heardT > 0 || !opts.onMusic) return; heardT = .2; const list = [];
-  if (IN) { const B = IN.band, L = IN.W.lead?.pos; if (B && L) { const d = Math.hypot(B.x - L.x, B.z - L.y); list.push({ id: B.id, style: B.style, act: B.act, seed: B.seed, level: Math.max(.3, Math.min(1, 1.15 - d / 16)) * ((IN.W.f ?? 0) === 0 ? 1 : .45), pan: (B.x - L.x) / 9, indoors: true }); } }
-  else if (world?.lead) { const L = world.lead.pos; for (const A of world.crowd?.acts || []) { if (S.hour < A.from || S.hour >= A.to) continue; const level = Math.min(1, 1.18 - Math.hypot(A.x - L.x, A.y - L.y) / 13); if (level > 0) list.push({ id: A.id, style: A.style, act: A.act, seed: A.seed, level, pan: (A.x - L.x) / 8 }); } }
+  if (IN) { const B = IN.band, L = IN.W.lead?.pos; if (B && L) { const d = Math.hypot(B.x - L.x, B.z - L.y); list.push({ id: B.id, place: ['stage', 'booth'].includes(IN.music?.kind) ? 'stage' : 'tavern', style: B.style, act: B.act, seed: B.seed, level: Math.max(.3, Math.min(1, 1.15 - d / 16)) * ((IN.W.f ?? 0) === 0 ? 1 : .45), pan: (B.x - L.x) / 9, indoors: true }); } }
+  else if (world?.lead) { const L = world.lead.pos; for (const A of world.crowd?.acts || []) { if (S.hour < A.from || S.hour >= A.to) continue; const level = Math.min(1, 1.18 - Math.hypot(A.x - L.x, A.y - L.y) / 13); if (level > 0) list.push({ id: A.id, place: 'street', style: A.style, act: A.act, seed: A.seed, level, pan: (A.x - L.x) / 8 }); } }
   if (!list.length) (IN ? IN.W : world)?.party?.forEach((C, i) => { const k = C.body?.playing; if (k && C.m.visible !== false) list.push({ id: 'party' + i + k, style: MUSIC, act: [k], seed: 40 + i, level: .7, pan: 0, indoors: !!IN, fresh: true }); });
   if (list.length || heardAny) opts.onMusic(list); heardAny = list.length > 0; }
 function tick(dt, force) {

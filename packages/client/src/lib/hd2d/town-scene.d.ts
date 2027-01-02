@@ -38,6 +38,10 @@ export interface Hd2dMusic {
   indoors?: boolean;
   /** They begin their tune now; otherwise the party comes in somewhere in the middle of it. */
   fresh?: boolean;
+  /** Where they play, which says what songs of the player's own are theirs; absent for a party member on their own. */
+  place?: "street" | "tavern" | "stage";
+  /** The player's own songs among their tunes (user-songs.ts), once read. */
+  songs?: unknown[];
 }
 
 export interface Hd2dCompany {

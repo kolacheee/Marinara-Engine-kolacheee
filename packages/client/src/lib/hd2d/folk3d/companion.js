@@ -520,6 +520,7 @@ export function dressed(kit, L, make, me) {
   // a sword goes in its sheath outside fights; a spear or a bow stays in the hand
   return {
     ...F,
+    ...(typeof L.plays === "string" ? { plays: L.plays } : {}),
     ...(hex(L.hairStreak) ? { made: { hair: "slick" } } : {}),
     ...(F.held === "one" &&
     (base.sheathes || F.parts.some((x) => /^extra:(sword|jian|dao|katana|scimitar|dirk)$/.test(x)))

@@ -2,12 +2,19 @@
 // names, generated backgrounds, the folder tree, bulk moves, copies and deletes, and the Music DJ folder check.
 import { logger } from "../../lib/logger.js";
 import { join, extname, basename, resolve } from "../../platform/host-path.js";
-import { MUSIC_GENRES, MUSIC_INTENSITIES, listMusicDjFolders } from "@marinara-engine/shared";
+import {
+  GAME_SONGS_FOLDER,
+  MIDI_EXTS,
+  MUSIC_GENRES,
+  MUSIC_INTENSITIES,
+  listMusicDjFolders,
+} from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { chats } from "../../db/schema/index.js";
 import {
   GAME_ASSETS_DIR,
   buildAssetManifest,
+  carryGameAssetMeta,
   listGameAssetFolder,
   openRealGameAssets,
   writeGameAssetFile,
@@ -44,6 +51,7 @@ const CATEGORY_EXTENSIONS: Record<string, Set<string>> = {
   music: MUSIC_FILE_EXTENSIONS,
   sfx: MUSIC_FILE_EXTENSIONS,
   ambient: MUSIC_FILE_EXTENSIONS,
+  [GAME_SONGS_FOLDER]: new Set([...MUSIC_FILE_EXTENSIONS, ...MIDI_EXTS]),
   sprites: new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg"]),
   backgrounds: new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif"]),
 };
@@ -162,9 +170,11 @@ export function prepareAssetTarget(category: string, subcategory: string, filena
     const typeLabel =
       category === "music" || category === "sfx" || category === "ambient"
         ? "audio files"
-        : category === "sprites" || category === "backgrounds"
-          ? "images"
-          : "files";
+        : category === GAME_SONGS_FOLDER
+          ? "audio and MIDI files"
+          : category === "sprites" || category === "backgrounds"
+            ? "images"
+            : "files";
     const extList = allowedExts ? Array.from(allowedExts).join(", ") : "";
     throw new Error(`Can't upload ${ext} to ${category}. This folder only accepts ${typeLabel} (${extList})`);
   }
@@ -206,7 +216,7 @@ export function prepareAssetTarget(category: string, subcategory: string, filena
 /** Finalize an upload by rebuilding the asset manifest. */
 export function finishAssetUpload(category: string, subcategory: string, filename: string) {
   const manifest = buildAssetManifest();
-  const rel = `${category}/${subcategory}/${filename}`;
+  const rel = [category, ...subcategory.split("/").filter(Boolean), filename].join("/");
   const tag = rel.replace(/\.[^.]+$/, "").replace(/\//g, ":");
   return { tag, path: rel, manifestCount: manifest.count };
 }
@@ -324,7 +334,7 @@ export function buildTree(
 
 /** Moves each file into `destDir`, a folder in `assets`, and rescans when any moved; a file that cannot move is
  *  listed in `failed` with the reason. */
-export function moveGameAssetFiles(assets: RealGameAssets, destDir: string, paths: string[]) {
+export function moveGameAssetFiles(assets: RealGameAssets, destDir: string, paths: string[], targetFolder: string) {
   const succeeded: string[] = [];
   const failed: { path: string; error: string }[] = [];
 
@@ -355,6 +365,7 @@ export function moveGameAssetFiles(assets: RealGameAssets, destDir: string, path
     const safeName = uniqueFilename(assets, destDir, basename(filePath));
     const newFull = join(destDir, safeName);
     assets.moveSync(oldFull, newFull);
+    carryGameAssetMeta(filePath, `${targetFolder}/${safeName}`);
     succeeded.push(filePath);
   }
 

@@ -2,12 +2,13 @@
 // lies on. Before, a village's shops sold food, rope and tools only, and every blade or salve took a turn with the
 // Game Master (Sonnet playtests, 2026-12-24: clothes shops with nothing but a tent, a charm nobody would buy).
 import { marinaraItem, marinaraItemIdByName, type MarinaraItemPlace } from "../marinara-items.js";
+import { worldInstrumentNamed } from "./instruments.js";
 import type { GameWorld } from "./game-world.js";
 
 /** `arms`: weapons, armour, ammunition and what is thrown; `dress`: clothes and shoes; `remedy`: what heals or cures;
  *  `charm`: worn trinkets and implants; `meal`: food and drink; `paper`: writings; `ride`: animals and bicycles to ride;
- *  `sundry`: anything else. */
-export type WorldWareTrade = "arms" | "dress" | "remedy" | "charm" | "meal" | "paper" | "ride" | "sundry";
+ *  `music`: instruments; `sundry`: anything else. */
+export type WorldWareTrade = "arms" | "dress" | "remedy" | "charm" | "meal" | "paper" | "ride" | "music" | "sundry";
 
 const WORDS: ReadonlyArray<readonly [WorldWareTrade, RegExp]> = [
   ["sundry", /\b(holy water|water filter|gas mask)\b/u],
@@ -70,6 +71,7 @@ export function worldWareTrade(name: string, category?: string, place?: Marinara
     if (kind === "stamina") return "remedy";
     return /\bwater\b/iu.test(name) ? "meal" : "remedy";
   }
+  if (worldInstrumentNamed(name)) return "music";
   const lower = name.toLowerCase();
   const said = category?.toLowerCase() ?? "";
   return (

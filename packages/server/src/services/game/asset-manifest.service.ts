@@ -4,7 +4,14 @@
 // a tag → path manifest. Re-scans on demand or
 // after uploads.
 import { join, extname, relative, basename } from "../../platform/host-path.js";
-import { WORLD_ART_FAMILIES, type MusicGenre, type MusicIntensity } from "@marinara-engine/shared";
+import {
+  GAME_SONGS_FOLDER,
+  MIDI_EXTS,
+  WORLD_ART_FAMILIES,
+  type GameSongUse,
+  type MusicGenre,
+  type MusicIntensity,
+} from "@marinara-engine/shared";
 import { logger } from "../../lib/logger.js";
 import { realPathInAppFolder } from "../../utils/app-folder.js";
 import { DATA_DIR } from "../../utils/data-dir.js";
@@ -37,6 +44,8 @@ const META_PATH = join(GAME_ASSETS_DIR, "meta.json");
 /** A note kept in `meta.json`, keyed by folder or file path: a folder's description, or a generated clip's prompt. */
 export interface GameAssetMeta {
   description?: string;
+  /** Which settings and places play a song of the player's own. */
+  song?: GameSongUse;
 }
 
 /** Load `data/game-assets/meta.json`, keyed by folder or file path. */
@@ -60,6 +69,19 @@ export function writeGameAssetMeta(meta: Record<string, GameAssetMeta>): void {
   writeGameAssetFile(META_PATH, JSON.stringify(meta, null, 2));
 }
 
+/** The notes of a file or folder go with it when it is renamed or moved, and those of the files in it. */
+export function carryGameAssetMeta(from: string, to: string): void {
+  const meta = readGameAssetMeta();
+  let changed = false;
+  for (const key of Object.keys(meta)) {
+    if (key !== from && !key.startsWith(`${from}/`)) continue;
+    meta[to + key.slice(from.length)] = meta[key]!;
+    delete meta[key];
+    changed = true;
+  }
+  if (changed) writeGameAssetMeta(meta);
+}
+
 /**
  * Keep a generated clip's prompt as its description, so the manifest lists it and a later request worded differently
  * can still find the clip. Read and written synchronously, so two clips finishing together cannot drop each other's
@@ -80,6 +102,7 @@ const EXTENSIONS: Record<string, Set<string>> = {
   music: new Set([".mp3", ".ogg", ".wav", ".flac", ".m4a", ".aac", ".webm"]),
   sfx: new Set([".mp3", ".ogg", ".wav", ".flac", ".m4a", ".aac", ".webm"]),
   ambient: new Set([".mp3", ".ogg", ".wav", ".flac", ".m4a", ".aac", ".webm"]),
+  [GAME_SONGS_FOLDER]: new Set([".mp3", ".ogg", ".wav", ".flac", ".m4a", ".aac", ".webm", ...MIDI_EXTS]),
   sprites: new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg"]),
   backgrounds: new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif"]),
 };
@@ -98,6 +121,8 @@ export interface AssetEntry {
   ext: string;
   /** The note kept for this file in meta.json; a generated clip's prompt. */
   description?: string;
+  /** Which settings and places play it, for a song of the player's own. */
+  song?: GameSongUse;
 }
 
 export interface AssetManifest {
@@ -189,6 +214,7 @@ export function ensureAssetDirs(): void {
     join(GAME_ASSETS_DIR, "ambient", "nature"),
     join(GAME_ASSETS_DIR, "ambient", "urban"),
     join(GAME_ASSETS_DIR, "ambient", "interior"),
+    join(GAME_ASSETS_DIR, GAME_SONGS_FOLDER),
     join(GAME_ASSETS_DIR, "sprites", "generic-fantasy"),
     join(GAME_ASSETS_DIR, "sprites", "generic-scifi"),
     // One folder per art family the Engine knows, where a setting's backgrounds go.
@@ -279,6 +305,8 @@ export function buildAssetManifest(): AssetManifest {
       };
       const description = meta[file.rel]?.description;
       if (typeof description === "string" && description) entry.description = description;
+      const song = category === GAME_SONGS_FOLDER ? meta[file.rel]?.song : undefined;
+      if (song) entry.song = song;
       assets[tag] = entry;
       byCategory[category]!.push(entry);
     }
