@@ -767,7 +767,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     lbox('stone', -.02, -.05, 0, W + .02, D + .02, .16, 32, 32, 'b');
     { const [xa, za] = toW(0, -jet), [xb, zb] = toW(W, D); const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb); quad('floor', V(x0, .3, z1), V(x1, .3, z1), V(x1, .3, z0), V(x0, .3, z0), 128, 128); }
     // windows: front on every storey, back and open sides on upper storeys; glass, frame, sill, shutters
-    const litWin = () => { const v = r() < .55; return !day && v && fate !== 'empty'; };   // always draws, so night builds the same town as day
+    const litWin = () => { const v = r() < (XK?.name === 'fallen' ? .22 : .55); return !day && v && fate !== 'empty'; };   // after the fall: a candle or a stove in a few windows, no power   // always draws, so night builds the same town as day
     const win = (face, a, y0, w, h, jj, quiet) => { // face: front/back; quiet: draw from a side stream so the town's random sequence is unchanged
       const out = face === 'f' ? -jj : D, s = face === 'f' ? -1 : 1, o = out + s * .002;
       const dO = (v) => out + s * v; // depth outward from the wall
@@ -1929,6 +1929,21 @@ function* raiseWorld(spec, day, season, arriveAt) {
       else { geo(paint, new THREE.BoxGeometry(L, .6, Wd), at3(0, .74, 0)); for (let k = 0; k < 5; k++) for (const sz of [-1, 1]) geo('dark', new THREE.BoxGeometry(.38, .26, .02), at3(-L / 2 + .35 + k * .55, .84, sz * (Wd / 2 + .005))); geo(rust, new THREE.BoxGeometry(L * .7, .05, Wd * .8), at3(-.2, 1.06, 0)); }
       solids.push([cx - L / 2 - .1, cz - L / 2 - .1, cx + L / 2 + .1, cz + L / 2 + .1]);
       if (rw() < .6) { const tx = cx + (rw() < .5 ? -1 : 1) * (L / 2 + .3), tz = cz + (rw() - .5) * .6; for (let k = 0; k < 1 + Math.floor(rw() * 2); k++) geo('dark', new THREE.TorusGeometry(.2, .08, 6, 12).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(tx, .08 + k * .16, tz)); } } }
+  // what the scavengers of a scrap town go out to pick through beyond its walls (the owner 2027-01-02, weak spot: they stood in
+  // bare desert): heaps of the old world's junk, a hulk, rusted sheets, tyres and crates, each with room to stand beside it
+  const SCAV = [];
+  if (XK?.name === 'scrap' && P.walls && !P.walls.old) { const rj = rngOf(seed * 419 + 5), cand = [];
+    for (let y = 3; y < MH - 3; y++) for (let x = 3; x < MW - 3; x++) if (!P.walls.ins[I(x, y)] && at(x, y) === 'out' && rj() < .35) cand.push([x, y]);
+    while (cand.length && SCAV.length < 8) { const [x, y] = cand.splice(Math.floor(rj() * cand.length), 1)[0], cx = x + .5, cz = y + .5;
+      if (SCAV.some(([a, b]) => Math.hypot(a - cx, b - cz) < 4.5) || nearDoor(cx, cz, 2) || solids.some((b) => cx + 1.2 > b[0] && cx - 1.2 < b[2] && cz + 1.2 > b[1] && cz - 1.2 < b[3]) || [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => !['out', 'field', 'road', 'lane', 'yard', 'lot'].includes(at(x + dx, y + dy))).length > 1) continue;
+      const g0 = hAt(cx, cz), ry = rj() * Math.PI, R = (dx, dy, dz, rot = 0, tilt = 0) => new THREE.Matrix4().makeTranslation(cx, g0, cz).multiply(new THREE.Matrix4().makeRotationY(ry + rot)).multiply(new THREE.Matrix4().makeTranslation(dx, dy, dz)).multiply(new THREE.Matrix4().makeRotationZ(tilt));
+      geo(rj() < .6 ? 'roof_terra' : 'iron', new THREE.BoxGeometry(1.4, .34, .7), R(0, .2, 0, 0, (rj() - .5) * .3));   // a hulk on its belly
+      geo('dark', new THREE.BoxGeometry(.6, .26, .66), R(-.15, .5, 0, 0, (rj() - .5) * .2));
+      for (let k = 0; k < 3; k++) geo(rj() < .5 ? 'roof_terra' : 'iron', new THREE.BoxGeometry(.9, .03, .6), R(.5 + rj() * .3, .08 + k * .07, .55 + rj() * .2, rj(), (rj() - .5) * .9));   // rusted sheets leant and dropped
+      for (let k = 0; k < 2 + Math.floor(rj() * 3); k++) geo('dark', new THREE.TorusGeometry(.19, .08, 6, 12).rotateX(Math.PI / 2), R(-.7 - rj() * .3, .08 + k * .16, -.5 + rj() * .2));   // a stack of tyres
+      for (let k = 0; k < 2; k++) geo('wood', new THREE.BoxGeometry(.34, .3, .34), R(.2 + k * .38, .15, -.6, rj() * .4));   // crates, one pried open
+      solids.push([cx - .9, cz - .9, cx + .9, cz + .9]);   // pickers stand on the open sides of it, two sides at most
+      for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]].filter(([dx, dy]) => ['out', 'field', 'road', 'lane', 'yard', 'lot'].includes(at(x + dx * 2, y + dy * 2)) && at(x + dx, y + dy) !== 'wall').slice(0, 2)) SCAV.push([cx + dx * 1.45, cz + dy * 1.45]); } }
   // the survivors' walls (the owner 2027-01-02: groups scattered through a dead city, each walled off from the dead and from
   // other groups): round each compound, on the open ground of its edge, a wall in that group's own make (containers / bus hulks
   // / sandbags under wire), the buildings on the line standing in for wall, a gate where its best street crosses (two at most)
@@ -1974,7 +1989,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       geo('lamp', new THREE.CylinderGeometry(.2, .2, .04, 10), new THREE.Matrix4().makeTranslation(px, g0 + .64, pz));
       for (let f = 0; f < 3; f++) geo('lamp', new THREE.ConeGeometry(.07 - f * .012, .22 + f * .05, 5), new THREE.Matrix4().makeTranslation(px + (f - 1) * .07, g0 + .76 + f * .03, pz + (f % 2 ? .05 : -.04)));
       solids.push([px - .26, pz - .26, px + .26, pz + .26]);
-      if (!day || opts.mood === 'frozen') addLight(px, 1, pz, day ? 1.2 : 2.4, 5, 0xff8a3a, 1); } }
+      if (opts.mood === 'frozen') geo('soil', new THREE.CircleGeometry(.85, 14).rotateX(-Math.PI / 2), new THREE.Matrix4().makeTranslation(px, g0 + .015, pz));   // the snow melted to slush round it, a dark ring that reads from above
+      if (!day) addLight(px, 1, pz, 2.4, 5, 0xff8a3a, 1); } }   // by night only: a day light on snow burned out into white blotches
   { const G = P.gates.find((G) => G.dir === 's'); if (G && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.8))) && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.2)))) place('cart', G.u + 5.2, G.line + 3.8, .3, 1); }   // parked on the verge outside the gate, never across a lane of the road
   yield;
   // ---------- the chronicle outside the walls (fork): a refugee camp by a gate, the burial ground of the latest plague ----------
@@ -2096,7 +2112,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
               const d = Math.hypot(x + 1 - cx0, y + 1 - cy0); if (d < bd && d < 9) { bd = d; best = [x, y]; } }
             if (best) bb = { ...b, x0: best[0], y0: best[1], W: 2, H: 2 }; }
           if (!(XK?.name === 'eastern' && sqFeat?.[2] === 'vcross')) buildCross(XK?.name === 'eastern' ? { ...bb, sd: seed } : bb, X); }   // (eastern panel r7 2027-01-01: two old trees in one village square: the green's own centrepiece is the one)
-        else { const pl = planOf(b.planner, { seed, ...(b.opt || {}) }), S3 = buildShell(b, pl, X); if (XK?.patch && b.W * b.H >= 24) { const rp = rngOf(seed * 59 + b.id * 37), X0 = b.x0 + .3, X1 = b.x0 + b.W - .3, Z0 = b.y0 + .3, Z1 = b.y0 + b.H - .3;   // a salvaged hall is lived in (scrap panel r9 2026-12-31: two untouched warehouses): patched sheets, a lean-to shed, drums by it
+        else { const pl = planOf(b.planner, { seed, ...(b.opt || {}) }), S3 = buildShell(b, pl, XK?.name === 'fallen' ? { ...X, day: true, addLight: () => {} } : X); /* after the fall no hall has power: no rows of lit windows or lamps, in the walls or out among the dead */ if (XK?.patch && b.W * b.H >= 24) { const rp = rngOf(seed * 59 + b.id * 37), X0 = b.x0 + .3, X1 = b.x0 + b.W - .3, Z0 = b.y0 + .3, Z1 = b.y0 + b.H - .3;   // a salvaged hall is lived in (scrap panel r9 2026-12-31: two untouched warehouses): patched sheets, a lean-to shed, drums by it
             for (let k = 0; k < 5; k++) { const side = Math.floor(rp() * 4), t = rp(), y0 = .2 + rp() * 1.6, h = .5 + rp() * .8, w = .6 + rp() * .9, kk = ['roof_terra', 'iron', 'wood', 'boat_b'][Math.floor(rp() * 4)];
               if (side < 2) { const z = side ? Z1 : Z0, x = X0 + t * Math.max(.1, X1 - X0 - w); cube(kk, x, y0, z + (side ? -.02 : -.04), x + w, y0 + h, z + (side ? .04 : .02), 16, 16, ''); } else { const x = side === 3 ? X1 : X0, z = Z0 + t * Math.max(.1, Z1 - Z0 - w); cube(kk, x + (side === 3 ? -.02 : -.04), y0, z, x + (side === 3 ? .04 : .02), y0 + h, z + w, 16, 16, ''); } }
             const lw = 1.2, side = rp() < .5 ? 'e' : 'w', lx0 = side === 'e' ? X1 + .02 : X0 - lw - .02, lz0 = Z0 + rp() * Math.max(.1, Z1 - Z0 - 2.2);
@@ -2671,8 +2687,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const RUINED = !!HOLD || XK?.name === 'scrap';
     if (RUINED) { const rr = rngOf(seed * 911 + 1), cand = [], outWall = (x, y) => (HOLD ? !HOLD.inside(x, y) : P.walls && !P.walls.old && !P.walls.ins[I(x, y)]);
       if (HOLD) { for (const h of houseInfo) if (h.door && h.empty && outWall(h.door[0], h.door[1])) cand.push([h.door[0], h.door[1]]); }
-      else for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (inG(x, y) && outWall(x, y) && free[I(x, y)] && ['out', 'lot', 'yard', 'road'].includes(at(x, y)) && rr() < .08) cand.push([x + .5, y + .5]);
-      const took = []; while (cand.length && took.length < 18) { const [x, y] = cand.splice(Math.floor(rr() * cand.length), 1)[0]; if (took.some(([a, b]) => Math.hypot(a - x, b - y) < 4)) continue; took.push([x, y]); addP(x, y, 'ruin'); }
+      else cand.push(...SCAV);   // the junk heaps drawn beyond the walls
+      const took = []; while (cand.length && took.length < 18) { const [x, y] = cand.splice(Math.floor(rr() * cand.length), 1)[0]; if (took.some(([a, b]) => Math.hypot(a - x, b - y) < (HOLD ? 4 : 2))) continue; took.push([x, y]); addP(x, y, 'ruin'); }
       const plots = []; for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (at(x, y) === 'field' && free[I(x, y)] && !outWall(x, y)) plots.push([x + .5, y + .5]);
       for (let k = 0; k < 8 && plots.length; k++) { const [x, y] = plots.splice(Math.floor(rr() * plots.length), 1)[0]; addP(x, y, 'plot'); } }
     const sqCells = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if ((at(x, y) === 'square' || at(x, y) === 'quay') && free[I(x, y)] && (!HOLD || HOLD.inside(x, y))) sqCells.push([x, y]);
@@ -2728,7 +2744,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const mix01 = (k) => { let a = Math.imul(k ^ 0x5bd1e995, 2654435761); a ^= a >>> 15; a = Math.imul(a, 0x85ebca6b); a ^= a >>> 13; return (a >>> 0) / 4294967296; };
     let TROUBLE = -1; if (RUINED) { const ruins = idx('ruin').length, plots = idx('plot').length; let watch = Math.round(n / 12);
       for (let i = 0; i < n; i++) { if (P_job[i] !== 'worker' && P_job[i] !== 'carer') continue; const u = mix01(i * 7 + seed);
-        if (watch > 0 && u < .12) { P_job[i] = 'watch'; P_work[i] = -1; watch--; } else if (ruins && u < .52 && reach(P_home[i], idx('ruin')[0])) { P_job[i] = 'scavenge'; P_work[i] = -1; } else if (plots && u < .66) { P_job[i] = 'grow'; P_work[i] = -1; } }
+        if (watch > 0 && u < .12) { P_job[i] = 'watch'; P_work[i] = -1; watch--; } else if (ruins && u < .4 && reach(P_home[i], idx('ruin')[0])) { P_job[i] = 'scavenge'; P_work[i] = -1; } else if (plots && u < .55) { P_job[i] = 'grow'; P_work[i] = -1; } }
       const sc = []; for (let i = 0; i < n; i++) if (P_job[i] === 'scavenge') sc.push(i); if (sc.length) TROUBLE = P_home[sc[Math.floor(mix01((S.dayNo ?? 0) * 13 + seed) * sc.length)]]; }
     // nobody's shop, inn, church or school stands without hands: whoever lives nearest and has no fixed place of work takes it on
     for (const p of [...inns, ...publics, ...shops]) { let has = 0; for (let i = 0; i < n; i++) if (P_work[i] === p) has++; for (let need = (PL[p].kind === 'inn' ? 3 : PL[p].kind === 'shop' ? 1 : 2) - has; need > 0; need--) { let best = -1, bd = 60; for (let i = 0; i < n; i++) if (P_job[i] === 'carer' || (P_job[i] === 'worker' && PL[P_work[i]]?.kind === 'home')) { const d = Math.hypot(PL[P_home[i]].x - PL[p].x, PL[P_home[i]].y - PL[p].y) + (P_job[i] === 'carer' ? 9 : 0); if (d < bd && reach(P_home[i], p)) { bd = d; best = i; } } if (best < 0) break; P_work[best] = p; P_role[best] = PL[p].kind === 'inn' ? 3 : 0; P_job[best] = PL[p].kind === 'inn' ? 'tavern' : PL[p].kind === 'shop' ? 'keeper' : 'clerk'; } }
