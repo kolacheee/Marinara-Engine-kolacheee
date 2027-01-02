@@ -2,7 +2,14 @@
 // camp aboard, and the buildings at each place, with those posted there. The nights' loyalty is worked out here too,
 // for the server's daily loyalty (game-loyalty.service.ts).
 import { activeGamePartyCards, GAME_CAMP_RESERVES, gameReservesFromMetadata } from "../game-companion-roster.js";
-import { companyBuildingBeds, companyBuildingComfort, companyFromMetadata } from "../game-company.js";
+import {
+  companyAway,
+  companyBuildingBeds,
+  companyBuildingComfort,
+  companyFromMetadata,
+  companyLaidUp,
+} from "../game-company.js";
+import { gameShipFightFromMetadata } from "./fight.js";
 import { buildingLayoutSleepRooms } from "../building-layout.js";
 import { gameBondBook } from "../game-bonds.js";
 import { gameLoyaltyMove, type GameLoyaltyBook } from "../game-loyalty.js";
@@ -141,4 +148,20 @@ export function lodgingsNights(
     }
   }
   return { book: next, slept };
+}
+
+/** The company's people living aboard its ship (those in camp, when it has one) who fight on deck when it is boarded:
+ *  only while `lastReply`, the story's last reply, is the turn the Engine wrote to start that deck fight. */
+export function shipCrewAboard(meta: Record<string, unknown>, lastReply: string | undefined) {
+  const held = gameShipFightFromMetadata(meta);
+  if (!held?.deckTurn || !lastReply || held.deckTurn.trim() !== lastReply.trim() || !companyHomeShip(meta)) return [];
+  const company = companyFromMetadata(meta);
+  return gameReservesFromMetadata(meta).filter(
+    (r) =>
+      !!r.card &&
+      r.post.kind === "camp" &&
+      !company.members[r.id]?.captive &&
+      !companyLaidUp(r) &&
+      !companyAway(company, r.id),
+  );
 }

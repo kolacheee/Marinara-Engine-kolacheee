@@ -71,7 +71,9 @@ try {
   }
   assert.ok(outcome, "the fight ends");
   const after = await meta(chatId);
-  assert.equal(await gameFightOn(db, chatId, after), false);
+  assert.equal(await gameFightOn(db, chatId, after), true, "nothing moves behind the fight screen until it is closed");
+  if (outcome!.kind === "boarding" || outcome!.kind === "crippled")
+    assert.ok((after.gameShipFight as { deckTurn?: string }).deckTurn, "the deck fight's turn is kept");
   const ship = shipsFromMetadata(after).find((each) => each.id === "brig")!;
   const fought = (after.gameShipFight as { fight: { ships: Array<{ id: string; hull: number }> } }).fight;
   assert.equal(ship.hull, fought.ships.find((each) => each.id === "brig")!.hull, "no regen after the fight");
@@ -111,15 +113,52 @@ try {
   assert.ok((await fights.act(second, { action: "start", messageId: turn.id })) instanceof GameRouteRefusal);
   assert.equal(((await fights.view(second, turn.id)) as { done: boolean }).done, true);
 
-  // A crippled ship can't fight: no offer.
+  await fights.act(chatId, { action: "close" });
+  assert.equal(await gameFightOn(db, chatId, await meta(chatId)), false);
+
+  // The Game Master lists the company's own ship too: it is never a foe.
+  const ownTold = await game([brig]);
+  const ownTurn = (await chats.createMessage({
+    chatId: ownTold,
+    role: "assistant",
+    characterId: null,
+    content: "[vessels: 1 player-owned two-masted brig Gull sailed by Hero; 1 pirate sloop Red Biter]\n[state: combat]",
+  }))!;
+  const ownStart = (await fights.act(ownTold, { action: "start", messageId: ownTurn.id })) as {
+    fight: { ships: Array<{ name: string; side: string }> };
+  };
+  assert.deepEqual(
+    ownStart.fight.ships.filter((one) => one.side === "foe").map((one) => one.name),
+    ["Pirate sloop Red Biter"],
+    "the party's own ship is not among the foes",
+  );
+
+  // A ship already dead in the water is boarded at once, and the crew living aboard fight on deck.
   const third = await game([{ ...brig, hull: 0 }]);
+  await chats.patchMetadata(third, {
+    gameReserves: [{ id: "npc:bo", name: "Bo", post: { kind: "camp" }, card: { name: "Bo" } }],
+  });
   const again = (await chats.createMessage({
     chatId: third,
     role: "assistant",
     characterId: null,
-    content: "[vessels: a cutter]",
+    content: "[vessels: a pirate cutter]\n[state: combat]",
   }))!;
-  assert.equal(((await fights.view(third, again.id)) as { offer: unknown }).offer, null);
+  assert.ok(((await fights.view(third, again.id)) as { offer: unknown }).offer, "a crippled ship is still offered");
+  const sunk = (await fights.act(third, { action: "start", messageId: again.id })) as {
+    fight: { outcome: { kind: string } | null };
+  };
+  assert.equal(sunk.fight.outcome?.kind, "crippled");
+  const deckTurn = (await chats.listMessages(third)).at(-1)!.content;
+  assert.match(deckTurn, /\[foes: \d+ pirate boarders\]/);
+  const { shipCrewAboard } = await import("../../../packages/shared/src/index.js");
+  assert.deepEqual(
+    shipCrewAboard(await meta(third), deckTurn).map((one) => one.name),
+    ["Bo"],
+    "the crew aboard join the deck fight",
+  );
+  assert.deepEqual(shipCrewAboard(await meta(third), "Later that day."), [], "only while that turn is the last");
+  await fights.act(third, { action: "close" });
   // Upgrades are researched in a settlement and built at a port: neither is possible out at sea.
   const { createGameShips } = await import("../../../packages/server/src/services/game/game-ships.service.js");
   const shipsService = createGameShips(db);
