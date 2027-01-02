@@ -41,6 +41,30 @@ function fitting(kind, era, face, line = '') {
     case 'steeringoar': { box(.3, .5, .3, oak, 0, .25, -.05, g); const o = cyl(.06, .08, 2.6, oak, 0, -.3, .55, g, 6); o.rotation.x = .5; box(.18, .9, .05, oak, 0, -1.3, 1.1, g).rotation.x = .5; const h = box(.7, .06, .06, oak, 0, .85, -.05, g); h.rotation.y = 0; break; }   // the steering oar over the side, its blade in the water, the tiller bar across
     case 'oarbench': { box(.62, .36, .4, std([0x6b4a2e, 0x5a3c24, 0x7a5636][Math.floor(Math.random() * 3)]), 0, .18, .12, g); for (const sx of [-.2, .2]) box(.05, .38, .41, iron, sx, .19, .12, g);
       const oar = cyl(.03, .035, 3.0, oak, 0, .35, -.9, g, 5); oar.rotation.x = Math.PI / 2 - .25; box(.14, .03, .5, oak, 0, -.02, -2.3, g).rotation.x = -.25; break; }   // a rower's sea chest, the oar out through the strake to the water
+    // ---- below deck (interior.ts): long pieces lie along x with their front to +z (the near side); the rest front to +x
+    case 'stove': if (era === 'space') { box(1.8, .9, .6, paint, 0, .45, 0, g); box(1.6, .3, .04, screen(0xffb040), 0, .7, .31, g); box(1.7, .05, .62, steel, 0, .92, 0, g); box(1.8, .7, .4, paint, 0, 1.75, -.1, g); }
+      else { const ir = std(era === 'engine' ? 0xd8d4c8 : 0x2a2a2e, { metal: .4, rough: .5 }); box(1.8, .8, .66, ir, 0, .4, 0, g); box(1.84, .06, .7, iron, 0, .82, 0, g);
+        for (const sx of [-.45, .45]) { box(.5, .34, .03, iron, sx, .4, .34, g); box(.1, .03, .04, brass, sx, .5, .36, g); } cyl(.08, .08, 1.5, iron, .6, 1.55, -.2, g, 8); for (const sx of [-.5, -.1]) cyl(.18, .16, .22, iron, sx, .96, 0, g, 10); }
+      break;   // the ship's range: iron with its oven doors and a flue, pots on it (an enamel range on a steamer, a galley unit aboard a starship)
+    case 'pump': if (era === 'sea') { box(.3, .9, .3, oak, 0, .45, 0, g); const h = box(.9, .06, .08, oak, .2, .95, 0, g); h.rotation.z = .25; box(.12, .12, .3, dark, -.2, .5, 0, g); }
+      else { cyl(.12, .14, .8, iron, 0, .4, 0, g, 8); box(.5, .12, .3, iron, 0, .2, 0, g); const h = cyl(.03, .03, .7, steel, .25, .85, 0, g, 6); h.rotation.z = 1.2; cyl(.05, .05, .5, iron, 0, .15, -.3, g, 6).rotation.x = Math.PI / 2; }
+      break;   // the bilge pump: a wooden pump with its brake handle, or an iron hand pump and its pipe
+    case 'powder': for (let k = 0; k < 2; k++) { const kg = cyl(.18, .16, .32, oak, k * .12 - .06, .16 + k * .32, k * .05, g, 10); for (const y of [-.1, .1]) cyl(.19, .19, .03, dark, kg.position.x, kg.position.y + y, kg.position.z, g, 10); } break;   // powder kegs, one on another
+    case 'shotrack': box(.8, .12, .4, oak, 0, .3, 0, g); for (const sx of [-.34, .34]) box(.06, .3, .36, dark, sx, .15, 0, g); for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), iron); b.position.set(-.27 + (k % 3) * .27, .44, k < 3 ? -.08 : .08); b.castShadow = true; g.add(b); } break;
+    case 'workbench': { const top = era === 'space' ? steel : oak; box(1.0, .08, .55, top, 0, .8, 0, g); for (const [sx, sz] of [[-.44, -.22], [.44, -.22], [-.44, .22], [.44, .22]]) box(.06, .8, .06, era === 'space' ? steel : dark, sx, .4, sz, g);
+      box(.16, .14, .14, iron, .36, .9, .18, g); box(.4, .03, .08, steel, -.1, .85, .05, g); box(.06, .2, .5, era === 'space' ? std(0x101418, { emissive: 0x40c8ff, ei: .6 }) : oak, -.5, 1.1, 0, g); break; }   // the carpenter's or the engineer's bench, a vice and tools on it, the tool board behind
+    case 'boiler': { const b = cyl(.55, .55, 1.8, std(0x2a2a2e, { metal: .5, rough: .5 }), 0, .62, 0, g, 16); b.rotation.z = Math.PI / 2; for (const sx of [-.8, 0, .8]) { const band = cyl(.57, .57, .05, iron, sx, .62, 0, g, 16); band.rotation.z = Math.PI / 2; }
+      box(.36, .3, .06, std(0x200800, { emissive: 0xff5010, ei: 1.2 }), -.5, .4, .55, g); cyl(.1, .1, 1.2, iron, .5, 1.6, 0, g, 8); box(1.9, .12, 1.0, iron, 0, .06, 0, g); break; }   // the boiler on its bed, its fire glowing at the door, the steam pipe up
+    case 'engine': { const blk = era === 'space' ? paint : std(0x3a4048, { metal: .5, rough: .5 }); box(1.6, .7, .7, blk, 0, .45, 0, g); for (let k = 0; k < 3; k++) cyl(.14, .14, .4, steel, -.5 + k * .4, .95, 0, g, 10);
+      const fw = cyl(.38, .38, .12, iron, .9, .45, 0, g, 16); fw.rotation.z = Math.PI / 2; box(.5, .12, .4, brass, -.2, .2, .36, g); break; }   // the engine block, its cylinders and flywheel
+    case 'coal': box(.9, .5, .9, oak, 0, .25, 0, g); for (let k = 0; k < 7; k++) { const c = box(.18, .14, .16, std(0x141416, { rough: 1 }), (k % 3 - 1) * .22, .55 + (k > 3 ? .1 : 0), (k % 2 ? .15 : -.15), g); c.rotation.y = k; } break;
+    case 'fueldrum': for (let k = 0; k < 2; k++) { cyl(.22, .22, .7, std([0xa02820, 0x3a5a3a][k], { metal: .3, rough: .5 }), (k - .5) * .46, .35, 0, g, 12); cyl(.23, .23, .03, iron, (k - .5) * .46, .5, 0, g, 12); } break;
+    case 'core': { box(1.0, .12, 1.0, steel, 0, .06, 0, g); box(1.0, .12, 1.0, steel, 0, 1.94, 0, g); for (const [sx, sz] of [[-.44, -.44], [.44, -.44], [-.44, .44], [.44, .44]]) box(.08, 1.9, .08, steel, sx, 1, sz, g);
+      const c = cyl(.26, .26, 1.7, std(0x80f0ff, { emissive: 0x40c8ff, ei: 1.6, rough: .2 }), 0, 1, 0, g, 16); c.castShadow = false; for (const y of [.5, 1, 1.5]) cyl(.32, .32, .06, steel, 0, y, 0, g, 16); break; }   // the power core: a glowing column in its frame
+    case 'lifesupport': box(.5, 1.6, .9, paint, 0, .8, 0, g); for (const y of [.5, 1.1]) { const f = cyl(.2, .2, .04, std(0x303038), .26, y, 0, g, 12); f.rotation.z = Math.PI / 2; } for (let k = 0; k < 3; k++) box(.02, .06, .06, std(0x101418, { emissive: [0x30ff90, 0x30ff90, 0xffb040][k] }), .26, 1.45, -.2 + k * .2, g); cyl(.08, .08, 1.0, steel, 0, 1.9, -.3, g, 8); break;   // the air plant: fans, lights, the duct up
+    case 'medchest': { const w = era === 'space' ? std(0xe8e8ec) : std(0x7a5636); box(.6, .5, .5, w, 0, .25, 0, g); const cross = era === 'space' ? std(0x30c070) : std(0xc03020); box(.04, .22, .06, cross, .31, .28, 0, g); box(.04, .06, .22, cross, .31, .28, 0, g); box(.3, .06, .2, std(0xe8dcc0), 0, .53, 0, g); break; }   // the surgeon's chest, a cross on it
+    case 'sickbed': { const fr = era === 'sea' ? oak : steel; box(1.7, .08, .62, fr, 0, .42, 0, g); for (const [sx, sz] of [[-.8, -.27], [.8, -.27], [-.8, .27], [.8, .27]]) box(.06, .42, .06, fr, sx, .21, sz, g);
+      box(1.6, .1, .56, std(0xe8e4dc, { rough: 1 }), 0, .51, 0, g); box(.34, .08, .44, std(0xf4f0e8, { rough: 1 }), -.6, .6, 0, g); box(.9, .04, .58, std(era === 'space' ? 0x6a9ac0 : 0x8a6a4a, { rough: 1 }), .3, .57, 0, g); break; }   // the surgeon's cot, a blanket on it
     case 'perch': cyl(.06, .08, 2.2, era === 'sea' ? oak : steel, 0, 1.1, 0, g); box(.6, .06, .6, era === 'sea' ? oak : steel, 0, 2.2, 0, g); for (let k = 0; k < 4; k++) box(.04, .3, .04, steel, k < 2 ? -.28 : .28, 2.35, k % 2 ? -.28 : .28, g); break;
     case 'wheel': {   // the ship's wheel on its pedestal, spokes with handles, facing the bow
       box(.24, .9, .3, oak, -.18, .45, 0, g); const w = new THREE.Group(); w.position.set(.02, 1.0, 0); w.rotation.y = Math.PI / 2; g.add(w);
@@ -81,7 +105,7 @@ function fitting(kind, era, face, line = '') {
     case 'coffee': box(.5, .9, .4, paint, 0, .45, 0, g); box(.3, .3, .06, std(0x1a1a1e), 0, 1.05, -.12, g); box(.12, .06, .12, std(0xf0ead8), .1, .93, .06, g); box(.06, .04, .06, std(0x101418, { emissive: 0x30ff90 }), -.15, .95, .21, g); break;
     default: box(.5, .5, .5, oak, 0, .25, 0, g);
   }
-  g.rotation.y = ['bench', 'boat', 'coop', 'pinrail'].includes(kind) ? (face === 's' ? Math.PI : 0) : TURN[face] ?? 0;   // a piece that lies along the deck keeps to it
+  g.rotation.y = ['stove', 'boiler', 'engine', 'sickbed'].includes(kind) ? 0 : ['bench', 'boat', 'coop', 'pinrail'].includes(kind) ? (face === 's' ? Math.PI : 0) : TURN[face] ?? 0;   // a piece that lies along the deck keeps to it
   if (kind === 'cannon' || kind === 'oarbench') g.rotation.y = face === 'n' ? 0 : Math.PI;
   if (kind === 'steeringoar') g.rotation.y = face === 's' ? 0 : Math.PI;   // the muzzle out of the nearer side
   return g;
@@ -94,8 +118,8 @@ export function addFittings(scene, deck, { cell, cells, era, lift = () => 0 }) {
   const talls = [];
   for (const f of deck.fittings) { const [x, z] = cell(f.x, f.y), n = f.long || 1; const m = fitting(f.kind, era, f.face, deck.line); m.position.set(x + (n - 1) / 2, lift(f.x, f.y), z); g.add(m);
     if (f.kind !== 'hatch') for (let i = 0; i < n; i++) blocks.push([f.x + i, f.y]);
-    if (['mast', 'funnel', 'perch', 'tarp', 'lantern', 'bell'].includes(f.kind)) talls.push(m); }
-  if (deck.kind !== 'space') addHull(g, deck, { cell, era });
+    if (['mast', 'funnel', 'perch', 'tarp', 'lantern', 'bell', 'core', 'lifesupport'].includes(f.kind)) talls.push(m); }
+  if (deck.kind && deck.kind !== 'space') addHull(g, deck, { cell, era });   // the top deck: the hull round it and the sea
   return { group: g, blocks, talls };
 }
 

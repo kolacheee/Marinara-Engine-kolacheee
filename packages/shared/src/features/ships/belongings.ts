@@ -132,7 +132,7 @@ export function shipBelongings(deck: DeckShape, era: "sea" | "engine" | "space")
       if (!walls) continue;
       const room = deckRoomAt(deck, x, y);
       const open = deck.open?.[room] ?? false;
-      const passage = room === 0 && !deck.fittings;
+      const passage = room === 0 && !deck.open;
       if (rnd() > (passage ? 0.08 : open ? 0.12 : 0.3)) continue;
       const list = open ? ON_DECK : odds;
       place(x, y, list[Math.floor(rnd() * list.length)]!);

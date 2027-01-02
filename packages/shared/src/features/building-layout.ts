@@ -59,6 +59,9 @@ export const BUILDING_ROOM_NAME_MOST = 40;
 
 /** What the player changed in one room: its use and its name (either may be unset). */
 export interface BuildingRoomChoice {
+  /** Wall paint (BUILDING_PAINTS) and floor (BUILDING_FLOORS), step 3. */
+  paint?: string;
+  floor?: string;
   use?: BuildingRoomUse;
   name?: string;
 }
@@ -166,7 +169,7 @@ export function buildingRoomName(name: string | undefined): string | undefined {
 export function buildingLayoutWith(
   layout: BuildingLayout | undefined,
   key: string,
-  change: { use?: BuildingRoomUse | null; name?: string | null },
+  change: { use?: BuildingRoomUse | null; name?: string | null; paint?: string | null; floor?: string | null },
 ): BuildingLayout {
   const rooms = { ...(layout?.rooms ?? {}) };
   const was = rooms[key] ?? {};
@@ -179,7 +182,12 @@ export function buildingLayoutWith(
     if (name) next.name = name;
     else delete next.name;
   }
-  if (next.use || next.name) rooms[key] = next;
+  for (const k of ["paint", "floor"] as const) {
+    const v = change[k];
+    if (v === null) delete next[k];
+    else if (v && (k === "paint" ? v in BUILDING_PAINTS : (BUILDING_FLOORS as readonly string[]).includes(v))) next[k] = v;
+  }
+  if (Object.keys(next).length) rooms[key] = next;
   else delete rooms[key];
   return { ...(layout ?? {}), rooms };
 }
@@ -191,3 +199,54 @@ export function buildingLayoutWords(layout: BuildingLayout | undefined): string 
     .map((r) => `${r.name}${r.use ? ` (${r.use})` : ""}`)
     .join(", ");
 }
+
+// ---------- build mode, step 3 (owner 2027-01-02): buying furniture, fine and masterwork pieces, furnishing a room,
+// paint and floors. Pieces are named as the 3D plan names them; each setting draws them in its own look.
+export const BUILDING_CATALOGUE_GROUPS = ["beds", "seats", "tables", "storage", "light", "comfort", "decor", "kitchen"] as const;
+export type BuildingCatalogueGroup = (typeof BUILDING_CATALOGUE_GROUPS)[number];
+export interface BuildingCataloguePiece {
+  type: string;
+  group: BuildingCatalogueGroup;
+  w: number;
+  h: number;
+}
+export const BUILDING_CATALOGUE: readonly BuildingCataloguePiece[] = Object.freeze(
+  (
+    [
+      ["pallet", "beds", 1, 2], ["bed", "beds", 1, 2], ["bunk", "beds", 1, 2], ["greatbed", "beds", 2, 2], ["kingbed", "beds", 2, 2], ["cradle", "beds", 1, 1],
+      ["stool", "seats", 1, 1], ["chair", "seats", 1, 1], ["settle", "seats", 2, 1], ["form", "seats", 2, 1],
+      ["table", "tables", 2, 1], ["longtable", "tables", 3, 1], ["desk", "tables", 1, 1], ["sideboard", "tables", 2, 1],
+      ["chest", "storage", 1, 1], ["coffer", "storage", 1, 1], ["cupboard", "storage", 1, 1], ["shelf", "storage", 1, 1], ["dresser", "storage", 2, 1], ["barrel", "storage", 1, 1], ["crate", "storage", 1, 1], ["clothshelf", "storage", 2, 1],
+      ["candlestand", "light", 1, 1], ["brazier", "light", 1, 1],
+      ["washstand", "comfort", 1, 1], ["closestool", "comfort", 1, 1], ["washtub", "comfort", 1, 1],
+      ["flairrug", "decor", 2, 1], ["flairplant", "decor", 1, 1], ["flairbooks", "decor", 1, 1], ["hanging", "decor", 3, 1],
+      ["stove", "kitchen", 2, 1],
+    ] as Array<[string, BuildingCatalogueGroup, number, number]>
+  ).map(([type, group, w, h]) => ({ type, group, w, h })),
+);
+export const buildingCataloguePiece = (type: string) => BUILDING_CATALOGUE.find((p) => p.type === type);
+
+/** How well a bought piece is made: fine and masterwork need a woodworker of that level posted at the place. */
+export const BUILDING_PIECE_QUALITIES = ["plain", "fine", "masterwork"] as const;
+export type BuildingPieceQuality = (typeof BUILDING_PIECE_QUALITIES)[number];
+export const BUILDING_PIECE_QUALITY_SPECS: Readonly<Record<BuildingPieceQuality, { price: number; woodworking: number }>> =
+  Object.freeze({ plain: { price: 1, woodworking: 0 }, fine: { price: 1.6, woodworking: 4 }, masterwork: { price: 2.5, woodworking: 7 } });
+/** A new piece's price in the place's money (whole coins), by its size and how well it's made. */
+export const buildingPiecePrice = (type: string, w: number, h: number, quality: BuildingPieceQuality, dayFood: number) =>
+  Math.max(1, Math.round(buildingPieceDays(type, w, h) * BUILDING_PIECE_QUALITY_SPECS[quality].price * dayFood));
+
+/** The first catalogue piece that answers a room's need, for furnishing it. */
+export function buildingPieceFor(need: BuildingRoomNeed): BuildingCataloguePiece | undefined {
+  return BUILDING_CATALOGUE.find((p) => BUILDING_ROOM_NEEDS_PIECES[need].test(p.type));
+}
+
+/** Wall paint and floors a room can be given (names the 3D view draws). */
+export const BUILDING_PAINTS = Object.freeze({
+  limewash: "#ece4d2", ochre: "#d0a050", rose: "#c8847a", sage: "#8aa07a", sky: "#7f9fc0", indigo: "#3e4f7f", oxblood: "#7a2f2f", charcoal: "#44444a",
+} as const);
+export type BuildingPaint = keyof typeof BUILDING_PAINTS;
+export const BUILDING_FLOORS = ["boards", "flagstone", "tile", "carpet", "rushes"] as const;
+export type BuildingFloor = (typeof BUILDING_FLOORS)[number];
+/** Days of food per cell of a room to paint it or lay a floor. */
+export const BUILDING_PAINT_DAYS_PER_CELL = 0.04;
+export const BUILDING_FLOOR_DAYS_PER_CELL = 0.12;

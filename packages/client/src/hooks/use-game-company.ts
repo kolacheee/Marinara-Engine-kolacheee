@@ -73,6 +73,8 @@ export interface CompanyView {
   }>;
   /** Hired hands' daily wage each and how many a business may take; the law on drink here and a licence's price. */
   hire?: { wage: number; max: number; drink: "free" | "licence" | "prohibition"; licence: number };
+  /** Build mode: a day's food here (what furniture, paint and floors are priced from) and the best woodworker posted here. */
+  furnish?: { dayFood: number; woodworking: number };
   /** Each bathhouse here: its bath rooms (price, built, why not), the firewood and scented goods in store, its last day. */
   baths?: Array<{
     buildingId: string;
