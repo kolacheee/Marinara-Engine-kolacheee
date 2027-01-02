@@ -202,7 +202,8 @@ function parseCombatAllies(raw: string | undefined): string[] | null | undefined
 
 function parseCombatEncounter(body: string): CombatEncounterTag | null {
   const attributes = parseTagAttributes(body);
-  const raw = attributes.get("enemies") ?? body;
+  // (`[combat: Ditch Cur level="5" count="1"]` had made a foe of that whole name: Turn-Based playtest N110, 2027-01-02)
+  const raw = attributes.get("enemies") ?? body.replace(/\s*\b[a-z_]+\s*=\s*"[^"]*"/giu, "");
   // Commas inside parentheses or brackets belong to one foe's description: "Gutter Mutt (minion, level 6)" is
   // one foe, never "Gutter Mutt (minion" and "level 6)" (fork, Codex play 12).
   const enemyEntries: string[] = [];
@@ -783,7 +784,9 @@ export function parseGmTags(content: string, options: { lastState?: boolean } = 
   if (combatMatch) {
     const encounter = parseCombatEncounter(combatMatch.body);
     if (encounter && !result.qte) {
-      result.combatEncounter = encounter;
+      // Beside a [foes:] list the fight is set up from that, as [state: combat] does: this tag has no numbers of its own.
+      if (/enemies\s*=/iu.test(combatMatch.body) || !/\[foes:\s*[^\]\s][^\]]*\]/iu.test(text))
+        result.combatEncounter = encounter;
       result.stateChange = "combat";
     }
     text = combatTags.remaining;
@@ -1132,7 +1135,12 @@ export function toldSpaceWeather(
       const around = text.slice(Math.max(0, hit.index - 60), hit.index + hit[0].length + 60);
       if (passing.test(around)) continue;
       // one seen far off is not here yet ("an ion front on the horizon", "a storm ahead"): recheck 2027-01-02
-      if (/\b(?:ahead of us|up ahead|in the distance|far off|far away|distant|on the horizon|on (?:the )?(?:long-range )?scopes?|on sensors|light-?(?:minutes|hours) (?:off|away)|out past)\b/.test(around)) continue;
+      if (
+        /\b(?:ahead of us|up ahead|in the distance|far off|far away|distant|on the horizon|on (?:the )?(?:long-range )?scopes?|on sensors|light-?(?:minutes|hours) (?:off|away)|out past)\b/.test(
+          around,
+        )
+      )
+        continue;
       if (!best || hit.index > best.at) best = { at: hit.index, kind };
     }
   // told and then told over ("an ion storm rolls through... that storm spent itself while we slept"): no new storm
