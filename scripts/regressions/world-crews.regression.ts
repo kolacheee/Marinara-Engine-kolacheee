@@ -234,7 +234,7 @@ console.log("world-crews brief: ok");
   const big = kit.sizes[kit.sizes.length - 1]!.id;
   const kindOf = (want: string) => kit.groupKinds.find((kind) => kind.label === want || kind.id.includes(want))?.id ?? kit.groupKinds[0]!.id;
   const groups: WorldBrief["groups"] = [
-    { name: "Haven", kind: kindOf("survivor"), seat: "Seattle", note: "an established community walled in at the university", leader: "CPT Andrés Hartley", members: ["Dr. Hong", "SN Ortiz", "Daniela Lopes", "Kenji Arima"], size: 25, base: "The Quad", allies: [], rivals: ["SERPENTES"] },
+    { name: "Haven", kind: kindOf("survivor"), seat: "Seattle", note: "an established community walled in at the university; not outwardly hostile to outsiders", leader: "CPT Andrés Hartley", members: ["Dr. Hong", "SN Ortiz", "Daniela Lopes", "Kenji Arima"], size: 25, base: "The Quad", allies: [], rivals: ["SERPENTES"] },
     { name: "Vanguard", kind: kindOf("militia"), seat: "Seattle", note: "cordial with outside groups, likes to barter and trade", leader: "MSGT Bradley", members: ["Dr. Laska", "Sgt. Durant", "Jay Graves", "1Lt Jacobsen"], size: 12, base: "the West Precinct", allies: [], rivals: [] },
     { name: "SERPENTES", kind: kindOf("raiders"), seat: "Seattle", note: "they kill and pillage freely", leader: "Marcus \"Cobra\" Ranta", members: ["Python", "Viper", "Boa"], base: "the Snake Pit", allies: [], rivals: ["Haven"] },
   ];
@@ -256,6 +256,7 @@ console.log("world-crews brief: ok");
   }
   assert.equal(here.find((each) => each.name === "SERPENTES")!.temper, "raiders", "SERPENTES raid");
   assert.equal(here.find((each) => each.name === "Vanguard")!.temper, "friendly", "Vanguard trade");
+  assert.equal(here.find((each) => each.name === "Haven")!.temper, "wary", "\"not outwardly hostile\" is not hostile");
   assert.ok(here.length > groups.length && here.length <= WORLD_CREW_CAP.city, `the world fills in Seattle's other groups (${here.length})`);
   const drawn = here.filter((each) => !each.told);
   assert.ok(drawn.every((crew) => !groups.some((told) => told.name === crew.name)), "drawn groups never take a told group's name");

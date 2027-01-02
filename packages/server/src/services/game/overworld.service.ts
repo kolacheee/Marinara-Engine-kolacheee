@@ -166,6 +166,7 @@ import {
   worldCaravanLine,
   worldCaravans,
   worldCrewBandLine,
+  worldCrewDistrictOf,
   worldCrewBands,
   worldDearthLine,
   worldDearthTimes,
@@ -2883,6 +2884,8 @@ export function createOverworld(db: DB) {
     // a giant city is walked a district at a time: the one the party went to last, else where it is entered
     const districtKey = worldTownDistrictNow(world, id, meta);
     const districts = districtKey ? worldTownDistricts(world, id).list : [];
+    // a giant city's groups each hold out in one of its districts (survivors.ts)
+    const crewHere = (what: string) => !districtKey || worldCrewDistrictOf(what, districts.map((each) => each.key)) === districtKey;
     const kept = worldTownHd2dKeptFromMetadata(meta).find(
       (each) => each.settlementId === id && (each.district ?? "") === districtKey,
     );
@@ -2901,12 +2904,12 @@ export function createOverworld(db: DB) {
           ...(found.present.crews?.some((crew) => crew.placeId === id)
             ? {
                 crews: found.present.crews
-                  .filter((crew) => crew.placeId === id)
+                  .filter((crew) => crew.placeId === id && crewHere(crew.id))
                   .sort((a, b) => b.size - a.size)
-                  .map(({ name, temper, size, hold, leader, taken }) => ({ name, temper, size, hold, leader, ...(taken?.length ? { taken } : {}) })),
+                  .map(({ name, temper, size, hold, leader, taken, told }) => ({ name, temper, size, hold, leader, ...(taken?.length ? { taken } : {}), ...(told ? { told } : {}) })),
               }
             : {}),
-          ...(found.present.crewEmpty?.[id]?.length ? { emptyHolds: found.present.crewEmpty[id] } : {}),
+          ...(found.present.crewEmpty?.[id]?.some(crewHere) ? { emptyHolds: found.present.crewEmpty[id]!.filter(crewHere) } : {}),
         }
       : null;
     const homes = (found.present.homes ?? []).filter((home) => home.placeId === id);

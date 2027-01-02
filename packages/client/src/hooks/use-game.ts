@@ -1609,7 +1609,7 @@ export type TownState = WorldTown & {
     district?: string;
     districts?: WorldTownDistrict[];
     /** After the fall (fork): the survivor groups that hold this settlement now, biggest first. */
-    crews?: Array<{ name: string; temper: string; size: number; hold?: string; leader?: string; taken?: string[] }>;
+    crews?: Array<{ name: string; temper: string; size: number; hold?: string; leader?: string; taken?: string[]; told?: boolean }>;
     /** Walls whose group broke up, standing empty. */
     emptyHolds?: string[];
   } | null;
