@@ -167,9 +167,21 @@ try {
   const noPort = await shipsService.act(third, { action: "build", shipId: "brig", upgrade: "guns" });
   assert.ok(noPort instanceof GameRouteRefusal && /port/.test(JSON.stringify(noPort.body)));
   const shown = (await shipsService.view(third)) as { research: Array<{ id: string; known: boolean }> };
-  assert.equal(shown.research.length, 7);
+  assert.equal(shown.research.length, 8);
   const deckShown = (await shipsService.view(third)) as { ships: Array<{ deck: { names: string[] } }> };
   assert.ok(deckShown.ships[0]!.deck.names.includes("Captain's cabin"));
+
+  // The flag: a navy crew, then its name after a fight it wins against pirates.
+  {
+    const flagged = await game([brig]);
+    await shipsService.act(flagged, { action: "flag", flag: "service", serves: "the Royal Navy" });
+    const view = (await shipsService.view(flagged)) as { notoriety: { flag: string; rank: string } };
+    assert.equal(view.notoriety.flag, "service");
+    assert.equal(view.notoriety.rank, "Lieutenant");
+    assert.ok(
+      ((await meta(flagged)).gameActsPending as { lines: string[] }).lines.some((one) => /Royal Navy/.test(one)),
+    );
+  }
 
   // Mutiny: the nights aboard sour an unhappy crew, and the captain answers from the Ships tab once a day.
   {

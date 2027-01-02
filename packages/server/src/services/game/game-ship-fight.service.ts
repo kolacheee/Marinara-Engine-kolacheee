@@ -23,6 +23,9 @@ import {
   shipsFromMetadata,
   shipsFromVesselsTag,
   shipRefusers,
+  shipNotorietyAfterFight,
+  shipNotorietyFromMetadata,
+  shipNotorietyOn,
   shipWatchesFromMetadata,
   shipWatchSkill,
   gameLoyaltyBook,
@@ -327,6 +330,16 @@ export function createGameShipFight(db: DB) {
         metadata: {
           gameShips: ships,
           gameShipFight: { ...held, settled: true },
+          // the company's name, from whichever side of the law it sails (ships/notoriety.ts)
+          gameShipNotoriety: shipNotorietyAfterFight(
+            shipNotorietyOn(
+              shipNotorietyFromMetadata(current),
+              Math.floor((current.gameTime as { day?: number } | undefined)?.day ?? 0),
+            ),
+            held.fight.line,
+            outcome,
+            held.fight.ships.filter((ship) => ship.side === "foe"),
+          ).held,
           gameActsPending: { ...pending, lines: [...pending.lines, line].slice(-60), notable: true },
         },
       };

@@ -51,6 +51,12 @@ import {
   shipMutinyFromMetadata,
   shipRefusers,
   SHIP_ANSWERS,
+  SHIP_FLAGS,
+  shipNotorietyFromMetadata,
+  shipNotorietyOn,
+  shipRank,
+  shipRoleWords,
+  shipWantedBand,
   shipWatchesFromMetadata,
   shipWatchOf,
   SHIP_ANSWER_COST,
@@ -103,6 +109,8 @@ export const shipActionSchema = z.discriminatedUnion("action", [
     .strict(),
   // mutiny and discipline (ships/mutiny.ts): the captain answers the crew aboard
   z.object({ action: z.literal("answer"), answer: z.enum(SHIP_ANSWERS) }).strict(),
+  // the flag the company sails under (ships/notoriety.ts)
+  z.object({ action: z.literal("flag"), flag: z.enum(SHIP_FLAGS), serves: z.string().max(80).optional() }).strict(),
   // the watches the crew stand (ships/watches.ts)
   z.object({ action: z.literal("watches"), count: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict(),
   // build mode (building-layout.ts): what a room aboard is used as and called, keyed "f:room" (0 below, 1 the top deck)
@@ -201,6 +209,15 @@ export function createGameShips(db: DB) {
       port,
       ...(reason ? { reason } : {}),
       crewMood: await crewMood(chatId, meta, world, !!port),
+      notoriety: (() => {
+        const held = shipNotorietyOn(shipNotorietyFromMetadata(meta), dayOf(meta));
+        return {
+          ...held,
+          band: shipWantedBand(held.wanted),
+          rank: held.flag === "service" ? shipRank(held) : null,
+          navy: shipRoleWords(line, "navy"),
+        };
+      })(),
       // every upgrade the company can research or has, in the setting's words
       research: SHIP_UPGRADE_IDS.map((id) => ({
         id,
@@ -294,6 +311,32 @@ export function createGameShips(db: DB) {
     const ships = await synced(chatId, meta, world);
     if (action.action === "research") return research(chatId, meta, world, action.upgrade, action.by);
     if (action.action === "answer") return answer(chatId, meta, world, action.answer);
+    if (action.action === "flag") {
+      // changing sides: a crew leaving a service loses its standing; outlaws who turn honest stay wanted a while
+      const day = dayOf(meta);
+      const was = shipNotorietyOn(shipNotorietyFromMetadata(meta), day);
+      const next = {
+        ...was,
+        flag: action.flag,
+        ...(action.flag === "service" ? { serves: action.serves?.trim() || was.serves } : {}),
+        standing: action.flag === was.flag ? was.standing : 0,
+      };
+      if (next.flag !== "service") delete next.serves;
+      const pending = (meta.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
+      const said =
+        action.flag === "service"
+          ? `entered the service of ${next.serves ?? "the law"}`
+          : action.flag === "outlaw"
+            ? "raised its own flag as outlaws"
+            : "now sails under no flag, as traders";
+      await chats.patchMetadata(chatId, {
+        gameShipNotoriety: next,
+        ...(action.flag !== was.flag
+          ? { gameActsPending: { ...pending, lines: [...pending.lines, `the company ${said}`].slice(-60) } }
+          : {}),
+      });
+      return { saved: true, notoriety: next };
+    }
     if (action.action === "watches") {
       await chats.patchMetadata(chatId, { gameShipWatches: { count: action.count } });
       return { saved: true, count: action.count };

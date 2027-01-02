@@ -724,4 +724,27 @@ assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hul
   assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Ann", { hour: 12, round: 1 }), 5, "by day all are awake");
 }
 
+{
+  // notoriety from either side of the law: outlaws grow wanted, a navy crew earns rank for hunting pirates
+  const { shipNotorietyAfterFight, shipNotorietyOn, shipNotorietyLine, shipRank } =
+    await import("../../../packages/shared/src/index.js");
+  const base = { flag: "free" as const, wanted: 0, standing: 0, day: 1 };
+  const won = { kind: "won" as const, prizes: ["foe-ship-1"] };
+  const vsNavy = shipNotorietyAfterFight(base, "sail", won, [{ role: "navy" }]);
+  assert.equal(vsNavy.held.wanted, 20, "beating the navy makes the company wanted");
+  assert.equal(shipNotorietyOn(vsNavy.held, 11).wanted, 10, "and it fades a point a day");
+  const navyCrew = { ...base, flag: "service" as const, serves: "the Royal Navy" };
+  let service = navyCrew as typeof navyCrew & { standing: number };
+  for (let n = 0; n < 3; n++)
+    service = shipNotorietyAfterFight(service, "sail", won, [{ role: "pirate" }]).held as typeof service;
+  assert.equal(service.standing, 30, "a navy crew earns standing for every pirate it beats");
+  assert.equal(shipRank(service), "Commander", "and rises in rank");
+  assert.match(shipNotorietyLine(service, "sail", false), /service of the Royal Navy.*Commander/);
+  assert.match(
+    shipNotorietyLine({ ...base, flag: "outlaw", wanted: 60 }, "space", true),
+    /wanted by the patrol.*hidden compartments/,
+  );
+  assert.equal(shipNotorietyLine(base, "sail", false), "", "an unknown trader needs no line");
+}
+
 console.log("ships regression passed");
