@@ -809,6 +809,10 @@ li.gm-cardrow {
   right: 0.75rem;
   pointer-events: auto;
 }
+/* Move furniture sits under Rooms (live panel check 2027-01-02: both were drawn in one spot, Rooms covering it) */
+.hd2d-roomsbutton.hd2d-buildbutton {
+  top: 8rem;
+}
 .gm-doorcard.gm-roomspanel {
   top: 4.5rem;
   right: 0.75rem;
