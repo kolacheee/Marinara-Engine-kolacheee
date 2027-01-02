@@ -6,6 +6,7 @@
 // there), from the place's own stream, so they are the same people on every read.
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import type { GameNpc } from "../../types/game.js";
+import type { CombatPartyTemperament } from "../combat-ai.js";
 import { WORLD_ANIMAL_FIGURES, worldAnimalFigure, worldAnimalPeople, worldBeastFigure } from "./animal-figures.js";
 import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed, type WorldEdits } from "./edits.js";
@@ -454,19 +455,35 @@ const FIGHT_BY_TRADE: Array<
     "disciplined",
   ],
 ];
-const FIGHT_BY_TEMPER: Array<[RegExp, "reckless" | "cruel" | "cautious"]> = [
-  [/\b(?:reckless|hot-?headed|unhinged|violent|aggressive|brash)\b/i, "reckless"],
-  [/\b(?:cruel|sadistic|ruthless|cutthroat)\b/i, "cruel"],
-  [/\b(?:cautious|careful|timid|terrified|wary)\b/i, "cautious"],
+// (their temperament is their personality: the first trait the setting lists that says how they fight leads)
+const FIGHT_BY_TEMPER: Array<[RegExp, CombatPartyTemperament]> = [
+  [/\b(?:reckless|hot-?headed|hot-tempered|unhinged|violent|aggressive|brash|impulsive|cocky|fearless)\b/i, "reckless"],
+  [/\b(?:cruel|sadistic|ruthless|cutthroat|vicious|bloodthirsty)\b/i, "cruel"],
+  [/\b(?:cowardly|terrified|timid|fearful|craven)\b/i, "cowardly"],
+  [/\b(?:cautious|careful|wary|shy|paranoid|distrustful|guarded)\b/i, "cautious"],
+  [/\b(?:protective|kind-hearted|loyal|caring|brave|devoted)\b/i, "protective"],
+  [/\b(?:supportive|gentle|kind|nurturing|sweet|helpful|compassionate)\b/i, "supportive"],
+  [/\b(?:disciplined|stoic|taciturn|strict|dutiful|earnest|orderly)\b/i, "disciplined"],
+  [/\b(?:charismatic|likeable|social butterfly|outgoing|inspiring|commanding)\b/i, "coordinated"],
+  [/\b(?:patient|calm|phlegmatic|laid-back|quiet|serene)\b/i, "patient"],
+  [/\b(?:methodical|genius|calculating|cerebral|intelligent|curious|analytical|meticulous)\b/i, "methodical"],
+  [/\b(?:arrogant|proud|haughty|abrasive|smug|vain)\b/i, "arrogant"],
+  [/\b(?:opportunistic|sly|street-smart|manipulative|cunning|scheming|cynical|pragmatic)\b/i, "opportunistic"],
+  [/\b(?:honou?rable|noble|righteous|principled|chivalrous)\b/i, "honourable"],
 ];
 
-/** The fight temperament a named person's trade or temper hints at, for their party card when they join. */
-export function worldFightTemperamentHinted(person: Pick<WorldPerson, "role" | "look" | "manner" | "wants">) {
+/** The fight temperament a person's personality hints at, else the trade the setting gives them: for their party card when
+ *  they join. Their main tree is read from their trade (guessMarinaraArchetype), so the personality opens the second. */
+export function worldFightTemperamentHinted(
+  person: Pick<WorldPerson, "role" | "look" | "manner" | "wants"> & Partial<Pick<WorldPerson, "temperament" | "told">>,
+): CombatPartyTemperament | undefined {
+  const temper = person.manner ?? (person.told ? "" : (person.temperament ?? ""));
+  const first = FIGHT_BY_TEMPER.map(([rule, temperament]) => ({ at: temper.search(rule), temperament }))
+    .filter((each) => each.at >= 0)
+    .sort((x, y) => x.at - y.at)[0]?.temperament;
+  if (first) return first;
   const trade = [person.role, person.look, person.wants].filter(Boolean).join(". ");
-  return (
-    FIGHT_BY_TRADE.find(([rule]) => rule.test(trade))?.[1] ??
-    FIGHT_BY_TEMPER.find(([rule]) => rule.test(person.manner ?? ""))?.[1]
-  );
+  return FIGHT_BY_TRADE.find(([rule]) => rule.test(trade))?.[1];
 }
 
 /** The work a named person's title or the lore's words about them hint at, in the kit's own word when it has one. */

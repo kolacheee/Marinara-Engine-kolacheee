@@ -58,7 +58,10 @@ for (const [name, look, role] of [
 // A told day read into hours (the owner, 2027-01-02: a lore description should shape the schedule).
 const ANCHOR = [{ id: "w1", name: "The Rusty Anchor" }];
 for (const [text, want] of [
-  ["up before dawn to pray; spends every evening at the Rusty Anchor", { early: true, morning: "worship", evening: "w1" }],
+  [
+    "up before dawn to pray; spends every evening at the Rusty Anchor",
+    { early: true, morning: "worship", evening: "w1" },
+  ],
   ["works the night shift at the gate", { night: true }],
   ["a reclusive old hermit", { recluse: true, evening: "home" }],
   ["a drunkard", { evening: "tavern" }],
@@ -73,15 +76,18 @@ for (const [text, want] of [
 ] as const)
   assert.deepEqual(worldHabitsOf(text, ANCHOR), want, `habits of "${text}"`);
 
-// How a lore person fights when hired: their trade first, then their temper.
+// How a lore person fights when hired: their personality first (the first trait that says), then their trade.
 for (const [person, want] of [
   [{ role: "member of Haven", look: "nurse before the apocalypse" }, "supportive"],
+  [{ role: "member of Haven", look: "nurse before the apocalypse", manner: "sarcastic, kind-hearted" }, "protective"],
   [{ role: "captain" }, "coordinated"],
-  [{ role: "scientist of Haven" }, "methodical"],
+  [{ role: "scientist of Haven", manner: "genius, uncoordinated, abrasive" }, "methodical"],
   [{ role: "scavenger of Haven" }, "opportunistic"],
-  [{ role: "member of SERPENTES", look: "marine sergeant before", manner: "unhinged, violent" }, "disciplined"],
-  [{ role: "member of SERPENTES", manner: "distrustful, cutthroat, cruel" }, "cruel"],
-  [{ role: "loner", manner: "quiet" }, undefined],
+  [{ role: "member of SERPENTES", look: "marine sergeant before", manner: "unhinged, violent, sadistic" }, "reckless"],
+  [{ role: "leader of SERPENTES", manner: "ruthless, cunning, pragmatic" }, "cruel"],
+  [{ role: "baker", temperament: "hot-tempered" }, "reckless"],
+  [{ role: "baker", temperament: "hot-tempered", told: true }, undefined],
+  [{ role: "loner", manner: "weary" }, undefined],
 ] as const)
   assert.equal(worldFightTemperamentHinted(person), want, `${JSON.stringify(person)} fights as ${want}`);
 
@@ -263,7 +269,10 @@ for (const input of WORLD_STARTER_KITS) {
   assert.equal(where(pastor.id, 23), laid.homeOf[pastor.id] ?? "square", `${what}: the pastor sleeps at home`);
   assert.equal(where(hand.id, 3), tavern.id, `${what}: the hand never leaves the inn`);
   assert.equal(where(owner.id, 15), tavern.id, `${what}: the owner keeps the tavern`);
-  assert.ok(worldPersonSheet(kit, pastor).includes("their day: up before dawn"), `${what}: the Game Master hears his day`);
+  assert.ok(
+    worldPersonSheet(kit, pastor).includes("their day: up before dawn"),
+    `${what}: the Game Master hears his day`,
+  );
   // How the lore says they behave and what they want: the Game Master plays them by it, never by a drawn temperament.
   const handSheet = worldPersonSheet(kit, hand);
   assert.ok(handSheet.includes("cocky, outgoing, friendly"), `${what}: the Game Master hears his manner`);
@@ -283,7 +292,10 @@ for (const input of WORLD_STARTER_KITS) {
   const quill = capital.find((each) => each.name === "Dr. Elna Quill")!;
   assert.equal(quill.role, "scientist of The Crown of Aldmark", `${what}: the doctor is a scientist`);
   const lab = court?.buildings.find((each) => each.people.includes(quill.id));
-  assert.ok(lab && /laboratory$/.test(lab.name ?? "") && lab.about === "laboratory", `${what}: she works in ${lab?.name}`);
+  assert.ok(
+    lab && /laboratory$/.test(lab.name ?? "") && lab.about === "laboratory",
+    `${what}: she works in ${lab?.name}`,
+  );
   assert.equal(lab.use, "study", `${what}: the lab is furnished as a study`);
   if (court)
     for (const hour of [3, 12, 19])

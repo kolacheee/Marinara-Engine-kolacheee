@@ -162,9 +162,8 @@ export function createGameHiring(db: DB) {
             line: person.told
               ? `${sentence(`${person.role}, ${person.manner ?? person.temperament}`)}.${person.wants ? ` ${sentence(person.wants)}.` : ""}`
               : `${sentence(`${person.role}, ${person.temperament}`)}. Cares about ${person.value}.`,
-            ...(person.told && worldFightTemperamentHinted(person)
-              ? { temperament: worldFightTemperamentHinted(person) }
-              : {}),
+            // (how they fight follows their personality, else their trade: it opens their second class tree)
+            ...(worldFightTemperamentHinted(person) ? { temperament: worldFightTemperamentHinted(person) } : {}),
             fee,
             feeSaid: worldHomeSaid(fee, money.family),
           };
