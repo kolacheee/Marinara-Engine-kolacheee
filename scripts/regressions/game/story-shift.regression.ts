@@ -242,6 +242,11 @@ const slept = '[world: hours="8"][place: name="Shut Row" day="new"] Grey light i
 assert.equal(storyNewDayLag(slept, { day: 34, hour: 15, minute: 32 }, { day: 34, hour: 23, minute: 52 }), 8 + 7 * 60);
 assert.equal(storyNewDayLag(slept, { day: 34, hour: 23, minute: 46 }, { day: 35, hour: 0, minute: 1 }), 7 * 60 - 1);
 assert.equal(storyNewDayLag(slept, { day: 34, hour: 23, minute: 46 }, { day: 35, hour: 7, minute: 46 }), 0);
+assert.equal(
+  storyNewDayLag(`${slept} [world: hours="8"]`, { day: 34, hour: 20, minute: 25 }, { day: 35, hour: 4, minute: 25 }),
+  0,
+  "eight hours told are eight",
+);
 assert.equal(storyNewDayLag(slept, { day: 35, hour: 7, minute: 0 }, { day: 35, hour: 7, minute: 0 }, true), 0);
 // Arrived late at night with nobody asleep: only just the new day, not its morning.
 const lateIn =

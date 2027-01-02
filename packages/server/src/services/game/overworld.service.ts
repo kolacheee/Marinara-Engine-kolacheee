@@ -1705,10 +1705,21 @@ export function createOverworld(db: DB) {
 
   /** A reply whose own [place:] names a settlement puts the party there on the map too, off the spot in the fields it had
    *  walked to: the map said "2 days of travel" to the town the story stood in (Sonnet screens playtest, 2026-12-24). */
-  async function overworldTownTold(chatId: string, placeName: string, size?: string): Promise<void> {
+  async function overworldTownTold(
+    chatId: string,
+    placeName: string,
+    size?: string,
+    from: {
+      /** Every place the reply's own tags name, in order. */
+      names?: readonly string[];
+      /** The party was down in a dungeon as the turn began: the map had its entrance on the screen. */
+      dungeon?: boolean;
+    } = {},
+  ): Promise<void> {
     const chat = await createChatsStorage(db).getById(chatId);
     const meta = parseMeta(chat?.metadata);
-    if (!meta.gameWorldAt || worldWalkFromMetadata(meta)) return;
+    const risen = !!from.dungeon && meta.gameWorldView === "overworld";
+    if ((!meta.gameWorldAt && !risen) || worldWalkFromMetadata(meta)) return;
     const world = await loadGameWorld(db, chatId, meta);
     if (!world) return;
     // (or at a spot of it: "Aldervain Market")
@@ -1717,6 +1728,11 @@ export function createOverworld(db: DB) {
       // Or at one the story was in before it first left the town: "Tin Clinic" again, after the mine outside (Genesys
       // playtest N42, 2026-12-31: a night at the clinic, and the header stayed at the mine).
       if (listed || worldOutSite(placeName)) return;
+      // (or at one of a town the same reply came to: home from the chapel to Aldmere and its Blue Heron, and the map
+      // stayed on the screen, Pathfinder playtest N102, 2027-01-01)
+      const came = from.names?.slice(0, from.names.lastIndexOf(placeName));
+      const arrived = came?.some((name) => worldPlaceByName(world.world, name)?.rank !== undefined);
+      if (!arrived && risen && !meta.gameWorldAt) return;
       const tags = answeredGamePlaces((await gameRepliesBefore(db, chatId)).scoped).map(({ place }) => place);
       const same = (place: { name?: string }) => place.name?.toLowerCase() === placeName.toLowerCase();
       const first = tags.findIndex(same);
@@ -1733,7 +1749,7 @@ export function createOverworld(db: DB) {
           : -1;
       const byMap = leftFrom >= first && tags.slice(leftFrom + 1, run).some(({ name }) => !!name);
       const left = tags.findIndex((place) => place.out);
-      if (first < 0 || (left < first && !byMap) || tags.some((place) => place.out && same(place))) return;
+      if (!arrived && (first < 0 || (left < first && !byMap) || tags.some((place) => place.out && same(place)))) return;
     }
     // The screen goes in with the story, as it went out with it (Sonnet OSE playtest N47, 2026-12-31: at a stall in the
     // town, with the fields outside it on the screen).

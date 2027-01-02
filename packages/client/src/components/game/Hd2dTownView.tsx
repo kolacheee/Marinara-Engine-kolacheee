@@ -121,6 +121,8 @@ interface Hd2dTownViewProps {
   partyWeather?: WeatherType | null;
   /** The party is out in space or in a sealed habitat, where there is no sky. */
   partyInSpace?: boolean;
+  /** The party is on an ice world (an ice-cap climate): its ground lies under snow all year. */
+  partyIceWorld?: boolean;
   /** Weather drawn in the town (the player's weather effects setting). */
   weatherEffects?: boolean;
   handleRef?: MutableRefObject<OverworldClockHandle | null>;
@@ -373,6 +375,7 @@ export function Hd2dTownView({
   spots,
   partyWeather = null,
   partyInSpace = false,
+  partyIceWorld = false,
   weatherEffects = true,
   handleRef,
   onLeave,
@@ -521,7 +524,7 @@ export function Hd2dTownView({
   const held = overworld?.seasons;
   // A frozen world (nuclear winter) stays in winter whatever the calendar says.
   const season =
-    worldKitVariant(game.kit) === "frozen"
+    worldKitVariant(game.kit) === "frozen" || partyIceWorld
       ? "winter"
       : sceneSeason(
           (settlementId && held?.[settlementId]) ||
@@ -1565,7 +1568,7 @@ export function Hd2dTownView({
     .join(" · ");
   useEffect(() => {
     useGameMenuStore.setState({
-      spot: spotName ? { name: spotName, detail: spotDetail, weather: weather && !inside && !partyInSpace ? weather : null } : null,
+      spot: spotName ? { name: spotName, detail: spotDetail, weather: weather && !inside && !(partyInSpace && weather === "clear") ? weather : null } : null,
     });
     return () => useGameMenuStore.setState({ spot: null });
   }, [spotDetail, spotName, weather, inside, partyInSpace]);

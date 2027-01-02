@@ -23,7 +23,7 @@ export function WorldRulesCard({ chatId, name, fighting }: { chatId: string; nam
     if (
       !(await showConfirmDialog({
         title: feeding!.label,
-        message: t("game.worldRules.feedConfirm", { name, hours: Math.round(feeding!.minutes / 6) / 10 }),
+        message: t("game.worldRules.feedConfirm", { name, count: Math.round(feeding!.minutes / 6) / 10 }),
         confirmLabel: t("game.worldRules.goOut"),
       }))
     )

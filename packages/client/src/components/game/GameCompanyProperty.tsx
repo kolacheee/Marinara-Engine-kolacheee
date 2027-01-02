@@ -621,7 +621,9 @@ function CompanySuppliers({
                         />{" "}
                         {o.contract
                           ? t("game.company.supply.contractUntil", { day: o.contract.until })
-                          : t("game.company.supply.contract")}
+                          : business.sellers.find((s) => s.id === o.sellers[0])?.kind === "farm"
+                            ? t("game.company.supply.contractFine")
+                            : t("game.company.supply.contract")}
                       </label>
                     </td>
                   </tr>

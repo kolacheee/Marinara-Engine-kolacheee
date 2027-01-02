@@ -174,6 +174,9 @@ export function storyNewDayLag(
   if (from.hour < (rested ? 17 : 5) || ![...content.matchAll(NEW_DAY)].length) return 0;
   // (only ten minutes past midnight, or a night on the road, the clock is right as it is)
   if (clock.day !== from.day && (onlyPastMidnight(content) || upInTheNight(content))) return 0;
+  // (nor does a night of hours told that ends before dawn wait for it: eight hours from 20:25 stood at 08:04, Pathfinder
+  // playtest N102, 2027-01-01)
+  if (clock.day === from.day + 1 && clock.hour >= 4 && storyHoursMinutes(content) >= 6 * 60) return 0;
   const small = clock.day === from.day + 1 && clock.hour < 5 && from.hour >= 12;
   if (clock.day !== from.day && !small) return 0;
   // Arriving deep in the night with nobody asleep, the new day is only its first minutes (Pixelforge game, 2026-12-31:

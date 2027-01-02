@@ -66,6 +66,12 @@ const at = (size: string, name: string) => {
   const room = ask("Two rooms for the night", 2);
   assert.ok(room.ok && room.service && room.owed === 9 && room.price === "9 coins");
   for (const held of ["Potion of healing", "Bed linen chest key", "Crown of the moon"]) assert.ok(!ask(held).ok, held);
+  // a horse of the setting's own price list (Old-School playtest N101, 2027-01-01)
+  const rides = [{ words: ["horse", "pony"], days: 120 }];
+  const horse = marketWithPlainWares(plain, sold, rooms, undefined, rides);
+  const bay = horse.quote({ item: "Bay horse", count: 1, stacks: [] });
+  assert.ok(bay.ok && !bay.service && bay.owed > pie.owed * 50);
+  assert.ok(!horse.quote({ item: "Seahorse", count: 1, stacks: [] }).ok);
   const own = marketWithPlainWares(plain, parsed.definition).quote({ item: "Leek pie", count: 1, stacks: [] });
   assert.ok(!own.ok, "a ruleset's own market sells what it says");
 }
