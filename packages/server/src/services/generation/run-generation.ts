@@ -181,6 +181,7 @@ import {
   hoursBesideWalk,
   toldBesideRest,
   storyHoursMinutes,
+  ownFoodEaten,
   storyMealTold,
   storyOpeningClock,
   storyShiftMinutes,
@@ -13910,7 +13911,14 @@ export function createGenerationRunner(
               { metadataQueueHeld: !!tx },
             );
             const toldDay = remembers ? (clock ?? (chatMeta.gameTime as GameTime | undefined))?.day : undefined;
-            const turnMinutesTold = turnClockDays * 24 * 60 + turnClockMinutes;
+            // A regenerated reply keeps the minutes its turn first put on the clock (only the extra, not the clock).
+            const turnMinutesTold =
+              turnClockDays * 24 * 60 + turnClockMinutes ||
+              (input.regenerateMessageId
+                ? ((await store.getSwipes(messageId))
+                    .map((swipe) => parseExtra(swipe.extra)[GAME_TURN_MINUTES_EXTRA])
+                    .find((minutes): minutes is number => typeof minutes === "number" && minutes > 0) ?? 0)
+                : 0);
             if (
               turnToldWalk ||
               turnToldVisit ||
@@ -15115,7 +15123,13 @@ export function createGenerationRunner(
             }
           }
           // (once the reply's own finds are in the bags: the pack it found is the pack it ate)
-          if (!roomGame && savedMsg?.id && chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse)) {
+          if (
+            !roomGame &&
+            savedMsg?.id &&
+            chatMode === "game" &&
+            chatMeta.gameWorld &&
+            (storyMealTold(fullResponse) || ownFoodEaten(fullResponse, input.userMessage))
+          ) {
             try {
               await createOverworld(db).overworldFedByStory(input.chatId, fullResponse);
             } catch (err) {

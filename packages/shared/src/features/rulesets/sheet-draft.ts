@@ -10,7 +10,12 @@ import {
 import { RULESET_CATALOG_ROW_KEY } from "../../schemas/ruleset-entry-issues.js";
 import { recordOrEmpty } from "../../utils/json-record.js";
 import { defaultRulesetSheetBuild } from "./sheet-math.js";
-import { rulesetSheetBuildIsBlank } from "./sheet-builder.js";
+import {
+  rulesetBuilderInitialize,
+  rulesetBuilderRoll,
+  rulesetBuilderStepVisible,
+  rulesetSheetBuildIsBlank,
+} from "./sheet-builder.js";
 
 type RulesetSheetField = RulesetDefinition["sheet"]["fields"][number];
 type Scalar = string | number | boolean;
@@ -152,6 +157,36 @@ function held(
     .replace(/\s*\(choose\)/giu, "")
     .trim()
     .slice(0, field.type === "text" ? field.maxLength : 240);
+}
+
+/**
+ * The dice a character of this ruleset rolls when they are made, rolled for a newcomer, and the starting values that
+ * come of them. A number nobody named had been the measure's own roll: three hired hands had the 1 hit point of the
+ * hero, whatever their Hit Die (Old-School playtest N110, 2027-01-02). Abilities stay as the story has them.
+ */
+export function rollRulesetSheetDraft(
+  definition: RulesetDefinition,
+  drafted: RulesetSheetBuild,
+  die: (sides: number) => number,
+): RulesetSheetBuild {
+  const steps = definition.sheet.builder?.steps ?? [];
+  let build = drafted;
+  for (const step of steps) {
+    if (step.kind !== "roll" || !rulesetBuilderStepVisible(definition, step, build)) continue;
+    for (const roll of step.rolls) {
+      if (roll.field === undefined || roll.gain) continue;
+      const sets = Array.from({ length: roll.best ?? 1 }, () =>
+        Array.from({ length: roll.dice.count }, () => die(roll.dice.sides)),
+      );
+      build = rulesetBuilderRoll(definition, build, {}, step.id, roll.id, sets).build;
+    }
+  }
+  // (a ruleset without such dice keeps the starting values as they were written)
+  if (build === drafted) return drafted;
+  for (const step of steps)
+    if (step.kind === "initialize" && rulesetBuilderStepVisible(definition, step, build))
+      build = rulesetBuilderInitialize(definition, build, {}, {}, step.id).build;
+  return build;
 }
 
 /** The sheet the answer makes, every value held to what the ruleset allows and the whole to the measure's strength.

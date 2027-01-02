@@ -57,6 +57,12 @@ export function worldSpatialDraft(game: GameWorld): GenerateSpatialMapDraftRespo
     if (!kept.has(link.from) || !kept.has(link.to)) continue;
     const from = links.get(link.from) ?? [];
     if (from.length >= SPATIAL_CONTEXT_LIMITS.maxLinksPerLocation) continue;
+    // Two towns may have a road and a sea lane: the quicker one stands for both.
+    if (
+      from.some((each) => each.targetId === link.to) ||
+      links.get(link.to)?.some((each) => each.targetId === link.from)
+    )
+      continue;
     from.push({
       targetId: link.to,
       label: `${worldTripDays(kit, link.days)} by ${labelOf(kit.travel, link.way)}`.slice(

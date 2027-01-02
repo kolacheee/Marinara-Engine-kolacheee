@@ -6,6 +6,8 @@ import {
   normalizeCharacterLookupName,
   readRulesetSheetDraft,
   readRulesetSheetEnvelope,
+  rollDieSecurely,
+  rollRulesetSheetDraft,
   rulesetSheetBuildIsBlank,
   rulesetSheetDraftCatalogs,
   rulesetSheetDraftPrompt,
@@ -82,8 +84,9 @@ export async function fillNewcomerSheet(
       { what: "newcomer-sheet", maxTokens: 3000 },
     );
     if (!answer.ok) return false;
-    const build = readRulesetSheetDraft(definition, answer.answer, { measure: measure?.build, entries });
-    if (!build) return false;
+    const drafted = readRulesetSheetDraft(definition, answer.answer, { measure: measure?.build, entries });
+    if (!drafted) return false;
+    const build = rollRulesetSheetDraft(definition, drafted, rollDieSecurely);
     let filled = false;
     await chats.patchMetadata(
       chatId,

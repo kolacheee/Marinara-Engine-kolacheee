@@ -34,8 +34,9 @@ import {
   worldStepCost,
 } from "./land.js";
 
-export const WORLD_GENERATOR_VERSION = 11;
-/** The generator versions this Engine makes again from a recipe exactly as they were made: 11 names places in the setting's sound; 10 keeps a
+export const WORLD_GENERATOR_VERSION = 12;
+/** The generator versions this Engine makes again from a recipe exactly as they were made: 12 joins the ports
+ *  of each sea by lanes (worldSeaLanes), 11 names places in the setting's sound; 10 keeps a
  *  built-up setting's city to the settlements, with open ground between (worldUrbanize), 9 grows the
  *  world's history out of its land (the oldest towns on the best sites, growth on harbours, roads and ore,
  *  lost places that failed for a reason: history-land.ts; the map is 8's), 8 lays the
@@ -51,7 +52,7 @@ export const WORLD_GENERATOR_VERSION = 11;
  *  town lot a cell back from its street with a path from its door out to it, 2 adds sites (caves, ruins,
  *  crypts a few steps out of the settlements; design-game-overworld-sites.md), 1 has none. A recipe of a
  *  version it reads stays editable and sharable as a recipe. */
-export const WORLD_GENERATOR_VERSIONS_READ: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+export const WORLD_GENERATOR_VERSIONS_READ: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 export function worldGeneratorReads(version: unknown): boolean {
   return typeof version === "number" && WORLD_GENERATOR_VERSIONS_READ.includes(version);
 }
@@ -108,6 +109,8 @@ export interface WorldLink {
   /** Generator 8: the cells a way over land runs along, from `from` to `to` (y * width + x), laid along the
    *  land rather than straight. */
   path?: number[];
+  /** A sea lane: the cells of water a ship sails over between two ports, from `from` to `to`. */
+  sea?: number[];
 }
 
 export interface CompiledWorld {
@@ -2039,7 +2042,11 @@ export function compileWorld({
     width,
     places.filter((place) => place.depth === settlementsDepth),
     generatorVersion >= 8 && drainage
-      ? { rivers: new Set(drainage.riverAt.keys()), crossOnly: generatorVersion >= 10 }
+      ? {
+          rivers: new Set(drainage.riverAt.keys()),
+          crossOnly: generatorVersion >= 10,
+          lanes: generatorVersion >= 12,
+        }
       : undefined,
   );
 
@@ -2346,7 +2353,7 @@ export function compileLinks(
   settlements: WorldPlace[],
   /** Generator 8: lay the ways over land along the land (round ranges, through passes, over rivers where
    *  they must), the rivers' cells given. */
-  routed?: { rivers: ReadonlySet<number>; crossOnly?: boolean },
+  routed?: { rivers: ReadonlySet<number>; crossOnly?: boolean; lanes?: boolean },
 ): WorldLink[] {
   if (settlements.length < 2) return [];
   const distance = (a: WorldPlace, b: WorldPlace) => Math.hypot(a.at.x - b.at.x, a.at.y - b.at.y);
@@ -2407,7 +2414,10 @@ export function compileLinks(
       );
   const daysPerCell = WORLD_DAYS_PER_CELL[kit.scale];
   edges.sort((left, right) => left[0] - right[0] || left[1] - right[1]);
-  if (routed) return routeLinks(edges);
+  if (routed) {
+    const ways = routeLinks(edges);
+    return !routed.lanes ? ways : [...ways, ...worldSeaLanes(kit, kinds, terrain, width, settlements, ways)];
+  }
   return edges.map(([a, b]) => {
     const from = settlements[a]!;
     const to = settlements[b]!;
@@ -2496,6 +2506,144 @@ export function compileLinks(
     }
     return sorted.map(([a, b]) => laid.get(`${a}:${b}`)!);
   }
+}
+
+/** The smallest water ships sail between ports on, in cells: a pond or a narrow lake has none. */
+const SEA_CELLS = 10;
+/** The shortest lane beside a road, in cells. */
+const SHORTEST_LANE = 5;
+
+/** The settlements that are ports, each with the cells of open water it lies on. A hamlet is one only when its name or
+ *  tags say so. */
+export function worldPortWaters(
+  kinds: ArrayLike<number>,
+  terrain: ReadonlyArray<{ kind: string }>,
+  width: number,
+  settlements: readonly WorldPlace[],
+): { sea: Int32Array; ports: Map<string, number[]> } {
+  const height = kinds.length / width;
+  const sea = new Int32Array(kinds.length).fill(-1);
+  const around = (cell: number) => {
+    const [x, y] = [cell % width, Math.floor(cell / width)];
+    const near: number[] = [];
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++)
+        if ((dx || dy) && x + dx >= 0 && y + dy >= 0 && x + dx < width && y + dy < height)
+          near.push((y + dy) * width + x + dx);
+    return near;
+  };
+  const wet = (cell: number) => terrain[kinds[cell]!]?.kind === "water";
+  let waters = 0;
+  for (let start = 0; start < kinds.length; start++) {
+    if (!wet(start) || sea[start] !== -1) continue;
+    const cells = [start];
+    sea[start] = waters;
+    for (const cell of cells)
+      for (const next of around(cell))
+        if (wet(next) && sea[next] === -1) {
+          sea[next] = waters;
+          cells.push(next);
+        }
+    if (cells.length < SEA_CELLS) for (const cell of cells) sea[cell] = -2;
+    else waters++;
+  }
+  const ports = new Map<string, number[]>();
+  for (const place of settlements) {
+    if (place.abandoned) continue;
+    const said = worldAsksShore([place.name, ...place.tags, place.note]);
+    if (!place.rank && !said) continue;
+    const at = place.at.y * width + place.at.x;
+    const beside = around(at);
+    // (a port the story names may lie a cell back from the shore)
+    const cells = [at, ...beside, ...(said ? beside.flatMap(around) : [])].filter((cell) => sea[cell]! >= 0);
+    if (cells.length) ports.set(place.id, [...new Set(cells)]);
+  }
+  return { sea, ports };
+}
+
+/** The lanes ships sail: every port joined to the others on its water, each by the shortest lanes and to its nearest
+ *  port. A pair the web above already joins by sea gets no second lane; a pair with a road between them may have both
+ *  (ship playtest, 2027-01-02: a world of pirates had two crossings, and its pirate port none). */
+function worldSeaLanes(
+  kit: WorldKit,
+  kinds: Uint8Array,
+  terrain: Array<{ kind: string; id?: string }>,
+  width: number,
+  settlements: WorldPlace[],
+  laid: readonly WorldLink[],
+): WorldLink[] {
+  const boats = kit.scale === "sector" ? [] : worldPublicWays(kit).filter((way) => way.crosses === "water");
+  const open = boats.filter((way) => !/river|canal|barge/i.test(way.id));
+  const boat = [...open].sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
+  if (!boat) return [];
+  const height = kinds.length / width;
+  const { sea, ports } = worldPortWaters(kinds, terrain, width, settlements);
+  const ids = [...ports.keys()];
+  const dry = Float64Array.from(sea, (water) => (water >= 0 ? 1 : Infinity));
+  const sailed = new Set(
+    laid.filter((link) => !link.path).flatMap((link) => [`${link.from}:${link.to}`, `${link.to}:${link.from}`]),
+  );
+  const roads = new Set(
+    laid.filter((link) => link.path).flatMap((link) => [`${link.from}:${link.to}`, `${link.to}:${link.from}`]),
+  );
+  const routes: Array<{ a: number; b: number; cells: number[]; length: number }> = [];
+  ids.forEach((from, a) => {
+    const reach = seaReach(dry, width, height, ports.get(from)!);
+    ids.forEach((to, b) => {
+      if (b <= a) return;
+      const end = ports.get(to)!.reduce((best, cell) => (reach.far[cell]! < reach.far[best]! ? cell : best));
+      if (!Number.isFinite(reach.far[end]!)) return;
+      const cells = [end];
+      while (reach.back[cells[0]!]! >= 0) cells.unshift(reach.back[cells[0]!]!);
+      // (from quay to quay: the cell of water before each town counts too)
+      routes.push({ a, b, cells, length: reach.far[end]! + 1 });
+    });
+  });
+  routes.sort((one, other) => one.length - other.length || one.a - other.a || one.b - other.b);
+  const group = ids.map((_, index) => index);
+  const root = (index: number): number => (group[index] === index ? index : root(group[index]!));
+  const joined = new Set<number>();
+  const daysPerCell = WORLD_DAYS_PER_CELL[kit.scale];
+  return routes.flatMap(({ a, b, cells, length }) => {
+    const nearest = !joined.has(a) || !joined.has(b);
+    const joins = root(a) !== root(b);
+    if (!nearest && !joins) return [];
+    const [from, to] = [ids[a]!, ids[b]!];
+    group[root(a)] = root(b);
+    // Across one bay people take the road: the two share a harbor, and each still sails to a port farther off.
+    if (length < SHORTEST_LANE && roads.has(`${from}:${to}`)) return [];
+    joined.add(a).add(b);
+    if (sailed.has(`${from}:${to}`)) return [];
+    const days = Math.max(0.001, Math.round(((length * daysPerCell) / (boat.speed ?? 1)) * 1000) / 1000);
+    return [{ from, to, way: boat.id, days, sea: cells }];
+  });
+}
+
+/** How far each cell of water is from a port's own, and the cell each is reached from. */
+function seaReach(dry: Float64Array, width: number, height: number, starts: readonly number[]) {
+  const far = new Float64Array(dry.length).fill(Infinity);
+  const back = new Int32Array(dry.length).fill(-1);
+  let edge = [...starts];
+  for (const cell of starts) far[cell] = 0;
+  while (edge.length) {
+    const next = new Set<number>();
+    for (const cell of edge) {
+      const [x, y] = [cell % width, Math.floor(cell / width)];
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          if ((!dx && !dy) || x + dx < 0 || y + dy < 0 || x + dx >= width || y + dy >= height) continue;
+          const to = (y + dy) * width + x + dx;
+          const length = far[cell]! + (dx && dy ? Math.SQRT2 : 1) * dry[to]!;
+          if (length < far[to]! - 1e-9) {
+            far[to] = length;
+            back[to] = cell;
+            next.add(to);
+          }
+        }
+    }
+    edge = [...next];
+  }
+  return { far, back };
 }
 
 /** For the land past the map's edge (beyond.ts): the ground's noise and where a ground class sits from dry

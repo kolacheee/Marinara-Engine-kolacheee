@@ -433,6 +433,8 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
     (state.crewRoads ??= []).push({ id: `b${day}-${(state.crewRoads?.length ?? 0) + 1}`, name, from, to, size, temper, leader, left: day, due: day + Math.max(1, Math.round(days)) });
   };
   const people = new Set([...state.crews.flatMap((crew) => [crew.leader, ...crew.members]), ...(state.crewDead ?? [])]);
+  // The people the setting itself names for its groups.
+  const toldNames = new Set(game.brief.groups.flatMap((group) => [group.leader, ...(group.members ?? [])]).flatMap((name) => (name?.trim() ? [name.trim().toLowerCase()] : [])));
 
   // Each settlement's groups, kept as groups come and go: filtering every group for every settlement each week was the cost.
   const byPlace = new Map<string, WorldCrew[]>();
@@ -582,6 +584,8 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
     if (roll < 0.88) {
       // A leader falls; the first named member takes over.
       const crew = pick(list, random);
+      // (a leader the setting names dies only in a scene of the story, never off-screen: the owner, 2027-01-02)
+      if (crew.told && toldNames.has(crew.leader.toLowerCase())) continue;
       const next = crew.members.shift();
       if (!next || quiet) continue;
       say("leadership", `${crew.leader} of ${crew.name} is dead; ${next} leads them now.`, placeId);
@@ -638,6 +642,14 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
   // A group breaks up: its people (the same people) join the winner, join others, go it alone or leave for the
   // nearest settlement, where they join a group or start one.
   function breakUp(crew: WorldCrew, why: string, winner?: WorldCrew): void {
+    // A group the setting names is not wiped out off-screen: it loses people but holds on (the owner, 2027-01-02).
+    if (crew.told) {
+      if (crew.size < 5) crew.size = 5;
+      // (the few left eat what the many would have: they are not down to nothing again next week)
+      crew.supplies = Math.max(crew.supplies, 40);
+      say("lives", `${crew.name} lost many of their people but are holding on.`, crew.placeId);
+      return;
+    }
     dropCrew(crew);
     // its walls go to the winner who overran it, else stand empty
     const itsHolds = [crew.hold, ...(crew.taken ?? [])].filter((hold): hold is string => !!hold);

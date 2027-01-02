@@ -158,6 +158,8 @@ export interface WorldPerson {
   told?: true;
   /** Other names the story may call them by. */
   aka?: string[];
+  /** Whom of the setting's people they are bound to, and how: "Cobra (older brother)". */
+  ties?: string[];
   /** Held captive, and where or by whom: kept there and never for hire. */
   held?: string;
   /** The setting says they look for work: offered for hire. */
@@ -328,6 +330,17 @@ export function worldHabitsTold(
   name: string,
 ): string | undefined {
   return toldEntryOf(brief, name)?.habits?.trim() || undefined;
+}
+
+/** A manner with the traits it calls secret taken out: "friendly; charismatic; secretly possessive" is friendly and
+ *  charismatic, and hides that they are possessive. */
+function splitSecret(manner: string | undefined): [string | undefined, string | undefined] {
+  const parts = (manner ?? "").split(/\s*[;,]\s*/).filter(Boolean);
+  const hidden = parts.filter((part) =>
+    /\b(?:secret(?:ly)?|hidden|hides?|in private|behind closed doors)\b/i.test(part),
+  );
+  const shown = parts.filter((part) => !hidden.includes(part));
+  return [shown.length ? shown.join(", ") : undefined, hidden.length ? hidden.join("; ") : undefined];
 }
 
 /** How the setting says one of its named people behaves and what they want (a group's `looks` manner and wants). */
@@ -700,13 +713,30 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       // (how they behave and what they want, told in place of a drawn temperament: the Game Master plays them by it)
       const temper = worldTemperTold(brief, said.name);
       person.told = true;
-      if (temper?.manner?.trim()) person.manner = temper.manner.trim();
+      // (a trait the setting calls secret is the Game Master's alone, never part of the manner the player may be shown)
+      const [manner, hidden] = splitSecret(temper?.manner);
+      if (manner) person.manner = manner;
+      const secret = [temper?.secret?.trim(), hidden].filter(Boolean).join("; ");
+      if (secret) person.secret = secret;
       if (temper?.wants?.trim()) person.wants = temper.wants.trim();
       // (their kin as told, never a drawn household; other names; held captive; looking for work)
       if (temper?.kin?.trim()) person.family = temper.kin.trim();
       const aka = (temper?.aka ?? []).map((each) => each.trim()).filter(Boolean);
       if (aka.length) person.aka = aka;
       if (temper?.held?.trim()) person.held = temper.held.trim();
+      // (their own ties, and those others the setting names give of them: "Cobra: Python (named as his younger brother)")
+      const own = (temper?.ties ?? []).map((tie) => `${tie.name.trim()} (${tie.how.trim()})`);
+      const key = said.name.trim().toLowerCase();
+      const theirs = [...brief.groups.flatMap((group) => group.looks ?? []), ...(brief.loners ?? [])].flatMap((other) =>
+        (other.ties ?? [])
+          .filter(
+            (tie) =>
+              tie.name.trim().toLowerCase() === key &&
+              !own.some((one) => one.toLowerCase().startsWith(other.name.trim().toLowerCase())),
+          )
+          .map((tie) => `${other.name.trim()} (who calls them ${tie.how.trim()})`),
+      );
+      if (own.length || theirs.length) person.ties = [...own, ...theirs];
       if (temper?.hire) person.hire = true;
       called.add(givenOf(said.name, names.order));
     }
@@ -1117,6 +1147,7 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
     person.family ?? "",
     person.habits ? `their day: ${person.habits}` : "",
     person.aka?.length ? `also called ${person.aka.join(", ")}` : "",
+    person.ties?.length ? `bound to ${person.ties.join(", ")}` : "",
     person.held ? `held captive: ${person.held}` : "",
     person.origin
       ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}`
@@ -1251,4 +1282,32 @@ export function worldPersonNpc(game: GameWorld, person: WorldPerson): GameNpc {
     role: person.role,
     ...(person.sex ? { gender: person.sex } : {}),
   };
+}
+
+/**
+ * The foes of a fight who are people the setting names ("Viper" of SERPENTES): each with what they are, so the fight makes
+ * them the person they are and never the creature their name sounds like (the owner, 2027-01-02: Viper is a towering
+ * ex-Marine, not a snake). A name is read without what the Game Master adds behind it ("Viper (wounded)").
+ */
+export function worldToldFoes(
+  game: GameWorld,
+  names: readonly string[],
+): Array<{ name: string; person: WorldPerson; kind: string }> {
+  return names.flatMap((name) => {
+    const bare = name
+      .replace(/\s*\(.*$/u, "")
+      .split(",")[0]!
+      .trim();
+    const person = bare ? worldToldPersonNamed(game, bare) : undefined;
+    if (!person || person.kind) return [];
+    // (what they are in a few words a bestiary's people match: a raider for a raider group, else their trade, else a person)
+    const kind = /raid|gang|bandit|pirate|outlaw/i.test(`${person.group ?? ""} ${person.role}`)
+      ? "raider"
+      : /soldier|sergeant|captain|lieutenant|officer|marine|ranger|guard|militia/i.test(
+            `${person.role} ${person.look ?? ""}`,
+          )
+        ? "soldier"
+        : "human";
+    return [{ name, person, kind }];
+  });
 }

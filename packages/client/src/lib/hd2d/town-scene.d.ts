@@ -194,7 +194,7 @@ export interface Hd2dRoomHere {
 export interface Hd2dBuildState {
   on: boolean;
   floor: number;
-  selected: { type: string; label: string; w: number; h: number; flair: string | null; broken: boolean; made: string | null } | null;
+  selected: { type: string; label: string; w: number; h: number; flair: string | null; broken: boolean; made: string | null; tint: string | null } | null;
   undo: number;
   redo: number;
   sold: number;
@@ -214,6 +214,9 @@ export interface Hd2dBuildState {
     name: string;
     paint: string | null;
     floor: string | null;
+    /** The wall finish (BUILDING_WALL_FINISHES) and the floor's picked colour. */
+    wall: string | null;
+    floorTint: string | null;
     cells: number;
     wants: string[];
     f: number;
@@ -239,7 +242,7 @@ export interface Hd2dBuildSave {
   mended: Array<{ type: string; w: number; h: number; made?: string }>;
   /** Set only when the yard changed. */
   yard?: string[];
-  rooms: Array<{ room: string; cells: number; paint: string | null; floor: string | null }>;
+  rooms: Array<{ room: string; cells: number; paint: string | null; floor: string | null; wall: string | null; floorTint: string | null }>;
 }
 export interface Hd2dTownApi {
   build: {
@@ -266,6 +269,9 @@ export interface Hd2dTownApi {
     label(type: string): string;
     paint(paint: string | null): boolean;
     floor(floor: string | null): boolean;
+    wall(finish: string | null): boolean;
+    floorTint(hex: string | null): boolean;
+    tint(hex: string | null): boolean;
   };
   roomsHere(): { key: string; floors: Array<{ f: number; rooms: Hd2dRoomHere[] }> } | null;
   /** `day`: the game's day number, for rest days. */

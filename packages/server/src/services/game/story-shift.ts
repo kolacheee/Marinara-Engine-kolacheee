@@ -1,4 +1,4 @@
-import { createInventoryTagRegex, parseInventoryTagBody } from "@marinara-engine/shared";
+import { createInventoryTagRegex, parseInventoryTagBody, worldIsFood } from "@marinara-engine/shared";
 
 /** Eight hours, as a shift taken on the map. */
 export const STORY_SHIFT_MINUTES = 8 * 60;
@@ -505,6 +505,18 @@ export function storyMealTold(content: string): boolean {
         !NO_MEAL.test(sentence) &&
         (MEAL_TOLD.test(sentence) || MEAL_SERVED.test(sentence) || MEAL_SHARED.test(sentence)),
     );
+}
+
+/** Whether a reply takes food from the bags because it is eaten: the player used it, or the reply tells a meal ("a fine
+ *  breakfast of hard biscuit"). A party that used its rations stayed hungry (Turn-Based playtest N110, 2027-01-02). */
+export function ownFoodEaten(content: string, asked: string | null | undefined): boolean {
+  const names = gameToldRemovals(content).map(({ name }) => name);
+  if (!names.some((name) => worldIsFood(name)) || storyFoodLost(asked ?? "", content)) return false;
+  const prose = content.replace(/\[[^\]]*\]/g, " ");
+  return (
+    /\b(?:use|eat|share|have|open|finish)\b/iu.test(asked ?? "") ||
+    /\b(?:breakfast|lunch|dinner|supper|meal|eats?|ate|eaten)\b/iu.test(prose)
+  );
 }
 
 /** The parts of a day an opening is set in, each with the hour it stands for. */

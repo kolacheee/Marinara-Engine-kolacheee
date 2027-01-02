@@ -35,6 +35,8 @@ import {
   toldAbsent,
   toldFoeEnemies,
   withoutNullFields,
+  worldPersonSheet,
+  worldToldFoes,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { debugJson, logger, logDebugOverride } from "../../lib/logger.js";
@@ -420,6 +422,25 @@ export function createCombatEncounters(db: DB) {
               siteOpponents?.opponents.map((one) => `${one.name} ${one.creature}`).join(", "),
             );
       const siteMeeting = toldFoes ? null : siteOpponents;
+      // Foes who are the setting's own people fight as who they are (the owner, 2027-01-02: Viper of SERPENTES is a towering
+      // ex-Marine, not a snake).
+      const loreWorld = toldFoes?.length ? await loadGameWorld(db, chatId, chatMeta) : null;
+      const loreFoes = loreWorld
+        ? worldToldFoes(
+            loreWorld,
+            toldFoes!.map((foe) => foe.name),
+          )
+        : [];
+      if (loreFoes.length && loreWorld)
+        prompt.push({
+          role: "user",
+          content: [
+            "These enemies are people of the setting. Write each as the person described, with the listed creature closest to a person like that (never a creature their name sounds like):",
+            ...loreFoes.map(
+              ({ name, person, kind }) => `- ${name}: a ${kind}; ${worldPersonSheet(loreWorld.kit, person)}`,
+            ),
+          ].join("\n"),
+        });
       if (toldFoes && (toldFoes.length || siteHeld))
         prompt.push({
           role: "user",

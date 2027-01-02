@@ -13,6 +13,7 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
 import {
+  compileWorld,
   WORLD_EARTH_AREAS,
   WORLD_STARTER_KITS,
   gameWorldFromMetadata,
@@ -187,5 +188,28 @@ const data: WorldEarthData = {
   assert.ok(town, "the first map has a town the new one has not");
   assert.equal(worldTravel(after, north, town.name)?.mapId, "home");
   assert.equal(worldTravel(after, north, "Valdmark"), null, "the new map has the land it was made for");
+}
+
+// Sea lanes: the ports of a sea are joined by ways over its water, and every lane is a whole way from shore to shore.
+for (const id of ["pirate_isles", "high_fantasy"]) {
+  const kit = WORLD_STARTER_KITS.find((each) => each.id === id)!;
+  for (const seed of [7919, 15838]) {
+    const world = compileWorld({ seed, kit });
+    const lanes = world.links.filter((link) => link.sea);
+    assert.ok(lanes.length >= (id === "pirate_isles" ? 6 : 2), `${id}: ${lanes.length} lanes`);
+    const wet = (cell: number) =>
+      kit.terrain!.find((entry) => entry.id === world.terrain[parseInt(world.ground[cell]!, 36)])!.kind === "water";
+    for (const lane of lanes) {
+      assert.ok(lane.sea!.every(wet), "a lane runs over water");
+      assert.ok(
+        lane.sea!.every((cell, i) => !i || Math.abs((cell % world.width) - (lane.sea![i - 1]! % world.width)) <= 1),
+        "cell by cell",
+      );
+    }
+    assert.ok(
+      compileWorld({ seed, kit, generatorVersion: 11 }).links.every((link) => !link.sea),
+      "older worlds keep theirs",
+    );
+  }
 }
 console.log("world-travel: ok");
