@@ -1,5 +1,5 @@
 import { worldTitleSex } from "@marinara-engine/shared";
-import { worldAnimalFigure, worldAnimalTold } from "@marinara-engine/shared";
+import { worldAnimalFigure, worldAnimalTold, worldNameSex } from "@marinara-engine/shared";
 import { figureLook, figureLookQuery, type EquippedWeapon, type FigureLook } from "./figure-look";
 
 /** Words in a name that say what somebody is, not who: not enough to find them in the story by. */
@@ -483,7 +483,9 @@ export function femByName(name: string): boolean | undefined {
   }
   if (/(?:wife|woman|maid|mistress)$/iu.test(first)) return true;
   if (HIS.test(first)) return false;
-  return HER.test(first) || /(?:a|elle|enne|ette|ine|lyn|wen|ys)$/iu.test(first) || undefined;
+  return HER.test(first) || /(?:a|elle|enne|ette|ine|lyn|wen|ys)$/iu.test(first)
+    ? true
+    : ({ woman: true, man: false } as const)[worldNameSex(first)!];
 }
 
 /** A companion's look for their figure (figureLookQuery), the same wherever they are drawn: in the party, in the reserve

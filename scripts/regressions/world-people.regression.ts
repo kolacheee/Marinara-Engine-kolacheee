@@ -475,7 +475,7 @@ const thornmere = placeNamed("Thornmere");
   assert.equal(worldEditsCapabilityMinor(foxed.edits), 890);
   const fox = worldCast({ ...foxed, world: compileGameWorld(foxed) }, home.id).at(-1)!;
   assert.equal(worldPersonLook(fox), "Fox. Companion.");
-  assert.match(worldPersonSheet(game.kit, fox), /^companion; fox; /);
+  assert.match(worldPersonSheet(game.kit, fox), /^companion; fox\b/);
   // What somebody wants and hides goes to the Game Master, met or not, and never into what the player reads.
   const hides = {
     ...game,

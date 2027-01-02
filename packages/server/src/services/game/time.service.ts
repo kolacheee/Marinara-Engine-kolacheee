@@ -53,6 +53,13 @@ export function toldDaysMinutes(current: GameTime, days: number, newDay: boolean
   return Math.max(60, gameTimeMinutes(morning) - gameTimeMinutes(current));
 }
 
+/** The minutes of a told trip between two places the map joins: the map's, where the days told are about as many, and
+ *  null where they aren't. Ended at a morning, a trip begun in the afternoon lost the hours up to then (live playtest,
+ *  2027-01-01: two days on foot from 15:21 arrived at 08:00). */
+export function toldTripMinutes(told: number, byMap: number | null | undefined): number | null {
+  return told > 0 && byMap && Math.abs(told - byMap) < 0.75 ? Math.round(byMap * 24 * 60) : null;
+}
+
 /** The clock as minutes since day 0, for how long passed between two times. */
 export function gameTimeMinutes(time: GameTime): number {
   return time.day * 24 * 60 + time.hour * 60 + time.minute;

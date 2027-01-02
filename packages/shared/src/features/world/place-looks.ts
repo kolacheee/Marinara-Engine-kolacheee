@@ -11,6 +11,7 @@ export const WORLD_PLACE_LOOKS = Object.freeze([
   "wood",
   "orchard",
   "meadow",
+  "park",
   "heath",
   "snowfield",
   "marsh",

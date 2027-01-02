@@ -1454,6 +1454,12 @@ export function rulesetItemBook(
       coins.find((coin) => coin.item === name.trim()) ??
       coins.find((coin) => one(coin.entry.id) === wanted || one(coin.name) === wanted) ??
       coinOfMetal(wanted) ??
+      // "silver pennies" where the coin is a penny (live playtest, 2027-01-01: a quest's reward paid nothing)
+      (/^\p{L}+(?: \p{L}+){1,2}$/u.test(wanted)
+        ? coins.find(
+            (coin) => one(coin.name) === wanted.split(" ").at(-1) || one(coin.entry.id) === wanted.split(" ").at(-1),
+          )
+        : undefined) ??
       (/^(?:coin|money)$/u.test(wanted) ? coinOfPrices() : undefined);
     return found
       ? {

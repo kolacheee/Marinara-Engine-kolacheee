@@ -34,7 +34,7 @@ import { worldCastNow, worldCastSize, worldPersonDrive, worldPersonSheet, type W
 import { worldHistory, worldHistoryLine, worldNotablePast, worldPlacePast } from "./history.js";
 import { worldFaithsAt, worldFolkAndFaithLines, worldFolkOf } from "./faiths.js";
 import { worldAddedPeoples, worldPeopleLines, worldPeoples, worldPeoplesNear } from "./peoples.js";
-import { worldPlaceReach } from "./overworld.js";
+import { worldLinkBy, worldPlaceReach, worldTravelMeans, type WorldTravelMeans } from "./overworld.js";
 import { worldCityQuarter } from "./real-cities.js";
 import { worldTrip } from "./sites.js";
 import { worldLegendLines } from "./legend.js";
@@ -363,13 +363,30 @@ function renamed(world: CompiledWorld, lines: string[]): string[] {
   );
 }
 
-function describe(kit: WorldKit, place: WorldPlace, present?: WorldPresent): string {
+/** A realm, a region or a star system that only holds the maker's settlements, in a world of only what they wrote: it has
+ *  a name nobody asked for, so it is neither told nor offered (Sonnet builder playtest, 2027-01-01). */
+export function worldPlaceUnasked(game: Pick<GameWorld, "kit" | "edits">, place: WorldPlace): boolean {
+  return (
+    game.edits?.onlyMade === true &&
+    !place.named &&
+    !place.byHand &&
+    place.depth < game.kit.layers.findIndex((layer) => layer.settlements) &&
+    !game.edits.places?.some((each) => each.id === place.id)
+  );
+}
+
+function describe({ kit, edits }: GameWorld, place: WorldPlace, present?: WorldPresent): string {
   // A place renamed by hand says what it was called, so earlier narration still reads; never as a fact of the world,
   // for most were renamed while the world was made (Sonnet builder playtest, 2027-01-01).
-  const once = place.aliases?.length ? `; older messages may say ${place.aliases.join(", ")}` : "";
+  // In a world of only what its maker wrote, the old names were nobody's.
+  const once = place.aliases?.length && !edits?.onlyMade ? `; older messages may say ${place.aliases.join(", ")}` : "";
   const layer = labelOf(kit.layers, place.layer);
   if (place.size === undefined) return `${place.name} (${layer}${once})`;
-  const state = present?.ruined.includes(place.id) ? "in ruins" : (present?.prosperity[place.id] ?? place.prosperity);
+  const state = place.abandoned
+    ? "abandoned, in ruins"
+    : present?.ruined.includes(place.id)
+      ? "in ruins"
+      : (present?.prosperity[place.id] ?? place.prosperity);
   return `${place.name} (${labelOf(kit.sizes, place.size)}, ${state}${once})`;
 }
 
@@ -381,7 +398,9 @@ export function worldOverviewPromptText(game: GameWorld): string {
   const { kit, brief, world } = game;
   const history = worldHistory(game);
   const settlementsDepth = kit.layers.findIndex((layer) => layer.settlements);
-  const outer = world.places.filter((place) => place.depth < settlementsDepth && place.depth <= 1);
+  const outer = world.places.filter(
+    (place) => place.depth < settlementsDepth && place.depth <= 1 && !worldPlaceUnasked(game, place),
+  );
   const biggest = world.places
     .filter((place) => place.depth === settlementsDepth)
     .sort((a, b) => b.rank! - a.rank! || a.id.localeCompare(b.id))
@@ -400,8 +419,8 @@ export function worldOverviewPromptText(game: GameWorld): string {
       : []),
     `- Now: ${brief.premise}`,
     ...(game.edits?.cozy ? [WORLD_COZY_TEXT] : []),
-    ...(outer.length ? [`- ${outer.map((place) => describe(kit, place)).join("; ")}.`] : []),
-    `- Biggest places: ${biggest.map((place) => describe(kit, place)).join("; ")}.`,
+    ...(outer.length ? [`- ${outer.map((place) => describe(game, place)).join("; ")}.`] : []),
+    `- Biggest places: ${biggest.map((place) => describe(game, place)).join("; ")}.`,
     // Another of the world's maps (a journey off the first): the first is still there to go back to.
     ...(game.mapId
       ? [
@@ -558,6 +577,8 @@ export function worldWhereYouAreText(
     /** Who travels with the party, by name, and what was last said: whose wants and secrets are told wherever they are. */
     party?: readonly string[];
     said?: readonly string[];
+    /** What the party can travel by; on foot and by the setting's open ways where it is not said. */
+    means?: WorldTravelMeans | null;
   },
 ): string {
   const { kit, world, brief } = game;
@@ -583,12 +604,12 @@ export function worldWhereYouAreText(
     up;
     up = up.parentId ? byId.get(up.parentId) : undefined
   ) {
-    chain.push(up);
+    if (!worldPlaceUnasked(game, up)) chain.push(up);
   }
   const around = added ? [place, ...chain] : chain;
   lines.push(
-    `The party is in ${added ? added.place.name : describe(kit, place, present)}${
-      around.length ? `, in ${around.map((each) => describe(kit, each, present)).join(", ")}` : ""
+    `The party is in ${added ? added.place.name : describe(game, place, present)}${
+      around.length ? `, in ${around.map((each) => describe(game, each, present)).join(", ")}` : ""
     }.`,
   );
   // (Sonnet wasteland playtest, 2026-12-23: asked for work in a shop, the party was put back on the highway to another
@@ -681,6 +702,7 @@ export function worldWhereYouAreText(
   }
   // Where it goes from here: the settlement's links (or its town's, for a place inside one).
   const settlement = place.size !== undefined ? place : chain.find((each) => each.size !== undefined);
+  const means = at.means === undefined ? worldTravelMeans(kit, []) : at.means;
   const inside = [
     ...world.places.filter((each) => each.parentId === (settlement ?? place).id),
     ...(present?.places ?? []).filter((each) => each.parentId === (settlement ?? place).id),
@@ -710,7 +732,7 @@ export function worldWhereYouAreText(
     lines.push(
       `- Out in the land by it, a journey away and not inside it: ${out
         .map((each) => {
-          const days = worldTrip(game, settlement!.id, each.id)?.days;
+          const days = worldTrip(game, settlement!.id, each.id, means)?.days;
           const foes = byId.get(each.id)?.foes;
           const about = [
             ...(days ? [worldTripDays(kit, days)] : []),
@@ -723,14 +745,19 @@ export function worldWhereYouAreText(
   if (settlement) {
     const routes = world.links
       .filter((link) => link.from === settlement.id || link.to === settlement.id)
-      .map((link) => ({ other: byId.get(link.from === settlement.id ? link.to : link.from)!, link }))
-      .sort((a, b) => a.link.days - b.link.days);
+      .map((link) => ({
+        other: byId.get(link.from === settlement.id ? link.to : link.from)!,
+        link,
+        // As the party travels: a walk of eight days was told as seven hours by car (Sonnet builder playtest, 2027-01-01).
+        by: (means && worldLinkBy(link, means)) ?? link,
+      }))
+      .sort((a, b) => a.by.days - b.by.days);
     if (routes.length) {
       lines.push(
         `- From here: ${routes
           .map(
-            ({ other, link }) =>
-              `${describe(kit, other, present)}, ${worldTripDays(kit, link.days)} by ${labelOf(kit.travel, link.way)}`,
+            ({ other, by: link }) =>
+              `${describe(game, other, present)}, ${worldTripDays(kit, link.days)} by ${labelOf(kit.travel, link.way)}`,
           )
           .join("; ")}.`,
       );

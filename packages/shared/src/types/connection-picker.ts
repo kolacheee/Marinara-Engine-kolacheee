@@ -83,10 +83,19 @@ export interface CapabilityArtPreviews {
     look: { rooms: unknown; kit?: { id: string; family: string | null }; angle?: number },
   ): Promise<boolean>;
   /** Draws somebody as they walk the world's towns: their 3D figure, made from their name and what is said of how they
-   *  look (`words`: age, build, hair, clothes, colours), in the clothes of a kit's setting. */
+   *  look (`words`: age, build, hair, clothes, colours), in the clothes of a kit's setting. `told` and `people`, the
+   *  world's added people: a dog or a horse told of as an animal and nothing more goes on four legs (Capability API 1.960). */
   drawPerson(
     canvas: unknown,
-    look: { name: string; words?: string; sex?: "woman" | "man"; kit?: { id?: string; family?: string | null } },
+    look: {
+      name: string;
+      words?: string;
+      sex?: "woman" | "man";
+      figure?: string;
+      told?: { species?: string; look?: string; role?: string; manner?: string };
+      people?: unknown;
+      kit?: { id?: string; family?: string | null };
+    },
   ): Promise<boolean>;
   /** The check a pack passes before the Engine keeps it. */
   check(pack: unknown): { ok: true; notes: string[] } | { ok: false; issues: string[] };

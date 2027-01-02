@@ -1510,6 +1510,10 @@ export function dungeonSetForHandMap(
   const concrete = ["modern", "jazz_age", "cyberpunk", "wasteland"].includes(family ?? "");
   return (
     dungeonSetForPlace(place, family) ??
+    // (a hideout in a canyon was a marble station hall, Sonnet builder playtest, 2027-01-01)
+    (/\b(?:canyon|gulch|gully|gorge|ravine|arroyo|quarry|hollow|cliffs?)\b/iu.test(place.name ?? "")
+      ? dungeonSetFor("cave", family, "cave_rock")
+      : null) ??
     dungeonBuildingSetForName(place.name ?? "", family) ??
     dungeonSetFor(undefined, family, concrete ? "bunker" : undefined)
   );

@@ -27,8 +27,11 @@ export function landLook(kind, { season = 'autumn', hour = 11, words = {} }, { t
   switch (kind) {
     case 'corn': return out({ floor: winter ? g('fallow') : () => ground('fallow@autumn'), floorTint: pale });
     case 'wood': return out({ floor: g('forestfloor'), floorTint: s === 'autumn' ? 0xffd8a8 : pale });
-    case 'orchard': return out({ floor: () => t('m/flagwell'), floorSpan: 2, floorTint: winter ? 0xe4e8ee : 0xc8c4b4, wet: /\bflood\b|\bdrown/.test(said), beyond: g('meadow'), liquid: winter ? 0x9ab8c8 : 0xa8d8b0 });
+    // (an orchard stood on flagstones, flooded or not: Sonnet builder playtest, 2027-01-01)
+    case 'orchard': if (!/\bflood|\bdrown|\bflag|\bpav/.test(said)) return out({ floor: g('meadow'), floorTint: pale });
+      return out({ floor: () => t('m/flagwell'), floorSpan: 2, floorTint: winter ? 0xe4e8ee : 0xc8c4b4, wet: /\bflood|\bdrown/.test(said), beyond: g('meadow'), liquid: winter ? 0x9ab8c8 : 0xa8d8b0 });
     case 'marsh': return out({ floor: () => t('m/board'), floorTint: 0xd8c8a4, wet: true, beyond: g('marsh'), liquid: winter ? 0x9ab8c8 : 0x98b888 });
+    case 'park': return /\bpav|\bcobble|\bflag|\bconcrete|\basphalt/.test(said) ? out({ floor: () => t('m/flagwell'), floorSpan: 2, floorTint: winter ? 0xe4e8ee : 0xc8c4b4, beyond: g('meadow') }) : out({ floor: g('meadow'), floorTint: pale });
     case 'graveyard': return out({ floor: g('meadow'), floorTint: pale, wallTint: stony });
     case 'ruins': return out({ floor: () => t('m/flagwell'), floorSpan: 2, floorTint: winter ? 0xe4e8ee : 0xc8c4b4, beyond: g('meadow'), wall: () => t('ashlar'), wallTint: stony });
     case 'meadow': return out({ cave: true, wh: 1.7, floor: g('meadow'), floorTint: /\bgr[ae]y\b|\bmetal\b|\bwire\b/.test(said) ? 0xb8c4cc : pale, wall: g(winter ? 'hillgrass' : 'hillgrass'), wallTint: /\bgr[ae]y\b/.test(said) ? 0xb0b8b4 : 0xf0ece0, wallScale: .25, liquid: /\bgr[ae]y\b/.test(said) ? 0x8a9aa4 : 0x3a6a70 });
@@ -129,7 +132,7 @@ export function landWalls({ scene, look, MW, MH, G, open, solid, inside, hash, f
     const tall = mixed(scene, list, 4, (W, r) => cornClump(W, r, s), hash), low = mixed(scene, list, 2, stubbleClump, hash);
     return (cut) => { const cutDown = (q) => frontOf(q.cx, q.cy, cut) || (q.cy >= cut && !inside(q.cx, q.cy)); tall((q) => cutDown(q) ? 0 : 1); low((q) => cutDown(q) ? 1 : 0); };
   }
-  if (kind === 'wood' || kind === 'orchard' || kind === 'marsh') {
+  if (kind === 'wood' || kind === 'orchard' || kind === 'marsh' || kind === 'park') {
     const alone = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => open(x + a, y + b));
     // a marsh's walls that hang together away from the edge are a hut's: wattle between posts
     const hut = new Set(); if (kind === 'marsh') { const seen = new Set(); for (const [x0, y0] of cells) { const k0 = `${x0},${y0}`; if (seen.has(k0) || !inside(x0, y0)) continue; const part = [], q = [[x0, y0]]; let rim = false; seen.add(k0); while (q.length) { const [x, y] = q.pop(); part.push([x, y]); if (edge(x, y)) rim = true; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = `${x + a},${y + b}`; if (inside(x + a, y + b) && solid(x + a, y + b) && !seen.has(k)) { seen.add(k); q.push([x + a, y + b]); } } } if (!rim && part.length > 3) for (const [x, y] of part) hut.add(`${x},${y}`); } }
@@ -138,6 +141,8 @@ export function landWalls({ scene, look, MW, MH, G, open, solid, inside, hash, f
       if (hut.has(`${x},${y}`)) { walls.push(item(x, y, { turn: 0, size: 1 })); continue; }
       const h = hash(x, y, 68);
       if (kind === 'orchard') { if (inside(x, y) && !edge(x, y) || (x % 4 === 0 && y % 3 === 0)) trees.push(item(x, y, { size: 1 + h * .25 })); else if (!look.wet && h < .3) low.push(item(x, y)); }
+      // a park or a green: trees where they stand alone, a hedge round it and a few trees beyond
+      else if (kind === 'park') { if (inside(x, y) && !edge(x, y) || (!near(x, y, 2) && h < .09)) trees.push(item(x, y, { size: 1 + h * .25 })); else if (near(x, y)) low.push(item(x, y, { size: 1.1 })); }
       else if (kind === 'marsh') { if (inside(x, y) && !edge(x, y) || h < .1) trees.push(item(x, y, { size: .85 + h * .3 })); else if (h < .55) reeds.push(item(x, y)); }
       else if (alone(x, y) || h < (near(x, y) ? .42 : .3)) trees.push(item(x, y, { stray: .3, size: .9 + hash(x, y, 69) * .4 })); else if (near(x, y, 2) || h < .7) low.push(item(x, y, { stray: .3, size: 1.05 + h * .3 }));
     }

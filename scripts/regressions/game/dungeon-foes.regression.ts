@@ -246,4 +246,19 @@ const crowd = marinaraFoeFighters({
 });
 assert.equal(crowd.fighters.length, 3);
 assert.ok(crowd.fighters.every((foe) => foe.mods.some((mod) => mod.source === "crowd" && mod.pct! < 0)));
+
+// A boss and the helpers placed beside it fight together, and are gone together.
+const court = [
+  { id: "f1", x: 9, y: 1, creature: "Goblin" },
+  { id: "f2", x: 9, y: 2, creature: "Goblin", count: 2 },
+  { id: "f3", x: 2, y: 1, creature: "Goblin" },
+];
+const throne = { gameDungeonMap: { ...map, foes: court }, gameDungeonMet: { map: map.id, foe: "f1" } };
+const both = dungeonHeldHere({ ...input(), meta: { ...meta, gameDungeonFoes: undefined, ...throne } })!;
+assert.deepEqual(both.fight.with, ["f2"]);
+const after = dungeonFightEndPatch({ ...throne, gameDungeonFight: both.fight }, "victory");
+assert.deepEqual(
+  gameDungeonFoes({ ...throne, ...after }, { ...map, foes: court }).map(({ id }) => id),
+  ["f3"],
+);
 console.log("dungeon foes: ok");

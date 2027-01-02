@@ -289,7 +289,7 @@ export function worldTownTones(game: GameWorld, placeId: string): number[] | und
   return own.map((each, index) => Math.round(((each / all) * (60 - came) + guests[index]!) * (1000 / 60)) / 1000);
 }
 
-const BEARD = /\bbeard|moustache|mustache|stubble/i;
+const BEARD = /\bbeard|moustache|mustache|stubble|mutton-chop|shaven pate|topknot under/i;
 const GREY = /\bgr[ae]y|\bwhite|\bsilver/i;
 const FAIR = /\b(?:fair|blond\w*|red|ginger|auburn|light|pale|sandy|copper)\b/i;
 /** A head of hair of the setting's that can be theirs: no young greybeards, no beard on a woman, no red hair where nobody

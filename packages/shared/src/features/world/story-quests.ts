@@ -1,7 +1,7 @@
 // Quests as a maker writes them (the owner, 2026-12-26: quests and questlines with or without prerequisites, a main
 // questline, companions' own quests), made into what a story already plays: a flag that counts the quest's steps and one
 // event for its start, each step and its failing. Prerequisites are conditions on other quests' flags.
-import { storyBranchesPlayed } from "./story-branches.js";
+import { STORY_ASKED, storyBranchesPlayed, storyChoiceFlag } from "./story-branches.js";
 import type { StoryCondition, StoryEvent, StoryFlag, StoryScript } from "./story.js";
 
 type StoryQuestWritten = StoryScript["quests"][number];
@@ -153,8 +153,17 @@ export function storyAsPlayed(story: StoryScript, chosen?: readonly unknown[]): 
         ...(step.flag ? [{ flag: step.flag, is: "=" as const, value: 0 }] : []),
       ];
     };
+    // A quest that ends in a choice has its time until the choice is made: put to the player and left open, the deadline's
+    // own ending never came (Sonnet builder playtest, 2027-01-01).
+    const asks = (quest.reward ?? []).flatMap((action) => ("choose" in action ? [storyChoiceFlag(action.choose)] : []));
+    const limited: StoryCondition[] = asks.length
+      ? [
+          underWay[0]!,
+          { any: [underWay[1] as Single, ...asks.map((id) => ({ flag: id, is: "=" as const, value: STORY_ASKED }))] },
+        ]
+      : underWay;
     const limits: Array<[QuestPart, NonNullable<StoryQuestWritten["limit"]>, StoryCondition[], number?]> = [
-      ...(quest.limit ? [["late", quest.limit, underWay] as [QuestPart, typeof quest.limit, StoryCondition[]]] : []),
+      ...(quest.limit ? [["late", quest.limit, limited] as [QuestPart, typeof quest.limit, StoryCondition[]]] : []),
       ...steps.flatMap((step, index): Array<[QuestPart, typeof step.limit & {}, StoryCondition[], number]> =>
         step.limit ? [[`late-${index + 1}`, step.limit, isOpen(index), index]] : [],
       ),
@@ -331,7 +340,12 @@ export function storyAsPlayed(story: StoryScript, chosen?: readonly unknown[]): 
               { tell: `${up} It was optional, and the quest goes on.${more}` },
               ...(limit.do ?? []),
             ]
-          : failed(`${up} The quest has failed.${more}`, limit.do),
+          : [
+              ...failed(`${up} The quest has failed.${more}`, limit.do),
+              ...(step
+                ? []
+                : asks.map((id) => ({ set: id, value: 0, if: [{ flag: id, is: "=" as const, value: STORY_ASKED }] }))),
+            ],
       );
     }
     quest.fails?.forEach((way, index) =>

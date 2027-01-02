@@ -630,7 +630,9 @@ export function worldRecipes(game: Pick<GameWorld, "kit">): WorldRecipe[] {
   return everyRecipe(game).filter((recipe) => magic || recipe.skill !== "enchanting");
 }
 const everyRecipe = (game: Pick<GameWorld, "kit">): readonly WorldRecipe[] =>
-  WORLD_KIT_RECIPE_BOOKS[worldKitWordsFamily(game.kit) ?? ""] ?? WORLD_RECIPE_BOOK[worldKitArtFamily(game.kit) ?? "fantasy"] ?? WORLD_RECIPE_BOOK.fantasy!;
+  WORLD_KIT_RECIPE_BOOKS[worldKitWordsFamily(game.kit) ?? ""] ??
+  WORLD_RECIPE_BOOK[worldKitArtFamily(game.kit) ?? "fantasy"] ??
+  WORLD_RECIPE_BOOK.fantasy!;
 
 /** Hours a camp rests the party. */
 export const WORLD_CAMP_HOURS = 8;
@@ -666,10 +668,26 @@ const JOB_KIND_PAY: Record<string, number> = {
   game: 1.5,
 };
 
+/** Whether nobody lives in a settlement: in a world of only its maker's own, one they gave no people and no shop, and in any
+ *  world one left abandoned (Sonnet
+ *  builder playtest, 2027-01-01: an island with a barrow on it had a shop, a hiring board and dice at the inn). */
+export function worldNobodyLives(game: GameWorld, townId: string): boolean {
+  if (!game.edits?.onlyMade && !game.world.places.find((place) => place.id === townId)?.abandoned) return false;
+  const inTown = (id: string | undefined) => {
+    for (let at = id; at; at = game.world.places.find((place) => place.id === at)?.parentId ?? undefined)
+      if (at === townId) return true;
+    return false;
+  };
+  return !(
+    game.edits?.addedPeople?.some((person) => inTown(person.placeId) || inTown(person.at)) ||
+    game.edits?.added?.some((place) => place.sells && inTown(place.id))
+  );
+}
+
 /** The gathering orders a settlement posts in a week (game day / 7). */
 export function worldTownJobs(game: GameWorld, townId: string, day: number): WorldJob[] {
   const town = game.world.places.find((place) => place.id === townId);
-  if (!town || town.rank === undefined) return [];
+  if (!town || town.rank === undefined || worldNobodyLives(game, townId)) return [];
   const week = Math.floor(Math.max(0, day - 1) / 7);
   const near = worldGatherNodesOn(game, day).filter(
     (node) => Math.hypot(node.at.x - town.at.x, node.at.y - town.at.y) <= 8,
@@ -732,7 +750,7 @@ const WORK_LABELS: Record<string, string> = {
 /** The day's shift a settlement offers, or null where nobody hires (a place with no rank). */
 export function worldTownWork(game: GameWorld, townId: string, day: number): WorldWorkShift | null {
   const town = game.world.places.find((place) => place.id === townId);
-  if (!town || town.rank === undefined) return null;
+  if (!town || town.rank === undefined || worldNobodyLives(game, townId)) return null;
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
   return {
     id: `work:${townId}:${day}`,

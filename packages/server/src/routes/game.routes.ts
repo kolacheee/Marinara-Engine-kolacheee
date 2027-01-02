@@ -554,6 +554,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     readDungeonMap,
     walkDungeonMap,
     meetDungeonFoes,
+    meetTownDead,
     leaveDungeonMap,
     takeDungeonStairs,
     enterDungeonMap,
@@ -717,6 +718,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       .object({ map: z.string().min(1).max(80), foe: z.string().regex(/^[af]\d{1,2}$/u), x: cell, y: cell })
       .parse(req.body);
     return sendGameServiceResult(reply, await meetDungeonFoes(req.params.chatId, body));
+  });
+
+  // POST /game/:chatId/town/dead: the walking dead in a dead city's streets have touched the party; the fight that
+  // starts next is with them (zombie towns, owner 2027-01-02).
+  app.post<{ Params: { chatId: string } }>("/:chatId/town/dead", async (req, reply) => {
+    const body = z.object({ n: z.number().int().min(1).max(6), place: z.string().trim().min(1).max(80).optional() }).parse(req.body);
+    return sendGameServiceResult(reply, await meetTownDead(req.params.chatId, body));
   });
 
   // POST /game/:chatId/map/use: the party opens the door or chest it stands beside, on a map made by hand.

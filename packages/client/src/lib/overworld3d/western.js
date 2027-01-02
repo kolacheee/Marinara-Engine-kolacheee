@@ -158,7 +158,7 @@ function castle(K, F, sz, big, rank, winter) {
 }
 
 export const WESTERN = {
-  name: 'western', roofs: () => ROOF, house, hW: [.34, .36, .38, .42, .46], hD: [.42, .44, .46, .48, .5], lot, zoneOf, lamp: null,
+  paveCore: false, name: 'western', roofs: () => ROOF, house, hW: [.34, .36, .38, .42, .46], hD: [.42, .44, .46, .48, .5], lot, zoneOf, lamp: null,
   castle, hall, church, centre,
   walls: null, noWalls: true, stalls: false, plaza: 'dirt', windmill: false, watermill: false, lighthouse: false, turbine: null,
   stoneKey: 'wood', millRoof: ROOF,

@@ -6,7 +6,7 @@
 const mix = (i, k) => { let a = (Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(k + 7, 0x85ebca6b)) | 0; a = Math.imul(a ^ (a >>> 15), a | 1); a ^= a + Math.imul(a ^ (a >>> 7), a | 61); return ((a ^ (a >>> 14)) >>> 0) / 4294967296; };
 
 /** What each job is called in a list of a town's people. */
-export const JOBS = ['keeper', 'worker', 'clerk', 'tavern', 'market', 'watch', 'carer', 'old', 'child'];
+export const JOBS = ['keeper', 'worker', 'clerk', 'tavern', 'market', 'watch', 'carer', 'old', 'child', 'scavenge', 'grow'];
 
 // how long a stop lasts, in seconds on screen: at a door, on the square, in a shop, at work, at home
 const DOOR = [8, 20], PAUSE = [14, 40], SHOPPING = [22, 60], POST = [150, 420], HOME = [90, 300], LONG = [1e6, 1e6];
@@ -16,11 +16,12 @@ const DOOR = [8, 20], PAUSE = [14, 40], SHOPPING = [22, 60], POST = [150, 420], 
  * who: { job, home, work } (places by number; work -1 when they have none).
  * near(kind, k): a place of that kind near their home, the k-th choice of theirs, or -1.
  * opt: { late: when the evening's last ones go home (may pass 24), rest: a day without work, day: the day's number, lit: the
- *   setting's nights are lit, so more go out }.
+ *   setting's nights are lit, so more go out, ruined: after the fall, with no day of rest and no one out after dark,
+ *   trouble: this scavenger is caught out today (pinned by the dead, or hurt and stranded), stranded: hurt, not pinned }.
  * Returns blocks from hour 0 to 24 in order: { from, to, doing, stops: [{ p, stay }] }.
  */
 export function roundOf(i, who, near, opt = {}) {
-  const { job, home, work } = who, late = opt.late ?? 21, day = opt.day ?? 0, rest = !!opt.rest && job !== 'tavern' && job !== 'watch';
+  const { job, home, work } = who, late = opt.ruined ? Math.min(opt.late ?? 21, 21) : opt.late ?? 21, day = opt.day ?? 0, rest = !opt.ruined && !!opt.rest && job !== 'tavern' && job !== 'watch';
   const jit = (mix(i, 1) - .5) * 1.1, r = (k) => mix(i, k), today = (k) => mix(i * 31 + day, k), out = [];
   const at = (kind, k, stay) => { const p = near(kind, k); return p < 0 ? null : { p, stay }; };
   const block = (from, to, doing, ...stops) => { const list = stops.filter(Boolean); if (to > from + .02) out.push({ from, to, doing, stops: list.length ? list : [{ p: home, stay: LONG }] }); };
@@ -39,6 +40,18 @@ export function roundOf(i, who, near, opt = {}) {
     block(12, 13, 'meal', inside());
     block(13, 18 + jit * .5, 'play', at('square', 0, PAUSE), at('square', 1, PAUSE), at('home', 1, DOOR), at('square', 2, PAUSE), inside(PAUSE));
     block(18 + jit * .5, 20.5, 'family', inside()); nights(20.5, up); return out; }
+
+  // after the fall (zombie, wasteland, long winter, flood): whoever can goes out into the ruins by day for what is left
+  // there, in a group from one house, and is back inside the walls before dark; some tend what grows within (owner 2027-01-02)
+  if (job === 'scavenge') { const up = 5.6 + jit * .4, go = 6.8 + jit * .4, back = 15.6 + jit * .6, bed = 21 + jit * .4;
+    block(up, go, 'meal', inside());
+    if (opt.trouble) block(go, 19.5, opt.stranded ? 'stranded' : 'pinned', at('ruin', 0, LONG));
+    else block(go, back, 'scavenge', at('ruin', 0, POST), at('ruin', 1, POST), at('ruin', 2, POST));
+    const home2 = opt.trouble ? 19.5 : back; block(home2, Math.max(home2, 17.2 + jit * .3), 'sort', at('square', 0, PAUSE), inside(HOME), at('square', 1, PAUSE));
+    block(out[out.length - 1].to, 18.6, 'meal', inside()); evening(Math.max(out[out.length - 1].to, 18.6), bed); nights(bed, up); return out; }
+  if (job === 'grow') { const up = 5.8 + jit * .4, bed = 21 + jit * .4;
+    block(up, 6.8, 'meal', inside()); block(6.8, 12, 'tend', at('plot', 0, POST), at('plot', 1, POST)); block(12, 13, 'meal', inside());
+    block(13, 17.6 + jit * .4, 'tend', at('plot', 1, POST), at('plot', 0, POST)); block(17.6 + jit * .4, 18.6, 'meal', inside()); evening(18.6, bed); nights(bed, up); return out; }
 
   if (job === 'watch') { const day2 = r(7) < .4;   // two shifts: the day's, and the night's
     if (day2) { block(5.5, 6.5, 'meal', inside()); block(6.5, 18.5, 'beat', at('gate', 0, PAUSE), at('square', 0, PAUSE), at('square', 4, DOOR), at('gate', 1, PAUSE), at('civic', 0, SHOPPING)); evening(18.5, 21.5); nights(21.5, 5.5); return out; }

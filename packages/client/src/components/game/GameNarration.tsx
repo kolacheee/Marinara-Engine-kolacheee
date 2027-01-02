@@ -398,6 +398,8 @@ interface GameNarrationProps {
   hud?: {
     bar: (story: { choices: boolean; more: boolean; failed: boolean }) => ReactNode;
     writing: boolean;
+    /** The mapped place the party walks in, if any. */
+    where?: string;
     onPicture?: () => void;
     pictureLabel: string;
     /** What is known of a speaker's looks, for their figure. */
@@ -4810,6 +4812,16 @@ export function GameNarration({
     if (mapAsked && !effectiveCollapsed) toggleNarrationCollapsed();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the map is asked for
   }, [mapAsked]);
+  // The party walked into a mapped place or out of it: what was said before, and who said it, stays behind (Sonnet builder
+  // playtests, 2027-01-02: the toymaker stood in the ice cave, the magistrate in another man's house).
+  const where = hud?.where;
+  const whereWas = useRef(where);
+  useEffect(() => {
+    if (whereWas.current === where) return;
+    whereWas.current = where;
+    if (hud && !isStreaming && narrationInputVisible && !effectiveCollapsed) toggleNarrationCollapsed();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the party gets there
+  }, [where]);
   useEffect(() => {
     const previous = collapseRenderedRef.current;
     collapseRenderedRef.current = effectiveCollapsed;

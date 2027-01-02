@@ -43,6 +43,7 @@ assert.deepEqual(
     "high_fantasy",
     "wuxia_xianxia",
     "feudal_japan",
+    "joseon_korea",
     "modern_day",
     "modern_supernatural",
     "the_1920s",

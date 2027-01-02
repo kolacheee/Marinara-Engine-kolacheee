@@ -43,6 +43,8 @@ const asks: Array<[string, string | null, string?]> = [
   ["Pirates and buccaneers on the Caribbean islands", "pirate_isles"],
   ["Space pirates raiding star ships", "space_opera"],
   ["Ninja and the shogun's castle in Edo-period Japan", "feudal_japan"],
+  ["A yangban scholar in Joseon-era Hanyang, with dokkaebi in the hills", "joseon_korea"],
+  ["Historical Korea: a hwarang knight of Goryeo", "joseon_korea"],
   ["A wasteland after the bombs", "post_apocalyptic"],
   ["A quiet jianghu tale", "wuxia_xianxia"],
   ["The realm of Eldoria in the year 1405", null],
