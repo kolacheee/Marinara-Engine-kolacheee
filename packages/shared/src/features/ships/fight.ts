@@ -18,6 +18,7 @@ import {
   type ShipStation,
   type ShipSystem,
 } from "./ships.js";
+import { shipUpgradeBonus } from "./upgrades.js";
 
 /** How far apart two ships are. Guns hit better closer; only ships side by side can board. */
 export const SHIP_RANGES = ["long", "medium", "close", "boarding"] as const;
@@ -39,6 +40,8 @@ export interface ShipFighter {
   range: ShipRange;
   /** Who they are (pirates, navy, smugglers): the words the story and the boarders take. */
   role?: string;
+  /** What built upgrades add to its class (upgrades.ts). */
+  bonus?: { armour: number; mounts: number; speed: number; aim: number };
   /** Out of the fight: it struck its colours (or was disabled), fled, or got away. */
   out?: "struck" | "fled" | "crippled";
 }
@@ -148,6 +151,7 @@ export function shipFighterOf(ship: GameShip, side: ShipSide, extra: Partial<Shi
     down: [...(ship.down ?? [])],
     crew: hull.crew,
     range: "long",
+    ...(ship.upgrades ? { bonus: shipUpgradeBonus(ship) } : {}),
     ...extra,
   };
 }
@@ -189,11 +193,11 @@ const foesOf = (fight: ShipFight) => fight.ships.filter((ship) => ship.side === 
 /** The ship's speed this round: a drive knocked out leaves it drifting. */
 function speedOf(ship: ShipFighter, boost: boolean): number {
   if (ship.down.includes("drive")) return 0;
-  return hullOf(ship).speed + (boost ? 2 : 0);
+  return hullOf(ship).speed + (ship.bonus?.speed ?? 0) + (boost ? 2 : 0);
 }
 
 function armourOf(ship: ShipFighter, brace: boolean): number {
-  const base = hullOf(ship).armour;
+  const base = hullOf(ship).armour + (ship.bonus?.armour ?? 0);
   return (ship.down.includes("defence") ? Math.floor(base / 2) : base) + (brace ? 2 : 0);
 }
 
@@ -300,12 +304,12 @@ export function shipFightRound(
     if (from.down.includes("weapons") || at.out) return;
     const hull = hullOf(from);
     const aimed = aim !== "hull";
-    for (let gun = 0; gun < hull.mounts; gun += 1) {
+    for (let gun = 0; gun < hull.mounts + (from.bonus?.mounts ?? 0); gun += 1) {
       const chance = clamp(
         HIT_AT[from.side === "foe" ? from.range : at.range] +
           skill * 0.04 -
           (speedOf(at, false) - 3) * 0.03 -
-          (from.down.includes("sensors") ? 0.2 : 0) -
+          (from.down.includes("sensors") ? 0.2 : -(from.bonus?.aim ?? 0)) -
           (aimed ? AIM_SYSTEM_PENALTY : 0),
         0.05,
         0.95,

@@ -22,10 +22,32 @@ export function GameShips({ chatId }: { chatId: string }) {
           onSell={() => change.mutate({ action: "sell", shipId: ship.id })}
           onRepair={() => change.mutate({ action: "repair", shipId: ship.id })}
           onYard={() => change.mutate({ action: "yard", shipId: ship.id })}
+          onBuild={(upgrade) => change.mutate({ action: "build", shipId: ship.id, upgrade })}
           fighting={data.reason === "combat"}
         />
       ))}
       {!data.port ? <p className="gm-muted">{t("game.ships.sellWhere")}</p> : null}
+      <div className="gm-propcard">
+        <h3>{t("game.ships.research.title")}</h3>
+        <p className="gm-muted">{t("game.ships.research.hint")}</p>
+        {data.research.map((one) => (
+          <p key={one.id} className="gm-proprow">
+            <span>{t("game.ships.research.line", { name: one.name, gives: one.gives, level: one.level })}</span>
+            {one.known ? (
+              <strong>{t("game.ships.research.known")}</strong>
+            ) : (
+              <button
+                type="button"
+                className="gm-button is-small"
+                disabled={change.isPending || data.reason === "combat"}
+                onClick={() => change.mutate({ action: "research", upgrade: one.id })}
+              >
+                {t("game.ships.research.do")}
+              </button>
+            )}
+          </p>
+        ))}
+      </div>
     </section>
   );
 }
@@ -38,6 +60,7 @@ function Ship({
   onSell,
   onRepair,
   onYard,
+  onBuild,
   fighting,
 }: {
   ship: GameShipView;
@@ -47,6 +70,7 @@ function Ship({
   onSell: () => void;
   onRepair: () => void;
   onYard: () => void;
+  onBuild: (upgrade: string) => void;
   fighting: boolean;
 }) {
   const { t } = useTranslation();
@@ -96,6 +120,35 @@ function Ship({
           ) : null}
         </div>
       ) : null}
+      <details>
+        <summary>{t("game.ships.upgrades.title", { free: ship.slotsFree, slots: ship.slots })}</summary>
+        {ship.upgrades
+          .filter((one) => one.rank > 0 || one.refused !== "not-researched")
+          .map((one) => (
+            <p key={one.id} className="gm-proprow">
+              <span>
+                {t("game.ships.upgrades.line", { name: one.name, gives: one.gives, rank: one.rank, max: one.max })}
+              </span>
+              {one.materials ? (
+                <button
+                  type="button"
+                  className="gm-button is-small"
+                  disabled={busy || !port || ship.mendsHeld < one.materials}
+                  title={port ? undefined : t("game.ships.upgrades.atPort")}
+                  onClick={() => onBuild(one.id)}
+                >
+                  {t("game.ships.upgrades.build", { count: one.materials, item: ship.mends, hours: one.hours })}
+                </button>
+              ) : one.refused ? (
+                <span className="gm-muted">{t(`game.ships.upgrades.refused.${one.refused.replaceAll("-", "_")}`)}</span>
+              ) : null}
+            </p>
+          ))}
+        {ship.upgrades.every((one) => one.rank === 0 && one.refused === "not-researched") ? (
+          <p className="gm-muted">{t("game.ships.upgrades.none")}</p>
+        ) : null}
+        {!port ? <p className="gm-muted">{t("game.ships.upgrades.atPort")}</p> : null}
+      </details>
       <form
         className="gm-proprow"
         onSubmit={(event) => {

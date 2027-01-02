@@ -30,10 +30,23 @@ export interface GameShipView {
   /** The material repair takes, and how much of it the bags hold. */
   mends: string;
   mendsHeld: number;
+  slotsFree: number;
+  /** Every upgrade, with what building the next rank takes, or why it can't be built. */
+  upgrades: Array<{
+    id: string;
+    name: string;
+    gives: string;
+    rank: number;
+    max: number;
+    materials?: number;
+    hours?: number;
+    refused?: "not-researched" | "maxed" | "no-slot" | "too-small";
+  }>;
 }
 export interface GameShipsView {
   port: { id: string; name: string } | null;
   reason?: string;
+  research: Array<{ id: string; name: string; gives: string; level: number; known: boolean }>;
   ships: GameShipView[];
 }
 
