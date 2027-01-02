@@ -320,8 +320,19 @@ export async function gameWeatherNow(
   const fitted = worldWeatherFit(input, wanted);
   // out in space a kind the spot can't have is not held as its stand-in: a debris shower told in a nebula was kept as a
   // forced "clear", and the ion storm told next was refused (recheck 2027-01-02)
-  if (climate.zone === "space" && fitted.type !== wanted)
+  if (climate.zone === "space" && fitted.type !== wanted) {
+    // a storm already told here keeps going (recheck 2027-01-02: "radiation wash" told in a nebula wiped an ion storm
+    // with 8 hours left)
+    const still =
+      previous?.forced &&
+      (previous.forced.where === where || sameSpot) &&
+      previous.forced.until > minutes &&
+      previous.forced.until - minutes <= 24 * 60
+        ? previous.forced
+        : null;
+    if (still) return { ...stateOf(worldWeatherFit(input, still.asked), seed, minutes, hold), ...at, forced: { ...still, where } };
     return { ...stateOf(worldWeatherAt(input), seed, minutes, hold), ...at };
+  }
   return {
     ...stateOf(fitted, seed, minutes, hold),
     ...at,
