@@ -297,6 +297,7 @@ export interface Hd2dTownApi {
   setGuests(guests: ReadonlyArray<{ name: string; sheet: string; held?: true | string }>, turn: string): void;
   /** Doors into venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words. */
   /** A dead city's walled compounds in town cells (null in a town without them). */
+  setHeld(list: Array<{ key: string; by: string; who?: string }> | null): void;
   holdMaps(): Record<string, [number, number, number, number]> | null;
   holds(): Array<{ name: string; cx: number; cy: number; r: number; empty: boolean }> | null;
   setVenues(venues: Iterable<Hd2dVenueDoor> | null): void;

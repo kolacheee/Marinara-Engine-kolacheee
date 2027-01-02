@@ -237,6 +237,7 @@ const CHECKPOINT_GAME_METADATA_KEYS_V1 = [
   "gameTime",
   "gameWeather",
   "gameRadiation",
+  "gameOutside",
   "gameMorale",
 ] as const;
 

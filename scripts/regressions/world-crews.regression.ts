@@ -268,6 +268,17 @@ console.log("world-crews brief: ok");
   const text = worldWhereYouAreText(world, { place: seattle, present });
   assert.ok(text.includes("Haven: ") && text.includes("led by CPT Andrés Hartley") && text.includes("holding The Quad"), "the story is told Haven as the lore has it");
   console.log(`lore groups: ${here.map((crew) => `${crew.name} (${crew.size}, ${crew.temper})`).join(", ")}`);
+  // A base that is itself a settlement wins over the seat: a lore reader gave SERPENTES the wider zone as their seat and read
+  // "the Snake Pit" as a settlement of its own (the owner's ZA Seattle lore, 2027-01-02). Here: seated in Seattle, based in Bellevue.
+  {
+    const moved = game("zombie_outbreak", 2027, groups.map((each) => (each.name === "SERPENTES" ? { ...each, base: "Bellevue" } : each)), [
+      { name: "Seattle", layer, size: big, tags: [] },
+      { name: "Tacoma", layer, tags: [] },
+      { name: "Bellevue", layer, tags: [] },
+    ]);
+    const bellevue = moved.world.places.find((place) => place.name === "Bellevue")!;
+    assert.ok(worldCrewsAt(worldCrewsAtStart(moved), bellevue.id).some((crew) => crew.name === "SERPENTES"), "SERPENTES hold out in their base, not their seat");
+  }
   // Three years on, off-screen (the party far away in Tacoma): the setting's groups are still there, under the leaders it
   // names; the living world takes their people, never them (the owner, 2027-01-02).
   const later = worldPresent(world, [{ at: "Tacoma" }, ...Array.from({ length: 39 }, () => ({ days: "28" }))] as unknown as Parameters<typeof worldPresent>[1]);
