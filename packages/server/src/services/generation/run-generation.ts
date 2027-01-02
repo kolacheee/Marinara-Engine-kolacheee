@@ -114,6 +114,7 @@ import { collectGameHomeRent, gameHomePlayerName, gameMarketWithMakersWares } fr
 import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
 import { storyCastMetadata } from "../game/story-cast.js";
 import { settleGameHomesToldInTurn } from "../game/game-homes-told.js";
+import { settleShipToldInTurn } from "../game/game-ships-told.js";
 import { gameCompanionNames } from "../game/game-loyalty.service.js";
 import { gameCalendarNotes } from "../game/game-calendar.service.js";
 import { storyNotesForGm, storyPlotOf } from "../game/company-talk.service.js";
@@ -13228,6 +13229,8 @@ export function createGenerationRunner(
                   turnPresent = worldPresent(turnWorld, [...ledger, ...readWorldLedger([fullResponse])]);
                 }
               }
+              // Harm the story did to the company's ship outside a ship fight (ships/told.ts)
+              await settleShipToldInTurn(db, input.chatId, fullResponse, input.regenerateMessageId ?? null);
               // The days the Game Master's telling passed (not the walk's, already on the clock) move the
               // game's clock, on a new turn: a regeneration does not move it again.
               // ponytail: a regeneration that tells other days leaves the clock as the first telling set
