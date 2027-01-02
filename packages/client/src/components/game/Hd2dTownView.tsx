@@ -1922,11 +1922,9 @@ export function Hd2dTownView({
         <Hd2dBuildPanel
           state={building}
           busy={companyChange.isPending}
-          onTurn={() => apiRef.current?.build.turn()}
-          onSell={() => apiRef.current?.build.sell()}
-          onUndo={() => apiRef.current?.build.undo()}
-          onRedo={() => apiRef.current?.build.redo()}
-          onCancel={() => apiRef.current?.build.stop(false)}
+          build={apiRef.current?.build}
+          furnish={companyView?.furnish}
+          currency={companyView?.company.currency ?? []}
           onSave={() => {
             const words = homeWordsRef.current.get(ownedDoor);
             const b = companyView?.company.buildings.find((each) => each.words === words && !each.lapsed);
