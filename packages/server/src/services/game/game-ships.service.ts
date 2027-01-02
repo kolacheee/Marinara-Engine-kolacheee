@@ -2,6 +2,15 @@
 // at a port it can reach. Buying is the shop's (a ship is a vehicle for sale, supplies.ts worldVehicleShopGoods); the
 // record is made from the bag item it is bought as. No model call.
 import {
+  SHIP_UPGRADE_IDS,
+  SHIP_UPGRADES,
+  SHIP_UPGRADE_RESEARCH_AHEAD,
+  shipSlotsFree,
+  shipUpgradeBuild,
+  shipUpgradeName,
+  shipUpgradeResearch,
+  shipUpgradesResearched,
+  type ShipUpgradeId,
   applyGameInventoryOps,
   gameInventoryNameKey,
   SHIP_REPAIR_MINUTES,
@@ -55,6 +64,19 @@ export const shipActionSchema = z.discriminatedUnion("action", [
     .strict(),
   // a shipyard makes it whole at once, for money, at a port it can sail to
   z.object({ action: z.literal("yard"), shipId: z.string().min(1).max(120) }).strict(),
+  // research an upgrade once, at a study desk in a settlement (Research)
+  z
+    .object({ action: z.literal("research"), upgrade: z.enum(SHIP_UPGRADE_IDS), by: z.string().max(200).optional() })
+    .strict(),
+  // build a researched upgrade into a ship at a port (Tinkering), with the line's materials
+  z
+    .object({
+      action: z.literal("build"),
+      shipId: z.string().min(1).max(120),
+      upgrade: z.enum(SHIP_UPGRADE_IDS),
+      by: z.string().max(200).optional(),
+    })
+    .strict(),
 ]);
 export type ShipAction = z.infer<typeof shipActionSchema>;
 
@@ -108,6 +130,8 @@ export function createGameShips(db: DB) {
     const ships = await synced(chatId, meta, world);
     const stacks = normalizeGameInventoryStacks(meta.gameInventory);
     const { port, reason } = await where(chatId, meta, world);
+    const researched = shipUpgradesResearched(meta);
+    const line = shipLineOf(world?.kit ?? null);
     const money = await gameHomeMoney(db, chatId);
     const dayFood =
       port && world && money
@@ -116,6 +140,14 @@ export function createGameShips(db: DB) {
     return {
       port,
       ...(reason ? { reason } : {}),
+      // every upgrade the company can research or has, in the setting's words
+      research: SHIP_UPGRADE_IDS.map((id) => ({
+        id,
+        name: shipUpgradeName(id, line),
+        gives: SHIP_UPGRADES[id].gives,
+        level: shipUpgradeResearch(id).difficulty,
+        known: researched.includes(id),
+      })),
       ships: ships.map((ship) => {
         const hull = shipHullClass(ship.hullClass)!;
         const sell = dayFood && money ? Math.max(1, Math.round(shipSellDays(ship) * dayFood)) : null;
@@ -143,6 +175,20 @@ export function createGameShips(db: DB) {
           slots: hull.slots,
           ...(sell !== null && money ? { sell, sellSaid: worldHomeSaid(sell, money.family) } : {}),
           ...(yard !== null && money ? { yard, yardSaid: worldHomeSaid(yard, money.family) } : {}),
+          slotsFree: shipSlotsFree(ship),
+          upgrades: SHIP_UPGRADE_IDS.map((id) => {
+            const plan = shipUpgradeBuild(ship, id, researched);
+            return {
+              id,
+              name: shipUpgradeName(id, hull.line),
+              gives: SHIP_UPGRADES[id].gives,
+              rank: ship.upgrades?.[id] ?? 0,
+              max: SHIP_UPGRADES[id].max,
+              ...(plan.ok
+                ? { materials: plan.materials, hours: Math.round(plan.minutes / 60) }
+                : { refused: plan.reason }),
+            };
+          }),
           mends,
           mendsHeld: stacks
             .filter((stack) => gameInventoryNameKey(stack.name) === gameInventoryNameKey(mends))
@@ -158,6 +204,7 @@ export function createGameShips(db: DB) {
     const meta = parseMeta(chat.metadata);
     const world = await loadGameWorld(db, chatId, meta);
     const ships = await synced(chatId, meta, world);
+    if (action.action === "research") return research(chatId, meta, world, action.upgrade, action.by);
     const ship = ships.find((each) => each.id === action.shipId);
     if (!ship) return new GameRouteRefusal(404, { error: "The company has no such ship." });
     if (action.action === "rename") {
@@ -170,6 +217,7 @@ export function createGameShips(db: DB) {
     if (action.action === "repair") return repair(chatId, meta, world, ship, action.by);
     const { port, reason } = await where(chatId, meta, world);
     if (action.action === "yard") return yard(chatId, meta, world, ship, port, reason);
+    if (action.action === "build") return build(chatId, meta, world, ship, action.upgrade, port, reason, action.by);
     if (!port || !world)
       return new GameRouteRefusal(409, {
         error: reason === "combat" ? "Finish the fight first." : "Sell a ship at a port it can sail to.",
@@ -292,6 +340,155 @@ export function createGameShips(db: DB) {
       await passGameInventoryTime(db, chatId, SHIP_REPAIR_MINUTES);
     }
     return { line, ...(levelUp ? { levelUp } : {}), inventory: committed.stacks };
+  }
+
+  /** Research of an upgrade by the party's best hand at Research (or the one asked), at a study desk in a settlement:
+   *  from then on the whole company can build it. Time passes; the researcher learns by it. */
+  async function research(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld | null,
+    upgrade: ShipUpgradeId,
+    by?: string,
+  ) {
+    if (await gameFightOn(db, chatId, meta)) return new GameRouteRefusal(409, { error: "Finish the fight first." });
+    const place = await gameRosterPlace(db, chatId, meta);
+    if (!place.settlement) return new GameRouteRefusal(409, { error: "Research needs a study desk in a settlement." });
+    const workers = world ? await createOverworld(db).overworldWorkers(chatId, meta) : [];
+    if (!workers.length) return new GameRouteRefusal(409, { error: "Nobody in the party can do the work." });
+    const crew = { player: await gameHomePlayerName(db, chatId), magic: world ? worldHasMagic(world.kit) : false };
+    const line = shipLineOf(world?.kit ?? null);
+    const name = shipUpgradeName(upgrade, line);
+    const work = shipUpgradeResearch(upgrade);
+    let refused: string | null = null;
+    let said = "";
+    let clock: GameTime | null = null;
+    let minutes = 0;
+    let levelUp: { name: string; skill: string; level: number } | null = null;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const known = shipUpgradesResearched(current);
+      if (known.includes(upgrade)) {
+        refused = `The company already knows how to build ${name}.`;
+        return { stacks, journal: [], value: null };
+      }
+      const labour = overworldLabour(current, workers, work, crew, by);
+      if (work.difficulty > labour.level + SHIP_UPGRADE_RESEARCH_AHEAD) {
+        refused = `${labour.who} can't work out ${name} yet: it needs Research level ${work.difficulty - SHIP_UPGRADE_RESEARCH_AHEAD}.`;
+        return { stacks, journal: [], value: null };
+      }
+      minutes = Math.round(work.minutes * labour.perks.time);
+      const learnt = labour.learn(minutes);
+      levelUp = learnt.up;
+      said = `${labour.who} worked out how to build ${name} for the company's ships at a study desk in ${place.name} (${Math.round((minutes / 60) * 10) / 10} h)`;
+      clock = addMinutes((current.gameTime as GameTime | undefined) ?? createInitialTime(), minutes);
+      const pending = (current.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
+      return {
+        stacks,
+        journal: [],
+        value: null,
+        metadata: {
+          ...learnt.metadata,
+          gameShipUpgradesResearched: [...known, upgrade],
+          gameTime: clock,
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameActsPending: { ...pending, lines: [...pending.lines, said, ...learnt.lines].slice(-60) },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    const time = clock as GameTime | null;
+    if (time) {
+      await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
+      await passGameInventoryTime(db, chatId, minutes);
+    }
+    return { line: said, ...(levelUp ? { levelUp } : {}) };
+  }
+
+  /** Building a researched upgrade into a ship at a port, by the party's best hand at Tinkering (or the one asked),
+   *  with the line's materials from the bags. Time passes; the builder learns by it. */
+  async function build(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld | null,
+    ship: GameShip,
+    upgrade: ShipUpgradeId,
+    port: { id: string; name: string } | null,
+    reason?: string,
+    by?: string,
+  ) {
+    if (!port)
+      return new GameRouteRefusal(409, {
+        error: reason === "combat" ? "Finish the fight first." : "Upgrades are built at a port the ship can sail to.",
+      });
+    const workers = world ? await createOverworld(db).overworldWorkers(chatId, meta) : [];
+    if (!workers.length) return new GameRouteRefusal(409, { error: "Nobody in the party can do the work." });
+    const crew = { player: await gameHomePlayerName(db, chatId), magic: world ? worldHasMagic(world.kit) : false };
+    const mends = shipMendsItem(ship);
+    const hull = shipHullClass(ship.hullClass)!;
+    const name = shipUpgradeName(upgrade, hull.line);
+    let refused: string | null = null;
+    let said = "";
+    let clock: GameTime | null = null;
+    let minutes = 0;
+    let levelUp: { name: string; skill: string; level: number } | null = null;
+    const book = await loadGameInventoryItemBook(db, { chatId }, "player");
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const now = shipsFromMetadata(current).find((each) => each.id === ship.id) ?? ship;
+      const plan = shipUpgradeBuild(now, upgrade, shipUpgradesResearched(current));
+      if (!plan.ok) {
+        refused =
+          plan.reason === "not-researched"
+            ? `Research ${name} first, at a study desk in a settlement.`
+            : plan.reason === "maxed"
+              ? `The ${shipCalled(now)} already has all the ${name} it can take.`
+              : plan.reason === "no-slot"
+                ? `The ${shipCalled(now)} has no room for another upgrade.`
+                : `The ${shipCalled(now)} is too small for that.`;
+        return { stacks, journal: [], value: null };
+      }
+      const outcome = applyGameInventoryOps(
+        stacks,
+        [{ op: "take", name: mends, count: plan.materials, as: "used" }],
+        undefined,
+        book ?? undefined,
+        rollDieSecurely,
+      );
+      if (outcome.results.some((result) => !result.ok)) {
+        refused = `Building ${name} takes ${plan.materials} × ${mends}.`;
+        return { stacks, journal: [], value: null };
+      }
+      const labour = overworldLabour(current, workers, { skill: "tinkering", difficulty: plan.difficulty }, crew, by);
+      minutes = Math.round(plan.minutes * labour.perks.time);
+      const learnt = labour.learn(minutes);
+      levelUp = learnt.up;
+      const built: GameShip = { ...now, upgrades: { ...(now.upgrades ?? {}), [upgrade]: plan.rank } };
+      // a stronger hull is built whole: the new planking adds to what the ship has now
+      if (upgrade === "hull") built.hull = now.hull + (shipMaxHull(built) - shipMaxHull(now));
+      said = `${labour.who} built ${name}${plan.rank > 1 ? ` (${plan.rank})` : ""} into the ${shipCalled(now)} in ${port.name} (${Math.round(minutes / 60)} h, ${plan.materials} × ${mends}): ${SHIP_UPGRADES[upgrade].gives}`;
+      clock = addMinutes((current.gameTime as GameTime | undefined) ?? createInitialTime(), minutes);
+      const pending = (current.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
+      return {
+        stacks: outcome.stacks,
+        journal: outcome.journal,
+        value: null,
+        metadata: {
+          ...learnt.metadata,
+          gameShips: shipsFromMetadata(current).map((each) => (each.id === now.id ? built : each)),
+          gameTime: clock,
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameActsPending: { ...pending, lines: [...pending.lines, said, ...learnt.lines].slice(-60) },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    const time = clock as GameTime | null;
+    if (time) {
+      await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
+      await passGameInventoryTime(db, chatId, minutes);
+    }
+    return { line: said, ...(levelUp ? { levelUp } : {}), inventory: committed.stacks };
   }
 
   /** A shipyard makes the ship whole at once, for money. */

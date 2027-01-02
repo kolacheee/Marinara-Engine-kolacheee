@@ -6,6 +6,8 @@
 // Pure: everything here reads and writes plain records. The server keeps `gameShips` on the game's metadata in step
 // with the bags (`shipsSynced`) after every change to them.
 
+import { shipUpgradeBonus, shipUpgradeWords } from "./upgrades.js";
+
 /** The families of ships a setting sails, each with four sizes of hull. */
 export const SHIP_LINES = ["sail", "longship", "dhow", "eastern", "steam", "motor", "scrap", "space"] as const;
 export type ShipLine = (typeof SHIP_LINES)[number];
@@ -467,7 +469,9 @@ export function shipsContext(ships: readonly GameShip[]): string[] {
     const down = ship.down?.length
       ? `; out of action: ${ship.down.map((s) => shipSystemWords(s, hull.line)).join(", ")}`
       : "";
-    return `- The company owns ${called} (${hull.mounts} ${info.gun}, crew of ${hull.crew}, ${hull.beds} berths)${condition}${down}. It mends only by repair, never by rest.`;
+    const built = shipUpgradeWords(ship);
+    const bonus = shipUpgradeBonus(ship);
+    return `- The company owns ${called} (${hull.mounts + bonus.mounts} ${info.gun}, crew of ${hull.crew}, ${hull.beds + bonus.beds} berths${built ? `; upgrades: ${built}` : ""})${condition}${down}. It mends only by repair, never by rest.`;
   });
   // Fights between ships (fight.ts): the Engine plays them, so the Game Master names the ships instead of boarders.
   // Only games with a ship that can fight are told, so no other game's prompt changes.

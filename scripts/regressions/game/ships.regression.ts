@@ -34,6 +34,12 @@ import {
   shipFoesFromTag,
   shipLossTerms,
   shipsFromVesselsTag,
+  SHIP_UPGRADES,
+  shipSlotsFree,
+  shipUpgradeBonus,
+  shipUpgradeBuild,
+  shipUpgradeName,
+  shipUpgradesResearched,
   type ShipFight,
   type ShipPost,
 } from "../../../packages/shared/src/index.js";
@@ -284,6 +290,48 @@ assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[ves
   assert.ok(after.hull < brig.hull, "the brig took damage");
   // Every event has a log line.
   assert.ok(shipFightLogLines(fought).length === fought.events.length);
+}
+
+// Upgrades (the owner 2027-01-01): researched once under Research, built into a ship under Tinkering, one slot a rank.
+{
+  const sloop: GameShip = { id: "s", item: "Sloop", name: "", hullClass: "sail.sloop", hull: 40 };
+  assert.deepEqual(shipUpgradeBuild(sloop, "guns", []), { ok: false, reason: "not-researched" });
+  const plan = shipUpgradeBuild(sloop, "guns", ["guns"]);
+  assert.ok(plan.ok && plan.rank === 1 && plan.materials === 3 && plan.minutes === 360, JSON.stringify(plan));
+  // a size-1 hull takes one extra gun at most, and two slots in all
+  assert.deepEqual(shipUpgradeBuild({ ...sloop, upgrades: { guns: 1 } }, "guns", ["guns"]), {
+    ok: false,
+    reason: "too-small",
+  });
+  const full = { ...sloop, upgrades: { guns: 1, sensors: 1 } };
+  assert.equal(shipSlotsFree(full), 0);
+  assert.deepEqual(shipUpgradeBuild(full, "hull", ["hull"]), { ok: false, reason: "no-slot" });
+  assert.deepEqual(shipUpgradeBuild({ ...sloop, hullClass: "sail.galleon", upgrades: { hull: 3 } }, "hull", ["hull"]), {
+    ok: false,
+    reason: "maxed",
+  });
+  assert.deepEqual(shipUpgradesResearched({ gameShipUpgradesResearched: ["guns", "nonsense", "drive"] }), [
+    "guns",
+    "drive",
+  ]);
+  assert.equal(shipUpgradeName("guns", "sail"), "Extra cannon");
+  assert.equal(shipUpgradeName("sensors", "space"), "Sensor suite");
+  assert.ok(Object.values(SHIP_UPGRADES).every((one) => one.max >= 1));
+  // built upgrades count in a fight: an extra gun fires, armour takes more off, and the Game Master hears of them
+  const gunned = shipFighterOf({ ...sloop, upgrades: { guns: 1, armour: 1 } }, "party");
+  assert.deepEqual(gunned.bonus, shipUpgradeBonus({ ...sloop, upgrades: { guns: 1, armour: 1 } }));
+  const foe = shipFoesFor("sail", 2, 3)
+    .slice(0, 1)
+    .map((one) => ({ ...one, range: "close" as const }));
+  const shots = (party: typeof gunned) =>
+    shipFightRound(shipFightStart("sail", party, foe, 9), { helm: "hold" }, [
+      { station: "guns", name: "g", skill: 3 },
+    ]).events.filter((event) => event.kind === "shot" && event.ship === party.id).length;
+  assert.equal(shots(gunned), shots(shipFighterOf(sloop, "party")) + 1);
+  assert.match(
+    shipsContext([{ ...first[0]!, upgrades: { guns: 2 } }]).join("\n"),
+    /4 cannon.*upgrades: Extra cannon ×2/,
+  );
 }
 
 console.log("ships regression passed");

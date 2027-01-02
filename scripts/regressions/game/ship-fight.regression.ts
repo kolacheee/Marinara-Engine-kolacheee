@@ -120,6 +120,15 @@ try {
     content: "[vessels: a cutter]",
   }))!;
   assert.equal(((await fights.view(third, again.id)) as { offer: unknown }).offer, null);
+  // Upgrades are researched in a settlement and built at a port: neither is possible out at sea.
+  const { createGameShips } = await import("../../../packages/server/src/services/game/game-ships.service.js");
+  const shipsService = createGameShips(db);
+  const atSea = await shipsService.act(third, { action: "research", upgrade: "guns" });
+  assert.ok(atSea instanceof GameRouteRefusal && /settlement/.test(JSON.stringify(atSea.body)));
+  const noPort = await shipsService.act(third, { action: "build", shipId: "brig", upgrade: "guns" });
+  assert.ok(noPort instanceof GameRouteRefusal && /port/.test(JSON.stringify(noPort.body)));
+  const shown = (await shipsService.view(third)) as { research: Array<{ id: string; known: boolean }> };
+  assert.equal(shown.research.length, 7);
 } finally {
   await closeDB();
   rmSync(dir, { recursive: true, force: true });

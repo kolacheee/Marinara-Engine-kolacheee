@@ -532,5 +532,6 @@ export * from "./features/game-business-supply.js";
 export * from "./features/ships/ships.js";
 export * from "./features/ships/repair.js";
 export * from "./features/ships/fight.js";
+export * from "./features/ships/upgrades.js";
 export * from "./features/game-livestock.js";
 export * from "./features/game-building-growth.js";
