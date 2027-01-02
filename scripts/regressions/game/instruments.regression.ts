@@ -65,3 +65,19 @@ for (const name of [
 ])
   assert.equal(worldInstrumentNamed(name), undefined, name);
 console.info("Instruments for sale and to make passed");
+
+// A player's MIDI file is read note by note, and a file that isn't one is refused.
+{
+  const { readMidi } = await import("../../../packages/client/src/lib/hd2d/band-songs.js");
+  const tune = [60, 62, 64, 65, 67];
+  // 480 ticks a beat, at the default 120 beats a minute: every note lasts half a second.
+  const track = tune.flatMap((note) => [0, 0x90, note, 100, 0x83, 0x60, 0x80, note, 0]).concat([0, 0xff, 0x2f, 0]);
+  const word = (text: string) => [...text].map((letter) => letter.charCodeAt(0));
+  const file = [...word("MThd"), 0, 0, 0, 6, 0, 0, 0, 1, 1, 0xe0, ...word("MTrk"), 0, 0, 0, track.length, ...track];
+  const song = readMidi(Uint8Array.from(file)) as { melody: Array<{ t: number; m: number }> };
+  assert.deepEqual(
+    song.melody.map((note) => [note.m, Math.round(note.t * 100)]),
+    tune.map((note, at) => [note, at * 50]),
+  );
+  assert.throws(() => readMidi(new Uint8Array(40)), /not a MIDI file/);
+}

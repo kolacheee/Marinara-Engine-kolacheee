@@ -19,6 +19,8 @@ import { Checkbox } from "../ui/Checkbox";
 import { Modal } from "../ui/Modal";
 import { Select } from "../ui/Select";
 
+const BUTTON = "min-h-10 px-3 text-xs";
+
 export function SongModal({ path, name, onClose }: { path: string; name: string; onClose: () => void }) {
   const { t } = useEngineTranslation();
   const { data: manifest } = useGameAssetManifest();
@@ -174,12 +176,12 @@ function SongForm({ entry, onClose }: { entry: GameAssetEntry; onClose: () => vo
             className="mari-chrome-field min-w-40 flex-1"
           />
           {state === "idle" ? (
-            <Button onClick={() => void play()}>
+            <Button className={BUTTON} onClick={() => void play()}>
               <Play size="0.875rem" aria-hidden />
               {t("ui.gameAssets.song.play")}
             </Button>
           ) : (
-            <Button onClick={stop}>
+            <Button className={BUTTON} onClick={stop}>
               {state === "reading" ? (
                 <Loader2 size="0.875rem" className="animate-spin" aria-hidden />
               ) : (
@@ -208,9 +210,12 @@ function SongForm({ entry, onClose }: { entry: GameAssetEntry; onClose: () => vo
         <p className="text-xs text-[var(--destructive)]">{t("ui.gameAssets.song.chooseOne")}</p>
       )}
       <div className="flex justify-end gap-2">
-        <Button onClick={onClose}>{t("ui.gameAssets.song.cancel")}</Button>
+        <Button className={BUTTON} onClick={onClose}>
+          {t("ui.gameAssets.song.cancel")}
+        </Button>
         <Button
           variant="primary"
+          className={BUTTON}
           disabled={save.isPending || (!off && (!styles.length || !places.length))}
           onClick={submit}
         >
