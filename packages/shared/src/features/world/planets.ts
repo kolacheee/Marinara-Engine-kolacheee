@@ -5,7 +5,7 @@
 // The pick is the one the star map has always made: candidates from the place's tags, the least used first, one
 // seeded draw per place, in the world's own place order.
 // ──────────────────────────────────────────────
-import type { WorldClimateZone } from "./climate.js";
+import type { WorldClimateZone, WorldExoticSky } from "./climate.js";
 
 export const WORLD_PLANET_TYPES = Object.freeze([
   "terran_a",
@@ -101,19 +101,19 @@ export function worldPlanetTypes(places: readonly WorldPlanetPlace[], seed: numb
 export const WORLD_PLANET_CLIMATE: Readonly<
   Record<
     WorldPlanetType,
-    { zone: WorldClimateZone; meanTemp: number; swing: number; wet: number; sandy: boolean } | null
+    { zone: WorldClimateZone; meanTemp: number; swing: number; wet: number; sandy: boolean; exotic?: WorldExoticSky } | null
   >
 > = Object.freeze({
   terran_a: { zone: "oceanic", meanTemp: 11, swing: 7, wet: 0.6, sandy: false },
   terran_b: { zone: "subtropical", meanTemp: 18, swing: 7, wet: 0.65, sandy: false },
   ocean: { zone: "oceanic", meanTemp: 14, swing: 4, wet: 0.8, sandy: false },
   desert: { zone: "hot_desert", meanTemp: 27, swing: 9, wet: 0.08, sandy: true },
-  ice: { zone: "ice", meanTemp: -22, swing: 10, wet: 0.3, sandy: false },
-  lava: { zone: "hot_desert", meanTemp: 34, swing: 5, wet: 0.05, sandy: false },
+  ice: { zone: "ice", meanTemp: -22, swing: 10, wet: 0.3, sandy: false, exotic: "methane" },
+  lava: { zone: "hot_desert", meanTemp: 34, swing: 5, wet: 0.05, sandy: false, exotic: "ash" },
   barren: null,
   rust: { zone: "cold_desert", meanTemp: -8, swing: 14, wet: 0.05, sandy: true },
   gas_a: null,
   gas_b: null,
   gas_c: null,
-  toxic: { zone: "subtropical", meanTemp: 24, swing: 4, wet: 0.75, sandy: false },
+  toxic: { zone: "subtropical", meanTemp: 24, swing: 4, wet: 0.75, sandy: false, exotic: "acid" },
 });

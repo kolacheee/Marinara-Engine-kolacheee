@@ -132,6 +132,8 @@ interface Hd2dTownViewProps {
   partyInSpace?: boolean;
   /** The party is on an ice world (an ice-cap climate): its ground lies under snow all year. */
   partyIceWorld?: boolean;
+  /** (fork) What an alien sky's rain or snow is made of here: acid, ash or methane (world climate `exotic`). */
+  partyExotic?: "acid" | "ash" | "methane" | null;
   /** Weather drawn in the town (the player's weather effects setting). */
   weatherEffects?: boolean;
   handleRef?: MutableRefObject<OverworldClockHandle | null>;
@@ -412,6 +414,13 @@ function readPartyWithin(chatId: string): PartyWithin | null {
     : null;
 }
 
+/** The weathers an alien sky changes, by what falls there (labels game.combat.weather.exotic.*). */
+const EXOTIC_KINDS: Record<string, readonly string[]> = {
+  acid: ["rain", "heavy_rain", "storm"],
+  ash: ["rain", "heavy_rain", "storm"],
+  methane: ["snow", "blizzard"],
+};
+
 export function Hd2dTownView({
   chatId,
   game,
@@ -428,6 +437,7 @@ export function Hd2dTownView({
   partyWeather = null,
   partyInSpace = false,
   partyIceWorld = false,
+  partyExotic = null,
   weatherEffects = true,
   handleRef,
   onLeave,
@@ -629,6 +639,7 @@ export function Hd2dTownView({
     town,
     spots,
     sceneWeather,
+    partyExotic,
     partySheets,
     locked: overworld?.locked,
     sendTurn: onSendTurn,
@@ -648,6 +659,7 @@ export function Hd2dTownView({
     town,
     spots,
     sceneWeather,
+    partyExotic,
     partySheets,
     locked: overworld?.locked,
     sendTurn: onSendTurn,
@@ -964,6 +976,7 @@ export function Hd2dTownView({
           below: under?.way ?? null,
           onBelow: (way) => goBelow.current(way),
           weather: live.current.sceneWeather,
+          exotic: live.current.partyExotic,
           clock: false,
           hq: !weakDevice(),
           kit: plainKit,
@@ -1346,8 +1359,8 @@ export function Hd2dTownView({
     apiRef.current?.setSiege(siege);
   }, [siege]);
   useEffect(() => {
-    apiRef.current?.setWeather(sceneWeather);
-  }, [sceneWeather]);
+    apiRef.current?.setWeather(sceneWeather, partyExotic);
+  }, [sceneWeather, partyExotic]);
   useEffect(() => {
     apiRef.current?.setPartySheets(partySheets);
   }, [partySheets, ready]);
@@ -1721,7 +1734,13 @@ export function Hd2dTownView({
       ? `⚔ ${t(besieged.streets ? "game.overworld.foughtForBy" : "game.overworld.besiegedBy", { side: besieged.by })}`
       : null,
     weather && !inside
-      ? t(partyInSpace && weather === "clear" ? "game.combat.weather.spaceCalm" : `game.combat.weather.type.${weather}`)
+      ? t(
+          partyInSpace && weather === "clear"
+            ? "game.combat.weather.spaceCalm"
+            : partyExotic && EXOTIC_KINDS[partyExotic]?.includes(weather)
+              ? `game.combat.weather.exotic.${partyExotic}.${weather}`
+              : `game.combat.weather.type.${weather}`,
+        )
       : null,
   ]
     .filter(Boolean)

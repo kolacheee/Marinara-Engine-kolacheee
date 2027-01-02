@@ -17134,8 +17134,10 @@ function GameSurfaceComponent({
                           (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
                           "space",
                         partyIceWorld:
-                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
-                          "ice",
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "ice",
+                        partyExotic:
+                          (chatMeta.gameWeather as { climate?: { exotic?: "acid" | "ash" | "methane" } } | undefined)?.climate
+                            ?.exotic ?? null,
                         weatherEffects: weatherEffectsEnabled,
                         // (Sonnet builder playtest, 2027-01-01: a world held at night lay in full daylight)
                         skyHour: heldHour ? parseFloat(heldHour) + Number(heldHour.slice(3)) / 60 : null,
@@ -17173,6 +17175,7 @@ function GameSurfaceComponent({
                               partyWeather={view.partyWeather}
                               partyInSpace={view.partyInSpace}
                               partyIceWorld={view.partyIceWorld}
+                              partyExotic={view.partyExotic}
                               weatherEffects={view.weatherEffects}
                               onLeave={() => setWorldView("overworld")}
                               onSendTurn={(text: string) => void handleSendGameTurn(text)}
