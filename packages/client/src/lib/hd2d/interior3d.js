@@ -892,7 +892,11 @@ function buildInterior0(pl, opt = {}) {
       box(.96, top, .94, mats.stone, CS.top[0] + .5, top / 2, cz, g); box(.96, .03, .94, T('stair_tread', { rough: .85, color: 0xd8ccb8 }), CS.top[0] + .5, top + .015, cz, g);
       const sun = new THREE.PointLight(day ? 0xfff0d8 : 0x8090c0, day ? 3.2 : .9, 4.5, 1.6); sun.position.set(CS.top[0] + .5, top + 1.1, Di - .2); g.add(sun);
       L.csteps = CS; }
-    if (kind === 'ground') { const st = box(Wi + 6, .1, 3, mat.cobble(), Wi / 2, -.07, Di + 1.5, g); st.castShadow = false;
+    // below deck on a ship (ship-deck.js): no street past the way out, but the ladder up to the deck in the passage's end
+    if (kind === 'ground' && pl.aboard) { const d = F.doors.find((q) => q.street); if (d) { const lx = d.x + .5, lz = Di + .45;
+      for (const sx of [-.32, .32]) box(.07, 2.4, .07, mats.wood, lx + sx, 1.1, lz + .25, g).rotation.x = -.2;
+      for (let r = 0; r < 7; r++) box(.6, .05, .06, mats.wood, lx, .2 + r * .32, lz + .45 - r * .065, g); } }
+    else if (kind === 'ground') { const st = box(Wi + 6, .1, 3, mat.cobble(), Wi / 2, -.07, Di + 1.5, g); st.castShadow = false;
       if (kind === 'ground') for (let x = 0; x < Wi; x++) if (!F.doors.some((d) => d.street && d.e === `h,${x},0`)) { /* plinth under the front wall */ box(1, .12, .3, mats.stone, x + .5, .03, Di + .2, g); } }
     // lights: a soft fill, a pool of daylight under each window (a shaft of it in the air), the fire's warm glow, candles at night
     const pale = opt.dress && (opt.dress.name === 'modern' || opt.dress.name === 'space');   // white rooms need less light, or a small one burns out

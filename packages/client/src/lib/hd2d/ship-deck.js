@@ -1,0 +1,75 @@
+// @ts-nocheck
+// Below deck on the company's ship (shared features/ships/interior.ts shipDeck): the deck is drawn like rooms a world
+// maker drew by hand (rooms-by-hand.js), built by the interior scene and walked the same way a house is (interior3d.js
+// makeWalk): WASD or a click to walk, the near walls cut low, and out by the ladder at the foot of the passage.
+import * as THREE from 'three';
+import { buildInterior, makeWalk } from './interior3d.js';
+import { planByHand } from './rooms-by-hand.js';
+import { kitModels } from './kits.js';
+import { preloadGLB, GLB_NAMES, HASGLB, hd2dAsset } from './models.js';
+import { assetPacksReady } from '../asset-packs.js';
+
+const DIRS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+
+/**
+ * Mounts the deck in `host`. `deck` is the shared ShipDeck, `kit` the setting's interior kit (kits.js interiorKitFor),
+ * `sheets` the party's walking sheets, `onRoom(index)` is told each room the party walks into, `onExit()` when it
+ * climbs the ladder. Returns { dispose }.
+ */
+export async function mountShipDeck(host, { deck, kit = null, sheets = null, onRoom, onExit } = {}) {
+  await assetPacksReady();
+  const wanted = kit ? kitModels(kit) : GLB_NAMES.filter((name) => !name.startsWith('kit_'));
+  await preloadGLB([...wanted].filter((name) => !HASGLB(name)));
+  const plan = planByHand(deck);
+  // the rooms by their ship names: the plan's cells run from the deck's first floor column and up from its last floor row
+  const x0 = Math.min(...deck.rooms.map((room) => room.x)), bottom = deck.height - 2;
+  const roomAt = (X, Y) => { const x = X + x0, y = bottom - Y, cell = y * deck.width + x;
+    for (let i = deck.rooms.length - 1; i >= 0; i--) { const q = deck.rooms[i]; if (q.cells ? q.cells.includes(cell) : x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) return i; } return -1; };
+  plan.aboard = true;
+  plan.zone = (f, X, Y) => { const i = roomAt(X, Y); return i >= 0 ? [deck.names[i], ''] : null; };
+  const I = buildInterior(plan, { kit, day: true, shadows: true });
+  const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    const rg = g.createRadialGradient(32, 32, 4, 32, 32, 32); rg.addColorStop(0, 'rgba(0,0,0,0.55)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c); })();
+  const tex = ['knight', 'mage', 'rogue', 'cleric'].map((name) => { const t = new THREE.TextureLoader().load(hd2dAsset('cx/spr/' + name + '.png')); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; });
+  const W = makeWalk(I, tex, { blob, sheets, day: true });
+  W.enter();
+
+  const renderer = new THREE.WebGLRenderer({ antialias: false });
+  renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  Object.assign(renderer.domElement.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', outline: 'none' });
+  renderer.domElement.tabIndex = 0;
+  host.prepend(renderer.domElement);
+  setTimeout(() => renderer.domElement.focus({ preventScroll: true }), 0);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  const zEff = 1.1;
+  const size = () => { const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  size();
+  const resize = new ResizeObserver(size); resize.observe(host);
+
+  const keys = new Set();
+  const down = (e) => { if (W.press(e.code)) { e.preventDefault(); return; } if (DIRS[e.code]) { keys.add(e.code); e.preventDefault(); } };
+  const up = (e) => keys.delete(e.code);
+  const blur = () => keys.clear();
+  renderer.domElement.addEventListener('keydown', down); renderer.domElement.addEventListener('keyup', up); renderer.domElement.addEventListener('blur', blur);
+  // a click on the floor walks there
+  const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
+  const click = (e) => { const r = renderer.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
+    if (ray.ray.intersectPlane(ground, hit)) W.walkTo(Math.floor(hit.x), Math.floor(I.Di - hit.z)); renderer.domElement.focus({ preventScroll: true }); };
+  renderer.domElement.addEventListener('pointerdown', click);
+
+  let last = performance.now(), frame = 0, gone = false, room = -2, first = true;
+  const loop = (now) => { if (gone) return; frame = requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
+    W.tick(dt, [vx, vy]);
+    const at = roomAt(Math.floor(W.lead.pos.x), Math.floor(I.Di - W.lead.pos.y)); if (at !== room) { room = at; onRoom?.(at); }
+    cam.position.lerp(W.camGoal(zEff), first ? 1 : Math.min(1, dt * 5)); first = false; W.lookAt(cam, zEff);
+    renderer.render(I.scene, cam);
+    if (W.exited) { gone = true; onExit?.(); } };
+  frame = requestAnimationFrame(loop);
+
+  return {
+    dispose() { gone = true; cancelAnimationFrame(frame); resize.disconnect(); renderer.domElement.removeEventListener('keydown', down); renderer.domElement.removeEventListener('keyup', up);
+      renderer.domElement.removeEventListener('blur', blur); renderer.domElement.removeEventListener('pointerdown', click); W.dispose(); renderer.dispose(); renderer.domElement.remove(); },
+  };
+}

@@ -1,0 +1,119 @@
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
+import { worldKitArtFamily } from "@marinara-engine/shared";
+import { useChat } from "../../../hooks/use-chats";
+import { useGameBerths } from "../../../hooks/use-game-berths";
+import type { GameShipView } from "../../../hooks/use-game-ships";
+import { usePartyWalkers } from "../PartySpriteArt";
+
+const ASSETS = "/hd2d/assets/";
+
+/**
+ * Below deck on one of the company's ships (shared ships/interior.ts shipDeck), walked like a building's rooms:
+ * WASD or a click to walk, and up the ladder at the foot of the passage, or the button, to come back. The room the
+ * party stands in is named, with who sleeps there (the Beds tab's assignment).
+ */
+export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: GameShipView; onClose: () => void }) {
+  const { t } = useTranslation();
+  const hostRef = useRef<HTMLDivElement>(null);
+  const { data: chat } = useChat(chatId);
+  const { data: beds } = useGameBerths(chatId);
+  const sheets = usePartyWalkers() ?? null;
+  const [room, setRoom] = useState(-1);
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const kit = (chat?.metadata as Record<string, unknown> | undefined)?.gameWorldKit as
+    { id: string; family?: string } | undefined;
+  const kitKey = kit ? `${kit.id}:${kit.family ?? ""}` : "";
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let gone = false;
+    let scene: { dispose(): void } | null = null;
+    setState("loading");
+    void (async () => {
+      try {
+        (globalThis as { HD2D_ASSETS?: string }).HD2D_ASSETS = ASSETS;
+        const [{ mountShipDeck }, { interiorKitFor }] = await Promise.all([
+          import("../../../lib/hd2d/ship-deck.js"),
+          import("../../../lib/hd2d/kits.js"),
+        ]);
+        if (gone) return;
+        const made = await mountShipDeck(host, {
+          deck: ship.deck,
+          kit: interiorKitFor(worldKitArtFamily(kit), kit?.id),
+          sheets,
+          onRoom: (index) => setRoom(index),
+          onExit: () => closeRef.current(),
+        });
+        if (gone) made.dispose();
+        else {
+          scene = made;
+          setState("ready");
+        }
+      } catch {
+        if (!gone) setState("failed");
+      }
+    })();
+    return () => {
+      gone = true;
+      scene?.dispose();
+    };
+    // the deck is built once for the ship and the setting; the party's sheets are read when it is built
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ship.id, JSON.stringify(ship.deck), kitKey]);
+
+  // Escape climbs back on deck, before the game menu hears it
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      closeRef.current();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, []);
+
+  const berth = room >= 0 ? ship.deck.berths[room] : null;
+  const sleepers = berth
+    ? (beds?.lodgings
+        .find((lodging) => lodging.id === `ship:${ship.id}`)
+        ?.spaces.flatMap((space) => space.rooms)
+        .find((each) => each.id === berth)?.sleepers ?? [])
+    : [];
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("game.ships.deck.title", { ship: ship.called })}
+      className="fixed inset-0 z-[80] bg-black"
+    >
+      <div ref={hostRef} className="absolute inset-0" />
+      <div className="gm-skin pointer-events-none absolute left-3 top-3 max-w-[min(32rem,90vw)] rounded border border-white/20 bg-black/70 px-3 py-2 text-white">
+        <p className="font-semibold">{t("game.ships.deck.title", { ship: ship.called })}</p>
+        {room >= 0 ? <p>{ship.deck.names[room]}</p> : null}
+        {berth ? (
+          <p className="text-sm opacity-80">
+            {sleepers.length
+              ? t("game.ships.deck.sleepers", { names: sleepers.join(", ") })
+              : t("game.ships.deck.empty")}
+          </p>
+        ) : null}
+        {state === "loading" ? <p role="status">{t("game.ships.deck.loading")}</p> : null}
+        {state === "failed" ? <p role="alert">{t("game.ships.deck.failed")}</p> : null}
+        <p className="text-xs opacity-70">{t("game.ships.deck.hint")}</p>
+      </div>
+      <div className="gm-skin absolute right-3 top-3">
+        <button type="button" className="gm-button" onClick={onClose}>
+          {t("game.ships.deck.up")}
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}

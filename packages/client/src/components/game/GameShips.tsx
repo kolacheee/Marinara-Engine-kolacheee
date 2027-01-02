@@ -1,11 +1,15 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useGameShips, type GameShipView } from "../../hooks/use-game-ships";
+
+const GameShipDeck = lazy(() => import("./ships/GameShipDeck").then((m) => ({ default: m.GameShipDeck })));
 
 /** The company's ships: what each is, the hull it has left, naming one, and selling one at a port it sails to. */
 export function GameShips({ chatId }: { chatId: string }) {
   const { t } = useTranslation();
   const { data, error, isPending, change } = useGameShips(chatId);
+  const [below, setBelow] = useState<string | null>(null);
+  const belowShip = data?.ships.find((ship) => ship.id === below);
   if (isPending) return <p role="status">{t("game.ships.loading")}</p>;
   if (error || !data) return <p role="alert">{t("game.ships.failed")}</p>;
   if (!data.ships.length) return <p className="gm-muted">{t("game.ships.none")}</p>;
@@ -23,10 +27,16 @@ export function GameShips({ chatId }: { chatId: string }) {
           onRepair={() => change.mutate({ action: "repair", shipId: ship.id })}
           onYard={() => change.mutate({ action: "yard", shipId: ship.id })}
           onBuild={(upgrade) => change.mutate({ action: "build", shipId: ship.id, upgrade })}
+          onBelow={() => setBelow(ship.id)}
           fighting={data.reason === "combat"}
         />
       ))}
       {!data.port ? <p className="gm-muted">{t("game.ships.sellWhere")}</p> : null}
+      {belowShip ? (
+        <Suspense fallback={null}>
+          <GameShipDeck chatId={chatId} ship={belowShip} onClose={() => setBelow(null)} />
+        </Suspense>
+      ) : null}
       <div className="gm-propcard">
         <h3>{t("game.ships.research.title")}</h3>
         <p className="gm-muted">{t("game.ships.research.hint")}</p>
@@ -61,6 +71,7 @@ function Ship({
   onRepair,
   onYard,
   onBuild,
+  onBelow,
   fighting,
 }: {
   ship: GameShipView;
@@ -71,6 +82,7 @@ function Ship({
   onRepair: () => void;
   onYard: () => void;
   onBuild: (upgrade: string) => void;
+  onBelow: () => void;
   fighting: boolean;
 }) {
   const { t } = useTranslation();
@@ -101,6 +113,11 @@ function Ship({
         })}
       </p>
       <p className="gm-muted">{t("game.ships.noRegen")}</p>
+      <p>
+        <button type="button" className="gm-button is-small" onClick={onBelow}>
+          {t("game.ships.below")}
+        </button>
+      </p>
       {ship.hull < ship.maxHull || ship.down.length ? (
         <div className="gm-proprow">
           <span>{t("game.ships.mendsHeld", { item: ship.mends, count: ship.mendsHeld })}</span>

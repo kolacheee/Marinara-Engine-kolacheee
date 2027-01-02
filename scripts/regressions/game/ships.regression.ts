@@ -3,6 +3,10 @@
 // and sells for what it is worth in the shape it is in.
 import assert from "node:assert/strict";
 import {
+  SHIP_LINES,
+  shipDeck,
+  shipHullClasses,
+  worldInteriorOpen,
   companyLodgings,
   gameBondKey,
   gameCampSize,
@@ -413,6 +417,31 @@ assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[ves
   const after = lodgingsNights(meta, {}, 3, "Me");
   assert.equal(after.book.me, undefined, "the player has no loyalty");
   assert.ok(after.book.bo!.value < 50 && after.book.cy!.value < 50, "a shared hotbed with a rival costs loyalty");
+}
+
+// the deck below (the owner 2027-01-01: ships have interiors like buildings): every hull class has one that can be
+// walked, with a bed for every berth and the cabins named as the Beds tab names them
+{
+  for (const line of SHIP_LINES)
+    for (const hull of shipHullClasses(line)) {
+      const ship: GameShip = { id: "d", item: hull.label, name: "", hullClass: hull.id, hull: hull.hull };
+      const deck = shipDeck(ship);
+      assert.ok(worldInteriorOpen(deck), `${hull.id}: every floor cell is reached`);
+      const beds = deck.furniture.reduce((n, p) => n + (p.kind === "bed_bunk" ? 1 : p.kind === "bed" ? 0.5 : 0), 0);
+      const sleep = shipSleepSpace(ship);
+      assert.equal(
+        beds,
+        sleep.rooms.reduce((n, room) => n + room.beds, 0),
+        `${hull.id}: a bed per berth`,
+      );
+      for (const room of sleep.rooms) assert.ok(deck.berths.includes(room.id), `${hull.id}: ${room.id} has a cabin`);
+      assert.equal(deck.names.length, deck.rooms.length);
+      assert.ok(deck.width <= 32, `${hull.id}: ${deck.width} wide`);
+    }
+  // extra berths built in add bunks below
+  const brig: GameShip = { id: "b", item: "Brig", name: "", hullClass: "sail.brig", hull: 80 };
+  const count = (ship: GameShip) => shipDeck(ship).furniture.filter((p) => p.kind.startsWith("bed")).length;
+  assert.ok(count({ ...brig, upgrades: { berths: 1 } }) > count(brig));
 }
 
 console.log("ships regression passed");

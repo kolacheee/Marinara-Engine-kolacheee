@@ -5,6 +5,7 @@ import {
   SHIP_UPGRADE_IDS,
   SHIP_UPGRADES,
   SHIP_UPGRADE_RESEARCH_AHEAD,
+  shipDeck,
   shipSlotsFree,
   shipUpgradeBuild,
   shipUpgradeName,
@@ -176,6 +177,8 @@ export function createGameShips(db: DB) {
           ...(sell !== null && money ? { sell, sellSaid: worldHomeSaid(sell, money.family) } : {}),
           ...(yard !== null && money ? { yard, yardSaid: worldHomeSaid(yard, money.family) } : {}),
           slotsFree: shipSlotsFree(ship),
+          // the deck below, walked like a building's rooms (shared ships/interior.ts)
+          deck: shipDeck(ship),
           upgrades: SHIP_UPGRADE_IDS.map((id) => {
             const plan = shipUpgradeBuild(ship, id, researched);
             return {

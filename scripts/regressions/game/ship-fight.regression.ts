@@ -129,6 +129,8 @@ try {
   assert.ok(noPort instanceof GameRouteRefusal && /port/.test(JSON.stringify(noPort.body)));
   const shown = (await shipsService.view(third)) as { research: Array<{ id: string; known: boolean }> };
   assert.equal(shown.research.length, 7);
+  const deckShown = (await shipsService.view(third)) as { ships: Array<{ deck: { names: string[] } }> };
+  assert.ok(deckShown.ships[0]!.deck.names.includes("Captain's cabin"));
 
   // Beds aboard: the server shows who sleeps where, moves one person and places everybody automatically.
   const { createGameBerths } = await import("../../../packages/server/src/services/game/game-berths.service.js");
