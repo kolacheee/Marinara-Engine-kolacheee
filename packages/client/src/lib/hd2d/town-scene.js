@@ -2886,6 +2886,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
       const pl = PL.find((q) => q.hid === id); for (const q of [...here, ...due]) if (q.brief) q.doing = pl?.kind === 'shop' ? 'shopping' : pl?.kind === 'inn' ? 'tavern' : pl?.kind === 'temple' ? 'pray' : 'visit';
       if (pl?.kind === 'school' || pl?.kind === 'temple') { const pupils = here.filter((q) => q.doing === 'lessons'), clerk = here.find((q) => q.staff); if (clerk && pupils.length) clerk.doing = 'lessons'; }
       return { here, due }; };
+    // whose furniture stands in a building: the household's own people, the keeper's in a shop or an inn, and in a hall of
+    // the whole town the people most of it is
+    const peopleOf = (h) => { if (!F3 || !h) return null; const id = placeId(h), lives = [], runs = []; for (let i = 0; i < n; i++) { if (PL[P_home[i]]?.hid === id) lives.push(i); if (PL[P_work[i]]?.hid === id && (P_job[i] === 'keeper' || P_job[i] === 'tavern' || P_job[i] === 'clerk')) runs.push(i); }
+      const of = runs.length ? runs : lives; if (of.length) return F3.race(of[0]);
+      const all = opts.people?.races; return all?.length && (opts.people.share ?? 0) > .5 ? all[[...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, seed | 0) % all.length] : null; };
     // the customers of one of the party's own businesses (they keep no rounds of their own there): townsfolk who are out
     // and about, the same ones each visit of a day, with the business's hired hands behind the counter
     const visitors = (h, count, doing, hands = 0) => { if (!F3 || !(count + hands)) return null; const key = [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, seed | 0), here = [], used = new Set();
@@ -2894,7 +2899,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       for (let k = 0; k < count; k++) { const i = pickOne(hands + k); if (i >= 0) here.push({ i, who: F3.who(i), seed: seed * 977 + i, kid: false, job: P_job[i], doing, staff: false, lives: false, brief: false }); }
       return { here, due: [] }; };
     const stats = () => { const o = {}; for (let i = 0; i < n; i++) { const k = (plan[i]?.doing ?? '?') + (st[i] === ST_IN ? '' : st[i] === ST_WALK ? ':walk' : ':out'); o[k] = (o[k] ?? 0) + 1; } return o; };
-    return { troubleAt, inside, visitors, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
+    return { troubleAt, inside, visitors, peopleOf, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
   })();
   // a scavenging party pinned down in the ruins: a few of the dead close round it, between it and whoever comes to help
   if (HOLD && !ED && !opts.mood && crowd.troubleAt) { const [tx, ty] = crowd.troubleAt, r2 = rngOf(seed * 613 + (S.dayNo ?? 0));
@@ -3731,6 +3736,7 @@ function enterHouse(h, o = {}) {
     if (pl && kept?.length) restore(pl, kept); else if (pl && h.owned && !hand) styleBedrooms(pl, company.rooms.get(doorKey(h))?.sleepers); }   // members' own rooms, dressed to their taste (room-flair.js)
   if (pl && opts.kit && !v && !hand) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   if (pl && !hand && XK?.name === 'fallen') lootPlan(pl, [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1));   // a fallen town's rooms are picked over
+  if (pl && !hand) { pl.people = world.crowd?.peopleOf?.(h) ?? null; pl.seed ??= [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) >>> 1; }   // a dwarf's home has dwarven furniture (peoples-pieces.js)
   // the doors inside: locked ones by what lies behind them, never in the party's own place or a place it lodges; a lock once
   // picked and a door left open stay so while the town is loaded
   const dk = doorKey(h), unlocked = DOOR_STATE.get(dk) ?? new Set(); DOOR_STATE.set(dk, unlocked);

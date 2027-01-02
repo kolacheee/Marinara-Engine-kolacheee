@@ -651,21 +651,23 @@ function inKit(K, fn) {
 }
 /** Run `fn` with a people's own furniture over whichever set is in use (peoples-pieces.js): a dwarf's home in a human town,
  *  an elf's in a wuxia city. What their style has no piece for keeps its shape and takes their timber and cloth. */
+let FOLKNOW = null;
 function inPeople(people, seed, fn) {
   const K = people ? FOLKS.kitFor(people, seed, KITN) : null; if (!K) return fn();
-  const keepB = {}, keepM = {}, keepP = PALNOW, t = K.tint;
+  const keepF = FOLKNOW; FOLKNOW = K; const keepB = {}, keepM = {}, keepP = PALNOW, t = K.tint;
   for (const [k, f] of Object.entries(K.build)) { keepB[k] = BUILD[k]; BUILD[k] = f; }
   if (t && !TO) { for (const k of ['wood', 'dark', 'red', 'teal']) keepM[k] = mat[k]; Object.assign(mat, { wood: () => tone('wood', t.wood, .75), dark: () => tone('wood', t.dark, .8), red: () => tone('cloth_linen', t.red, 1), teal: () => tone('cloth_linen', t.teal, 1) });
     if (PALNOW) PALNOW = { ...PALNOW, wood: t.wood, dark: t.dark, cloth: [t.red, t.teal, ...PALNOW.cloth.slice(2)] }; }
-  try { return fn(); } finally { PALNOW = keepP; Object.assign(mat, keepM); for (const k of Object.keys(keepB)) { if (keepB[k]) BUILD[k] = keepB[k]; else delete BUILD[k]; } }
+  try { return fn(); } finally { FOLKNOW = keepF; PALNOW = keepP; Object.assign(mat, keepM); for (const k of Object.keys(keepB)) { if (keepB[k]) BUILD[k] = keepB[k]; else delete BUILD[k]; } }
 }
 const pieceKits = {};
 /** One piece of a setting's household furniture (kit null: the medieval house's), w x d cells, front facing +z, for a
- *  room another scene draws (dungeon3d's manors, keeps and temples; a company's stations). `rnd` picks its colours. */
+ *  room another scene draws (dungeon3d's manors, keeps and temples; a company's stations). `o.people` and `o.seed` give a
+ *  people's own piece, in one of their ways of making it. `rnd` picks its colours. */
 export function furniturePiece(kit, type, w, d, o = {}, rnd = null) {
   const K = kit ? (pieceKits[kit + (kitPeriod() || '')] ??= makeKit(kit, { box, cyl, flame, build, fitTo, SZ })) : null, keep = Math.random;
   if (rnd) Math.random = rnd;
-  try { const make = () => standIn('furniture', type, kit || 'medieval', BUILD[type]?.(w, d, { forms: true, p: {}, ...o }) || null); return K ? inKit(K, make) : make(); } finally { Math.random = keep; }
+  try { const make = () => standIn('furniture', type, kit || 'medieval', ((o.people && FOLKS.kitFor(o.people, o.seed ?? 1, kit)?.build[type]) || BUILD[type])?.(w, d, { forms: true, p: {}, ...o }) || null); return K ? inKit(K, make) : make(); } finally { Math.random = keep; }
 }
 // the plain shelf and table that show a small shop's own wares in the settings whose shelves hold books (venues.js tradeshop)
 const GOODS_ON = { shelf: BUILD.shelf, table: BUILD.table };
@@ -692,7 +694,7 @@ function buildInteriorCore(pl, opt = {}) {
   const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null, ladderStyle = opt.ladder || null;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050404);
   const levels = new Map(), mats = { stained: TO && TO.stained ? TO.stained() : (() => { const m = M('stained', { rough: .3 }).clone(); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = .55; return m; })(), lime: mat.lime(), dress: T('ashlar', { rough: .9, color: 0xf2ead8 }), dressCap: plain(0xa89c88, { rough: .9 }), plaster: mat.plaster(), plasterLow: mat.plasterLow(), beam: mat.beam(), cap: mat.cap(), stone: mat.stoneBig(), fence: mat.fence(), wood: mat.wood(), iron: mat.iron(), glass: mat.glass(), wains: mat.wains() };
-  const dress = makeDressing({ box, cyl, plain, mat, flame, furn: FURN, SH, tileWhite: splash, pal: () => PALNOW || (opt.dress && opt.dress.bpal) || null, aboard: pl.aboard || null }, opt.dress || null), hs = [...String(pl.H && pl.H.id || 0) + (pl.seed || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000003 * 31 + Wi * 7 + Di; SEEDNOW = hs;
+  const dress = makeDressing({ box, cyl, plain, mat, flame, furn: FURN, SH, tileWhite: splash, pal: () => PALNOW || (opt.dress && opt.dress.bpal) || null, aboard: pl.aboard || null, people: FOLKNOW }, opt.dress || null), hs = [...String(pl.H && pl.H.id || 0) + (pl.seed || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000003 * 31 + Wi * 7 + Di; SEEDNOW = hs;
   const coreKind = (S) => (S && S.kind) || (pl.core && pl.core.kind) || 'ladder';
   const oneKind = (k) => k === 'winder' || k === 'spiral' || k === 'newel' ? (stairStyle || k) : k === 'ladder' && ladderStyle ? ladderStyle : k;   // a kit's houses may climb to the loft by a stair, not a ladder
   const FLOORS = { pave: () => T('pave', { rough: .95, color: 0xe8e0d4 }), tiles: () => encaustic(), boards: () => mat.boards(), floor: () => mat.floor(), earth: () => mat.earth(), yard: () => mat.yardE(),
@@ -897,7 +899,7 @@ function buildInteriorCore(pl, opt = {}) {
     // a seat beside a table belongs to it: it turns to face the table and is drawn pushed in, partly under the top, instead of a
     // whole cell away facing wherever the plan left it (owner 2026-12-30: chairs strangely placed in the teahouse)
     const TUCK = tuckSeats(F.props);
-    for (const p of F.props) { const fn = BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const tk = TUCK.get(p); const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
+    for (const p of F.props) { const fn = (p.people && FOLKS.kitFor(p.people, p.style ?? pl.seed ?? 1, KITN)?.build[p.type]) || BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const tk = TUCK.get(p); const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
       const m = pl.venue === 'tradeshop' && p.goods && KITN && KITN !== 'medieval' && (p.type === 'shelf' || p.type === 'table') ? GOODS_ON[p.type](fw, fd, { goods: p.goods, forms: false }) : standIn('furniture', p.type, KITN || 'medieval', fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p })); if (!m) continue;
       const wx = p.x + p.w / 2 + (tk ? tk.dx : 0), wz = Di - (p.y + off + p.h / 2 + (tk ? tk.dy : 0));
       m.position.set(wx, 0, wz); m.rotation.y = [0, Math.PI / 2, Math.PI, -Math.PI / 2][tk && (p.w === 1 && p.h === 1) ? tk.rot : p.rot] || 0;

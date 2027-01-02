@@ -45,6 +45,8 @@ export function townFolk(list, { q = .3, set, people, seed = 1, tools, guards, t
     group: C.group,
     tall: (i) => who[i].tall,
     who: (i) => who[i],
+    /** the people they belong to ('dwarf', 'foxfolk'), null for a human */
+    race: (i) => race[i] ?? null,
     get shown() { return C.shown; },
     begin(cam) { C.begin(); seen = null; if (cam && C.group.parent) { cam.updateMatrixWorld(); C.group.updateWorldMatrix(true, false); box.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(C.group.matrixWorld)); seen = box; } },
     /** look: a point they turn to while they stand; act: what they do there and the seat they do it on (pastimes.js) */

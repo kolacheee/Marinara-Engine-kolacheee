@@ -18,6 +18,7 @@ export const STYLE_OF = {
   dwarf: 'dwarf', elf: 'elf', shadowfolk: 'shadow', halfling: 'halfling', gnome: 'gnome', giantkin: 'giant', troll: 'giant', minotaur: 'giant', orc: 'orc', oni: 'orc', goblin: 'goblin', mutant: 'goblin',
   tiefling: 'infernal', demon: 'infernal', celestial: 'celestial', fae: 'grove', fairy: 'grove', dryad: 'grove', treefolk: 'grove', fungal: 'fungal', vampire: 'crypt', undead: 'crypt',
   catfolk: 'den', foxfolk: 'den', wolfkin: 'den', rabbitfolk: 'den', mousefolk: 'den', beastfolk: 'den', satyr: 'den', centaur: 'den', birdfolk: 'nest',
+  cowfolk: 'den', batfolk: 'den', unicornfolk: 'grove', nosferatu: 'crypt', drider: 'shadow', cyclopean: 'giant', avian: 'nest', amphibian: 'tidal', sharkfolk: 'tidal', reptilian: 'scaled', mothfolk: 'hive', antennaed: 'grey', ridged: 'grey', headtailed: 'grey', threeeyed: 'grey',
   merfolk: 'tidal', aquatic: 'tidal', frogfolk: 'tidal', turtlefolk: 'tidal', cephalopod: 'tidal', ooze: 'tidal', lizardfolk: 'scaled', dragonborn: 'scaled', kobold: 'scaled', naga: 'scaled',
   elemental: 'crystal', crystalline: 'crystal', construct: 'machine', android: 'machine', robot: 'machine', grey: 'grey', insectoid: 'hive',
 };
@@ -25,10 +26,12 @@ export const STYLE_OF = {
 const WORDS = [[/drow|dark[ -]el(?:f|ves)|shadow[ -]?(?:folk|elf|elves|kin)/, 'shadow'], [/dwar(?:f|ves)|duergar/, 'dwarf'], [/\bel(?:f|ves|ven|vish)\b|half-?el/, 'elf'], [/halfling|hobbit/, 'halfling'], [/gnom/, 'gnome'], [/\borc|half-?orc|\boni\b|ogre/, 'orc'], [/troll|giant|goliath|minotaur/, 'giant'], [/kobold|lizard|dragonborn|naga|reptil|saurian/, 'scaled'], [/goblin|mutant/, 'goblin'],
   [/tiefling|demon|devil|infernal/, 'infernal'], [/celestial|angel|aasimar/, 'celestial'], [/fung|mushroom|myconid/, 'fungal'], [/\bfae|\bfey|fair(?:y|ies)|dryad|treefolk|treant/, 'grove'], [/vampir|undead|skelet|ghoul|revenant/, 'crypt'], [/bird|aarakocra|kenku|tengu|harpy/, 'nest'], [/mer(?:folk|maid|man)|aquatic|triton|frog|turtle|tortle|cephalopod|ooze|slime|fish/, 'tidal'],
   [/(?:cat|fox|wolf|rabbit|mouse|rat|beast|bear|dog)(?:folk|kin)|tabaxi|satyr|faun|centaur|kitsune|neko/, 'den'], [/crystal|elemental|genasi/, 'crystal'], [/construct|android|robot|warforged|automaton|synth/, 'machine'], [/\bgr[ea]ys?\b/, 'grey'], [/insect|thri-?kreen|hive|mantis/, 'hive']];
-export const styleOfPeople = (who) => { const s = String(who || '').trim().toLowerCase(); return STYLE_OF[s] || WORDS.find(([re]) => re.test(s))?.[1] || null; };
+/** The beast peoples of an all-animal world come as 'beastfolk:owl': those that fly, swim or crawl keep house otherwise. */
+const BEASTS = [[/owl|hawk|eagle|crow|raven|bird|duck|goose|hen|rooster|parrot|penguin|sparrow|swan|heron|gull|vulture/, 'nest'], [/frog|toad|turtle|tortoise|fish|shark|otter|seal|whale|dolphin|octopus|crab|axolotl|newt/, 'tidal'], [/lizard|snake|croc|gator|gecko|chameleon|iguana/, 'scaled'], [/bee|ant\b|moth|beetle|butterfly|wasp|mantis/, 'hive']];
+export const styleOfPeople = (who) => { const [s, beast] = String(who || '').trim().toLowerCase().split(':'); if (beast) return BEASTS.find(([re]) => re.test(beast))?.[1] || 'den'; return STYLE_OF[s] || WORDS.find(([re]) => re.test(s))?.[1] || null; };
 /** Peoples at home in the age of machines: their whole household is theirs there too. The rest, in a modern city or a
  *  station, buy what everyone buys and keep a few pieces of their own. */
-const OF_TODAY = new Set(['machine', 'grey', 'hive', 'crystal']);
+const OF_TODAY = new Set(['machine', 'grey', 'hive', 'crystal']), OFF_WORLD = new Set(['aquatic', 'avian', 'amphibian', 'cephalopod', 'reptilian']);   // (an alien's quarters in a starport are their own)
 const HEIRLOOMS = ['chest', 'coffer', 'settle', 'hanging', 'candlestand', 'greatbed', 'rug'];
 const LATE = new Set(['modern', 'twenties', 'cyber', 'space', 'scrap']);
 
@@ -62,7 +65,7 @@ export function peoplesPieces(h) {
       const t = X.bedding(c, BW - .08, L - .16, y, S.cover ? S.cover(c, big) : {}); if (S.onBed) S.onBed(c, BW, L, t, big); if (big && S.canopy) S.canopy(c, BW, L); },
     table: (c, tall) => { const { W, M, S, w, d, o } = c, L = w * .92, D = d * .68, y = S.tableY ?? .72; S.top(c, L, D, y); if (S.base) S.base(c, L, D, y, 'table'); else for (const s of [-1, 1]) for (const q of [-1, 1]) S.leg(c, s * (L / 2 - .12), q * (D / 2 - .09), y);
       const top = y + (S.thick ?? .07); if (o?.goods) c.wares = [o.goods, L - .3, D * .8, top, 0, 1]; else S.laid ? S.laid(c, L, D, top) : laid(c, L, D, top);
-      if (!o || o.forms !== false) for (const s of [-1, 1]) W.at(0, 0, s * (d / 2 + .02), null, () => bench(c, w * .74)); },
+      if (!o || o.forms !== false) for (const s of [-1, 1]) W.at(0, 0, s * (D / 2 + .1), null, () => bench(c, w * .74)); },
     chair: (c) => { const { W, M, S, o } = c, k = o?.big ? 1.12 : 1, y = S.seat ?? .46, sw = .5 * k; if (S.base && S.seatBase) S.seatBase(c, sw, y); else for (const s of [-1, 1]) for (const q of [-1, 1]) S.leg(c, s * (sw / 2 - .04), q * .19, y, 'chair');
       (S.pan || pan)(c, sw, .46, y); W.at(0, 0, -.2, null, () => S.back(c, sw, (S.chairH ?? 1.06) * k, 'chair')); if (S.arms) S.arms(c, sw, y, k); },
     stool: (c) => { const { S } = c, y = S.seat ?? .46; if (S.stool) return S.stool(c); for (const [x, z] of [[-.13, -.12], [.13, -.12], [-.13, .12], [.13, .12]]) S.leg(c, x, z, y, 'chair'); (S.pan || pan)(c, .4, .38, y); },
@@ -92,12 +95,23 @@ export function peoplesPieces(h) {
   const NAMES = { bed: ['bed'], greatbed: ['bed', 1], kingbed: ['bed', 1], table: ['table'], longtable: ['table', 1], hightable: ['table', 1], chair: ['chair'], stool: ['stool'], settle: ['settle'], form: ['form'], chest: ['chest'], coffer: ['chest'], cupboard: ['cupboard'], shelf: ['shelf'], dresser: ['dresser'], sideboard: ['sideboard'], desk: ['desk'], candlestand: ['lamp'], hanging: ['hanging'], rug: ['rug'] };
   /** One maker of a style: `v` is the household's variant. */
   const maker = (style, name, v) => { const S = STYLES[style], own = S.own?.[name], [gen, arg] = NAMES[name] || [name]; if (!own && !G[gen]) return null;
-    return (w, d, o = {}) => { const g = new THREE.Group(), W = forge(g), p = o.p || {}, k = Math.abs(((p.x || 0) * 7 + (p.y || 0) * 13 + (p.w || 0)) | 0), c = { g, W, w, d, o, k, v, S: S.__proto__ === S0 ? S : Object.setPrototypeOf(S, S0), r: dice(k * 31 + v * 7 + 1) }; c.M = S.mats(v); if (p.cover != null) c.M = { ...c.M, c1: X.cloth(p.cover) };
-      const s = (own || S.own?.[gen] || G[gen])(c, arg); W.done(); if (c.wares) { const [goods, L, D, y, z, q] = c.wares; h.wares(goods, L, D, y, z, g, q); } for (const [goods, L, D, y, z, q] of c.more || []) h.wares(goods, L, D, y, z, g, q); if (s?.scale) g.scale.setScalar(s.scale); return g; }; };
+    return (w, d, o = {}) => { const g = o.g || new THREE.Group(), W = o.W || forge(g), p = o.p || {}, k = Math.abs(((p.x || 0) * 7 + (p.y || 0) * 13 + (p.w || 0)) | 0), c = { g, W, w, d, o, k, v, S: S.__proto__ === S0 ? S : Object.setPrototypeOf(S, S0), r: dice(k * 31 + v * 7 + 1) }; c.M = o.mats ? { ...S.mats(v), ...o.mats } : S.mats(v); if (p.cover != null) c.M = { ...c.M, c1: X.cloth(p.cover) };
+      const s = (own || S.own?.[gen] || G[gen])(c, arg); if (!o.W) W.done(); if (c.wares) { const [goods, L, D, y, z, q] = c.wares; h.wares(goods, L, D, y, z, g, q); } for (const [goods, L, D, y, z, q] of c.more || []) h.wares(goods, L, D, y, z, g, q); if (s?.scale) g.scale.setScalar(s.scale); return g; }; };
+  // what a people hangs on its walls (dressing.js): a wide cloth, a banner, their sign, a shelf of their things; the wall is at z 0
+  const onWall = (style, v) => { const S = STYLES[style]; if (S.__proto__ !== S0) Object.setPrototypeOf(S, S0);
+    const put = (fn) => (g, k = 0) => { const W = forge(g), c = { g, W, k, v: v + k, S, M: S.mats(v), w: 1, d: 1, r: dice(k * 31 + v * 7 + 1), o: {} }; fn(c); W.done(); };
+    const plaque = ({ W, M }, x, y, r) => W.cyl(M.a, r, r, .035, x, y, 0, 8, [PI / 2, PI / 8, 0]).ring(M.t, r * .94, .014, x, y, .036, [0, 0, 0], 20);
+    return {
+      cloth: put((c) => { const { W, M, k } = c; W.rod(M.t, [-.8, 2.12, .06], [.8, 2.12, .06], .02, 7); for (const s of [-1, 1]) W.ball(M.t, .04, s * .8, 2.12, .06, undefined, 8); const [f, b] = k % 2 ? [M.c2, M.c1] : [M.c1, M.c2];
+        W.box(f, 1.46, .98, .02, 0, 1.12, .05, 0, .004); for (const y of [1.16, 1.96]) W.box(b, 1.46, .09, .008, 0, y, .061, 0, 0); for (let i = 0; i < 12; i++) W.box(b, .05, .07, .012, -.67 + i * .122, 1.06, .05, 0, 0); for (const i of [-1, 0, 1]) motif(W, i ? b : M.t, S.sign(c, i + 1), i * .46, 1.61, .07, i ? .3 : .4); }),
+      banner: put((c) => { const { W, M, k } = c; if (S.banner) { W.rod(M.t, [-.34, 2.08, .05], [.34, 2.08, .05], .018, 7); W.at(0, .1, 0, null, () => S.banner(c, 0, .5, .05, k % 2 ? M.c2 : M.c1, k)); return; } const f = k % 2 ? M.c2 : M.c1, b = k % 2 ? M.c1 : M.c2; W.rod(M.t, [-.32, 2.14, .06], [.32, 2.14, .06], .018, 7); slab(W, f, [[-.25, .2], [0, 0], [.25, .2], [.25, 1], [-.25, 1]], .018, 0, 1.12, .045, undefined, .003); for (const s of [-1, 1]) W.box(b, .035, .76, .006, s * .2, 1.34, .068, 0, 0); motif(W, M.t, S.sign(c), 0, 1.72, .078, .32); }),
+      sign: put((c) => { plaque(c, 0, 1.7, .22); motif(c.W, c.M.t, S.sign(c), 0, 1.7, .05, .3); }),
+      shelf: put((c) => { const { W, M, k } = c; for (const y of [1.3, 1.72]) { W.box(M.b, .82, .04, .2, 0, y, .1, 0, .008); for (const s of [-1, 1]) W.box(M.a, .04, .12, .16, s * .34, y - .12, .08, 0, .008); for (let i = 0; i < 4; i++) S.item(c, -.3 + i * .2, y + .04, .1, k + i * 2 + (y > 1.5 ? 3 : 0)); } }),
+    }; };
   const made = new Map();
   /** A household's furniture makers: { build, mats } for interior3d to lay over whichever set is in use, or null. */
-  const kitFor = (people, seed = 0, setting = null) => { const style = STYLES[people] ? people : styleOfPeople(people); if (!style || !STYLES[style]) return null; const S = STYLES[style], v = Math.abs(seed | 0) % (S.variants || 3), key = style + v + (LATE.has(setting) ? 'late' : ''); if (made.has(key)) return made.get(key);
-    const few = LATE.has(setting) && !OF_TODAY.has(style), names = few ? HEIRLOOMS : [...Object.keys(NAMES), ...Object.keys(S.own || {})], build = {}; for (const n of names) { const f = maker(style, n, v); if (f) build[n] = f; }
-    const out = { style, v, build, tint: few ? null : S.tint?.(v) || null }; made.set(key, out); return out; };
+  const kitFor = (people, seed = 0, setting = null) => { const style = STYLES[people] ? people : styleOfPeople(people); if (!style || !STYLES[style]) return null; const S = STYLES[style], of = LATE.has(setting) && S.late, v = of ? of[Math.abs(seed | 0) % of.length] : Math.abs(seed | 0) % (S.variants || 3), few = LATE.has(setting) && !OF_TODAY.has(style) && !(setting === 'space' && OFF_WORLD.has(people)), key = style + v + (few ? 'late' : ''); if (made.has(key)) return made.get(key);
+    const names = few ? HEIRLOOMS : [...Object.keys(NAMES), ...Object.keys(S.own || {})], build = {}; for (const n of names) { const f = maker(style, n, v); if (f) build[n] = f; }
+    const out = { style, v, build, tint: few ? null : S.tint?.(v) || null, wall: onWall(style, v), few }; made.set(key, out); return out; };
   return { kitFor, styles: STYLES };
 }
