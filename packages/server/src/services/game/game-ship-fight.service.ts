@@ -23,6 +23,8 @@ import {
   shipsFromMetadata,
   shipsFromVesselsTag,
   shipRefusers,
+  shipWatchesFromMetadata,
+  shipWatchSkill,
   gameLoyaltyBook,
   SHIP_BOARDING_SHARE,
   worldHomeSaid,
@@ -174,10 +176,19 @@ export function createGameShipFight(db: DB) {
       return { closed: true };
     }
     if (held.fight.outcome) return new GameRouteRefusal(409, { error: "The ship fight is over." });
-    const posts: ShipPost[] = action.posts.map((post) => ({
-      ...post,
-      skill: postSkill(loaded.meta, post.name, post.station),
-    }));
+    // the watches (ships/watches.ts): a single watch is tired; at night those off duty are asleep for the first round
+    const watches = shipWatchesFromMetadata(loaded.meta);
+    const crew = await createOverworld(db).overworldWorkers(chatId, loaded.meta);
+    const hour = Number((loaded.meta.gameTime as { hour?: number } | undefined)?.hour ?? 12);
+    const posts: ShipPost[] = action.posts
+      .map((post) => ({
+        ...post,
+        skill: shipWatchSkill(postSkill(loaded.meta, post.name, post.station), watches, crew, post.name, {
+          hour,
+          round: held.fight.round + 1,
+        }),
+      }))
+      .filter((post) => post.skill >= 0);
     const fight = shipFightRound(held.fight, action.orders, posts, { posts: shipFoePosts(held.level) });
     const next: GameShipFight = {
       ...held,

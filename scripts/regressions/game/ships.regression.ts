@@ -712,4 +712,16 @@ assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hul
   assert.equal(shipMutinyDays({ mood: "grumbling", since: 1 }, book, crew, 5).held.mood, "calm");
 }
 
+{
+  // watches: a single watch is tired; a night attack finds those off duty asleep, then groggy
+  const { shipWatchSkill, shipWatchOnDuty } = await import("../../../packages/shared/src/index.js");
+  const crew = ["Ann", "Bo"];
+  assert.equal(shipWatchSkill(5, { count: 1 }, crew, "Ann", { hour: 12, round: 1 }), 4, "one watch is tired");
+  assert.equal(shipWatchOnDuty({ count: 2 }, 23), 1);
+  assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Bo", { hour: 23, round: 1 }), 5, "the night watch is awake");
+  assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Ann", { hour: 23, round: 1 }), -1, "the rest are asleep");
+  assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Ann", { hour: 23, round: 2 }), 3, "then groggy");
+  assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Ann", { hour: 12, round: 1 }), 5, "by day all are awake");
+}
+
 console.log("ships regression passed");

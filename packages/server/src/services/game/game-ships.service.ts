@@ -51,6 +51,8 @@ import {
   shipMutinyFromMetadata,
   shipRefusers,
   SHIP_ANSWERS,
+  shipWatchesFromMetadata,
+  shipWatchOf,
   SHIP_ANSWER_COST,
   type ShipAnswer,
   shipDeckRoomAt,
@@ -101,6 +103,8 @@ export const shipActionSchema = z.discriminatedUnion("action", [
     .strict(),
   // mutiny and discipline (ships/mutiny.ts): the captain answers the crew aboard
   z.object({ action: z.literal("answer"), answer: z.enum(SHIP_ANSWERS) }).strict(),
+  // the watches the crew stand (ships/watches.ts)
+  z.object({ action: z.literal("watches"), count: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict(),
   // build mode (building-layout.ts): what a room aboard is used as and called, keyed "f:room" (0 below, 1 the top deck)
   z
     .object({
@@ -290,6 +294,10 @@ export function createGameShips(db: DB) {
     const ships = await synced(chatId, meta, world);
     if (action.action === "research") return research(chatId, meta, world, action.upgrade, action.by);
     if (action.action === "answer") return answer(chatId, meta, world, action.answer);
+    if (action.action === "watches") {
+      await chats.patchMetadata(chatId, { gameShipWatches: { count: action.count } });
+      return { saved: true, count: action.count };
+    }
     const ship = ships.find((each) => each.id === action.shipId);
     if (!ship) return new GameRouteRefusal(404, { error: "The company has no such ship." });
     if (action.action === "rename") {
@@ -661,7 +669,11 @@ export function createGameShips(db: DB) {
         ? ((await createOverworld(db).overworldProvisionsPrice(chatId, meta, world)) ?? money.everyday)
         : null;
     const day = dayOf(meta);
+    const watches = shipWatchesFromMetadata(meta);
     return {
+      watches: watches.count,
+      // who stands which watch, in turn down the crew
+      watch: Object.fromEntries(crew.map((name) => [name, shipWatchOf(watches, crew, name)])),
       mood: held.mood,
       mean: mood.mean,
       ringleader: mood.ringleader,
