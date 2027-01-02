@@ -17,6 +17,7 @@ import {
   worldSeenMark,
   worldStoryDungeonSpot,
   worldStoryDungeonsWith,
+  worldAddedPlace,
   worldStoryTownSize,
   WORLD_DAYS_PER_CELL,
   type GameDungeonTag,
@@ -98,6 +99,12 @@ export async function keepStoryDungeons(
   // A town the party has come to that the world lacks (playtests, 2026-12-25: Mallow Reach, Yanbo Quay): the story went on
   // there and the screen stayed in the town before.
   const { arrived } = input;
+  // An inn the story put in a town stays there, whatever size the reply back at it gives: "Brass Eel", told in Ildovar and
+  // then tagged size="capital", became a capital two days away (Old-School playtest N110, 2027-01-02).
+  const insideTown = async (name: string) => {
+    const at = await createOverworld(db).overworldPlace(input.chatId, metaKept, base);
+    return worldAddedPlace(base, at.present, name)?.within.rank !== undefined;
+  };
   const hoursOff = async (size: string) => {
     const at = await createOverworld(db).overworldPlace(input.chatId, metaKept, base);
     const here = base.world.places.find((place) => place.id === (at?.here ?? base.world.startId));
@@ -113,7 +120,8 @@ export async function keepStoryDungeons(
     arrived.days >= (await hoursOff(arrived.size)) &&
     !tags.some((tag) => !tag.leave && same(tag.name, arrived.name)) &&
     !worldPlaceByName(base.world, arrived.name) &&
-    worldNamesTown(base, arrived.name)
+    worldNamesTown(base, arrived.name) &&
+    !(await insideTown(arrived.name))
   )
     tags.push({
       reveal: true,
