@@ -9,6 +9,7 @@ import {
   DUNGEON_SETS,
   dungeonFinds,
   dungeonMapWords,
+  dungeonSetForPlace,
   gameDungeonSiteMap,
   madeDungeonKey,
   dungeonFromGameDungeonMap,
@@ -194,6 +195,11 @@ assert.equal(revisit.chests!.find((chest) => chest.id === first.id)!.empty, true
 const iced = gameDungeonMapSchema.parse({ ...hall, variant: "frozen" });
 assert.match(dungeonMapWords(dungeonFromGameDungeonMap(iced)), /icicles/u);
 assert.doesNotMatch(dungeonMapWords(dungeonFromGameDungeonMap(hall)), /icicles/u);
+// Sub-settings' own places to explore: a Wild West silver mine and Boot Hill, a pirate's hidden cove.
+assert.equal(dungeonSetForPlace({ name: "Dead Horse", tags: ["silver_mine"] }, "jazz_age")?.id, "cave_rock");
+assert.equal(dungeonSetForPlace({ name: "Boot Hill", tags: ["boot_hill"] }, "jazz_age")?.id, "dungeon_crypt");
+assert.equal(dungeonSetForPlace({ name: "Cutthroat Cove", tags: ["hidden_cove"] }, "fantasy")?.id, "cave_rock");
+assert.equal(dungeonSetForPlace({ name: "The Lucky Star", tags: ["saloon"] }, "jazz_age"), null);
 console.log("made-dungeon ok");
 
 // Whoever lives at a place stands on its map though its maker drew no spot for them, and nobody twice.

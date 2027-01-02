@@ -1723,8 +1723,21 @@ export function dungeonSetForPlace(
   if (PLACE_CORE.test(name)) return byId(PLACE_LOOKS.find(([pattern]) => pattern.test(name))?.[1] ?? "cave_rock");
   if (tags.includes("ruin")) return byId("dungeon_temple");
   if (tags.includes("mine")) return byId("cave_rock");
+  // A sub-setting's own kinds of place (owner 2027-01-02): a Wild West silver mine or Boot Hill, a Norse burial mound,
+  // a pirate's hidden cove, a desert ruin, a fort.
+  for (const tag of tags) { const kind = SUB_PLACE_SETS.find(([pattern]) => pattern.test(tag.replace(/_/gu, " "))); if (kind) return byId(kind[1]); }
   return null;
 }
+
+/** Sub-settings' place tags that are places to explore, and the set each is drawn from. */
+const SUB_PLACE_SETS: Array<[RegExp, string]> = [
+  [/\b(?:silver |gold |copper |coal )?mines?\b|\bdiggings\b/u, "cave_rock"],
+  [/\bboot hill\b|\bburial mounds?\b|\bbarrows?\b|\bgraveyards?\b|\bcemeter(?:y|ies)\b|\btombs?\b|\bnecropolis\b/u, "dungeon_crypt"],
+  [/\bhidden coves?\b|\bsea caves?\b|\bsmugglers'? caves?\b|\bgrottos?\b/u, "cave_rock"],
+  [/\bdesert ruins?\b|\blost city\b|\bsunken temple\b/u, "dungeon_temple"],
+  [/\bforts?\b|\bfortress\b|\bstockade\b/u, "building_keep"],
+  [/\bcisterns?\b|\bstorm drains?\b|\bsubway\b/u, "dungeon_sewer"],
+];
 
 /** The set a map of this kind uses in a setting of this art family: a station for a science fiction
  *  setting, else the kind's first set; a named set wins when it is one. */
