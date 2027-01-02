@@ -162,6 +162,9 @@ function manualChunks(id: string) {
   // The map panel (place list, routes and the mini map beside it) is a chunk of its own too: GameSurface went past
   // its 500 KiB budget on 2027-01-02.
   if (id.endsWith("/components/game/GameMap.tsx")) return "game-map";
+  // The town's building shells load beside the town scene as their own chunk: the scene went past its 500 KiB budget
+  // on 2027-01-02 (503 kB).
+  if (id.endsWith("/lib/hd2d/shell3d.js")) return "town-shells";
   // The bookmarks, notes and deleted-messages lists are their own chunk rather than weight on Chat settings' budget.
   if (id.endsWith("/components/chat/ChatMessageMarksPanels.tsx")) return "chat-message-marks";
   if (/\/lib\/(?:board-art|board-art-cells|art-pack)\.ts$/u.test(id) || id.endsWith("/components/game/ArtIcon.tsx"))
