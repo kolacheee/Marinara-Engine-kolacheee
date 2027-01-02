@@ -32,6 +32,8 @@ export interface Overworld3dOptions {
   /** The season of each map cell, row by row, where a story holds places at one of their own; null is `season`. */
   seasonCells?: ReadonlyArray<number | null> | null;
   night?: boolean;
+  /** The land is held at dusk: lamps lit under a violet sky, whatever `night` says. */
+  dusk?: boolean;
   /** Tilt-shift blur on (default true); false keeps the whole frame sharp. */
   hq?: boolean;
   /** Soft edges by default; "strong" preserves the original miniature effect. Ignored when hq is false or detail is low. */

@@ -63,6 +63,8 @@ export interface Hd2dCompany {
 export interface Hd2dTownOptions {
   spec: Record<string, unknown>;
   hour?: number;
+  /** The town is held at dusk (shared environment.ts): lamps and windows lit under a violet sky. */
+  dusk?: boolean;
   /** The game's day number: every seventh is a rest day in town. */
   day?: number;
   season?: string;
