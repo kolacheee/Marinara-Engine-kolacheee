@@ -1,4 +1,5 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
+import { buildingLayoutWords, type BuildingLayout } from "./building-layout.js";
 import { companyMenuNews, type CompanyMenu } from "./game-business-menu.js";
 import { companySellers, companySupplyDay, type CompanySupplyOrder } from "./game-business-supply.js";
 import { companyHerdDay, type CompanyHerd, type CompanyPen } from "./game-livestock.js";
@@ -169,6 +170,8 @@ export interface CompanyBuilding extends WorldHome {
   bathSizes?: Partial<Record<string, string>>;
   /** Who each bath is for once separate baths are built (men, women, mixed). */
   bathFor?: Partial<Record<string, string>>;
+  /** What the player changed in the building's rooms in build mode (building-layout.ts). */
+  layout?: BuildingLayout;
   /** What those rooms did on its last day open, for the business panel. */
   bathDay?: { scented: number; private: number; sauna: boolean };
   /** Its menu, specials, signature and what its regulars have tired of (game-business-menu.ts). */
@@ -586,6 +589,7 @@ export const COMPANY_BUILDING_KEPT = [
   "baths",
   "bathSizes",
   "bathFor",
+  "layout",
   "bathDay",
   "tradeName",
   "standing",
@@ -1925,7 +1929,7 @@ function companyPlaceContext(
   );
   const carts = companyCartsHere(company, place).filter((c) => !c.trip).length;
   const permit = company.permits?.[place];
-  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}, ${companyShapeWords(b)}${b.works ? `, building work until day ${b.works.until}` : ""}${b.trade ? `; runs as a ${companyTradeWords(b.trade).toLowerCase()} business${b.tradeName ? ` called "${b.tradeName}"` : ""}, standing ${Math.round(b.standing ?? 30)} of 100 with the town${b.hands ? `, ${b.hands} hired hand${b.hands === 1 ? "" : "s"} serving` : ""}${b.licence ? ", a drink licence" : ""}` : ""}; stations: ${b.stations.join(", ") || "none"}${b.upgrades?.defence ? `; ${["locks and shutters", "a watch post", "walls and a gate"][b.upgrades.defence - 1]}` : ""}${b.how === "provided" ? `; it belongs to ${b.by ?? "a group"}, who provides it` : ""}${companyRented(b) ? `; rent ${worldHomeSaid(b.rentPerMonth, company.currency)} a month, which the Engine takes itself, next on day ${b.nextRentDay}: paid until then, so nobody collects or counts out rent in the story, a landlord asked says it is settled, and you name no other day` : ""}${companyTaxed(b) ? `; land tax ${worldHomeSaid(b.tax.perMonth, company.currency)} a month to ${b.tax.townName}, next on day ${b.tax.nextDay}${b.tax.owed ? `, ${worldHomeSaid(b.tax.owed, company.currency)} unpaid: ${b.tax.townName} takes it if the next goes unpaid too` : ""}` : ""})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}${waiting.length ? " (they fight beside the party if a fight breaks out here)" : ""}.${working ? " What those with a job earn and make goes into the stash here as the days pass, and the player takes it out there: when the story speaks of it, give it no earn or add tag." : ""}`;
+  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}, ${companyShapeWords(b)}${b.works ? `, building work until day ${b.works.until}` : ""}${b.trade ? `; runs as a ${companyTradeWords(b.trade).toLowerCase()} business${b.tradeName ? ` called "${b.tradeName}"` : ""}, standing ${Math.round(b.standing ?? 30)} of 100 with the town${b.hands ? `, ${b.hands} hired hand${b.hands === 1 ? "" : "s"} serving` : ""}${b.licence ? ", a drink licence" : ""}` : ""}; stations: ${b.stations.join(", ") || "none"}${buildingLayoutWords(b.layout) ? `; rooms the company named: ${buildingLayoutWords(b.layout)}` : ""}${b.upgrades?.defence ? `; ${["locks and shutters", "a watch post", "walls and a gate"][b.upgrades.defence - 1]}` : ""}${b.how === "provided" ? `; it belongs to ${b.by ?? "a group"}, who provides it` : ""}${companyRented(b) ? `; rent ${worldHomeSaid(b.rentPerMonth, company.currency)} a month, which the Engine takes itself, next on day ${b.nextRentDay}: paid until then, so nobody collects or counts out rent in the story, a landlord asked says it is settled, and you name no other day` : ""}${companyTaxed(b) ? `; land tax ${worldHomeSaid(b.tax.perMonth, company.currency)} a month to ${b.tax.townName}, next on day ${b.tax.nextDay}${b.tax.owed ? `, ${worldHomeSaid(b.tax.owed, company.currency)} unpaid: ${b.tax.townName} takes it if the next goes unpaid too` : ""}` : ""})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}${waiting.length ? " (they fight beside the party if a fight breaks out here)" : ""}.${working ? " What those with a job earn and make goes into the stash here as the days pass, and the player takes it out there: when the story speaks of it, give it no earn or add tag." : ""}`;
 }
 
 /** Reserves who join a fight breaking out at this place: everyone posted here with a card of their own who isn't

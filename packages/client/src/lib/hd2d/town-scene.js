@@ -20,7 +20,7 @@ import { companyPiece, COMPANY_PIECES, PEN_KINDS, penAnimals } from './company-p
 import { mergeStill } from './merge-static.js';
 import { worded } from '../dungeon3d/prop-words.js';
 import { buildPiece } from '../dungeon3d/underground/index.js';
-import { planInterior, cellarSteps, kitRoomNames, kitDress, lootPlan, MODERN_KITS } from './interior.js';
+import { planInterior, cellarSteps, kitRoomNames, kitDress, lootPlan, MODERN_KITS, ROOM } from './interior.js';
 import { buildInterior, makeWalk } from './interior3d.js';
 import { planChurch } from './church.js';
 import { PLANNERS } from './buildings.js';
@@ -2793,6 +2793,8 @@ const venueAt = (h) => h.owned || h.empty ? null : venues.get(doorKey(h)) ?? nul
 // What the party's company has here: rooms (door key -> { kind, stations }) for the buildings it owns, and the pieces it
 // keeps out of doors (its carts and stalls on the square, its fields on open ground).
 let company = { rooms: new Map(), pieces: [] }, fieldMap = null, penMap = new Map();   // penMap: the map each pen went on (by its place in the list), the first with room for it   // fieldMap: the map of a large town its fields are on
+/** Build mode: each room of a building the party owns takes the use and name the player chose (building-layout.ts). */
+function nameRooms(pl, layout) { for (const F of pl?.floors || []) for (const r of F.rooms || []) { const ch = layout?.rooms?.[`${F.f}:${r.id}`]; r.label = ch?.name || null; r.use = ch?.use || null; } }
 const readCompany = (c) => { fieldMap = null; penMap = new Map(); company = { rooms: new Map(c?.rooms || []), pieces: [...(c?.pieces || [])].filter((k) => COMPANY_PIECES[k.split('|')[0]]).slice(0, 16) }; };   // a pen's piece is 'pen|sheep,goat': the pen, then the animals shown in it
 readCompany(opts.company);
 const ROOMS = { storefront: { kind: 'shopfloor', room: 'Shop floor' }, workshop: { kind: 'workshop' }, warehouse: { kind: 'depot' } };
@@ -3549,6 +3551,7 @@ function enterHouse(h, o = {}) {
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
   const hand = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = hand ? planByHand(hand, h) : v?.planner ? planOf(v.planner, { seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }) : v ? planVenue({ ...v, seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
   { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length && !hand) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
+  if (pl && h.owned) nameRooms(pl, company.rooms.get(doorKey(h))?.layout);   // build mode: the rooms' uses and names the player chose
   if (pl && opts.kit && !v && !hand) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   if (pl && !hand && XK?.name === 'fallen') lootPlan(pl, [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1));   // a fallen town's rooms are picked over
   // the doors inside: locked ones by what lies behind them, never in the party's own place or a place it lodges; a lock once
@@ -3603,7 +3606,10 @@ const api = {
   /** Which doors lead into venues the story names: door key -> the building's words. */
   setVenues(m) { readVenues(m); for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressVenues(W); },
   /** What the party's company has here: { rooms: door key -> { kind, stations }, pieces: 'cart' | 'stall' | 'field' each }. */
-  setCompany(c) { readCompany(c); for (const W of new Set([world, ...worlds.values()])) if (W?.root) { dressVenues(W); dressCompany(W); } },
+  /** The rooms of the owned building the party is in, floor by floor, for the Rooms list; null anywhere else. */
+  roomsHere() { if (!IN?.h?.owned || !IN.pl) return null; const names = IN.pl.roomNames || {};
+    return { key: doorKey(IN.h), floors: IN.pl.floors.map((F) => ({ f: F.f, rooms: (F.rooms || []).filter((r) => r.t !== 'passage' && r.t !== 'lobby' && r.t !== 'yard').map((r) => ({ key: `${F.f}:${r.id}`, kind: r.t, name: String(names[r.t] || ROOM[r.t]?.name || r.name || r.t), label: r.label || null, use: r.use || null, pieces: (F.props || []).filter((q) => q.room === r.id).map((q) => q.type) })) })) }; },
+  setCompany(c) { readCompany(c); if (IN?.h?.owned && IN.pl) nameRooms(IN.pl, company.rooms.get(doorKey(IN.h))?.layout); for (const W of new Set([world, ...worlds.values()])) if (W?.root) { dressVenues(W); dressCompany(W); } },
   /** The pieces a maker put down, drawn anew. */
   setPieces(list) { pieces = [...(list || [])]; const draw = () => { for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressPieces(W); }; draw(); void readPieces().then((more) => { if (more && !disposed) draw(); }); },
   /** For a maker (opts.editor): the building framed (its door key), and names over buildings ([{ key, name }]). */

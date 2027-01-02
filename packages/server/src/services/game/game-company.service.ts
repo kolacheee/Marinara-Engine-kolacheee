@@ -147,6 +147,10 @@ import {
   COMPANY_BATH_ROOMS,
   COMPANY_BATH_SPLIT_STANDING,
   companyBathAsk,
+  buildingLayoutWith,
+  BUILDING_ROOM_USES,
+  BUILDING_ROOM_KEY,
+  BUILDING_ROOM_NAME_MOST,
   companyBathSizeAsk,
   companyBathSizeReason,
   companyBathSizeOf,
@@ -236,6 +240,19 @@ export const companyActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("licence"), buildingId: z.string() }).strict(),
   /** A bath room for a bathhouse: separate baths, a scented bath, private baths, a second great bath or a sauna. */
   z.object({ action: z.literal("bath"), buildingId: z.string(), room: z.enum(COMPANY_BATH_ROOMS) }).strict(),
+  z
+    .object({
+      action: z.literal("room"),
+      buildingId: z.string(),
+      room: z.string().regex(BUILDING_ROOM_KEY),
+      use: z.enum(BUILDING_ROOM_USES).nullable().optional(),
+      name: z
+        .string()
+        .max(BUILDING_ROOM_NAME_MOST * 2)
+        .nullable()
+        .optional(),
+    })
+    .strict(),
   z
     .object({
       action: z.literal("bathsize"),
@@ -1633,6 +1650,18 @@ export function createGameCompany(db: DB) {
               }[action.room];
               line = `Built ${said} at ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(price, money.family)}.`;
               pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "room") {
+              // build mode: a room's use and name (any building the party has, rented ones too: furniture and names
+              // are the tenant's; walls are not touched here)
+              if (!building || building.lapsed) throw refused("needs-building");
+              building.layout = buildingLayoutWith(building.layout, action.room, {
+                ...(action.use !== undefined ? { use: action.use } : {}),
+                ...(action.name !== undefined ? { name: action.name } : {}),
+              });
+              const chosen = building.layout.rooms?.[action.room];
+              line = chosen?.name
+                ? `A room at ${building.tradeName || companyThe(building.words)} in ${place.name} is now called "${chosen.name}"${chosen.use ? ` and used as a ${chosen.use}` : ""}.`
+                : `A room at ${building.tradeName || companyThe(building.words)} in ${place.name} is now used as a ${chosen?.use ?? "room"}.`;
             } else if (action.action === "bathsize") {
               if (!building) throw refused("needs-building");
               const why = companyBathSizeReason(building, action.pool, action.size);
