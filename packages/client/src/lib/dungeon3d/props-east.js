@@ -94,7 +94,7 @@ export function graveGoods(g, r) {
 /** A lacquered chest: oxblood body on short feet, a darker lid band with a gloss line, bright brass corners and a
  *  round lock plate (eastern round-60 to 77 panels: strapped western chests; round 78: too dark, read as a void). */
 export function lacquerChest(g, r) {
-  const L = new THREE.MeshStandardMaterial({ color: 0x9a2e22, roughness: .28, metalness: .05 }), B = plain(0x4a1a14, { rough: .35 }), brass = new THREE.MeshStandardMaterial({ color: 0xe0b050, metalness: .7, roughness: .3, emissive: new THREE.Color(0x3a2a08), emissiveIntensity: .4 }), w = .72 + r() * .12, d = .46;
+  const L = new THREE.MeshStandardMaterial({ color: 0xb83628, roughness: .28, metalness: .05, emissive: 0x2a0806 }), B = plain(0x4a1a14, { rough: .35 }), brass = new THREE.MeshStandardMaterial({ color: 0xf0c868, metalness: .25, roughness: .35, emissive: new THREE.Color(0xc89838), emissiveIntensity: .55 }), w = .72 + r() * .12, d = .46;
   for (const x of [-w / 2 + .05, w / 2 - .05]) for (const z of [-d / 2 + .05, d / 2 - .05]) box(.07, .06, .07, B, x, .03, z, g);
   box(w, .34, d, L, 0, .23, 0, g); box(w + .02, .08, d + .02, B, 0, .44, 0, g); box(w - .06, .012, .02, plain(0xd8806a, { rough: .2 }), 0, .485, d / 2 - .04, g);
   for (const x of [-w / 2, w / 2]) for (const y of [.1, .36]) box(.016, .09, .09, brass, x, y, d / 2 - .04, g);
