@@ -11,6 +11,9 @@ import { dungeonFromGameDungeonMap, dungeonPropWordAt, mulberry32, DUNGEON_EXIT_
 import { worldLootPick, type WorldLootRarity } from "./loot.js";
 import { gameDungeonThings, madeDungeonKey, madeDungeonState, worldMapThingShapes, WORLD_MAP_DC } from "./made-dungeon.js";
 import type { z } from "zod";
+import type { GameWorld } from "./game-world.js";
+import { worldHistory, worldPlacePast, worldNotablePast, type WorldHistoryEvent } from "./history.js";
+import { worldSites, worldSiteAnchor } from "./sites.js";
 
 type FindKind = "strong" | "grave" | "desk" | "shelf" | "crate";
 type ChestWords = NonNullable<z.infer<typeof worldMapThingShapes.chests>>[number];
@@ -67,7 +70,15 @@ const title = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
  */
 export function dungeonFinds(
   map: GameDungeonMap,
-  input: { loot: WorldLoot; coin?: string; traps?: boolean; items?: boolean; metadata?: Record<string, unknown> | null },
+  input: {
+    loot: WorldLoot;
+    coin?: string;
+    traps?: boolean;
+    items?: boolean;
+    metadata?: Record<string, unknown> | null;
+    /** Written finds from the world's history (dungeonLore), put in desks, shelves and graves. */
+    lore?: readonly DungeonLore[];
+  },
 ): Partial<Pick<GameDungeonMap, "chests" | "doors" | "props" | "locks">> {
   // A cave is no treasure trove unless somebody lives there (owner 2026-12-31): its hoard says so, not its props.
   if (map.hand || map.chests?.length || map.doors?.length || map.set.startsWith("cave_")) return {};
@@ -215,9 +226,80 @@ export function dungeonFinds(
     else delete door.key;
   }
   const things = gameDungeonThings({ chests, doors }, madeDungeonState(input.metadata, madeDungeonKey(map)));
+  // Step 4 (owner 2027-01-02): what the world's history left written here, in a desk, a shelf or a grave, one each.
+  const readers = (things.chests ?? []).filter((_, n) => ["desk", "shelf", "grave"].includes(picked[n]!.kind));
+  (input.lore ?? []).slice(0, readers.length).forEach((lore, i) => {
+    const chest = readers[i]!;
+    chest.lore = { title: lore.title, text: lore.text, ...(lore.place ? { place: lore.place } : {}) };
+    if (!chest.empty) chest.holds = [...chest.holds, { item: lore.title, count: 1 }].slice(0, 12);
+  });
   return {
     ...(things.chests?.length ? { chests: things.chests } : {}),
     ...(things.doors?.length ? { doors: things.doors } : {}),
     ...(props ? { props: props.join(""), locks: locksLeft?.length ? locksLeft : undefined } : {}),
   };
+}
+
+/** A written find: what it is called, what it says, and the site it shows the way to. */
+export interface DungeonLore {
+  title: string;
+  text: string;
+  place?: string;
+}
+
+const COMPASS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"] as const;
+const compass = (dx: number, dy: number) => COMPASS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8]!;
+const paper = (period: string | undefined, n: number) => {
+  const kinds = /cyberpunk|space/.test(period ?? "")
+    ? ["Data slate", "Cracked data slate"]
+    : /wasteland/.test(period ?? "")
+      ? ["Water-stained notebook", "Faded letter"]
+      : /twenties|modern/.test(period ?? "")
+        ? ["Old newspaper clipping", "Old letter"]
+        : ["Torn journal page", "Old letter"];
+  return kinds[n % kinds.length]!;
+};
+
+/**
+ * What a site's desks and shelves may hold of the world's history (dungeon step 4, owner 2027-01-02): at most two written
+ * finds, the same for the same site every time. One tells something that happened at or near the place. The other marks
+ * the way to another site the party has not found yet, which the party knows once it reads it.
+ */
+export function dungeonLore(
+  game: GameWorld,
+  placeId: string,
+  discovered: readonly string[] = [],
+  period?: string,
+): DungeonLore[] {
+  const place = game.world.places.find((each) => each.id === placeId);
+  if (!place) return [];
+  const random = mulberry32([...`${game.seed}:${placeId}`].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7));
+  const lore: DungeonLore[] = [];
+  const history = worldHistory(game);
+  const anchor = worldSiteAnchor(game, place);
+  const past: WorldHistoryEvent[] = [
+    ...worldPlacePast(history, place),
+    ...(anchor ? worldPlacePast(history, anchor) : []),
+    ...worldNotablePast(history, 4),
+  ].filter((event) => event.text.length <= 300);
+  const event = past[Math.floor(random() * past.length)];
+  if (event) {
+    const when = event.yearsAgo === 0 ? "this year" : event.yearsAgo === 1 ? "a year ago" : `${event.yearsAgo} years ago`;
+    lore.push({ title: paper(period, 0), text: `It tells of something that happened ${when}: ${event.text}`.slice(0, 400) });
+  }
+  const others = worldSites(game)
+    .filter((site) => site.id !== placeId && !discovered.includes(site.id))
+    .map((site) => ({ site, far: Math.hypot(site.at.x - place.at.x, site.at.y - place.at.y) }))
+    .filter((each) => each.far > 0 && each.far <= 30)
+    .sort((a, b) => a.far - b.far);
+  const shown = others[Math.floor(random() * Math.min(3, others.length))];
+  if (shown) {
+    const way = compass(shown.site.at.x - place.at.x, shown.site.at.y - place.at.y);
+    lore.push({
+      title: `${paper(period, 1)} with a map`,
+      text: `A rough map on it marks ${shown.site.name}, to the ${way} of ${place.name}.`,
+      place: shown.site.id,
+    });
+  }
+  return lore;
 }

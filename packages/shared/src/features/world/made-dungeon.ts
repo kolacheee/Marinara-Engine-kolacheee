@@ -97,6 +97,12 @@ export const gameDungeonChestSchema = z
       .optional(),
     /** Opened, and what was in it taken. */
     empty: z.literal(true).optional(),
+    /** Something written inside it (dungeon step 4, lore from the world's history): what it says, and a site it shows
+     *  the way to, which the party then knows (by place id). */
+    lore: z
+      .object({ title: z.string().min(1).max(80), text: z.string().min(1).max(400), place: z.string().max(40).optional() })
+      .strict()
+      .optional(),
   })
   .strict();
 export type GameDungeonDoor = z.infer<typeof gameDungeonDoorSchema>;
