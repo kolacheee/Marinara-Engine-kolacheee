@@ -326,7 +326,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     for (const id of hit) dropLot.add(id); for (let i = 0; i < MW * MH; i++) if (P.g[i] === 'lot' && hit.has(lotId[i])) P.g[i] = 'out'; }   /* open ground, not a walled pen (eastern panel r13) */
   if (XK?.paper && (P.rank | 0) === 0 && P.gen2 && P.apr) for (const b of G2B) { if (!b.apron || b.apron === 'market' || b.apron === 'tenter') continue;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue; const dx = Math.max(b.x0 - x, x - (b.x0 + b.W - 1), 0), dy = Math.max(b.y0 - y, y - (b.y0 + b.H - 1), 0); const front = (b.doors || []).some((d) => d.side === 's' ? y > b.y0 + b.H - 1 : d.side === 'n' ? y < b.y0 : d.side === 'e' ? x > b.x0 + b.W - 1 : x < b.x0), df = (b.doors || [])[0]?.side === 'e' || (b.doors || [])[0]?.side === 'w' ? dx : dy, ds = df === dx ? dy : dx;   /* the forecourt before the gate stays (eastern panel r21 2027-01-02: it was trimmed to one cell and filled) */
-      if (front ? df > 3 || ds > 1 : Math.max(dx, dy) > 1) { P.g[i] = 'yard'; P.apr[i] = -1; } } }
+      if (Math.max(dx, dy) > 1) { P.g[i] = 'yard'; P.apr[i] = -1; if (front && df <= 3 && ds <= 1) (P.foreC ||= new Set()).add(i); } } }   /* the wall stays a cell off the temple; the two cells before its gate are a paved forecourt outside it, kept clear (eastern panels r21-r22 2027-01-02) */
   // a lane that leads nowhere goes back to grass (modern panels r12-r14 2026-12-31: lanes and paved strips ending in open grass): a way cell with one way
   // neighbour or none, no house, plot or building beside it and off the map's edge is pruned, again and again until every stub is gone
   if (P.gen2) { const PR = new Set(['lane', 'alley', 'street', 'road']), WY = new Set(['lane', 'alley', 'street', 'road', 'main', 'square', 'bridge', 'quay', 'gate']), HS = new Set(['lot', 'bld', 'court', 'wall', 'yardC']);
@@ -1247,6 +1247,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   }
 
   yield;
+  if (P.foreC) for (const i of P.foreC) { const x = i % MW, y = (i / MW) | 0; if (at(x, y) !== 'yard') continue; cube('flags', x, .012, y, x + 1, .035, y + 1, 32, 32, ''); }   // the temple forecourt, paved
   // ---------- precinct walls (a close, a friary, an abbey): coped stone about head height and a half, no battlements ----------
   { const pw = (x, y) => inG(x, y) && at(x, y) === 'pwall', PK = snow ? 'roof_snow' : 'stone';
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (!pw(x, y)) continue; const hz = pw(x - 1, y) || pw(x + 1, y), vt = pw(x, y - 1) || pw(x, y + 1), H = 1.9;
@@ -1706,7 +1707,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     else if (P.green && P.green(x, y)) { if (x % 3 === 1 && y % 3 === 1 && r() < .85 && !g2NoTree(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => P.green(x + dx, y + dy))) treeCells.push([x, y, 1]); }
     // open garden ground behind the houses, out of reach of any of them, is an orchard in rows (1920s panel r9 2026-12-31: empty walled lawns at the map edges)
     else if (k === 'yard' && (!XK || XK.name === 'twenties' || XK.name === 'modern') && x % 3 === 1 && y % 3 === 1 && nb && !g2NoTree(x, y) && (() => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const i2 = I(x + dx, y + dy); if (x + dx >= 0 && y + dy >= 0 && x + dx < MW && y + dy < MH && lotId[i2] >= 0 && !dropLot.has(lotId[i2])) return false; } return true; })()) treeCells.push([x, y, 1]);
-    else if ((k === 'yard' || k === 'yardC') && nb && r() < (k === 'yardC' ? .14 : .22) * (XK?.name === 'space' ? .2 : XK?.neon ? .08 : XK?.name === 'western' ? .25 : 1) && !g2NoTree(x, y) && (XK?.name !== 'scrap' || (((x >> 2) * 7 + (y >> 2) * 13 + seed) % 4 === 0))) treeCells.push([x, y]);   /* scrap: dead trees stand in a few clumps, not one to every few cells of town (scrap panel r14 2027-01-02) */
+    else if ((k === 'yard' || k === 'yardC') && !P.foreC?.has(I(x, y)) && nb && r() < (k === 'yardC' ? .14 : .22) * (XK?.name === 'space' ? .2 : XK?.neon ? .08 : XK?.name === 'western' ? .25 : 1) && !g2NoTree(x, y) && (XK?.name !== 'scrap' || (((x >> 2) * 7 + (y >> 2) * 13 + seed) % 4 === 0))) treeCells.push([x, y]);   /* scrap: dead trees stand in a few clumps, not one to every few cells of town (scrap panel r14 2027-01-02) */
     if (k === 'out' && XK?.name !== 'space' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([dx, dy]) => at(x + dx, y + dy) === 'out' || at(x + dx, y + dy) === 'field') && r() < (XK?.name === 'cyber' ? 0 : XK?.name === 'western' ? .015 : .07)) treeCells.push([x, y]); }
   for (const [x, y, orch] of treeCells) { if (XK?.name === 'space') break;   // (space panel r7 2026-12-31: a lone hydroponic column on bare plating reads as a stray tank)
     if (treeCells.some(([a, b]) => (a !== x || b !== y) && Math.abs(a - x) + Math.abs(b - y) < 2 && a * 100 + b < x * 100 + y)) continue;
@@ -1739,7 +1740,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // yards: woodpiles, barrels, washing lines, a well; fences along plot lines
   /* a well serves a neighbourhood, not one garden (fantasy and scrap panels r20-r22 2026-12-31: two or three well-heads to a yard) */
   const WELLS = [], wellOK = (x, y) => WELLS.every(([a, b]) => Math.hypot(a - x, b - y) > 10) && !!WELLS.push([x, y]);
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'yard' && !treeCells.some(([a, b]) => a === x && b === y)) {
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'yard' && !P.foreC?.has(I(x, y)) && !treeCells.some(([a, b]) => a === x && b === y)) {
     const v = r();
     if (P.park && P.park(x, y)) { if (v < .035 && !solids.some((b) => b[0] < x + 1 && b[2] > x && b[1] < y + 1 && b[3] > y)) {   // a bench on the lawn, and nobody's woodpile or washing
         cube('wood', x + .1, .38, y + .3, x + .9, .44, y + .6, 32, 32, ''); cube('wood', x + .1, .5, y + .26, x + .9, .82, y + .3, 32, 32, ''); for (const px of [x + .16, x + .78]) cube('iron', px, 0, y + .28, px + .06, .5, y + .58, 16, 16, '');
@@ -1807,6 +1808,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         if (at(x, y + 1) === 'yard' && pairOn(ownL(x, y), ownL(x, y + 1), .7)) fence(x, y + .97, x + 1, y + 1.03);
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && ownL(x, y) >= 0 && (x * 3 + y * 5) % 4 !== 0) fence(dx > 0 ? x + .94 : x, dy > 0 ? y + .94 : y, dx < 0 ? x + .06 : x + 1, dy < 0 ? y + .06 : y + 1);
         continue; }
+      if (XK?.paper && P.foreC?.has(I(x, y))) continue;   // the temple forecourt: no court wall or dressing of its own
       if (XK?.paper) { // eastern (panel 2026-12-31): yards are courts behind blank walls, lime plaster under a tiled coping, not paling fences;
         // walls on the lines between houses' courts and along the lanes, a gap every few cells for a court gate
         const LANE = new Set(['street', 'main', 'lane', 'alley', 'road']), wall = (x0, z0, x1, z1) => { cube('plaster_cream', x0, 0, z0, x1, 1.75, z1, 32, 32, ''); cube('roof_slate', x0 - .06, 1.75, z0 - .06, x1 + .06, 1.9, z1 + .06, 32, 32, ''); solids.push([x0, z0, x1, z1]); };
