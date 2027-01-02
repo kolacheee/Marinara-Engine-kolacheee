@@ -13,6 +13,7 @@ import { makeDressing } from './dressing.js';
 import { medievalPalette, kitPalette } from './palette.js';
 import { standIn } from '../asset-packs.js';
 import { venueProps } from './venue-props.js';
+import { flairPieces } from './room-flair.js';
 import { mergeLevel } from './merge-static.js';
 import { markLead, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
 
@@ -144,6 +145,8 @@ function heap(w, d, cols, H, sz, key) { const g = new THREE.Group(), ms = cols.m
   for (let i = 0; i < 46; i++) { const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()), x = Math.cos(a) * rr * w * .44, z = Math.sin(a) * rr * d * .44, y = H * Math.sqrt(Math.max(0, 1 - rr * rr)) * .95;
     const s2 = sz * (.6 + rnd() * .8), b = box(key === 'coal' && i % 3 === 0 ? s2 * 2.2 : s2, s2 * .8, s2, ms[i % ms.length], x, y, z, g); b.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); }
   return g; }
+/** A member's own coverlet on the bed they sleep in (room-flair.js), else the bed keeps its own. */
+const coverOf = (o) => (o?.p?.cover != null ? plain(o.p.cover, { rough: 1 }) : null);
 const BUILD = {
   hearth: (w, d, o) => { const g = new THREE.Group(), st = mat.stoneBig();
     box(w * .96, .12, d * .9, st, 0, .06, 0, g); box(w * .96, 1.55, .26, mat.soot(), 0, .78, -d / 2 + .13, g);             // hearth stone and sooted fireback
@@ -163,23 +166,23 @@ const BUILD = {
     for (const sx of [-1, 1]) box(.08, 1.4, .08, mat.beam(), sx * (w / 2 - .06), .73, d / 2 - .1, g);
     const ir = mat.iron(); const pot = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8), ir); pot.scale.y = .8; pot.position.set(0, .4, 0); pot.castShadow = true; g.add(pot); box(.03, 1.0, .03, ir, 0, .95, 0, g);
     flame(g, -.05, .18, .05, 1); g.userData.fire = [0, .5, .1]; return g; },
-  greatbed: (w, d) => { const g = new THREE.Group(), dk = mat.dark(), wd = mat.wood(), lin = mat.linen(), red = mat.red(); const W = w * .9, L = d * .92;
+  greatbed: (w, d, o) => { const g = new THREE.Group(), dk = mat.dark(), wd = mat.wood(), lin = mat.linen(), red = coverOf(o) || mat.red(); const W = w * .9, L = d * .92;
     box(W, .26, L, dk, 0, .22, 0, g); box(W - .08, .18, L - .1, lin, 0, .44, 0, g); box(W, .07, L * .62, red, 0, .55, L * .18, g); box(W * .7, .12, .28, lin, 0, .56, -L / 2 + .26, g);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.1, 2.05, .1, dk, sx * (W / 2 - .05), 1.02, sz * (L / 2 - .05), g);
     box(W, 1.2, .08, wd, 0, .9, -L / 2 + .04, g); box(W + .06, .1, L + .06, dk, 0, 2.06, 0, g); box(W, .05, L, red, 0, 2.0, 0, g);
     for (const sx of [-1, 1]) box(.04, 1.5, L * .3, red, sx * (W / 2 - .03), 1.25, -L / 2 + L * .15 + .05, g);
     box(W * .8, .14, L * .5, dk, 0, .07, L * .2, g); g.userData.fp = { w: W, d: L }; return g; },
-  bed: (w, d) => { const g = new THREE.Group(), dk = mat.dark(), lin = mat.linen(); const W = w * .86, L = d * .9;   // a boarded bedstead with a straw tick and a coverlet
-    box(W, .3, L, dk, 0, .2, 0, g); box(W - .08, .14, L - .1, lin, 0, .41, 0, g); box(W - .02, .06, L * .6, Math.random() < .5 ? mat.red() : mat.teal(), 0, .49, L * .18, g);
+  bed: (w, d, o) => { const g = new THREE.Group(), dk = mat.dark(), lin = mat.linen(); const W = w * .86, L = d * .9;   // a boarded bedstead with a straw tick and a coverlet
+    box(W, .3, L, dk, 0, .2, 0, g); box(W - .08, .14, L - .1, lin, 0, .41, 0, g); box(W - .02, .06, L * .6, coverOf(o) || (Math.random() < .5 ? mat.red() : mat.teal()), 0, .49, L * .18, g);
     box(W * .7, .1, .26, lin, 0, .5, -L / 2 + .22, g); box(W, .75, .07, dk, 0, .55, -L / 2 + .035, g); box(W, .45, .07, dk, 0, .4, L / 2 - .035, g); return g; },
-  kingbed: (w, d) => { const g = new THREE.Group(), dk = mat.dark(), wd = mat.wood(), lin = mat.linen(); const W = w * .9, L = d * .9;   // a joined bedstead without a tester: a tall panelled headboard, turned posts at the foot
-    box(W, .3, L, wd, 0, .22, 0, g); box(W - .08, .2, L - .1, lin, 0, .46, 0, g); box(W - .02, .08, L * .62, Math.random() < .5 ? mat.red() : mat.teal(), 0, .58, L * .18, g); for (const sx of [-1, 1]) box(W * .36, .13, .3, lin, sx * W * .22, .6, -L / 2 + .26, g);
+  kingbed: (w, d, o) => { const g = new THREE.Group(), dk = mat.dark(), wd = mat.wood(), lin = mat.linen(); const W = w * .9, L = d * .9;   // a joined bedstead without a tester: a tall panelled headboard, turned posts at the foot
+    box(W, .3, L, wd, 0, .22, 0, g); box(W - .08, .2, L - .1, lin, 0, .46, 0, g); box(W - .02, .08, L * .62, coverOf(o) || (Math.random() < .5 ? mat.red() : mat.teal()), 0, .58, L * .18, g); for (const sx of [-1, 1]) box(W * .36, .13, .3, lin, sx * W * .22, .6, -L / 2 + .26, g);
     box(W, 1.35, .09, wd, 0, .88, -L / 2 + .045, g); for (let i = 0; i < 3; i++) box(W * .26, .8, .02, dk, -W * .3 + i * W * .3, .98, -L / 2 + .1, g); box(W + .08, .1, .14, dk, 0, 1.6, -L / 2 + .06, g);
     for (const sx of [-1, 1]) { box(.12, 1.65, .12, dk, sx * (W / 2 - .02), .82, -L / 2 + .05, g); box(.11, .8, .11, dk, sx * (W / 2 - .02), .4, L / 2 - .05, g); cyl(.07, .07, .1, dk, sx * (W / 2 - .02), .85, L / 2 - .05, g); }
     box(W, .4, .06, dk, 0, .36, L / 2 - .04, g); g.userData.fp = { w: W, d: L }; return g; },
-  bunk: (w, d) => { const g = new THREE.Group(), dk = mat.dark(), wd = mat.wood(), lin = mat.linen(); const W = w * .86, L = d * .9;   // two bunks, one over the other, a ladder at the foot
+  bunk: (w, d, o) => { const g = new THREE.Group(), dk = mat.dark(), wd = mat.wood(), lin = mat.linen(); const W = w * .86, L = d * .9;   // two bunks, one over the other, a ladder at the foot
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.08, 1.75, .08, dk, sx * (W / 2 - .04), .875, sz * (L / 2 - .04), g);
-    for (const y of [.22, 1.12]) { box(W, .14, L, wd, 0, y, 0, g); box(W - .08, .12, L - .1, lin, 0, y + .12, 0, g); box(W - .04, .05, L * .55, y > 1 ? mat.teal() : mat.red(), 0, y + .2, L * .2, g); box(W * .7, .08, .24, lin, 0, y + .2, -L / 2 + .2, g); }
+    for (const y of [.22, 1.12]) { box(W, .14, L, wd, 0, y, 0, g); box(W - .08, .12, L - .1, lin, 0, y + .12, 0, g); box(W - .04, .05, L * .55, coverOf(o) || (y > 1 ? mat.teal() : mat.red()), 0, y + .2, L * .2, g); box(W * .7, .08, .24, lin, 0, y + .2, -L / 2 + .2, g); }
     for (const sx of [-1, 1]) box(.05, .05, L, dk, sx * (W / 2 - .02), 1.45, 0, g); box(W, .05, .05, dk, 0, 1.45, -L / 2 + .02, g);
     for (const sx of [-1, 1]) box(.04, 1.4, .04, dk, sx * .14, .7, L / 2 + .02, g); for (let i = 1; i <= 4; i++) box(.3, .035, .035, dk, 0, i * .28, L / 2 + .02, g); return g; },
   pallet: (w, d) => { const g = new THREE.Group(); box(w * .8, .1, d * .9, mat.straw(), 0, .05, 0, g); box(w * .72, .06, d * .55, mat.linen(), 0, .12, d * .14, g); box(w * .5, .08, .22, mat.linen(), 0, .13, -d * .34, g); return g; },
@@ -582,7 +585,7 @@ const BUILD = {
 
 // the household pieces are made in furnish.js
 const FURN = furniture({ box, cyl, T, plain, mat, flame, wares, candleOn, fitTo, build, SH, kitted: () => !!TO, pal: () => PALNOW, seed: () => SEEDNOW });
-Object.assign(BUILD, FURN.build, venueProps({ box, cyl, plain, mat, flame, T, kitName: () => KITN, period: kitPeriod }));
+Object.assign(BUILD, FURN.build, venueProps({ box, cyl, plain, mat, flame, T, kitName: () => KITN, period: kitPeriod })); Object.assign(BUILD, flairPieces({ box, cyl, plain }));
 const splash = () => ctex('splash', (x) => { px(x, '#eef0ec', 0, 0, 32, 32); for (let k = 7; k < 32; k += 8) { px(x, '#c4c8c4', 0, k, 32, 1); px(x, '#c4c8c4', k, 0, 1, 32); } });   // white wall tiles
 
 // winder and spiral treads: the slice of the stair's square (or circle) between two angles, as an extruded wedge

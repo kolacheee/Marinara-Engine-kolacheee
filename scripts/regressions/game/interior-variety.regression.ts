@@ -86,3 +86,48 @@ for (const [W, D, st] of [
 }
 
 console.log("interior variety: ok");
+
+// Members' own rooms (owner 2027-01-02): one sleeper repaints the room and brings two things of theirs; sharers only
+// dress their own corner, a rug and one thing each, and nobody repaints; tastes come from the card
+{
+  const { styleBedrooms, flairOf } = await import("../../../packages/client/src/lib/hd2d/room-flair.js");
+  const plan = () => ({
+    floors: [
+      {
+        f: 0,
+        rooms: [{ id: 0, t: "chamber", x0: 0, y0: 0, x1: 4, y1: 4 }],
+        doors: [{ e: "h,2,5" }],
+        props: [{ type: "bed", room: 0, x: 0, y: 0, w: 1, h: 2, rot: 0 }] as Array<Record<string, unknown>>,
+      },
+    ],
+  });
+  assert.equal(flairOf("Aldric", "a devout cleric").taste, "faith");
+  assert.equal(flairOf("Tomas", "veteran soldier").taste, "arms");
+  const alone = plan();
+  const solo = styleBedrooms(alone, [[{ name: "Aldric", about: "a devout cleric" }]]);
+  assert.deepEqual(
+    solo.map((s: { shared: boolean }) => s.shared),
+    [false],
+  );
+  const added = alone.floors[0]!.props.filter((p) => p.flair);
+  assert.ok(
+    added.some((p) => p.type === "flairpaint"),
+    "one sleeper repaints",
+  );
+  assert.ok(added.some((p) => p.type === "flairicon"));
+  assert.ok(alone.floors[0]!.props[0]!.cover !== undefined, "their coverlet on the bed");
+  const two = plan();
+  styleBedrooms(two, [
+    [
+      { name: "Mira", about: "a bard" },
+      { name: "Tomas", about: "veteran soldier" },
+    ],
+  ]);
+  const shared = two.floors[0]!.props.filter((p) => p.flair);
+  assert.ok(!shared.some((p) => p.type === "flairpaint"), "sharers don't repaint");
+  assert.deepEqual(
+    ["Mira", "Tomas"].map((n) => shared.filter((p) => p.flair === n && p.type === "flairrug").length),
+    [1, 1],
+  );
+  assert.ok(shared.some((p) => p.type === "flairlute") && shared.some((p) => p.type === "flairarms"));
+}
