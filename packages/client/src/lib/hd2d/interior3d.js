@@ -148,6 +148,32 @@ function heap(w, d, cols, H, sz, key) { const g = new THREE.Group(), ms = cols.m
   return g; }
 /** A member's own coverlet on the bed they sleep in (room-flair.js), else the bed keeps its own. */
 const coverOf = (o) => (o?.p?.cover != null ? plain(o.p.cover, { rough: 1 }) : null);
+/** A fine piece gets polish and brass studs at its top corners; a masterwork a deeper polish, a gilt band round its top
+ *  and gilt finials (build mode, owner 2027-01-02: well-made pieces must look better than plain ones). */
+const BOXY = /^(chest|coffer|cupboard|dresser|sideboard|desk|wardrobe|strongbox|shelf|bookcase|counter)$/;
+function madeFinish(m, made, flat, boxy) {
+  const master = made === 'masterwork';
+  // the renderer is pixelated, so the make must read in chunky shapes: a richer, warmer wood, then metal fittings
+  m.traverse((o) => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; const mt = o.material.clone(); if ('roughness' in mt) mt.roughness = Math.max(.12, mt.roughness * (master ? .45 : .7)); if (mt.color && !(mt.metalness > .5)) { const c = mt.color; master ? c.setRGB(c.r * .82, c.g * .66, c.b * .6) : c.setRGB(c.r * .92, c.g * .84, c.b * .8); } o.material = mt; });
+  if (flat) return;
+  m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m); if (b.isEmpty()) return;
+  const metal0 = new THREE.MeshStandardMaterial({ color: master ? 0xf2c84a : 0xc0903c, metalness: .7, roughness: master ? .25 : .4, emissive: master ? 0x4a3300 : 0x1a1000 });
+  if (!boxy) {   // a chair, bed or table: no cage round it; its knobs, finials and (masterwork) slim rails turn brass or gilt
+    const box = new THREE.Box3(), sz = new THREE.Vector3(), lim = .09; let n = 0;
+    m.traverse((o) => { if (!o.isMesh || o.material?.transparent) return; box.setFromObject(o).getSize(sz); const [a, c, e] = [sz.x, sz.y, sz.z].sort((u, v) => u - v); if (c < lim && (master || e < lim * 1.6)) { o.material = metal0; n++; } });
+    if (n) return;
+  }
+  const metal = metal0;
+  const add = (w, h, d, x, y, z) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), metal); q.position.set(x, y, z); q.castShadow = true; m.add(q); };
+  const y = b.max.y, cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, w = b.max.x - b.min.x, d = b.max.z - b.min.z, t = master ? .055 : .045, hh = (y - b.min.y) * .92;
+  // straps down the front corners (both makes)
+  for (const x of [b.min.x + t / 2, b.max.x - t / 2]) add(t, hh, t, x, y - hh / 2, b.max.z + t / 2 - .01);
+  if (!master) { add(w * .3, t, t, cx, y - t, b.max.z + t / 2 - .01); return; }   // fine: a brass plate at the top front
+  // masterwork: a gilt rim round the whole top and gilt finials at the corners
+  add(w + t, t, t, cx, y - t / 2, b.max.z + t / 2 - .01); add(w + t, t, t, cx, y - t / 2, b.min.z - t / 2 + .01);
+  add(t, t, d, b.min.x - t / 2 + .01, y - t / 2, cz); add(t, t, d, b.max.x + t / 2 - .01, y - t / 2, cz);
+  for (const x of [b.min.x, b.max.x]) for (const z of [b.min.z, b.max.z]) add(.08, .1, .08, x, y + .05, z);
+}
 const BUILD = {
   hearth: (w, d, o) => { const g = new THREE.Group(), st = mat.stoneBig();
     box(w * .96, .12, d * .9, st, 0, .06, 0, g); box(w * .96, 1.55, .26, mat.soot(), 0, .78, -d / 2 + .13, g);             // hearth stone and sooted fireback
@@ -901,6 +927,7 @@ function buildInteriorCore(pl, opt = {}) {
     const TUCK = tuckSeats(F.props);
     for (const p of F.props) { const fn = (p.people && FOLKS.kitFor(p.people, p.style ?? pl.seed ?? 1, KITN)?.build[p.type]) || BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const tk = TUCK.get(p); const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
       const m = pl.venue === 'tradeshop' && p.goods && KITN && KITN !== 'medieval' && (p.type === 'shelf' || p.type === 'table') ? GOODS_ON[p.type](fw, fd, { goods: p.goods, forms: false }) : standIn('furniture', p.type, KITN || 'medieval', fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p })); if (!m) continue;
+      if ((p.made === 'fine' || p.made === 'masterwork')) madeFinish(m, p.made, !!p.walk, BOXY.test(p.type));   // build mode: a well-made piece shows it
       const wx = p.x + p.w / 2 + (tk ? tk.dx : 0), wz = Di - (p.y + off + p.h / 2 + (tk ? tk.dy : 0));
       m.position.set(wx, 0, wz); m.rotation.y = [0, Math.PI / 2, Math.PI, -Math.PI / 2][tk && (p.w === 1 && p.h === 1) ? tk.rot : p.rot] || 0;
       m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.add(m);
