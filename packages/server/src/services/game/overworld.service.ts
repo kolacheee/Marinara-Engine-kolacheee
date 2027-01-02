@@ -241,6 +241,10 @@ import {
   worldShipMendsGoods,
   shipLineOf,
   shipMeansNames,
+  shipSpaceWeather,
+  worldMeansInShipWeather,
+  worldTripInShipWeather,
+  type WorldShipWeather,
   shipsFromMetadata,
   shipsSynced,
   worldToolShopGoods,
@@ -3740,6 +3744,7 @@ export function createOverworld(db: DB) {
           // Supplies (supplies.ts): what the party holds of each, and which have run short.
           return {
             ...(means ? { means: [...means.ways] } : {}),
+            shipWeather: overworldShipWeather(world, meta) ?? undefined,
             // a vehicle's upkeep only for a vehicle the party has
             supplies: overworldSupplyChips(supplies, meta, await overworldMembers(chatId, meta)),
             sight: await overworldSight(chatId, meta, world),
@@ -3895,7 +3900,9 @@ export function createOverworld(db: DB) {
     if (locks.has(to)) return new GameRouteRefusal(400, { error: "The party cannot enter that place yet." });
     const ownMeans = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
     const means = onFoot ? worldMeansWithoutFares(world.kit, ownMeans) : ownMeans;
-    const route = here ? worldTrip(world, here, to, means) : null;
+    const route = here
+      ? worldTripInShipWeather(world.kit, worldTrip(world, here, to, means), overworldShipWeather(world, meta))
+      : null;
     if (!route) {
       const open = here && means ? worldTrip(world, here, to) : null;
       const closed = open && means ? open.legs.find((leg) => !worldLinkBy(leg, means)) : undefined;
@@ -4047,17 +4054,18 @@ export function createOverworld(db: DB) {
     if (Math.hypot(path[0]!.x - stood.x, path[0]!.y - stood.y) > 3)
       return new GameRouteRefusal(409, { error: "The party has moved in the meantime. Try again." });
     const owned = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
-    const pace = Math.max(
-      1,
-      ...world.kit.travel
-        .filter(
-          (way) =>
-            way.needs?.length &&
-            (owned ? owned.ways.has(way.id) : false) &&
-            (way.crosses === "any" || world.kit.scale === "sector"),
-        )
-        .map((way) => way.speed ?? 1),
-    );
+    const pace =
+      Math.max(
+        1,
+        ...world.kit.travel
+          .filter(
+            (way) =>
+              way.needs?.length &&
+              (owned ? owned.ways.has(way.id) : false) &&
+              (way.crosses === "any" || world.kit.scale === "sector"),
+          )
+          .map((way) => way.speed ?? 1),
+      ) / (overworldShipWeather(world, meta)?.travel ?? 1);
     // The answer to a batch of steps comes after the next is walked, so a key held for two seconds went past the night
     // it should have stopped at (Sonnet fantasy playtest, 2026-12-24): the stop is made here, to the minute.
     const setOut = (meta.gameTime as GameTime | undefined) ?? createInitialTime();
@@ -4471,10 +4479,24 @@ export function overworldMeans(world: GameWorld, meta: Record<string, unknown>, 
   );
   // A vehicle with no fodder, fuel or charge left stands (supplies.ts): it opens no way.
   const standing = worldSupplyStandingVehicles(supplies ?? worldSupplies(world), overworldHeld(stacks), names);
-  return worldTravelMeans(
-    world.kit,
-    names.filter((name) => !standing.has(name)),
+  return worldMeansInShipWeather(
+    worldTravelMeans(
+      world.kit,
+      names.filter((name) => !standing.has(name)),
+    ),
+    overworldShipWeather(world, meta),
   );
+}
+
+/** What the space weather around the party does to a starship's trips (ships/space-weather.ts), if anything. */
+function overworldShipWeather(world: GameWorld, meta: Record<string, unknown>): WorldShipWeather | null {
+  const weather = world.kit.scale === "sector" ? shipSpaceWeather(meta) : null;
+  if (!weather) return null;
+  const jump = weather.effects.jump === "blocked";
+  const travel = weather.effects.travel;
+  return jump || travel > 1
+    ? { type: weather.type, ...(jump ? { jump } : {}), ...(travel > 1 ? { travel } : {}) }
+    : null;
 }
 
 /** A spot out in the land the story put a name on: where it lies and the place it lies by. */

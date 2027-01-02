@@ -50,6 +50,7 @@ import {
   worldHomeSaid,
   worldTripFare,
   worldMeansWithoutFares,
+  worldTripInShipWeather,
   WORLD_FARE_WAY,
   worldWayVehicle,
   worldRecipes,
@@ -276,6 +277,7 @@ export function WorldOverworld({
   }, [game, hiddenKey]);
   const sealed = (id: string) => overworld?.locked?.[id] === "sealed";
   // Fast travel only by what the party can take (fork): the server reads what it carries.
+  const shipWeather = overworld?.shipWeather;
   const meansKey = overworld?.means?.join(",");
   const means = useMemo<WorldTravelMeans | null>(
     () => (meansKey === undefined ? null : { ways: new Set(meansKey ? meansKey.split(",") : []), kit: kit.travel }),
@@ -892,8 +894,11 @@ export function WorldOverworld({
 
   // ── Walking ──
   const route = useMemo(
-    () => (here && selected && selected !== here ? worldTrip(game, here, selected, means) : null),
-    [game, here, means, selected],
+    () =>
+      here && selected && selected !== here
+        ? worldTripInShipWeather(kit, worldTrip(game, here, selected, means), shipWeather)
+        : null,
+    [game, here, kit, means, selected, shipWeather],
   );
   // The fare a trip's public legs cost (worldTripFare, as the Engine charges it), and whether the purses hold it.
   const fares = overworld?.fares;
@@ -903,9 +908,9 @@ export function WorldOverworld({
   const footRoute = useMemo(
     () =>
       route && tripFare > 0 && here && selected
-        ? worldTrip(game, here, selected, worldMeansWithoutFares(kit, means))
+        ? worldTripInShipWeather(kit, worldTrip(game, here, selected, worldMeansWithoutFares(kit, means)), shipWeather)
         : null,
-    [game, here, kit, means, route, selected, tripFare],
+    [game, here, kit, means, route, selected, shipWeather, tripFare],
   );
   // Transport lines for hire (fork): each line with an office here and at the chosen place, its days and fare.
   const hireMutation = useOverworldHire();
@@ -1605,6 +1610,12 @@ export function WorldOverworld({
                       : t("game.overworld.tripBy", { ways });
                   })()}
                 </div>
+                {shipWeather &&
+                  route?.legs.some((leg) => kit.travel.find((way) => way.id === leg.way)?.needs?.length) && (
+                    <div className="gm-muted" data-component="WorldOverworld.ShipWeather">
+                      {t(shipWeather.jump ? "game.overworld3d.shipWeatherNoJump" : "game.overworld3d.shipWeatherSlow")}
+                    </div>
+                  )}
                 {tripFare > 0 && overworld?.fares && (
                   <div className={tripBroke ? "gm-low" : "gm-muted"} data-component="WorldOverworld.Fare">
                     {t(tripBroke ? "game.overworld3d.tripFareBroke" : "game.overworld3d.tripFare", {
