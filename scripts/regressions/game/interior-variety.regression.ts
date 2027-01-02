@@ -130,4 +130,25 @@ console.log("interior variety: ok");
     [1, 1],
   );
   assert.ok(shared.some((p) => p.type === "flairlute") && shared.some((p) => p.type === "flairarms"));
+  // the painted dado stops at the doorway (owner 2027-01-02: it ran across the door)
+  assert.deepEqual(added.find((p) => p.type === "flairpaint")?.gaps, ["b2"]);
+  // the room takes the colours chosen for their clothes, and a keepsake of their own people
+  const dwarf = plan();
+  styleBedrooms(dwarf, [[{ name: "Aldric", about: "a devout cleric", wears: { colour: "#2f5f8f", accent: "#c89a3a", people: "dwarf" } }]]);
+  const held = dwarf.floors[0]!.props.filter((p) => p.flair);
+  assert.ok(held.some((p) => p.type === "flairhold"), "a dwarf brings an ancestor stone");
+  assert.equal(held.find((p) => p.type === "flairpaint")?.colour, 0x2f5f8f);
+  assert.equal(flairOf("Tomas", "a veteran orc soldier").culture, "trophy");
+  assert.equal(flairOf("Mira", "a wandering bard").culture, null);
+  // build mode: a piece moves only inside its room, off other pieces and off the cells a door needs
+  const { whyNot, movePiece } = await import("../../../packages/client/src/lib/hd2d/build-mode.js");
+  const room = plan(), F = room.floors[0]!, bed = F.props[0]!;
+  F.props.push({ type: "chest", room: 0, x: 4, y: 0, w: 1, h: 1, rot: 0 });
+  assert.equal(whyNot(F, bed, 4, 0), "taken");
+  assert.equal(whyNot(F, bed, 2, 3), "door");
+  assert.equal(whyNot(F, bed, 4, 4), "room");
+  assert.equal(movePiece(F, bed, 1, 1), null);
+  assert.deepEqual([bed.x, bed.y], [1, 1]);
+  assert.equal(movePiece(F, bed, 0, 0, true), null, "turned in place");
+  assert.deepEqual([bed.w, bed.h, bed.rot], [2, 1, 1]);
 }

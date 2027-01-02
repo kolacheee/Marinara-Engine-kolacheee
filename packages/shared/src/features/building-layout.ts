@@ -62,9 +62,67 @@ export interface BuildingRoomChoice {
   use?: BuildingRoomUse;
   name?: string;
 }
-/** A building's layout record: rooms by `floor:room` (the generated plan's floor and room ids). */
+/** A piece as the 3D plan keeps it: its kind, its cells (x, y from the plan's corner; w, h across them), its turn (0-3),
+ *  and whatever else the plan gave it (a coverlet's colour, the member whose thing it is, `walk` for a rug). */
+export interface BuildingPiece {
+  type: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  rot: number;
+  room?: number;
+  walk?: number;
+  /** The member who brought it (room-flair.js): selling it upsets them. */
+  flair?: string;
+  [more: string]: unknown;
+}
+/** A building's layout record: rooms by `floor:room` (the generated plan's floor and room ids) and, once the player has
+ *  moved anything, every floor's pieces as they stand (the generated fit-out copied whole at the first change). */
 export interface BuildingLayout {
   rooms?: Record<string, BuildingRoomChoice>;
+  floors?: Array<{ f: number; props: BuildingPiece[] }>;
+}
+
+/** Most pieces a building keeps, and most sold at one save. */
+export const BUILDING_PIECES_MOST = 800;
+export const BUILDING_SOLD_MOST = 60;
+/** Morale a member loses when a piece they chose is sold (moving it costs nothing: owner 2027-01-02). */
+export const BUILDING_FLAIR_SOLD_MORALE = 3;
+/** Pieces that are the building's stations: sold only from the company panel, where the station goes with them. */
+const STATION_PIECE = /forge|anvil|loom|still|lathe|kiln|tannery|mashtun|workbench|stove|oven|enchant|dairy|smoker|churn|cheesepress|tenter|dyevat/i;
+const BED_PIECE = /bed|bunk|pallet|cot\b|hammock|futon|berth|capsule/i;
+const FIXED_PIECE = /^(?:stack|trap|hatch|well|privy|pool|bathtub|copper|hearth|fireplace|hoodhearth|stair|lift|door)/i;
+/** Whether build mode can sell a piece (stations, hearths, pools and fixtures stay). */
+export const buildingPieceSellable = (type: string) => !STATION_PIECE.test(type) && !FIXED_PIECE.test(type);
+/** Whether build mode can move a piece (fixtures built into the house stay where they are). */
+export const buildingPieceMovable = (type: string) => !FIXED_PIECE.test(type);
+/** What a piece is worth in days of food at a rank-0 place: by its size, beds twice that. Selling returns half. */
+export function buildingPieceDays(type: string, w: number, h: number): number {
+  const base = Math.max(0.2, Math.max(1, w) * Math.max(1, h) * 0.4);
+  return Math.round((BED_PIECE.test(type) ? base * 2 : base) * 100) / 100;
+}
+export const buildingPieceRefund = (type: string, w: number, h: number, dayFood: number) =>
+  buildingPieceSellable(type) ? Math.max(0, Math.round((buildingPieceDays(type, w, h) * dayFood) / 2)) : 0;
+
+/** A piece kept as plain data, or null when it isn't one (a save from the client is checked with this). */
+export function buildingPieceClean(raw: unknown): BuildingPiece | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const p = raw as Record<string, unknown>;
+  const int = (v: unknown, lo: number, hi: number) =>
+    typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi ? v : null;
+  const type = typeof p.type === "string" && /^[a-z][a-z0-9_]{0,39}$/i.test(p.type) ? p.type : null;
+  const x = int(p.x, -4, 120), y = int(p.y, -4, 120), w = int(p.w, 1, 16), h = int(p.h, 1, 16), rot = int(p.rot ?? 0, 0, 3);
+  if (!type || x === null || y === null || w === null || h === null || rot === null) return null;
+  const out: BuildingPiece = { type, x, y, w, h, rot };
+  for (const [k, v] of Object.entries(p)) {
+    if (k in out || !/^[a-zA-Z][a-zA-Z0-9]{0,23}$/.test(k)) continue;
+    if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+    else if (typeof v === "boolean") out[k] = v;
+    else if (typeof v === "string" && v.length <= 80) out[k] = v;
+    else if (Array.isArray(v) && v.length <= 12 && v.every((e) => typeof e === "string" && e.length <= 40)) out[k] = [...v];
+  }
+  return out;
 }
 
 /** A room's key in the layout record. */

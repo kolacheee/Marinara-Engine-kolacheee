@@ -45,9 +45,12 @@ export interface Hd2dCompany {
         bathSizes?: Partial<Record<string, string>>;
         bathFor?: Partial<Record<string, string>>;
         /** Build mode: the rooms' uses and names the player chose, by "floor:room" (building-layout.ts). */
-        layout?: { rooms?: Record<string, { use?: string; name?: string }> };
+        layout?: {
+          rooms?: Record<string, { use?: string; name?: string }>;
+          floors?: Array<{ f: number; props: Array<Record<string, unknown>> }>;
+        };
         /** Who sleeps here, room by room as the berths have it: each dresses their room or corner to their taste. */
-        sleepers?: ReadonlyArray<ReadonlyArray<{ name: string; about?: string }>>;
+        sleepers?: ReadonlyArray<ReadonlyArray<{ name: string; about?: string; wears?: { colour?: string; accent?: string; people?: string } }>>;
         staff?: ReadonlyArray<{ name: string; sheet: string; job: "serve" | "cook" | "guard" }>;
       },
     ]
@@ -146,6 +149,8 @@ export interface Hd2dTownOptions {
     where: string | null;
   }) => void;
   onExit?: () => void;
+  /** Build mode changed: a piece picked, moved, turned or sold; null when it ends. */
+  onBuild?: (state: Hd2dBuildState | null) => void;
   onWhere?: (where: Hd2dWhere) => void;
   onReady?: () => void;
   onSave?: (at: { tcell: number; hour: number }) => void;
@@ -171,7 +176,32 @@ export interface Hd2dRoomHere {
   /** The pieces standing in it, by their plan names. */
   pieces: string[];
 }
+/** Build mode's state, for the panel beside the 3D view. */
+export interface Hd2dBuildState {
+  on: boolean;
+  floor: number;
+  selected: { type: string; label: string; w: number; h: number; flair: string | null } | null;
+  undo: number;
+  redo: number;
+  sold: number;
+  /** Why the last change was refused: room, door, taken or fixed. */
+  why: string | null;
+}
+export interface Hd2dBuildSave {
+  floors: Array<{ f: number; props: Array<Record<string, unknown>> }>;
+  sold: Array<{ type: string; w: number; h: number; flair?: string }>;
+}
 export interface Hd2dTownApi {
+  build: {
+    start(): boolean;
+    turn(): boolean;
+    sell(): boolean;
+    undo(): boolean;
+    redo(): boolean;
+    stop(save: boolean): Hd2dBuildSave | null;
+    state(): Hd2dBuildState | null;
+    pick(x: number, y: number): boolean;
+  };
   roomsHere(): { key: string; floors: Array<{ f: number; rooms: Hd2dRoomHere[] }> } | null;
   /** `day`: the game's day number, for rest days. */
   setHour(hour: number, day?: number): void;
