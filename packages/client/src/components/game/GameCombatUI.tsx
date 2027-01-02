@@ -96,6 +96,7 @@ import { usePartySpriteKit } from "./PartySpriteArt";
 import { Stage3dFigures } from "./Stage3dFigures";
 import { overworld3dOn } from "./Overworld3dView";
 import { useOutcomeAfterFigures } from "./use-outcome-after-figures";
+import { outInSpace } from "../../lib/out-in-space";
 import type { SceneryOptions } from "../../lib/board3d/scenery";
 import { resolveSpriteKind } from "./sprite-kind";
 import { namedBeat, roundBeat, rulesetBeats } from "../../lib/board3d/beats";
@@ -2142,6 +2143,7 @@ export function GameCombatUI({
       enemies={enemies}
       fight={`${chatId}:${directed?.instanceId ?? ""}`}
       indoors={["castle", "mansion", "dungeon", "cave", "spaceship"].includes(environment ?? "")}
+      airless={outInSpace(environment, weather)}
       activeId={actingId}
       targetIds={aimed ? [aimed.id] : []}
       outcome={phase === "victory" || phase === "defeat" ? phase : null}
@@ -2671,11 +2673,7 @@ function CombatMechanicsPanel({
       {shown.map(({ mechanic, interval, charging }, index) => (
         <li key={`${mechanic.name}-${index}`}>
           {chargingOnly && <small>{localizeUi("ui.game.combatmechanicspanel.now")}</small>} <b>{mechanic.name}</b>:{" "}
-          {interval > 0 && !charging && (
-            <small>
-              {localizeUi("ui.game.combatmechanicspanel.every")} {interval}
-            </small>
-          )}{" "}
+          {interval > 0 && !charging && <small>{localizeUi("game.combat.everyRounds", { count: interval })}</small>}{" "}
           {charging && mechanic.counterplay ? mechanic.counterplay : mechanic.description}
         </li>
       ))}

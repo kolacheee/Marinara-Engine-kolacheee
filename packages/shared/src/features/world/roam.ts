@@ -221,6 +221,17 @@ export function worldWildSpot(
   return best && { x: best.x, y: best.y };
 }
 
+const BESIDE =
+  /^(.+?)(?:['’]s)? (?:high |low )?(?:orbit|approach|space|outskirts)$|\b(?:off|above|around|outside|near|beside|over|orbiting|orbit of) (.+)$/iu;
+/** The settlement a spot on a star map is told beside: "Orembraveth orbit", "Nebula off Orembraveth". The ship is there,
+ *  whatever place it was at before (space playtest, 2027-01-02: told in orbit, and its marker stayed in the lane). */
+export function worldBesideOnStarMap(game: GameWorld, name: string): WorldPlace | undefined {
+  if (game.kit.scale !== "sector") return undefined;
+  const said = BESIDE.exec(name.trim());
+  const place = said ? worldPlaceByName(game.world, (said[1] ?? said[2])!.replace(/^the /iu, "")) : undefined;
+  return place?.rank !== undefined ? place : undefined;
+}
+
 /**
  * Where the party stands when the story names a whole land the world lists ("Ash Hollow", a wood with three ruins in it)
  * and none of its places: over its edge, as far in as the time told walks, never at whichever of its places lies nearest

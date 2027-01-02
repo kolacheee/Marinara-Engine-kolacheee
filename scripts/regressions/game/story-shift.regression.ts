@@ -215,6 +215,11 @@ const tended = '[world: minutes="10"] You sleeplessly tend the wound. [place: na
 assert.equal(storyNightMends(tended.replace("sleeplessly", "asleep")), undefined, "ten minutes past midnight");
 assert.equal(storyNewDayLag(tended, { day: 1, hour: 23, minute: 51 }, { day: 2, hour: 0, minute: 1 }), 0);
 assert.equal(storyNightMends('[world: hours="6"] The afternoon goes by.'), undefined);
+assert.equal(
+  storyNightMends('Six hours pass in the med berth while Samira patches your shoulder. [world: hours="6"]'),
+  "half",
+  "hours of care",
+);
 assert.equal(storyNightMends(`${inn}[mend: who="Lin" amount="4"]`), undefined, "the reply said itself who mends");
 assert.equal(storyHoursAfterDays('[world: hours="2"]'), 0);
 const road =

@@ -7,6 +7,7 @@ import { townFolk } from './folk3d/town-folk.js';
 import { DOINGS, SEAT, SITS } from './folk3d/life.js';
 import { lasts } from './folk3d/motion.js';
 import { NEEDS } from './folk3d/tools.js';
+import { tuckSeats } from './interior.js';
 
 const TURN = [0, Math.PI / 2, Math.PI, -Math.PI / 2], BACK = [[0, 1], [-1, 0], [0, -1], [1, 0]];   // by a prop's rot: the way it faces in the world, the plan cell behind it
 const PACE = 1.15, knows = new Set(DOINGS), can = (...names) => names.find((n) => knows.has(n)) ?? null;
@@ -25,7 +26,7 @@ const LIVING = { has: (t) => /^(hall|kitchen|parlour|tap|great|open|bedsit|bossh
  * I: the built interior; W: the party's walk in it. people: [{ who (as townFolk drew them), seed, kid, job, doing, staff, lives:
  * they live here, brief: they came for a moment }]; waiting: the same, for whoever may come in later. most: how many at once.
  */
-export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most = 26, evening = false, tones } = {}) {
+export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most = 26, evening = false, tones, keep = [] } = {}) {
   const { levels, Wi, Di, pl } = I, all = [...people, ...waiting]; if (!all.length) return null;
   const F3 = townFolk(all.map((p) => ({ ...p, turn: 0 })), { set, seed, tools: 6, tones }); F3.group.userData.shared = true; I.scene.add(F3.group);
   const shade = new THREE.InstancedMesh(new THREE.CircleGeometry(.24, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .28, depthWrite: false }), all.length); shade.frustumCulled = false; I.scene.add(shade);
@@ -51,7 +52,8 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
   for (const fl of floors.values()) { const { props, spots, open, room } = fl, near = (x, y) => dirs.map(([dx, dy]) => [x + dx, y + dy]).filter(([X, Y]) => open(X, Y)), add = (s) => { s.f = fl.f; s.busy = -1; spots.push(s); return s; };
     const doorways = new Set((fl.L.F.doors || []).flatMap((d) => { const [way, x, y] = String(d.e || '').split(',').map((v, i) => (i ? +v : v)); return way === 'h' ? [K(x, y), K(x, y - 1)] : [K(x, y), K(x - 1, y)]; }));
     const beside = (p, prefer) => { const cs = []; for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) for (const c of near(p.x + i, p.Y + j)) if (!room(p.x, p.Y) || room(...c) === room(p.x, p.Y)) cs.push(c); if (!cs.length) return null; return prefer ? cs.sort((c, d) => prefer(d) - prefer(c))[0] : cs[Math.floor(cs.length / 2)]; };
-    for (const p of props) { const cx = p.x + p.w / 2, cz = Di - (p.Y + p.h / 2), t = room(p.x, p.Y)?.t ?? '', turn = TURN[p.rot] ?? 0, sin = Math.sin(turn), cos = Math.cos(turn), along = p.rot % 2 === 0, wide = along ? p.w : p.h;
+    const tucked = tuckSeats(props, (p) => p.Y);   // chairs drawn pushed in to their table: people sit where the chair is drawn, not in the plan cell
+    for (const p of props) { const tk = tucked.get(p), one = p.w === 1 && p.h === 1, cx = p.x + p.w / 2 + (tk ? tk.dx : 0), cz = Di - (p.Y + p.h / 2 + (tk ? tk.dy : 0)), t = room(p.x, p.Y)?.t ?? '', turn = (tk && one ? TURN[tk.rot] : TURN[p.rot]) ?? 0, sin = Math.sin(turn), cos = Math.cos(turn), along = p.rot % 2 === 0, wide = along ? p.w : p.h;
       const local = (lx, lz) => [cx + lx * cos + lz * sin, cz - lx * sin + lz * cos];
       if (BEDS[p.type]) { const [h, n] = BEDS[p.type], c = beside(p); if (c) for (let k = 0; k < n; k++) { const [x, z] = local(n > 1 ? (k ? .36 : -.36) * wide / 2 : 0, .7); add({ kind: 'bed', t, x, z, h, turn, c, sick: p.type === 'sickbed' }); } continue; }
       if (SEATS[p.type]) { const [h, n] = SEATS[p.type]; let face = turn; const board = p.type === 'pew' ? null : props.filter((q) => EATS.test(q.type) || q.type === 'desk').map((q) => { const qx = Math.max(q.x + .3, Math.min(cx, q.x + q.w - .3)), qz = Math.max(Di - q.Y - q.h + .3, Math.min(cz, Di - q.Y - .3)); return [Math.hypot(qx - cx, qz - cz), qx, qz, q]; }).filter(([d]) => d < 1.5).sort((u, v) => u[0] - v[0])[0];
@@ -59,7 +61,11 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
         const m = Math.max(1, Math.min(n + (wide > 2 ? 1 : 0), Math.round(wide * 1.2)));
         for (let k = 0; k < m; k++) { const [x, z] = local(m > 1 ? ((k + .5) / m - .5) * wide * .86 : 0, .02), c = beside(p, (q) => -Math.hypot(q[0] + .5 - x, Di - q[1] - .5 - z)); if (c) add({ kind: 'seat', t, x, z, h, turn: face, c, table: board ? (board[3].type === 'desk' ? 'desk' : 'table') : null, pew: p.type === 'pew' }); } continue; }
       const face = (c) => { const dx = cx - c[0] - .5, dz = cz - (Di - c[1] - .5); return p.w > p.h ? (dz > 0 ? 0 : Math.PI) : p.h > p.w ? (dx > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.atan2(dx, dz); }, stand = (kind, c, extra) => c && add({ kind, t, x: c[0] + .5, z: Di - c[1] - .5, h: 0, turn: face(c), c, prop: p.type, ...extra });
-      if (SELLS.has(p.type)) { const c = beside(p, (q) => depth(...q)), d = beside(p, (q) => -depth(...q)); stand('till', c); if (d && c && K(...d) !== K(...c)) stand('buy', d); }
+      if (SELLS.has(p.type)) { const c = beside(p, (q) => depth(...q)), d = beside(p, (q) => -depth(...q)); stand('till', c); if (d && c && K(...d) !== K(...c)) stand('buy', d);
+        // a long counter is worked from behind along its length too, on the side away from the street door: a cell apart, so more than one can stand there
+        if (Math.max(p.w, p.h) > 1) { const long = p.w >= p.h, n = long ? p.w : p.h, side = (o) => Array.from({ length: n }, (_, k) => (long ? [p.x + k, o] : [o, p.Y + k])), sides = long ? [side(p.Y - 1), side(p.Y + p.h)] : [side(p.x - 1), side(p.x + p.w)];
+          const mean = (cs) => cs.reduce((a, q) => a + depth(...q), 0) / cs.length, back = sides.sort((u, v) => mean(v) - mean(u))[0];
+          back.forEach((q, k) => { if (k % 2 || !open(...q) || (room(p.x, p.Y) && room(...q) !== room(p.x, p.Y)) || (c && K(...q) === K(...c))) return; stand('till', q, { back: 1, mid: Math.abs(k - (n - 1) / 2) }); }); } }
       else if (COOK.has(p.type) || p.cook) stand('cook', beside(p));
       else if (p.type in TRADES) stand('trade', beside(p, (q) => (p.front || []).some((g) => g[0] === q[0] && g[1] === q[1]) ? 1 : 0), { doing: TRADES[p.type] });
       else if (ALTARS.has(p.type)) stand('altar', beside(p));
@@ -108,12 +114,16 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
   const settle = (i, s, act) => { const q = S[i]; q.spot = s; s.busy = i; q.act = act; q.doing = acting(all[i], s, act); q.stay = s.kind === 'bed' ? 1e9 : all[i].brief ? 14 + rnd() * 34 : (s.kind === 'floor' ? 9 : s.kind === 'seat' ? 45 : 22) * (1 + rnd() * 1.6); };
   const seatOf = (q) => q.spot && (q.spot.kind === 'seat' || q.spot.kind === 'bed');
   const come = (i, walk) => { const p = all[i], from = walk ? { f: 0, c: doorAt } : null, got = find(i, from); if (!got) return false; S[i] = { f: got.s.f, c: walk ? doorAt : got.s.c, x: walk ? doorAt[0] + .5 : got.s.c[0] + .5, z: walk ? Di - .1 : Di - got.s.c[1] - .5, way: got.way, k: walk ? 0 : 1, t: rnd() * 5, spot: null, leaves: false, wait: 0 }; settle(i, got.s, got.act); if (!walk) S[i].stay *= rnd(); return true; };
+  // spots held for the company's own people before anyone else takes one: the counter for a server, the stove for a cook, the floor beside the street door (off the way in) for a guard
+  const kept = keep.map((want) => { const free = spots.filter((s) => s.f === 0 && s.busy < 0 && (want === 'guard' ? s.kind === 'floor' : want === 'cook' ? s.kind === 'cook' || s.kind === 'trade' : s.kind === 'till'));
+    const s = want === 'guard' ? free.sort((u, v) => (Math.abs(u.c[0] - doorAt[0]) < 1.5) - (Math.abs(v.c[0] - doorAt[0]) < 1.5) || depth(...u.c) - depth(...v.c))[0] : free.sort((u, v) => (u.kind === 'trade') - (v.kind === 'trade') || (v.back | 0) - (u.back | 0) || (u.mid ?? 0) - (v.mid ?? 0) || depth(...v.c) - depth(...u.c))[0];
+    if (s) s.busy = 1e9; return s || null; });
   let inside = 0; const order = people.map((p, i) => i).sort((u, v) => (all[v].staff ? 2 : all[v].lives ? 1 : 0) - (all[u].staff ? 2 : all[u].lives ? 1 : 0)); for (const i of order) if (inside < most && come(i, false)) inside++;
   let next = 6 + rnd() * 14, clock = 0; const M = new THREE.Matrix4(), look = { x: 0, y: 0 }, act = { sx: 0, sz: 0, up: 0, seat: null, doing: null };
   const inUse = (i) => S[i] && !S[i].leaves;
 
   return {
-    group: F3.group, all, get here() { return S.map((q, i) => (q ? { i, ...q, person: all[i] } : null)).filter(Boolean); },
+    group: F3.group, all, kept, get here() { return S.map((q, i) => (q ? { i, ...q, person: all[i] } : null)).filter(Boolean); },
     tick(dt, party) { clock += dt; F3.begin(null); shade.count = 0; next -= dt;
       if (next < 0) { next = 9 + rnd() * 22; const out = []; for (let i = people.length; i < all.length; i++) if (!S[i]) out.push(i); if (out.length && S.filter(Boolean).length < most) come(pick(out), true); }
       for (let i = 0; i < all.length; i++) { const q = S[i]; if (!q) continue; const p = all[i], seen = q.f === W.f; let going = false;

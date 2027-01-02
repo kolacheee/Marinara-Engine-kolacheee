@@ -16,7 +16,7 @@ const seeded = (text) => { let h = 2166136261; for (const c of text) h = Math.im
 const INDOOR = ['castle', 'mansion', 'dungeon', 'spaceship'];
 /** Where the ground meets the back wall, the houses or the wood's edge, down from the picture's top: in squares for
  *  what has a height of its own (so it fills the picture above), in shares of the picture for open country. */
-const LINE = { room: { squares: 2 }, town: { squares: 2.2 }, wild: { share: 0.2 } };
+const LINE = { room: { squares: 2 }, town: { squares: 2.2 }, wild: { share: 0.2 }, hull: { share: 0.2 } };
 
 /** What stands behind the fighters out of doors, front to back. near: the first rows; far: the rows behind them, each a
  *  chance per square; rise: how many rows a step up takes (0: level ground); side: what stands left and right. */
@@ -36,17 +36,18 @@ const WILDS = {
 };
 const pick = (list, roll) => { for (const [terrain, share] of list) { if (roll < share) return terrain; roll -= share; } return 'plains'; };
 
-/** What kind of place it is: a room with walls, a street, or open country (a cave too: rock all round). */
-export const sceneryKind = ({ environment, place }) => { const set = place?.dungeonSet; if (environment === 'cave' || /^cave_/.test(set ?? '')) return 'wild'; return set || INDOOR.includes(environment) ? 'room' : (place?.town && !['forest', 'swamp', 'mountains', 'volcanic'].includes(environment)) || environment === 'city' ? 'town' : 'wild'; };
+/** What kind of place it is: a room with walls, a street, a ship's hull under the stars, or open country (a cave too: rock all round). */
+export const sceneryKind = ({ environment, place, weather }) => { const set = place?.dungeonSet; if (!set && environment === 'spaceship' && weather?.exposure === 'exposed') return 'hull'; if (environment === 'cave' || /^cave_/.test(set ?? '')) return 'wild'; return set || INDOOR.includes(environment) ? 'room' : (place?.town && !['forest', 'swamp', 'mountains', 'volcanic'].includes(environment)) || environment === 'city' ? 'town' : 'wild'; };
 
 /** The ground of a fight: open where the fighters stand, with what the place is made of behind them and at the sides.
  *  back: how many rows lie behind the fighters; seen: how many squares of a row the picture shows. */
-export function sceneryCells(W, H, back, seen, { environment, place, seed = '', deck }) {
-  const r = seeded(`${environment}/${place?.dungeonSet}/${seed}`), kind = sceneryKind({ environment, place }), cave = kind === 'wild' && (environment === 'cave' || !!place?.dungeonSet), wild = WILDS[cave ? 'cave' : environment] ?? WILDS.default;
+export function sceneryCells(W, H, back, seen, { environment, place, weather, seed = '', deck }) {
+  const r = seeded(`${environment}/${place?.dungeonSet}/${seed}`), kind = sceneryKind({ environment, place, weather }), cave = kind === 'wild' && (environment === 'cave' || !!place?.dungeonSet), wild = WILDS[cave ? 'cave' : environment] ?? WILDS.default;
   const cells = [], mid = W / 2, sway = r() * 6;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const c = { x, y, terrain: 'plains', height: 0, solid: false }, edge = Math.abs(x + 0.5 - mid) / (seen / 2);   // 1: the picture's own edge
     if (kind === 'room') { if (y === 0 && x % 4 !== 1) c.terrain = pick([['forest', 0.36], ['ruin', 0.24]], r()); else if (y === 1 && x % 6 === 4 && environment !== 'spaceship' && !/station|ship/.test(place?.dungeonSet ?? '')) c.terrain = 'mountain'; else if (y > 0 && edge > 0.82) c.terrain = pick([['forest', 0.2], ['ruin', 0.12]], r()); }
+    else if (kind === 'hull') { if (y < back - 1 || edge > 0.9) c.terrain = pick([['ruin', 0.07]], r()); }   // bare plating with a hatch or a mast here and there
     else if (kind === 'town') { if (environment === 'water' && y > 0 && y < Math.max(2, back + 0.7 * Math.sin(x * 0.3 + sway))) c.terrain = 'water';   // a city's river: the houses stand on its far bank
       else if (y === 0) c.terrain = pick([['forest', 0.3], ['ruin', 0.18]], r()); else if (edge > 0.82) c.terrain = pick([['forest', 0.18], ['ruin', 0.12]], r()); }
     else {
@@ -86,7 +87,7 @@ export function paintScenery(canvas, o) {
   const end = () => { if (over) return; over = true; board?.dispose(); (shot?.getContext('webgl2') ?? null)?.getExtension('WEBGL_lose_context')?.loseContext(); box.remove(); };
   (async () => {
     board = await mountBoard3d(box, { low: o.low }); if (over) { board.dispose(); return; }
-    const unit = unitFor(o.width, o.height), kind = sceneryKind(o), line = Math.min(o.height * (o.width < o.height ? 0.16 : 0.2), LINE[kind].squares ? LINE[kind].squares * unit : o.height * LINE[kind].share, o.feet == null ? Infinity : Math.max(unit * 0.4, o.feet - unit * BEHIND)), { W, H, cy, perspective, back } = sceneryFit({ ...o, unit, line, top: kind === 'wild' ? -unit * 0.5 : line });
+    const unit = unitFor(o.width, o.height), kind = sceneryKind(o), line = Math.min(o.height * (o.width < o.height ? 0.16 : 0.2), LINE[kind].squares ? LINE[kind].squares * unit : o.height * LINE[kind].share, o.feet == null ? Infinity : Math.max(unit * 0.4, o.feet - unit * BEHIND)), { W, H, cy, perspective, back } = sceneryFit({ ...o, unit, line, top: kind === 'wild' ? -unit * 0.5 : kind === 'hull' ? line + unit : line });
     board.update({ width: W, height: H, environment: o.environment, cells: sceneryCells(W, H, back, o.width / unit, o), place: o.place, weather: o.weather, turn: 0, open: true });
     board.layout({ roomW: o.width, roomH: o.height, perspective, cx: o.width / 2, cy, size: unit, tilt: SCENERY_TILT });
     let was = null; const t0 = performance.now();
