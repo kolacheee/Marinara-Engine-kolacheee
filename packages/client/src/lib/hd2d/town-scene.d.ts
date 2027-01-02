@@ -46,6 +46,8 @@ export interface Hd2dCompany {
         bathFor?: Partial<Record<string, string>>;
         /** Build mode: the rooms' uses and names the player chose, by "floor:room" (building-layout.ts). */
         layout?: { rooms?: Record<string, { use?: string; name?: string }> };
+        /** Who sleeps here, room by room as the berths have it: each dresses their room or corner to their taste. */
+        sleepers?: ReadonlyArray<ReadonlyArray<{ name: string; about?: string }>>;
         staff?: ReadonlyArray<{ name: string; sheet: string; job: "serve" | "cook" | "guard" }>;
       },
     ]

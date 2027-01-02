@@ -75,6 +75,7 @@ import { ApiError } from "../../lib/api-client";
 import { useEndHome } from "../../hooks/use-end-home";
 import { useGameCompany } from "../../hooks/use-game-company";
 import { Hd2dRoomsPanel } from "./Hd2dRoomsPanel";
+import { useGameBerths } from "../../hooks/use-game-berths";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { usePartyWalkers } from "./PartySpriteArt";
 import type { FigureLook } from "../../lib/figure-look";
@@ -209,6 +210,8 @@ const companyScene = (
   > = new Map(),
   /** Build mode: each building's room uses and names, by its words. */
   layouts: ReadonlyMap<string, BuildingLayout> = new Map(),
+  /** Who sleeps in each building, room by room, by its words. */
+  sleepers: ReadonlyMap<string, Array<Array<{ name: string; about?: string }>>> = new Map(),
 ): Hd2dCompany => {
   const homes = town?.homes ?? [];
   const byWords = new Map(housed(homes, at, count).map((home) => [home.words, home]));
@@ -224,6 +227,7 @@ const companyScene = (
                 kind: home.kind ?? "home",
                 stations: home.stations ?? [],
                 ...(layouts.get(words) ? { layout: layouts.get(words) } : {}),
+                ...(sleepers.get(words)?.length ? { sleepers: sleepers.get(words) } : {}),
                 ...(trade
                   ? {
                       business: trade.words,
@@ -950,6 +954,7 @@ export function Hd2dTownView({
             districtCountRef.current,
             farmRef.current,
             layoutRef.current,
+            sleeperRef.current,
           ),
           busyText: t("game.town3d.building"),
           promptText: (id, name) => townPrompt(t, id, id === "below" ? (under?.name ?? null) : name),
@@ -1391,6 +1396,34 @@ export function Hd2dTownView({
     ),
   );
   const layoutKey = JSON.stringify([...layoutRef.current]);
+  // who sleeps in each building the company has, room by room (the berths), with the words of their card for their tastes
+  const { data: berths } = useGameBerths(chatId);
+  const sleeperRef = useRef<Map<string, Array<Array<{ name: string; about?: string }>>>>(new Map());
+  sleeperRef.current = new Map(
+    (companyView?.company.buildings ?? []).flatMap((b) => {
+      const slug = b.words
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .slice(0, 40);
+      const space = berths?.lodgings
+        .flatMap((lodging) => lodging.spaces)
+        .find((each) => each.id === `building:${b.placeId}:${slug}`);
+      const aboutOf = (name: string) => {
+        const card = companyView?.reserves.find((r) => r.name === name)?.card;
+        return card
+          ? Object.values(card)
+              .filter((v): v is string => typeof v === "string")
+              .join(" ")
+              .slice(0, 2000)
+          : "";
+      };
+      const rooms = (space?.rooms ?? [])
+        .filter((room) => room.sleepers.length)
+        .map((room) => room.sleepers.map((name) => ({ name, about: aboutOf(name) })));
+      return rooms.length ? [[b.words, rooms] as const] : [];
+    }),
+  );
+  const sleeperKey = JSON.stringify([...sleeperRef.current]);
   const companyKey = JSON.stringify([
     town?.carts ?? 0,
     (town?.homes ?? []).map((home) => [home.words, home.kind ?? "", home.stations ?? []]),
@@ -1406,9 +1439,10 @@ export function Hd2dTownView({
           districtCountRef.current,
           farmRef.current,
           layoutRef.current,
+          sleeperRef.current,
         ),
       );
-  }, [companyKey, businessKey, farmKey, layoutKey, ready]);
+  }, [companyKey, businessKey, farmKey, layoutKey, sleeperKey, ready]);
 
   // The narration box lies over the bottom of the view: the town is told how much it covers, so the party is kept in
   // the middle of what is left to see (playtest, 2026-12-23: the party stood half hidden behind the box's top edge).
