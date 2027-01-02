@@ -100,8 +100,10 @@ export interface Hd2dTownOptions {
   /** The walking dead of a dead city's streets reached the party; `n` stood close enough to join. Returns whether
    *  the fight is being set (when not, they let the party be a while). */
   onCaught?: (n: number) => boolean;
-  /** The survivor groups the world has in this settlement (shared survivors.ts), biggest first is not needed. */
-  crews?: Array<{ name: string; temper: string; size: number; hold?: string; leader?: string }>;
+  /** The survivor groups the world has in this settlement (shared survivors.ts). */
+  crews?: Array<{ name: string; temper: string; size: number; hold?: string; leader?: string; taken?: string[] }>;
+  /** Walls whose group broke up, standing empty (shared survivors.ts crewEmpty). */
+  emptyHolds?: string[];
   onTalk?: (who: {
     kind: "stall" | "guard" | "person" | "child" | "company" | "indoors" | "guest";
     /** Somebody of the story, by name. */

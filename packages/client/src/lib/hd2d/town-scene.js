@@ -542,25 +542,29 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const CR = (opts.crews || []).slice().sort((a, b) => b.size - a.size), tr = CR.findIndex((c) => c.temper === 'friendly' || c.temper === 'wary');
     if (tr > 0) CR.unshift(CR.splice(tr, 1)[0]);
     const rOf = (c) => (c.size >= 80 ? 6 : c.size >= 50 ? 5 : c.size >= 20 ? 4 : 3);
-    const walled = CR.filter((c, i) => i === 0 || c.size >= 12);   // a band of a handful holds a boarded house, not a walled compound
-    const comps = [{ cx: cx0, cy: cy0, r: CR[0] ? Math.max(4, rOf(CR[0])) : 4 + Math.min(2, rk) }], want = walled.length ? Math.min(walled.length, 2 + Math.min(2, rk)) : 1 + Math.min(2, rk);
+    const own = CR.filter((c, i) => i === 0 || c.size >= 12).slice(0, 2 + Math.min(2, rk));   // a band of a handful holds a boarded house, not a walled compound
+    // walls a group took from another by force stand under its name too, smaller, and walls whose group broke up stand empty, the gate open
+    const walled = [...own, ...own.flatMap((c) => (c.taken || []).map((hold) => ({ name: hold, temper: c.temper, size: Math.max(12, Math.round(c.size / 3)), takenBy: c }))).slice(0, 2),
+      ...(opts.emptyHolds || []).slice(0, 2).map((hold) => ({ name: hold, temper: 'wary', size: 20, empty: true }))];
+    const comps = [{ cx: cx0, cy: cy0, r: CR[0] ? Math.max(4, rOf(CR[0])) : 4 + Math.min(2, rk) }], want = walled.length ? walled.length : 1 + Math.min(2, rk);
     const cand = lots.filter((L) => !dropLot.has(L.id)).map((L) => [Math.round(L.x + L.w / 2), Math.round(L.y + L.d / 2), rh()]).sort((a, b) => a[2] - b[2]);
     for (const [x, y] of cand) { if (comps.length >= want) break; const r = walled[comps.length] ? rOf(walled[comps.length]) : 3 + Math.floor(rh() * 2); if (x < r + 3 || y < r + 3 || x > MW - r - 4 || y > MH - r - 4) continue;
       if (comps.some((c) => Math.max(Math.abs(c.cx - x), Math.abs(c.cy - y)) < c.r + r + 6)) continue; comps.push({ cx: x, cy: y, r }); }
-    const st0 = Math.floor(rh() * 3); comps.forEach((c, i) => { c.style = (st0 + i) % 3; });   // 0 containers, 1 bus hulks, 2 sandbags and wire: no two groups alike
+    const st0 = Math.floor(rh() * 3); comps.forEach((c, i) => { c.style = (st0 + i) % 3; const W = walled[i]; if (W?.takenBy) { const k = walled.indexOf(W.takenBy); if (comps[k]) c.style = comps[k].style; } });   // taken walls rebuilt the winner's way   // 0 containers, 1 bus hulks, 2 sandbags and wire: no two groups alike
     // each group its own name and temper (the owner 2027-01-02: some hostile to outsiders, some friendly, some who raid the others);
     // the market's group trades, so it lets strangers in; the story is told which group the person the party walks up to is with
     const NAMES = ['the Depot crew', 'the Mall folk', 'the Saint Jude\'s people', 'the Rail Yard', 'the Red Hands', 'the Tower lot', 'the School camp', 'the Dogs', 'the Garden', 'the Fire Hall'];
     const TEMPER = { friendly: 'who take in strangers and trade with anyone', wary: 'who let strangers in only after questions and a search', hostile: 'who turn outsiders away at gunpoint', raiders: 'who raid other survivors for food and fuel' };
-    const n0 = Math.floor(rh() * NAMES.length); comps.forEach((c, i) => { c.name = NAMES[(n0 + i * 3) % NAMES.length]; c.temper = i === 0 ? (rh() < .5 ? 'friendly' : 'wary') : ['hostile', 'raiders', 'friendly', 'wary'][Math.floor(rh() * 4)]; const W = walled[i]; if (W) { c.name = W.name; c.temper = TEMPER[W.temper] ? W.temper : c.temper; c.crew = W; } c.words = c.name + ', ' + TEMPER[c.temper] + (W?.leader ? `, led by ${W.leader}` : ''); });
+    const n0 = Math.floor(rh() * NAMES.length); comps.forEach((c, i) => { c.name = NAMES[(n0 + i * 3) % NAMES.length]; c.temper = i === 0 ? (rh() < .5 ? 'friendly' : 'wary') : ['hostile', 'raiders', 'friendly', 'wary'][Math.floor(rh() * 4)]; const W = walled[i]; if (W) { c.name = W.name; c.temper = TEMPER[W.temper] ? W.temper : c.temper; c.crew = W; c.empty = !!W.empty; c.takenBy = W.takenBy?.name; }
+      c.words = c.empty ? `${c.name}, its walls standing empty since its people broke up, the gate open to the dead` : c.takenBy ? `${c.name}, taken by force by ${c.takenBy}, ${TEMPER[c.temper]}` : c.name + ', ' + TEMPER[c.temper] + (W?.leader ? `, led by ${W.leader}` : ''); });
     const groupAt = (x, y) => comps.find((c) => Math.abs(Math.floor(x) - c.cx) <= c.r + 1 && Math.abs(Math.floor(y) - c.cy) <= c.r + 1)?.words ?? null;
-    const inside = (x, y) => comps.some((c) => Math.abs(Math.floor(x) - c.cx) <= c.r && Math.abs(Math.floor(y) - c.cy) <= c.r);
+    const inside = (x, y) => comps.some((c) => !c.empty && Math.abs(Math.floor(x) - c.cx) <= c.r && Math.abs(Math.floor(y) - c.cy) <= c.r);
     const lotIn = (L) => inside(L.x + L.w / 2, L.y + L.d / 2);
     const out = lots.filter((L) => !lotIn(L) && !dropLot.has(L.id)).map((L) => [L, rh()]).sort((a, b) => a[1] - b[1]).map((q) => q[0]);
     const band = new Set(out.filter((L) => L.w >= 2).slice(0, 2 + rk).map((L) => L.id));
     const loner = new Set(out.filter((L) => !band.has(L.id) && ['common', 'rich', 'ware', 'craft'].includes(L.dist) && (L.street === 'main' || L.street === 'street' || L.street === 'square')).slice(0, 1 + (rk >= 1)).map((L) => L.id));
     return { comps, inside, lotIn, band, loner, gates: [], groupAt }; })() : null;
-  if (HOLD && opts.debug && typeof window !== 'undefined') window.__HOLD = HOLD.comps.map((c) => ({ name: c.name, temper: c.temper, r: c.r, cx: c.cx, cy: c.cy, words: c.words }));
+  if (HOLD && opts.debug && typeof window !== 'undefined') window.__HOLD = HOLD.comps.map((c) => ({ name: c.name, temper: c.temper, empty: c.empty, takenBy: c.takenBy, r: c.r, cx: c.cx, cy: c.cy, words: c.words }));
   if (HOLD) { const f0 = lotFate; lotFate = (L) => { const f = f0(L); if (f === 'burnt' || HOLD.lotIn(L) || HOLD.band.has(L.id) || HOLD.loner.has(L.id)) return f; return 'empty'; }; }
   const campTents = [];
   // a burned house: a low stone footing, the charred posts of its frame standing to uneven heights, its stone chimney stack still up,
@@ -1972,11 +1976,20 @@ function* raiseWorld(spec, day, season, arriveAt) {
       gates.sort((a, b) => b[0] - a[0]); const gateSet = new Set(gates.slice(0, 2).map((g) => g[1][1] + ',' + g[1][2]));
       for (const [sd, x, y, hz, t] of sides) { if (!inG(x, y) || x < 1 || y < 1 || x > MW - 2 || y > MH - 2) continue; const k = at(x, y);
         const inX = sd === 'w' ? 1 : sd === 'e' ? -1 : 0, inZ = sd === 'n' ? 1 : sd === 's' ? -1 : 0;
-        if (gateSet.has(x + ',' + y)) { HOLD.gates.push({ x: x + .5 + inX * 1.2, z: y + .5 + inZ * 1.2, hz, c });   // a way in: drums either side, the watch inside
+        if (gateSet.has(x + ',' + y)) { if (c.empty) { const g0 = hAt(x + .5, y + .5);   // the gate of empty walls: a drum rolled over on its side, no watch
+            geo('boat_b', new THREE.CylinderGeometry(.2, .2, .62, 10).rotateZ(Math.PI / 2).rotateY(hz ? 0 : Math.PI / 2), new THREE.Matrix4().makeTranslation(x + .5 + (hz ? .3 : inX * .3), g0 + .2, y + .5 + (hz ? inZ * .3 : .3))); continue; }
+          HOLD.gates.push({ x: x + .5 + inX * 1.2, z: y + .5 + inZ * 1.2, hz, c });   // a way in: drums either side, the watch inside
           for (const e of [-.42, .42]) geo('boat_b', new THREE.CylinderGeometry(.2, .2, .62, 10), new THREE.Matrix4().makeTranslation(x + .5 + (hz ? e : 0), .31 + hAt(x + .5, y + .5), y + .5 + (hz ? 0 : e)));
+          if (c.temper === 'raiders') for (const e of [-.62, .62]) { const px = x + .5 + (hz ? e : 0), pz = y + .5 + (hz ? 0 : e), g0 = hAt(px, pz);   // raiders fly red rags on poles at their gate
+            cube('iron', px - .03, g0, pz - .03, px + .03, g0 + 2.3, pz + .03, 8, 8, ''); cube('boat_r', hz ? px : px - .01, g0 + 1.75, hz ? pz - .01 : pz, hz ? px + .01 + .5 * Math.sign(e) : px + .01, g0 + 2.25, hz ? pz + .01 : pz + .5 * Math.sign(e), 16, 16, ''); }
           continue; }
         if (!OPENK.has(k) || nearDoor(x + .5, y + .5, .62)) continue;   // never across a door
         const g0 = hAt(x + .5, y + .5), [x0, z0, x1, z1] = hz ? [x, y + .08, x + 1, y + .92] : [x + .08, y, x + .92, y + 1];
+        if (c.empty && ((t * 7 + c.cx * 3 + c.cy) % 5 === 0 || (t * 11 + c.cy) % 7 === 0)) {   // empty walls: breached where the dead or looters pushed through, the stuff strewn
+          if (rb() < .6) { const px = (x0 + x1) / 2 + (rb() - .5) * .5, pz = (z0 + z1) / 2 + (rb() - .5) * .5; cube(c.style === 0 ? BOX[(t + 40) % 4] : c.style === 1 ? 'roof_terra' : 'cloth_linen', px - .3, g0, pz - .2, px + .3, g0 + .18, pz + .2, 16, 16, ''); }
+          continue; }
+        if (c.temper === 'raiders' && !c.empty && (t & 1)) { const ox = inX ? -inX : 0, oz = inZ ? -inZ : 0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;   // raiders' sharpened stakes lean out from their walls
+          for (const e of [-.3, 0, .3]) { const g = new THREE.ConeGeometry(.045, .9, 5); g.rotateX(oz ? -oz * .9 : 0); g.rotateZ(ox ? ox * .9 : 0); geo('wood', g, new THREE.Matrix4().makeTranslation(mx + (hz ? e : 0) + ox * .62, g0 + .45, mz + (hz ? 0 : e) + oz * .62)); } }
         if (c.style === 0) { const run = Math.floor((t + 40) / 3), key = BOX[(run * 7 + c.cx) % 4], hi = (run + c.cy) % 3 === 0 ? 2 : 1;   // shipping containers end to end, every third stacked two high
           for (let lv = 0; lv < hi; lv++) { const kk = lv ? BOX[(run * 5 + 1) % 4] : key; cube(kk, x0, g0 + lv * 1.3, z0, x1, g0 + lv * 1.3 + 1.26, z1, 32, 32, '');
             for (let a = .12; a < 1; a += .22) { if (hz) { cube('dark', x + a, g0 + lv * 1.3 + .08, z0 - .015, x + a + .04, g0 + lv * 1.3 + 1.18, z0, 8, 8, ''); cube('dark', x + a, g0 + lv * 1.3 + .08, z1, x + a + .04, g0 + lv * 1.3 + 1.18, z1 + .015, 8, 8, ''); }
@@ -1992,7 +2005,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
           const coil = new THREE.TorusGeometry(.16, .018, 4, 10); coil.rotateY(hz ? 0 : Math.PI / 2); for (let a = .15; a < 1; a += .28) geo('iron', coil.clone(), new THREE.Matrix4().makeTranslation(hz ? x + a : mx, g0 + 1.9, hz ? mz : y + a));
           solids.push([x0, z0, x1, z1]); } } } }
   // each group keeps a burn barrel going inside its walls, two in the long winter, where its people come to warm their hands
-  if (HOLD) for (const c of HOLD.comps) { const rb = rngOf(seed * 313 + c.cx * 7 + c.cy), put = [], want = opts.mood === 'frozen' ? 2 : 1;
+  if (HOLD) for (const c of HOLD.comps.filter((c) => !c.empty)) { const rb = rngOf(seed * 313 + c.cx * 7 + c.cy), put = [], want = opts.mood === 'frozen' ? 2 : 1;
     for (let k = 0; k < 60 && put.length < want; k++) { const x = c.cx + Math.round((rb() - .5) * 2 * (c.r - 1)), y = c.cy + Math.round((rb() - .5) * 2 * (c.r - 1)), px = x + .5, pz = y + .5;
       if (!inG(x, y) || !['street', 'main', 'road', 'lane', 'square', 'yard', 'yardC', 'out'].includes(at(x, y)) || nearDoor(px, pz, 1.2) || solids.some((b) => px + .5 > b[0] && px - .5 < b[2] && pz + .5 > b[1] && pz - .5 < b[3]) || stallSpots.some(([sx, sz]) => Math.hypot(sx - px, sz - pz) < 2) || put.some(([a, b]) => Math.hypot(a - px, b - pz) < 3) || Math.hypot(px - ((P.mx ?? -9) + 1.5), pz - ((P.my ?? -9) + 1.5)) < 2.5) continue;
       put.push([px, pz]); const g0 = hAt(px, pz);
@@ -2645,6 +2658,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     return [x0, y0]; };
   // a preview may ask to stand at the market: the walkable cell nearest its middle (setting pictures for the new-game cards)
   if (arriveAt === 'market' || arriveAt === 'quay') { const wet = arriveAt === 'quay'; let best = null, bd = 1e9; for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const k = at(x, y); if (!WALKK.has(k) || WATERK.has(k)) continue; if (wet && ![[3, 0], [-3, 0], [0, 3], [0, -3], [2, 0], [-2, 0], [0, 2], [0, -2], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => WATERK.has(at(x + dx, y + dy)))) continue; const d = Math.hypot(x - P.mx, y - P.ey) - (k === 'square' || k === 'main' ? 3 : 0); if (d < bd) { bd = d; best = [x, y]; } } if (opts.debug) window.__ARRIVE = best; arriveAt = best; }
+  if (HOLD && opts.debug && typeof window !== 'undefined') window.__HOLDW = HOLD.comps.map((c) => { let b = null, bd = 1e9; for (let y = c.cy - c.r - 2; y <= c.cy + c.r + 2; y++) for (let x = c.cx - c.r - 2; x <= c.cx + c.r + 2; x++) { if (!inG(x, y) || !WALKK.has(at(x, y)) || WATERK.has(at(x, y))) continue; const d = Math.abs(x - c.cx) + Math.abs(y - c.cy); if (d < bd) { bd = d; b = [x, y]; } } return [c.name, b]; });
   const start = nearFree(...(arriveAt && WALKK.has(at(arriveAt[0], arriveAt[1])) && !WATERK.has(at(arriveAt[0], arriveAt[1])) ? arriveAt : P.start));
   const mkChar = (name) => mkCharT(charTex[name], start);
   const mkCharT = (t, at0, sc = 1.15, size = null) => { const [w, h] = size || [32 / 36 * sc, 48 / 36 * sc], start = at0;

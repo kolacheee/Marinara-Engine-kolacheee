@@ -65,6 +65,7 @@ export interface WorldEngineState {
   crewPicked?: Record<string, number>;
   crewsRaised?: number;
   crewDead?: string[];
+  crewEmpty?: Record<string, string[]>;
   pending: WorldPending[];
   /** The wars of the world's powers, the last one last (war.ts), and the settlements they took, by who holds them now.
    *  Missing from a fold made before them. */
