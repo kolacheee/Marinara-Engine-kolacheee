@@ -108,12 +108,12 @@ const floorBox = (map, floor) => { let x0 = map.width, y0 = map.height, x1 = 0, 
  * scene to hide where it cuts that wall down in front of the party.
  */
 export function dressVariant(ctx) {
-  const { scene, map, G, solid, P, hash, addLight, variant, wh, today } = ctx, MW = map.width, MH = map.height, hangers = [];
+  const { scene, map, G, solid, P, hash, addLight, variant, wh, today, inset = 0 } = ctx, MW = map.width, MH = map.height, hangers = [];
   if (!variant) return { hangers };
   const floor = (x, y) => G(x, y) === 'floor';
   const faceWall = (x, y) => floor(x, y) && solid(x, y - 1);   // a wall north of this cell, its face toward the camera
   const add = (o, x, y) => { o.position.x += x; o.position.z += y; scene.add(o); return o; };
-  const hang = (g, x, y) => { g.position.set(x, 0, y); scene.add(g); hangers.push({ g, wy: y - 1 }); };
+  const hang = (g, x, y) => { g.position.set(x, 0, y + inset); scene.add(g); hangers.push({ g, wy: y - 1 }); };
   /* a cove's or mine's own pieces where the party comes in, so the first view already shows whose place it is (the sample panel: pirate cove props were never seen at arrival) */
   const used = new Set(), byEntry = (pieces) => { const e = map.entrance; if (!e) return 0; const spots = [];
     for (let y = Math.max(1, e.y - 5); y <= Math.min(MH - 2, e.y + 5); y++) for (let x = Math.max(1, e.x - 5); x <= Math.min(MW - 2, e.x + 5); x++) { const d = Math.abs(x - e.x) + Math.abs(y - e.y); if (d < 2 || d > 6 || !floor(x, y) || P(x, y) >= 0 || !(solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1))) continue; spots.push({ x, y, d: d + hash(x, y, 990) * 2 }); }
@@ -175,7 +175,7 @@ export function dressVariant(ctx) {
       }
     }
   } else if (variant === 'haunted') {
-    const blood = mat(0x4a0c0a, { rough: .9, opacity: .85 }), scratch = mat(0x1a1410, { opacity: .7 });
+    const blood = mat(0x6e1410, { rough: .9, opacity: .9 }), scratch = mat(0x1a1410, { opacity: .7 });
     const webT = webTex(), web = new THREE.MeshBasicMaterial({ map: webT, color: 0xdfe2ee, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false }), webGeo = new THREE.PlaneGeometry(.9, .9).translate(.45, -.45, 0),   /* the web's corner (the texture's top left) at the origin */ wax = mat(0xe8e0d0), flame = mat(0x9ac4ff, { emissive: 0x7aa8ff, glow: 2 });
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
       if (!floor(x, y)) continue;
@@ -195,13 +195,14 @@ export function dressVariant(ctx) {
       // small-town horror (a haunted place of today): old blood smeared on the walls and pooled on the floor, scratch marks,
       // and one dropped flashlight still burning near the way in (the sub-settings sample: the horror read faint)
       if (faceWall(x, y) && hash(x, y, 520) < .18) {
-        const g = new THREE.Group(), smear = new THREE.Mesh(new THREE.PlaneGeometry(.3 + hash(x, y, 521) * .4, .5 + hash(x, y, 522) * .6), blood); smear.position.set(.3 + hash(x, y, 523) * .4, .7 + hash(x, y, 524) * .5, .016); smear.rotation.z = (hash(x, y, 525) - .5) * .6; g.add(smear);
-        for (let k = 0; k < 4; k++) { const d = new THREE.Mesh(new THREE.PlaneGeometry(.025, .2 + hash(x, k, 526) * .35), blood); d.position.set(smear.position.x - .1 + k * .07, smear.position.y - .35 - hash(k, y, 527) * .2, .017); g.add(d); }
+        const g = new THREE.Group(), cx = .25 + hash(x, y, 523) * .5, cy = .85 + hash(x, y, 524) * .45, tilt = (hash(x, y, 525) - .5) * .5, dot = new THREE.CircleGeometry(1, 12); /* a smear is a swipe of blotches, not a board */
+        for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(dot, blood), t = k / 5 - .5; b.scale.set(.05 + hash(x, k, 521) * .09, .04 + hash(k, y, 522) * .07, 1); b.position.set(cx + t * .5, cy + t * tilt + (hash(x + k, y, 528) - .5) * .08, .016 + k * .0005); g.add(b); }
+        for (let k = 0; k < 3; k++) { if (hash(x, k, 529) < .3) continue; const d = new THREE.Mesh(new THREE.PlaneGeometry(.018, .15 + hash(x, k, 526) * .35), blood); d.position.set(cx - .15 + k * .14 + hash(k, y, 531) * .05, cy - .12 - hash(k, y, 527) * .2, .019); g.add(d); }
         hang(g, x, y);
       } else if (faceWall(x, y) && hash(x, y, 530) < .05) {
         const g = new THREE.Group(); for (let k = 0; k < 4; k++) { const sc = new THREE.Mesh(new THREE.PlaneGeometry(.02, .55), scratch); sc.position.set(.35 + k * .08, 1.1 - k * .03, .016); sc.rotation.z = .25; g.add(sc); } hang(g, x, y);
       }
-      if (P(x, y) < 0 && hash(x, y, 540) < .06) { const pool = new THREE.Mesh(new THREE.CircleGeometry(.25 + hash(x, y, 541) * .35, 10), blood); pool.rotation.x = -Math.PI / 2; pool.scale.y = .6 + hash(x, y, 542) * .6; pool.position.set(.3 + hash(x, y, 543) * .4, .012, .3 + hash(x, y, 544) * .4); add(pool, x, y); }
+      if (P(x, y) < 0 && hash(x, y, 540) < .06) { const dot = new THREE.CircleGeometry(1, 12), px = .3 + hash(x, y, 543) * .4, pz = .3 + hash(x, y, 544) * .4; for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(dot, blood); b.rotation.x = -Math.PI / 2; const r = (k ? .05 : .14) + hash(x, y, 541 + k) * (k ? .08 : .12); b.scale.set(r, r * (.6 + hash(y, x, 542 + k) * .5), 1); b.position.set(px + (k ? (hash(x, k, 545) - .5) * .45 : 0), .012 + k * .0005, pz + (k ? (hash(k, y, 546) - .5) * .35 : 0)); add(b, x, y); } }
     }
     const e = map.entrance;
     if (today && e) for (let d = 2; d < 6; d++) { const x = e.x + (d % 2 ? d : -d + 3), y = e.y + 1; if (!floor(x, y) || P(x, y) >= 0) continue;
