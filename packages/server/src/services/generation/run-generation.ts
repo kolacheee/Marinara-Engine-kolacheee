@@ -59,6 +59,7 @@ import {
   gameDmPublicText,
   gameDmSettingsFromMetadata,
   hasGameDmTag,
+  gameBondWeek,
 } from "@marinara-engine/shared";
 import { withFightLeftToStory } from "../game/cya-rules.js";
 import { GAME_STARTING_GEAR_TAKEN_KEY, readGameStartingGearTaken } from "../game/game-starting-gear.service.js";
@@ -1129,11 +1130,12 @@ import {
   gameStoryClock,
   toldDaysMinutes,
   toldTripMinutes,
+  gameClockMinutes,
   gameTimeFromLabel,
   gameTurnMinutes,
   type GameTime,
 } from "../game/time.service.js";
-import { GAME_DAY_EXTRA } from "../game/game-memories.service.js";
+import { GAME_DAY_EXTRA, GAME_TURN_EXTRA } from "../game/game-memories.service.js";
 import { runTurnGameBotTurns } from "../turn-games/turn-game-bot-runner.service.js";
 import { getTurnGameContextBuilder } from "../turn-games/turn-game-runner.service.js";
 import { getCapabilityService } from "../capability-packages/capability-service-registry.service.js";
@@ -13358,7 +13360,24 @@ export function createGenerationRunner(
           const turnRests = rulesetSheetTurn?.rests ?? [];
           // A priced material a cast used up (1.790) comes out of the bag.
           const turnMaterials = rulesetSheetTurn?.materials ?? [];
-          const ageRoomBag = !!roomPolicy && turnClockDays > 0 && turnGameRuleset?.status === "ok";
+          // Every Game Master turn out of a fight takes time (the owner's call, 2027-01-02): the kind its [time:] tag
+          // names, or a talk's. A walk, told days or the Overworld's own actions already move the clock, and a regeneration or a continuation
+          // does not move it again.
+          const turnClockMinutes =
+            chatMode === "game" &&
+            !input.impersonate &&
+            !input.regenerateMessageId &&
+            !input.continueMessageId &&
+            chatMeta.gameActiveState !== "combat" &&
+            !turnToldWalk &&
+            !(turnClockDays > 0) &&
+            !turnToldActs &&
+            fullResponse.trim()
+              ? gameTurnMinutes(fullResponse)
+              : 0;
+          // A room's bag ages inside the turn's own save, by the days and minutes the turn took.
+          const ageRoomBag =
+            !!roomPolicy && (turnClockDays > 0 || turnClockMinutes > 0) && turnGameRuleset?.status === "ok";
           const retellsInventoryTurn =
             !!input.regenerateMessageId &&
             readGameInventoryTurn(chatMeta.gameInventoryTurn)?.messageId === input.regenerateMessageId;
@@ -13422,7 +13441,7 @@ export function createGenerationRunner(
                         stacks,
                         definition,
                         rules.itemOf,
-                        turnClockDays * 1440,
+                        turnClockDays * 1440 + turnClockMinutes,
                         rulesetCombatRoller(elapsedSeed, 0),
                       )
                   : undefined;
@@ -13683,21 +13702,6 @@ export function createGenerationRunner(
             return projectGameSnapshotLocation(current, await ownerSpatialProjectionPromise);
           };
 
-          // Every Game Master turn out of a fight takes time (the owner's call, 2027-01-02): the kind its [time:] tag
-          // names, or a talk's. A walk, told days or the Overworld's own actions already move the clock, and a regeneration or a continuation
-          // does not move it again.
-          const turnClockMinutes =
-            chatMode === "game" &&
-            !input.impersonate &&
-            !input.regenerateMessageId &&
-            !input.continueMessageId &&
-            chatMeta.gameActiveState !== "combat" &&
-            !turnToldWalk &&
-            !(turnClockDays > 0) &&
-            !turnToldActs &&
-            fullResponse.trim()
-              ? gameTurnMinutes(fullResponse)
-              : 0;
           // Whether the days told end in a morning: a new day begun, or "days=1" for a night slept from 22:00.
           const turnNightSlept = () =>
             (fullResponse.match(createPlaceTagRegex()) ?? []).some(gamePlaceTagBeginsDay) ||
@@ -13792,9 +13796,28 @@ export function createGenerationRunner(
           // A party's clock, consumed walk and aged bag must survive the same interruption.
           // What those hours did to the sheets (hunger, a night's blood), for the turn's own sheet changes saved after it.
           let clockLive: { before: RulesetLiveStates; after: RulesetLiveStates } | undefined;
-          const saveTurnClock = async (store: typeof chats, messageId: string, swipeIndex: number, tx?: DB) => {
+          const saveTurnClock = async (
+            store: typeof chats,
+            messageId: string,
+            swipeIndex: number,
+            tx?: DB,
+            // the reply's earlier parts (Advanced Memory splits a long reply) whose own words add memories
+            rememberingParts: readonly string[] = [],
+          ) => {
             // The day a reply that adds memories was told on, kept with it (game-memories.ts).
             const remembers = chatMode === "game" && /\[remember:/iu.test(fullResponse);
+            // Where the party stood and the week the reply was told in: the next turn reads an arrival and a new week
+            // against them, and a retry or a regeneration reads the turn before again.
+            const clockDay = (chatMeta.gameTime as GameTime | undefined)?.day;
+            const turnTold =
+              chatMode === "game" && !input.impersonate
+                ? {
+                    ...((chatMeta.gameMap as { partyPosition?: unknown } | undefined)?.partyPosition !== undefined
+                      ? { mapAt: (chatMeta.gameMap as { partyPosition?: unknown }).partyPosition }
+                      : {}),
+                    bondWeek: gameBondWeek(typeof clockDay === "number" && Number.isFinite(clockDay) ? clockDay : 1),
+                  }
+                : null;
             const livesByNight = !chatMeta.gameTime && (await gameLivesByNight(chatMeta));
             const start =
               (chatMeta.gameTime as GameTime | undefined) ??
@@ -13818,7 +13841,8 @@ export function createGenerationRunner(
               !turnToldActs &&
               turnWorldDay0 === undefined &&
               !(minutesPassed() > 0) &&
-              !remembers
+              !remembers &&
+              !turnTold
             )
               return;
             // Cleared first, so a failed write never leaves a told walk pending to be told twice.
@@ -13867,17 +13891,39 @@ export function createGenerationRunner(
               { metadataQueueHeld: !!tx },
             );
             const toldDay = remembers ? (clock ?? (chatMeta.gameTime as GameTime | undefined))?.day : undefined;
-            if (turnToldWalk || turnToldVisit || turnToldHomes.length || turnToldActs || typeof toldDay === "number") {
-              await store.updateMessageExtra(messageId, {
+            if (
+              turnToldWalk ||
+              turnToldVisit ||
+              turnToldHomes.length ||
+              turnToldActs ||
+              typeof toldDay === "number" ||
+              turnTold
+            ) {
+              // On the swipe just saved, whichever swipe is shown by then.
+              await store.updateMessageExtraForSwipe(messageId, swipeIndex, (existing) => ({
                 ...(turnToldWalk ? { worldWalk: turnToldWalk } : {}),
                 ...(turnToldVisit ? { worldTownVisit: turnToldVisit } : {}),
                 ...(turnToldHomes.length ? { worldHomesTold: turnToldHomes } : {}),
                 ...(turnToldActs ? { worldActsTold: turnToldActs } : {}),
-                ...(typeof toldDay === "number" ? { [GAME_DAY_EXTRA]: toldDay } : {}),
-              });
+                // a continued reply keeps the day its first words were told on
+                ...(typeof toldDay === "number" &&
+                !(input.continueMessageId && typeof existing[GAME_DAY_EXTRA] === "number")
+                  ? { [GAME_DAY_EXTRA]: toldDay }
+                  : {}),
+                ...(turnTold && !input.continueMessageId ? { [GAME_TURN_EXTRA]: turnTold } : {}),
+              }));
+              if (typeof toldDay === "number")
+                for (const partId of rememberingParts)
+                  await store.updateMessageExtra(partId, { [GAME_DAY_EXTRA]: toldDay });
             }
 
-            if (!clock) return;
+            // A regenerated reply took no time of its own, and its row shows the hour the turn it replaces reached.
+            const rowClock =
+              clock ??
+              (input.regenerateMessageId && chatMode === "game" && gameClockMinutes(chatMeta.gameTime) !== undefined
+                ? { ...createInitialTime(), ...(chatMeta.gameTime as GameTime) }
+                : undefined);
+            if (!rowClock) return;
             const state = tx ? createGameStateStorage(tx) : gameStateStore;
             // On this reply's own row: written to the last reply's, the row the scene's new place then made still held the
             // hour the turn began at (Sonnet space playtest, 2026-12-23: seventeen hours told, and the header stayed at
@@ -13899,7 +13945,7 @@ export function createGenerationRunner(
             const latest = !onlyItsMinutes || own || unowned ? latestRow : null;
             if (latest) {
               const patch = applyTrackerFieldLocksToGameStatePatch(
-                { time: formatGameTime(clock) },
+                { time: formatGameTime(rowClock) },
                 parseGameStateRow(latest as Record<string, unknown>),
               );
               if (onlyItsMinutes && !own && !tx) await state.updateLatest(input.chatId, patch);
@@ -14391,7 +14437,15 @@ export function createGenerationRunner(
           }
           if (!roomGame && savedMsg?.id) {
             try {
-              await saveTurnClock(chats, savedMsg.id, savedSwipeIndex ?? 0);
+              await saveTurnClock(
+                chats,
+                savedMsg.id,
+                savedSwipeIndex ?? 0,
+                undefined,
+                (replyParts?.slice(0, -1) ?? [])
+                  .filter((part) => /\[remember:/iu.test(part.content))
+                  .map((part) => part.message.id),
+              );
               if (chatMode === "game" && turnWorld && turnPlaceTold)
                 await createOverworld(db).overworldTownTold(
                   input.chatId,
