@@ -522,6 +522,7 @@ export function shipsContext(ships: readonly GameShip[]): string[] {
   if (lines.length)
     lines.push(
       "- The Engine keeps each ship's hull, guns and damage: tell them as written here, never other numbers, other guns or a hull table of your own. The Engine changes them in ship fights and repairs.",
+      '- When the story harms the company\'s ship outside a fight between ships (a reef, a mine, a storm, sabotage), write [ship: hit=light|heavy|wrecked down="drive, weapons, defence, sensors or life" name="its name"] in that reply. Wrecked leaves it crippled until repaired. Don\'t write the tag for harm that only nearly happened.',
     );
   // Fights between ships (fight.ts): the Engine plays them, so the Game Master names the ships instead of boarders.
   // Only games with a ship that can fight are told, so no other game's prompt changes.
