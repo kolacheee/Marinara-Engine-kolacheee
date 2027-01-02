@@ -1396,8 +1396,8 @@ export function Hd2dTownView({
       ({ name, about }) => {
         const sheet = sheetOf(name, about);
         // (a prisoner of this building stands in their cell or chains)
-        const held = placedHere?.held?.some((each) => each.kind === "person" && each.what === name);
-        return sheet ? [{ name, sheet, ...(held ? { held: true as const } : {}) }] : [];
+        const held = placedHere?.held?.find((each) => each.kind === "person" && each.what === name);
+        return sheet ? [{ name, sheet, ...(held ? { held: held.by ?? (true as const) } : {}) }] : [];
       },
     ),
   );

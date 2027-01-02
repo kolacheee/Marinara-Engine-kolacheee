@@ -3050,7 +3050,7 @@ function tickGuests(H, walk, dt) { H.guests ??= []; if (!guests.list.length && !
     if (guests.home === null) { guests.home = here; for (const C of H.guests) if (Math.hypot(C.pos.x - L.pos.x, C.pos.y - L.pos.y) < 3.2) guests.spots.set(C.name, [C.pos.x, C.pos.y]); }
     for (const g of guests.list) { let C = H.guests.find((q) => q.name === g.name); if (C && guests.spots.has(g.name)) continue;
       const at = guests.spots.get(g.name) ?? (g.held && IN ? heldSpot(g.name) : null) ?? (() => { const taken = [...walk.party, ...H.guests.filter((q) => q !== C)].map((q) => [q.pos.x, q.pos.y]); let to = guestSpot(H, walk, taken); for (const q of H.guests) to ??= q !== C && guests.spots.has(q.name) ? guestSpot(H, walk, taken, q.pos) : null; return to; })(); if (!at) { H.calm = -1.5; continue; }   // no room just here: looked for again in a while
-      if (!C) { C = Object.assign(walk.figure(), { name: g.name }); if (!IN) world.root.add(C.m, C.sh); setFigureSheet(C, g.sheet); H.guests.push(C); }
+      if (!C) { C = Object.assign(walk.figure(), { name: g.name, held: g.held }); if (!IN) world.root.add(C.m, C.sh); setFigureSheet(C, g.sheet); H.guests.push(C); }
       C.pos.set(...at); C.last.copy(C.pos); C.f = IN ? walk.f : 0; guests.spots.set(g.name, at); turnGuest(C, L.pos, 1); } }
   H.guests.forEach((C, i) => { if (Math.hypot(C.pos.x - L.pos.x, C.pos.y - L.pos.y) < 4) turnGuest(C, L.pos, Math.min(1, dt * 6)); const gy = IN ? 0 : walk.hAt(C.pos.x, C.pos.y); C.m.visible = C.sh.visible = !IN || C.f === walk.f;
     C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i + 5), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); }); }
@@ -3060,7 +3060,7 @@ function heldSpot(name) { const pl = IN?.pl ?? IN?.I?.pl, Di = IN?.I?.Di; if (!p
   return null; }
 function turnGuest(C, to, k) { const dx = to.x - C.pos.x, dy = to.y - C.pos.y; C.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; if (C.body) { const by = Math.atan2(dx, dy) - C.body.turn; C.body.turn += Math.atan2(Math.sin(by), Math.cos(by)) * k; } }
 /** The one of them the party stands by. */
-function guestNear(H, walk, r = 1.75) { const L = walk?.lead?.pos; let best = null, bd = r; for (const C of [...(H?.guests || []), ...(H?.staff || [])]) { if (IN && C.f !== walk.f) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = C; } } return best && { kind: 'guest', name: best.name }; }
+function guestNear(H, walk, r = 1.75) { const L = walk?.lead?.pos; let best = null, bd = r; for (const C of [...(H?.guests || []), ...(H?.staff || [])]) { if (IN && C.f !== walk.f) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = C; } } return best && { kind: 'guest', name: best.name, ...(best.held && { group: typeof best.held === 'string' ? `held captive by ${best.held}` : 'held captive' }) }; }
 function dressVenues(W) {
   if (W.fronts) { W.fronts.traverse((o) => o.geometry?.dispose?.()); W.fronts.removeFromParent(); W.fronts = null; }
   if (!venues.size && !company.rooms.size) return;

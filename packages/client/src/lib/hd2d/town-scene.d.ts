@@ -293,8 +293,8 @@ export interface Hd2dTownApi {
   pause(on: boolean): void;
   setPartySheets(sheets: readonly (string | null)[] | null): void;
   /** Those the story has before the party just now, stood beside it; `turn`: the turn that told of them. */
-  /** `held`: a prisoner of the building, drawn in its cell or chains (held.ts). */
-  setGuests(guests: ReadonlyArray<{ name: string; sheet: string; held?: true }>, turn: string): void;
+  /** `held`: a prisoner of the building, drawn in its cell or chains (held.ts): who holds them, or true. */
+  setGuests(guests: ReadonlyArray<{ name: string; sheet: string; held?: true | string }>, turn: string): void;
   /** Doors into venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words. */
   /** A dead city's walled compounds in town cells (null in a town without them). */
   holdMaps(): Record<string, [number, number, number, number]> | null;
