@@ -163,7 +163,8 @@ function crewSeat(game: GameWorld, seat: string | undefined): WorldPlace | undef
 /** How a group the setting names meets outsiders, where it doesn't say: raiders by their kind, else by what its note says. */
 function crewTemperOf(group: WorldBrief["groups"][number]): WorldCrewTemper {
   if (group.temper) return group.temper;
-  const words = `${group.kind} ${group.note ?? ""}`.toLowerCase();
+  // "not outwardly hostile" is no hostility: negated words are dropped before reading the rest (playtest 2027-01-02)
+  const words = `${group.kind} ${group.note ?? ""}`.toLowerCase().replace(/\b(?:not|never|no longer|isn't|aren't|rarely)\s+(?:\w+ly\s+)?(?:\w+\s+)?(?:hostile|raid\w*|brutal|friendly|welcoming)/gu, "");
   if (/raid|bandit|marauder|pillag|loot/.test(words)) return "raiders";
   if (/hostile|shoot on sight|kill outsiders|brutal/.test(words)) return "hostile";
   if (/trade|barter|welcom|cordial|friendly|take in/.test(words)) return "friendly";
@@ -333,6 +334,15 @@ export function worldCrewStood(state: WorldCrewState, name: string, stood: "with
 export function worldCrewNamed(crews: readonly WorldCrew[] | undefined, name: string): WorldCrew | undefined {
   const bare = (each: string) => each.trim().toLowerCase().replace(/^the\s+/u, "");
   return (crews ?? []).find((crew) => bare(crew.name) === bare(name));
+}
+
+/** Which district of a giant city a group or an empty hold lies in (a city walked a district at a time): each in one
+ *  district, the same one for as long as it lasts, so the same compound is never drawn in every district. */
+export function worldCrewDistrictOf(what: string, districts: readonly string[]): string | undefined {
+  if (!districts.length) return undefined;
+  let hash = 2166136261;
+  for (const char of what) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
+  return districts[hash % districts.length];
 }
 
 /** The groups of one settlement, biggest first. */
