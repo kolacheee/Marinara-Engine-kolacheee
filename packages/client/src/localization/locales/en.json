@@ -9558,6 +9558,7 @@
   "game.ships.upgrades.refused.not_researched": "Not researched yet",
   "game.ships.upgrades.refused.too_small": "Too small a ship for more",
   "game.ships.upgrades.title": "Upgrades ({{free}} of {{slots}} slots free)",
+  "game.ships.weatherDown": "Out while the {{weather}} lasts: {{systems}}. It comes back when the weather passes.",
   "game.ships.yard": "Shipyard repair for {{money}}",
   "game.shop.broke": "Not enough money.",
   "game.shop.confirm": "Confirm purchase",

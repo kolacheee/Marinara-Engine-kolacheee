@@ -15,6 +15,9 @@ export interface GameShipView {
   maxHull: number;
   state: "sound" | "damaged" | "limping" | "crippled";
   down: string[];
+  /** What the space weather has out while it lasts (it comes back by itself when the weather passes). */
+  weatherDown?: string[];
+  weather?: string;
   mounts: number;
   gun: string;
   crew: number;

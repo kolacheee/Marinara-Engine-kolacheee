@@ -2,7 +2,7 @@ import { useQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
 import {
   defaultRulesetSheetBuild,
-  evaluateRulesetSheet,
+  evaluateRulesetSheetLive,
   isRulesetItemHidden,
   normalizeCharacterLookupName,
   readRulesetSheetEnvelope,
@@ -98,7 +98,7 @@ function Skills({
   const { skills, others, lists, shortOf } = useMemo(() => {
     const envelope = readRulesetSheetEnvelope(definition, sheet);
     const build = envelope?.build ?? defaultRulesetSheetBuild(definition);
-    const evaluated = evaluateRulesetSheet(definition, build);
+    const evaluated = evaluateRulesetSheetLive(definition, build, live ?? envelope?.live);
     const named = rulesetSkillsWorthNaming(definition, evaluated);
     const read = Object.fromEntries(asked.map((catalog, at) => [catalog, catalogs[at] ?? []]));
     const shown = rulesetSheetWithAlways(definition, build, read, (entry) => !!rulesetShapeOf(definition, entry)).build;

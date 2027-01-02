@@ -28,7 +28,10 @@ import {
   gameLifeSkillBook,
   gameLifeSkillLevel,
   gameLifeSkillsOf,
+  shipSpaceWeather,
+  shipWeatherDown,
   type GameShip,
+  type ShipSystem,
   type ShipFightOutcome,
   type ShipLine,
   type ShipPost,
@@ -187,7 +190,19 @@ export function createGameShipFight(db: DB) {
     if (!foes.length) return new GameRouteRefusal(409, { error: "The turn names no ships." });
     const level = Math.max(1, Math.round(gamePartyLevel(offer.meta) ?? 3));
     const seed = [...messageId].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
-    const fight = shipFightStart(line, shipFighterOf(offer.ship, "party"), foes, seed);
+    // space weather out there knocks the same systems out on every ship in it while it lasts (ships/space-weather.ts)
+    const weather = shipSpaceWeather(offer.meta)?.effects ?? null;
+    const weathered = <F extends { down: ShipSystem[] }>(fighter: F, ship: Pick<GameShip, "hullClass">): F => ({
+      ...fighter,
+      down: [...new Set([...fighter.down, ...shipWeatherDown(ship, weather)])],
+    });
+    const party = weathered(shipFighterOf(offer.ship, "party"), offer.ship);
+    const fight = shipFightStart(
+      line,
+      party,
+      foes.map((foe) => weathered(foe, foe)),
+      seed,
+    );
     const made: GameShipFight = {
       anchor: messageId,
       shipId: offer.ship.id,
