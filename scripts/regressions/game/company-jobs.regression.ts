@@ -38,6 +38,7 @@ import {
   COMPANY_HUNGRY_DIE,
   type CompanyHerd,
   companySupplyDay,
+  companyBusinessLine,
   companyContractsBroken,
   COMPANY_CONTRACT_OFF,
   COMPANY_BORED_FLOOR,
@@ -788,6 +789,19 @@ console.info(
     });
     assert.ok(plain.used > 0 && plain.made < 2 * plain.used, JSON.stringify(plain));
   }
+  // the journal says when the servers were the limit
+  assert.equal(
+    companyBusinessLine(
+      "At the Stag, Ada",
+      { served: 14, turnedAway: 6, overCapacity: 6, sold: {}, services: 0, rooms: 0 },
+      "9c",
+    ),
+    "At the Stag, Ada served 14 customers, took in 9c; 6 went away unserved, all because too few people were serving (post another server or hire hands).",
+  );
+  assert.equal(
+    companyBusinessLine("At the Stag, Ada", { served: 4, turnedAway: 6, sold: {}, services: 0, rooms: 0 }, "9c"),
+    "At the Stag, Ada served 4 customers, took in 9c; 6 went away unserved.",
+  );
   // the second server learns beside the first, who keeps the day's book
   const second = serve(stocked, bea);
   assert.equal(second.day.earned, 0);
