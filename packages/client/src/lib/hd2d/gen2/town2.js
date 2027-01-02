@@ -391,9 +391,7 @@ export function generate(spec) {
     const In = new Uint8Array(G.n); for (let i = 0; i < G.n; i++) In[i] = R[i];
     for (const b of B) if (R[I(b.cx | 0, b.cy | 0)]) for (let y = b.box.y0; y < b.box.y0 + b.box.h; y++) for (let x = b.box.x0; x < b.box.x0 + b.box.w; x++) In[I(x, y)] = 1;
     // straighten: rows in bands of like extent, each band one rectangle, so the wall runs in long straight lengths
-    /* a scrap fence follows the ground it took, not ruled bands (scrap panels r10-r15 2027-01-02: straight rampart sides): its line is the town's own edge, closed over one-cell notches */
-    if (pf.setting === 'scrap' && !blvd && !old) for (let pass = 0; pass < 2; pass++) { const add = []; for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) { const i = I(x, y); if (In[i] || isWater(k[i]) || k[i] === K.BEACH) continue; let n = 0; for (const [dx, dy] of N8) if (In[I(x + dx, y + dy)]) n++; if (n >= 5) add.push(i); } for (const i of add) In[i] = 1; }
-    else { let y0 = -1, y1 = -1; const Lx = [], Rx = []; for (let y = 0; y < H; y++) { let a = 1e4, b = -1; for (let x = 0; x < W; x++) if (In[I(x, y)]) { a = Math.min(a, x); b = Math.max(b, x); } Lx[y] = a; Rx[y] = b; if (b >= 0) { if (y0 < 0) y0 = y; y1 = y; } }
+    { let y0 = -1, y1 = -1; const Lx = [], Rx = []; for (let y = 0; y < H; y++) { let a = 1e4, b = -1; for (let x = 0; x < W; x++) if (In[I(x, y)]) { a = Math.min(a, x); b = Math.max(b, x); } Lx[y] = a; Rx[y] = b; if (b >= 0) { if (y0 < 0) y0 = y; y1 = y; } }
       const roadRow = (y) => { let n = 0; for (let x = 0; x < W; x++) if (k[I(x, y)] === K.MAIN || k[I(x, y)] === K.ROAD) n++; return n > W / 3; };
       const bands = []; let s = y0;
       while (s <= y1) { let e = s, la = Lx[s] < 1e4 ? Lx[s] : 1e4, lb = Lx[s], ra = Rx[s], rb = Rx[s];
