@@ -11,6 +11,7 @@ import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed } from "./edits.js";
 import { worldPreEdit, type GameWorld } from "./game-world.js";
 import { worldFullName } from "./people.js";
+import { worldLeadersChosen } from "./history.js";
 import { stepCrews, type WorldCrew } from "./survivors.js";
 import { worldKitVariant } from "./art-family.js";
 import { stepWar, worldGroupFights, worldHasStrife, type WorldWar } from "./war.js";
@@ -195,8 +196,11 @@ export function stepWorld(game: GameWorld, state: WorldEngineState, step: number
 
   // Leadership: a head who has led long steps down; never at the party's place.
   if (on("leadership")) {
+    // (a head the maker or the setting names keeps the lead until the story says otherwise)
+    const chosen = worldLeadersChosen(game);
     for (const name of living) {
       const leader = state.leaders[name];
+      if (leader && chosen.get(name) === leader.name) continue;
       const seat = seatOf(name);
       if (seat && worldSettlementOf(game, seat.id)?.id === partyAt) continue;
       if (leader && leader.sinceYearsAgo < 20) continue;

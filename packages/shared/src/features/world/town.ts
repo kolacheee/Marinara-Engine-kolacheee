@@ -23,7 +23,14 @@ import {
 } from "./edits.js";
 import type { GameWorld } from "./game-world.js";
 import type { WorldPresent } from "./ledger.js";
-import { WORLD_PEOPLE_DEFAULTS, worldCast, worldPeopleNow, type WorldPerson } from "./people.js";
+import {
+  WORLD_PEOPLE_DEFAULTS,
+  worldCast,
+  worldGroupHouse,
+  worldPeopleNow,
+  worldPeopleTold,
+  type WorldPerson,
+} from "./people.js";
 import {
   worldBuildingHasRooms,
   worldInteriorEditIssues,
@@ -452,6 +459,27 @@ function layOutTown(
   for (const person of people) {
     const where = within.find((place) => place.byHand && (place.id === person.placeId || place.id === person.at));
     if (where) workOf[person.id] = where.id;
+  }
+  // A church, an inn or a shop the setting names, with the people it names for it: a house of its own, under its name
+  // (the owner, 2027-01-02: the pastor of the church, the owner of the tavern).
+  const toldAt = new Map<string, ReturnType<typeof worldPeopleTold>>();
+  const toldOf = (placeId: string) =>
+    toldAt.get(placeId) ?? toldAt.set(placeId, worldPeopleTold(game, placeId)).get(placeId)!;
+  for (const group of game.brief.groups) {
+    if (!worldGroupHouse(group)) continue;
+    const keepers = people.filter(
+      (person) =>
+        person.group === group.name &&
+        !workOf[person.id] &&
+        toldOf(person.placeId).some((each) => each.name === person.name && each.group === group.name),
+    );
+    if (!keepers.length) continue;
+    const house = build("work", { role: keepers[0]!.role, name: group.name });
+    if (!house) break;
+    for (const person of keepers) {
+      house.people.push(person.id);
+      workOf[person.id] = house.id;
+    }
   }
   // The landmark of a bigger place: where its keepers sit. Members of a group seated here work there.
   if (tier >= 2) {

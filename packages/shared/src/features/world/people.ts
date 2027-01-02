@@ -245,6 +245,124 @@ function worldNamesOf({ kit, brief }: Pick<GameWorld, "kit" | "brief">, culture:
  * The people of one place: a settlement, or a place inside one (its own, fewer). A place above the
  * settlements (a province, a system) has no people of its own. Names are unique within the place.
  */
+/** A group that is one house: a church, temple or shrine, an inn or tavern, a shop. Its head is who keeps it. */
+const HOUSE_OF_WORSHIP =
+  /\b(?:church|chapel|cathedral|temple|shrine|parish|abbey|priory|monastery|mosque|synagogue|kirk|congregation|religious|sufi)\b/iu;
+const HOUSE_OF_DRINK =
+  /\b(?:inn|tavern|pub|public house|alehouse|ale house|bar|saloon|speakeasy|cantina|teahouse|tea house|coffee ?house|caf[eé]|diner|restaurant|jumak|izakaya|hostel|hotel|boarding house)\b/iu;
+const HOUSE_OF_TRADE = /\b(?:shop|store|emporium|trading post|stall|pharmacy|bakery|smithy|forge|market)\b/iu;
+/** The work of who keeps a house: the kit's own word for it where it has one, the first of these it has, else the
+ *  last (a bar's bartender, a teahouse's keeper, a church's priest). */
+const KEEPERS: ReadonlyArray<readonly [RegExp, readonly string[]]> = [
+  [/\b(?:caf[eé]|coffee ?house)\b/iu, ["barista", "coffee seller", "cook", "bartender"]],
+  [/\b(?:teahouse|tea house)\b/iu, ["teahouse keeper", "tea master", "innkeeper", "teahouse keeper"]],
+  [
+    /\b(?:inn|hostel|hotel|boarding house)\b/iu,
+    ["innkeeper", "boarding house keeper", "capsule hotel clerk", "innkeeper"],
+  ],
+  [/\b(?:diner|restaurant)\b/iu, ["cook", "noodle cook", "waitress", "cook"]],
+  [HOUSE_OF_DRINK, ["bartender", "tavern keeper", "publican", "innkeeper", "bartender"]],
+  [
+    HOUSE_OF_WORSHIP,
+    ["priest", "pastor", "preacher", "godi", "imam", "monk", "priest of an order", "mudang shaman", "priest"],
+  ],
+  [
+    HOUSE_OF_TRADE,
+    ["shopkeeper", "shop clerk", "occult shopkeeper", "merchant", "trader", "street vendor", "peddler", "shopkeeper"],
+  ],
+];
+
+function keeperRole(group: { name: string; kind: string }, roles: readonly string[]): string {
+  const words = `${group.kind.replace(/_/gu, " ")} ${group.name}`;
+  const own = new Set(roles);
+  const [, list] = KEEPERS.find(([test]) => test.test(words)) ?? KEEPERS.at(-1)!;
+  return list.find((role) => own.has(role)) ?? list.at(-1)!;
+}
+
+/** Which kind of house a group is (worship, drink, trade), by its kind and name; none for a power or a body. */
+export function worldGroupHouse(group: { name: string; kind: string }): "worship" | "drink" | "trade" | undefined {
+  const words = `${group.kind.replace(/_/gu, " ")} ${group.name}`;
+  // (a church's own inn is still its church; a guild of merchants is a power, not a shop)
+  if (
+    /\b(?:guild|company|house of|order|court|council|brotherhood|circle|consortium|corporation|cult|regulars|society|sect)\b/iu.test(
+      group.kind.replace(/_/gu, " "),
+    )
+  )
+    return undefined;
+  return HOUSE_OF_WORSHIP.test(words)
+    ? "worship"
+    : HOUSE_OF_DRINK.test(words)
+      ? "drink"
+      : HOUSE_OF_TRADE.test(words)
+        ? "trade"
+        : undefined;
+}
+
+/** The place the people a group's setting names live in: its seat when that is a settlement or a place in one, else the
+ *  biggest settlement in the land it is seated in (a realm's capital). */
+function worldToldSeat(game: GameWorld, seat: string | undefined): WorldPlace | undefined {
+  const places = game.world.places;
+  const named = worldPlaceNamed(places, seat);
+  if (!named || named.abandoned) return undefined;
+  const byId = new Map(places.map((place) => [place.id, place]));
+  const parent = named.parentId ? byId.get(named.parentId) : undefined;
+  if (named.rank !== undefined || parent?.rank !== undefined) return named;
+  const inside = (place: WorldPlace) => {
+    for (let at: WorldPlace | undefined = place; at; at = at.parentId ? byId.get(at.parentId) : undefined)
+      if (at.id === named.id) return true;
+    return false;
+  };
+  // (a settlement the setting names first, then the biggest, then the first the world lays out)
+  const told = new Set(game.brief.places.map((place) => place.name.toLowerCase()));
+  const order = new Map(places.map((place, index) => [place.id, index]));
+  return places
+    .filter((place) => place.rank !== undefined && !place.abandoned && inside(place))
+    .sort(
+      (a, b) =>
+        Number(told.has(b.name.toLowerCase())) - Number(told.has(a.name.toLowerCase())) ||
+        b.rank! - a.rank! ||
+        order.get(a.id)! - order.get(b.id)!,
+    )[0];
+}
+
+/** The people the setting itself names for the groups at a place (the game's setup or the player's lore): each group's
+ *  head and named members, with the work the group gives them (the owner, 2027-01-02: a realm's ruler, a church's pastor,
+ *  a tavern's owner). */
+export function worldPeopleTold(
+  game: GameWorld,
+  placeId: string,
+): Array<{ name: string; role: string; group: string; leads: boolean; at?: string }> {
+  const { brief, world, kit } = game;
+  const roles = peopleWords(kit).roles.map((role) => role.label);
+  const out: Array<{ name: string; role: string; group: string; leads: boolean; at?: string }> = [];
+  const seen = new Set<string>();
+  for (const group of brief.groups) {
+    const names = [group.leader, ...(group.members ?? [])].flatMap((name) => (name?.trim() ? [name.trim()] : []));
+    if (!names.length) continue;
+    const seat = worldToldSeat(game, group.seat);
+    if (seat?.id !== placeId) continue;
+    const house = worldGroupHouse(group);
+    const own = house && keeperRole(group, roles);
+    // Where in town they are found: the place of the group's name or its base, when the world has one.
+    const within = world.places.filter((place) => place.parentId === placeId);
+    const at = worldPlaceNamed(within, group.base) ?? worldPlaceNamed(within, group.name);
+    names.forEach((name, index) => {
+      if (seen.has(name.toLowerCase())) return;
+      seen.add(name.toLowerCase());
+      const leads = index === 0 && !!group.leader?.trim();
+      out.push({
+        name,
+        // (the head of a house keeps it; its other named people work there; a power's head leads it)
+        role: leads ? (own ?? `head of ${group.name}`) : own ? `works at ${group.name}` : `member of ${group.name}`,
+        group: group.name,
+        leads,
+        ...(at ? { at: at.id } : {}),
+      });
+    });
+  }
+  return out;
+}
+
 export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   // A world read from its snapshot keeps its people as they were made.
   if (game.frozen && !game.world.places.find((each) => each.id === placeId)?.hold)
@@ -282,6 +400,17 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   );
   // (nor somebody who took up another's work)
   for (const given of makers) used.add(given);
+  // The people the setting names here (a ruler, a pastor, a tavern's owner) come first, as told; one its maker also
+  // wrote is the maker's.
+  const writtenNames = new Set((edits?.addedPeople ?? []).map((each) => each.name.trim().toLowerCase()));
+  const told =
+    edits?.onlyMade || settlement.abandoned || place.hold
+      ? []
+      : worldPeopleTold(game, place.id).filter((each) => !writtenNames.has(each.name.toLowerCase()));
+  for (const each of told) {
+    used.add(each.name.toLowerCase());
+    makers.add(givenOf(each.name, "given-family"));
+  }
   const people: WorldPerson[] = [];
   const from = worldStream(draw.seed, "from", draw.id);
   const arrivals = worldTownChronicle(game, settlement.id)?.arrivals ?? [];
@@ -289,7 +418,7 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   const count =
     edits?.onlyMade || settlement.abandoned
       ? 0
-      : Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0);
+      : Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0, told.length);
   for (let index = 0; index < count; index++) {
     // Most are of the place's own people; some came from elsewhere, mostly from near by.
     const newcomer = place.hold ? undefined : worldNewcomer(game, settlement, arrivals, from);
@@ -337,6 +466,15 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       hair: pick(words.hair, random),
       mark: pick(words.marks, random),
     });
+    const said = told[index];
+    if (said) {
+      const person = people.at(-1)!;
+      Object.assign(person, { name: said.name, named: true, role: said.role, group: said.group });
+      if (said.at) person.at = said.at;
+      const sex = worldTitleSex(said.name) ?? sexTold(said.name);
+      if (sex) person.sex = sex;
+      called.add(givenOf(said.name, names.order));
+    }
   }
   // Underground they have the work there is there (holds.ts).
   if (place === settlement && place.hold) {
@@ -354,7 +492,8 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   const renamed = new Set((edits?.people ?? []).map((each) => each.id));
   for (const [index, fate] of worldCastFates(game, place.id, people)) {
     const before = people[index]!;
-    if (renamed.has(before.id)) continue;
+    // (nor does the past take somebody the setting names: they are there still)
+    if (renamed.has(before.id) || index < told.length) continue;
     const after = worldSuccessorOf(game, before, fate, used, worldStream(seed, "successor", before.id));
     if (after) people[index] = after;
   }
