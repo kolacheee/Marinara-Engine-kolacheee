@@ -101,12 +101,16 @@ export function dungeonFinds(
     const rule = HOLDS[kind], roll = random(), lift = depth * 0.04 + (wealth - 2) * 0.05;
     return roll < rule.rare + lift * 0.5 ? (random() < 0.15 + lift ? "epic" : "rare") : roll < rule.rare + rule.uncommon + lift ? "uncommon" : "common";
   };
+  const placed = new Set<string>();
   const chests: ChestWords[] = picked.map((each, i) => {
     const rule = HOLDS[each.kind];
     const n = input.items === false ? 0 : rule.items[0] + Math.floor(random() * (rule.items[1] - rule.items[0] + 1));
     const holds = new Map<string, number>();
     for (let k = 0; k < n; k++) {
-      const item = worldLootPick(input.loot, rarity(each.kind), random);
+      // the same thing in every box reads as a bug: a few tries for one not found on this floor yet
+      let item = worldLootPick(input.loot, rarity(each.kind), random);
+      for (let tries = 0; tries < 4 && placed.has(item); tries++) item = worldLootPick(input.loot, rarity(each.kind), random);
+      placed.add(item);
       holds.set(item, (holds.get(item) ?? 0) + 1);
     }
     const [lo, hi] = rule.coin;
