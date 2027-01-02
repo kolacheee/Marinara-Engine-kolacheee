@@ -2687,7 +2687,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // a merchant behind each stall, guards either side of the gate: they stand
     for (const g of HOLD?.gates || []) for (const e of [-.75, .75]) stand([Math.floor(g.x + (g.hz ? e : 0)), Math.floor(g.z + (g.hz ? 0 : e))], g.x + (g.hz ? e : 0), g.z + (g.hz ? 0 : e), 'guard');   // each group keeps a watch inside its gate
     // a group's leader and its named people by the fire in the middle of their walls, to be walked up to by name (the owner 2027-01-02)
-    if (HOLD) for (const c of HOLD.comps) { const W = c.crew; if (!W || c.empty || c.takenBy || !c.fire) continue; const who = [W.leader && [W.leader, `leader of ${c.name}`], ...(W.members || []).slice(0, 2).map((m) => [m, `of ${c.name}`])].filter(Boolean), [fx, fz] = c.fire;
+    if (HOLD) for (const c of HOLD.comps) { const W = c.crew; if (!W || c.empty || c.takenBy || !c.fire) continue; const who = [W.leader && [W.leader, W.roles?.[W.leader] || `leader of ${c.name}`], ...(W.members || []).slice(0, 2).map((m) => [m, W.roles?.[m] || `of ${c.name}`])].filter(Boolean), [fx, fz] = c.fire;
       who.forEach(([name, part], k) => { for (let t = 0; t < 30; t++) { const a = k * 2.1 + t * .9, d = .95 + Math.floor(t / 6) * .3, x = fx + Math.cos(a) * d, z = fz + Math.sin(a) * d;
         if (!cellFree(Math.floor(x), Math.floor(z)) || folk.some((q) => Math.hypot(q.pos.x - x, q.pos.y - z) < .7)) continue; stand([Math.floor(x), Math.floor(z)], x, z, 'named'); Object.assign(folk[folk.length - 1], { name, part, face: [fx, fz] }); break; } }); }
     for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') stand([Math.floor(sx - 1.05), Math.floor(sz + .15)], sx - 1.05, sz + .15, 'stall');
