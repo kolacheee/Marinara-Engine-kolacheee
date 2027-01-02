@@ -404,7 +404,12 @@ import {
   readMarinaraCardProgression,
 } from "@marinara-engine/shared";
 import type { AvatarCrop, CombatIconChoice, Persona, SceneSegmentEffect } from "@marinara-engine/shared";
-import { toldAlienWeather, toldSpaceWeather, worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
+import {
+  toldAlienWeather,
+  toldSpaceWeather,
+  worldTownHd2dSpotsFromMetadata,
+  worldWalkFromMetadata,
+} from "@marinara-engine/shared";
 import { GAME_LIGHT_HOURS, normalizeWeatherType, type GameLightHold } from "@marinara-engine/shared";
 import { pickFallbackGameBackgroundTag } from "@marinara-engine/shared";
 import {
@@ -10770,6 +10775,21 @@ function GameSurfaceComponent({
     () => (combatUiActive && overhaulActive ? holdRootFlag("data-mari-game-fight") : undefined),
     [combatUiActive, overhaulActive],
   );
+  // A fight says why somebody has so few hit points at most: hunger had cut them to 1 and one blow ended it (space
+  // playtest, 2027-01-02).
+  useEffect(() => {
+    if (!combatUiActive) return;
+    const cards = Array.isArray(chatMeta.gameCharacterCards) ? chatMeta.gameCharacterCards : [];
+    const hungry = cards.flatMap((card: { name?: unknown; marinaraVitals?: { starved?: unknown } } | null) => {
+      const count = Math.max(0, Number(card?.marinaraVitals?.starved) || 0);
+      return count > 0 && typeof card?.name === "string"
+        ? [`${card.name}: ${localizeUi("game.party.starving", { count })}`]
+        : [];
+    });
+    if (hungry.length) toast.info(hungry.join("\n"), { duration: 12_000, className: "whitespace-pre-line" });
+    // once as the fight opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [combatUiActive]);
   // The Experience's own music (Capability API 1.345): its fight track in a fight, else the track the
   // Engine picked for here (the story's cue, the place's, the pack's default), over the Engine's own
   // music. The player's own music source wins, and their volumes and mute apply as to any music.

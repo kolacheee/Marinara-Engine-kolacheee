@@ -30,7 +30,12 @@ import {
   type WorldClimateZone,
   type WorldSeason,
   type WorldWeather,
+  worldTrip,
+  worldTripDays,
+  worldPlaceByName,
+  worldPlaceNearest,
 } from "@marinara-engine/shared";
+import { overworldMeans } from "./overworld.service.js";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
 import { gameRepliesBefore } from "./game-market.service.js";
@@ -45,7 +50,13 @@ export const GAME_WEATHER_FORCED_MINUTES = 8 * 60;
 
 /** What the chat keeps as `gameWeather`: the old shape, plus where it came from. */
 export interface GameWeatherState extends WeatherState {
-  climate?: { zone: WorldClimateZone; label: string; season: WorldSeason; seasonLabel: string; exotic?: WorldExoticSky };
+  climate?: {
+    zone: WorldClimateZone;
+    label: string;
+    season: WorldSeason;
+    seasonLabel: string;
+    exotic?: WorldExoticSky;
+  };
   /** One line for the Game Master on the climate and what cannot happen here now. */
   note?: string;
   /** A weather the Game Master or scene asked for, held until `until` (game minutes); `asked` when it was
@@ -113,8 +124,7 @@ async function climateHere(
           const up: string = planet.parentId;
           planet = world.world.places.find((each) => each.id === up);
         }
-      let at =
-        (planet?.layer === "world" ? planet.at : place?.at) ??
+      let at = (planet?.layer === "world" ? planet.at : place?.at) ??
         toldSpotAt(world, location, meta) ??
         start?.at ?? { x: 0, y: 0 };
       // The story has the party off the planet, not on it ("beside the wreck", "in orbit", "on the hull"): the space round
@@ -309,7 +319,8 @@ export async function gameWeatherNow(
   const fitted = worldWeatherFit(input, wanted);
   // out in space a kind the spot can't have is not held as its stand-in: a debris shower told in a nebula was kept as a
   // forced "clear", and the ion storm told next was refused (recheck 2027-01-02)
-  if (climate.zone === "space" && fitted.type !== wanted) return { ...stateOf(worldWeatherAt(input), seed, minutes, hold), ...at };
+  if (climate.zone === "space" && fitted.type !== wanted)
+    return { ...stateOf(worldWeatherAt(input), seed, minutes, hold), ...at };
   return {
     ...stateOf(fitted, seed, minutes, hold),
     ...at,
@@ -353,7 +364,22 @@ export async function gameWeatherAhead(
   if (!named) return null;
   const { gameWeather: _here, ...rest } = meta;
   const there = await gameWeatherNow(db, chatId, rest, { place: named.id, location: named.name });
-  return `Weather at ${named.name}, for when the party gets there: ${there.type.replace(/_/gu, " ")}, ${Math.round(there.temperature)} °C. ${there.note}`;
+  // And how long the way is: the map said 2.5 days and the reply flew it in under five hours (space playtest, 2027-01-02).
+  const spot = (meta.gameWeather as GameWeatherState | undefined)?.spot;
+  const from =
+    worldPlaceByName(world.world, here)?.id ??
+    (meta.gameWorldAt as { near?: string } | null)?.near ??
+    (spot &&
+      worldPlaceNearest(
+        world.world.places.filter((place) => place.rank !== undefined),
+        spot,
+      )?.id);
+  const trip =
+    from && from !== named.id ? worldTrip(world, from, named.id, overworldMeans(world, meta) ?? undefined) : null;
+  const way = trip
+    ? ` The way there from here takes ${worldTripDays(world.kit, trip.days)}${trip.days >= 0.75 ? `: when a reply tells the whole trip, its [world: days="${Math.max(1, Math.round(trip.days))}"] and its words say so` : ""}.`
+    : "";
+  return `Weather at ${named.name}, for when the party gets there: ${there.type.replace(/_/gu, " ")}, ${Math.round(there.temperature)} °C. ${there.note}${way}`;
 }
 
 /** The weather a fight starts in and where the story has the party: what the Game Master holds the place at,

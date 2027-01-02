@@ -81,12 +81,13 @@ try {
     assert.equal((await update(chat.id, { action: "explore" })).weather.forced, undefined, "then the sky takes over");
     // Where the player says they are going: its own weather stands in the prompt, for the reply that lands there.
     const world = (await loadGameWorld(db, chat.id, await meta(chat.id)))!;
-    const far = world.world.places.find((place) => place.name.length > 4)!;
+    const link = world.world.links.find((one) => one.way === "road")!;
+    const [far, near] = [link.from, link.to].map((id) => world.world.places.find((place) => place.id === id)!);
     const ahead = (said: string, here = "") =>
       meta(chat.id).then((now) => gameWeatherAhead(db, chat.id, now, world, said, here));
     assert.match(
-      (await ahead(`We ride for ${far.name} at once.`)) ?? "",
-      new RegExp(`^Weather at ${far.name}, .* °C\\. `, "u"),
+      (await ahead(`We ride for ${far.name} at once.`, near.name)) ?? "",
+      new RegExp(`^Weather at ${far.name}, .* °C\\. .*The way there from here takes `, "u"),
     );
     assert.equal(await ahead(`We ride for ${far.name} at once.`, far.name), null, "not where they are");
     assert.equal(await ahead("We look about."), null);
