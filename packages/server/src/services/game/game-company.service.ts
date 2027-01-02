@@ -149,6 +149,7 @@ import {
   companyBathAsk,
   buildingLayoutWith,
   buildingPieceClean,
+  buildingRoomChangePrice,
   buildingPieceRefund,
   buildingPieceMendPrice,
   buildingYardPiece,
@@ -161,8 +162,6 @@ import {
   BUILDING_FLAIR_SOLD_MORALE,
   BUILDING_PIECE_QUALITIES,
   BUILDING_PIECE_QUALITY_SPECS,
-  BUILDING_PAINT_DAYS_PER_CELL,
-  BUILDING_FLOOR_DAYS_PER_CELL,
   buildingCataloguePiece,
   buildingPiecePrice,
   BUILDING_WALL_SPECS,
@@ -1881,15 +1880,7 @@ export function createGameCompany(db: DB) {
               for (const r of action.rooms ?? []) {
                 const was = layout.rooms?.[r.room];
                 // ponytail: the room's size comes from the client's plan (the server has no plan); capped at 400 cells
-                // new paint or a new wall finish (or both) costs one painting of the room
-                const painted = r.paint !== undefined && r.paint !== (was?.paint ?? null) ? r.paint : undefined;
-                const walled = r.wall !== undefined && r.wall !== (was?.wall ?? null) ? r.wall : undefined;
-                if (painted || walled) cost += Math.ceil(r.cells * BUILDING_PAINT_DAYS_PER_CELL * money.everyday);
-                if (r.floor !== undefined && r.floor !== (was?.floor ?? null))
-                  cost += r.floor ? Math.ceil(r.cells * BUILDING_FLOOR_DAYS_PER_CELL * money.everyday) : 0;
-                // recolouring a floor that stays costs what painting the walls does (my call)
-                else if (r.floorTint !== undefined && r.floorTint !== (was?.floorTint ?? null))
-                  cost += r.floorTint ? Math.ceil(r.cells * BUILDING_PAINT_DAYS_PER_CELL * money.everyday) : 0;
+                cost += buildingRoomChangePrice(was, r, money.everyday);
                 layout = buildingLayoutWith(layout, r.room, {
                   paint: r.paint,
                   floor: r.floor,

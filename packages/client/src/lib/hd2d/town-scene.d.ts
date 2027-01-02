@@ -200,7 +200,7 @@ export interface Hd2dRoomHere {
 export interface Hd2dBuildState {
   on: boolean;
   floor: number;
-  selected: { type: string; label: string; w: number; h: number; flair: string | null; broken: boolean; made: string | null; tint: string | Partial<Record<"frame" | "fabric" | "fabric2" | "trim", string>> | null } | null;
+  selected: { type: string; label: string; w: number; h: number; flair: string | null; broken: boolean; made: string | null; fresh?: boolean; tint: string | Partial<Record<"frame" | "fabric" | "fabric2" | "trim", string>> | null } | null;
   undo: number;
   redo: number;
   sold: number;
@@ -261,6 +261,10 @@ export interface Hd2dTownApi {
     undo(): boolean;
     redo(): boolean;
     stop(save: boolean): Hd2dBuildSave | null;
+    draft(): Hd2dBuildSave | null;
+    roomChanges(): Hd2dBuildSave["rooms"];
+    roomCost(everyday: number): number;
+    soldPieces(): Array<{ type: string; w: number; h: number; flair?: string; broken?: boolean }>;
     state(): Hd2dBuildState | null;
     pick(x: number, y: number): boolean;
     hold(type: string, quality?: "plain" | "fine" | "masterwork"): boolean;

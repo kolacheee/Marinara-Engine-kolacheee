@@ -15,6 +15,9 @@ import {
   buildingCataloguePiece,
   buildingPiecePrice,
   buildingPieceMendPrice,
+  buildingPieceMovable,
+  buildingPieceRefund,
+  buildingPieceSellable,
   BUILDING_YARD,
   BUILDING_YARD_MOST,
   buildingYardPrice,
@@ -115,6 +118,16 @@ export function Hd2dBuildPanel({
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [colouring, setColouring] = useState(false);
   // what the Color button colours on the paint tab: the walls or the floor, whichever row was used last
+  // Esc in build mode closes the color popover first (the town view sends it; see town-scene.js)
+  useEffect(() => {
+    const onEsc = (e: Event) => {
+      if (!colouring) return;
+      e.preventDefault();
+      setColouring(false);
+    };
+    window.addEventListener("hd2d-build-escape", onEsc);
+    return () => window.removeEventListener("hd2d-build-escape", onEsc);
+  }, [colouring]);
   const [paintTarget, setPaintTarget] = useState<"wall" | "floor">("wall");
   const [channel, setChannel] = useState<TintChannel>("fabric");
   // the party bar and key hints along the bottom are hidden while building, for more room to see (owner 2027-01-02)
@@ -153,8 +166,13 @@ export function Hd2dBuildPanel({
   const mendBill = food
     ? state.mended.reduce((n, m) => n + buildingPieceMendPrice(m.type, m.w, m.h, m.made, food), 0)
     : 0;
-  const paintBill = 0; // paint and floors are priced by the server per room; shown on each card
+  // paint, wall finishes and floors, priced per room the way the company charges them (playtest 2027-01-02: left out)
+  const paintBill = build?.roomCost(food) ?? 0;
   const total = bill + yardBill + mendBill + paintBill;
+  // what the pieces sold so far bring back (into the company's stash, at saving)
+  const refund = food
+    ? (build?.soldPieces() ?? []).reduce((n, p) => n + (p.broken ? 0 : buildingPieceRefund(p.type, p.w, p.h, food)), 0)
+    : 0;
   const changed = state.undo > 0 || state.yard.join() !== state.yardStart.join();
   const inGroup = BUILDING_CATALOGUE.filter((p) => p.group === group);
   const days = (n: number) => t("game.town3d.build.days", { count: n });
@@ -189,7 +207,7 @@ export function Hd2dBuildPanel({
         <strong className="hd2d-build-title">{t("game.town3d.build.title")}</strong>
         <span className="hd2d-build-cost">
           {total ? t("game.town3d.build.cost", { price: said(total) }) : t("game.town3d.build.noCost")}
-          {state.sold ? ` · ${t("game.town3d.build.sold", { count: state.sold })}` : ""}
+          {state.sold ? ` · ${t("game.town3d.build.soldFor", { count: state.sold, price: said(refund) })}` : ""}
         </span>
         <button type="button" className="gm-button is-small" disabled={!state.undo || busy} onClick={() => build?.undo()}>
           {t("game.town3d.build.undo")}
@@ -245,9 +263,11 @@ export function Hd2dBuildPanel({
             <IconButton label={t("game.town3d.build.rotate")} disabled={busy} onClick={then(() => build?.turn())}>
               <RotateCw size={16} aria-hidden="true" />
             </IconButton>
-            <IconButton label={t("game.town3d.build.move")} disabled={busy} onClick={then(() => build?.lift())}>
-              <Move size={16} aria-hidden="true" />
-            </IconButton>
+            {buildingPieceMovable(picked.type) ? (
+              <IconButton label={t("game.town3d.build.move")} disabled={busy} onClick={then(() => build?.lift())}>
+                <Move size={16} aria-hidden="true" />
+              </IconButton>
+            ) : null}
             <IconButton label={t("game.town3d.build.colour")} pressed={colouring} disabled={busy} onClick={() => setColouring((on) => !on)}>
               <PaletteIcon size={16} aria-hidden="true" />
             </IconButton>
@@ -268,9 +288,20 @@ export function Hd2dBuildPanel({
                 <Hammer size={16} aria-hidden="true" />
               </IconButton>
             ) : null}
-            <IconButton label={t("game.town3d.build.sell")} className="hd2d-build-sell" disabled={busy} onClick={then(() => build?.sell())}>
-              <Coins size={16} aria-hidden="true" />
-            </IconButton>
+            {buildingPieceSellable(picked.type) ? (
+              <IconButton
+                label={
+                  picked.fresh
+                    ? t("game.town3d.build.sellNew")
+                    : t("game.town3d.build.sellFor", { price: said(picked.broken || !food ? 0 : buildingPieceRefund(picked.type, picked.w, picked.h, food)) })
+                }
+                className="hd2d-build-sell"
+                disabled={busy}
+                onClick={then(() => build?.sell())}
+              >
+                <Coins size={16} aria-hidden="true" />
+              </IconButton>
+            ) : null}
           </div>
         </div>
       ) : null}
