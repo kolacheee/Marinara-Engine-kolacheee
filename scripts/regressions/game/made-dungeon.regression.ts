@@ -187,7 +187,7 @@ const first = finds.chests!.find((chest) => !chest.locked)!;
 const opened = openGameDungeonThing(onKeep, first.id, () => false);
 assert.ok(opened?.ok && opened.map);
 const kept2 = madeDungeonPatch({}, opened.map, onKeep);
-assert.ok(kept2.gameMadeDungeons, "a generated floor halls what became of its finds");
+assert.ok(kept2.gameMadeDungeons, "a generated floor keeps what became of its finds");
 assert.match(madeDungeonKey(hall)!, /^k1[@#]\d$/u, "kept by place and level");
 const revisit = dungeonFinds(hall, { loot, coin: "copper", metadata: kept2 });
 assert.equal(revisit.chests!.find((chest) => chest.id === first.id)!.empty, true, "what was taken stays taken");
@@ -200,6 +200,22 @@ assert.equal(dungeonSetForPlace({ name: "Dead Horse", tags: ["silver_mine"] }, "
 assert.equal(dungeonSetForPlace({ name: "Boot Hill", tags: ["boot_hill"] }, "jazz_age")?.id, "dungeon_crypt");
 assert.equal(dungeonSetForPlace({ name: "Cutthroat Cove", tags: ["hidden_cove"] }, "fantasy")?.id, "cave_rock");
 assert.equal(dungeonSetForPlace({ name: "The Lucky Star", tags: ["saloon"] }, "jazz_age"), null);
+// Step 2: a planned building's locked room gets a real door, its key in a container outside every locked room.
+{
+  const keep = { ...gameDungeonSiteMap({ setId: "building_keep", name: "Old keep", siteSeed: 3007, id: "g3" }), place: "k2" };
+  assert.ok(keep.locks?.length, "this keep plans a locked room");
+  const shut = dungeonFinds(keep, { loot, coin: "copper" });
+  const door = shut.doors![0]!;
+  assert.ok(door.key && shut.chests!.some((chest) => !chest.locked && chest.holds.some((held) => held.item === door.key)));
+  assert.equal(shut.locks, undefined, "the plan's own lock gives way to the door");
+  const walled = { ...keep, ...shut };
+  const lock = keep.locks![0]!;
+  assert.equal(dungeonPath(dungeonFromGameDungeonMap(walled), walled.at, lock), null, "a closed door blocks the way");
+  assert.match(madeDungeonPromptText(walled), new RegExp(`opens with the ${door.key}`, "u"), "the GM knows the door and its key");
+  // A carved floor with a room that has one way in may lock it too.
+  const sewer = { ...gameDungeonSiteMap({ setId: "dungeon_sewer", name: "Old sewer", siteSeed: 3007, id: "g4" }), place: "s1" };
+  assert.ok(dungeonFinds(sewer, { loot, coin: "copper" }).doors?.length, "a carved sewer can shut a room");
+}
 console.log("made-dungeon ok");
 
 // Whoever lives at a place stands on its map though its maker drew no spot for them, and nobody twice.

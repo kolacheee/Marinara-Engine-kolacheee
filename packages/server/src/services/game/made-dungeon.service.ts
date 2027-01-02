@@ -157,6 +157,9 @@ async function storyGifts(db: DB, chatId: string): Promise<string[]> {
 
 /** The party opens a door or a chest of the map it is on. `forced` is the story's or the Game Master's say, whatever the
  *  lock and wherever on the map the party stands. */
+/** A hand-made map, or a generated one given doors or containers when the party went in. */
+const hasMadeThings = (map: GameDungeonMap) => !!(map.hand || map.chests?.length || map.doors?.length);
+
 export async function useMadeDungeonThing(
   db: DB,
   chatId: string,
@@ -322,7 +325,7 @@ export async function applyMadeDungeonTags(
         (world ? worldPlaceByName(world.world, tag.place)?.id : undefined))
       : here?.place;
     if (!place || (tag.place && !world)) continue;
-    const thing = here?.hand && here.place === place ? gameDungeonThing(here, tag.id) : null;
+    const thing = here && hasMadeThings(here) && here.place === place ? gameDungeonThing(here, tag.id) : null;
     // One the reply itself opens gives what it holds and counts as opened by the party; the story's own, with its
     // place named, only undoes the lock.
     if (thing && !tag.place && (tag.does === "open" || (tag.does === "unlock" && thing.door))) {
@@ -333,7 +336,7 @@ export async function applyMadeDungeonTags(
       chatId,
       (stored) => {
         const map = gameDungeonMapFromMetadata(stored);
-        if (map?.hand && map.place === place) {
+        if (map && hasMadeThings(map) && map.place === place) {
           const next = madeDungeonWithTag(map, tag.does === "open" ? { ...tag, does: "unlock" } : tag);
           return { gameDungeonMap: next, ...madeDungeonPatch(stored, next, map) };
         }

@@ -14,6 +14,7 @@ import type { z } from "zod";
 
 type FindKind = "strong" | "grave" | "desk" | "shelf" | "crate";
 type ChestWords = NonNullable<z.infer<typeof worldMapThingShapes.chests>>[number];
+type DoorWords = NonNullable<z.infer<typeof worldMapThingShapes.doors>>[number];
 
 /** What a prop is, by its words. First match wins, so a "chest of drawers" is a shelf, a "grave-goods chest" a grave. */
 const KINDS: Array<[RegExp, FindKind]> = [
@@ -67,14 +68,52 @@ const title = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 export function dungeonFinds(
   map: GameDungeonMap,
   input: { loot: WorldLoot; coin?: string; traps?: boolean; items?: boolean; metadata?: Record<string, unknown> | null },
-): Pick<GameDungeonMap, "chests"> {
+): Partial<Pick<GameDungeonMap, "chests" | "doors" | "props" | "locks">> {
   // A cave is no treasure trove unless somebody lives there (owner 2026-12-31): its hoard says so, not its props.
-  if (map.hand || map.chests?.length || map.set.startsWith("cave_")) return {};
+  if (map.hand || map.chests?.length || map.doors?.length || map.set.startsWith("cave_")) return {};
   const cells = dungeonFromGameDungeonMap(map);
   const W = cells.width;
   const depth = Math.max(0, (map.floor ?? 1) - 1) + Math.max(0, -(map.site?.levels[map.site.level]?.depth ?? 0));
   const wealth = map.site?.wealth ?? 2;
   const random = mulberry32(((map.siteSeed ?? map.seed) * 977 + (map.floor ?? 1) * 131 + (map.site?.level ?? 0) * 17) >>> 0);
+  const roomAt = (x: number, y: number) => cells.rooms.findIndex((r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h);
+  // Step 2 (owner 2027-01-02): a locked door that shuts off a wing, its key in a container elsewhere on the floor, or
+  // picked or forced. A planned building's own locks become such doors; a carved floor locks a room with one way in.
+  const spots: Array<{ x: number; y: number; room: number; keyRoom?: number }> = (map.locks ?? []).map((lock) => ({ x: lock.x, y: lock.y, room: lock.room, keyRoom: lock.key }));
+  if (!spots.length && !map.site && cells.rooms.length >= 4) {
+    const shut: typeof spots = [];
+    cells.rooms.forEach((r, room) => {
+      const inside = (x: number, y: number) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
+      if (r.w * r.h < 6 || inside(map.entrance.x, map.entrance.y) || (map.down && inside(map.down.x, map.down.y))) return;
+      const ways = new Set<number>();
+      for (let y = r.y - 1; y <= r.y + r.h; y++) for (let x = r.x - 1; x <= r.x + r.w; x++) {
+        if (inside(x, y) || x < 0 || y < 0 || x >= W || y >= cells.height || cells.ground[y * W + x] !== "floor") continue;
+        if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => inside(x + dx!, y + dy!))) ways.add(y * W + x);
+      }
+      if (ways.size !== 1) return;
+      const cell = [...ways][0]!;
+      if (cells.props[cell] !== -1) return;
+      shut.push({ x: cell % W, y: Math.floor(cell / W), room });
+    });
+    const many = 1 + (depth > 0 && random() < 0.5 ? 1 : 0);
+    while (shut.length && spots.length < many) spots.push(shut.splice(Math.floor(random() * shut.length), 1)[0]!);
+  }
+  const shutRooms = new Set(spots.map((spot) => spot.room));
+  const roomName = (room: number) => map.roomInfo?.[room]?.name ?? cells.roomNames?.[room];
+  const steel = /twenties|modern|wasteland|cyberpunk|space/.test(map.period ?? "") || map.set.startsWith("station_");
+  const doors: DoorWords[] = spots.map((spot, i) => {
+    const name = roomName(spot.room);
+    return {
+      id: `d${i + 1}`,
+      x: spot.x,
+      y: spot.y,
+      name: (name ? `door to the ${name.toLowerCase()}` : steel ? "locked steel door" : map.set === "dungeon_sewer" ? "barred gate" : "iron-bound door").slice(0, 60),
+      key: (name ? `${title(name)} key` : steel ? "Rusted door key" : "Iron key").slice(0, 80),
+      dc: WORLD_MAP_DC + depth,
+    };
+  });
+  const props = spots.length && map.locks?.length ? map.props.split("") : null;
+  if (props) for (const spot of spots) props[spot.y * W + spot.x] = "-";   // the planned lock's own bars give way to the door
   const found: Array<{ x: number; y: number; kind: FindKind; word: string; h: number }> = [];
   for (let y = 0; y < cells.height; y++)
     for (let x = 0; x < W; x++) {
@@ -96,9 +135,8 @@ export function dungeonFinds(
     if (picked.some((other) => Math.hypot(other.x - each.x, other.y - each.y) < 3)) continue;
     picked.push(each);
   }
-  if (!picked.length) return {};
-  const rarity = (kind: FindKind): WorldLootRarity => {
-    const rule = HOLDS[kind], roll = random(), lift = depth * 0.04 + (wealth - 2) * 0.05;
+  const rarity = (kind: FindKind, shutIn = false): WorldLootRarity => {
+    const rule = HOLDS[kind], roll = random(), lift = depth * 0.04 + (wealth - 2) * 0.05 + (shutIn ? 0.12 : 0);
     return roll < rule.rare + lift * 0.5 ? (random() < 0.15 + lift ? "epic" : "rare") : roll < rule.rare + rule.uncommon + lift ? "uncommon" : "common";
   };
   const placed = new Set<string>();
@@ -108,8 +146,9 @@ export function dungeonFinds(
     const holds = new Map<string, number>();
     for (let k = 0; k < n; k++) {
       // the same thing in every box reads as a bug: a few tries for one not found on this floor yet
-      let item = worldLootPick(input.loot, rarity(each.kind), random);
-      for (let tries = 0; tries < 4 && placed.has(item); tries++) item = worldLootPick(input.loot, rarity(each.kind), random);
+      const shutIn = shutRooms.has(roomAt(each.x, each.y));   // what is kept behind a locked door is worth more
+      let item = worldLootPick(input.loot, rarity(each.kind, shutIn), random);
+      for (let tries = 0; tries < 4 && placed.has(item); tries++) item = worldLootPick(input.loot, rarity(each.kind, shutIn), random);
       placed.add(item);
       holds.set(item, (holds.get(item) ?? 0) + 1);
     }
@@ -139,6 +178,19 @@ export function dungeonFinds(
     chest.key = title(same ? `${nth} ${chest.name} key` : `${chest.name} key`).slice(0, 80);
     into.holds = [...(into.holds ?? []), { item: chest.key, count: 1 }];
   }
-  const kept = gameDungeonThings({ chests }, madeDungeonState(input.metadata, madeDungeonKey(map))).chests ?? [];
-  return kept.length ? { chests: kept } : {};
+  // Each door's key in a container outside every locked room, in the room the plan names where it can be; a door with
+  // none to be found is picked or forced.
+  for (const [i, door] of doors.entries()) {
+    const free = chests.filter((chest, n) => !shutRooms.has(roomAt(picked[n]!.x, picked[n]!.y)) && !chest.locked);
+    const want = spots[i]!.keyRoom;
+    const into = free.find((chest, n) => want !== undefined && roomAt(chest.x, chest.y) === want && n >= 0) ?? free[Math.floor(random() * free.length)];
+    if (into) into.holds = [...(into.holds ?? []), { item: door.key!, count: 1 }];
+    else delete door.key;
+  }
+  const things = gameDungeonThings({ chests, doors }, madeDungeonState(input.metadata, madeDungeonKey(map)));
+  return {
+    ...(things.chests?.length ? { chests: things.chests } : {}),
+    ...(things.doors?.length ? { doors: things.doors } : {}),
+    ...(props ? { props: props.join(""), locks: undefined } : {}),
+  };
 }

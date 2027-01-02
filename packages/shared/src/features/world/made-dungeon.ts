@@ -195,7 +195,7 @@ export function madeDungeonPatch(
   was: GameDungeonMap = map,
 ): Record<string, unknown> {
   const key = madeDungeonKey(map);
-  if (!key || (!map.hand && !was.chests) || (!was.doors && !was.chests && !was.traps)) return {};
+  if (!key || (!map.hand && !was.chests && !was.doors) || (!was.doors && !was.chests && !was.traps)) return {};
   const before = madeDungeonState(metadata, key) ?? { open: [], empty: [], found: [], gone: [] };
   const now = (map.traps ?? []).flatMap((trap) => (trap.id ? [trap.id] : []));
   const chests = map.chests ?? [];
@@ -417,7 +417,7 @@ function bearing(map: GameDungeonMap, at: { x: number; y: number }): string {
 /** A hand-made map's doors, traps and chests, for the Game Master alone. `skills` are the checks the game's rules find
  *  traps by. */
 export function madeDungeonPromptText(map: GameDungeonMap, skills: readonly string[] = []): string {
-  if (!map.hand) return "";
+  if (!map.hand && !map.chests?.length && !map.doors?.length) return "";
   const lock = (each: { key?: string; dc: number }) =>
     `locked, ${each.key ? `opens with the ${each.key}, or ` : ""}DC ${each.dc} to pick or force`;
   const doors = (map.doors ?? []).map(
@@ -438,7 +438,8 @@ export function madeDungeonPromptText(map: GameDungeonMap, skills: readonly stri
           }`
     }), ${bearing(map, chest)}`;
   });
-  const traps = (map.traps ?? []).map(
+  // A generated map's own traps are told with the building's plan.
+  const traps = (map.hand ? (map.traps ?? []) : []).map(
     (trap) =>
       `${trap.id ?? "a trap"}: ${trap.what ?? "a trap"}, DC ${trap.dc}, ${trap.found ? "found by the party" : "not found"}, ${bearing(map, trap)}`,
   );

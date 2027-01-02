@@ -6795,11 +6795,13 @@ export function createGenerationRunner(
               map && (here || map.hand) && !map.lived
                 ? gameDungeonFoesPromptText(map, gameDungeonFoes(chatMeta, map), foeMarks, !rulesHere?.told)
                 : "";
-            const trapText = map?.site?.traps
-              ? siteTrapPromptText(map, await gameTrapSkills(chatMeta))
-              : map?.hand
-                ? madeDungeonPromptText(map, await gameTrapSkills(chatMeta))
-                : "";
+            const trapSkills = map ? await gameTrapSkills(chatMeta) : [];
+            const trapText = [
+              map?.site?.traps ? siteTrapPromptText(map, trapSkills) : "",
+              map ? madeDungeonPromptText(map, trapSkills) : "",
+            ]
+              .filter(Boolean)
+              .join("\n");
             const madeText = promptWorld ? worldStoryDungeonsText(promptWorld) : "";
             return (
               [text, spawnText, foeText, trapText, toldText, locksText, madeText].filter(Boolean).join("\n") ||
