@@ -1314,7 +1314,7 @@ export function creatureIssues(
       if (!action.damage) add([...path, "reducesMax"], "A maximum is lowered by the damage taken, so it has damage");
     }
     if (action.drain && !action.damage)
-      add([...path, "drain"], "A drain gives back what the blow dealt, so it deals damage");
+      add([...path, "drain"], "A drain returns the damage an attack dealt, so the action must deal damage");
     targetHoldsIssues(definition, action.targetHolds, [...path, "targetHolds"], add);
     targetTestIssues(definition, { plus: action.damage?.plus }, [...path, "damage"], add);
     targetTestIssues(definition, { applies: action.applies, save: action.save }, path, add);
@@ -1396,7 +1396,7 @@ export function creatureIssues(
         if (applies.saveEnds && !charge.save && !action.save && action.saveDifficulty === undefined) {
           add(
             [...at, "saveEnds"],
-            "A condition that ends on a save needs a difficulty for that save to be rolled against",
+            "A condition that ends on a save needs a difficulty for that save",
           );
         }
       });
@@ -2749,7 +2749,7 @@ function attackIssues(
   const normal = attack.range?.normal;
   const long = attack.range?.long;
   if (typeof normal === "number" && typeof long === "number" && long < normal) {
-    add([...at, "range", "long"], "The long distance is at least the ordinary one");
+    add([...at, "range", "long"], "The long distance can't be shorter than the normal distance");
   }
   if (attack.versatile && !takesSlots) {
     add([...at, "versatile"], "Versatile dice are for a hand free beside the weapon, so it takes a slot");
@@ -2797,7 +2797,7 @@ function attackIssues(
       add([...where, "range"], '"range" is measured in cells, so the combat block declares "distance" too');
     }
     if (mode.range?.long !== undefined && mode.range.long < mode.range.normal) {
-      add([...where, "range", "long"], "The long distance is at least the ordinary one");
+      add([...where, "range", "long"], "The long distance can't be shorter than the normal distance");
     }
     if (mode.line) {
       if (!combat.distance)
