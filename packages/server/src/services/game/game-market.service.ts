@@ -517,6 +517,15 @@ export function marketWithRooms(quoter: GameInventoryMarket, rooms: GameRoomsAsk
   };
 }
 
+/** The Game Master's list of wares with the same price for the night as the town card, so the story doesn't name another
+ *  one (playtest N112, 2027-01-02: 5 copper in the list, 2 on the card). */
+export function marketListWithRooms(list: string, rooms: GameRoomsAsk): string {
+  return list.replace(
+    /(\b(?:night|room at)\b[^,:\n\d$£€¥]*?) [$£€¥]?\d[\d.,]*[^,\n(]*\(a service\)/giu,
+    (_, name: string) => `${name} ${rooms.said} for the whole party (a service)`,
+  );
+}
+
 /** What a war or a bad harvest does to prices where the party is (shared world/dearth.ts). */
 export interface GameMarketDearth {
   times: (name: string) => number;
