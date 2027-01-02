@@ -10,5 +10,6 @@ export function mountShipDeck(
     onExit?: () => void;
     onHatch?: () => void;
     dark?: boolean;
+    sleepers?: Array<Array<{ name: string; about?: string }>> | null;
   },
 ): Promise<{ dispose(): void }>;

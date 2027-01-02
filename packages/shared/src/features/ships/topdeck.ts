@@ -66,6 +66,12 @@ export interface ShipTopDeck extends WorldInterior {
   /** What the ship is at its bow: the deck narrows to it, the bow at the east. */
   kind: "sail" | "steam" | "scrap" | "space";
   belongings: ShipBelonging[];
+  /** The ship's line (ships.ts), for the shape of its hull: a longship's tall stem and stern post, a junk's high stern. */
+  line: string;
+  /** Decks raised above the waist (the owner 2027-01-02: "add verticality to ships so they look like actual ships"): the
+   *  quarterdeck at the stern and the forecastle at the bow, each over whole columns `x0`..`x1`, `rise` cells up (a
+   *  storey is about 1.3), reached by the stairs: waist cells by its edge that climb toward it. */
+  raised: Array<{ x0: number; x1: number; rise: number; stairs: Array<{ x: number; y: number }> }>;
 }
 
 const SAIL_LINES = new Set(["sail", "longship", "dhow", "eastern"]);
@@ -150,6 +156,27 @@ export function shipTopDeck(ship: GameShip): ShipTopDeck {
   const rooms: ShipTopDeck["rooms"] = [];
   const names: string[] = [];
   const open: boolean[] = [];
+
+  // a sailing ship stands up at both ends: the quarterdeck over the captain's cabin aft, where the wheel is, and the
+  // forecastle forward, each up a broad stair from the waist (a longship is open from stem to stern; a junk's stern
+  // stands highest, a dhow has its poop aft only)
+  const raised: ShipTopDeck["raised"] = [];
+  if (kind === "sail" && hull.line !== "longship") {
+    const stairRows = [mid - 1, mid, mid + 1];
+    const qd = { x0: 1, x1: 4, rise: hull.line === "eastern" ? 1 : 0.75, stairs: stairRows.map((y) => ({ x: 5, y })) };
+    raised.push(qd);
+    if (hull.line !== "dhow")
+      raised.push({ x0: bowX - 1, x1: length, rise: 0.6, stairs: stairRows.map((y) => ({ x: bowX - 2, y })) });
+  }
+  // a steamer or a motor ship has a raised forecastle too (a well deck between it and the bridge); a scrap raft does not
+  if (kind === "steam")
+    raised.push({
+      x0: bowX - 1,
+      x1: length,
+      rise: 0.6,
+      stairs: [mid - 1, mid, mid + 1].map((y) => ({ x: bowX - 2, y })),
+    });
+  for (const r of raised) for (const st of r.stairs) take(st.x, st.y);
 
   if (kind === "space") {
     // the bridge: the helm forward under the viewports, the captain's chair behind it, a station each side; a drinks
@@ -340,7 +367,7 @@ export function shipTopDeck(ship: GameShip): ShipTopDeck {
         put(6, first, "barrel");
         put(7, first, "barrel");
       }
-      const gunX = bowX - 2;
+      const gunX = kind === "steam" ? bowX : bowX - 2; // on the forecastle where there is one
       fit(gunX, mid, "deckgun", { post: "guns", face: "e", stand: { x: gunX - 1, y: mid } });
       if (size >= 3)
         fit(Math.floor(length / 2) + 4, first, "deckgun", {
@@ -392,6 +419,8 @@ export function shipTopDeck(ship: GameShip): ShipTopDeck {
     hatch,
     era,
     kind,
+    line: hull.line,
+    raised,
   };
   return { ...laid, belongings: shipBelongings(laid, era) };
 }

@@ -27,6 +27,8 @@ export interface ShipBelonging {
   solid: boolean;
   /** Its turn, a quarter of a circle each (0-3), for the client to draw it by. */
   turn: number;
+  /** Set on a thing a member put there (build mode's room styling, kept in the ship's layout), not the fit-out. */
+  own?: boolean;
 }
 
 const ODDS: Record<"sea" | "engine" | "space", ShipBelongingKind[]> = {
@@ -57,6 +59,7 @@ interface DeckShape {
   furniture: Array<{ x: number; y: number; kind: string }>;
   fittings?: Array<{ x: number; y: number; long?: number; stand?: { x: number; y: number } }>;
   open?: boolean[];
+  raised?: Array<{ stairs: Array<{ x: number; y: number }> }>;
 }
 
 /** The room of a deck a cell is in (index into `rooms`), or -1. */
@@ -83,6 +86,9 @@ export function shipBelongings(deck: DeckShape, era: "sea" | "engine" | "space")
     for (let i = 0; i < (f.long ?? 1); i++) used.add(`${f.x + i},${f.y}`);
     if (f.stand) used.add(`${f.stand.x},${f.stand.y}`);
   }
+  // the stairs up to a raised deck, and the deck at either end of them, stay clear
+  for (const r of deck.raised ?? [])
+    for (const st of r.stairs) for (const dx of [-1, 0, 1]) used.add(`${st.x + dx},${st.y}`);
   const out: ShipBelonging[] = [];
   const place = (x: number, y: number, kind: ShipBelongingKind) => {
     used.add(`${x},${y}`);

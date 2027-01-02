@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { worldKitArtFamily, type ShipDeck, type ShipTopDeck } from "@marinara-engine/shared";
 import { useChat } from "../../../hooks/use-chats";
 import { useGameBerths } from "../../../hooks/use-game-berths";
+import { useGameCompany } from "../../../hooks/use-game-company";
 import type { GameShipView } from "../../../hooks/use-game-ships";
 import { usePartyWalkers } from "../PartySpriteArt";
 
@@ -21,6 +22,7 @@ export function GameDeckWalk({
   leave,
   dark = false,
   note,
+  sleepers,
   onRoom,
   onHatch,
   onClose,
@@ -31,6 +33,8 @@ export function GameDeckWalk({
   leave: string;
   dark?: boolean;
   note?: (room: number) => ReactNode;
+  /** Who sleeps in each room, by the deck's room order: their rooms are dressed to their taste (room-flair.js). */
+  sleepers?: Array<Array<{ name: string; about?: string }>>;
   onRoom?: (room: number) => void;
   onHatch?: () => void;
   onClose: () => void;
@@ -70,6 +74,7 @@ export function GameDeckWalk({
           kit: interiorKitFor(worldKitArtFamily(kit), kit?.id),
           sheets,
           dark,
+          sleepers,
           onRoom: (index) => {
             setRoom(index);
             roomRef.current?.(index);
@@ -82,7 +87,8 @@ export function GameDeckWalk({
           scene = made;
           setState("ready");
         }
-      } catch {
+      } catch (error) {
+        console.warn("ship deck", error);
         if (!gone) setState("failed");
       }
     })();
@@ -92,7 +98,7 @@ export function GameDeckWalk({
     };
     // the deck is built once for the ship and the setting; the party's sheets are read when it is built
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(deck), kitKey, dark]);
+  }, [JSON.stringify(deck), JSON.stringify(sleepers ?? []), kitKey, dark]);
 
   // Escape leaves the deck, before the game menu hears it
   useEffect(() => {
@@ -133,14 +139,31 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
   const { t } = useTranslation();
   const { data: beds } = useGameBerths(chatId);
   const [below, setBelow] = useState(false);
-  const sleepersIn = (room: number) => {
+  const { data: company } = useGameCompany(chatId);
+  const namesIn = (room: number) => {
     const berth = ship.deck.berths[room];
-    if (!berth) return null;
-    const sleepers =
+    if (!berth) return [];
+    return (
       beds?.lodgings
         .find((lodging) => lodging.id === `ship:${ship.id}`)
         ?.spaces.flatMap((space) => space.rooms)
-        .find((each) => each.id === berth)?.sleepers ?? [];
+        .find((each) => each.id === berth)?.sleepers ?? []
+    );
+  };
+  // a sleeper's card text, for the taste their things are picked by
+  const aboutOf = (name: string) => {
+    const card = company?.reserves.find((each) => each.name === name)?.card;
+    return card
+      ? Object.values(card)
+          .filter((value): value is string => typeof value === "string")
+          .join(" ")
+          .slice(0, 2000)
+      : "";
+  };
+  const sleepers = ship.deck.berths.map((_, room) => namesIn(room).map((name) => ({ name, about: aboutOf(name) })));
+  const sleepersIn = (room: number) => {
+    if (!ship.deck.berths[room]) return null;
+    const sleepers = namesIn(room);
     return (
       <p className="text-sm opacity-80">
         {sleepers.length ? t("game.ships.deck.sleepers", { names: sleepers.join(", ") }) : t("game.ships.deck.empty")}
@@ -155,6 +178,7 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
       title={t("game.ships.deck.title", { ship: ship.called })}
       leave={t("game.ships.deck.up")}
       note={sleepersIn}
+      sleepers={sleepers}
       onClose={() => setBelow(false)}
     />
   ) : (
