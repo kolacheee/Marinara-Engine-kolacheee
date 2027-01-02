@@ -24,6 +24,7 @@ import {
   worldCrewsAtStart,
   worldPeopleOf,
   worldPresent,
+  worldWhereYouAreText,
   type GameWorld,
 } from "../../packages/shared/src/index.js";
 
@@ -178,3 +179,28 @@ assert.ok(rate > 0.1 && rate < cityRate, `towns and villages see less (${rate.to
   assert.ok(!present.news.some((line) => Object.values(SIGNS).some((sign) => sign.test(line.text))), "modern_day: no survivor news");
 }
 console.log("world-crews weekly step: ok");
+
+// ── What the Game Master is told (Build 3) ──
+//   - Where the party is, the Game Master hears each group there: its size, hold, temper, leader and named members, and how
+//     the groups stand with each other; none of it in a world that didn't fall.
+{
+  const world = game("zombie_outbreak", 4242);
+  const present = worldPresent(world, Array.from({ length: 12 }, () => ({ days: "28" })) as unknown as Parameters<typeof worldPresent>[1]);
+  let toldTies = false;
+  for (const place of world.world.places.filter((each) => each.rank !== undefined && !each.abandoned)) {
+    const text = worldWhereYouAreText(world, { place, present });
+    const here = worldCrewsAt(present.crews, place.id);
+    if (!here.length) continue;
+    assert.ok(text.includes("Survivor groups hold it"), `${place.name}: the groups are told`);
+    for (const crew of here) {
+      assert.ok(text.includes(`${crew.name}: `) && text.includes(`led by ${crew.leader}`), `${place.name}: ${crew.name} and its leader are told`);
+      for (const member of crew.members) assert.ok(text.includes(member), `${place.name}: ${member} is told`);
+    }
+    if (/Between them: /.test(text)) toldTies = true;
+  }
+  assert.ok(toldTies, "feuds, trade and protection are told somewhere");
+  const calm = game("modern_day", 4242);
+  const town = calm.world.places.find((each) => each.rank !== undefined)!;
+  assert.ok(!worldWhereYouAreText(calm, { place: town, present: worldPresent(calm, []) }).includes("Survivor groups"), "modern_day: no groups told");
+}
+console.log("world-crews brief: ok");

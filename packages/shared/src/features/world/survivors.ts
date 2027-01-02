@@ -103,6 +103,23 @@ function uniqueName(names: Parameters<typeof worldFullName>[0], random: () => nu
   return name;
 }
 
+/** A survivor's name: the brief's for the culture where it has them; else the setting's spare names, and where those are
+ *  only what people get called (Finch, Rook) about a third go by one and the rest by an ordinary full name, so a big
+ *  world doesn't run out of them. */
+function survivorName(game: GameWorld, own: Parameters<typeof worldFullName>[0] | undefined, random: () => number, people: Set<string>, firsts?: Set<string>): string {
+  const draw = () => {
+    if (own?.given.length) return uniqueName(own, random, people);
+    const spare = worldSpareNames(game.kit);
+    if (spare.family.length || random() < 0.35) return uniqueName(spare, random, people);
+    return uniqueName(worldSpareNames({ id: "modern_day", family: "modern" }), random, people);
+  };
+  // Two Hassans in one town are soon taken for each other: a first name is used once in a settlement while others are left.
+  let name = draw();
+  for (let attempt = 0; attempt < 8 && firsts?.has(name.split(" ")[0]!); attempt++) { people.delete(name); name = draw(); }
+  firsts?.add(name.split(" ")[0]!);
+  return name;
+}
+
 function pick<T>(list: readonly T[], random: () => number): T {
   return list[Math.floor(random() * list.length)]!;
 }
@@ -149,8 +166,8 @@ function drawCrews(game: GameWorld): WorldCrew[] {
     const scaled = total > room ? sizes.map((size) => Math.max(5, Math.floor((size * room) / total))) : sizes;
     scaled.sort((a, b) => b - a);
     const own = game.brief.peopleNames.find((each) => each.culture === place.culture);
-    const names = own?.given.length ? own : worldSpareNames(game.kit);
-    const personName = () => uniqueName(names, random, people);
+    const firsts = new Set<string>();
+    const personName = () => survivorName(game, own, random, people, firsts);
     const holds = new Set<string>();
     scaled.forEach((size, index) => {
       const temper: WorldCrewTemper =
@@ -159,8 +176,11 @@ function drawCrews(game: GameWorld): WorldCrew[] {
       for (let attempt = 0; attempt < 12 && holds.has(hold); attempt++) hold = pick(HOLDS, random);
       holds.add(hold);
       let name = temper === "raiders" && random() < 0.6 ? pick(BY_NAMES, random) : `the ${hold} ${pick(HOLD_WORDS, random)}`;
-      for (let attempt = 0; attempt < 12 && used.has(name); attempt++)
-        name = random() < 0.5 ? pick(BY_NAMES, random) : `the ${pick(HOLDS, random)} ${pick(HOLD_WORDS, random)}`;
+      for (let attempt = 0; attempt < 12 && used.has(name); attempt++) {
+        const other = pick(HOLDS, random);
+        if (random() < 0.5) name = pick(BY_NAMES, random);
+        else if (!holds.has(other)) { holds.delete(hold); hold = other; holds.add(hold); name = `the ${hold} ${pick(HOLD_WORDS, random)}`; }   // a group named for a hold holds it
+      }
       if (used.has(name)) name = `${name} of ${place.name}`;
       used.add(name);
       const tier = worldCrewTier(size);
@@ -210,7 +230,7 @@ export interface WorldCrewState {
 const WEEKLY_CHANCE = { city: 0.48, town: 0.3, village: 0.18 } as const;
 const clampTo = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 // A week's food, fuel and ammunition for a group, in supply points: a bigger group eats more but stores better.
-const needOf = (crew: WorldCrew) => 1.5 + Math.sqrt(crew.size) * 0.35;
+const needOf = (crew: WorldCrew) => 1.2 + crew.size * 0.06;
 // What the dead or the cold are called where they strike.
 const CATASTROPHE: Record<string, (crew: WorldCrew) => string> = {
   overgrown: (crew) => `A horde of the dead broke into ${crew.hold ?? "the camp"} of ${crew.name}`,
@@ -255,8 +275,8 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
     // Supplies: each group scavenges its turf (less as the ruins are picked over) and eats its week.
     const bare = picked[placeId] ?? 0;
     for (const crew of local) {
-      const found = crew.turf * (1.5 - bare / 100) * (0.6 + random() * 0.8) + (crew.temper === "raiders" ? 0 : crew.size / 40);
-      crew.supplies = clampTo(Math.round(crew.supplies + found - needOf(crew)), 0, 100);
+      const found = crew.turf * (1.1 - bare / 120) * (0.6 + random() * 0.8) + (crew.temper === "raiders" ? 0 : crew.size / 60);
+      crew.supplies = clampTo(Math.round(crew.supplies * 0.96 + found - needOf(crew)), 0, 100);   // stores spoil, get lost and get shared out
       if (crew.supplies === 0) crew.hungry = (crew.hungry ?? 0) + 1;
       else delete crew.hungry;
     }
@@ -422,14 +442,14 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
     const random2 = worldStream(game.seed, "crews-raise", state.crewsRaised!);
     const place = placeOf(game, placeId);
     const own = game.brief.peopleNames.find((each) => each.culture === place?.culture);
-    const names = own?.given.length ? own : worldSpareNames(game.kit);
-    const person = () => uniqueName(names, random2, people);
+    const firsts = new Set(at(placeId).flatMap((crew) => [crew.leader, ...crew.members].map((each) => each.split(" ")[0]!)));
+    const person = () => survivorName(game, own, random2, people, firsts);
     const used = new Set(state.crews!.map((crew) => crew.name));
     const holds = new Set(at(placeId).map((crew) => crew.hold));
     let hold = pick(HOLDS, random2);
     for (let k = 0; k < 12 && holds.has(`the ${hold}`); k++) hold = pick(HOLDS, random2);
     let name = temper === "raiders" && random2() < 0.6 ? pick(BY_NAMES, random2) : `the ${hold} ${pick(HOLD_WORDS, random2)}`;
-    for (let k = 0; k < 12 && used.has(name); k++) name = `the ${pick(HOLDS, random2)} ${pick(HOLD_WORDS, random2)}`;
+    for (let k = 0; k < 12 && used.has(name); k++) { const other = pick(HOLDS, random2); if (!holds.has(`the ${other}`)) { hold = other; name = `the ${hold} ${pick(HOLD_WORDS, random2)}`; } }
     if (used.has(name)) name = `${name} of ${place?.name ?? placeId}`;
     state.crewsRaised! += 1;
     const crew: WorldCrew = { id: `c${state.crewsRaised}`, name, placeId, hold: `the ${hold}`, size, temper, leader: leader ?? person(), members: [...members, ...Array.from({ length: Math.max(0, Math.min(2, size - 1) - members.length) }, person)], turf: Math.max(1, Math.round(size / 10)), supplies: 30 + Math.floor(random2() * 20), since: day };
@@ -461,4 +481,43 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
     if (left > 0) parts.push(`${left} went off on their own`);
     say("lives", `${crew.name}${why ? ` ${why}` : " are no more"}: ${parts.join(", ")}.`, crew.placeId);
   }
+}
+
+// ── What the Game Master is told ──
+const TEMPER_WORDS: Record<WorldCrewTemper, string> = {
+  friendly: "take in strangers and trade with anyone",
+  wary: "let strangers in only after questions and a search",
+  hostile: "turn outsiders away at gunpoint",
+  raiders: "raid other survivors for food and fuel",
+};
+const TIER_WORDS: Record<WorldCrewTier, string> = { band: "a band", group: "a group", large: "a large group" };
+
+/** The lines the Game Master gets about a settlement's survivor groups: who holds what, how they meet strangers, who leads
+ *  them and how they stand with each other. Empty where there are none. */
+export function worldCrewLines(state: Pick<WorldCrewState, "crews" | "crewTies">, placeId: string): string[] {
+  const here = worldCrewsAt(state.crews, placeId);
+  if (!here.length) return [];
+  const lines = [`- Survivor groups hold it, each behind its own walls, the rest of the streets left to the dead and the scavengers:`];
+  for (const crew of here) {
+    const tier = worldCrewTier(crew.size);
+    const stores = crew.supplies < 25 ? "; their stores are nearly gone" : crew.supplies >= 70 ? "; well stocked" : "";
+    const led = `led by ${crew.leader}${crew.members.length ? `, with ${crew.members.join(", ")}` : ""}`;
+    const streets = tier === "large" ? ", commanding more of the streets than anyone" : "";
+    lines.push(`  - ${crew.name}: ${TIER_WORDS[tier]} of about ${crew.size}${crew.hold ? ` holding ${crew.hold}` : ""}${streets}; they ${TEMPER_WORDS[crew.temper]}; ${led}${stores}.`);
+  }
+  const ties: string[] = [];
+  for (const a of here)
+    for (const b of here) {
+      if (a.id >= b.id) continue;
+      const tie = state.crewTies?.[a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`];
+      if (tie === undefined) continue;
+      if (tie <= -60) ties.push(`${a.name} and ${b.name} are at each other's throats`);
+      else if (tie >= 40) ties.push(`${a.name} and ${b.name} trade and stand together`);
+    }
+  for (const crew of here) {
+    const lord = crew.pays ? here.find((each) => each.id === crew.pays) : undefined;
+    if (lord) ties.push(`${crew.name} pay ${lord.name} a share of their finds for protection`);
+  }
+  if (ties.length) lines.push(`- Between them: ${ties.join("; ")}.`);
+  return lines;
 }
