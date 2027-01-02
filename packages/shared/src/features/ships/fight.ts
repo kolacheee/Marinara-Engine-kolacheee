@@ -6,8 +6,8 @@
 // Pure and seeded: the same state and orders give the same round.
 
 import {
-  SHIP_LINE_INFO,
   SHIP_SYSTEMS,
+  shipSystemWords,
   shipHullClass,
   shipHullClasses,
   shipHullFromName,
@@ -148,7 +148,7 @@ export function shipFighterOf(ship: GameShip, side: ShipSide, extra: Partial<Shi
     side,
     name: ship.name || ship.item,
     hullClass: ship.hullClass,
-    hull: ship.hull,
+    hull: clamp(ship.hull, 0, shipMaxHull(ship)),
     max: shipMaxHull(ship),
     down: [...(ship.down ?? [])],
     crew: hull.crew,
@@ -376,7 +376,13 @@ export function shipFightRound(
   // Engineering: get a system working again.
   const fixOne = (ship: ShipFighter, ordersOf: ShipOrders, skill: number, posted: boolean) => {
     if (ordersOf.engineering !== "fix" || !posted || !ship.down.length || ship.out) return;
-    const system = ordersOf.fix && ship.down.includes(ordersOf.fix) ? ordersOf.fix : ship.down[0]!;
+    // with no system named, the guns come first: a ship that can't fire can't end the fight
+    const system =
+      ordersOf.fix && ship.down.includes(ordersOf.fix)
+        ? ordersOf.fix
+        : ship.down.includes("weapons")
+          ? "weapons"
+          : ship.down[0]!;
     if (roll() < clamp(0.4 + skill * 0.06, 0.1, 0.95)) {
       ship.down = ship.down.filter((one) => one !== system);
       events.push({ kind: "fixed", ship: ship.id, system });
@@ -571,9 +577,8 @@ export function shipFoesFromTag(entries: readonly ShipTagEntry[]): ShipFighter[]
 /** A round's events as plain combat log lines, for every mode's log. */
 export function shipFightLogLines(fight: ShipFight): string[] {
   const name = (id: string) => fight.ships.find((ship) => ship.id === id)?.name ?? id;
-  const info = SHIP_LINE_INFO[fight.line];
-  const system = (one: ShipSystem) =>
-    one === "weapons" ? info.gun : one === "defence" ? info.defence : one === "drive" ? info.drive : one;
+  // a brig's log says "lookouts", as its card does, never "sensors" (ship screenshots 2027-01-02)
+  const system = (one: ShipSystem) => shipSystemWords(one, fight.line).replace(/^the /, "");
   const lines: string[] = [];
   for (const event of fight.events) {
     if (event.kind === "move") lines.push(`${name(event.ship)}: ${event.from} range to ${event.to}.`);

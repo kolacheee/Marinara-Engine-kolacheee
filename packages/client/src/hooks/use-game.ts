@@ -1659,6 +1659,8 @@ export type TownState = WorldTown & {
       size: number;
       hold?: string;
       leader?: string;
+      members?: string[];
+      roles?: Record<string, string>;
       taken?: string[];
       told?: boolean;
     }>;

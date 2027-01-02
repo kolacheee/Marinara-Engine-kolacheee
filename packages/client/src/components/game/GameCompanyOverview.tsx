@@ -283,7 +283,13 @@ export function CompanyOverview({
           <p className="text-xs opacity-70">{t("game.overview.partyHelp")}</p>
         ) : null}
       </section>
-      {!places.length ? <p>{t("game.overview.empty")}</p> : null}
+      {view.shipNames?.length ? (
+        <section aria-label={t("game.overview.ships")}>
+          <h3 className="mb-1 font-semibold">{t("game.overview.ships")}</h3>
+          <p>{view.shipNames.join(", ")}</p>
+        </section>
+      ) : null}
+      {!places.length && !view.shipNames?.length ? <p>{t("game.overview.empty")}</p> : null}
       {places.map((placeId) => (
         <section key={placeId} aria-label={placeId ? (view.placeNames[placeId] ?? placeId) : t("game.company.camp")}>
           <h3 className="mb-1 font-semibold">

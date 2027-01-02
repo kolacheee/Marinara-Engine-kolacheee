@@ -11,6 +11,8 @@
 // The places the story adds come last of all, each on the next free lot, so a world's snapshot
 // keeps each town as laid out with its edits and the story's places are added on top of it, the same
 // as when the town is laid out whole.
+import { worldHeldLine, worldTownHeld, type WorldHeld } from "./held.js";
+import { worldKitVariant } from "./art-family.js";
 import { z } from "zod";
 import { WORLD_GENERATOR_VERSION, worldPlaceDraw, worldStream, type WorldPlace } from "./compile.js";
 import { compileGameWorld } from "./game-world.js";
@@ -65,6 +67,8 @@ export interface WorldTownBuilding {
   about?: string;
   /** Its maker listed what it sells. */
   sells?: true;
+  /** What it holds captive: a lab's specimens, a pen's beasts, the people held prisoner here (held.ts). */
+  held?: WorldHeld[];
   /** Who lives here (a home) or works here (anything else). */
   people: string[];
   /** What its rooms are furnished as, worked out once when the town is laid out (from
@@ -182,7 +186,42 @@ export function worldTown(
   }
   // Those who died in play are followed by their successors, in the same homes and work (the chronicle).
   if (present?.deaths?.length) town.people = worldPeopleNow(game, town.people, present);
+  // What its buildings hold captive, worked out on every read, so an edited lore reaches a kept town too.
+  for (const [id, held] of worldTownHeld(game, town)) {
+    const building = town.buildings.find((each) => each.id === id);
+    if (building) building.held = held;
+  }
   return town;
+}
+
+/** What the buildings of the town a place is in hold captive, as lines for the Game Master: none where nothing is held.
+ *  Only a town that may hold any is laid out (a zombie world's, or one whose lore keeps a prisoner or specimens). */
+export function worldHeldLinesAt(game: GameWorld, placeId: string | undefined, present?: WorldPresent): string[] {
+  const byId = new Map(game.world.places.map((place) => [place.id, place]));
+  let settlement = placeId ? byId.get(placeId) : undefined;
+  while (settlement && settlement.rank === undefined)
+    settlement = settlement.parentId ? byId.get(settlement.parentId) : undefined;
+  if (!settlement) return [];
+  const told = [...game.brief.groups.flatMap((group) => group.looks ?? []), ...(game.brief.loners ?? [])];
+  const may =
+    worldKitVariant(game.kit) === "overgrown" ||
+    told.some((person) => person.held) ||
+    game.world.places.some(
+      (place) => place.parentId === settlement.id && /specimen|test subject|captive|caged/i.test(place.note ?? ""),
+    );
+  if (!may) return [];
+  const town = worldTown(game, settlement.id, present);
+  if (!town) return [];
+  const lines = worldHeldLine(
+    town,
+    new Map(town.buildings.flatMap((building) => (building.held ? [[building.id, building.held] as const] : []))),
+  );
+  return lines.length
+    ? [
+        `- Held captive in ${settlement.name}. A prisoner stays where they are kept until the party frees them, and freeing them means getting past their captors. A caged creature stays caged unless the story lets it out:`,
+        ...lines,
+      ]
+    : [];
 }
 
 const bareWords = (text: string) =>
@@ -494,7 +533,8 @@ function layOutTown(
     [/^radio operator\b/, "radio room", /\bradio\b/i],
   ];
   for (const person of people) {
-    if (workOf[person.id]) continue;
+    // (a prisoner works no trade: they are kept where they are held)
+    if (workOf[person.id] || person.held) continue;
     const told = toldOf(person.placeId).find((each) => each.name === person.name);
     const found = told && rooms.find(([rule]) => rule.test(told.role));
     if (!told || !found) continue;
@@ -516,7 +556,7 @@ function layOutTown(
     const landmark = build("landmark", {});
     if (landmark) {
       for (const person of people) {
-        if (!person.group || workOf[person.id]) continue;
+        if (!person.group || workOf[person.id] || person.held) continue;
         landmark.people.push(person.id);
         workOf[person.id] = landmark.id;
       }

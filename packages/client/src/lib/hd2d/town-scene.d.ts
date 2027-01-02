@@ -2,7 +2,11 @@
 import type { WorldInterior, WorldTown, WorldTownStreets } from "@marinara-engine/shared";
 /** A door the world or the story names: its key, the words for what it is, and what else the world knows of it: a longer
  *  description, its name, and whether anything is sold there. */
-export type Hd2dVenueDoor = readonly [string, string, { about?: string; name?: string; sells?: boolean }?];
+export type Hd2dVenueDoor = readonly [
+  string,
+  string,
+  { about?: string; name?: string; sells?: boolean; held?: ReadonlyArray<import("@marinara-engine/shared").WorldHeld> }?,
+];
 export interface Hd2dDoor {
   /** Town-wide key: "b<id>" a planned building, "p<plot>" a house, "gate", "other". */
   key: string;
@@ -162,9 +166,11 @@ export interface Hd2dTownOptions {
    *  the fight is being set (when not, they let the party be a while). */
   onCaught?: (n: number) => boolean;
   /** The survivor groups the world has in this settlement (shared survivors.ts). */
-  crews?: Array<{ name: string; temper: string; size: number; hold?: string; leader?: string; taken?: string[]; told?: boolean }>;
+  crews?: Array<{ name: string; temper: string; size: number; hold?: string; leader?: string; members?: string[]; roles?: Record<string, string>; taken?: string[]; told?: boolean }>;
   /** Walls whose group broke up, standing empty (shared survivors.ts crewEmpty). */
   emptyHolds?: string[];
+  /** Where the town gave a group whose map was not drawn yet its rooms, in city cells: that map's walls go round them. */
+  holdAnchor?: (name: string) => [number, number] | null | undefined;
   onTalk?: (who: {
     kind: "stall" | "guard" | "person" | "child" | "company" | "indoors" | "guest";
     /** Somebody of the story, by name. */
@@ -222,7 +228,7 @@ export interface Hd2dRoomHere {
 export interface Hd2dBuildState {
   on: boolean;
   floor: number;
-  selected: { type: string; label: string; w: number; h: number; flair: string | null; broken: boolean; made: string | null; tint: string | null } | null;
+  selected: { type: string; label: string; w: number; h: number; flair: string | null; broken: boolean; made: string | null; tint: string | Partial<Record<"frame" | "fabric" | "fabric2" | "trim", string>> | null } | null;
   undo: number;
   redo: number;
   sold: number;
@@ -302,7 +308,8 @@ export interface Hd2dTownApi {
     floor(floor: string | null): boolean;
     wall(finish: string | null): boolean;
     floorTint(hex: string | null): boolean;
-    tint(hex: string | null): boolean;
+    tint(channel: "frame" | "fabric" | "fabric2" | "trim", hex: string | null): boolean;
+    channels(type: string): Array<"frame" | "fabric" | "fabric2" | "trim">;
   };
   roomsHere(): { key: string; floors: Array<{ f: number; rooms: Hd2dRoomHere[] }> } | null;
   /** `day`: the game's day number, for rest days. */
@@ -317,8 +324,12 @@ export interface Hd2dTownApi {
   pause(on: boolean): void;
   setPartySheets(sheets: readonly (string | null)[] | null): void;
   /** Those the story has before the party just now, stood beside it; `turn`: the turn that told of them. */
-  setGuests(guests: ReadonlyArray<{ name: string; sheet: string }>, turn: string): void;
+  /** `held`: a prisoner of the building, drawn in its cell or chains (held.ts). */
+  setGuests(guests: ReadonlyArray<{ name: string; sheet: string; held?: true }>, turn: string): void;
   /** Doors into venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words. */
+  /** A dead city's walled compounds in town cells (null in a town without them). */
+  holdMaps(): Record<string, [number, number, number, number]> | null;
+  holds(): Array<{ name: string; cx: number; cy: number; r: number; empty: boolean }> | null;
   setVenues(venues: Iterable<Hd2dVenueDoor> | null): void;
   setCompany(company: Hd2dCompany | null): void;
   focus(): void;

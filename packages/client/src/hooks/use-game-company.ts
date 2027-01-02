@@ -51,6 +51,8 @@ export interface CompanyView {
   service?: CompanyService[];
   /** How many ships the company owns: the repair job is offered only then. */
   ships?: number;
+  /** The company's ships by name. */
+  shipNames?: string[];
   reason?: string;
   placeId: string;
   placeName: string;

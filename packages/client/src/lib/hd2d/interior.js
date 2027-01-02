@@ -38,6 +38,7 @@ export const ROOM = {
 
 // ---------- props: w along the wall, h out from the wall; sleeps = people per bed ----------
 export const PROP = {
+  heldcage: { w: 1, h: 1, block: 1, tall: 1, label: 'Cage' }, heldtank: { w: 1, h: 1, block: 1, label: 'Specimen tank' }, heldslab: { w: 2, h: 1, block: 1, label: 'Dissection table' }, heldcell: { w: 2, h: 2, block: 1, tall: 1, label: 'Cell' }, heldchains: { w: 1, h: 1, label: 'Wall chains' },   // a building's captives (held-pieces.js)
   hearth: { w: 2, h: 1, block: 1, label: 'Hearth' }, brazier: { w: 1, h: 1, block: 1, label: 'Brazier' }, stack: { w: 1, h: 1, block: 1, label: 'Chimney' },
   fireplace: { w: 2, h: 1, block: 1, label: 'Fireplace' }, ancestral: { w: 2, h: 1, block: 1, tall: 1, label: 'Ancestral altar' }, bathtub: { w: 1, h: 2, block: 1, low: 1, label: 'Bath' }, shower: { w: 1, h: 1, block: 1, tall: 1, label: 'Shower' }, medchest: { w: 2, h: 1, block: 1, tall: 1, label: 'Herb drawers' }, stove: { w: 2, h: 1, block: 1, label: 'Brick stove' },
   greatbed: { w: 2, h: 2, block: 1, sleeps: 2, tall: 1, label: 'Curtained bed' }, bed: { w: 1, h: 2, block: 1, sleeps: 2, label: 'Bed' },

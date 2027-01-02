@@ -16,8 +16,14 @@ export function placeWorldTown(
   town: WorldTown | null | undefined,
   /** The town's chronicle: its empty and burned houses are given to no one. */
   chron?: { empty?: number; ruined?: number; owned?: number[] } | null,
-): { byKey: Map<string, string>; byWorld: Map<string, string> };
+  /** A dead city's walled compounds (the scene's holds()): a group's buildings go inside its walls. */
+  holds?: Array<{ name: string; cx: number; cy: number; r: number; empty: boolean }> | null,
+  /** Which map of a city each group's walls stand on (the scene's holdMaps()). */
+  holdMaps?: Record<string, [number, number, number, number]> | null,
+): { byKey: Map<string, string>; byWorld: Map<string, string>; anchors?: Record<string, [number, number]> };
 /** Doors the story gives a trade to: door key -> the building's words (the scene's setVenues). */
+/** What the town's buildings hold captive, by door (held.ts). */
+export function heldDoors(town: WorldTown | null | undefined, byKey: ReadonlyMap<string, string>): Hd2dVenueDoor[];
 export function venueDoors(
   town: WorldTown | null | undefined,
   byKey: ReadonlyMap<string, string>,

@@ -15,6 +15,7 @@ import { medievalPalette, kitPalette } from './palette.js';
 import { standIn } from '../asset-packs.js';
 import { venueProps } from './venue-props.js';
 import { flairPieces } from './room-flair.js';
+import { heldPieces } from './held-pieces.js';
 import { peoplesPieces } from './peoples-pieces.js';
 import { mergeLevel } from './merge-static.js';
 import { markLead, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
@@ -630,7 +631,7 @@ const BUILD = {
 
 // the household pieces are made in furnish.js
 const FURN = furniture({ box, cyl, T, plain, mat, flame, wares, candleOn, fitTo, build, SH, kitted: () => !!TO, pal: () => PALNOW, seed: () => SEEDNOW });
-Object.assign(BUILD, FURN.build, venueProps({ box, cyl, plain, mat, flame, T, kitName: () => KITN, period: kitPeriod })); Object.assign(BUILD, flairPieces({ box, cyl, plain }));
+Object.assign(BUILD, FURN.build, venueProps({ box, cyl, plain, mat, flame, T, kitName: () => KITN, period: kitPeriod })); Object.assign(BUILD, flairPieces({ box, cyl, plain })); Object.assign(BUILD, heldPieces({ box, cyl, plain }));
 const FOLKS = peoplesPieces({ tone, SZ, wares, flame });
 const splash = () => ctex('splash', (x) => { px(x, '#eef0ec', 0, 0, 32, 32); for (let k = 7; k < 32; k += 8) { px(x, '#c4c8c4', 0, k, 32, 1); px(x, '#c4c8c4', k, 0, 1, 32); } });   // white wall tiles
 

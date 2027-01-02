@@ -191,7 +191,7 @@ import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats
 import { withCombatDirectorLock } from "./combat-director-queue.js";
 import { parseMeta } from "./game-chat-records.js";
 import { gameFightOn, gameInDungeon, gameRosterPlace } from "./game-roster-place.js";
-import { shipsFromMetadata } from "@marinara-engine/shared";
+import { shipCalled, shipsFromMetadata } from "@marinara-engine/shared";
 import { gameServiceView } from "./game-service.service.js";
 import { gameHomeMoney, gameHomeWorth, type GameHomeMoney } from "./game-homes.service.js";
 import { createOverworld } from "./overworld.service.js";
@@ -1050,6 +1050,8 @@ export function createGameCompany(db: DB) {
       service: await gameServiceView(db, chatId, meta, lived?.world ?? null, lived?.present ?? null, threads),
       // how many ships the company owns, for the repair job (ships.ts)
       ships: shipsFromMetadata(meta).length,
+      // their names, so the Overview shows what the company owns at sea too
+      shipNames: shipsFromMetadata(meta).map(shipCalled),
       reason,
       gather,
       placeId: place.id,
@@ -1903,7 +1905,12 @@ export function createGameCompany(db: DB) {
                 // recolouring a floor that stays costs what painting the walls does (my call)
                 else if (r.floorTint !== undefined && r.floorTint !== (was?.floorTint ?? null))
                   cost += r.floorTint ? Math.ceil(r.cells * BUILDING_PAINT_DAYS_PER_CELL * money.everyday) : 0;
-                layout = buildingLayoutWith(layout, r.room, { paint: r.paint, floor: r.floor, floorTint: r.floorTint, wall: r.wall });
+                layout = buildingLayoutWith(layout, r.room, {
+                  paint: r.paint,
+                  floor: r.floor,
+                  floorTint: r.floorTint,
+                  wall: r.wall,
+                });
               }
               if (cost) pay(cost);
               if (action.yard) layout = { ...layout, yard: [...action.yard] };

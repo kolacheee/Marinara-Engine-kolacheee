@@ -581,6 +581,8 @@ export function worldWhereYouAreText(
     said?: readonly string[];
     /** What the party can travel by; on foot and by the setting's open ways where it is not said. */
     means?: WorldTravelMeans | null;
+    /** What the town's buildings hold captive (worldHeldLinesAt). */
+    held?: readonly string[];
   },
 ): string {
   const { kit, world, brief } = game;
@@ -848,6 +850,7 @@ export function worldWhereYouAreText(
   }
   lines.push(
     ...worldDriveLines(game, at, home?.id ?? place.id, new Set(unmet.map((person) => person.id))),
+    ...(at.held ?? []),
     ...changes,
     `</where_you_are>`,
   );

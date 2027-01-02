@@ -28,7 +28,7 @@ import {
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { holdRootFlag } from "../../lib/root-flags";
 import type { Hd2dBuildState, Hd2dTownApi } from "../../lib/hd2d/town-scene";
-import { surfacePicture } from "../../lib/hd2d/tint";
+import { surfacePicture, type TintChannel } from "../../lib/hd2d/tint";
 
 type Tab = "furniture" | "paint" | "walls" | "yard";
 /** The palette's ready colours; "Custom colour" opens the system's colour picker for any other. */
@@ -116,6 +116,7 @@ export function Hd2dBuildPanel({
   const [colouring, setColouring] = useState(false);
   // what the Color button colours on the paint tab: the walls or the floor, whichever row was used last
   const [paintTarget, setPaintTarget] = useState<"wall" | "floor">("wall");
+  const [channel, setChannel] = useState<TintChannel>("fabric");
   // the party bar and key hints along the bottom are hidden while building, for more room to see (owner 2027-01-02)
   useEffect(() => holdRootFlag("data-mari-game-build"), []);
   useEffect(() => {
@@ -169,7 +170,12 @@ export function Hd2dBuildPanel({
   // the palette closes when what it would colour changes (another piece, or the walls instead of the floor)
   const colourKey = colourTarget === "piece" ? `piece:${picked?.type}:${state.selAt ? 1 : 0}` : colourTarget;
   useEffect(() => setColouring(false), [colourKey]);
-  const colourValue = colourTarget === "piece" ? (picked?.tint ?? null) : colourTarget === "floor" ? (room?.floorTint ?? null) : wallHex;
+  // a piece is coloured one channel at a time: its frame, its fabric or its metal trim, as far as it has them
+  const channels = colourTarget === "piece" && picked ? (build?.channels(picked.type) ?? []) : [];
+  const ch: TintChannel | null = channels.includes(channel) ? channel : (channels[0] ?? null);
+  const pieceTint = typeof picked?.tint === "string" ? { frame: picked.tint, fabric: picked.tint, fabric2: picked.tint } : (picked?.tint ?? {});
+  const colourValue =
+    colourTarget === "piece" ? (ch ? (pieceTint[ch] ?? null) : null) : colourTarget === "floor" ? (room?.floorTint ?? null) : wallHex;
   // after a button press the keys (R to rotate, Esc to stop, Delete to sell) go back to the 3D view
   const then = (fn: () => unknown) => () => {
     fn();
@@ -510,12 +516,34 @@ export function Hd2dBuildPanel({
           {colouring && colourTarget ? (
             <div className="hd2d-build-colourpop" role="dialog" aria-label={colourTitle}>
               <strong>{colourTitle}</strong>
+              {channels.length > 1 ? (
+                <div className="hd2d-build-paintrow" role="group" aria-label={t("game.town3d.build.part")}>
+                  {channels.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      className={`hd2d-build-pill${ch === c ? " is-on" : ""}`}
+                      aria-pressed={ch === c}
+                      onClick={() => setChannel(c)}
+                    >
+                      <span className="hd2d-build-chdot" style={{ background: pieceTint[c] ?? "transparent" }} />
+                      {t(`game.town3d.build.channels.${c}`)}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
               <Palette
                 value={colourValue}
                 label={colourTitle}
                 natural={colourTarget === "wall" ? t("game.town3d.build.noPaint") : t("game.town3d.build.naturalColour")}
                 disabled={busy}
-                onPick={(hex) => (colourTarget === "piece" ? build?.tint(hex) : colourTarget === "wall" ? build?.paint(hex) : build?.floorTint(hex))}
+                onPick={(hex) =>
+                  colourTarget === "piece"
+                    ? ch && build?.tint(ch, hex)
+                    : colourTarget === "wall"
+                      ? build?.paint(hex)
+                      : build?.floorTint(hex)
+                }
               />
             </div>
           ) : null}
