@@ -65,6 +65,7 @@ import {
   shipCanCross,
   shipHullFromName,
   shipsFromMetadata,
+  shipOfHullMeter,
   shipLineOf,
   shipMeansNames,
   shipSellDays,
@@ -949,6 +950,16 @@ assert.equal(shipHullFromName("Salvage tug Flare Runner", "space")?.id, "space.c
   assert.ok(shipPrizeTold('The last pirate drops his cutlass. [ship: prize name="Black Gull"]', "Black Gull"));
   assert.ok(shipPrizeTold("The Black Gull strikes her colours.", "Black Gull"));
   assert.ok(!shipPrizeTold("The Black Gull nearly strikes her colours but fights on.", "Black Gull"));
+}
+
+{
+  // a hull meter names a ship the story gave the party, called by its class where the story says one
+  const meter = (label: string, story: string, line: "space" | "sail" = "space") =>
+    shipOfHullMeter({ gameBlueprint: { hudWidgets: [{ label }] }, gameWorldOverview: story }, line);
+  assert.equal(meter("Lark Hull", 'You own the tug "Lark", patched twice.'), "Tug Lark");
+  assert.equal(meter("The Tern's Hull", "The Tern is an old sloop.", "sail"), "Sloop Tern");
+  assert.equal(meter("Hull Integrity", "You own the tug Lark."), null);
+  assert.equal(meter("Ship Hull", ""), null);
 }
 
 console.log("ships regression passed");

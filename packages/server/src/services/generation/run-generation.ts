@@ -182,6 +182,7 @@ import {
   toldBesideRest,
   storyHoursMinutes,
   ownFoodEaten,
+  storyFarOut,
   storyMealTold,
   storyOpeningClock,
   storyShiftMinutes,
@@ -1301,7 +1302,7 @@ import {
   insertStableGmInstructions,
   rulesetRestAskedFor,
 } from "../game/gm-prompts.js";
-import { gmTurnNotices } from "../game/gm-turn-notices.js";
+import { gmFirstReplyNotice, gmTurnNotices } from "../game/gm-turn-notices.js";
 import { createGameRollTagRegex, parseRollDiceToolResult, resolveGameDiceRequests } from "../game/dice.service.js";
 import {
   checkIssuedD20s,
@@ -7374,6 +7375,11 @@ export function createGenerationRunner(
             ),
           });
           if (pace) turnNotices.push(pace);
+          const firstReply =
+            chatMeta.gameStartAsked && !roomPolicy && !(await promptRepliesAll()).all.some((said) => said.trim())
+              ? gmFirstReplyNotice(chatMeta.gameStartAsked, gmCtx.partyNames ?? [])
+              : null;
+          if (firstReply) turnNotices.push(firstReply);
           const formatReminder = resolvePromptMacros(
             buildGmFormatReminder({ ...gmReminderArgs, part: "turn", turnNotices }),
           );
@@ -13991,7 +13997,10 @@ export function createGenerationRunner(
                   baseSnapshot: latest,
                 });
               if (!tx) sendSseEvent(reply, { type: "game_state_patch", data: patch });
-            }
+            } else if (!tx && onlyItsMinutes)
+              // No row to write, but the clock on the screen still moves (playtest N111, 2027-01-02: it stood 15 minutes
+              // behind until the page was loaded again).
+              sendSseEvent(reply, { type: "game_state_patch", data: { time: formatGameTime(rowClock) } });
             if (!tx && passed > 0) {
               const ownLive = async () =>
                 parseStoredRulesetLive(
@@ -14003,7 +14012,7 @@ export function createGenerationRunner(
                 at: chatMeta.gameWorldAt as { x: number; y: number } | null | undefined,
                 place: (await turnBase())?.location,
                 ...(turnWorld && !input.regenerateMessageId
-                  ? { road: worldRoadTold(turnWorld.world, fullResponse) }
+                  ? { road: worldRoadTold(turnWorld.world, fullResponse) ?? storyFarOut(fullResponse) }
                   : {}),
               };
               // Food told as lost is out of the bags first: those days were not eaten from it.
