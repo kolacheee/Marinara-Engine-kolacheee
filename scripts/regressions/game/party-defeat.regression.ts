@@ -33,7 +33,7 @@ const raiders = [0, 1, 2, 3, 4, 5].map((before) => partyDefeatLine({ foes: ["Ban
 assert.equal(new Set(raiders).size, PARTY_DEFEAT_FATES.raider.length);
 for (const line of raiders) {
   assert.ok(!line.includes("\n"), "one line");
-  assert.match(line, /Nobody of the party dies/u);
+  assert.match(line, /No party member dies/u);
 }
 assert.match(partyDefeatLine({ foes: ["Bandit"], before: 0, seed: "x", permadeath: true }), /one companion may die/u);
 assert.match(partyDefeatLine({ foes: ["Knight"], before: 0, seed: "x", yielded: true }), /They are prisoners now/u);
