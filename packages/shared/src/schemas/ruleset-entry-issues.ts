@@ -619,7 +619,7 @@ export function reducesMaxIssues(
     add([...at, "damageType"], `Unknown damage type "${reduces.damageType}"`);
   }
   if (!definition.combat || "track" in definition.combat.health) {
-    add(at, "Only health kept in points has a maximum to lower");
+    add(at, "Only health kept in points has a maximum that can be lowered");
   }
 }
 
@@ -669,10 +669,10 @@ export function cureIssues(
     // A kind may be any number of conditions (1.258).
     !mechanics.ends.conditions.some((condition) => kinds.has(condition))
   ) {
-    add([...at, "ends", "count"], "A cure ends at most as many conditions as it names");
+    add([...at, "ends", "count"], "A cure can't end more conditions than it names");
   }
   if (mechanics.stabilizes && !definition.combat?.dying) {
-    add([...at, "stabilizes"], "Steadying the dying needs a combat block with a dying rule");
+    add([...at, "stabilizes"], "Stabilizing the dying needs a combat block with a dying rule");
   }
   const dying = definition.combat?.dying;
   if (mechanics.sparesWounded && !(dying?.kind === "value" && dying.wounded !== undefined)) {
@@ -682,12 +682,12 @@ export function cureIssues(
   mechanics.tracks?.forEach((entry, index) => {
     const track = definition.sheet.live.tracks.find((one) => one.id === entry.track);
     if (!track) add([...at, "tracks", index, "track"], `Unknown track "${entry.track}"`);
-    else if (track.kinds) add([...at, "tracks", index, "track"], "A wound track is marked, not moved by levels");
+    else if (track.kinds) add([...at, "tracks", index, "track"], "A wound track is marked, so it can't move by levels");
   });
   if (mechanics.unseals && (!definition.combat || "track" in definition.combat.health)) {
     add(
       [...at, "unseals"],
-      "Only health kept in points is sealed, so giving it back needs a combat block that keeps it",
+      "Only health kept in points can be sealed, so giving it back needs a combat block that keeps health in points",
     );
   }
 }
@@ -749,7 +749,7 @@ export function zoneInsideIssues(
     if (!definition.combat?.creatureTypes?.types?.length) {
       add(
         [...at, "inside", "chooses"],
-        "A kind is chosen from combat.creatureTypes, which this ruleset does not declare",
+        "A kind must come from combat.creatureTypes, but this ruleset doesn't declare any",
       );
     }
   }
@@ -792,7 +792,7 @@ export function zoneInsideIssues(
       add([...at, "stages", index, "save"], `Unknown save "${stage.save}"`);
     // Shaking concentration needs the ruleset's concentration save (1.580).
     if (stage.breaksConcentration && !definition.combat?.concentration)
-      add([...at, "stages", index, "breaksConcentration"], "Nothing here is held by concentration to break");
+      add([...at, "stages", index, "breaksConcentration"], "Nothing here uses concentration, so there is nothing to break");
   });
   const burnType = zone.burns?.damageType;
   if (burnType && types && !types.includes(burnType.trim().toLowerCase())) {
@@ -945,7 +945,7 @@ export function creatureIssues(
 ): void {
   const combat = definition.combat;
   if (!combat) {
-    return add(at, "This ruleset has no combat block, so there is nothing for a creature to be written in");
+    return add(at, "This ruleset has no combat block, so it can't have creatures");
   }
   creature.keepsOn?.forEach((kept, keptIndex) => {
     if (!definition.sheet.live.conditions.some((condition) => condition.id === kept))
@@ -990,18 +990,18 @@ export function creatureIssues(
   }
   if (creature.hiding) hidingTraitsIssues(definition, creature.hiding, [...at, "hiding"], add);
   if (creature.light && !combat.sight?.darkness)
-    add([...at, "light"], "Light is read where combat.sight.darkness makes the dark real");
+    add([...at, "light"], "Light only works with combat.sight.darkness");
   creature.actions.forEach((action, index) => {
     if (action.sheds !== undefined && !combat.sight?.darkness)
-      add([...at, "actions", index, "sheds"], "Light is read where combat.sight.darkness makes the dark real");
+      add([...at, "actions", index, "sheds"], "Light only works with combat.sight.darkness");
   });
   if (creature.unlit && !creature.actions.some((action) => action.sheds !== undefined && action.sheds !== "out"))
-    add([...at, "unlit"], "A creature that begins with its light out needs an action that lights it");
+    add([...at, "unlit"], "A creature that starts with its light out needs an action that lights it");
   creature.lightOutWhile?.forEach((id, index) => {
     if (!conditions.has(id)) add([...at, "lightOutWhile", index], `Unknown condition "${id}"`);
   });
   if (creature.lightOutWhile && !creature.light && !creature.actions.some((action) => action.sheds !== undefined))
-    add([...at, "lightOutWhile"], "A creature whose light goes out while a condition is on it sheds a light");
+    add([...at, "lightOutWhile"], "A creature whose light goes out under a condition needs a light");
   // Its own modes on checks (1.291) name the sheet's skills.
   const skills = new Set(definition.sheet.skills.map((skill) => skill.id));
   creature.checkModes?.forEach((rule, ruleIndex) => {
@@ -1010,7 +1010,7 @@ export function creatureIssues(
     });
   });
   if (creature.passive !== undefined && !combat.hiding) {
-    add([...at, "passive"], "A printed passive Perception is read by hiding, so it needs combat.hiding");
+    add([...at, "passive"], "A printed passive Perception is only used by hiding, so it needs combat.hiding");
   }
   // Its Regeneration (1.396) has no sheet to add anything off.
   if (creature.regenerates?.add) add([...at, "regenerates", "add"], 'A creature has no sheet to read "add" off');
@@ -1026,7 +1026,7 @@ export function creatureIssues(
       }
     });
   });
-  if (creature.hover && !creature.speeds?.fly) add([...at, "hover"], "A creature that hovers has a fly speed");
+  if (creature.hover && !creature.speeds?.fly) add([...at, "hover"], "A creature that hovers needs a fly speed");
   // Bearing riders by weight (1.641) needs the fight to weigh them.
   if (creature.mountCarries && !combat.mounts?.weights)
     add([...at, "mountCarries"], "A mount that carries by weight needs combat.mounts.weights");
@@ -1158,7 +1158,7 @@ export function creatureIssues(
     if (!budgets.has(action.budget)) add([...path, "budget"], `Unknown budget "${action.budget}"`);
     if (action.brokenNextLair !== undefined) {
       if (!action.concentration)
-        add([...path, "brokenNextLair"], "Only a creature action held by its concentration is broken");
+        add([...path, "brokenNextLair"], "Only a creature action that uses concentration can be broken");
       else {
         const ids = typeof action.brokenNextLair === "string" ? [action.brokenNextLair] : action.brokenNextLair;
         ids.forEach((id, entry) => {
@@ -1186,7 +1186,7 @@ export function creatureIssues(
       if (!creature.actions.some((one) => one.id === commandedBy))
         add([...path, "calls", "commandedBy", "action"], `No action "${commandedBy}" of this creature's`);
       if (action.calls?.commandedWith !== undefined)
-        add([...path, "calls", "commandedBy"], "Commanded through an action or on a budget, not both");
+        add([...path, "calls", "commandedBy"], "It must be commanded through an action or with a budget, not both");
     }
     const struckWith = action.calls?.fromCaller?.action;
     if (struckWith !== undefined) {
@@ -1204,11 +1204,11 @@ export function creatureIssues(
       if (!definition.sheet.saves.some((one) => one.id === action.engulf!.save.save))
         add([...path, "engulf", "save", "save"], `Unknown save "${action.engulf.save.save}"`);
       if (action.area || action.targets !== undefined)
-        add([...path, "engulf"], "An engulf walks to a cell and takes in whom it enters, so it has no area or targets");
+        add([...path, "engulf"], "An engulf moves to a cell and takes in whoever is there, so remove its area and targets");
       if (action.toHit !== undefined || action.save)
         add(
           [...path, "engulf"],
-          "An engulf is saved against with its own save, so it has no attack roll or save of its own",
+          "An engulf uses its own save, so remove the action's attack roll and save",
         );
       insideRoomIssues(definition, action.engulf.room, [...path, "engulf", "room"], add);
       if (action.engulf.room && action.engulf.atMost !== undefined)
@@ -1228,7 +1228,7 @@ export function creatureIssues(
     if (action.leapsOnto) {
       if (!combat.jumping) add([...path, "leapsOnto"], 'A leap is a jump, so the combat block has "jumping"');
       if (action.area || action.engulf)
-        add([...path, "leapsOnto"], "A leap lands on whoever stands where it does, so it has no area or engulf");
+        add([...path, "leapsOnto"], "A leap hits whoever stands where it lands, so remove its area and engulf");
       const noRoom = action.leapsOnto.noRoom;
       if (noRoom && !conditions.has(noRoom)) add([...path, "leapsOnto", "noRoom"], `Unknown condition "${noRoom}"`);
     }
@@ -1298,7 +1298,7 @@ export function creatureIssues(
       if (!clause.save) return;
       if (!saves.has(clause.save.save)) add([...where, "save", "save"], `Unknown save "${clause.save.save}"`);
       if (clause.save.difficulty === undefined && !action.save && action.saveDifficulty === undefined) {
-        add([...where, "save", "difficulty"], "This clause's save has no difficulty to be rolled against");
+        add([...where, "save", "difficulty"], "This clause's save needs a difficulty");
       }
     });
     if (action.save && !saves.has(action.save.save)) {
@@ -1311,7 +1311,7 @@ export function creatureIssues(
       if (action.reducesMax.onFailedSave && !action.save) {
         add([...path, "reducesMax", "onFailedSave"], '"onFailedSave" follows the action\'s own save, so it has one');
       }
-      if (!action.damage) add([...path, "reducesMax"], "A maximum is lowered by the damage taken, so it has damage");
+      if (!action.damage) add([...path, "reducesMax"], "A maximum is lowered by the damage taken, so the entry needs damage");
     }
     if (action.drain && !action.damage)
       add([...path, "drain"], "A drain returns the damage an attack dealt, so the action must deal damage");
@@ -1356,7 +1356,7 @@ export function creatureIssues(
       if (applies.when) add([...where, "when"], 'A creature has no sheet to read "when" off');
     });
     if (action.onFell?.stabilizes && !definition.combat?.dying) {
-      add([...path, "onFell", "stabilizes"], "Steadying the dying needs a combat block with a dying rule");
+      add([...path, "onFell", "stabilizes"], "Stabilizing the dying needs a combat block with a dying rule");
     }
     // What a bad failure puts on instead (1.673), held to the same names.
     action.save?.failedBy?.applies.forEach((applies, appliesIndex) => {
@@ -1379,7 +1379,7 @@ export function creatureIssues(
         if (clause.save && clause.save.difficulty === undefined && !charge.save && !action.save) {
           add(
             [...where, "plus", clauseIndex, "save", "difficulty"],
-            "This clause's save has no difficulty to be rolled against",
+            "This clause's save needs a difficulty",
           );
         }
       });
@@ -1416,7 +1416,7 @@ export function creatureIssues(
         (definition.resolution.pool.build === "sum" || !definition.resolution.pool.upgrade)
       ) {
         add([...path, "upgrades"], "The ruleset's symbol pool has no upgraded dice to throw");
-      } else if (action.toHit === undefined) add([...path, "upgrades"], "Upgraded dice are some of its toHit dice");
+      } else if (action.toHit === undefined) add([...path, "upgrades"], "Upgraded dice must be some of its toHit dice");
       else if (action.upgrades > Math.max(0, action.toHit)) {
         add([...path, "upgrades"], `Only its ${Math.max(0, action.toHit)} toHit dice can be upgraded`);
       }
@@ -1460,7 +1460,7 @@ export function creatureIssues(
       const where: (string | number)[] = [...path, "byUse", idIndex];
       const named = byId.get(id);
       if (!named) return add(where, `Unknown action "${id}"`);
-      if (named.id === action.id) return add(where, "An action cannot name itself for a use");
+      if (named.id === action.id) return add(where, "An action can't name itself for a use");
       if (named.byUse || named.sequence || named.reaction || named.lair || named.signature)
         add(where, `"${id}" is not a plain action, so a use cannot make it`);
     });
@@ -1468,7 +1468,7 @@ export function creatureIssues(
       const where: (string | number)[] = [...path, "sequence", stepIndex, "action"];
       const named = byId.get(step.action);
       if (!named) return add(where, `Unknown action "${step.action}"`);
-      if (named.id === action.id) return add(where, "A sequence cannot name itself");
+      if (named.id === action.id) return add(where, "A sequence can't name itself");
       // A reaction waits for its moment, so it is never one of the strikes a turn's action makes.
       if (named.reaction) return add(where, `"${step.action}" is a reaction, so no sequence can make it`);
       // One budget, one list of strikes. A sequence of sequences would spend one budget on a tree,
@@ -1486,7 +1486,7 @@ export function creatureIssues(
       const where: (string | number)[] = [...path, "teleport", "strike"];
       const named = byId.get(strike);
       if (!named) add(where, `Unknown action "${strike}"`);
-      else if (named.id === action.id) add(where, "A teleport's strike is another action, not the teleport itself");
+      else if (named.id === action.id) add(where, "A teleport's strike must be another action, not the teleport itself");
       else if (named.reaction || named.sequence || named.teleport || named.signature || named.lair)
         add(
           where,
@@ -1539,7 +1539,7 @@ export function creatureIssues(
       if (step.ifHit !== undefined) {
         const where = [...at, "actions", actionIndex, "sequence", index, "ifHit"];
         const earlier = step.ifHit < index ? action.sequence![step.ifHit] : undefined;
-        if (!earlier) add(where, "A step made after another hit names an earlier step of its sequence");
+        if (!earlier) add(where, "A step made after another hit must name an earlier step of its sequence");
         else if (creature.actions.find((one) => one.id === earlier.action)?.toHit === undefined)
           add(where, `"${earlier.action}" rolls no attack, so nothing can follow it hitting`);
       }
@@ -1550,7 +1550,7 @@ export function creatureIssues(
     const optional = action.sequence?.filter((step) => step.optional).length ?? 0;
     if (optional === 0) return;
     if (optional === action.sequence!.length)
-      add([...at, "actions", actionIndex, "sequence"], "A sequence keeps at least one step that is not optional");
+      add([...at, "actions", actionIndex, "sequence"], "A sequence needs at least one step that isn't optional");
     else if (optional > 3) add([...at, "actions", actionIndex, "sequence"], "A sequence has at most 3 optional steps");
   });
   // A rampage (1.545) is one of its own actions, bought with one of the fight's budgets.
@@ -1571,7 +1571,7 @@ export function creatureIssues(
     });
     const top = /^(\d+)d(\d+)(?:\s*\+\s*(\d+))?$/.exec(rule.dice.trim());
     if (top && rule.atLeast > Number(top[1]) * Number(top[2]) + Number(top[3] ?? 0))
-      add([...at, "rollsAtTurnStart", ruleIndex, "atLeast"], "No roll of its dice reaches it");
+      add([...at, "rollsAtTurnStart", ruleIndex, "atLeast"], "Its dice can never roll this number");
   });
   // Its phase (1.894) puts the ruleset's own conditions on it, and leaves it something to do before and after.
   creature.phase?.applies?.forEach((entry, index) => {
@@ -1599,7 +1599,7 @@ export function creatureIssues(
   if (creature.onDeath) {
     const path = [...at, "onDeath"];
     if (!creature.onDeath.area?.around)
-      add([...path, "area"], "What it does as it dies is a burst centred on it (area around)");
+      add([...path, "area"], "What it does as it dies must be a burst centred on it (area around)");
     const save = creature.onDeath.save?.save;
     if (save !== undefined && !definition.sheet.saves.some((one) => one.id === save))
       add([...path, "save", "save"], `Unknown save "${save}"`);
@@ -1745,7 +1745,7 @@ export function itemIssues(
   add: (path: (string | number)[], message: string) => void,
 ): void {
   const items = definition.items;
-  if (!items) return add(at, "This ruleset has no items block, so there is nothing for an item to be written in");
+  if (!items) return add(at, "This ruleset has no items block, so it can't have items");
   if (!items.categories.some((category) => category.id === item.category)) {
     add([...at, "category"], `Unknown item category "${item.category}"`);
   }
@@ -1772,7 +1772,7 @@ export function itemIssues(
       add([...at, "touchHarms", index, "type"], `Unknown damage type "${line.type}"`);
   });
   if (item.touchHarms && !(definition.combat?.health ?? definition.battle?.health))
-    add([...at, "touchHarms"], "What an item deals comes off health, so the ruleset says what health is");
+    add([...at, "touchHarms"], "What an item deals is taken from health, so the ruleset must define health");
   // What it adds while its wearer meets what a line asks (1.700): number stats of the ruleset's.
   item.statsIf?.forEach((line, index) => {
     for (const id of Object.keys(line.add)) {
@@ -1797,17 +1797,17 @@ export function itemIssues(
     );
   }
   if (item.worth !== undefined && item.cost) add([...at, "worth"], "An item has a cost or a worth, not both");
-  if (item.binds && !items.binding) add([...at, "binds"], "This ruleset declares no binding, so nothing is bound");
+  if (item.binds && !items.binding) add([...at, "binds"], "This ruleset declares no binding, so nothing can be bound");
   if (item.sold) {
-    if (!items.market) add([...at, "sold"], "This ruleset declares no market, so nothing is sold anywhere");
+    if (!items.market) add([...at, "sold"], "This ruleset declares no market, so nothing can be sold");
     else if (item.sold.place !== undefined && !items.market.places.some((place) => place.id === item.sold!.place)) {
       add([...at, "sold", "place"], `Unknown place "${item.sold.place}"`);
     }
   }
-  if (item.passesFor !== undefined && item.service) add([...at, "passesFor"], "A service is never a fake");
+  if (item.passesFor !== undefined && item.service) add([...at, "passesFor"], "A service can't be a fake");
   if (item.service) {
     // Bought and never carried: it costs something, and nothing about carrying or using it applies.
-    if (!item.cost) add([...at, "service"], "A service is bought, so it has a cost");
+    if (!item.cost) add([...at, "service"], "A service is bought, so it needs a cost");
     for (const key of ["slots", "stack", "binds", "worn", "carried", "requires", "attack", "use", "charges"] as const) {
       if (item[key] !== undefined) add([...at, key], "A service is never carried, so it has no " + key);
     }
@@ -1868,14 +1868,14 @@ export function itemIssues(
   // while switched on, since ammunition has no switch of its own.
   if (item.ammoRider) {
     if (!item.tags?.length) {
-      add([...at, "ammoRider"], "Ammunition is drawn by its tag, so an item with an ammoRider has one");
+      add([...at, "ammoRider"], "Ammunition is found by its tag, so an item with an ammoRider needs a tag");
     }
     item.ammoRider.plus.forEach((clause, index) => {
       plusClauseIssues(definition, clause, [...at, "ammoRider", "plus", index], add);
       if (clause.when === "toggled") {
         add(
           [...at, "ammoRider", "plus", index, "when"],
-          "Ammunition has no switch: its clause is dealt always, or on a critical hit",
+          "Ammunition can't be switched, so its clause always applies, or applies on a critical hit",
         );
       }
     });
@@ -1896,7 +1896,7 @@ export function itemIssues(
         if (key === "whileLeft" || (effect as Record<string, unknown>)[key] === undefined)
           add([...path, "keys"], `"${key}" is not something this effect does`);
       }
-      if (line.charges && !item.charges) add([...path, "charges"], "The item has no charges to hold it");
+      if (line.charges && !item.charges) add([...path, "charges"], "The item has no charges, so it can't hold this");
       if (line.uses !== undefined && !item.moreUses?.some((more) => more.label === line.uses && more.uses))
         add([...path, "uses"], `No further use "${line.uses}" that counts its own uses`);
     });
@@ -1906,9 +1906,9 @@ export function itemIssues(
     if (!row.use) return;
     useIssues(definition, item, row.use, [...at, "useTable", index, "use"], add);
     if (row.use.rollsTable)
-      add([...at, "useTable", index, "use", "rollsTable"], "A row of the table rolls nothing more");
+      add([...at, "useTable", index, "use", "rollsTable"], "A row of this table can't roll again");
     if (row.use.charges !== undefined)
-      add([...at, "useTable", index, "use", "charges"], "A row is paid for by the use that rolled it");
+      add([...at, "useTable", index, "use", "charges"], "A row is paid for by the use that rolled it, so remove its own price");
   });
   if (item.use?.rollsTable && !item.useTable)
     add([...at, "use", "rollsTable"], 'A use that rolls has its item\'s "useTable"');
@@ -1924,7 +1924,7 @@ export function itemIssues(
     const at2 = [...at, "stores", "found", "from", index];
     if (!item.stores!.catalogs.includes(one.entry.split("/")[0]!))
       add([...at2, "entry"], `"${one.entry}" is not of a catalog it stores`);
-    if (one.level > item.stores!.levels) add([...at2, "level"], "Found holding more levels than it holds");
+    if (one.level > item.stores!.levels) add([...at2, "level"], "It starts with more levels than it can hold");
   });
   item.stores?.catalogs.forEach((catalog, index) => {
     if (!definition.catalogs?.some((one) => one.id === catalog))
@@ -1932,16 +1932,16 @@ export function itemIssues(
   });
   // What it takes in moves its charges (1.522), so it holds some.
   if (item.worn?.absorbs?.charges && !item.charges)
-    add([...at, "worn", "absorbs", "charges"], "What it takes in spends or gains its charges, so it holds some");
+    add([...at, "worn", "absorbs", "charges"], "What it takes in spends or gains charges, so it must hold charges");
   if (item.carried?.absorbs?.charges)
-    add([...at, "carried", "absorbs", "charges"], "Charges are moved by what a worn item takes in");
+    add([...at, "carried", "absorbs", "charges"], "Only what a worn item takes in can change its charges");
   // Charges that pay for a pool group's uses (1.572): a worn item's, with charges, of a group there is.
   if (item.worn?.paysSlots) {
-    if (!item.charges) add([...at, "worn", "paysSlots"], "What pays with its charges holds some");
+    if (!item.charges) add([...at, "worn", "paysSlots"], "Anything that pays with charges must hold charges");
     if (!definition.sheet.live.pools.some((pool) => pool.group === item.worn!.paysSlots))
       add([...at, "worn", "paysSlots"], `No pool is of the group "${item.worn.paysSlots}"`);
   }
-  if (item.carried?.paysSlots) add([...at, "carried", "paysSlots"], "Only a worn item's charges pay for a use");
+  if (item.carried?.paysSlots) add([...at, "carried", "paysSlots"], "Only a worn item's charges can pay for a use");
   // The highest pool they pay for (1.590): one of that group's.
   for (const where of ["worn", "carried"] as const) {
     const most = item[where]?.paysSlotsMax;
@@ -1952,19 +1952,19 @@ export function itemIssues(
       add([...at, where, "paysSlotsMax"], `No pool "${most}" is of the group "${group}"`);
   }
   if (item.carried?.absorbs?.lifetime !== undefined)
-    add([...at, "carried", "absorbs", "lifetime"], "What it ever took in is counted on a worn item");
+    add([...at, "carried", "absorbs", "lifetime"], "Only a worn item can count what it has taken in");
   // Rolled counts (1.746): a weight for each further use, each of which counts its own uses.
   const rolledKinds = item.moreUsesRolled;
   if (rolledKinds) {
     if (!item.moreUses || rolledKinds.weights.length !== item.moreUses.length)
-      add([...at, "moreUsesRolled", "weights"], "Rolled counts weigh each further use, one weight apiece");
+      add([...at, "moreUsesRolled", "weights"], "Rolled counts need one weight for each further use");
     else if (item.moreUses.some((more, n) => (more.usesOf ? rolledKinds.weights[n] !== 0 : !more.uses)))
       add(
         [...at, "moreUsesRolled"],
-        "Rolled counts are counts of further uses that count their own uses; one spending another's weighs 0",
+        "Rolled counts only count further uses that count their own uses. A use that spends another's must weigh 0",
       );
     if (rolledKinds.weights.every((weight) => weight === 0))
-      add([...at, "moreUsesRolled", "weights"], "Rolled counts weigh some further use above nothing");
+      add([...at, "moreUsesRolled", "weights"], "Rolled counts need at least one further use with a weight above 0");
   }
   // Spending another's count (1.747): one that counts its own, and none of its own beside it.
   item.moreUses?.forEach((more, index) => {
@@ -1972,16 +1972,16 @@ export function itemIssues(
     const wanted = more.usesOf.trim().toLowerCase();
     const other = item.moreUses!.find((one) => one !== more && one.label.trim().toLowerCase() === wanted);
     if (more.uses)
-      add([...at, "moreUses", index, "usesOf"], "A further use counts its own uses or spends another's, not both");
+      add([...at, "moreUses", index, "usesOf"], "A further use must count its own uses or spend another's, not both");
     else if (!other?.uses || other.usesOf !== undefined)
       add([...at, "moreUses", index, "usesOf"], `No further use "${more.usesOf}" that counts its own uses`);
   });
   item.moreUses?.forEach((more, index) => {
     if (more.use.label !== undefined)
-      add([...at, "moreUses", index, "use", "label"], "A further use is named by its own label");
+      add([...at, "moreUses", index, "use", "label"], "A further use needs its own label");
     // Its own uses are what it spends (1.519), never the item's charges as well.
     if (more.uses && more.use.charges !== undefined)
-      add([...at, "moreUses", index, "uses"], "A use with its own uses spends those, not the item's charges");
+      add([...at, "moreUses", index, "uses"], "A use with its own uses spends those, so it can't also spend the item's charges");
     // Other uses' effects beside it (1.535): another of the item's, centred on its user, none beside
     // anything itself.
     more.alongside?.forEach((label, at2) => {
@@ -1994,9 +1994,9 @@ export function itemIssues(
       const self = more.label.trim().toLowerCase() === wanted;
       if (!named || self) add(where, self ? "A use is never beside itself" : `No other use of the item is "${label}"`);
       else if (!named.area?.around)
-        add(where, "A use beside another is centred on its user (area around), so nothing is aimed twice");
+        add(where, "A use next to another use must be centred on its user (area around), so nothing is aimed twice");
       else if (item.moreUses?.some((other) => other.use === named && other.alongside))
-        add(where, "A use beside another has nothing beside it itself");
+        add(where, "A use next to another use can't have another use next to it");
     });
     if (more.uses?.recharge?.after?.fromDeparture && !definition.combat?.roundSeconds)
       add(
@@ -2013,13 +2013,13 @@ export function itemIssues(
       if (Number(rolled[1]) * Number(rolled[2]) + Number(rolled[3] ?? 0) > more.uses.max)
         add(
           [...at, "moreUses", index, "uses", "rolled"],
-          "A rolled count never comes up past its max, so max is its most",
+          "A rolled count can't go past its max, so the max must be the highest result",
         );
     }
   });
   // Its forms (1.575) are one item's, as charges are, and turning it spends a budget there is.
   if (item.forms && item.stack !== 1)
-    add([...at, "stack"], "An item that changes form is one to a stack, so its stack is 1");
+    add([...at, "stack"], "An item that changes form can't stack, so its stack must be 1");
   if (
     item.forms &&
     definition.combat &&
@@ -2028,14 +2028,14 @@ export function itemIssues(
     add([...at, "forms", "budget"], `Unknown budget "${item.forms.budget}"`);
   // Its own uses are one item's, as charges are (1.519).
   if (item.moreUses?.some((more) => more.uses) && !item.charges && item.stack !== 1)
-    add([...at, "stack"], "An item whose uses count their own is one to a stack, so its stack is 1");
+    add([...at, "stack"], "An item whose uses count their own can't stack, so its stack must be 1");
   if (item.charges) {
     itemValueChecker(definition, add)(item.charges.max, "number", [...at, "charges", "max"]);
     // Found with a rolled count (1.573), never past a written most.
     const found = item.charges.rolled ? /^(\d+)d(\d+)([+-]\d+)?$/.exec(item.charges.rolled) : null;
     if (found && typeof item.charges.max === "number") {
       if (Number(found[1]) * Number(found[2]) + Number(found[3] ?? 0) > item.charges.max)
-        add([...at, "charges", "rolled"], "A rolled count never comes up past its max, so max is its most");
+        add([...at, "charges", "rolled"], "A rolled count can't go past its max, so the max must be the highest result");
     }
     // Or by its weapon slaying (1.187): a nine lives stealer's.
     // Or by one of its weapon's modes (1.190): a javelin of lightning's bolt.
@@ -2049,16 +2049,16 @@ export function itemIssues(
     ) {
       add(
         [...at, "charges"],
-        "An item's charges are spent by its use, its weapon's slay, one of its weapon's modes or its hits, so one of them spends some",
+        "Nothing spends this item's charges. Its use, its weapon's slay, one of its weapon's modes or its hits must spend some",
       );
     }
     // Charges are one item's, so a stack of several would hold none of its own.
-    if (item.stack !== 1) add([...at, "stack"], "An item that holds charges is one to a stack, so its stack is 1");
+    if (item.stack !== 1) add([...at, "stack"], "An item that holds charges can't stack, so its stack must be 1");
     // Read off a stat, the item's own number is what it holds: fewer than one is an item never used.
     const max = item.charges.max;
     const given = typeof max === "object" ? item.stats?.[max.stat] : undefined;
     if (typeof given === "number" && given < 1) {
-      add([...at, "stats", (max as { stat: string }).stat], "An item that holds charges holds at least one");
+      add([...at, "stats", (max as { stat: string }).stat], "An item that holds charges must hold at least one");
     }
     const recharge = item.charges.recharge;
     if (recharge?.after?.fromDeparture && !definition.combat?.roundSeconds)
@@ -2164,7 +2164,7 @@ export function freedomIssues(
     conditionIssues(entry.slipsFree.conditions, [...at, "slipsFree", "conditions"]);
     catalogIssues(entry.slipsFree.unlessCatalogs, [...at, "slipsFree", "unlessCatalogs"]);
     if (entry.slipsFree.cost > 0 && !definition.combat?.distance)
-      add([...at, "slipsFree", "cost"], "Slipping free costs some of the walk, so the fight has a distance");
+      add([...at, "slipsFree", "cost"], "Slipping free costs movement, so the fight needs a distance");
   }
 }
 
@@ -2441,11 +2441,11 @@ function useIssues(
     !!use.applies?.some((applies) => applies.saveEnds) ||
     !!use.plus?.some((clause) => clause.save && clause.save.difficulty === undefined);
   if (asksForSave && use.saveDifficulty === undefined && !use.sheetDifficulty) {
-    add([...at, "saveDifficulty"], "A use that asks for a save says the number it is saved against");
+    add([...at, "saveDifficulty"], "A use that asks for a save must say the save's difficulty");
   }
   value(use.saveDifficulty, "number", [...at, "saveDifficulty"]);
   if (use.charges !== undefined && !item.charges) {
-    add([...at, "charges"], "A use that spends charges is on an item that holds some");
+    add([...at, "charges"], "A use that spends charges must be on an item that holds charges");
   }
   for (const id of Object.keys(use.raises ?? {})) {
     if (!definition.sheet.abilities.some((ability) => ability.id === id))
@@ -2456,7 +2456,7 @@ function useIssues(
     const health = definition.combat?.health ?? definition.battle?.health;
     if (!pool) add([...at, "restore", "pool"], `Unknown pool "${use.restore.pool}"`);
     else if (health && "pool" in health && health.pool === pool.id) {
-      add([...at, "restore", "pool"], "Health comes back with a heal, not a restore");
+      add([...at, "restore", "pool"], "Use a heal to restore health, not a restore");
     }
   }
   // What it gives back by itself (1.656): a pool group the sheet has, and a budget its sheet reads.
@@ -2468,7 +2468,7 @@ function useIssues(
       add([...at, "recovers", "upTo", found.key], found.message);
     }
   }
-  if (use.toHit && !use.attackRoll) add([...at, "toHit"], "A to-hit is for a use that rolls to hit");
+  if (use.toHit && !use.attackRoll) add([...at, "toHit"], "Only a use that rolls to hit can have a to-hit");
   if (use.gate) {
     const { check, unless } = use.gate;
     const names = rulesetSheetNames(definition.sheet, definition.items);
@@ -2533,7 +2533,7 @@ function useIssues(
     if (!saves.has(again.save.save))
       add([...at, "againBeforeRest", "save", "save"], `Unknown save "${again.save.save}"`);
     if (definition.resolution.kind !== "dice-sum")
-      add([...at, "againBeforeRest", "save"], "A save on using it again is rolled only where checks are a dice sum");
+      add([...at, "againBeforeRest", "save"], "A save on using it again only works when checks are a dice sum");
     again.tracks?.forEach((moved, n) => {
       const track = definition.sheet.live.tracks.find((one) => one.id === moved.track);
       if (!track || track.kinds)
@@ -2547,7 +2547,7 @@ function useIssues(
   // Where the ruleset has no fight, the rest is read by nothing.
   const combat = definition.combat;
   if (!combat) return;
-  if (!use.free && use.budget === undefined) add([...at, "budget"], "A use spends a budget, or is free");
+  if (!use.free && use.budget === undefined) add([...at, "budget"], "A use must spend a budget or be free");
   // Weapons wielded while what it calls stands (1.739): it calls, they are weapons, and the budget is.
   const lends = use.wieldsWhileCalled;
   if (lends) {
@@ -2680,7 +2680,7 @@ function attackIssues(
   if (!combat) return;
   // Used while worn, so an item that could never be worn could never be used.
   const takesSlots = Object.values(item.slots ?? {}).some((count) => count > 0);
-  if (!takesSlots && !item.binds) add(at, "A weapon is used while it is worn, so it takes a slot or binds");
+  if (!takesSlots && !item.binds) add(at, "A weapon is used while worn, so it needs a slot or binds");
   if (!combat.economy.budgets.some((budget) => budget.id === attack.budget)) {
     add([...at, "budget"], `Unknown budget "${attack.budget}"`);
   }
@@ -2703,7 +2703,7 @@ function attackIssues(
     }
   }
   if (attack.damage.oneHanded && !attack.damage.sheetBonus) {
-    add([...at, "damage", "oneHanded"], "oneHanded says when the damage's sheetBonus counts, so it needs one");
+    add([...at, "damage", "oneHanded"], "oneHanded sets when the damage's sheetBonus counts, so the damage needs a sheetBonus");
   }
   value(attack.reach, "number", [...at, "reach"]);
   value(attack.range?.normal, "number", [...at, "range", "normal"]);
@@ -2724,20 +2724,20 @@ function attackIssues(
         add([...at, "damage", "minimum", issue.key], issue.message);
       }
       if (minimum.const !== undefined && minimum.const < 0)
-        add([...at, "damage", "minimum"], "Minimum damage dice cannot be negative");
+        add([...at, "damage", "minimum"], "Minimum damage dice can't be negative");
     }
     if (combat.kind !== "dice-pool") add([...at, "damage", "minimum"], 'Minimum damage dice need a "dice-pool" fight');
   }
   if (attack.strikes?.const !== undefined && attack.strikes.const < 1) {
-    add([...at, "strikes", "const"], "One spend buys at least one strike");
+    add([...at, "strikes", "const"], "One spend must buy at least one strike");
   }
   const pooled = definition.resolution.kind === "dice-pool";
   // A summed fight's hit already deals its dice; a pool fight's deals its successes, and dice on top.
   // Without dice (1.511) it deals its bonus alone, or only puts on what its hit does: a blowgun, a net.
   if (!pooled && attack.damage.dice === undefined && attack.damage.bonus === undefined && !attack.onHit?.length)
-    add([...at, "damage", "dice"], "A weapon deals dice, a bonus, or what its hit puts on");
+    add([...at, "damage", "dice"], "A weapon must deal dice, a bonus, or apply something on a hit");
   if (pooled && attack.damage.rerollUpTo) {
-    add([...at, "damage", "rerollUpTo"], "A pool fight's damage is successes, not faces, so it has nothing to reroll");
+    add([...at, "damage", "rerollUpTo"], "A pool fight's damage counts successes, not faces, so it can't be re-rolled");
   }
   if (!combat.distance) {
     for (const key of ["reach", "range"] as const) {
@@ -2752,7 +2752,7 @@ function attackIssues(
     add([...at, "range", "long"], "The long distance can't be shorter than the normal distance");
   }
   if (attack.versatile && !takesSlots) {
-    add([...at, "versatile"], "Versatile dice are for a hand free beside the weapon, so it takes a slot");
+    add([...at, "versatile"], "Versatile dice need a free hand next to the weapon, so the weapon needs a slot");
   }
   if (attack.ammo && !(definition.items?.tags ?? []).some((tag) => tag.id === attack.ammo!.tag)) {
     add([...at, "ammo", "tag"], `Unknown item tag "${attack.ammo.tag}"`);
@@ -2767,7 +2767,7 @@ function attackIssues(
     if (attack.ammo?.recover !== undefined) {
       add(
         [...at, "ammo", "recover"],
-        "A clip's rounds are not picked up after a fight, so recover is for a weapon without one",
+        "Rounds in a clip aren't picked up after a fight, so only a weapon without a clip can use recover",
       );
     }
     if (typeof attack.clip.max === "number" && (attack.ammo?.perAttack ?? 1) > attack.clip.max) {
@@ -2781,7 +2781,7 @@ function attackIssues(
     modeIds.add(mode.id);
     if (mode.ammo !== undefined) {
       if (!attack.ammo && !attack.clip) {
-        add([...where, "ammo"], "A mode's ammo is what one attack in it shoots, so the weapon shoots something");
+        add([...where, "ammo"], "A mode's ammo is what one attack shoots, so the weapon must use ammunition");
       } else if (typeof attack.clip?.max === "number" && mode.ammo > attack.clip.max) {
         add([...where, "ammo"], "One attack in this mode would shoot more than the clip holds");
       }
@@ -2789,7 +2789,7 @@ function attackIssues(
     if (mode.target !== undefined) {
       const target = definition.resolution.kind === "dice-pool" ? definition.resolution.target : undefined;
       if (!target || target.min >= target.max) {
-        add([...where, "target"], "A mode's target moves a pool fight's own, so the pool's target can move");
+        add([...where, "target"], "A mode's target changes the pool fight's target, so the pool's target must be able to change");
       }
     }
     // Its own reach, bolt and charges (1.190).
@@ -2812,11 +2812,11 @@ function attackIssues(
     }
     mode.plus?.forEach((clause, index) => plusClauseIssues(definition, clause, [...where, "plus", index], add));
     if (mode.charges !== undefined && !item.charges) {
-      add([...where, "charges"], "A mode that spends charges is on an item that holds some");
+      add([...where, "charges"], "A mode that spends charges must be on an item that holds charges");
     }
   });
   if (attack.offHand && !combat.offHand) {
-    add([...at, "offHand"], "An off-hand attack spends combat.offHand's budget, so the combat block declares one");
+    add([...at, "offHand"], "An off-hand attack spends the combat.offHand budget, so the combat block needs combat.offHand");
   }
   value(attack.floor, "number", [...at, "floor"]);
   value(attack.criticalCost, "number", [...at, "criticalCost"]);
@@ -2838,7 +2838,7 @@ function attackIssues(
     }
     // One that ends on a save has no clock of its own to run beside it.
     if (entry.saveEnds && entry.rounds !== undefined) {
-      add([...at, "onHit", index, "rounds"], "A condition that ends on a save lasts until it is made, not some rounds");
+      add([...at, "onHit", index, "rounds"], "A condition that ends on a save lasts until the save succeeds, so remove its duration in rounds");
     }
     targetIsIssues(definition, entry.targetIs, [...at, "onHit", index, "targetIs"], add);
     const check = entry.checkEnds?.check;
@@ -2850,7 +2850,7 @@ function attackIssues(
     if (entry.marked !== undefined && !conditions.has(entry.marked))
       add([...at, "against", index, "marked"], `Unknown condition "${entry.marked}"`);
     if (entry.mode && !(combat.attackRoll?.advantage ?? combat.pool?.advantage)) {
-      add([...at, "against", index, "mode"], "A fight that never rolls twice has no mode to change");
+      add([...at, "against", index, "mode"], "This fight never rolls twice, so there is no mode to change");
     }
   });
   attack.slay?.forEach((entry, index) => {
@@ -2864,7 +2864,7 @@ function attackIssues(
     });
     // What it spends is the item's own count, so the item has one.
     if (entry.charges !== undefined && !item.charges) {
-      add([...where, "charges"], "A slay that spends charges is on an item that holds some");
+      add([...where, "charges"], "A slay that spends charges must be on an item that holds charges");
     }
     // What a made save leaves instead (1.192) is the ruleset's own conditions.
     entry.saved?.forEach((applies, appliesIndex) => {
@@ -2878,10 +2878,10 @@ function attackIssues(
   attack.spends?.forEach((spend, index) => {
     const where = [...at, "spends", index];
     if (spend.charges !== undefined && !item.charges)
-      add([...where, "charges"], "Charges spent on a hit are the item's own, so it holds some");
+      add([...where, "charges"], "Charges spent on a hit come from the item, so it must hold charges");
     // Its own uses (1.534) are one item's, as a further use's are.
     if (spend.uses && !item.charges && item.stack !== 1)
-      add([...where, "uses"], "An item whose hits count their own uses is one to a stack, so its stack is 1");
+      add([...where, "uses"], "An item whose hits count their own uses can't stack, so its stack must be 1");
     spend.uses?.recharge?.rests.forEach((rest, at2) => {
       if (!definition.rests.some((entry) => entry.id === rest))
         add([...where, "uses", "recharge", "rests", at2], `Unknown rest "${rest}"`);
@@ -2905,7 +2905,7 @@ function attackIssues(
     if (!conditions.has(rule.condition))
       add([...at, "othersWhileMarked", "condition"], `Unknown condition "${rule.condition}"`);
     if (!(combat.attackRoll?.advantage ?? combat.pool?.advantage)) {
-      add([...at, "othersWhileMarked", "mode"], "A fight that never rolls twice has no mode to change");
+      add([...at, "othersWhileMarked", "mode"], "This fight never rolls twice, so there is no mode to change");
     }
   }
   attack.plus?.forEach((clause, index) => plusClauseIssues(definition, clause, [...at, "plus", index], add));
@@ -2963,7 +2963,7 @@ export function shapeFormsIssues(
   add: (path: (string | number)[], message: string) => void,
 ): void {
   if (!definition.combat) {
-    add([...path, "forms"], "A shape is taken in a fight, so the ruleset declares a combat block");
+    add([...path, "forms"], "A shape is taken in a fight, so the ruleset needs a combat block");
     return;
   }
   const shaped = new Set((definition.combat.conditions ?? []).filter((one) => one.shape).map((one) => one.condition));
@@ -2981,11 +2981,11 @@ export function hidingTraitsIssues(
   add: (path: Array<string | number>, message: string) => void,
 ): void {
   if (!definition.combat?.hiding) {
-    add(path, "A way of hiding is read where combat.hiding hides for real, so it needs combat.hiding");
+    add(path, "A way of hiding only works with combat.hiding, so add combat.hiding");
     return;
   }
   if (traits.behindLarger && !definition.combat.sizes) {
-    add([...path, "behindLarger"], "Hiding behind somebody larger reads combat.sizes");
+    add([...path, "behindLarger"], "Hiding behind someone larger needs combat.sizes");
   }
   const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
   // The camouflage Hide in Plain Sight needs (1.309) is one of the sheet's conditions.
@@ -3004,7 +3004,7 @@ export function awareIssues(
   add: (path: Array<string | number>, message: string) => void,
 ): void {
   if (!definition.combat?.hiding) {
-    add(path, "Awareness is read where combat.hiding hides for real, so it needs combat.hiding");
+    add(path, "Awareness only works with combat.hiding, so add combat.hiding");
     return;
   }
   const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
