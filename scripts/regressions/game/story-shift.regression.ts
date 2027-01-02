@@ -353,4 +353,15 @@ assert.equal(ownFoodEaten(`The smith takes them in trade. ${packEaten}`, "I trad
 assert.equal(ownFoodEaten("You sit down by the fire.", "I eat."), false);
 assert.ok(storyFarOut("Two days on, you are still a week from any station."));
 assert.ok(storyFarOut("The Larkspur drifts on through the deep dark."));
+assert.equal(storyFarOut('Dead calm. [place: name="Open sea, adrift" out="yes" result="ok"]'), "Open sea, adrift");
 assert.equal(storyFarOut("You spend two days at the dock."), undefined);
+// "Open sea, adrift" is on the water as "Open sea" is; a quay named behind a comma is not.
+{
+  const { compileWorld, worldSeaSpot, WORLD_STARTER_KITS } = await import("../../../packages/shared/src/index.js");
+  const kit = WORLD_STARTER_KITS.find(({ id }) => id === "pirate_isles")!;
+  const world = compileWorld({ seed: "q", kit } as never);
+  const port = world.places.find((place) => place.rank !== undefined)!;
+  const spot = (name: string) => worldSeaSpot({ world, kit } as never, port.at, name, 2, true);
+  assert.ok(spot("Open sea, adrift"));
+  assert.equal(spot("Saltmere, by the quay"), null);
+}
