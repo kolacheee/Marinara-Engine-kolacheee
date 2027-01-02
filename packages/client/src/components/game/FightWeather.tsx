@@ -20,6 +20,9 @@ const FALLS: Partial<Record<string, Fall>> = {
   hail: { many: 140, speed: 800, drift: 60, length: 0, size: 2.2, color: "rgba(240,246,255,0.8)" },
   snow: { many: 130, speed: 70, drift: 30, length: 0, size: 2.1, color: "rgba(255,255,255,0.8)" },
   blizzard: { many: 380, speed: 170, drift: 260, length: 0, size: 2, color: "rgba(255,255,255,0.75)" },
+  // in space: rock driving past, motes of charge, hard light
+  debris_shower: { many: 60, speed: 260, drift: 900, length: 12, size: 2.2, color: "rgba(206,188,164,0.7)" },
+  ion_storm: { many: 60, speed: 26, drift: 60, length: 0, size: 1.6, color: "rgba(190,140,255,0.85)" },
   sandstorm: { many: 260, speed: 40, drift: 620, length: 14, size: 1.3, color: "rgba(224,192,144,0.45)" },
 };
 const WIND: Record<string, number> = { calm: 0.15, breezy: 0.6, windy: 1, gale: 1.7 };
@@ -30,7 +33,7 @@ export function FightWeather({ weather }: { weather: NonNullable<SceneryOptions[
   const still = useMatchMedia("(prefers-reduced-motion: reduce)");
   const canvas = useRef<HTMLCanvasElement>(null);
   const fall = weather.exposure === "sheltered" ? undefined : FALLS[weather.type];
-  const wind = WIND[weather.wind ?? "calm"] ?? WIND.calm!;
+  const wind = weather.type === "debris_shower" ? 1 : (WIND[weather.wind ?? "calm"] ?? WIND.calm!);
   const shown = on && !still && !!fall;
 
   useEffect(() => {
@@ -41,10 +44,11 @@ export function FightWeather({ weather }: { weather: NonNullable<SceneryOptions[
     let height = 0;
     let bits: { x: number; y: number; near: number; sway: number }[] = [];
     // rain hitting the ground: short-lived splashes low in the picture, where the ground is
-    const splashing = !!fall.length && weather.type !== "sandstorm";
+    const splashing = !!fall.length && !["sandstorm", "debris_shower"].includes(weather.type);
     let splashes: { x: number; y: number; age: number }[] = [];
-    // a storm: the whole layer flashes now and then, and a bolt is drawn in the sky with the flash
-    const storming = weather.type === "storm";
+    // a storm, or an ion storm in violet: the whole layer flashes now and then, and a bolt is drawn in the sky with the flash
+    const ions = weather.type === "ion_storm";
+    const storming = weather.type === "storm" || ions;
     let flash = 0;
     let nextFlash = 2 + Math.random() * 5;
     let bolt: [number, number][] = [];
@@ -90,12 +94,12 @@ export function FightWeather({ weather }: { weather: NonNullable<SceneryOptions[
         }
         if (flash > 0) {
           flash = Math.max(0, flash - dt);
-          pen.fillStyle = `rgba(214,224,255,${(flash * 0.9).toFixed(3)})`;
+          pen.fillStyle = `rgba(${ions ? "178,120,255" : "214,224,255"},${(flash * (ions ? 0.6 : 0.9)).toFixed(3)})`;
           pen.fillRect(0, 0, width, height);
           if (flash > 0.12 && bolt.length) {
             pen.beginPath();
             bolt.forEach(([bx, by], i) => (i ? pen.lineTo(bx, by) : pen.moveTo(bx, by)));
-            pen.strokeStyle = "rgba(140,165,255,0.5)";
+            pen.strokeStyle = ions ? "rgba(168,90,255,0.55)" : "rgba(140,165,255,0.5)";
             pen.lineWidth = 6;
             pen.stroke();
             pen.strokeStyle = "rgba(246,249,255,0.95)";

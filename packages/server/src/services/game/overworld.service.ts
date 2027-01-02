@@ -76,6 +76,7 @@ import {
   worldOutDays,
   worldOutSite,
   worldToldInTown,
+  worldBesideOnStarMap,
   worldWildSpot,
   answeredGamePlaces,
   worldPlaceReach,
@@ -1799,6 +1800,20 @@ export function createOverworld(db: DB) {
         }));
         return;
       }
+    }
+    // In orbit over a world or adrift off it, the ship is at that world on the star map, and out of its streets.
+    const beside =
+      worldWalkFromMetadata(meta) || worldPlaceByName(world.world, placeName)
+        ? undefined
+        : worldBesideOnStarMap(world, placeName);
+    if (beside) {
+      const spot = { x: beside.at.x, y: beside.at.y, near: beside.id, place: placeName };
+      await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
+        gameWorldAt: spot,
+        gameOutSpots: keepOutSpot(fresh.gameOutSpots, spot),
+        gameWorldView: fresh.gameWorldView === "town" ? "overworld" : fresh.gameWorldView,
+      }));
+      return;
     }
     const land = worldLandNamed(world, placeName);
     const known = land ? undefined : worldPlaceByName(world.world, placeName);

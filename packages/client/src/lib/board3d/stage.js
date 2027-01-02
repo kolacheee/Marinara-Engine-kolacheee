@@ -140,6 +140,11 @@ export function mountStage3d(host, { low = false, calm = false } = {}) {
       sky.intensity = k;
       stir(0.4);
     },
+    /** Out on a ship's hull everybody wears a clear helmet. */
+    airless(on) {
+      F.airless(on);
+      stir(0.4);
+    },
     figure: (id) => F.has(id),
     get busy() {
       return F.busy;

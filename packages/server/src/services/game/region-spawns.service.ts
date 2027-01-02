@@ -14,7 +14,7 @@ import {
   lastGamePlace,
   marinaraBestiaryMenu,
   marinaraGameBestiarySetting,
-  MARINARA_TOLD_BEYOND,
+  marinaraToldMost,
   marinaraEnemyFamily,
   marinaraEnemyName,
   marinaraRandom,
@@ -245,8 +245,11 @@ export function regionFightEnemies(
   const random = marinaraRandom(`region-fight:${seed}`);
   // What the land itself sends on the road is as strong as the land. What the story puts there is no further above the
   // party than a creature it may name (two level 23 foes before a crew of level 1, space playtest, 2027-01-01).
-  const most = Math.max(1, partyLevelOf(spawns.partyLevels) + MARINARA_TOLD_BEYOND);
-  const inBand = () => Math.min(most, band.low + Math.floor(random() * (band.high - band.low + 1)));
+  const inBand = (tier: unknown) =>
+    Math.min(
+      marinaraToldMost(partyLevelOf(spawns.partyLevels), tier),
+      band.low + Math.floor(random() * (band.high - band.low + 1)),
+    );
   if (plan.met && enemies.length) {
     const counts = new Map<string, number>();
     const names = plan.met.foes.map((foe) => {
@@ -276,10 +279,10 @@ export function regionFightEnemies(
   return enemies.map((enemy) => {
     if (enemy.boss || enemy.aiHints?.named === true) return enemy;
     const family = typeof enemy.family === "string" ? enemy.family.trim() : "";
-    if (family && table.has(family)) return { ...enemy, regionFoe: { familyId: family, level: inBand() } };
+    if (family && table.has(family)) return { ...enemy, regionFoe: { familyId: family, level: inBand(enemy.tier) } };
     // Not something that lives here: it fights as what it is, at the land's level.
     const { family: _dropped, ...rest } = enemy;
-    return { ...rest, regionFoe: { level: inBand() } };
+    return { ...rest, regionFoe: { level: inBand(enemy.tier) } };
   });
 }
 

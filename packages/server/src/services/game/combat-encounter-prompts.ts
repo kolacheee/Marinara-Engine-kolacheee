@@ -362,7 +362,7 @@ export function buildInitPrompt(
 
   let inst = `</history>\n\nThe combat starts now.\n\n`;
   inst += `Based on everything above, generate the initial combat state and a compact battle design blueprint. Analyze who is in the party fighting alongside ${personaName} (if anyone), who the enemies are, what the inventory can do here, and whether this is a boss or story-significant encounter. Return ONLY a JSON object with the following structure:\n\n`;
-  inst += `Where the fight stands, and who of the party is there, is what the Game Master's last message tells, also where the player's message before it asked for something else.\n\n`;
+  inst += `Where the fight stands, and who of the party is there, is what the Game Master's last message tells, also where the player's message before it asked for something else or says only "I": party members its scene has with ${personaName} fight too.\n\n`;
   inst += `{\n`;
   inst += `  "party": [\n`;
   inst += `    {\n`;

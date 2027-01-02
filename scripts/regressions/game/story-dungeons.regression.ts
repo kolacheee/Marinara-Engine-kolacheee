@@ -134,6 +134,35 @@ try {
       await createOverworld(db).overworldTripTold(chat.id, name, days, name, [name], joined);
       assert.equal((await meta()).gameWorldView, out && id !== "space_opera" ? "overworld" : "town", `${id}: ${name}`);
     }
+    // Told in orbit over a world or drifting off it, the ship is at that world on the star map, whatever it was at
+    // before, and out of its streets; and from a sun no lane touches it can still fly on (space playtest, 2027-01-02).
+    if (id === "space_opera") {
+      const far = first.world.places.findLast((place) => place.rank !== undefined && place.id !== town.id)!;
+      for (const name of [`${far.name} orbit`, `Nebula off ${far.name}`]) {
+        await chats.patchMetadata(chat.id, { gameWorldView: "town", gameWorldAt: null });
+        await createOverworld(db).overworldTripTold(
+          chat.id,
+          name,
+          2 / 24,
+          undefined,
+          [name],
+          false,
+          false,
+          undefined,
+          true,
+        );
+        const now = await meta();
+        assert.deepEqual(
+          [now.gameWorldView, now.gameWorldAt?.near, now.gameWorldAt?.place],
+          ["overworld", far.id, name],
+        );
+      }
+      const sun = first.world.places.find(
+        (place) => !first.world.links.some((link) => link.from === place.id || link.to === place.id),
+      );
+      if (sun) assert.ok(worldTrip(first, sun.id, far.id), `${sun.name}: a way on`);
+      await chats.patchMetadata(chat.id, { gameWorldView: "town", gameWorldAt: null });
+    }
     // A spot named out in the land before is gone back to from beside another town, not made again there (Werewolf
     // playtest 2027-01-01: "Gravel Tongue" by one town came up a second time outside another).
     const upland = (
