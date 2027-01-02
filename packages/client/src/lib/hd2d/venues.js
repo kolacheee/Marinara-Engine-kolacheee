@@ -238,7 +238,8 @@ export function fitHeld(pl, held, kit = null) {
   for (const h of held || []) { const [type, sw, sh] = HELD_PIECE[h.hold] ?? []; if (!type) continue;
     const n = h.hold === 'tank' ? Math.min(3, h.count || 1) : h.hold === 'cage' ? Math.min(3, h.count || 1) : 1;
     for (let k = 0; k < n; k++) { const more = { what: h.what, kind: h.kind, held: 1, fixed: 1, seed: k + 1, ...(h.person ? { who: h.what } : {}), kit };
-      for (const clear of [false, true]) { if (floors.some((F) => fitAgainstWall(pl, F, type, sw, sh, clear, rank, more) || (sh > 1 && fitAgainstWall(pl, F, type, sw, 1, clear, rank, more)))) break; } } }
+      // (the ground floor first, a chest or bench moved aside for it, before a floor upstairs)
+      floors.some((F) => [false, true].some((clear) => fitAgainstWall(pl, F, type, sw, sh, clear, rank, more) || (sh > 1 && fitAgainstWall(pl, F, type, sw, 1, clear, rank, more)))); } }
   return pl;
 }
 

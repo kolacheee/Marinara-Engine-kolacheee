@@ -32,7 +32,9 @@ export function heldPieces({ box, cyl, plain }) {
   const fluid = new THREE.MeshStandardMaterial({ color: 0x5aa86a, transparent: true, opacity: .55, roughness: .2, emissive: 0x1a4a22, emissiveIntensity: .6, depthWrite: false });
   const flesh = plain(0x8a8a6a, { rough: .9 }), gore = plain(0x5a1a18, { rough: .7 }), sheet = plain(0xc8c4b8, { rough: 1 }), stain = plain(0x6a2a22, { rough: 1 });
   const bars = (g, W, D, H) => {
-    box(W, .06, D, dark, 0, .03, 0, g); box(W, .06, D, dark, 0, H, 0, g);
+    box(W, .06, D, dark, 0, .03, 0, g);   // the floor plate; the top is an open frame, so the camera sees who is inside
+    for (const sz of [-1, 1]) box(W, .07, .07, dark, 0, H, sz * D / 2, g); for (const sx of [-1, 1]) box(.07, .07, D, dark, sx * W / 2, H, 0, g);
+    for (let i = 1; i < 3; i++) box(.03, .03, D, steel, -W / 2 + i * W / 3, H, 0, g);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.08, H, .08, dark, sx * W / 2, H / 2, sz * D / 2, g);
     const n = Math.max(3, Math.round(W / .14)), m = Math.max(3, Math.round(D / .14));
     for (let i = 1; i < n; i++) { const x = -W / 2 + i * W / n; cyl(.016, .016, H, steel, x, H / 2, D / 2, g, 6); cyl(.016, .016, H, steel, x, H / 2, -D / 2, g, 6); }
