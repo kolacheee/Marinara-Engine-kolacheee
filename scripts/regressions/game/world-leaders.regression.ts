@@ -26,6 +26,7 @@ import {
   worldPresent,
   worldRoleHinted,
   worldToldPersonNamed,
+  worldFightTemperamentHinted,
   worldHabitsOf,
   worldTown,
   worldTownWhere,
@@ -71,6 +72,18 @@ for (const [text, want] of [
   ["imprisoned in the Snake Pit", { stays: true }],
 ] as const)
   assert.deepEqual(worldHabitsOf(text, ANCHOR), want, `habits of "${text}"`);
+
+// How a lore person fights when hired: their trade first, then their temper.
+for (const [person, want] of [
+  [{ role: "member of Haven", look: "nurse before the apocalypse" }, "supportive"],
+  [{ role: "captain" }, "coordinated"],
+  [{ role: "scientist of Haven" }, "methodical"],
+  [{ role: "scavenger of Haven" }, "opportunistic"],
+  [{ role: "member of SERPENTES", look: "marine sergeant before", manner: "unhinged, violent" }, "disciplined"],
+  [{ role: "member of SERPENTES", manner: "distrustful, cutthroat, cruel" }, "cruel"],
+  [{ role: "loner", manner: "quiet" }, undefined],
+] as const)
+  assert.equal(worldFightTemperamentHinted(person), want, `${JSON.stringify(person)} fights as ${want}`);
 
 let kits = 0;
 for (const input of WORLD_STARTER_KITS) {

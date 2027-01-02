@@ -322,7 +322,10 @@ export function worldLookTold(brief: Pick<GameWorld["brief"], "groups" | "loners
 }
 
 /** The day the setting gives one of its named people (a group's `looks` habits), when it does. */
-export function worldHabitsTold(brief: Pick<GameWorld["brief"], "groups" | "loners">, name: string): string | undefined {
+export function worldHabitsTold(
+  brief: Pick<GameWorld["brief"], "groups" | "loners">,
+  name: string,
+): string | undefined {
   return toldEntryOf(brief, name)?.habits?.trim() || undefined;
 }
 
@@ -387,7 +390,10 @@ const TITLE_ROLES: Array<[RegExp, string]> = [
   [/^(?:sn|seaman|po[123]|petty officer|cpo|chief petty officer)\b\.?\s/i, "sailor"],
   [/^(?:spc|specialist|lcpl|pfc)\b\.?\s/i, "soldier"],
   [/^(?:ens|ensign|cmdr|commander|lcdr|adm|admiral)\b\.?\s/i, "officer"],
-  [/^(?:msgt|msg|ssgt|tsgt|smsgt|cmsgt|sfc|1sg|gysgt|master sergeant|staff sergeant|technical sergeant)\b\.?/i, "sergeant"],
+  [
+    /^(?:msgt|msg|ssgt|tsgt|smsgt|cmsgt|sfc|1sg|gysgt|master sergeant|staff sergeant|technical sergeant)\b\.?/i,
+    "sergeant",
+  ],
   [/^(?:sgt|sergeant)\b\.?/i, "sergeant"],
   [/^(?:cpl|corporal)\b\.?/i, "corporal"],
   [/^(?:maj|major)\b\.?\s/i, "major"],
@@ -429,13 +435,52 @@ const DUTY_WORDS: Array<[RegExp, string]> = [
   [/\b(?:priest|priestess|preacher|chaplain|monk|nun)\b/i, "priest"],
 ];
 
+// How a named person fights when they join the party (the owner, 2027-01-02: an Army Ranger should fight like a soldier, a
+// nurse heal): their trade first, then their temper. The temperament opens their class tree (marinara-classes.ts).
+const FIGHT_BY_TRADE: Array<
+  [RegExp, "supportive" | "patient" | "opportunistic" | "methodical" | "coordinated" | "disciplined" | "protective"]
+> = [
+  [
+    /\b(?:medic|nurse|doctor|surgeon|physician|paramedic|healer|herbalist|priest|priestess|cleric|chaplain|nun|monk)\b/i,
+    "supportive",
+  ],
+  [/\b(?:sniper|marksman|markswoman|sharpshooter|hunter|archer|trapper)\b/i, "patient"],
+  [/\b(?:scout|scavenger|thief|spy|smuggler|tracker|looter)\b/i, "opportunistic"],
+  [/\b(?:scientist|professor|researcher|mechanic|engineer|technician|scholar|wizard|mage|alchemist)\b/i, "methodical"],
+  [/\b(?:leader|captain|commander|lieutenant|officer|chief|general|colonel|major)\b/i, "coordinated"],
+  [/\b(?:bodyguard|guard|knight|firefighter|protector|defender|warden)\b/i, "protective"],
+  [
+    /\b(?:soldier|sergeant|marine|ranger|mercenary|veteran|trooper|sheriff|deputy|marshal|police|detective)\b/i,
+    "disciplined",
+  ],
+];
+const FIGHT_BY_TEMPER: Array<[RegExp, "reckless" | "cruel" | "cautious"]> = [
+  [/\b(?:reckless|hot-?headed|unhinged|violent|aggressive|brash)\b/i, "reckless"],
+  [/\b(?:cruel|sadistic|ruthless|cutthroat)\b/i, "cruel"],
+  [/\b(?:cautious|careful|timid|terrified|wary)\b/i, "cautious"],
+];
+
+/** The fight temperament a named person's trade or temper hints at, for their party card when they join. */
+export function worldFightTemperamentHinted(person: Pick<WorldPerson, "role" | "look" | "manner" | "wants">) {
+  const trade = [person.role, person.look, person.wants].filter(Boolean).join(". ");
+  return (
+    FIGHT_BY_TRADE.find(([rule]) => rule.test(trade))?.[1] ??
+    FIGHT_BY_TEMPER.find(([rule]) => rule.test(person.manner ?? ""))?.[1]
+  );
+}
+
 /** The work a named person's title or the lore's words about them hint at, in the kit's own word when it has one. */
 export function worldRoleHinted(name: string, look: string | undefined, roles: string[] = []): string | undefined {
   const title = TITLE_ROLES.find(([rule]) => rule.test(name.trim()));
   if (title) return title[1];
   const words = look ?? "";
   // (the kit's own trades first, longest first, so "tavern keeper" wins over "keeper")
-  const own = [...roles].sort((a, b) => b.length - a.length).find((role) => role.length > 3 && new RegExp(`\\b${role.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\b`, "i").test(words));
+  const own = [...roles]
+    .sort((a, b) => b.length - a.length)
+    .find(
+      (role) =>
+        role.length > 3 && new RegExp(`\\b${role.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\b`, "i").test(words),
+    );
   if (own) return own;
   const duty = DUTY_WORDS.find(([rule]) => rule.test(words));
   if (duty) return duty[1];
@@ -451,8 +496,15 @@ export function worldPeopleTold(
 ): Array<{ name: string; role: string; group?: string; leads: boolean; at?: string; look?: string; habits?: string }> {
   const { brief, world, kit } = game;
   const roles = peopleWords(kit).roles.map((role) => role.label);
-  const out: Array<{ name: string; role: string; group?: string; leads: boolean; at?: string; look?: string; habits?: string }> =
-    [];
+  const out: Array<{
+    name: string;
+    role: string;
+    group?: string;
+    leads: boolean;
+    at?: string;
+    look?: string;
+    habits?: string;
+  }> = [];
   const seen = new Set<string>();
   // (a house's keeper word is the head's; a member hinted to be the same keeps the plain "works at")
   const hinted = (name: string, look: string | undefined, own: string | undefined) => {
