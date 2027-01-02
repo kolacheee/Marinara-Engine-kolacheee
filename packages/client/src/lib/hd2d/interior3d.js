@@ -1085,6 +1085,7 @@ export function makeWalk(I, tex, opt = {}) {
   // in from the street by the cellar flaps: down the steps, into the cellar's doorway
   W.enterCellar = () => { const C = levels.get(-1), CS = C && C.csteps; if (!CS) return false; const ft = CS.foot, lo = CS.cells[0]; place(-1, ft, [Math.sign(lo[0] - ft[0]) * .5, -Math.sign(lo[1] - ft[1]) * .5]); return true; };   // the party strung out behind, back toward the steps
   // a click walks there: the way over the floor to that cell, or up to the stairs, the door or the street beyond it
+  W.placeAt = (f, c) => place(f, c);   // build mode: back on the floor and cell the party stood on after a redraw
   W.queue = [];
   W.walkTo = (X, Y) => { if (W.pending || W.exiting || W.prompt) return false; const K = (x, y) => x + ',' + y, sx = Math.floor(W.lead.pos.x), sy = Math.floor(Di - W.lead.pos.y), trig = lv().trig.get(K(X, Y));
     const free = (x, y) => cellOK(x, y) && !hits(x + .5, Di - y - .5), step = (x, y, a, b) => (free(a, b) && !hits((x + a) / 2 + .5, Di - (y + b) / 2 - .5)) || (trig && a === X && b === Y && (!trig.from?.length || trig.from.some((q) => q[0] === x && q[1] === y)));
