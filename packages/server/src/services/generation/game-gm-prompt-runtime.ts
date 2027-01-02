@@ -17,6 +17,7 @@ import {
   shipNotorietyOn,
   shipsFromMetadata,
   shipsSynced,
+  toldAlienWeather,
   toldSpaceWeather,
   worldAnimalCompanion,
   worldPlayerText,
@@ -505,7 +506,13 @@ export async function injectGameGmPromptRuntime(args: {
       );
       // (a question, "is there an ion storm ahead?", brings nothing)
       const statements = playerLine.replace(/[^.!?\n]*\?/gu, " ");
-      const asked = fresh.climate?.zone === "space" && statements.trim() ? toldSpaceWeather(statements) : null;
+      const asked = !statements.trim()
+        ? null
+        : fresh.climate?.zone === "space"
+          ? toldSpaceWeather(statements)
+          : fresh.climate?.exotic
+            ? toldAlienWeather(statements)
+            : null;
       if (asked && asked !== fresh.type) {
         const brought = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, {
           location,
