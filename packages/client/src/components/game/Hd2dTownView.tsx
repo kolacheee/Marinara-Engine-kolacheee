@@ -1525,7 +1525,7 @@ export function Hd2dTownView({
     .join(" · ");
   useEffect(() => {
     useGameMenuStore.setState({
-      spot: spotName ? { name: spotName, detail: spotDetail, weather: weather && !inside && !partyInSpace ? weather : null } : null,
+      spot: spotName ? { name: spotName, detail: spotDetail, weather: weather && !inside && !(partyInSpace && weather === "clear") ? weather : null } : null,
     });
     return () => useGameMenuStore.setState({ spot: null });
   }, [spotDetail, spotName, weather, inside, partyInSpace]);

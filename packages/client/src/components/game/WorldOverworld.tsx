@@ -1150,7 +1150,7 @@ export function WorldOverworld({
     .join(" · ");
   useEffect(() => {
     useGameMenuStore.setState({
-      spot: spotName ? { name: spotName, detail: spotDetail, weather: partyInSpace ? null : partyWeather } : null,
+      spot: spotName ? { name: spotName, detail: spotDetail, weather: partyInSpace && partyWeather === "clear" ? null : partyWeather } : null,
     });
     return () => useGameMenuStore.setState({ spot: null });
   }, [spotDetail, spotName, partyWeather, partyInSpace]);
