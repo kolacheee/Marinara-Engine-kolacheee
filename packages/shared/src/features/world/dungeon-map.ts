@@ -969,7 +969,7 @@ export const gameDungeonMapSchema = z
       .max(MAP_MAX_CELLS),
     props: z
       .string()
-      .regex(/^[-0-7]+$/u)
+      .regex(/^[-0-9a-j]+$/u)
       .max(MAP_MAX_CELLS),
     rooms: z
       .array(z.object({ x: z.number().int(), y: z.number().int(), w: z.number().int(), h: z.number().int() }).strict())
@@ -1214,7 +1214,7 @@ export function dungeonFromGameDungeonMap(map: GameDungeonMap): DungeonMap {
     width: map.width,
     height: map.height,
     ground: [...map.ground].map((char) => GROUND_OF[char] ?? "rock"),
-    props: [...map.props].map((char) => (char === "-" ? -1 : Number(char))),
+    props: [...map.props].map((char) => (char === "-" ? -1 : Number.parseInt(char, 36))),
     rooms: map.rooms,
     entrance: map.entrance,
     ...(map.hand ? { drawnProps: true as const } : {}),
@@ -1358,7 +1358,8 @@ export function gameDungeonMapFromPlaceMap(
   const drawn = DUNGEON_SETS.find((each) => each.id === map.pack) ?? set;
   const look = worldPlaceLook(map);
   const props = Array.from({ length: map.width * map.height }, () => "-");
-  for (const prop of map.props ?? []) props[prop.y * map.width + prop.x] = prop.tile.replace(/^dn_prop/u, "");
+  for (const prop of map.props ?? [])
+    props[prop.y * map.width + prop.x] = Number(prop.tile.replace(/^dn_prop/u, "")).toString(36);
   return {
     id,
     name: name.trim().slice(0, 80) || set.label,

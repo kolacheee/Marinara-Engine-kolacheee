@@ -145,7 +145,9 @@ export async function mountDungeon3d(host, opts) {
 
   // ---------- the props first: which cells they take, and the way-out holes in the floor ----------
   // (a map made by hand calls its props what they are: the model of that, where there is one)
-  const own = SET_PROPS[map.set] || SET_PROPS.cave_rock, builders = map.drawnProps ? own.map((each, slot) => namedProp(map.words?.props?.[slot], SET_PROPS) || each) : own;
+  const own = SET_PROPS[map.set] || SET_PROPS.cave_rock, named = map.drawnProps ? Array.from({ length: Math.max(own.length, map.words?.props?.length || 0) }, (_, slot) => namedProp(map.words?.props?.[slot], SET_PROPS)) : [];
+  // (an object of the maker's own that no model is named for is a crate: the Game Master is told what it is)
+  const builders = map.drawnProps ? named.map((each, slot) => each || own[slot] || namedProp('crate', SET_PROPS)) : own;
   const holes = new Set(), props = [], lights = [], solids = [], sparks = [], smoke = [], cutDoors = [], high = [];
   const addLight = (x, y, z, power, dist, color, prio = 1) => lights.push({ x, y, z, power, dist, color, prio });
   // a prop faces away from the wall it stands against (or the room, when free)
@@ -169,8 +171,8 @@ export async function mountDungeon3d(host, opts) {
     const g = new THREE.Group(), r = rngOf(map.seed * 31 + I(x, y) * 7 + slot);
     const barred = across(x, y);
     const fp = (link ? siteLink(g, r, look, link.kind, link.level < opts.site.level) : trap && slot < 0 ? foundTrap(g, r) : map.set === 'dungeon_crypt' && slot === 6 && opts.site && barred !== null ? portcullis(g, look)
-      : (look.eastern && templeProp(g, slot)) || (house && roomBuilder(x, y, slot) || builders[slot])(g, r, { look, x, y, wall: solid(x, y - 1) || solid(x - 1, y) || solid(x + 1, y) || solid(x, y + 1) })) || { w: .6, d: .6 };
-    const set0 = house && slot === 0 && !link ? seated(x, y) : null;   // tables run with their row, pews face the altar
+      : (look.eastern && !named[slot] && templeProp(g, slot)) || (house && !named[slot] && roomBuilder(x, y, slot) || builders[slot])(g, r, { look, x, y, wall: solid(x, y - 1) || solid(x - 1, y) || solid(x + 1, y) || solid(x, y + 1) })) || { w: .6, d: .6 };
+    const set0 = house && slot === 0 && !named[0] && !link ? seated(x, y) : null;   // tables run with their row, pews face the altar
     const rot = set0 !== null ? set0 : link || trap && slot < 0 ? facing(x, y) : fp.span ? barred ?? facing(x, y) : slot === EXIT ? (look.station || fp.hole ? 0 : house ? wayOut(x, y) : facing(x, y)) : facing(x, y) + (fp.walk && !fp.square ? r() * 6.28 : (r() - .5) * .25);
     g.rotation.y = rot;
     // a prop stands against its wall: pushed back by the room it leaves in front of it

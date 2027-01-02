@@ -15,6 +15,7 @@ for (const [written, repaired] of [
     '[Ser Aldric Vane] [main] [whisper:Brother Kesh] [determined]: "Watch the door."',
     '[Ser Aldric Vane] [main] [determined]: "Watch the door."',
   ],
+  ["[Mrs. Pardoe] [main] [thought]: Not tonight.", "[Mrs. Pardoe] [thought]: Not tonight."],
   ['[Brother Kesh] [main|thinking]: "Hm."', '[Brother Kesh] [main] [thinking]: "Hm."'],
   [
     "[Vyre Ashcombe] [thought] - Something doesn't sit right.",

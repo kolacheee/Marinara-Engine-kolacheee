@@ -70,6 +70,19 @@ export const WORLD_MAP_PROPS = Object.freeze([
   "dn_prop5",
   "dn_prop6",
   "dn_prop7",
+  // Objects of the maker's own, by the names in `words.props` from the ninth on (Capability API 1.981).
+  "dn_prop8",
+  "dn_prop9",
+  "dn_prop10",
+  "dn_prop11",
+  "dn_prop12",
+  "dn_prop13",
+  "dn_prop14",
+  "dn_prop15",
+  "dn_prop16",
+  "dn_prop17",
+  "dn_prop18",
+  "dn_prop19",
 ] as const);
 export const WORLD_MAP_PROPS_MAX = 256;
 /** A site's lock on the overworld, as its creator sets it (a cave, mine or ruin outside any town; Engine's
@@ -90,7 +103,7 @@ export const worldMapWordsSchema = z
     floor: promptSafeText(80).optional(),
     wall: promptSafeText(80).optional(),
     liquid: promptSafeText(80).optional(),
-    props: z.array(promptSafeText(60).nullable()).max(8).optional(),
+    props: z.array(promptSafeText(60).nullable()).max(WORLD_MAP_PROPS.length).optional(),
   })
   .strict();
 export type WorldMapWords = z.infer<typeof worldMapWordsSchema>;
@@ -514,10 +527,18 @@ export const worldEditsSchema = z
 export type WorldEdits = z.infer<typeof worldEditsSchema>;
 
 /** The Capability API minor a shipped world's edits need: an older Engine refuses keys it does not know, and the world with
- *  them. 1.981 for the text on a chest's item, 1.980 for a camel, 1.961 for an animal chosen as a figure, 1.960 for a park's look, 1.959 for an abandoned settlement, 1.956 for when a game begins, 1.955 for the player's character, a figure chosen by hand, what a place sells and for who holds it, 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
+ *  them. 1.981 for the text on a chest's item and for objects of a maker's own, 1.980 for a camel, 1.961 for an animal chosen as a figure, 1.960 for a park's look, 1.959 for an abandoned settlement, 1.956 for when a game begins, 1.955 for the player's character, a figure chosen by hand, what a place sells and for who holds it, 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
 export function worldEditsCapabilityMinor(edits: WorldEdits | null | undefined): number {
   const towns = edits?.towns ?? [];
-  if (edits?.maps?.some((map) => map.chests?.some((chest) => chest.holds?.some((each) => each.text)))) return 981;
+  if (
+    edits?.maps?.some(
+      (map) =>
+        map.chests?.some((chest) => chest.holds?.some((each) => each.text)) ||
+        (map.words?.props?.length ?? 0) > 8 ||
+        map.props?.some((prop) => /\d\d|[89]$/u.test(prop.tile)),
+    )
+  )
+    return 981;
   if ([edits?.player, ...(edits?.addedPeople ?? [])].some((person) => person?.figure?.endsWith("camel"))) return 980;
   if ([edits?.player, ...(edits?.addedPeople ?? [])].some((person) => worldBeastFigure(person?.figure))) return 961;
   if (edits?.maps?.some((map) => map.look === "park")) return 960;

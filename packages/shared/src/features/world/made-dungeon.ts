@@ -344,13 +344,16 @@ export const dungeonTrapSettled = (said: string | undefined): string =>
 /** A door's or chest's name as it follows a "the": "Open the A birch-bark casket" (Sonnet builder playtest, 2027-01-02). */
 const withoutArticle = (name: string | undefined) => name?.replace(/^(?:the|an?)\s+(?=\S)/iu, "");
 
+/** A thing's name with "the" in front, or without it after an owner's name: "Sir Julian's diary". */
+const withThe = (name: string) =>
+  /^(?!(?:The|An?)\s)\p{Lu}[^'’]*['’]s?\s/u.test(name) ? name : `the ${withoutArticle(name) || name}`;
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 /** What is written on the things a chest holds, for the Game Master, in one line. */
 const writings = (holds: GameDungeonChest["holds"] | undefined): string =>
   (holds ?? [])
     .flatMap((each) =>
-      each.text
-        ? [`The ${withoutArticle(each.item) || each.item} reads: "${each.text.replace(/\s+/g, " ").trim()}"`]
-        : [],
+      each.text ? [`${sentence(withThe(each.item))} reads: "${each.text.replace(/\s+/g, " ").trim()}"`] : [],
     )
     .join(" ");
 
@@ -360,8 +363,7 @@ export function gameDungeonUseLine(use: Extract<GameDungeonUse, { ok: true }>): 
     ...(use.holds ?? []).map((each) => (each.count > 1 ? `${each.count} ${each.item}` : each.item)),
     ...(use.money ? [use.money] : []),
   ];
-  const plain = (name: string) => withoutArticle(name) || name;
-  return `They opened the ${plain(use.name)}${use.key ? ` with the ${plain(use.key)}` : ""}${
+  return `They opened ${withThe(use.name)}${use.key ? ` with ${withThe(use.key)}` : ""}${
     use.holds ? (held.length ? ` and took ${held.join(", ")}, in their bags already` : " and found it empty") : ""
   }.${writings(use.holds) ? ` ${writings(use.holds)} The player can read this text in the inventory, so never write another text for it.` : ""}${
     use.trap

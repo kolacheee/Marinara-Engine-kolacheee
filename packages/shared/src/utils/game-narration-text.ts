@@ -345,7 +345,10 @@ export function repairGameSpeakerLine(line: string): string {
           .filter(Boolean)
       : [slot],
   );
-  const type = parts.find((part) => SPEAKER_TYPE_RE.test(part));
+  // `[Mrs. Pardoe] [main] [thought]: Not tonight.` with no quotes is a thought, not a spoken line.
+  const thought = parts.find((part) => part.toLowerCase() === "thought");
+  const type =
+    thought && rest !== null && !/^\s*["“«]/u.test(rest) ? thought : parts.find((part) => SPEAKER_TYPE_RE.test(part));
   if (!type) return line;
   // A thought with no colon at all (`[Saffron Reyes] [thought] ...`) is the thought all the same.
   // Any other type without one may be prose about the character (`[Alice] [main] [happy] waves.`),

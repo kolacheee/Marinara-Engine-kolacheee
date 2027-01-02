@@ -103,7 +103,7 @@ export function houseLook(set, setting, { below = false, wallTint = 0xffffff, fl
   // below ground every building is its keep's coursed stone and flagged floor: no wallpaper or parquet in a cellar
   // or a family crypt (dungeon panel 2026-12-31)
   const fk = below ? 'keep' : kind;
-  const old = fk === 'manor' && k === 'medieval' ? 1 + variant % (MANOR_OLD.length - 1) : 0;   // never the stencilled paper in a fantasy manor
+  const old = fk === 'manor' && k === 'medieval' && setting !== 'gothic_horror' ? 1 + variant % (MANOR_OLD.length - 1) : 0;   // the stencilled paper over dark paneling only in a Gothic manor, never in a fantasy one
   const floor = () => draw(`house-floor-${fk}-${k}-${old}`, 128, 128, MANOR_OLD_FLOOR[old] || FLOORS[fk][k]);
   const wall = () => draw(`house-wall-${fk}-${k}-${old}`, W, H, MANOR_OLD[old] || WALLS[fk][k]);
   return { cave: false, house: { kind, kit, period: setting === 'the_1920s', below, plain: old > 0 }, wall, wallTint, floor, floorTint,

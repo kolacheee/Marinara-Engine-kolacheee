@@ -203,3 +203,29 @@ console.log("made-dungeon ok");
   assert.equal(JSON.stringify(placeMapWithResidents(first, ["own-ann"])).split("own-ann").length, 2);
   assert.deepEqual(placeMapWithResidents(drawn, []), drawn);
 }
+// A maker's own objects need the Engine that knows them, and keep their slot past the ninth.
+{
+  const words = { props: [null, null, null, null, null, null, null, null, "Portrait", "Mirror", "Oddment"] };
+  const own = { id: "m8", place: "p1", width: 9, height: 5, ground: rows.join(""), entry: { x: 1, y: 2 }, words };
+  const edits = worldEditsSchema.parse({
+    editsVersion: 1,
+    maps: [
+      {
+        ...own,
+        props: [
+          { tile: "dn_prop8", x: 1, y: 1 },
+          { tile: "dn_prop10", x: 2, y: 1 },
+        ],
+      },
+    ],
+  });
+  assert.equal(worldEditsCapabilityMinor(edits), 981);
+  const set = DUNGEON_SETS.find((each) => each.id === "building_manor")!;
+  const map = gameDungeonMapSchema.parse(
+    gameDungeonMapFromPlaceMap(edits.maps![0]!, "Manor", set, "a", "p1", undefined, null),
+  );
+  assert.deepEqual(
+    dungeonFromGameDungeonMap(map).props.filter((prop) => prop >= 0),
+    [8, 10],
+  );
+}

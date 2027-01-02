@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { build, flame, M } from '../hd2d/models.js';
 import { forge, lit, paint } from './forge.js';
+import { HOME, HOME_PLAIN } from './props-home.js';
 import { crypt_column, FINE_PROPS, grey, rubbleOf } from './props-fine.js';
 
 const PI = Math.PI;
@@ -191,8 +192,9 @@ const MACHINES = [
 export function namedProp(words, sets) {
   if (!words) return null; const said = words.toLowerCase();
   if (/\b(?:stairs?|ladder|hatch)\b/.test(said)) return null;
+  const home = HOME.find(([re]) => re.test(said)); if (home) return (g, r, c) => home[1](g, r, c, said);
   const machine = MACHINES.find(([re]) => re.test(said)); if (machine) return sets[machine[1]][machine[2]];
-  const found = NAMED.find(([re]) => re.test(said)); return found ? (g, r, c) => found[1](g, r, c, said) : null;
+  const found = [...NAMED, ...HOME_PLAIN].find(([re]) => re.test(said)); return found ? (g, r, c) => found[1](g, r, c, said) : null;
 }
 
 /** Things a town's maker can put down that the towns have no model of, by the words that draw them here. */

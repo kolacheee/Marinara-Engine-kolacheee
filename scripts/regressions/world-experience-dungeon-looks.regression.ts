@@ -50,7 +50,7 @@ const hand: WorldPlaceMap = {
   },
 };
 assert.ok(!worldMapWordsSchema.safeParse({ floor: "x", sky: "blue" }).success, "strict");
-assert.ok(!worldMapWordsSchema.safeParse({ props: Array.from({ length: 9 }, () => "x") }).success, "8 slots");
+assert.ok(!worldMapWordsSchema.safeParse({ props: Array.from({ length: 21 }, () => "x") }).success, "20 slots");
 assert.ok(!worldMapWordsSchema.safeParse({ floor: "a\nb" }).success, "one line");
 
 const set = DUNGEON_SETS.find((each) => each.id === "dungeon_crypt")!;
