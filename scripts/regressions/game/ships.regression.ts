@@ -4,6 +4,9 @@
 import assert from "node:assert/strict";
 import {
   shipRooms,
+  shipFurnitureWhyNot,
+  shipFurniturePiece,
+  SHIP_FURNITURE_FOR_SALE,
   shipLaidOut,
   shipBelongingPiece,
   shipPieceBelonging,
@@ -658,6 +661,31 @@ assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hul
     { ...item, own: item.own ?? true },
     "belongings survive as pieces",
   );
+  // part two: the furniture below deck moved, taken out or bought, checked against the deck's floor
+  assert.equal(shipFurnitureWhyNot(deck, deck.furniture), null, "the fit-out's own furniture is a good arrangement");
+  const piece = deck.furniture[0]!;
+  assert.ok(shipFurnitureWhyNot(deck, [...deck.furniture, { ...piece }]), "two pieces never share a cell");
+  const wall = { x: 0, y: 0, kind: piece.kind };
+  assert.ok(shipFurnitureWhyNot(deck, [wall]), "furniture stands on the floor, not in the hull");
+  const moved = deck.furniture.slice(1);
+  const furnished = {
+    ...laid,
+    layout: {
+      ...layout,
+      floors: [
+        {
+          f: 0,
+          props: [...moved.map(shipFurniturePiece), ...deck.belongings.map(shipBelongingPiece)],
+        },
+      ],
+    },
+  } as GameShip;
+  const walked = shipLaidOut(furnished, deck);
+  assert.equal(walked.furniture.length, deck.furniture.length - 1, "a piece taken out stays out");
+  assert.equal(walked.belongings.length, deck.belongings.length, "arranging keeps the belongings");
+  const cleared = { ...furnished, layout: { ...layout, floors: [{ f: 0, props: [] }] } } as GameShip;
+  assert.equal(shipLaidOut(cleared, deck).furniture.length, 0, "a cleared deck stays clear");
+  assert.ok(SHIP_FURNITURE_FOR_SALE.includes("bed_bunk"), "bunks are for sale aboard");
   const lodging = companyLodgings({ gameShips: [laid] });
   const berthName = shipSleepSpace(laid).rooms.find((room) => room.id === bed.id)?.label;
   assert.ok(

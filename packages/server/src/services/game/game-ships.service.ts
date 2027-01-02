@@ -51,6 +51,11 @@ import {
   shipMutinyFromMetadata,
   shipRefusers,
   SHIP_ANSWERS,
+  SHIP_FURNITURE_FOR_SALE,
+  buildingPiecePrice,
+  shipBelongingPiece,
+  shipFurnitureWhyNot,
+  shipFurniturePiece,
   SHIP_CHARACTER_MAX,
   shipCharacterOf,
   shipFigureheadWord,
@@ -128,6 +133,25 @@ export const shipActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("contract"), id: z.string().min(1).max(200) }).strict(),
   z.object({ action: z.literal("deliver"), id: z.string().min(1).max(200) }).strict(),
   z.object({ action: z.literal("drop"), id: z.string().min(1).max(200) }).strict(),
+  // build mode aboard, part two: the furniture below deck moved, taken out or bought (ships/interior.ts)
+  z
+    .object({
+      action: z.literal("furnish"),
+      shipId: z.string().min(1).max(120),
+      furniture: z
+        .array(
+          z
+            .object({
+              x: z.number().int().min(0).max(80),
+              y: z.number().int().min(0).max(80),
+              kind: z.string().max(40),
+            })
+            .strict(),
+        )
+        .max(120),
+      bought: z.array(z.enum(SHIP_FURNITURE_FOR_SALE)).max(20).optional(),
+    })
+    .strict(),
   // the ship as a character (ships/character.ts): its figurehead or AI, and its animal
   z
     .object({
@@ -382,6 +406,7 @@ export function createGameShips(db: DB) {
       }));
       return { saved: true, name };
     }
+    if (action.action === "furnish") return furnish(chatId, meta, world, ship, action.furniture, action.bought ?? []);
     if (action.action === "character") {
       const character = {
         ...ship.character,
@@ -727,6 +752,81 @@ export function createGameShips(db: DB) {
     if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
     if (refused) return new GameRouteRefusal(409, { error: refused });
     return { line, inventory: committed.stacks };
+  }
+
+  /** The furniture below deck as the player arranged it: every piece the ship had or bought now, none new for free. */
+  async function furnish(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld | null,
+    ship: GameShip,
+    furniture: Array<{ x: number; y: number; kind: string }>,
+    bought: Array<(typeof SHIP_FURNITURE_FOR_SALE)[number]>,
+  ) {
+    if (await gameFightOn(db, chatId, meta)) return new GameRouteRefusal(409, { error: "Finish the fight first." });
+    const fitted = shipDeck(ship);
+    const now = shipLaidOut(ship, fitted, "room");
+    const count = (list: readonly { kind: string }[] | readonly string[]) => {
+      const out = new Map<string, number>();
+      for (const one of list) {
+        const kind = typeof one === "string" ? one : one.kind;
+        out.set(kind, (out.get(kind) ?? 0) + 1);
+      }
+      return out;
+    };
+    const had = count(now.furniture);
+    const more = count(bought);
+    for (const [kind, n] of count(furniture))
+      if (n > (had.get(kind) ?? 0) + (more.get(kind) ?? 0))
+        return new GameRouteRefusal(409, { error: `There is no ${kind} to put there. Buy one first.` });
+    const why = shipFurnitureWhyNot(fitted, furniture);
+    if (why) return new GameRouteRefusal(409, { error: `Can't arrange it like that: ${why}.` });
+    let price = 0;
+    let money: Awaited<ReturnType<typeof gameHomeMoney>> = null;
+    if (bought.length) {
+      if (!(await where(chatId, meta, world)).port || !world)
+        return new GameRouteRefusal(409, { error: "Furniture can only be bought in a port." });
+      money = await gameHomeMoney(db, chatId);
+      if (!money) return new GameRouteRefusal(409, { error: "This game has no money to buy furniture with." });
+      const dayFood = (await createOverworld(db).overworldProvisionsPrice(chatId, meta, world)) ?? money.everyday;
+      price = bought.reduce((sum, kind) => sum + buildingPiecePrice(kind, 1, 1, "plain", dayFood), 0);
+    }
+    const props = [...furniture.map(shipFurniturePiece), ...now.belongings.map((item) => shipBelongingPiece(item))];
+    let refused: string | null = null;
+    const line =
+      bought.length && money
+        ? `bought ${bought.length} piece${bought.length === 1 ? "" : "s"} of furniture for the ${shipCalled(ship)} for ${worldHomeSaid(price, money.family)}`
+        : null;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      let next = stacks;
+      const journal: Array<{ item: string; action: "used"; quantity: number }> = [];
+      if (price && money) {
+        const paid = gameHomePay(stacks, money, price);
+        if (!paid.ok) {
+          refused = `The furniture costs ${worldHomeSaid(price, money.family)}, and the party can't pay it.`;
+          return { stacks, journal: [], value: null };
+        }
+        next = paid.stacks;
+        for (const each of paid.paid) journal.push({ item: each.name, action: "used", quantity: each.count });
+      }
+      const pending = (current.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
+      return {
+        stacks: next,
+        journal,
+        value: null,
+        metadata: {
+          gameShips: shipsFromMetadata(current).map((each) => {
+            if (each.id !== ship.id) return each;
+            const floors = [...(each.layout?.floors ?? []).filter((floor) => floor.f !== 0), { f: 0, props }];
+            return { ...each, layout: { ...(each.layout ?? { rooms: {} }), floors } };
+          }),
+          ...(line ? { gameActsPending: { ...pending, lines: [...pending.lines, line].slice(-60) } } : {}),
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    return { saved: true, ...(line ? { line } : {}) };
   }
 
   /** The other ports a ship sails to from here, with how many days away each is. */
