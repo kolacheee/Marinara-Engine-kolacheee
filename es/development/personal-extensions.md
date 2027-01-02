@@ -2,7 +2,7 @@
 
 Las extensiones personales son código desactivado de forma predeterminada y aprobado por hash, con dos entornos de ejecución aislados. Los borradores de Professor Mari son la única clase de extensión disponible de forma predeterminada. Todas las demás fuentes son extensiones externas y requieren dos controles independientes del operador.
 
-Esta página contiene las invariantes, las rutas y la validación para quienes mantienen el proyecto. El flujo de usuario está en [Extensiones personales](../extending/personal-extensions.md), y la API para autores, el manifiesto y los límites están en [Escribir extensiones personales](../extending/writing-personal-extensions.md).
+Esta página recoge las invariantes, las rutas y la validación para quienes mantienen el proyecto. El flujo del usuario está en [Extensiones personales](../extending/personal-extensions.md), y la API para autores, el manifiesto y los límites están en [Escribir extensiones personales](../extending/writing-personal-extensions.md).
 
 ## Invariantes de seguridad
 
@@ -15,7 +15,7 @@ Mantén ciertas estas propiedades:
 5. La copia de seguridad y la importación de perfil borran la aprobación y el estado de activación.
 6. Professor Mari puede crear y actualizar borradores, pero no tiene ninguna acción que los apruebe ni los active.
 7. Toda fuente distinta de `professor_mari` es externa, incluidas `external`, `local`, `legacy`, `profile_import` y los valores desconocidos que se normalizan a `legacy`.
-8. Los registros externos no aparecen en las respuestas de gestión ni de tiempo de ejecución a menos que `ENABLE_EXTERNAL_EXTENSIONS=true` y la aceptación persistida de la Danger Zone (Zona de peligro) también sea verdadera.
+8. Los registros externos no aparecen en las respuestas de gestión ni de tiempo de ejecución a menos que `ENABLE_EXTERNAL_EXTENSIONS=true` y la aceptación persistida de la Danger zone (Zona de peligro) también sea verdadera.
 9. Cerrar cualquiera de los dos controles desactiva los registros externos guardados y detiene los procesos activos del servidor. El sondeo del entorno de ejecución del navegador elimina los procesos de trabajo activos del navegador.
 10. El código del navegador en el entorno aislado (sandbox) nunca se ejecuta en el documento de Marinara. Solo una extensión de navegador externa con `full_page_access` aprobado por hash exacto puede usar el entorno de ejecución de página separado. El código del servidor nunca se ejecuta en el proceso del servidor de Marinara.
 11. No hay instalador por URL, catálogo remoto ni actualizador automático.
@@ -29,26 +29,26 @@ Los controles se aplican en las rutas y en los servicios de tiempo de ejecución
 
 ## Almacenamiento y política
 
-La tabla de archivos `installed_extensions` guarda metadatos, código ejecutable, `contentHash`, `approvedHash`, la fuente y las revisiones ejecutables anteriores hasta el límite configurado (0–10, 10 de forma predeterminada, `PERSONAL_EXTENSION_MAX_REVISIONS`). Los ajustes privados de la extensión usan claves de `app_settings` con el prefijo `extension-storage:`. La aceptación de la Danger Zone usa `external-extensions-enabled`.
+La tabla de archivos `installed_extensions` guarda metadatos, código ejecutable, `contentHash`, `approvedHash`, la fuente y las revisiones ejecutables anteriores hasta el límite de revisiones configurado (0–10, 10 de forma predeterminada, `PERSONAL_EXTENSION_MAX_REVISIONS`). Los ajustes privados de la extensión usan claves de `app_settings` con el prefijo `extension-storage:`. La aceptación de la Danger zone usa `external-extensions-enabled`.
 
 El arranque ejecuta `preparePersonalExtensionTrust`. Una fila heredada sin hash se conserva, pero queda desactivada y sin aprobar. Una fila cuyo hash guardado ya no coincide con sus campos ejecutables también se desactiva y se vuelve a calcular su huella.
 
-`personal-extension-policy.service.ts` combina el control en vivo de `.env` con la aceptación persistida del usuario. `personal-extension-storage.service.ts` puede desactivar todos los registros que no sean de Professor. El observador de `.env` vuelve a aplicar la política en aproximadamente dos segundos y pide al entorno de ejecución del servidor que detenga el código cuando el control se cierra.
+`personal-extension-policy.service.ts` combina el control en vivo de `.env` con la aceptación persistida del usuario. `personal-extension-storage.service.ts` puede desactivar todos los registros que no sean de Professor. El observador de `.env` vuelve a aplicar la política en cuanto cambia el archivo (en 30 segundos cuando tiene que consultarlo periódicamente) y pide al entorno de ejecución del servidor que detenga el código cuando el control se cierra.
 
 ## API
 
 La superficie de gestión está bajo `/api/personal-extensions`:
 
 - `GET /policy` devuelve el estado de ambos controles y la disponibilidad del sandbox del servidor.
-- `PATCH /policy/external` cambia la aceptación de la Danger Zone y rechaza `true` a menos que el control de `.env` esté abierto.
-- `GET /revision-history` y `PATCH /revision-history` leen y cambian el límite de revisiones. Al bajarlo se eliminan las revisiones más antiguas, y devuelve `409 confirmation_required` hasta que la solicitud confirme la eliminación.
+- `PATCH /policy/external` cambia la aceptación de la Danger zone y rechaza `true` a menos que el control de `.env` esté abierto.
+- `GET /revision-history` y `PATCH /revision-history` leen y cambian el límite de revisiones. Reducirlo elimina las revisiones más antiguas y devuelve `409 confirmation_required` hasta que la solicitud confirme la eliminación.
 - `GET /` lista los borradores de Professor más los borradores externos solo cuando ambos controles están abiertos.
 - `POST /` importa una extensión externa y se rechaza a menos que ambos controles estén abiertos.
 - `PATCH /:id` edita o desactiva un borrador.
 - `POST /:id/approve` aprueba el hash exacto y actual, aplica el control externo y rechaza la aprobación del servidor sin un sandbox de sistema operativo compatible.
 - `POST /:id/rollback` restaura una revisión anterior desactivada.
-- `GET`, `PATCH` y `DELETE /:id/storage` gestionan el almacenamiento privado de la extensión.
-- `POST /:id/context` devuelve los campos de personaje y de persona, limitados por los permisos, del chat activo indicado.
+- `GET`, `PATCH` y `DELETE /:id/storage` dan acceso al almacenamiento privado de la extensión.
+- `POST /:id/context` devuelve los campos de personajes y persona que permiten los permisos, para el chat activo indicado.
 - `DELETE /:id` elimina la extensión y los ajustes privados.
 
 Los metadatos aprobados del entorno de ejecución del navegador se leen desde `GET /runtime/client`. El código aislado lo sirve `GET /:id/sandbox.html?hash=...`. El código y el CSS de página completa los sirven `GET /:id/page-runtime.js?hash=...` y `GET /:id/page-style.css?hash=...`. Todas estas rutas exigen que el hash exacto siga activado, aprobado y permitido por la política; las rutas de página requieren además una fuente externa y `full_page_access`.
@@ -68,9 +68,11 @@ El worker recibe solo:
 - identificadores de solo lectura del chat activo y de los personajes a través de `marinara.context`;
 - campos acotados de las tarjetas de personaje activas y de la persona seleccionada, solo a través de capacidades aprobadas por separado;
 - una ventana de iframe restringida a través de `marinara.ui.showWindow(...)`;
-- ranuras de contribución del host de confianza a través de `marinara.ui.registerContribution(...)`.
+- ranuras de contribución del host de confianza a través de `marinara.ui.registerContribution(...)`;
+- formatos de dados para `/roll` a través de `marinara.dice.registerFormat(...)`;
+- estimaciones de tokens de texto a través de `marinara.estimateTextTokens(...)`.
 
-La versión 5 de la API de extensiones de navegador añade `marinara.context.get()` y `marinara.context.subscribe(listener)`. La instantánea inmutable tiene esta forma:
+La API de extensiones de navegador incluye `marinara.context.get()` y `marinara.context.subscribe(listener)`. La instantánea inmutable tiene esta forma:
 
 ```ts
 {
@@ -98,7 +100,7 @@ Las capacidades se declaran en la carga de la extensión, se guardan con cada re
 - `button`: una acción compacta en la barra superior de forma predeterminada, o una acción renderizada por el host en la superficie `chats`, `bots`, `characters`, `personas`, `lorebooks`, `presets`, `connections`, `agents` o `settings`;
 - `menu-item`: una acción en el menú Extensions;
 - `panel`: una entrada que abre el panel lateral de confianza Extensions de Marinara.
-- `command`: una entrada del Command Center que activa un `button`, `menu-item` o `panel` existente de la misma revisión de la extensión.
+- `command`: una entrada en la barra de búsqueda (<kbd>Ctrl</kbd>+<kbd>K</kbd>) que activa un `button`, `menu-item` o `panel` existente de la misma revisión de la extensión.
 
 Los comandos contienen `targetContributionId` y no tienen callback `onActivate` ni `onEvent`. El host resuelve el destino por ID de extensión, hash de contenido e ID de contribución. Un destino que falta o un destino de otra revisión falla de forma cerrada. Los ejemplos para autores están en [Escribir extensiones personales](../extending/writing-personal-extensions.md#add-a-marinara-rendered-panel).
 
@@ -116,7 +118,7 @@ El protocolo de contribuciones sigue siendo la vía preferida para las herramien
 
 Los paquetes heredados existentes que inyectan botones con selectores del host, recorren los internos de React, escriben superposiciones arbitrarias o llaman a rutas `/api` del mismo origen no funcionan sin cambios en el entorno de ejecución seguro. Es preferible portarlos a descriptores de contribución y a capacidades de intermediación de alcance estrecho.
 
-Cuando la compatibilidad necesita de verdad la página del host, una extensión externa puede solicitar `full_page_access`. `PersonalExtensionInjector.tsx` carga esa revisión aprobada exacta mediante un elemento de script del mismo origen y una hoja de estilos opcional. El código fuente se ejecuta dentro de una función asíncrona con un pequeño objeto `marinara` de compatibilidad para identidad, registro, almacenamiento privado, temporizadores gestionados y registro de limpieza; los globales del entorno de la página siguen disponibles porque esa es la autoridad solicitada.
+Cuando la compatibilidad necesita de verdad la página del host, una extensión externa puede solicitar `full_page_access`. `PersonalExtensionInjector.tsx` carga esa revisión aprobada exacta mediante un elemento de script del mismo origen y una hoja de estilos opcional. El código fuente se ejecuta dentro de una función asíncrona con un pequeño objeto `marinara` de compatibilidad para identidad, registro, almacenamiento privado, estimaciones de tokens, solicitudes de red atribuidas, temporizadores gestionados y registro de limpieza; los globales del entorno de la página siguen disponibles porque esa es la autoridad solicitada.
 
 El cargador de página valida el `id`, el nombre y el hash de contenido contra los metadatos del entorno de ejecución antes de invocar el código. El servidor verifica por separado el hash exacto, el estado de activación, la fuente externa, el permiso y la política de los dos controles en cada petición de script o de hoja de estilos. Cerrar un control desactiva el registro; después, el sondeo del entorno de ejecución elimina los nodos inyectados y hace una limpieza en la medida de lo posible. Esto no puede revocar los efectos secundarios arbitrarios que ya haya creado el código de página con confianza total, así que el flujo visible para el usuario avisa de que puede hacer falta recargar.
 
@@ -129,7 +131,7 @@ El código fuente del servidor se ejecuta en un proceso de Node separado, nunca 
 - macOS Seatbelt; o
 - Linux Bubblewrap con espacios de nombres separados de PID, red, IPC y montaje.
 
-El sandbox recibe un entorno mínimo, un heap de V8 pequeño, ningún archivo de la aplicación, ningún secreto del servidor y archivos de protocolo delimitados por líneas y acotados dentro de su directorio temporal privado. Recibe solo registro, almacenamiento privado de la extensión, temporizadores gestionados y registro de limpieza. Las cuotas de mensajes y un archivo de latidos separado contienen la inundación del protocolo y los bucles ocupados.
+El sandbox recibe un entorno mínimo, un heap de V8 pequeño, ningún archivo de la aplicación, ningún secreto del servidor y archivos de protocolo delimitados por líneas y acotados dentro de su directorio temporal privado. Recibe solo registro, almacenamiento privado de la extensión, estimaciones de tokens de texto, temporizadores gestionados y registro de limpieza. Las cuotas de mensajes y un archivo de latidos separado contienen la inundación del protocolo y los bucles ocupados.
 
 Los permisos de Node y `node:vm` son capas de defensa en profundidad, no el límite de seguridad. El sandbox de sistema operativo separado es obligatorio. Windows, Android, Linux sin `bwrap` y cualquier otra plataforma no compatible se niegan a activar las extensiones de servidor.
 

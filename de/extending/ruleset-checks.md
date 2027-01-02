@@ -1,18 +1,18 @@
 # Proben im Regelsatz
 
-Auf dieser Seite legst du fest, wie dein Regelsatz eine Probe oder einen Rettungswurf würfelt: die fünf Auflösungsarten, Ergebnisbereiche, Proben, die auf ihre eigene Art würfeln, und Ressourcenausgaben oder Talismane, die einen Wurf verändern. Sie richtet sich an Regelsatz-Autoren. Bevor du anfängst, lies [Regelsätze für Game Mode schreiben](writing-rulesets.md).
+Auf dieser Seite legst du fest, wie dein Regelsatz eine Probe oder einen Rettungswurf würfelt: die fünf Auflösungsarten, Ergebnisbereiche, Proben, die auf ihre eigene Art würfeln, und Ressourcenausgaben oder Talismane, die einen Wurf verändern. Sie richtet sich an Regelsatz-Autoren. Bevor du anfängst, lies [Regelsätze für Game mode schreiben](writing-rulesets.md).
 
 <a id="resolution-kinds"></a>
 
 ## Auflösungsarten
 
-`resolution.kind` wählt, wie eine Probe gewürfelt wird. Alle Arten lesen denselben Charakterbogen und teilen drei Schlüssel. Die Bestandteile unterhalb von `resolution` ändern sich beim Wechsel deshalb nicht:
+`resolution.kind` wählt, wie eine Probe gewürfelt wird. Alle Arten lesen denselben Charakterbogen und teilen die drei Schlüssel, die seine Zahlen lesen. Die Bestandteile unterhalb von `resolution` ändern sich beim Wechsel deshalb nicht:
 
 - `abilityModifier`: Wie ein Bogenwert zu einer Zahl wird. Bei `identity` ist der Wert selbst die Zahl. `floorHalfMinusTen` ist die 5e-Regel. Mit `stepTable` kannst du eigene Schwellen als `[[score, number], ...]` auflisten.
 - `proficiencyTiers`: Die Ausbildungsstufen einer Fertigkeit oder eines Rettungswurfs. Eine nicht eingetragene Fertigkeit bekommt die erste Stufe. Eine Stufe addiert `flat`, das `multiplier`-Fache eines Übungsbonus oder beides. Wenn dein System einen Übungsbonus hat, gib seine Herkunft mit `"proficiency": { "bonus": { "derived": "proficiency_bonus" } }` an.
 - `proficiency`: Optional und nur für eine multiplizierende Stufe nötig.
 
-Was die berechnete Zahl bedeutet, bestimmt die Auflösungsart: `dice-sum` addiert sie zum Wurf, `dice-pool` und `dice-highest` werfen entsprechend viele Würfel. `symbol-pool` hält Attribut und Ausbildung getrennt, um Erzählwürfel zusammenzustellen und aufzuwerten.
+Was die berechnete Zahl bedeutet, bestimmt die Auflösungsart: `dice-sum` addiert sie zum Wurf, `dice-pool` und `dice-highest` werfen entsprechend viele Würfel, `roll-against` würfelt gegen sie. `symbol-pool` hält Attribut und Ausbildung getrennt, um Erzählwürfel zusammenzustellen und aufzuwerten.
 
 ### `dice-sum`: Würfel addieren
 
@@ -54,17 +54,17 @@ Eine Summenprobe kann zwei Würfel mit je einem Namen werfen, für Systeme, in d
 }
 ```
 
-- `dice`: Die beiden Namen in der Reihenfolge, in der die Würfel geworfen werden. Der erste Würfel in `rolls` ist der zuerst benannte.
-- `tieIsCritical`: Optional, standardmäßig `true`. Ein Gleichstand ist dann unabhängig von der Summe ein kritischer Erfolg.
-- `text`: Optional. Eine Zeile, die dem Game Master erklärt, was jeder Würfel am Spieltisch bedeutet.
+- `dice`: Die beiden Namen in Wurfreihenfolge. Der erste Würfel in `rolls` ist der zuerst genannte.
+- `tieIsCritical`: Optional, standardmäßig `true`. Bei Gleichstand ist die Probe dann unabhängig von der Summe ein kritischer Erfolg.
+- `text`: Optional. Eine Zeile erklärt dem Game Master, was jeder Würfel am Tisch bedeutet.
 
 Die Summe besteht weiterhin aus beiden Würfeln plus Modifikator und wird wie gewohnt mit der Schwierigkeit verglichen. Der Datensatz gibt den höheren Würfel als `duality="Hope"` oder einen Gleichstand als `duality="tie"` an. Die Würfelkarte zeigt das Ergebnis, und der Game Master soll die Probe passend zum Würfel erzählen.
 
-`duality` braucht `dice.count` 2, gewöhnliche Augenzahlen (kein `faces`), kein `openEnded` und `advantage` false. Die beiden IDs müssen sich unterscheiden. Auch die beiden Bezeichnungen müssen verschieden sein, und keine darf `tie` lauten, weil der Datensatz den führenden Würfel mit seiner Bezeichnung nennt. Eine Überschreibung kann dies für bestimmte Proben setzen oder entfernen.
+`duality` braucht `dice.count` 2, normale Würfelseiten (kein `faces`), kein `openEnded` und `advantage` auf false. Die beiden IDs müssen verschieden sein. Auch die Beschriftungen müssen verschieden sein, und keine darf `tie` heißen, weil der Datensatz den höheren Würfel über seine Beschriftung angibt. Eine Überschreibung kann die Option für einzelne Proben setzen oder entfernen.
 
 #### Ein Handlungswürfel
 
-Eine Summenprobe kann einen weiteren Würfel werfen, dessen Seiten Symbole statt Zahlen tragen (Capability API 1.822). Ein Community-Regelsatz braucht keine Angabe; ein als Paket ausgelieferter deklariert 1.822.
+Eine Summenprobe kann einen weiteren Würfel werfen, dessen Seiten statt Zahlen Symbole tragen (Capability API 1.822). Ein Community-Regelsatz braucht dafür nichts; ein als Paket ausgelieferter Regelsatz deklariert 1.822.
 
 ```json
 "plotDie": {
@@ -80,18 +80,18 @@ Eine Summenprobe kann einen weiteren Würfel werfen, dessen Seiten Symbole statt
 }
 ```
 
-- `label`: Der Name des Würfels auf der Karte und für den Game Master.
+- `label`: Wie der Würfel auf der Karte und gegenüber dem Game Master heißt.
 - `sides`: 2 bis 20.
 - `faces`: Die Seiten, die eine Wirkung haben. Jede hat ein `symbol` – `"complication"`, `"opportunity"` oder `null` – und optional einen `bonus` (-20 bis 20), der zur Summe addiert wird. Eine Seite, die du nicht aufführst, ist leer.
-- `text`: Optional. Eine Zeile, die dem Game Master erklärt, was die Symbole am Spieltisch bedeuten.
+- `text`: Optional. Eine Zeile, die dem Game Master sagt, was die Symbole am Spieltisch bedeuten.
 
-Der Würfel wird nur geworfen, wenn der Game Master ihn mit `plot="true"` an der Probe anfordert. Er wird nach den eigentlichen Würfeln der Probe geworfen und gehört nicht zu `rolls`. Der Datensatz enthält `plotFace="2" plotSymbol="complication" plotBonus="4" plotLabel="Plot die"`. Der Bonus steckt in `modifier`, sodass die Würfel und der Modifikator weiterhin zusammen die Summe ergeben. Die Würfelkarte zeigt das Ergebnis des Würfels.
+Der Würfel wird nur geworfen, wenn der Game Master es verlangt, indem er der Probe `plot="true"` hinzufügt. Er wird nach den eigenen Würfeln der Probe geworfen und gehört nicht zu `rolls`. Der Datensatz sagt `plotFace="2" plotSymbol="complication" plotBonus="4" plotLabel="Plot die"`. Der Bonus steckt in `modifier`, sodass Würfel und Modifikator zusammen weiterhin die Summe ergeben. Die Würfelkarte nennt, was der Würfel zeigte.
 
 Jede aufgeführte Seite muss auf dem Würfel vorkommen und darf nur einmal aufgeführt sein.
 
 #### Eine natürliche Summe und ein verschobener Ergebnisbereich
 
-Zwei optionale Schlüssel decken Summensysteme ab, die Ergebnisstufen aus mehr als einem Würfel ablesen (Capability API 1.823). Ein Community-Regelsatz braucht keine Angabe; ein als Paket ausgelieferter deklariert 1.823.
+Zwei optionale Schlüssel decken Summensysteme ab, die ihre Ergebnisbereiche an mehr als einem Würfel ablesen (Capability API 1.823). Ein Community-Regelsatz braucht dafür nichts; ein als Paket ausgelieferter Regelsatz deklariert 1.823.
 
 ```json
 "dice": { "count": 2, "sides": 10 },
@@ -100,15 +100,15 @@ Zwei optionale Schlüssel decken Summensysteme ab, die Ergebnisstufen aus mehr a
 ```
 
 - `naturalTotal`: Welche Summe der Würfel selbst, vor jedem Zuschlag, als kritisch gilt. `atLeast` ist ein kritischer Erfolg und `atMost` ein kritischer Fehlschlag; gib eines oder beide an. Das funktioniert mit beliebig vielen Würfeln, während `naturals` einen einzelnen Würfel voraussetzt. Ein kritisches Ergebnis landet in dem Bereich, dessen `on` dazu passt, sonst im besten beziehungsweise schlechtesten Bereich.
-- `tierShift`: Erlaubt dem Game Master, den Ergebnisbereich einer Probe mit `shift="+1"` oder `shift="-1"` zu verschieben, um höchstens `max` Bereiche (1 bis 3) und nie über die Enden hinaus. Dafür ist `outcomes` nötig. Der Datensatz enthält `shift="+1"`, wenn der Bereich verschoben wurde, und die Würfelkarte zeigt es. `text` ist eine optionale Zeile, die dem Game Master erklärt, wann er das nutzen soll.
+- `tierShift`: Lässt den Game Master den Ergebnisbereich einer Probe mit `shift="+1"` oder `shift="-1"` verschieben, um bis zu `max` Bereiche (1 bis 3) und nie über die Enden hinaus. Es braucht `outcomes`. Der Datensatz sagt `shift="+1"`, wenn sich der Bereich verschoben hat, und die Würfelkarte zeigt das an. `text` ist eine optionale Zeile, die dem Game Master sagt, wann er es einsetzen soll.
 
 Ein fester Bonus wie die +2 eines einzelnen Edges ist eine Zahl, die der Modifikator eines Zustands addiert. `tierShift` ist für Regeln gedacht, die einen ganzen Bereich verschieben.
 
-Jede Grenze in `naturalTotal` muss eine Summe sein, die die Würfel zeigen können (2d10 zeigt 2 bis 20, ausgewertet über `dice.faces`, falls der Regelsatz sie angibt), und `atMost` muss unter `atLeast` liegen.
+Jede Grenze in `naturalTotal` muss eine Summe sein, die die Würfel zeigen können (2d10 zeigt 2 bis 20, über `dice.faces` gelesen, wo der Regelsatz sie angibt), und `atMost` muss unter `atLeast` liegen.
 
 #### Eine Probe ohne Würfel
 
-Manche Systeme würfeln gar nicht: In Amber und Nobilis wird bei einer Probe ein Wert mit einer Schwierigkeit verglichen, und der höhere gewinnt (Capability API 1.825). Ein Community-Regelsatz braucht keine Angabe; ein als Paket ausgelieferter deklariert 1.825.
+Manche Systeme würfeln überhaupt nicht: In Amber und Nobilis ist eine Probe ein Wert, der mit einer Schwierigkeit verglichen wird, und der höhere gewinnt (Capability API 1.825). Ein Community-Regelsatz braucht dafür nichts; ein als Paket ausgelieferter Regelsatz deklariert 1.825.
 
 ```json
 "kind": "dice-sum",
@@ -116,9 +116,9 @@ Manche Systeme würfeln gar nicht: In Amber und Nobilis wird bei einer Probe ein
 "abilityModifier": { "op": "identity" }
 ```
 
-Die Summe ist die Zahl vom Charakterbogen selbst und wird genau wie bei einer Summenprobe mit der Schwierigkeit verglichen: dieselben Attribute, Übung, `adjust` und Wundabzüge, dieselben Ergebnisbereiche, Skalen und Überschreibungen. Der Datensatz enthält `dice="0d6" rolls=""` mit Modifikator und Summe. Die Würfelkarte zeigt statt eines Würfels den Vergleich („Warfare 4 vs 3“), und der Game Master erfährt, dass die Engine vergleicht statt zu würfeln.
+Die Summe ist die Zahl auf dem Charakterbogen selbst und wird genau wie bei einer Summenprobe mit der Schwierigkeit verglichen: mit demselben Attribut, derselben Ausbildung, demselben `adjust` und demselben Wundabzug, denselben Ergebnisbereichen, Schwierigkeitsskalen und Überschreibungen. Der Datensatz sagt `dice="0d6" rolls=""` mit dem Modifikator und der Summe, die Würfelkarte zeigt statt eines Würfels den Vergleich („Warfare 4 vs 3“), und der Game Master erfährt, dass die Engine vergleicht, statt zu würfeln.
 
-Alles, was einen Würfel auswertet, wird hier abgelehnt. So kann eine Probe ohne Würfel keinen Schlüssel stillschweigend ignorieren, der einen braucht: `advantage`, `openEnded`, `unmodified`, `dice.faces`, `duality`, `plotDie`, `naturalTotal` und eine `naturals`-Regel. Eine Überschreibung darf bestimmten Proben weiterhin eigene Würfel geben.
+Alles, was einen Würfel liest, wird hier abgelehnt, damit eine Probe ohne Würfel einen Schlüssel, der einen Würfel braucht, nicht stillschweigend übergehen kann: `advantage`, `openEnded`, `unmodified`, `dice.faces`, `duality`, `plotDie`, `naturalTotal` und eine `naturals`-Regel. Eine Überschreibung kann bestimmten Proben trotzdem eigene Würfel geben.
 
 ### `dice-pool`: Würfel werfen und zählen
 
@@ -182,11 +182,11 @@ Ein als Paket ausgelieferter Pool-Regelsatz braucht Capability API 1.24; ein `mi
 [skill_check: skill="Ward" dc="2" reroll="careful"]
 ```
 
-- `dc` ist die Zahl der nötigen **Erfolge**, kein Zielwert. Sie darf von 1 bis zum größtmöglichen Ergebnis eines Wurfs reichen: das Maximum des Pools, verdoppelt bei explodierenden Würfeln und erneut verdoppelt bei doppelt zählenden Augenzahlen.
+- `dc` ist die Zahl der nötigen **Erfolge**, kein Zielwert. Sie darf von 1 bis zum größtmöglichen Ergebnis eines Wurfs reichen: das Maximum des Pools, verdoppelt bei explodierenden Würfeln und erneut verdoppelt bei doppelt zählenden Augenzahlen (mit `pairs` die Hälfte dieser Würfel mal dessen `successes`).
 - `threshold=` verändert den Zielwert je Würfel und wird nur angeboten, solange `target.min` unter `target.max` liegt.
 - `bonus=` fügt Würfel hinzu oder zieht sie ab und wird nur angeboten, wenn `situationalDice` deklariert ist.
-- `with=` würfelt eine Fertigkeit oder einen Rettungswurf mit einem anderen als dem zugeordneten Attribut. Das funktioniert bei beiden Arten; ein 5e-Regelsatz erhält über dasselbe Tag-Attribut also „Strength (Intimidation)“. Bei einer Attributsprobe fügt es stattdessen ein zweites Attribut hinzu, sofern `pool.abilityPlusAbility` eingeschaltet ist.
-- `difficulty=` nennt bei beiden Arten anstelle von `dc=` eine Stufe der Skala: ihre Erfolge (bei einer Summe ihre Schwierigkeit) und bei einem Pool ihren Zielwert. Ein daneben geschriebenes `dc=` hat bei der Zahl weiterhin Vorrang, `threshold=` beim Zielwert. Ein Name, auf den keine Stufe passt oder den sich zwei Stufen teilen, wird ignoriert.
+- `with=` würfelt eine Fertigkeit oder einen Rettungswurf mit einem anderen als dem zugeordneten Attribut. Das funktioniert bei allen Arten; ein 5e-Regelsatz erhält über dasselbe Tag-Attribut also „Strength (Intimidation)“. Bei einer Attributsprobe fügt es stattdessen ein zweites Attribut hinzu, sofern `pool.abilityPlusAbility` eingeschaltet ist.
+- `difficulty=` nennt bei allen Arten anstelle von `dc=` eine Stufe der Skala: bei einem Pool ihre Erfolge und ihren Zielwert, bei den anderen ihre Schwierigkeit. Ein daneben geschriebenes `dc=` hat bei der Zahl weiterhin Vorrang, `threshold=` beim Zielwert. Ein Name, auf den keine Stufe passt oder den sich zwei Stufen teilen, wird ignoriert.
 - `explode=` und `double=` verschieben die Augenzahlen dieser Regeln für diese Probe und werden nur angeboten, wenn die Regel ein `min` hat.
 - `reroll=` nennt einen deiner `reroll`-Einträge für diese Probe und wird nur angeboten, wenn du welche deklariert hast. Ein Name, auf den keiner passt, wird ignoriert.
 
@@ -399,6 +399,47 @@ Manche Systeme lassen Spieler vor einem Wurf dafür bezahlen, etwa einen Willens
 
 **Die Angabe steht direkt an der Probe.** Der Game Master schreibt `[skill_check: skill="Nerve" dc="2" spend="resolve:1"]`, keinen getrennten `[sheet:]`-Befehl. Die Würfel werden vor den Bogenbefehlen geworfen; danach gäbe es nichts mehr zu verändern. Dieselbe Auflösung würfelt und bezahlt die Änderung.
 
+<a id="checks-that-move-the-sheet"></a>
+## Proben, die den Bogen verändern
+
+In manchen Systemen kosten die Würfel selbst etwas: Stress, wenn eine Folge abgewehrt wird, Sanity für das Gesehene oder Ruin, wenn der dunkle Würfel die höchste Zahl zeigt. Andere lassen einen Spieler für einen Wurf bezahlen, nachdem er fehlgeschlagen ist. `resolution.marks` und `resolution.buys` legen das fest. Die Engine ändert die Zähler selbst, sodass nichts davon abhängt, ob der Game Master daran denkt. Capability API 1.880.
+
+```json
+"marks": [
+  { "on": ["success", "failure"], "saves": ["sanity"], "track": "sanity", "goes": "down", "amount": "stakes" },
+  { "on": ["dark-highest"], "track": "ruin", "over": "ruin" }
+],
+"buys": [
+  { "id": "push", "label": "Push yourself", "track": "stress", "goes": "up", "cost": 2, "dice": 1 },
+  { "id": "luck", "label": "Luck", "track": "luck", "cost": 1, "bonus": 1, "most": 99 },
+  { "id": "hero", "label": "Hero Point", "track": "hero_points", "cost": 1, "reroll": true }
+]
+```
+
+Jeder Markierungseintrag:
+
+- `on`: das Ergebnis des Wurfs: `always`, `success`, `failure`, `critical-success`, `critical-failure`, `complication`, `dark-highest` oder `exact` (einmal für jeden Würfel, der genau die Zielzahl gezeigt hat). `bands` beschränkt den Eintrag auf bestimmte Ergebnisbereiche, angegeben mit ihrer ID.
+- `skills`, `saves`, `abilities`: die Proben, für die er gilt. Ohne diese Angaben gilt er für jede Probe.
+- `track` oder `pool`: der Zähler, den er verändert; `goes` gibt mit `up` (dem Standard) oder `down` die Richtung an.
+- `amount`: eine Zahl (standardmäßig 1), Würfel (`{ "count": 1, "sides": 6, "flat": 0 }`), `{ "lessHighest": 6 }` (diese Zahl minus dem höchsten Würfel) oder `"stakes"`: die Werte, die der Game Master mit `stakes="1/1d6"` an die Probe geschrieben hat, für einen Erfolg und für einen Fehlschlag.
+- `over` und `under`: nur dann, wenn der höchste Würfel über beziehungsweise unter dem aktuellen Wert dieser Leiste liegt.
+
+Jeder Kaufeintrag:
+
+- `id` und `label`: was der Game Master schreibt (`buy="luck"`, Kleinbuchstaben, Ziffern und Unterstriche) und was der Spieler liest. `text` ist eine optionale Zeile dazu, wann der Kauf erlaubt ist.
+- `track` oder `pool`, `goes` und `cost`: was jeder Kauf kostet. Ein Kauf, der nicht bezahlt werden kann, findet nicht statt.
+- Genau eines von `dice` (mehr Würfel vor dem Wurf, bei `dice-pool`, `dice-highest` und `symbol-pool`), `bonus` (wird bei `dice-sum` und `roll-against` auf einen fehlgeschlagenen Wurf addiert, nur so oft, wie es für einen Erfolg braucht; wo kein Erfolg möglich ist, wird nichts bezahlt) und `reroll` (`true`: Ein fehlgeschlagener Wurf wird wiederholt, und der neue zählt). `most` legt fest, wie oft der Kauf bei einer Probe erlaubt ist.
+- `skills`, `saves`, `abilities`: die Proben, bei denen der Kauf erlaubt ist.
+- `asked`: ein Zustand auf dem Bogen, `{ "state": "luck_next", "is": "ready" }`, der den Kauf ebenfalls anfordert. Der Spieler setzt ihn auf dem Bogen. Sobald der Kauf stattfindet, kehrt er zu seinem Standardwert zurück. Mehr `dice` werden bei der nächsten passenden Probe gekauft; ein `bonus` oder `reroll` wartet auf eine fehlgeschlagene Probe.
+
+Ein `bonus` oder `reroll` kann auch bezahlt werden, nachdem der Fehlschlag schon erzählt wurde. Game mode bietet ihn als weitere Auswahl unter dieser Antwort an. Die Engine bezahlt für den bereits erfolgten Wurf, statt einen neuen zu würfeln.
+
+Der Datensatz der Probe nennt dann `bought="Luck, 7 times (Luck 38)"` und `marked="Stress 5"`, und die Würfelkarte zeigt beides. Der Game Master erfährt, welche Zähler die Engine verändert, und schreibt dafür keinen Bogenbefehl.
+
+Was passiert, wenn ein Zähler voll oder leer ist, steht an der Leiste selbst, mit [`atMax` und `atMin`](ruleset-sheets.md#a-track-that-does-something-at-its-end).
+
+<a id="a-charm-that-changes-a-roll"></a>
+
 ## Ein Talisman, der einen Wurf verändert
 
 `resolution.spend` ist eine Systemregel. Auch ein Eintrag, den ein Charakter AUSGEWÄHLT hat, kann eine Probe verändern: mit `mechanics.check` am Katalogeintrag.
@@ -416,7 +457,7 @@ Manche Systeme lassen Spieler vor einem Wurf dafür bezahlen, etwa einen Willens
 - `dice` fügt vor dem Wurf Würfel hinzu, `successes` nach dem Zählen Erfolge. `threshold` setzt den Zielwert je Würfel für diesen einen Wurf innerhalb des von `target` erlaubten Bereichs.
 - `explode` und `double` verschieben die Augenzahlen dieser Regeln für diesen einen Wurf, und zwar nur, wenn deine Regel ein `min` hat, und nur innerhalb davon: `"check": { "explode": 8 }` ist ein Eintrag, durch den Achten erneut würfeln. Wie `threshold` haben sie Vorrang vor dem, was der Game Master ins Tag geschrieben hat. Capability API 1.37.
 - Mindestens eine dieser Angaben ist nötig. Sonst bewirkt der Eintrag nichts und wird abgelehnt.
-- Nur ein `dice-pool`-Regelsatz kann diese Angaben umsetzen. Ein `dice-sum`-Regelsatz mit `mechanics.check` wird deshalb beim Import abgelehnt.
+- Nur ein `dice-pool`-Regelsatz kann diese Angaben umsetzen. Ein Regelsatz jeder anderen Art mit `mechanics.check` wird deshalb beim Import abgelehnt.
 
 **Bezahlt werden die eigenen `cost` des Eintrags**, über denselben Ablauf wie bei jeder anderen Nutzung: der Pool sowie je eine Nutzung jedes Zählers, den derselbe Eintrag angelegt hat. `perCostStep` sagt aus, dass der Eintrag SKALIERT. Ein Eintrag mit dieser Angabe wird so oft gekauft, wie sein Preis bezahlt wurde. Ohne diese Angabe wird er einmal gekauft, unabhängig vom angebotenen Betrag.
 

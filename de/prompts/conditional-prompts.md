@@ -140,9 +140,9 @@ Before replying, write your plan inside <plan></plan> tags.
 
 Eine Bedingung kann dein Decision-Modell fragen, was im Chat passiert. Das Decision-Modell ist ein kleines Modell, das die letzten Nachrichten und eine von dir geschriebene Aussage liest und sagt, ob die Aussage wahr ist. Es schreibt nie etwas in den Chat. So kann ein Preset, eine Karte, ein Lorebook-Eintrag oder ein Agenten-Prompt eine Anweisung nur in den Zügen senden, in denen sie passt.
 
-Bevor du anfängst: Wähle unter **Decision model** (Entscheidungsmodell) im Panel **Connections** (Verbindungen) ein Decision-Modell aus. [Decision-Modelle](../connections/decision-models.md) erklärt, was es ist und wie du eines auswählst. Soll entschieden werden, ob ein ganzer Lorebook-Eintrag aktiviert wird, nutze stattdessen das Feld [Decision](../lorebooks/entries.md#decision-activation) des Eintrags.
+Bevor du anfängst: Klick im Panel **Connections** (Verbindungen) auf dem Tab **Jobs** (Aufgaben) auf **Decision** (Entscheidung) und wähle ein Modell aus. [Decision-Modelle](../connections/decision-models.md) erklärt, was es ist und wie du eines auswählst. Soll entschieden werden, ob ein ganzer Lorebook-Eintrag aktiviert wird, nutze stattdessen das Feld [Decision](../lorebooks/entries.md#decision-activation) des Eintrags.
 
-Es kann mit ja oder nein antworten (`decision:`) oder eine von mehreren Antworten wählen (`decision_choice:`). Ein eingebautes Modell, das Bilder lesen kann, kann auch die Bilder und Clips im Chat ansehen. Die Antwortarten mit weiteren Beispielen findest du unter [Was ein Decision-Modell beantworten kann](../connections/decision-models.md#what-a-decision-model-can-answer).
+Es kann mit ja oder nein antworten (`decision:`) oder eine von mehreren Antworten wählen (`decision_choice:`). Ein eingebautes Modell, das Bilder liest, kann auch Bilder und Clips im Chat ansehen. Die Antwortarten und weitere Beispiele findest du unter [Was ein Decision-Modell beantworten kann](../connections/decision-models.md#what-a-decision-model-can-answer).
 
 Ideen: einen neuen Ort nur beschreiben, wenn die Szene gewechselt hat; Regeln für das Kampftempo nur während eines Kampfes laden; verhindern, dass ein Slow-Burn-Preset zu schnell eskaliert; oder in einem Gruppenblock nur den angesprochenen Charakter direkt antworten lassen.
 
@@ -174,6 +174,8 @@ Das Modell wählt zwischen „angry“, „sad“ und „keine davon“. Formuli
 
 Um festzulegen, was eine Option in deiner Geschichte bedeutet, hängst du nach ihr Kriterien an, getrennt durch einen Doppelpunkt und mit derselben Art von Anführungszeichen um beide Teile: `== "angry":"Kaelen raises his voice, makes threats or breaks something"`. Das Modell antwortet trotzdem mit „angry“. Hat eine Option an mehreren Stellen unterschiedliche Kriterien, gelten die ersten.
 
+<a id="sticky-and-cooldown"></a>
+
 ### Sticky und Cooldown
 
 Schreib `sticky:` und `cooldown:` hinter eine Aussage, damit ihre Antwort einige Züge lang erhalten bleibt, statt jeden Zug neu gefragt zu werden.
@@ -193,6 +195,8 @@ Keep combat pacing rules in effect.
 - Prompt ansehen zeigt die gespeicherte Antwort und lässt keinen Timer weiterlaufen.
 
 Bei einem Lorebook-Eintrag, der über sein Feld **Decision** aktiviert wird, nutzt du stattdessen die eigenen Einstellungen **Sticky** und **Cooldown** des Eintrags.
+
+<a id="until-and-while"></a>
 
 ### Until und While
 
@@ -220,6 +224,8 @@ Mit **sticky** setzt du `:and` (auch `:restrict`) oder `:or` (auch `:extend`) hi
 | `while:"..." sticky:5` oder `while:"...":or sticky:5` | Für mindestens 5 weitere Züge, danach so lange, wie die While-Aussage wahr ist. |
 | `while:"...":and sticky:5` | Für bis zu 5 weitere Züge; er schaltet sich früher ab, wenn die While-Aussage falsch ist. |
 
+<a id="checking-every-few-turns"></a>
+
 ### Alle paar Züge prüfen
 
 Schreib `every:N` hinter eine Aussage, um sie nur alle N Züge zu fragen.
@@ -235,6 +241,8 @@ Describe the new weather in a sentence.
 - Sticky und Cooldown gelten weiterhin. `every:` entscheidet nur, wann eine Aussage abgefragt wird, die nicht bereits durch Sticky oder Cooldown beantwortet wird.
 - Steht eine Aussage an mehreren Stellen, gilt das kleinste `every:`.
 
+<a id="priority"></a>
+
 ### Priorität
 
 Enthält ein Prompt-Plan mehr Aussagen, als das Kontingent **Decision statements per turn** erlaubt, entscheidet `priority:high` oder `priority:low`, welche gefragt werden. Ohne Angabe gilt mittlere Priorität.
@@ -245,7 +253,7 @@ Enthält ein Prompt-Plan mehr Aussagen, als das Kontingent **Decision statements
 ```
 
 - Aussagen mit hoher Priorität werden zuerst gefragt, solche mit niedriger zuletzt. Bei gleicher Priorität entscheidet die Reihenfolge im Prompt.
-- Aussagen über dem Limit gelten als nein, die mit der niedrigsten Priorität zuerst, und Peek Prompt listet sie auf.
+- Aussagen über dem Limit gelten als nein, die mit der niedrigsten Priorität zuerst, und Peek prompt listet sie auf.
 - Steht eine Aussage an mehreren Stellen, gilt die höchste Priorität.
 - Die eigenen Aussagen des Prompts (Preset, Karten, Persona, Autorennotizen) werden zuerst geplant. Lorebook-Aussagen nutzen die verbleibenden Plätze, unabhängig von ihrer Priorität.
 
@@ -260,10 +268,10 @@ Ein eingebautes Decision-Modell, das Bilder liest (Liquid d1, Valen, Winnow), ka
 {{#if decision:"The clip ends somewhere new" clips:1 media_within:2}}...{{/if}}
 ```
 
-- Bilder sind Uploads, Galerie-Selfies und Illustrationen; Clips sind generierte Szenenvideos. Alle werden vorab verkleinert.
+- Bilder sind Uploads, Galerie-Selfies und Illustrationen; Clips sind generierte Szenenvideos. Alle werden vorher verkleinert.
 - Jedes Bild und jeder Clip verlangsamt die Abfrage der Aussage. Sobald das Modell auf deinem Rechner gelaufen ist, zeigen seine Details, wie lange es dort für ein Bild oder einen Clip braucht.
 - `media_within:N` fragt die Aussage nur ab, wenn eine der neuesten N Nachrichten ein Bild enthält (oder mit `clips:` einen Clip). In anderen Zügen gilt sie als nein und wird nicht abgefragt.
-- Aussagen, die dieselben Bilder anfordern, teilen sich eine Anfrage. Ein Modell, das nur Text liest, oder eine gehostete Decision-Verbindung bekommt nie Bilder oder Clips.
+- Aussagen, die dieselben Bilder anfordern, teilen sich eine Anfrage. Ein Modell, das nur Text liest, oder eine gehostete Decision-Verbindung bekommt nie Bilder.
 
 Alle Zusätze lassen sich in beliebiger Reihenfolge kombinieren: `decision:"..." priority:high sticky:3 cooldown:5 every:2`.
 
@@ -288,18 +296,20 @@ Jedes Modell kann falsch antworten. Weitere Hinweise findest du unter [Falsche A
 
 So testest du deine Formulierung:
 
-1. Wähle unter **Decision model** ein Modell aus und klick auf **Test**. Das prüft die Verbindung mit einem festen Beispiel. Deine Aussage wird dabei nicht getestet.
+1. Klick im Panel **Connections** auf dem Tab **Jobs** auf das Reglersymbol neben **Decision** und dann auf **Test**. Bei einem Modell aus einem Konto öffnest du stattdessen dort **Edit model** (Modell bearbeiten) und klickst auf **Test provider** (Anbieter testen). Das prüft die Verbindung mit einem festen Beispiel. Deine Aussage wird dabei nicht getestet.
 2. Ergänze die Aussage in deinem Prompt und sende Nachrichten, bei denen sie wahr sein soll, und Nachrichten, bei denen sie falsch sein soll.
 3. Nutze **Peek prompt**, um zu sehen, welcher Zweig gesendet wurde. Öffne **Decision diagnostics** (Entscheidungsdiagnose) und wähle dann **Test decisions** (Entscheidungen testen), um neue Decision-Antworten zu bekommen, ohne eine Chat-Antwort zu generieren. Gehostete Tests können Geld kosten. Siehe [Entscheidungsaussagen testen](../chats/peek-prompt.md#testing-decision-statements).
-4. Passe die Formulierung an und teste erneut. Um die Antworten laufender Generierungen zu sehen, schalte Debug Mode oder das [Debug-Logging](../CONFIGURATION.md#logging-levels) ein.
+4. Passe die Formulierung an und teste erneut. Um die Antworten laufender Generierungen zu sehen, schalte Debug mode oder das [Debug-Logging](../CONFIGURATION.md#logging-levels) ein.
 
 <a id="limits-and-cost"></a>
 
 ### Grenzen und Kosten
 
+<a id="statement-allowance"></a>
+
 #### Aussagenkontingent
 
-**Decision statements per turn** unter **Decision model** steht standardmäßig auf 32. Das ist keine einzelne Grenze für alle Decision-Anfragen oder für die Ausgaben. Marinara wendet das Kontingent in Phasen an.
+**Decision statements per turn** in **Decision settings** (Decision-Einstellungen, das Reglersymbol neben **Decision**) steht standardmäßig auf 32. Das ist keine einzelne Grenze für alle Decision-Anfragen oder für die Ausgaben. Marinara wendet das Kontingent in Phasen an.
 
 1. Die Aussagen des Haupt-Chat-Prompts werden innerhalb des Kontingents geplant. Lorebook-Decisions nutzen, was übrig bleibt.
 2. Agenten, die vor oder parallel zur Antwort laufen, bekommen einen gemeinsamen Plan mit dem Haupt-Prompt, für den das Kontingent erneut gilt. In dieser Phase wird der Lorebook-Verbrauch nicht abgezogen; die Summe kann die Einstellung deshalb überschreiten.
@@ -311,9 +321,7 @@ In den Plan einer Phase kommen nur Aussagen, die sie nutzen kann: aktivierte Pre
 
 #### Anfragen und Zeit
 
-Bei einer gehosteten Decision-Verbindung kann ein Zug mehrere berechnete Anfragen verursachen. Aussagen lassen sich bündeln, doch Lorebook-Aktivierung, neu aktivierte Eintragsinhalte, rekursive Treffer und Agentenphasen können weitere Bündel brauchen. Ein lokales Chat-Modell verursacht statt Gebühren zusätzliche Rechenzeit und beantwortet `decision_choice:` mit einer Ja/Nein-Frage pro Option.
-
-Jede Anfrage hat ein Zeitlimit: standardmäßig 1,5 Sekunden bei einer gehosteten Decision-Verbindung oder 4 Sekunden bei einer Verbindung für ein OpenAI-kompatibles Chat-Modell oder einem lokalen Modell. Siehe [Zeitlimits](../connections/decision-models.md#time-limits). Ein lokales Modell, das zuerst nachdenkt, hält sich vor der Antwort zurück, sofern du **Also gate agents that run before the reply** (auch Agenten vor der Antwort prüfen) nicht einschaltest.
+Bei einem gehosteten Decision-Konto kann ein Zug mehrere berechnete Anfragen verursachen. Aussagen lassen sich bündeln, doch Lorebook-Aktivierung, neu aktivierte Eintragsinhalte, rekursive Treffer und Agentenphasen können weitere Bündel brauchen. Ein lokales Chat-Modell verursacht statt Gebühren zusätzliche Rechenzeit und beantwortet `decision_choice:` mit einer Ja/Nein-Frage pro Option. Jede Aussage hat ein Zeitlimit, das vom Decision-Modell abhängt. Siehe [Zeitlimits](../connections/decision-models.md#time-limits).
 
 <a id="answer-reuse"></a>
 
@@ -322,6 +330,8 @@ Jede Anfrage hat ein Zeitlimit: standardmäßig 1,5 Sekunden bei einer gehostete
 Marinara verwendet erfolgreiche Antworten normalerweise für denselben Zug und dasselbe Decision-Modell wieder. Eine Neugenerierung sendet daher oft dieselben Zweige ohne neue Anfrage. Der Cache liegt im laufenden Server und hält bis zu 200 Züge. Ein Neustart, eine Entfernung aus dem Cache, eine neue oder bearbeitete letzte Nachricht, ein anderes Modell oder eine geänderte Aussage oder Optionsmenge können eine neue Antwort nötig machen.
 
 Fehlende oder fehlgeschlagene Antworten werden nicht zwischengespeichert. Eine Wiederholung kann deshalb erneut fragen und einen anderen Zweig nehmen. Für Aussagen in Agenten-Prompts gelten dieselben Regeln. Ein manuell wiederholter Agentenlauf verwendet Antworten wieder, die zu seinen Eingaben noch im Cache liegen. Siehe [Decision-Bedingungen im Agenten-Prompt](../agents/custom-agents.md#decision-statements-in-the-agents-prompt).
+
+<a id="prompt-caching"></a>
 
 #### Prompt-Caching
 
@@ -334,12 +344,12 @@ Der Prompt-Cache des Anbieters, der einen unveränderten Prompt-Anfang wiederver
 Die wahrscheinlichsten Ursachen, in dieser Reihenfolge:
 
 1. Es ist kein Decision-Modell ausgewählt. Jede Decision-Bedingung ist falsch. Der Editor zeigt unter jedem Feld, das eine verwendet, eine Warnung.
-2. Das Decision-Modell antwortet nicht: ein falscher Key, kein Guthaben oder ein Anfragelimit bei einer gehosteten Verbindung, ein gestopptes oder zu langsames lokales Modell oder ein installiertes Entscheidungsmodell, das nicht gestartet ist. Siehe die [Fehlerbehebung für Decision-Modelle](../connections/decision-models.md#troubleshooting).
+2. Das Decision-Modell antwortet nicht: ein falscher Key, kein Guthaben oder ein Anfragelimit bei einem gehosteten Konto, ein gestopptes oder zu langsames lokales Modell oder ein installiertes Entscheidungsmodell, das nicht gestartet ist. Siehe die [Fehlerbehebung für Decision-Modelle](../connections/decision-models.md#troubleshooting).
 3. Es ist ein Reasoning-Modell, das standardmäßig keine Prüfungen beantwortet, die vor der Antwort ausgeführt werden.
 4. Zu viele Aussagen in der Planungsphase, mehr als das Kontingent erlaubt.
 5. Es antwortet, aber unterhalb seiner Schwelle. Meist liegt das an der Formulierung.
 
-Prüfe, was **Test** meldet, und sieh mit **Peek prompt** nach, welche Zweige gesendet wurden. Peek Prompt listet Aussagen auf, die noch keine Antwort haben; sie gelten als nein. Mit Log-Level debug werden jede Aussage, ihre Antwort und ob sie als ja galt protokolliert. Siehe [Log-Stufen](../CONFIGURATION.md#logging-levels). Die Struktur des Presets ist selten das Problem. Meist liegt es an der Formulierung der Aussage oder an einem Zweig, der Text enthält, den der Prompt jedes Mal braucht.
+Prüfe, was **Test** oder **Test provider** meldet, und sieh mit **Prompt ansehen** nach, welche Zweige gesendet wurden. Peek prompt listet Aussagen auf, die noch keine Antwort haben; sie gelten als nein. Mit Log-Level debug werden jede Aussage, ihre Antwort und ob sie als ja galt protokolliert. Siehe [Log-Stufen](../CONFIGURATION.md#logging-levels). Die Struktur des Presets ist selten das Problem. Meist liegt es an der Formulierung der Aussage oder an einem Zweig, der Text enthält, den der Prompt jedes Mal braucht.
 
 ## Verwandte Anleitungen
 

@@ -2,7 +2,7 @@
 
 <a id="ruleset-creators-guide"></a>
 
-Ta strona pomoże ci zaplanować zestaw zasad trybu Game Mode dla własnego systemu stołowego, zanim otworzysz strony referencyjne. Wyjaśnia, jak części zestawu zasad łączą się ze sobą, które decyzje mają największe znaczenie i czego nauczyła nas konwersja 16 bardzo różnych systemów. Jak zacząć, wypróbować i udostępnić plik zestawu zasad oraz w jakiej kolejności czytać dokumentację, dowiesz się z przewodnika [Pisanie zestawów zasad Game Mode](writing-rulesets.md). Każda sekcja poniżej zawiera link do strony, którą podsumowuje.
+Ta strona pomoże ci zaplanować zestaw zasad trybu Game mode dla własnego systemu stołowego, zanim otworzysz strony referencyjne. Wyjaśnia, jak części zestawu zasad łączą się ze sobą, które decyzje mają największe znaczenie i czego nauczyła nas konwersja 16 bardzo różnych systemów. Jak zacząć, wypróbować i udostępnić plik zestawu zasad oraz w jakiej kolejności czytać dokumentację, dowiesz się z przewodnika [Pisanie zestawów zasad Game mode](writing-rulesets.md). Każda sekcja poniżej zawiera link do strony, którą podsumowuje.
 
 Engine wykonuje każdy test, stosuje każdą zmianę arkusza i może prowadzić całe walki według twoich zasad. Projektowanie polega na uzupełnianiu mechanik, które Engine już zna. Jeśli twój system potrzebuje czegoś, czego brakuje w aplikacji Marinara Engine, [otwórz zgłoszenie](https://github.com/Pasta-Devs/Marinara-Engine/issues/new?template=feature_request.md) w jej repozytorium i opisz, czego wymagają twoje zasady.
 
@@ -10,12 +10,12 @@ Liczba w nawiasach po kluczu, taka jak (1.135), wskazuje wersję podrzędną Cap
 
 Łatwo pomylić dwa pojęcia:
 
-- **Turn-Based** i **Tactical** to _style walki_: bitwa w menu z przednim i tylnym szeregiem albo bitwa na planszy. Każda gra, z zestawem zasad lub bez niego, korzysta z jednego z nich. W pliku zestawu zasad identyfikator stylu Turn-Based to `classic`. Trzeci styl, **Narrated** (walka opowiadana), nie ma ekranu bitwy: mistrz gry opisuje przebieg walki i nie rozstrzygają jej żadne zasady.
+- **Turn-based**, **Tactical**, **Choose Your Action** i **Narrated** to _rodzaje walki_ (`combat.styles` w pliku zestawu zasad, gdzie Turn-based ma identyfikator `classic`). Rodzaj walki określa, jak rozgrywa się starcie: z menu, na planszy, jako kilka ważnych decyzji albo w fabule. Choose Your Action wymaga zestawu zasad z blokiem `cya` albo własnych klas MRPG aplikacji Marinara. Sekcja [Wybierz rodzaje walki dla swojego zestawu zasad](#choose-the-combat-types-for-your-ruleset) wyjaśnia wszystkie cztery.
 - **Własne zasady aplikacji Marinara** są używane przez grę, która nie ma zestawu zasad. Zestaw zasad je zastępuje.
 
 ## Budowa zestawu zasad
 
-Zestaw zasad to jeden plik JSON, sprawdzany w całości przy imporcie. Większe zestawy zasad rozdzielają katalogi i tłumaczenia w pliku pakietu. Przewodnik [Pisanie zestawów zasad Game Mode](writing-rulesets.md) zawiera wszystko, czego potrzebujesz na początek:
+Zestaw zasad to jeden plik JSON, sprawdzany w całości przy imporcie. Większe zestawy zasad rozdzielają katalogi i tłumaczenia w pliku pakietu. Przewodnik [Pisanie zestawów zasad Game mode](writing-rulesets.md) zawiera wszystko, czego potrzebujesz na początek:
 
 - [przykładowe pliki](writing-rulesets.md#start-a-ruleset) do skopiowania i linię `$schema`, która zapewnia w edytorze autouzupełnianie i wykrywanie literówek
 - [Części pliku](writing-rulesets.md#parts-of-the-file): wszystkie klucze najwyższego poziomu, limit rozmiaru i zasady dotyczące identyfikatorów
@@ -30,7 +30,7 @@ Dwie zasady wpływają na projekt od samego początku. Po publikacji nie zmienia
 Twoją pierwszą i najważniejszą decyzją jest `resolution.kind`, ponieważ wszystko inne jest interpretowane przez jego pryzmat. Mistrz gry wskazuje tylko umiejętność i trudność. Engine rzuca kośćmi, wykonuje obliczenia na podstawie arkusza i przekazuje modelowi wynik, więc nigdy nie pisz tekstu mistrza gry, który każe modelowi liczyć.
 
 | Rodzaj | Jak wykonuje rzut | Do jakich systemów pasuje |
-| --- | --- | --- |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `dice-sum` | Rzuć kośćmi, dodaj liczby z arkusza i osiągnij lub przekrocz trudność. Obsługuje niestandardowe ścianki, otwarte łańcuchy rzutów i eksplodujące kości | Systemy d20, 2d6 plus cecha, Fate (4dF jako ścianki −1/0/+1), Rolemaster |
 | `dice-pool` | Rzuć liczbą kości wynikającą z arkusza i policz te, które osiągnęły próg. Próg może pochodzić z arkusza, być ustalany dla każdego testu i wymagać wyniku powyżej lub poniżej | World of Darkness, Exalted, systemy podobne do Shadowrun, Lasers & Feelings |
 | `dice-highest` | Rzuć pulą i odczytaj najwyższą kość albo dodaj kilka najwyższych. Obsługuje regułę dla zera kości i drugi, "ciemny" zestaw | Blades in the Dark i inne gry Forged in the Dark, Trophy Dark |
@@ -64,25 +64,84 @@ Mistrz gry zmienia arkusz przez komendy arkusza, których Engine uczy go automat
 
 ## Walka
 
-Zestaw zasad uczestniczy w walkach na jednym z trzech poziomów. Możesz zacząć od najprostszego i później go pogłębiać. Wybierz go zależnie od tego, w jakim stopniu walka określa tożsamość twojego systemu.
+Najpierw podejmij dwie decyzje: jakie rodzaje walki oferuje twój zestaw zasad i jak szczegółowo jego reguły określają przebieg walki.
+
+<a id="choose-the-combat-types-for-your-ruleset"></a>
+### Wybierz rodzaje walki dla swojego zestawu zasad
+
+Gra z twoim zestawem zasad korzysta z jednego z czterech rodzajów walki. Gracz wybiera go przy tworzeniu gry, a ty decydujesz, spośród których może wybierać. Przeczytaj tę sekcję, zanim napiszesz `combat.styles`, albo przekaż ją agentowi, który pisze dla ciebie zestaw zasad.
+
+| Rodzaj walki | Co robi gracz | Kto stosuje twoje zasady | Wymagany blok | Identyfikator |
+| --- | --- | --- | --- | --- |
+| **Turn-based** | Wybiera akcje z menu w kolejności tur, bez planszy | Aplikacja, na podstawie bloku `combat` | `combat` | `classic` |
+| **Tactical** | Przesuwa walczących na planszy z kwadratów lub heksów i wybiera akcje | Aplikacja, na podstawie bloku `combat` | `combat` z `distance` oraz ruch w arkuszu lub u stworzeń | `tactical` |
+| **Choose Your Action** | Wybiera jedną akcję z rzeczywistymi konsekwencjami, na którą cel może odpowiedzieć | Aplikacja, na podstawie bloku `cya` | `cya` | `cya` |
+| **Narrated** | Pisze, co robi jego postać, w zwykłym czacie | Mistrz gry z pomocą arkusza, twoich testów i kości aplikacji | Brak | `narrated` |
+
+**Turn-based** rozstrzyga każdy atak, rzut obronny, koszt i stan na podstawie twoich wartości, ale nie śledzi pozycji postaci.
+
+- **Wybierz ten rodzaj, gdy** walki mają tury lub rundy, ataki i obronę rozstrzygają rzuty, postacie wydają zasoby, żeby zrobić więcej, a odległość to przybliżone pojęcie, takie jak "blisko" lub "daleko". Pasuje też do zasad, w których wszyscy deklarują akcję, zanim ktokolwiek zacznie działać, oraz do zasad z nazwanymi zasięgami zamiast mierzonych odległości.
+- **Pomiń go, gdy** ważne zdolności zależą od dokładnych pozycji. Obszary, zasięg, flankowanie i ruch nie mają wpływu bez planszy.
+
+**Tactical** dodaje planszę do tych samych zasad. Aplikacja mierzy ruch, zasięg, osłonę, obszary i to, kto stoi obok kogo.
+
+- **Wybierz ten rodzaj, gdy** twoje zasady mierzą odległości w stopach, metrach, kwadratach lub heksach, a wiele zdolności pozwala odpychać, otaczać, blokować, kryć się za osłoną lub atakować obszar.
+- **Pomiń go, gdy** twoje zasady nigdy nie określają, jak daleko ktoś może się poruszyć, albo walka powinna skończyć się po kilku rzutach. Plansza wydłuża krótką walkę, a zdolność niezależna od pozycji nie daje graczowi nic do zrobienia na planszy.
+
+**Choose Your Action** traktuje walkę jako krótką serię ważnych decyzji. Gracz wybiera akcję i cel, widzi szanse oraz koszt, a cel może wykonać unik, kontratak lub schować się za osłoną. Jeden rzut może rozstrzygnąć wiele i może też coś kosztować zwycięzcę.
+
+- **Wybierz ten rodzaj, gdy** jeden rzut obejmuje całą wymianę ciosów, zranienie oznacza raczej zaznaczone pola, konsekwencje lub stany niż długi pasek zdrowia, gracze mogą ustąpić, ryzykować lub zapłacić za zmianę wyniku, albo wrogowie są zagrożeniami do pokonania i mogą w ogóle nie mieć zdrowia. Pasuje do horroru, śledztw i dramatów.
+- **Pomiń go, gdy** twoje walki opierają się na długich listach ataków, zaklęć i zasobów na turę. Turn-based lepiej je przedstawia.
+
+**Narrated** nie ma ekranu bitwy. Gracz pisze, a mistrz gry opowiada przebieg walki w fabule. Jeśli twój zestaw zasad ma blok `combat` i bestiariusz, aplikacja nadal wykonuje rzuty ataków drużyny na podstawie jej arkuszy, wybiera działania każdego wroga, zapisuje rany i koszty w arkuszach oraz zlicza zdrowie wrogów.
+
+- **Wybierz ten rodzaj, gdy** walki są rzadkie, szybkie lub stanowią część sceny, a postać robi jedną lub dwie jasno określone rzeczy w rundzie. Pasuje też do zestawu zasad bez własnych reguł walki. Oferuj go również obok innego rodzaju, ponieważ niektórzy gracze chcą fabuły bez ekranu bitwy.
+- **Pomiń go, gdy** tura składa się z kilku małych akcji, postacie często reagują poza swoją turą, rzut często zapewnia niewielką premię lub karę do następnego rzutu kogoś innego albo odległość decyduje o dostępnych możliwościach. Mistrz gry opowiada jedną scenę w każdej odpowiedzi, więc drobne kroki, reakcje i krótkotrwałe premie giną, a do mierzenia odległości nie ma planszy.
+
+**Szybki test.** Przejdź po kolei przez te pytania. Pierwsze "tak" wskazuje główny rodzaj walki:
+
+1. Czy większość zdolności traci sens bez mapy? Użyj Tactical.
+2. Czy w turze jest kilka rzeczy do wykorzystania, takich jak akcje, punkty lub zaklęcia? Użyj Turn-based i dodaj Tactical, jeśli twoje zasady mierzą też odległości.
+3. Czy jeden rzut rozstrzyga całą wymianę ciosów, z kosztem lub konsekwencją? Użyj Choose Your Action.
+4. Czy twój zestaw zasad nie ma reguł walki? Użyj Narrated.
+
+Następnie dodaj każdy inny rodzaj walki, w którym da się rzetelnie stosować twoje zasady. Ogranicz zestaw do jednego rodzaju tylko wtedy, gdy pozostałe łamałyby lub ukrywały jego reguły, ponieważ każdy pominięty rodzaj to jeden sposób mniej, w jaki gracze mogą korzystać z twojego zestawu zasad.
+
+**Zapisz ograniczenie.** Dodaj identyfikatory jako `styles` do istniejącego bloku `combat`. Blok nadal wymaga pozostałych kluczy, takich jak `kind`, `health` i `defense`. Na przykład zestaw zasad do walk bez planszy dodaje:
+
+```json
+"styles": ["classic", "narrated"]
+```
+
+- Bez `styles` zestaw zasad z blokiem `combat` oferuje Turn-based, Tactical i Narrated, a także Choose Your Action, jeśli ma również blok `cya`. Gra Tactical nie ma planszy, jeśli `combat` nie zawiera `distance`.
+- Zestaw zasad z blokiem `cya` bez bloku `combat` oferuje Choose Your Action i Narrated. Nie potrzebuje listy.
+- Zestaw zasad z oboma blokami zawsze oferuje Choose Your Action, nawet jeśli `styles` go pomija. Aby go pominąć, usuń blok `cya`.
+
+Sekcja [Które style może wykorzystywać gra](ruleset-combat.md#positions-a-fight-on-a-board) opisuje dokładne zasady, w tym los gier zapisanych z rodzajem walki, który pomijasz. Klucze bloku `cya` wymienia sekcja [Capability API 1.882](../development/optional-agent-packages.md#capability-api-1882-a-rulesets-choose-your-action-fights). Aby sprawdzić wybór, rozegraj tę samą walkę w każdym wymienionym rodzaju. Jeśli gracz często nie ma nic pożytecznego do wyboru albo mistrz gry musi poprawiać wynik, pomiń ten rodzaj.
+
+<a id="choose-how-deep-your-rules-go"></a>
+### Wybierz poziom szczegółowości swoich zasad
+
+Zestaw zasad uczestniczy w walkach na jednym z czterech poziomów. Możesz zacząć od najprostszego i później go pogłębiać. Wybierz go zależnie od tego, w jakim stopniu walka określa tożsamość twojego systemu.
 
 | Poziom | Co piszesz | Co dzieje się podczas walki | Do czego pasuje |
-| --- | --- | --- | --- |
-| Brak | Bez bloku `battle` ani `combat` | Własna walka Turn-Based lub Tactical aplikacji Marinara samodzielnie tworzy walczących. Arkusz pozostaje nietknięty | Systemy narracyjne, w których walki są fikcją (Fate, Blades, Trophy) |
+| -------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Brak | Bez bloku `battle`, `combat` ani `cya` | Własna walka Turn-based lub Tactical aplikacji Marinara samodzielnie tworzy walczących. Arkusz pozostaje nietknięty | Systemy narracyjne, w których walki są fikcją |
 | Udostępnienie arkusza | Blok `battle`: pula zdrowia, opcjonalna pula energii, komórki zaklęć, do 8 list umiejętności | Obliczenia i kości aplikacji Marinara, ale każdy pasek zdrowia jest początkowo wypełniony w takim samym stopniu jak zdrowie w arkuszu, a wynik jest zapisywany z powrotem | Proste systemy, w których konsekwencje mają pozostać |
 | Własne zasady | Blok `combat` | Twoje kości rozstrzygają każdy atak, rzut obronny i test przeciwstawny. Przeciwnicy pochodzą z twojego bestiariusza lub skali zagrożenia, a każdy koszt jest od razu zapisywany w arkuszu | Rozbudowane systemy taktyczne (5e, Pathfinder, Storyteller, Genesys) |
+| Kilka ważnych rzutów | Blok `cya` | Jedna akcja naraz, odpowiedź celu i rozstrzygnięcie przez twoje kości. Obrażenia mogą oznaczać zdrowie, pola, konsekwencje lub etapy zagrożenia | Horror, śledztwa i dramaty |
 
-**Blok `combat`** konfiguruje jeden z trzech rodzajów wbudowanych w Engine: `attack-vs-defense` (kości przeciw wartości obrony), `dice-pool` (twoje pule, zliczanie sukcesów) lub `symbol-pool` (kości narracyjne z wydawaniem zasobów, 1.382). Podstawy to `health` (zmniejszana pula, zaznaczany tor ran lub zwykły zapełniający się tor, 1.383), `defense`, `initiative`, `attackRoll` (tylko dla `attack-vs-defense`; `dice-pool` go odrzuca), ekonomia akcji `economy` oraz listy, które stają się `attacks` i `abilities`. Mały blok może mieć około 25 linii; skrócony blok Ember Roads w przewodniku [Walka według zestawu zasad](ruleset-combat.md#combat-a-fight-your-own-rules-resolve) to dobry szablon.
+**Blok `combat`** konfiguruje jeden z trzech rodzajów wbudowanych w Engine: `attack-vs-defense` (kości przeciw wartości obrony), `dice-pool` (twoje pule, zliczanie sukcesów) lub `symbol-pool` (kości narracyjne z wydawaniem zasobów, 1.382). Podstawy to `health` (zmniejszana pula, zaznaczany tor ran lub zwykły zapełniający się tor, 1.383), `defense`, `initiative`, `attackRoll` (tylko dla `attack-vs-defense`; pozostałe dwa go odrzucają), ekonomia akcji `economy` oraz listy, które stają się `attacks` i `abilities`. Mały blok może mieć około 25 linii; skrócony blok Ember Roads w przewodniku [Walka według zestawu zasad](ruleset-combat.md#combat-a-fight-your-own-rules-resolve) to dobry szablon.
 
 Poza podstawami dodaj to, czego potrzebuje twój system:
 
-- **Stany**, z efektami z zamkniętej listy (obrona, rzuty ataku, rzuty obronne, testy przeciwstawne, szybkość, maksymalne zdrowie, obrażenia zadawane i otrzymywane).
-- **Rzuty obronne**, koncentracja, zasady umierania i reakcje uruchamiane w **oknach** (wpis może czekać na `used`, `aimed`, `hit`, `harmed`, `falls` lub `turn-start`).
+- **Stany**, z efektami z zamkniętej listy, takimi jak zmiany obrony, rzutów ataku, rzutów obronnych, testów przeciwstawnych, szybkości, maksymalnego zdrowia oraz obrażeń zadawanych i otrzymywanych.
+- **Rzuty obronne**, koncentracja, zasady umierania i reakcje uruchamiane w **oknach** (wpis może czekać na `used`, `aimed`, `attacked`, `hit`, `harmed`, `caught`, `falls` lub `turn-start`).
 - **Testy przeciwstawne** do chwytania, odpychania i uwalniania się.
 - **Stworzenia**: katalog bestiariusza odczytywany przez walkę, z blokami statystyk, akcjami, zmysłami i rzucaniem zaklęć. **Skala zagrożenia** pozwala mistrzowi gry wymyślić przeciwnika na jedną walkę, a `combat.threat.budget` (1.803) tworzy starcia według budżetu doświadczenia dla danego poziomu trudności.
 - **Mechanika wpisów** we wpisach katalogu: kształty obszarów, trwałe strefy, ściany, przywołania, leczenie dolegliwości i zmysły. Zobacz [Mechanika wpisów zestawu zasad](ruleset-mechanics.md).
 
-**Turn-Based lub Tactical.** Twoje walki otrzymują planszę tylko wtedy, gdy `combat` deklaruje `distance` (`label`, `perCell`), a arkusz lub stworzenia określają ruch. Bez nich gra Tactical nadal korzysta z twoich zasad, ale bez planszy (walka toczy się w wyobraźni). Jeśli twoje zasady zależą od pozycji (obszary, zasięg, flankowanie), ustaw `"styles": ["tactical"]` (1.379), aby każda gra z twoim zestawem zasad miała planszę.
+**Turn-based lub Tactical.** Twoje walki otrzymują planszę tylko wtedy, gdy `combat` deklaruje `distance` (`label`, `perCell`), a arkusz lub stworzenia określają ruch. Bez nich gra Tactical nadal korzysta z twoich zasad, ale bez planszy (walka toczy się w wyobraźni). Jeśli twoje zasady zależą od pozycji (obszary, zasięg, flankowanie), ustaw `"styles": ["tactical"]` (1.379), aby każda gra z twoim zestawem zasad miała planszę.
 
 **Grafika stworzeń** jest oddzielona od zasad: [pakiet stworzeń](writing-creature-packs.md) (`.creatures.json`, najłatwiej utworzyć go w edytorze Pixelforge) przedstawia twój bestiariusz na planszy Tactical przez dopasowanie identyfikatorów stworzeń. Wszystko bez grafiki zachowuje znacznik.
 
@@ -90,10 +149,10 @@ Poza podstawami dodaj to, czego potrzebuje twój system:
 
 ## AI walki: umysły, temperamenty i kto prowadzi przeciwników
 
-Engine prowadzi każdego przeciwnika i towarzysza AI, którego nie kontroluje nikt inny, bez wywołania modelu w każdej turze. Jest niezależny od zestawu zasad: testowaliśmy go na konwersjach Storyteller, Exalted, systemów klasycznych, Call of Cthulhu, GURPS i Genesys, a także 5e. Działa bez żadnego z poniższych kluczy; sprawiają one, że każde stworzenie walczy na swój sposób. Wszystkie opisuje [Mechanika wpisów zestawu zasad](ruleset-mechanics.md), a projekt przedstawia strona [AI walki w trybie Game Mode](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md).
+Engine prowadzi każdego przeciwnika i towarzysza AI, którego nie kontroluje nikt inny, bez wywołania modelu w każdej turze. Jest niezależny od zestawu zasad: testowaliśmy go na konwersjach Storyteller, Exalted, systemów klasycznych, Call of Cthulhu, GURPS i Genesys, a także 5e. Działa bez żadnego z poniższych kluczy; sprawiają one, że każde stworzenie walczy na swój sposób. Wszystkie opisuje [Mechanika wpisów zestawu zasad](ruleset-mechanics.md), a projekt przedstawia strona [AI walki w trybie Game mode](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md).
 
 | Klucz | Czym steruje | API |
-| --- | --- | --- |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
 | `mind` stworzenia lub poziomy `combat.minds` wyznaczane przez atrybut | Jak rozważnie walczy: `mindless`, `instinct`, `cunning`, `tactical`, `genius`. Bestie domyślnie kierują się instynktem, a konstrukty i śluzy są bezmyślne | 1.761 |
 | `behavior.temperament` | Jak walczy: reckless, cautious, opportunistic, protective, supportive, disciplined, cowardly, patient, methodical, coordinated | 1.763 |
 | Temperamenty przypisywane tylko przez fabułę | `fanatical` (nigdy się nie załamuje), `arrogant` (powstrzymuje się, wzbija się w powietrze, gdy jest legendarny i przegrywa), `territorial`, `cruel`, `honourable` (oferuje drużynie **Surrender** (poddanie się)), `hungry` (odciąga ofiarę). Nigdy nie są przydzielane losowo | Od 1.778 do 1.784 |
@@ -107,26 +166,25 @@ Engine prowadzi każdego przeciwnika i towarzysza AI, którego nie kontroluje ni
 
 **Do walk na planszy AI potrzebuje** `combat.distance`, ruchu (`combat.economy.movement` lub `speed` stworzenia), `range` przy atakach dystansowych i wierszach broni oraz `area` przy wszystkim, co uderza w strefę. Bez zasięgu pistolet działa tylko na wyciągnięcie ręki. Bez obszarów AI nigdy się nie rozprasza.
 
-**Systemy narracyjne.** Domyślnie Engine prowadzi zwykłych wrogów, a mistrz gry prowadzi bossów. W systemie, w którym przeciwników opisuje fikcja, a nie obrażenia (Fate, Blades, Trophy, Lasers & Feelings), `gm.opposition: "game-master"` pozwala modelowi prowadzić każdego przeciwnika zgodnie z jego charakterem. Działa to tylko wtedy, gdy gracz włączy podczas konfiguracji **GM directs bosses** (mistrz gry prowadzi bossów), ponieważ jest to jego zgoda na wywołania modelu podczas walk.
+**Systemy narracyjne.** Domyślnie Engine prowadzi zwykłych wrogów, a mistrz gry prowadzi bossów. W systemie, w którym przeciwników opisuje fikcja, a nie obrażenia (Fate, Blades, Trophy, Lasers & Feelings), `gm.opposition: "game-master"` pozwala modelowi prowadzić każdego przeciwnika zgodnie z jego charakterem. Działa to tylko w grze skonfigurowanej z włączonym **GM directs bosses** (mistrz gry kieruje bossami), co jest ustawieniem domyślnym, ponieważ jest to zgoda gracza na wywołania modelu podczas walk.
 
-**Bez bloku walki** twoje gry nadal otrzymują morale w walkach Turn-Based i Tactical: każdy wróg niebędący bossem ani bezmyślnym stworzeniem otrzymuje wynik od 2 do 12 na podstawie umysłu i temperamentu, a inteligentni wrogowie mogą się poddać. Osoba tworząca starcie może oznaczyć `leader` danej strony.
+**Bez bloku walki** twoje gry nadal otrzymują morale w walkach Turn-based i Tactical: każdy wróg niebędący bossem ani bezmyślnym stworzeniem otrzymuje wynik od 2 do 12 na podstawie umysłu i temperamentu, a inteligentni wrogowie mogą się poddać. Osoba tworząca starcie może oznaczyć `leader` danej strony.
 
 **Temperament drużyny.** Każdy członek drużyny otrzymuje temperament na podstawie pola **Description** (opis) na początku gry i zmienia się on tylko z powodów fabularnych podczas przeglądu na koniec sesji. Towarzysze AI walczą zgodnie z nim. Zestaw zasad go nie ustala, ale twój tekst mistrza gry może się do niego odwoływać.
 
 <a id="layers-overlays-and-migrations"></a>
-
 ## Warstwy, nakładki i migracje
 
 Trzy mechanizmy zmieniają zestaw zasad bez tworzenia jego osobnej odmiany. Użyj warstwy dla wariantu wybieranego przez gracza, nakładki dla treści należących do jednej przygody, a migracji, gdy zmieniasz strukturę arkusza.
 
-**Warstwy** (`layers`, do 12) to przełączniki w kreatorze **New Game** (nowa gra), ustalane na cały czas trwania danej gry. Warstwa może tylko zawężać zakres lub dodawać tekst, nigdy dodawać zasad:
+**Warstwy** (`layers`, do 12) to przełączniki w kreatorze **New game** (nowa gra), ustalane na cały czas trwania danej gry. Warstwa może tylko zawężać lub zastępować to, co ma twój zestaw zasad, albo dodawać tekst, nigdy dodawać zasad:
 
 - dopisywać wskazówki mistrza gry (`gm.guidance`, `gm.worldGuidance`; 4,000 znaków na warstwę);
 - usuwać wartości z pola wyliczeniowego, zastępować drabinę trudności lub ukrywać wpisy katalogu przez zadeklarowany filtr;
 - usuwać monety (1.64), usuwać sprzedawców na targach, oznaczać przedmioty jako niesprzedawane lub zamieniać tabele łupów (1.813);
 - deklarować `conflicts` z innymi warstwami.
 
-Warstwa nie może dodać pola, wartości, umiejętności, puli, odpoczynku, sprzedawcy ani tabeli łupów, zmienić rodzaju rozstrzygania ani dotknąć liczb walki. Postacie zachowują wszystko, co usuwa warstwa. Warstwa **Low magic** (mało magii) z SRD to dobry wzór: zaklęcia ograniczone do 5. poziomu, przedmioty powyżej niepospolitych są rzadsze i zwykle nie są sprzedawane, stworzenia związane z potężną magią nie trafiają do losowych starć, a wskazówki świata proszą mistrza gry o wyjaśnienie, dlaczego magia jest rzadka. Inni autorzy mogą ją kopiować. Warstwy pisane dla cudzego zestawu zasad nie są jeszcze obsługiwane.
+Warstwa nie może dodać pola, wartości, umiejętności, puli, odpoczynku, sprzedawcy ani tabeli łupów, zmienić rodzaju rozstrzygania ani dotknąć liczb walki. Postacie zachowują wszystko, co usuwa warstwa. Warstwa **Low magic** (mało magii) z SRD to dobry wzór: zaklęcia ograniczone do 5. poziomu, magiczne przedmioty rzadko się znajduje i nigdy nie są sprzedawane w sklepach, stworzenia związane z potężną magią nie trafiają do losowych starć, a wskazówki świata proszą mistrza gry o wyjaśnienie, dlaczego magia jest rzadka. Inni autorzy mogą ją kopiować. Warstwy pisane dla cudzego zestawu zasad nie są jeszcze obsługiwane.
 
 **Nakładki** (1.355) pozwalają pakietowi map Experience dodawać do twojego zestawu zasad stworzenia, stany, stany arkusza, przedmioty i tory (1.367), dopóki to Experience jest aktywne. Potwory i łupy charakterystyczne dla przygody trzymaj w nakładce, a nie w bazowym zestawie zasad. Nakładka, która ponownie wykorzystuje jeden z twoich identyfikatorów lub nie pasuje, jest odrzucana w całości, co stanowi kolejny powód, aby utrzymywać stałe identyfikatory. Dokumentacja: [nakładki zestawu zasad](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/optional-agent-packages.md#capability-api-1355-ruleset-overlays).
 
@@ -172,7 +230,7 @@ Jeśli twój system jest wariantem d20, rozważ korzystanie z jego katalogów pr
 Przekonwertowaliśmy do tego formatu 16 systemów ze zbioru społeczności, od gier fabularnych o prostych zasadach po Rolemaster. Najważniejsza lekcja: zestaw zasad jest tutaj egzekwowany, a nie sugerowany. Engine wykonuje każdy test i stosuje każdą zmianę arkusza, więc wszystko, co pozostawisz na zasadzie "mistrz gry się tym zajmie", rzeczywiście nie jest obsługiwane. Wcześnie zdecyduj, za co odpowiada Engine, a co mistrz gry opisuje w narracji.
 
 | Rodzina systemów | Przykłady | Rozstrzyganie | Klucze, które umożliwiły konwersję | Pozostawione mistrzowi gry |
-| --- | --- | --- | --- | --- |
+| ------------------ | ----------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | Rozbudowane systemy d20 i d% | 5e, Pathfinder 2e, Rolemaster | `dice-sum` | Przedziały wyników dla stopni sukcesu; `openEnded` i `unmodified` dla Rolemaster; `gmReference` dla dużych tabel | Niełączące się typy premii w Pathfinder; tabele trafień krytycznych Rolemaster wykraczające poza przedziały |
 | Klasyczne | OSE | `dice-sum` | `resolution.overrides` dla umiejętności złodzieja (d100) i X-in-6 (d6); morale 2d6 | Inicjatywa stron (rozgrywana jako indywidualna) |
 | Rzut poniżej progu | Call of Cthulhu 7e, GURPS Lite | `roll-against` | `against`, kości premii i kary `tens`, ścianki krytyczne, przedziały trudne i ekstremalne | Przeciwstawne Dodge, Fight Back, Parry; miejsca trafień w GURPS |
@@ -193,17 +251,16 @@ Przekonwertowaliśmy do tego formatu 16 systemów ze zbioru społeczności, od g
 7. **Gdy Engine rzeczywiście nie ma danej mechaniki**, pozostaw ją mistrzowi gry w `gmReference` i zgłoś prośbę o funkcję z w pełni rozpisanymi przykładami. Wiele funkcji opisanych na tej stronie (przedziały wyników, `dice-highest`, `roll-against`, walki na symbolach, zegary, arkusze drużyny) istnieje dlatego, że poproszono o nie podczas konwersji.
 
 <a id="versioning-testing-and-publishing"></a>
-
 ## Wersjonowanie, testowanie i publikowanie
 
-**Znaczenie mają dwa numery wersji.** `version` twojego zestawu zasad to liczba całkowita zwiększana przy każdej publikacji zmian. Zainstalowana wersja nigdy nie jest nadpisywana, a każda gra pozostaje związana z dokładną wersją, na której ją utworzono, więc trwająca kampania nigdy nie zmienia swoich obliczeń. Wersja **Capability API** określa, jakich funkcji Engine potrzebuje twój plik. Manifest pakietu deklaruje `schemaVersion: 2` i `capabilityApi: { "major": 1, "minor": N }`, gdzie N jest najwyższą wersją podrzędną spośród wszystkich używanych kluczy, więc starszy Engine nigdy nie otrzymuje oferty twojego zestawu zasad. Zestawy zasad z oficjalnego katalogu wymagają co najmniej 1.374. Zwykły importowany plik nie potrzebuje żadnej deklaracji, ponieważ sprawdza go odczytujący go Engine.
+**Znaczenie mają dwa numery wersji.** `version` twojego zestawu zasad to liczba całkowita zwiększana przy każdej publikacji zmian. Zainstalowana wersja nigdy nie jest nadpisywana. Gra z zaimportowanym zestawem zasad pozostaje przy swojej wersji, dopóki gracz nie wybierze **Update this game** (zaktualizuj tę grę) w zakładce Journal, więc import nigdy nie zmienia obliczeń trwającej kampanii. Gra z zestawem zasad z oficjalnego katalogu zawsze używa najnowszej zainstalowanej wersji. Wersja **Capability API** określa, jakich funkcji Engine potrzebuje twój plik. Manifest pakietu deklaruje `schemaVersion: 2` i `capabilityApi: { "major": 1, "minor": N }`, gdzie N jest najwyższą wersją podrzędną spośród wszystkich używanych kluczy, więc starszy Engine nigdy nie otrzymuje oferty twojego zestawu zasad. Zestawy zasad z oficjalnego katalogu wymagają co najmniej 1.374. Zwykły importowany plik nie potrzebuje żadnej deklaracji, ponieważ sprawdza go odczytujący go Engine.
 
 **Cykl pracy nad szkicem** (edytuj, zwiększ `version`, zaimportuj, rozpocznij nową grę) opisuje sekcja [Zmiana już zaimportowanego zestawu zasad](writing-rulesets.md#change-a-ruleset-you-already-imported). Zwiększ `sheet.version`, gdy zmienia się struktura arkusza, i napisz migrację, gdy przenoszone są wartości.
 
 **Testowanie.**
 
 - Używaj linii `$schema`, aby edytor wyłapywał literówki i niewłaściwe typy podczas pisania.
-- Zaimportuj plik (zobacz [Wypróbuj zestaw zasad](writing-rulesets.md#try-your-ruleset)). Przegląd wymienia każdy problem wraz ze ścieżką, zanim cokolwiek zostanie zapisane, w tym nazwy, które na nic nie wskazują.
+- Zaimportuj plik (zobacz [Wypróbuj zestaw zasad](writing-rulesets.md#try-your-ruleset)). Zanim cokolwiek zostanie zapisane, import wskazuje pierwsze trzy problemy wraz ze ścieżkami, w tym nazwy, które na nic nie wskazują.
 - Wykonaj kilka testów każdego zadeklarowanego rodzaju, w tym nadpisania, wydawanie zasobów i każdy przedział wyników. Dziennik pokazuje rzeczywiste obliczenia.
 - Jeśli masz blok `combat`, rozegraj walki w każdym dozwolonym przez niego stylu (zobacz `combat.styles`), z towarzyszami AI, przeciw stworzeniom o każdym umyśle. Obserwuj zastoje (nikt nie może do nikogo dotrzeć), rażenie sojuszników obszarami i wrogów, którzy nigdy nie używają swoich najlepszych akcji.
 - Włącz i wyłącz każdą warstwę oraz zmień język Engine, jeśli udostępniasz tłumaczenia.
@@ -225,7 +282,7 @@ Przekonwertowaliśmy do tego formatu 16 systemów ze zbioru społeczności, od g
 
 ## Powiązane przewodniki
 
-- [Pisanie zestawów zasad Game Mode](writing-rulesets.md)
-- [Architektura trybu Game Mode](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-mode-architecture.md), do zmieniania kodu zasad Engine
-- [AI walki w trybie Game Mode](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md)
-- [Game Mode: gra z zestawem zasad](../game/rulesets.md)
+- [Pisanie zestawów zasad Game mode](writing-rulesets.md)
+- [Architektura trybu Game mode](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-mode-architecture.md), do zmieniania kodu zasad Engine
+- [AI walki w trybie Game mode](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md)
+- [Game mode: gra z zestawem zasad](../game/rulesets.md)

@@ -78,7 +78,7 @@ Marinara 直接在 iPhone 上运行时，有些功能不可用。
 | --- | --- |
 | 内置模型、本地语音转文字和内置语音 | 使用在线服务的账号。 |
 | Claude、ChatGPT 和 Grok 订阅 | 使用 API 密钥。这些订阅需要电脑上的程序。 |
-| 没有手机版的智能体，例如 Calls、Noodle 和 Slurp | 在 **资料库 → 智能体** 里查找。它们会标有 **No phone version yet**(暂无手机版)。 |
+| 没有手机版的智能体，例如 Calls、Noodle 和 Slurp | 在 **Agent organizer**(智能体管理器) 里查看。它们会标有 **No phone version yet**(暂无手机版)。 |
 | 在 Marinara 里下载角色卡和世界书 | 在 Safari 里下载文件，然后[导入它](../characters/import-export.md#importing-a-character)。 |
 | 制作立绘、去除背景和编辑图片 | 在电脑上做。 |
 | 导入整个 SillyTavern 文件夹 | 逐个导入角色、聊天、预设和世界书。 |
@@ -90,9 +90,9 @@ Marinara 直接在 iPhone 上运行时，有些功能不可用。
 
 应用显示的是另一台设备上的 Marinara 时，实际工作由那台设备完成。这时只有独立窗口不可用。
 
-当 Marinara 直接在 iPhone 上运行时，可以在 **设置 → 高级 → 后台请求** 中关闭两项后台下载。**Marinara 通知** 每小时下载一次[维护者发布的警告](../CONFIGURATION.md#marinara-notices)，例如有关安全问题的警告。**后台刷新模型列表** 每天下载一次[你的在线服务的模型列表](../CONFIGURATION.md#background-model-list-refresh)。打开或关闭第二项后，请关闭应用再重新打开。
+Marinara 直接在 iPhone 上运行时，你可以在 **Settings → Advanced → Background requests**(设置 → 高级 → 后台请求) 中关闭两项后台下载。**Marinara notices**(Marinara 通知) 每小时下载一次[维护者发出的警告](../CONFIGURATION.md#marinara-notices)，例如有关安全问题的警告。**Background model list refresh**(后台刷新模型列表) 每天下载一次[你的在线服务的模型列表](../CONFIGURATION.md#background-model-list-refresh)。打开或关闭第二项后，请关闭应用并重新打开。
 
-Marinara 直接在 iPhone 上运行时，在你的聊天发往某个 AI 服务之前，会就这个服务询问一次。问题是 **Send your chats to …?**(把你的聊天发送给…?)，其中带有服务的名称。同意就点击 **Allow**(允许)。如果点击 **Not now**(暂不)，就不会向那里发送任何内容。要更改你的回答，请打开 **Connections**(连接)，点击账号上的 **⋯**，选择 **Edit account**(编辑账号)，然后查看 **What this phone sends**(这部手机发送的内容)。对于家庭网络里的模型，不会询问。第一次用 Google Translate 或 DeepL 翻译消息时，也会出现同样的问题。这个回答可在 **聊天设置** 的 **翻译** 下更改。
+Marinara 直接在 iPhone 上运行时，在你的聊天发往某个 AI 服务之前，会就这个服务询问一次。例如，问题会是 **Send your chats to …?**(把你的聊天发送给…?)，其中带有服务的名称。同意就点击 **Allow**(允许)。如果点击 **Not now**(暂不)，就不会向那里发送任何内容。要更改你的回答，请打开 **Connections**(连接)，点击账号上的 **⋯**，选择 **Edit account**(编辑账号)，然后查看 **What this phone sends**(这部手机发送的内容)。对于家庭网络里的模型，不会询问。第一次用 Google Translate 或 DeepL 翻译消息时，也会出现同样的问题。这个回答可以在 **Chat settings**(聊天设置) 的 **Translation**(翻译) 中更改。你自己设置的其他服务，例如 [Discord 镜像](../integrations/discord-mirror.md)或自定义工具的 webhook，不会有这个询问。
 
 ### 播放 YouTube 音乐
 
@@ -102,7 +102,7 @@ YouTube 的 Cookie 不会保存在 iPhone 上。停止音乐、选择其他音�
 
 ### 更换应用图标
 
-此设置需要 iOS 16.4 或 iPadOS 16.4 或更高版本。打开 **设置 → 外观 → 主题**，在 **应用图标** 下选择一个。主屏幕会立即显示它，iOS 会弹出一条消息告诉你图标已更换。见 [App icon](../appearance/appearance-settings.md#app-icon)。
+此设置需要 iOS 16.4 或 iPadOS 16.4 或更高版本。打开 **Settings → Appearance → App style**，在 **App icon**(应用图标) 下选一个。主屏幕会立即显示它，iOS 会弹出一条消息告诉你图标已更换。见 [App icon](../appearance/appearance-settings.md#app-icon)。
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -118,7 +118,7 @@ Marinara 写回复时，你可以使用其他应用，也可以锁定 iPhone。�
 要在回复写好时收到通知：
 
 1. 打开 **Settings → General → Notifications**。
-2. 在 **System notifications** 下，在 **此应用** 一列开启 **Generation completions**。iOS 会询问是否允许应用向你发送通知。
+2. 在 **System notifications**(系统通知) 下，在 **This app**(此应用) 一列开启 **Generation completions**(生成完成)。iOS 会询问是否允许应用向你发送通知。
 3. 点击 **Allow**(允许)。
 
 通知会显示是谁写的，以及“Open Marinara to read it.”（打开 Marinara 查看）这句话。点击通知即可打开应用。如果当时没有允许通知，之后仍可在 iPhone 设置的 **Notifications**(通知) 里为 Marinara Engine 开启通知。
@@ -135,6 +135,25 @@ Marinara 写回复时，你可以使用其他应用，也可以锁定 iPhone。�
 
 如果应用显示的是另一台设备上的 Marinara，也要更新那台设备上的 Marinara。见[升级 Marinara Engine](../UPGRADING.md)。
 
+<a id="try-a-pre-release-version"></a>
+
+## 试用预发布版本
+
+发布通道就是应用运行的 Marinara 版本。App Store 中的应用在 Apple 批准后会跟随 **Latest Stable**。在 iPhone 上，其他通道以 TestFlight 构建的形式提供，因为 App Store 应用不能下载自己的新版本。TestFlight 是 Apple 用来在应用上架 App Store 之前进行测试的应用。
+
+| 通道 | 说明 | 加入 |
+| --- | --- | --- |
+| **Staging/UAT** | 正在测试的下一个版本 | [TestFlight 上的 Staging/UAT](https://testflight.apple.com/join/j5NWcw7e) |
+| **ui/kolacheee** | 布局和设计不同的版本。它每天获取 **Staging/UAT** 的更改，另外还有自己的更改。 | [TestFlight 上的 ui/kolacheee](https://testflight.apple.com/join/dQFpkG5g) |
+
+1. 从 App Store 安装 **TestFlight**。
+2. 在 iPhone 上打开你想要的通道的链接，然后点按 **Accept**(接受)。
+3. 在 TestFlight 中点按 **Install**(安装)。TestFlight 构建会替换你现有的应用，你的数据会保留。
+
+只加入一个通道。如果加入两个，TestFlight 会安装较新的那个构建。要查看你在使用哪个通道，请打开 **Settings → Advanced → App Version**(设置 → 高级 → 服务器与更新)，找到 **Release Channel**(发布通道)。要回到 **Latest Stable**，请在 Marinara Engine 上架 App Store 后从那里安装。
+
+> **警告：** 通道可能会以 App Store 版本无法打开的更新存储格式保存你的数据。加入之前，请[给数据留一份副本](#keep-a-copy-of-your-data)。
+
 <a id="keep-a-copy-of-your-data"></a>
 
 ## 给数据留一份副本
@@ -143,7 +162,7 @@ Marinara 写回复时，你可以使用其他应用，也可以锁定 iPhone。�
 
 iPhone 自带的备份，无论是在 iCloud 里还是在电脑上，都包含你的数据。要保留一份可以自己打开和移动的副本：
 
-1. 打开 **设置 → 数据 → 备份与恢复**。
+1. 打开 **Settings → Data → Backup & restore**(设置 → 数据 → 备份与恢复)。
 2. 点击 **Download backup**(下载备份)。ZIP 文件准备好后，iOS 会询问保存到哪里。
 3. 在“文件”里选择一个文件夹，例如 iCloud Drive 里的文件夹，然后保存文件。如果取消，就不会保存任何内容。
 
@@ -153,10 +172,10 @@ iPhone 自带的备份，无论是在 iCloud 里还是在电脑上，都包含�
 
 ### 换新 iPhone
 
-iPhone 到 iPhone 的传输和整个 iPhone 的备份也会带上你的数据。先用 **下载备份** 做一份备份，并保留旧 iPhone，直到在新 iPhone 上看到你的聊天。在新 iPhone 上，有两样东西可能需要你处理：
+iPhone 到 iPhone 的传输和整个 iPhone 的备份也会带上你的数据。请先用 **Download backup** 做一份备份，并留着旧 iPhone，直到你在新 iPhone 上看到自己的聊天。在新 iPhone 上，有两样东西可能需要你处理：
 
 - **API 密钥。** iPhone 到 iPhone 的传输和电脑上的加密备份会带上它们。iCloud 备份只会在制作它的那部 iPhone 上恢复它们。在另一部 iPhone 上，Marinara 会显示 **Some API keys are needed again**(有些 API 密钥需要重新填写)，并列出账号名称。
-- **智能体.** **资料库 → 智能体** 显示“Not downloaded on this device. Get it again to use it.”请重新下载它们。它们的数据还在。
+- **智能体。** **Agent organizer**(智能体管理器) 会显示“Not downloaded on this device. Get it again to use it.”（未下载到此设备）。请重新下载它们。它们的数据还在。
 
 <a id="move-your-data-over-from-another-marinara"></a>
 
@@ -168,7 +187,7 @@ iPhone 到 iPhone 的传输和整个 iPhone 的备份也会带上你的数据。
 
 开始之前，先在 iPhone 上腾出一些空间。导入需要的空间比备份文件本身更大。
 
-1. 在运行 Marinara 的设备上，等它完成正在进行的回复和图片。然后打开 **设置 → 数据 → 备份与恢复**，点击 **下载备份**。你会得到一个文件，文件名是 `marinara-backup-` 加上日期。在其他任何设备上，Marinara 会先要求输入管理员密钥。见[备份与恢复 Marinara](../data/backup-and-restore.md)。
+1. 在运行 Marinara 的设备上，等它完成正在进行的回复和图片。然后打开 **Settings → Data → Backup & restore**，点击 **Download backup**。你会得到一个文件，文件名是 `marinara-backup-` 加上日期。在其他任何设备上，Marinara 会先要求输入管理员密钥。见[备份与恢复 Marinara](../data/backup-and-restore.md)。
 2. 把文件放到 iPhone 的“文件”应用能看到的地方，例如 iCloud Drive。
 3. 打开应用，点击 **Start Marinara Engine**。进入 **Settings → Data → Backup & restore**，点击 **Import profile (JSON/ZIP)**(导入资料（JSON/ZIP）)，然后选择这个文件。应用会列出它找到的内容。点击 **Import**(导入)，等待 **Profile import complete with warnings**(资料导入完成，但有警告) 出现。警告会列出哪些内容导入后处于关闭状态。
 4. 重新填写 API 密钥，开启你想用的内容，并重新安装智能体。
@@ -178,7 +197,7 @@ iPhone 到 iPhone 的传输和整个 iPhone 的备份也会带上你的数据。
 
 - **应用提示 ZIP 里缺少某个素材文件。** 点击 **Cancel**(取消)，重新做一份备份。如果应用再次提到同一个文件，说明原来的 Marinara 读不了这个文件。照样导入即可，其余内容都会导入。
 - **`Import failed: ENOSPC: no space left on device`。** iPhone 存储空间满了。腾出一些空间，然后重新导入。
-- **JSON 文件太大。** 你选择的是 **导出档案** 导出的文件。请改用 **Download backup**。
+- **JSON 文件太大。** 你选的是 **Export profile**(导出档案) 生成的文件。请改用 **Download backup**。
 
 ### 会导入的内容
 

@@ -1,6 +1,6 @@
 # World Maps : installation, création et déplacements
 
-World Maps donne à ton histoire une carte de lieux qui peuvent s'emboîter les uns dans les autres, par exemple une côte, une ville, un quartier et une auberge. Cela fonctionne dans les chats Roleplay et Game. Marinara sait toujours où se trouve l'équipe, et l'IA s'en sert pour rester cohérente. Pour l'essayer : installe **World Maps** depuis **Library → Agents** (Bibliothèque → Agents), redémarre, puis suis le [Démarrage rapide](#quick-start).
+World Maps donne à ton histoire une carte de lieux qui peuvent s'emboîter les uns dans les autres, par exemple une côte, une ville, un quartier et une auberge. Cela fonctionne dans les chats Roleplay et Game. Marinara sait toujours où se trouve l'équipe, et l'IA s'en sert pour rester cohérente. Pour l'essayer : installe **World Maps** dans **Agent organizer** (organisateur d'agents), redémarre, puis suis le [Démarrage rapide](#quick-start).
 
 Au lieu d'un seul lieu en texte libre, le monde est un ensemble de lieux imbriqués :
 
@@ -15,17 +15,17 @@ The Shattered Coast
 
 Marinara conserve dans cette hiérarchie un lieu actuel qui fait autorité. Le fil d'Ariane du moment, les détails exacts du lieu, les destinations proches et le lore éligible qui y est rattaché peuvent servir de contexte à la réponse suivante. Maps peut aussi suivre un déplacement explicite ou une découverte établis par le dernier message de l'utilisateur. La narration visible de l'IA peut en décrire le résultat, mais elle ne peut ni déplacer la carte ni inventer des lieux toute seule.
 
-Les cartes peuvent être indépendantes dans chaque chat, ou reliées à un même monde partagé appartenant à la connexion. Les modèles créent des copies indépendantes que tu peux modifier séparément. Un monde partagé conserve au contraire une seule hiérarchie canonique et un seul jeu d'illustrations, tandis que chaque chat relié garde son lieu actuel, son historique de déplacements, ses instantanés et ses liaisons avec Game.
+Les cartes peuvent être indépendantes dans chaque chat, ou reliées à un même monde partagé appartenant au compte. Les modèles créent des copies indépendantes que tu peux modifier séparément. Un monde partagé conserve au contraire une seule hiérarchie canonique et un seul jeu d'illustrations, tandis que chaque chat relié garde son lieu actuel, son historique de déplacements, ses instantanés et ses liaisons avec Game.
 
 ## Ce que propose la fonctionnalité
 
 World Maps t'apporte :
 
 - des régions, agglomérations, lieux, bâtiments, étages et pièces imbriqués, avec des fils d'Ariane et un lieu d'histoire actuel qui fait autorité ;
-- des vues en liste, en carte positionnée ou en couches ordonnées, des déplacements parent/enfant et des liens directs ;
-- des voyages vers tout lieu relié, une étape par tour ou l'itinéraire entier en un seul tour ;
+- des vues en liste, en carte positionnée et en couches ordonnées, les déplacements parent/enfant et les liens directs ;
+- les voyages vers n'importe quel lieu connecté, une étape par tour ou tout l'itinéraire en un seul tour ;
 - des déplacements et des découvertes validés, établis par ton dernier message ;
-- des modèles valables pour toute la connexion et des mondes partagés que tu peux relier à plusieurs chats Roleplay et Game, ainsi que des brouillons par chat, avec revue ;
+- des modèles valables pour tout le compte et des mondes partagés que tu peux relier à plusieurs chats Roleplay et Game, ainsi que des brouillons par chat, avec revue ;
 - des brouillons et extensions de carte assistés par l'IA, des descriptions publiques, une mémoire privée pour le modèle et du lore attaché au lieu exact ;
 - l'import et l'export portables, avec en option le lore lié et les illustrations ;
 - des images de référence et des arrière-plans pour les lieux, et une génération par lots, avec revue, des illustrations manquantes ;
@@ -35,10 +35,10 @@ Les destinations disponibles font partie du contexte du modèle. Quand les choix
 
 ## Choisir la bonne relation de carte
 
-La bibliothèque contient deux ressources réutilisables appartenant à la connexion, tandis que chaque chat garde son propre lieu et son propre historique à l'exécution. World Maps distingue les ressources par un identifiant interne, pas par leur nom. Quand une ressource tout juste enregistrée porterait le même nom qu'une autre, World Maps ajoute **(copy)** ou un numéro.
+La bibliothèque contient deux ressources réutilisables appartenant au compte, tandis que chaque chat garde son propre lieu et son propre historique à l'exécution. World Maps distingue les ressources par un identifiant interne, pas par leur nom. Quand une ressource tout juste enregistrée porterait le même nom qu'une autre, World Maps ajoute **(copy)** ou un numéro.
 
 | Ressource ou état                     | Appartient à                          | À choisir quand                                                                                     | Ce que les modifications ultérieures touchent                     |
-| --- | --- | --- | --- |
+| ------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | **Carte de chat indépendante**        | Un seul chat Roleplay ou Game         | Cette histoire doit avoir son propre monde                                                          | Ce chat uniquement                                                 |
 | **Modèle indépendant**                | Ton compte                            | Tu veux un point de départ réutilisable                                                             | Les nouvelles copies seulement ; les chats existants ne changent pas |
 | **Monde partagé canonique**           | Ton compte                            | Plusieurs chats doivent lire une même hiérarchie entretenue                                         | La définition partagée que lisent les chats reliés                 |
@@ -51,28 +51,28 @@ Copier n'est pas relier. Les commandes **Use template** (utiliser un modèle), *
 
 ## Démarrage rapide
 
-1. Ouvre **Library → Agents**, trouve **World Maps** dans l'onglet **Tous** et clique sur **Get** (obtenir). Redémarre Marinara quand l'application te le demande, car le package contient du code serveur.
+1. Ouvre **Agents**, clique sur **Agent organizer** et installe **World Maps**. Redémarre Marinara quand l'application te le demande, car le package contient du code serveur.
 2. Ouvre un chat Roleplay ou Game.
-3. Ouvre **Agents → World Maps** (ou le globe World Maps si ta version de Marinara Engine en a un) et active-le pour le chat. Tu peux aussi l'activer dans **Réglages du chat → Agents** (réglages du chat → agents).
+3. Ouvre **Agents → World Maps** et active-le pour le chat. Tu peux aussi l'activer dans **Chat settings → Agents** (réglages du chat → agents).
 4. Crée la carte avec **Use template**, **Create with AI** (créer avec l'IA) ou **Build manually** (construire à la main). Les chats existants peuvent aussi importer un fichier de carte.
 5. Vérifie la hiérarchie de travail, choisis un lieu de départ, active **Enabled** (activé) et clique sur **Save** (enregistrer).
-6. Ouvre la **Story map** (carte de l'histoire) pendant le chat. Sélectionne un lieu, choisis **Step by step** (étape par étape) ou **Travel now** (voyager maintenant), puis envoie ton prochain message. Tu peux aussi indiquer le déplacement de l'équipe dans ton message pour que Maps puisse valider et appliquer l'arrivée.
+6. Ouvre la **Story map** (carte de l'histoire) pendant le chat. Sélectionne un lieu, choisis **Step by step** (étape par étape) ou **Travel now** (voyager maintenant), puis envoie ton message suivant. Tu peux aussi indiquer le déplacement de l'équipe dans ton message pour que Maps puisse valider et appliquer l'arrivée.
 7. Facultatif : attribue des illustrations de la galerie aux lieux, ou utilise **Location artwork** (illustrations de lieu) pour vérifier et générer les images manquantes.
 
 Appliquer un modèle, un brouillon d'IA ou un fichier importé ne change que la copie de travail de l'éditeur. Cela n'a aucun effet sur les réponses tant que la hiérarchie n'est pas activée et enregistrée.
 
-Si ça n'a pas marché, voir [World Maps n'apparaît pas dans Réglages du chat](#world-maps-is-missing-from-chat-settings).
+Si ça n'a pas marché, voir [World Maps n'apparaît pas dans Chat settings](#world-maps-is-missing-from-chat-settings).
 
 ## Installer et activer le package
 
-La page World Maps affiche la version installée et son état de disponibilité, la bibliothèque de cartes du monde de la connexion, le chat qu'elle cible et l'état de la carte de ce chat. Installer le package le rend disponible. Cela ne l'active pas dans tous les chats.
+La page World Maps affiche la version installée et son état de disponibilité, la bibliothèque de cartes du monde du compte, le chat qu'elle cible et l'état de la carte de ce chat. Installer le package le rend disponible. Cela ne l'active pas dans tous les chats.
 
 ### Roleplay
 
-1. Ouvre le chat Roleplay et clique sur **Réglages du chat**.
-2. Active **Activer les agents**.
-3. Sous **Outils d'aventure**, active **World Maps**.
-4. Ouvre **Edit world map** (modifier la carte du monde) ou la **World map library** (bibliothèque de cartes du monde). Sur les versions de Marinara Engine compatibles, le globe de la barre supérieure sur ordinateur ouvre la même bibliothèque. Sur mobile, sers-toi du globe dans le panneau latéral Chats.
+1. Ouvre le chat Roleplay et clique sur **Chat settings**.
+2. Active **Enable agents** (activer les agents).
+3. Sous **Tracker agents** (agents de suivi), active **World Maps**.
+4. Ouvre **Edit world map** (modifier la carte du monde) ou la **World map library** (bibliothèque de cartes du monde).
 
 La bibliothèque se comporte de la même façon, où que tu l'ouvres. Utilise **Add to chat** pour obtenir une copie de modèle indépendante, ou **Link to chat** pour un monde partagé durable.
 
@@ -86,12 +86,12 @@ Pendant la configuration de Game, choisis World Maps, puis sélectionne l'une de
 
 Après avoir choisi **Use template**, le sélecteur affiche d'abord **Shared worlds** (mondes partagés), puis **Independent templates** (modèles indépendants) :
 
-- **Use shared world** relie la nouvelle partie Game à ce monde canonique appartenant à la connexion. La partie Game garde malgré tout son propre lieu actuel, son historique, ses instantanés, ses liaisons et ses découvertes non publiées.
-- **Use template** crée une copie de travail appartenant à la partie Game, pour que tu la vérifies. Elle ne modifie jamais le modèle de la connexion.
+- **Use shared world** relie la nouvelle partie Game à ce monde canonique appartenant au compte. La partie Game garde malgré tout son propre lieu actuel, son historique, ses instantanés, ses liaisons et ses découvertes non publiées.
+- **Use template** crée une copie de travail appartenant à la partie Game, pour que tu la vérifies. Elle ne modifie jamais le modèle du compte.
 
 Les lieux de la ressource sélectionnée deviennent le monde de départ hiérarchique. Aucune carte de Game classique de repli ne vient prendre sa place.
 
-Tu peux aussi ajouter World Maps plus tard à une partie Game existante depuis **Réglages du chat → Agents**.
+Tu peux aussi ajouter World Maps plus tard à une partie Game existante depuis **Chat settings → Agents**.
 
 ## Créer et réutiliser des modèles de carte
 
@@ -101,7 +101,7 @@ Depuis la bibliothèque, tu peux créer un modèle à la main ou avec **Create w
 
 Chaque utilisation crée une copie de travail indépendante. Les modifications apportées ensuite au modèle ne changent rien aux chats qui l'ont déjà copié, et les modifications faites dans un chat ne changent pas le modèle.
 
-Les modèles conservent des références vers les illustrations de la galerie globale, valables pour toute la connexion. Quand tu utilises **Save as template** (enregistrer comme modèle) depuis un chat, Maps fait passer dans la galerie globale les illustrations du chat référencées, et réutilise une image partagée identique quand il en existe une. Seules les illustrations sont partagées. Chaque carte appliquée reste une copie indépendante.
+Les modèles conservent des références vers les illustrations de la galerie globale, valables pour tout le compte. Quand tu utilises **Save as template** (enregistrer comme modèle) depuis un chat, Maps fait passer dans la galerie globale les illustrations du chat référencées, et réutilise une image partagée identique quand il en existe une. Seules les illustrations sont partagées. Chaque carte appliquée reste une copie indépendante.
 
 ## Relier plusieurs chats à un même monde partagé
 
@@ -148,7 +148,7 @@ Chaque lieu peut avoir :
 - un type Region, Settlement, Place, Building, Floor ou Room ;
 - un nom et une icône ;
 - une description publique et une mémoire privée pour le modèle ;
-- un résumé de ce dont le modèle doit avoir conscience, enregistré avec la carte mais non envoyé au modèle (voir [Quels textes de lieu le modèle lit](#which-location-text-the-model-reads)) ;
+- un résumé de connaissance, enregistré avec la carte mais pas envoyé au modèle (voir [Les textes de lieu que lit le modèle](#which-location-text-the-model-reads)) ;
 - des liens vers des entrées de lorebook attachées au lieu exact ;
 - des liens directs à sens unique ou à double sens vers d'autres lieux ;
 - une présentation des enfants en List, Map ou Layers ;
@@ -178,14 +178,14 @@ Le constructeur ne lit pas l'historique des tours. Ajoute tout ce qui manque dan
 Choisis une taille :
 
 | Taille     | Résultat approximatif |
-| --- | --- |
+| ---------- | --------------------- |
 | **Small**  | 8 lieux               |
 | **Medium** | 16 lieux              |
 | **Large**  | 28 lieux              |
 
 La génération produit un brouillon, pas une carte enregistrée. Cherche dans l'aperçu complet ou déplie-le, sélectionne des lieux et examine leurs chemins, descriptions, mémoire privée pour le modèle et provenance du lore. Utilise **Edit prompt** (modifier le prompt), **Regenerate** (régénérer) ou **Discard draft** (abandonner le brouillon) avant de continuer.
 
-Si le modèle renvoie un JSON complet mais mal formé, World Maps fait une seule tentative de réparation qui ne porte que sur la mise en forme. La demande de réparation impose au modèle de conserver chaque lieu et chaque valeur générés en ne corrigeant que la syntaxe JSON. Une réponse incomplète n'est pas envoyée en réparation. Maps te demande plutôt d'augmenter le réglage **Max Output Tokens** (nombre maximal de tokens en sortie) de la connexion ou de choisir une taille de carte plus petite avant de réessayer.
+Si le modèle renvoie un JSON complet mais mal formé, World Maps fait une seule tentative de réparation qui ne porte que sur la mise en forme. La demande de réparation impose au modèle de conserver chaque lieu et chaque valeur générés en ne corrigeant que la syntaxe JSON. Une réponse incomplète n'est pas envoyée en réparation. Maps te demande plutôt d'augmenter le réglage **Max output tokens** (nombre maximal de tokens en sortie) de la connexion ou de choisir une taille de carte plus petite avant de réessayer.
 
 Clique sur **Continue to editor** (passer à l'éditeur) pour une nouvelle carte, ou sur **Add to working map** (ajouter à la carte de travail) pour une extension. Dès que l'historique de campagne renvoie à des identifiants de lieu, Maps protège ces références en autorisant l'extension plutôt qu'un remplacement complet par des données sans rapport.
 
@@ -209,7 +209,7 @@ Chaque génération faite avec une carte enregistrée et activée reçoit un uni
 - la mémoire privée pour le modèle du lieu actuel exact, si elle existe ;
 - les destinations accessibles en un seul déplacement ;
 - un index limité des lieux connus actifs et de leurs identifiants exacts ;
-- lors d'un tour qui utilise un voyage en attente, l'itinéraire suivi par l'équipe et les étapes restantes.
+- lors d'un tour qui utilise un voyage en attente, l'itinéraire suivi par l'équipe et les étapes qui restent.
 
 L'index des lieux connus permet à la réponse de reconnaître une arrivée ailleurs dans le monde enregistré. Les destinations proches peuvent aussi nourrir la prose ordinaire ou les choix CYOA.
 
@@ -217,17 +217,17 @@ Les noms des parents servent de repères, mais les descriptions, la mémoire pri
 
 <a id="which-location-text-the-model-reads"></a>
 
-### Quels textes de lieu le modèle lit
+### Les textes de lieu que lit le modèle
 
-Outre son nom, chaque lieu possède trois champs de description dans le panneau **Details** de l'éditeur. Seuls deux d'entre eux parviennent au modèle pendant une histoire.
+En plus de son nom, chaque lieu a trois champs de description dans le panneau **Details** de l'éditeur. Seuls deux d'entre eux parviennent au modèle pendant une histoire.
 
-| Champ | Envoyé avec les tours de Roleplay et de Game | Également utilisé par |
+| Champ | Envoyé avec les tours Roleplay et Game | Utilisé aussi par |
 | --- | --- | --- |
-| **Public description** (description publique) | Oui, pour le lieu actuel | La carte de l'histoire, les extensions par l'IA et le prompt automatique d'illustration |
-| **Private model memory** (mémoire privée pour le modèle) | Oui, pour le lieu actuel | Les extensions de ce lieu par l'IA. Seul le modèle la voit. |
-| **Awareness summary** (résumé de ce dont le modèle doit avoir conscience) | Non | Rien en dehors de l'éditeur. Les brouillons de l'IA peuvent le remplir et les exports le conservent. |
+| **Public description** (description publique) | Oui, pour le lieu actuel | La carte de l'histoire, les extensions par l'IA et le prompt d'illustration automatique |
+| **Private model memory** (mémoire privée pour le modèle) | Oui, pour le lieu actuel | Les extensions par l'IA de ce lieu. Seul le modèle la voit. |
+| **Awareness summary** (résumé de connaissance) | Non | Rien en dehors de l'éditeur. Les brouillons d'IA peuvent le remplir, et les exports le conservent. |
 
-Si **Public description** est vide, le modèle est informé qu'aucune description n'est définie. Il ne reçoit pas le résumé de ce dont il doit avoir conscience à la place. Mets tout ce que le modèle doit savoir dans **Public description** ou **Private model memory**.
+Si **Public description** est vide, le modèle apprend qu'aucune description n'est définie. Il ne reçoit pas le résumé de connaissance à la place. Place tout ce que le modèle doit savoir dans **Public description** ou **Private model memory**.
 
 La **mémoire privée pour le modèle** est une note enregistrée, réservée à l'IA, et non une mémoire qui se met à jour toute seule. Sers-t'en pour les secrets, l'ambiance, les dangers permanents, les règles locales ou les faits qui ne doivent être actifs qu'à cet endroit précis.
 
@@ -237,22 +237,22 @@ Maps déplace l'équipe de deux façons : le voyage que tu choisis sur la carte,
 
 <a id="choose-a-destination-and-how-to-travel"></a>
 
-### Choisir une destination et une façon de voyager
+### Choisir une destination et un mode de voyage
 
 Sélectionne un lieu dans la **Story map** ou dans la barre **Story location** (lieu de l'histoire), puis choisis comment l'équipe s'y rend :
 
-| Bouton | Ce qui se passe quand tu envoies ton prochain message |
+| Bouton | Ce qui se passe quand tu envoies ton message suivant |
 | --- | --- |
-| **Step by step** | L'équipe avance d'une étape sur l'itinéraire le plus court. Chaque message suivant la fait avancer d'une étape supplémentaire jusqu'à son arrivée. |
-| **Travel now** | L'équipe suit l'itinéraire entier et arrive à destination pendant ce tour. |
+| **Step by step** | L'équipe avance d'une étape sur l'itinéraire le plus court. Chaque message suivant la fait avancer d'une étape de plus, jusqu'à l'arrivée. |
+| **Travel now** | L'équipe suit tout l'itinéraire et arrive à destination pendant ce tour. |
 
 L'équipe ne se déplace pas tant que tu n'as pas envoyé de message, ce qui garde le lieu et le tour synchronisés. Le modèle reçoit l'itinéraire suivi par l'équipe pour rédiger sa réponse et, pour un voyage étape par étape, les étapes qui restent.
 
 Un itinéraire peut passer par les parents, les enfants et les liens directs disponibles. Quand la destination est à plus d'un déplacement, la carte de l'histoire liste ses étapes sous **Shortest route** (itinéraire le plus court). Quand aucun itinéraire ne relie les deux lieux, elle affiche **No available route from here**.
 
-Pendant qu'un voyage est en attente, la barre **Story location** affiche la destination et le mode de voyage, ainsi que **Next stop** (prochaine étape) pour un voyage étape par étape. Clique sur la croix à côté pour l'annuler. Choisir une autre destination demande d'abord s'il faut **Replace move** (remplacer le déplacement). Si la carte ou le lieu actuel change avant l'envoi, le voyage en attente affiche **Needs review**, et Maps ne devine pas de nouveau chemin.
+Tant qu'un voyage est en attente, la barre **Story location** affiche la destination et le mode de voyage, ainsi que la mention **Next stop** (prochaine étape) pour un voyage étape par étape. Clique sur la croix à côté pour l'annuler. Si tu choisis une autre destination, l'application te demande d'abord si tu veux **Replace move** (remplacer le déplacement). Si la carte ou le lieu actuel change avant l'envoi, le voyage en attente affiche **Needs review** (à vérifier), et Maps ne devine pas de nouveau chemin.
 
-La génération guidée, la régénération et la continuation ne créent pas de nouveau tour utilisateur : elles n'utilisent donc pas le voyage en attente. **Incarner** crée bien un message utilisateur. Un tour d'incarnation réussi déplace donc l'équipe une seule fois ; un échec du fournisseur ne déplace rien, et un déplacement périmé repasse en vérification au lieu de changer le lieu.
+La génération guidée, la régénération et la continuation ne créent pas de nouveau tour utilisateur : elles n'utilisent donc pas le voyage en attente. **Impersonate** crée bien un message utilisateur. Un tour réussi avec **Impersonate** déplace donc l'équipe une seule fois ; un échec du fournisseur ne déplace rien, et un déplacement périmé repasse en vérification au lieu de changer le lieu.
 
 Par exemple, aller de Floor 1 à Floor 25, son lieu frère, avec **Step by step** demande deux tours : un pour sortir vers la tour et un pour entrer dans Floor 25. **Travel now** fait le même trajet en un seul tour. Un lien direct entre les deux étages en fait une seule étape.
 
@@ -269,9 +269,9 @@ Le modèle doit encore interpréter la formulation de l'utilisateur et produire 
 
 Les directives complètes de déplacement et de découverte de Maps sont retirées du texte en cours de streaming et des messages enregistrés. La prose ordinaire entre crochets et ses espaces restent inchangées. Si une directive Maps brute apparaît dans un message, mets à jour Marinara Engine et World Maps, redémarre quand l'application te le demande, puis régénère ou supprime le message concerné pour qu'il ne soit pas rejoué dans le contexte suivant.
 
-Une arrivée menée par l'utilisateur n'a pas besoin d'être à un seul déplacement. Quand ton message emmène l'équipe dans un lieu connu plus éloigné, par exemple en bateau jusqu'à la ville voisine, la carte suit l'itinéraire le plus court pour y arriver pendant ce tour. Un lieu connu qu'aucun itinéraire n'atteint ne déplace pas l'équipe ; ajoute d'abord un lien direct vers lui dans l'éditeur.
+Une arrivée menée par l'utilisateur n'a pas besoin d'être à un seul déplacement. Quand ton message emmène l'équipe vers un lieu connu plus éloigné, par exemple en bateau jusqu'à la ville suivante, la carte suit l'itinéraire le plus court jusque-là pendant ce tour. Un lieu connu qu'aucun itinéraire n'atteint ne déplace pas l'équipe : ajoute d'abord un lien direct vers ce lieu dans l'éditeur.
 
-Quand tu envoies un message avec un voyage en attente, c'est ce voyage qui déplace l'équipe, et Maps ignore tout autre déplacement pendant ce tour, y compris celui que ton message décrit. Pour laisser ton message décider de la destination de l'équipe, annule le voyage en attente avant l'envoi. Si le lieu change ensuite d'une autre façon alors qu'un voyage étape par étape est toujours en attente, ce voyage affiche **Needs review**. Annule-le ou choisis à nouveau la destination depuis le nouveau lieu.
+Quand tu envoies un message alors qu'un voyage est en attente, c'est ce voyage qui déplace l'équipe, et Maps ignore tout autre déplacement pendant ce tour, y compris celui que décrit ton message. Pour laisser ton message décider où va l'équipe, annule le voyage en attente avant d'envoyer. Si le lieu change ensuite d'une autre façon alors qu'un voyage étape par étape est toujours en attente, ce voyage affiche **Needs review**. Annule-le ou choisis à nouveau la destination depuis le nouveau lieu.
 
 ### Lieu de départ ou lieu d'histoire actuel
 
@@ -281,22 +281,24 @@ Pour corriger un état enregistré, sélectionne un lieu actif dans le panneau *
 
 ### Voyager en Roleplay
 
-La barre **Story location** apparaît au-dessus de la zone de saisie du message et indique où se déroule l'histoire en ce moment.
+La barre **Story location** apparaît au-dessus de la zone de saisie du message et indique où se trouve l'histoire en ce moment.
 
-1. Clique sur le bouton de carte à droite de la barre pour ouvrir la **Story map**, ou clique sur la barre elle-même pour lister uniquement les lieux accessibles en un déplacement sous **Leave** (sortir), **Enter** (entrer) et **Nearby** (à proximité).
-2. Sélectionne un lieu pour lire sa description. Dans la carte de l'histoire, utilise **Explore inside** (explorer l'intérieur), la flèche de retour ou le fil d'Ariane pour regarder autour sans te déplacer.
+1. Clique sur le bouton de carte à l'extrémité droite de la barre pour ouvrir la **Story map**, ou clique sur la barre elle-même pour ne lister que les lieux à un seul déplacement, sous **Leave** (sortir), **Enter** et **Nearby** (à proximité).
+2. Sélectionne un lieu pour lire sa description. Dans la carte de l'histoire, utilise **Explore inside** (explorer à l'intérieur), la flèche de retour ou le fil d'Ariane pour regarder autour sans te déplacer.
 3. Clique sur **Step by step** ou **Travel now**.
-4. Envoie ton prochain message. L'équipe se déplace comme décrit dans [Choisir une destination et une façon de voyager](#choose-a-destination-and-how-to-travel).
+4. Envoie ton message suivant. L'équipe se déplace comme décrit dans [Choisir une destination et un mode de voyage](#choose-a-destination-and-how-to-travel).
 
-Sur un téléphone, la barre prend la forme d'un bouton de carte. Touche-le pour ouvrir la carte de l'histoire, puis touche l'épingle en haut de la carte pour voir la liste des lieux proches.
+Sur téléphone, la barre est un bouton de carte. Appuie dessus pour ouvrir la carte de l'histoire, puis appuie sur l'épingle en haut de la carte pour afficher la liste des lieux proches.
 
 Dans une carte à de nombreux niveaux imbriqués, la barre affiche toujours ton lieu actuel. Elle commence par "…" quand les lieux au-dessus ne tiennent pas. Clique sur la barre et choisis ce qu'elle affiche sous **Show in bar** (afficher dans la barre) : **As much as fits** (autant que possible), **Current place only** (lieu actuel seulement), **Current and two above** (lieu actuel et deux niveaux au-dessus) ou **Full path** (chemin complet). Ce choix est conservé sur cet appareil, et le chemin complet est toujours affiché sous **Full path** dans le même panneau.
 
 ### Voyager en Game
 
-Game Mode ajoute une **Hierarchical world map** (carte hiérarchique du monde). La mention **You are here** (tu es ici) signale le lieu d'histoire actuel. Parcourir, recentrer et examiner ne déplacent pas l'équipe. Sélectionne un lieu, choisis **Step by step** ou **Travel now**, puis envoie le tour de Game suivant avec **Parler à l'équipe** et **Parler au GM** désactivés.
+Game mode ajoute une **Hierarchical world map** (carte hiérarchique du monde). La mention **You are here** (tu es ici) signale le lieu d'histoire actuel. Parcourir, recentrer et examiner ne déplacent pas l'équipe. Sélectionne un lieu, choisis **Step by step** ou **Travel now**, puis envoie le tour de Game suivant avec **Talk to party** (parler à l'équipe) et **Talk to GM** (parler au GM) désactivés.
 
 Quand le dernier message de l'utilisateur établit l'arrivée de l'équipe, la réponse générée par Game peut émettre la commande cachée qui met à jour le lieu hiérarchique. Le GM (le maître du jeu), l'équipe, les illustrations de la scène et la référence de Storyboard éligible utilisent alors les détails du lieu actuel.
+
+<a id="hierarchical-world-map-versus-the-regular-game-map"></a>
 
 ## Carte hiérarchique du monde ou carte de Game classique
 
@@ -314,7 +316,7 @@ Pour les configurations avancées, un lieu hiérarchique peut être lié à une 
 Les références de lieu et les arrière-plans de carte d'enfants sont indépendants, même quand ils réutilisent la même image de la galerie.
 
 | Illustration                 | Rôle                                                                                                                    | Envoyée à la génération d'images ?                                                                        |
-| --- | --- | --- |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | **Location reference image** (image de référence du lieu) | Ancre l'identité visuelle du lieu actuel exact. Choisis une illustration du chat ou de la galerie globale partagée, ou crée-la avec l'IA. | Oui, quand **Use for Roleplay illustrations and Game storyboards** (utiliser pour les illustrations Roleplay et les storyboards de Game) est activé et que la demande est éligible. |
 | **Child map background** (arrière-plan de la carte d'enfants) | Apparaît derrière les lieux enfants déplaçables d'un parent en présentation Map. Chaque couche de carte peut avoir le sien. | Non. Uniquement pour l'affichage.                                                                          |
 
@@ -357,10 +359,10 @@ Ce sont les prompts positifs et négatifs exactement tels qu'affichés dans la r
 
 ## Personnaliser le prompt d'illustration automatique
 
-Ouvre **Bibliothèque → Configurations de chat → Réglages des images → Prompts** et sélectionne **Maps location artwork**. C'est le modèle global utilisé par Maps pour prévisualiser et générer les illustrations de lieu automatiques. Les variables s'écrivent avec la syntaxe `${variableName}` et s'insèrent depuis l'éditeur.
+Ouvre **Paramètres → Images et vidéo → Remplacements de prompt** et sélectionne **Maps location artwork**. C'est le modèle global utilisé par Maps pour prévisualiser et générer les illustrations de lieu automatiques. Les variables s'écrivent avec la syntaxe `${variableName}` et s'insèrent depuis l'éditeur.
 
 | Variable                                            | Signification                                              |
-| --- | --- |
+| --------------------------------------------------- | ---------------------------------------------------------- |
 | `${locationName}`                                   | Nom du lieu                                                |
 | `${locationDescription}`                            | Description publique du lieu exact                         |
 | `${locationType}`                                   | Region, Settlement, Place, Building, Floor ou Room         |
@@ -370,7 +372,7 @@ Ouvre **Bibliothèque → Configurations de chat → Réglages des images → Pr
 | `${locationPath}`                                   | Fil d'Ariane complet, de la racine au lieu                 |
 | `${genre}` / `${genreLine}`                         | Genre de Game brut ou ponctué ; vide hors de Game          |
 | `${campaignArtStyle}` / `${campaignArtStyleLine}`   | Style de campagne, seulement si **Use campaign art style** (utiliser le style d'art de campagne) est activé |
-| `${imageInstructions}` / `${imageInstructionsLine}` | Instructions d'image brutes ou mises en forme, enregistrées dans Réglages du chat |
+| `${imageInstructions}` / `${imageInstructionsLine}` | Instructions d'image brutes ou mises en forme, enregistrées dans Chat settings |
 
 Le modèle intégré reprend le prompt de lieu exact, plus le genre, le style de campagne et les instructions d'image enregistrées, quand ils existent. Il n'inclut volontairement ni la description du parent ni le chemin complet par défaut, ce qui évite d'imposer un point de repère parent, une tour par exemple, à toutes les images d'enfant ou d'étage.
 
@@ -405,7 +407,7 @@ La page principale **Agents → World Maps** porte deux systèmes de prompt glob
 - **Generation prompt** (prompt de génération) est une bibliothèque nommée, commune à Roleplay et Game, pour les brouillons et extensions de carte par l'IA. Chaque chat y sélectionne une option de façon indépendante. L'aperçu résolu utilise la configuration, les personnages, le lore et le contexte de carte en direct, sans envoyer de requête au modèle.
 - **Turn prompt insert** (insert de prompt de tour) pilote le texte système global de Roleplay et Game qui présente le lieu actuel pendant les tours ordinaires. Marinara conserve autour de lui sa propre encapsulation `<spatial_context>` et les variables obligatoires.
 
-Le champ **Connection Override** (redéfinition de la connexion) de la même page agit sur les brouillons et extensions de carte par l'IA. Laisse-le vide pour utiliser la connexion du chat en cours. Ces réglages ne remplacent pas la redéfinition **Maps location artwork**, distincte, qui se trouve dans les réglages de génération globaux.
+Le champ **Connection override** (redéfinition de la connexion) de la même page agit sur les brouillons et extensions de carte par l'IA. Laisse-le vide pour utiliser la connexion du chat en cours. Ces réglages ne remplacent pas la redéfinition **Maps location artwork**, distincte, qui se trouve dans les réglages de génération globaux.
 
 Ces réglages sont réservés à la personnalisation avancée. Conserve les variables obligatoires et sers-toi des aperçus résolus avant d'enregistrer.
 
@@ -460,9 +462,9 @@ La suppression définitive retire le lieu du brouillon de travail et nettoie ses
 
 <a id="world-maps-is-missing-from-chat-settings"></a>
 
-### World Maps n'apparaît pas dans Réglages du chat
+### World Maps n'apparaît pas dans Chat settings
 
-Installe le package et redémarre Marinara. Le chat doit être un chat Roleplay ou Game. Active **Activer les agents**, puis active **World Maps** sous **Outils d'aventure**.
+Installe le package et redémarre Marinara. Le chat doit être un chat Roleplay ou Game. Active **Enable agents**, puis active **World Maps** sous **Tracker agents**.
 
 ### Add to chat ou Link to chat n'apparaît pas dans la bibliothèque de mondes
 
@@ -482,26 +484,26 @@ Crée au moins un lieu actif et définis un lieu de départ actif. Corrige tous 
 
 ### La génération de carte par l'IA est indisponible ou échoue
 
-- Vérifie que le chat ou le champ **Connection Override** de la page World Maps dispose d'une connexion à un modèle de langage qui fonctionne.
+- Vérifie que le chat ou le champ **Connection override** de la page World Maps dispose d'une connexion à un modèle de langage qui fonctionne.
 - Enregistre ou abandonne les modifications de l'éditeur avant de rouvrir le constructeur par IA. Pour une extension, choisis une cible active. Pour une génération ancrée dans le lore, sélectionne au moins un lorebook activé et non exclu.
-- Si Maps indique que la réponse s'est terminée avant un JSON complet, augmente le réglage **Max Output Tokens** de la connexion ou choisis une taille de carte plus petite. Maps ne répare pas les réponses incomplètes.
+- Si Maps indique que la réponse s'est terminée avant un JSON complet, augmente le réglage **Max output tokens** de la connexion ou choisis une taille de carte plus petite. Maps ne répare pas les réponses incomplètes.
 - Si Maps signale un JSON mal formé, il a déjà tenté une réparation portant uniquement sur la syntaxe. Réessaie. Si le modèle continue d'échouer, utilise une autre connexion ou un autre modèle.
 
 ### Le lieu actuel n'a pas suivi un message
 
-Le déplacement automatique exige que ton dernier message établisse directement l'arrivée de l'équipe, et que le modèle produise une directive Maps cachée valide. La narration de l'IA seule, une intention, une discussion, un voyage raté, un déplacement de PNJ seul et les lieux temporaires ne déplacent pas le marqueur. Un lieu connu ne déplace le marqueur que si un itinéraire sur la carte l'atteint. Essaie une formule directe, par exemple "Nous allons à la cuisine." Pour te déplacer sans dépendre du modèle, sélectionne le lieu dans la **Story map**, clique sur **Travel now** et envoie ton message.
+Le déplacement automatique exige que ton dernier message établisse directement l'arrivée de l'équipe, et que le modèle produise une directive Maps cachée valide. La narration de l'IA seule, une intention, une discussion, un voyage raté, un déplacement de PNJ seul et les lieux temporaires ne déplacent pas le marqueur. Un lieu connu ne déplace le marqueur que si un itinéraire de la carte l'atteint. Essaie une formule directe, par exemple "Nous allons à la cuisine." Pour te déplacer sans dépendre du modèle, sélectionne le lieu dans la **Story map**, clique sur **Travel now** et envoie ton message.
 
 ### Le lieu actuel a changé après la réouverture du chat
 
 Vérifie quelle branche de messages et quel swipe sont sélectionnés. Le lieu suit l'instantané enregistré avec cet historique. Si l'historique est le bon mais que le marqueur est faux, ouvre l'éditeur, sélectionne le lieu actif correct, choisis **Set current story location** et clique sur **Save**.
 
-### Un voyage en attente affiche Needs review
+### Le voyage en attente affiche Needs review
 
 La carte ou le lieu actuel a changé après la mise en attente du voyage. Clique sur la croix pour l'annuler, ouvre la carte de l'histoire, vérifie l'itinéraire et choisis à nouveau **Step by step** ou **Travel now**.
 
 ### Le voyage étape par étape n'avance pas
 
-Chaque message que tu envoies fait avancer l'équipe d'une étape, et la barre **Story location** affiche alors **Next stop**. La régénération, la continuation et la génération guidée n'envoient pas de nouveau message et ne déplacent donc pas l'équipe. En Game, un message envoyé avec **Parler à l'équipe** ou **Parler au GM** activé n'utilise pas le voyage en attente. Désactive ce réglage et envoie à nouveau. Si un message envoyé ne fait pas avancer l'équipe, annule le voyage et choisis à nouveau la destination depuis le lieu actuel. Si le lieu enregistré est faux, utilise **Set current story location** puis **Save**, ce qui efface le voyage en attente.
+Chaque message que tu envoies fait avancer l'équipe d'une étape, puis la barre **Story location** affiche la mention **Next stop**. La régénération, la continuation et la génération guidée n'envoient pas de nouveau message : elles ne déplacent donc pas l'équipe. En Game, un message envoyé avec **Talk to party** ou **Talk to GM** activé n'utilise pas le voyage en attente. Désactive-le et envoie à nouveau. Si un message envoyé ne fait pas avancer le voyage, annule-le et choisis à nouveau la destination depuis le lieu actuel. Si le lieu enregistré est faux, utilise **Set current story location** puis **Save**, ce qui annule le voyage en attente.
 
 ### Ce chat doit utiliser une carte complètement différente
 
@@ -513,8 +515,8 @@ Aucun chemin passant par des parents et des enfants actifs et par des liens dire
 
 ### Les prompts d'illustration automatiques contiennent des éléments indésirables
 
-- Le genre de Game apparaît toujours : ouvre **Paramètres → Médias → Remplacements de prompt → Maps location artwork**, retire `${genreLine}` et enregistre.
-- Le style de campagne apparaît alors qu'il devrait être désactivé : vérifie **Réglages du chat → Illustrator → Use campaign art style**. Quand cet interrupteur est désactivé, `${campaignArtStyle}` et `${campaignArtStyleLine}` sont vides.
+- Le genre de Game apparaît toujours : ouvre **Paramètres → Images et vidéo → Remplacements de prompt → Maps location artwork**, retire `${genreLine}` et enregistre.
+- Le style de campagne apparaît alors qu'il devrait être désactivé : vérifie **Chat settings → Illustrator → Use campaign art style**. Quand cet interrupteur est désactivé, `${campaignArtStyle}` et `${campaignArtStyleLine}` sont vides.
 - Un point de repère parent apparaît sur toutes les images d'enfant : évite `${parentLocationDescription}` et `${locationPath}` dans le modèle, sauf s'ils sont nécessaires.
 - Le prompt négatif contient du texte inattendu : modifie le champ négatif avant de confirmer, puis vérifie le réglage d'image négatif global. Le modèle de Maps ne construit que le prompt positif.
 
@@ -536,5 +538,5 @@ Vérifie que l'entrée est rattachée au lieu actuel exact, et que l'entrée et 
 - [Référence des agents téléchargeables](built-in-agents.md)
 - [Lorebooks](../lorebooks/overview.md)
 - [Mode Roleplay : premiers pas](../roleplay/getting-started.md)
-- [Game Mode : premiers pas](../game/getting-started.md)
-- [Game Mode : carte, heure et météo](../game/map-time-weather.md)
+- [Game mode : premiers pas](../game/getting-started.md)
+- [Game mode : carte, heure et météo](../game/map-time-weather.md)

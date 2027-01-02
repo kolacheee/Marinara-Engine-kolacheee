@@ -1,18 +1,18 @@
 # Tests des ensembles de règles
 
-Utilise cette page pour régler la façon dont ton ensemble de règles lance un test ou une sauvegarde : les cinq types de résolution, les bandes de résultat, les tests qui se lancent à leur façon et les dépenses ou les charmes qui modifient un jet. Elle s'adresse aux auteurs d'ensembles de règles. Avant de commencer, lis [Écrire des ensembles de règles Game Mode](writing-rulesets.md).
+Utilise cette page pour régler la façon dont ton ensemble de règles lance un test ou une sauvegarde : les cinq types de résolution, les bandes de résultat, les tests qui se lancent à leur façon et les dépenses ou les charmes qui modifient un jet. Elle s'adresse aux auteurs d'ensembles de règles. Avant de commencer, lis [Écrire des ensembles de règles Game mode](writing-rulesets.md).
 
 <a id="resolution-kinds"></a>
 
 ## Types de résolution
 
-`resolution.kind` choisit le jet. Tous les types lisent la même fiche et partagent trois clés ; les parties du fichier après `resolution` ne changent donc pas quand tu passes de l'un à l'autre :
+`resolution.kind` choisit le jet. Tous les types lisent la même fiche et partagent les trois clés qui lisent ses nombres ; les parties du fichier après `resolution` ne changent donc pas quand tu passes de l'un à l'autre :
 
 - `abilityModifier` : comment une valeur de fiche devient un nombre. `identity` utilise la valeur elle-même ; `floorHalfMinusTen` est la règle 5e ; `stepTable` permet de définir tes seuils sous la forme `[[score, number], ...]`.
 - `proficiencyTiers` : les niveaux d'entraînement d'une compétence ou sauvegarde. Le premier s'applique à une compétence non renseignée. Un niveau ajoute `flat`, ou `multiplier` fois un bonus de maîtrise, ou les deux. Si ton système possède ce bonus, indique sa source avec `"proficiency": { "bonus": { "derived": "proficiency_bonus" } }`.
 - `proficiency` : facultatif, nécessaire seulement pour un niveau qui multiplie.
 
-Chaque type utilise le nombre obtenu différemment : `dice-sum` l'ajoute au jet ; `dice-pool` et `dice-highest` lancent ce nombre de dés. `symbol-pool` garde l'attribut et l'entraînement séparés pour constituer et améliorer des dés narratifs.
+Chaque type utilise le nombre obtenu différemment : `dice-sum` l'ajoute au jet ; `dice-pool` et `dice-highest` lancent ce nombre de dés ; `roll-against` lance contre lui. `symbol-pool` garde l'attribut et l'entraînement séparés pour constituer et améliorer des dés narratifs.
 
 ### `dice-sum` : additionner les dés
 
@@ -54,17 +54,17 @@ Un test qui additionne les dés peut en lancer deux, chacun nommé, quand la sui
 }
 ```
 
-- `dice` : les deux noms, dans l'ordre où les dés sont lancés. Le premier dé de `rolls` est le premier nommé.
-- `tieIsCritical` : facultatif, `true` sauf indication contraire. Une égalité donne alors une réussite critique, quel que soit le total.
-- `text` : facultatif. Une ligne qui indique au Game Master ce que chaque dé signifie à la table.
+- `dice` : Les deux noms, dans l'ordre du jet. Le premier dé de `rolls` est le premier nommé.
+- `tieIsCritical` : Facultatif, `true` par défaut. Dans ce cas, une égalité est une réussite critique quel que soit le total.
+- `text` : Facultatif. Une ligne qui explique au Game Master ce que chaque dé signifie à la table.
 
 Le total reste la somme des deux dés et du modificateur, comparée à la difficulté comme d'habitude. Le registre indique le dé le plus haut, `duality="Hope"`, ou l'égalité, `duality="tie"`. La carte des dés l'affiche et le Game Master doit raconter le test en tenant compte de ce dé.
 
-`duality` exige `dice.count` à 2, des faces ordinaires (pas de `faces`), aucun `openEnded` et `advantage` à false, et les deux identifiants doivent être différents. Les deux libellés doivent aussi être différents, et aucun ne peut être `tie`, car le registre désigne le dé dominant par son libellé. Une surcharge peut le définir ou le supprimer pour certains tests.
+`duality` exige `dice.count` à 2, des faces ordinaires (sans `faces`), aucun `openEnded` et `advantage` à false. Les deux identifiants et les deux libellés doivent être distincts. Aucun libellé ne peut être `tie`, car le registre désigne le dé le plus haut par son libellé. Une dérogation peut activer ou retirer cette option pour certains tests.
 
 #### Un dé d'intrigue
 
-Un test par somme peut lancer un dé supplémentaire dont les faces portent des symboles plutôt que des nombres (Capability API 1.822). Un ensemble de règles communautaire n'a besoin de rien ; un ensemble en package déclare 1.822.
+Un test additionné peut lancer un dé de plus, dont les faces portent des symboles au lieu de nombres (Capability API 1.822). Un ensemble communautaire n'a besoin de rien ; un ensemble en package déclare 1.822.
 
 ```json
 "plotDie": {
@@ -83,15 +83,15 @@ Un test par somme peut lancer un dé supplémentaire dont les faces portent des 
 - `label` : le nom du dé sur la carte et pour le Game Master.
 - `sides` : de 2 à 20.
 - `faces` : les faces qui ont un effet. Chacune a un `symbol` – `"complication"`, `"opportunity"` ou `null` – et un `bonus` facultatif (de -20 à 20) ajouté au total. Une face que tu ne listes pas est vide.
-- `text` : facultatif. Une ligne qui indique au Game Master ce que les symboles signifient à la table.
+- `text` : facultatif. Une ligne qui dit au Game Master ce que les symboles signifient à la table.
 
-Le dé n'est lancé que si le Game Master le demande, en ajoutant `plot="true"` au test. Il est lancé après les dés du test et ne fait pas partie de `rolls`. Le registre indique `plotFace="2" plotSymbol="complication" plotBonus="4" plotLabel="Plot die"`. Le bonus est compris dans `modifier`, pour que la somme des dés et du modificateur reste égale au total. La carte de dés indique le résultat du dé.
+Le dé n'est lancé que si le Game Master le demande, en ajoutant `plot="true"` au test. Il est lancé après les dés propres au test et ne fait pas partie de `rolls`. Le registre indique `plotFace="2" plotSymbol="complication" plotBonus="4" plotLabel="Plot die"`. Le bonus est compris dans `modifier` : les dés et le modificateur donnent donc toujours le total. La carte des dés indique ce que le dé a montré.
 
-Chaque face indiquée doit exister sur le dé et n'être listée qu'une fois.
+Chaque face listée doit exister sur le dé et n'être listée qu'une fois.
 
 #### Un total naturel et une bande déplacée
 
-Deux clés facultatives couvrent les systèmes par somme qui lisent des paliers sur plusieurs dés (Capability API 1.823). Un ensemble de règles communautaire n'a besoin de rien ; un ensemble en package déclare 1.823.
+Deux clés facultatives couvrent les systèmes additionnés qui lisent leurs bandes sur plus d'un dé (Capability API 1.823). Un ensemble communautaire n'a besoin de rien ; un ensemble en package déclare 1.823.
 
 ```json
 "dice": { "count": 2, "sides": 10 },
@@ -100,15 +100,15 @@ Deux clés facultatives couvrent les systèmes par somme qui lisent des paliers 
 ```
 
 - `naturalTotal` : le total des dés eux-mêmes, avant tout ajout, qui donne un critique. `atLeast` est une réussite critique et `atMost` un échec critique ; indique l'un des deux, ou les deux. Cela fonctionne avec n'importe quel nombre de dés, alors que `naturals` exige un seul dé. Un critique tombe dans la bande dont le `on` correspond à ce critique, ou sinon dans la meilleure ou la pire bande.
-- `tierShift` : permet au Game Master de déplacer la bande de résultat d'un test avec `shift="+1"` ou `shift="-1"`, jusqu'à `max` bandes (de 1 à 3), sans jamais dépasser les extrémités. Cela exige `outcomes`. Le registre indique `shift="+1"` quand la bande a changé, et la carte de dés le signale. `text` est une ligne facultative qui indique au Game Master quand l'utiliser.
+- `tierShift` : permet au Game Master de déplacer la bande de résultat d'un test avec `shift="+1"` ou `shift="-1"`, de `max` bandes au plus (de 1 à 3) et jamais au-delà des extrémités. Il exige `outcomes`. Le registre indique `shift="+1"` quand la bande a été déplacée, et la carte des dés le signale. `text` est une ligne facultative qui dit au Game Master quand s'en servir.
 
 Un bonus fixe, comme le +2 d'un seul edge, est un nombre : ajoute-le donc avec le modificateur d'un état. `tierShift` sert aux règles qui déplacent une bande entière.
 
-Chaque borne de `naturalTotal` doit être un total possible avec les dés (2d10 donne de 2 à 20, en passant par `dice.faces` si l'ensemble de règles les définit), et `atMost` doit être inférieur à `atLeast`.
+Chaque borne de `naturalTotal` doit être un total que les dés peuvent montrer (2d10 montre de 2 à 20, lu à travers `dice.faces` quand l'ensemble les fournit), et `atMost` doit être inférieur à `atLeast`.
 
 #### Un test sans dés
 
-Certains systèmes ne lancent aucun dé : dans Amber et Nobilis, un test compare une valeur à une difficulté, et la plus haute l'emporte (Capability API 1.825). Un ensemble de règles communautaire n'a besoin de rien ; un ensemble en package déclare 1.825.
+Certains systèmes ne lancent rien du tout : dans Amber et Nobilis, un test compare une valeur à une difficulté, et la plus haute l'emporte (Capability API 1.825). Un ensemble communautaire n'a besoin de rien ; un ensemble en package déclare 1.825.
 
 ```json
 "kind": "dice-sum",
@@ -116,9 +116,9 @@ Certains systèmes ne lancent aucun dé : dans Amber et Nobilis, un test compare
 "abilityModifier": { "op": "identity" }
 ```
 
-Le total est le nombre de la fiche du personnage, comparé à la difficulté exactement comme pour un test par somme : mêmes attribut, maîtrise, `adjust` et pénalité de blessure, mêmes bandes de résultat, échelles et surcharges. Le registre indique `dice="0d6" rolls=""` avec le modificateur et le total, la carte de dés affiche la comparaison ("Warfare 4 vs 3") plutôt qu'un dé, et le Game Master est informé que le moteur compare au lieu de lancer des dés.
+Le total est le nombre de la fiche lui-même, comparé à la difficulté exactement comme pour un test additionné : le même attribut, la même maîtrise, le même `adjust` et la même pénalité de blessure, les mêmes bandes de résultat, échelles et remplacements. Le registre indique `dice="0d6" rolls=""` avec le modificateur et le total, la carte des dés affiche la comparaison ("Warfare 4 vs 3") à la place d'un dé, et le Game Master apprend que le moteur compare au lieu de lancer les dés.
 
-Tout ce qui lit un dé est refusé ici, pour qu'un test sans dés ne puisse pas ignorer silencieusement une clé qui en exige un : `advantage`, `openEnded`, `unmodified`, `dice.faces`, `duality`, `plotDie`, `naturalTotal` et une politique `naturals`. Une surcharge peut toujours donner leurs propres dés à certains tests.
+Tout ce qui lit un dé est refusé ici, pour qu'un test sans dés ne puisse pas ignorer en silence une clé qui en exige un : `advantage`, `openEnded`, `unmodified`, `dice.faces`, `duality`, `plotDie`, `naturalTotal` et une règle `naturals`. Un remplacement peut toujours donner leurs propres dés à certains tests.
 
 ### `dice-pool` : lancer les dés et les compter
 
@@ -182,11 +182,11 @@ Un ensemble en package utilisant des réserves relève de Capability API 1.24 ; 
 [skill_check: skill="Ward" dc="2" reroll="careful"]
 ```
 
-- `dc` est le nombre de **réussites** demandé, pas une cible par dé. Il va de 1 au maximum que pourrait compter un jet : maximum de la réserve, doublé si les dés explosent, puis doublé encore si les faces comptent deux fois.
+- `dc` est le nombre de **réussites** demandé, pas une cible par dé. Il va de 1 au maximum que pourrait compter un jet : maximum de la réserve, doublé si les dés explosent, puis doublé encore si les faces comptent deux fois (avec `pairs`, la moitié de ces dés multipliée par son `successes`).
 - `threshold=` déplace la cible par dé et n'est proposé que si `target.min` est inférieur à `target.max`.
 - `bonus=` ajoute ou retire des dés et n'est proposé que si `situationalDice` est déclaré.
-- `with=` lance une compétence ou sauvegarde avec un autre attribut. Il fonctionne pour les deux types ; 5e obtient ainsi "Strength (Intimidation)" par le même attribut. Sur un test d'attribut, il ajoute plutôt un second attribut, si `pool.abilityPlusAbility` est activé.
-- `difficulty=` nomme un palier de l'échelle à la place de `dc=`, pour les deux types : ses réussites (ou sa difficulté pour une somme) et, pour une réserve, sa cible. Un `dc=` écrit à côté l'emporte toujours pour le nombre, et `threshold=` pour la cible. Un nom auquel aucun palier ne répond, ou que deux paliers partagent, est ignoré.
+- `with=` lance une compétence ou sauvegarde avec un autre attribut. Il fonctionne pour tous les types ; 5e obtient ainsi "Strength (Intimidation)" par le même attribut. Sur un test d'attribut, il ajoute plutôt un second attribut, si `pool.abilityPlusAbility` est activé.
+- `difficulty=` nomme un palier de l'échelle à la place de `dc=`, pour tous les types : ses réussites et sa cible pour une réserve, sa difficulté pour les autres. Un `dc=` écrit à côté l'emporte toujours pour le nombre, et `threshold=` pour la cible. Un nom auquel aucun palier ne répond, ou que deux paliers partagent, est ignoré.
 - `explode=` et `double=` déplacent les faces de ces règles pour ce test et ne sont proposés que si la règle a un `min`.
 - `reroll=` nomme l'une de tes entrées `reroll` pour ce test et n'est proposé que si tu en as déclaré. Un nom auquel aucune ne répond est ignoré.
 
@@ -361,7 +361,7 @@ Une réserve lue avec `by: "total"` est la façon dont un système à difficult�
 
 Le registre nomme la bande avec `outcome="Critical success"`, la carte des dés l'affiche à la place du simple mot, et le Game Master apprend les bandes et leur `text`, avec la consigne de raconter la bande. Un ensemble en package qui déclare des bandes nécessite Capability API 1.135.
 
-Un combat peut utiliser les mêmes bandes pour ses attaques et ses sauvegardes, avec `combat.attackRoll.outcomes: "resolution"` et `onSuccess: "basic"` pour une sauvegarde. Voir [Quatre degrés de réussite](ruleset-combat.md#four-degrees-of-success).
+Un combat peut lire les mêmes bandes pour ses attaques et ses sauvegardes, avec `combat.attackRoll.outcomes: "resolution"` et `onSuccess: "basic"` sur une sauvegarde. Voir [Quatre degrés de réussite](ruleset-combat.md#four-degrees-of-success).
 
 ## Les tests qui se lancent à leur façon
 
@@ -399,6 +399,47 @@ Certains systèmes permettent de payer un jet à venir : un point de volonté po
 
 **La dépense se place sur le test lui-même.** Le GM écrit `[skill_check: skill="Nerve" dc="2" spend="resolve:1"]`, pas une commande `[sheet:]` séparée : les dés sont lancés avant d'appliquer les commandes de fiche et il ne resterait rien à modifier. Une seule résolution lance les dés et paie ce qui les a modifiés.
 
+<a id="checks-that-move-the-sheet"></a>
+## Tests qui modifient la fiche
+
+Certains systèmes donnent un coût aux dés eux-mêmes : du Stress pour une conséquence à laquelle on résiste, de la Santé mentale pour ce qui a été vu, de la Ruine quand le dé sombre donne le résultat le plus élevé. D'autres permettent au joueur de payer pour un jet une fois qu'il a échoué. `resolution.marks` et `resolution.buys` l'expriment, et le moteur modifie les compteurs lui-même : rien ne dépend donc de la mémoire du Game Master. Capability API 1.880.
+
+```json
+"marks": [
+  { "on": ["success", "failure"], "saves": ["sanity"], "track": "sanity", "goes": "down", "amount": "stakes" },
+  { "on": ["dark-highest"], "track": "ruin", "over": "ruin" }
+],
+"buys": [
+  { "id": "push", "label": "Push yourself", "track": "stress", "goes": "up", "cost": 2, "dice": 1 },
+  { "id": "luck", "label": "Luck", "track": "luck", "cost": 1, "bonus": 1, "most": 99 },
+  { "id": "hero", "label": "Hero Point", "track": "hero_points", "cost": 1, "reroll": true }
+]
+```
+
+Chaque marque :
+
+- `on` : le résultat du jet : `always`, `success`, `failure`, `critical-success`, `critical-failure`, `complication`, `dark-highest` ou `exact` (une fois pour chaque dé qui a donné exactement la cible). `bands` limite l'effet à certaines bandes de résultat, par identifiant.
+- `skills`, `saves`, `abilities` : les tests concernés. Sans aucun des trois, tous les tests sont concernés.
+- `track` ou `pool` : le compteur modifié, que `goes` fait monter avec `up` (par défaut) ou descendre avec `down`.
+- `amount` : un nombre (1 par défaut), des dés (`{ "count": 1, "sides": 6, "flat": 0 }`), `{ "lessHighest": 6 }` (ce nombre moins le dé le plus élevé), ou `"stakes"` : ce que le Game Master a écrit sur le test sous la forme `stakes="1/1d6"`, pour une réussite et pour un échec.
+- `over` et `under` : seulement quand le dé le plus élevé est supérieur, ou inférieur, à la valeur de cette piste.
+
+Chaque achat :
+
+- `id` et `label` : ce que le Game Master écrit (`buy="luck"`, lettres minuscules, chiffres et traits de soulignement) et ce que le joueur lit. `text` est une ligne facultative qui précise quand l'achat peut être utilisé.
+- `track` ou `pool`, `goes` et `cost` : le coût de chaque achat. Un achat qui ne peut pas être payé n'est pas effectué.
+- Exactement l'un de `dice` (des dés supplémentaires avant le jet, pour `dice-pool`, `dice-highest` et `symbol-pool`), `bonus` (ajouté à un jet raté, seulement autant de fois qu'il faut pour le réussir, pour `dice-sum` et `roll-against` ; rien n'est payé si cela ne permet pas de réussir) et `reroll` (`true` : un jet raté est relancé et le nouveau résultat est conservé). `most` indique combien de fois l'achat peut être effectué sur un même test.
+- `skills`, `saves`, `abilities` : les tests sur lesquels l'achat est possible.
+- `asked` : un état de la fiche, `{ "state": "luck_next", "is": "ready" }`, qui demande lui aussi l'achat. Le joueur le définit sur la fiche, et il revient à sa valeur par défaut une fois l'achat effectué. Les `dice` supplémentaires sont achetés au prochain test auquel ils s'appliquent ; un `bonus` ou un `reroll` attend un test raté.
+
+Un `bonus` ou un `reroll` peut aussi être payé après que l'échec a été raconté. Game mode le propose comme choix supplémentaire sous cette réponse, et le moteur paie pour le jet déjà effectué au lieu d'en lancer un nouveau.
+
+Le registre du test indique alors `bought="Luck, 7 times (Luck 38)"` et `marked="Stress 5"`, et la carte des dés affiche les deux. Le Game Master est informé des compteurs que le moteur modifie et n'écrit aucune commande de fiche pour eux.
+
+Ce qui se passe quand un compteur est plein ou vide est défini sur la piste elle-même, avec [`atMax` et `atMin`](ruleset-sheets.md#a-track-that-does-something-at-its-end).
+
+<a id="a-charm-that-changes-a-roll"></a>
+
 ## Un charme qui modifie un jet
 
 `resolution.spend` est une règle du système. Une entrée CHOISIE par le personnage peut aussi modifier un test, avec `mechanics.check` sur son entrée de catalogue :
@@ -416,7 +457,7 @@ Certains systèmes permettent de payer un jet à venir : un point de volonté po
 - `dice` ajoute des dés avant le jet ; `successes` ajoute des réussites après comptage ; `threshold` fixe la cible par dé de ce jet dans la plage autorisée par `target`.
 - `explode` et `double` déplacent les faces de ces règles pour ce seul jet, uniquement si ta règle a un `min` et sans descendre en dessous : `"check": { "explode": 8 }` est une entrée qui fait relancer les huit. Ils l'emportent sur ce que le Game Master a écrit sur la balise, comme `threshold`. Capability API 1.37.
 - Il faut au moins l'un d'eux, sinon l'entrée ne fait rien et est refusée.
-- Seul `dice-pool` peut les appliquer ; un ensemble `dice-sum` avec `mechanics.check` est refusé à l'importation.
+- Seul `dice-pool` peut les appliquer ; un ensemble de tout autre type avec `mechanics.check` est refusé à l'importation.
 
 **Le coût est le `cost` de l'entrée**, payé de la même façon que tout autre usage : la réserve et une utilisation de chaque compteur écrit par cette entrée. `perCostStep` indique qu'elle CHANGE D'ÉCHELLE. Une entrée qui le déclare est achetée une fois pour chaque paiement de son prix. Sans cette propriété, elle n'est achetée qu'une fois, quelle que soit la somme offerte.
 

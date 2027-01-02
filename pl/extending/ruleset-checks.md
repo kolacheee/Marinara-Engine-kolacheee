@@ -1,18 +1,18 @@
 # Testy zestawu zasad
 
-Ta strona pomoże ci ustalić, jak twój zestaw zasad wykonuje rzut w teście lub rzucie obronnym: pięć rodzajów rozstrzygania, przedziały wyników, testy rzucane na własny sposób oraz wydawanie zasobów lub talizmany zmieniające rzut. Jest przeznaczona dla osób piszących zestawy zasad. Zanim zaczniesz, przeczytaj przewodnik [Pisanie zestawów zasad Game Mode](writing-rulesets.md).
+Ta strona pomoże ci ustalić, jak twój zestaw zasad wykonuje rzut w teście lub rzucie obronnym: pięć rodzajów rozstrzygania, przedziały wyników, testy rzucane na własny sposób oraz wydawanie zasobów lub talizmany zmieniające rzut. Jest przeznaczona dla osób piszących zestawy zasad. Zanim zaczniesz, przeczytaj przewodnik [Pisanie zestawów zasad Game mode](writing-rulesets.md).
 
 <a id="resolution-kinds"></a>
 
 ## Rodzaje rozstrzygania
 
-`resolution.kind` wybiera sposób rzutu testu. Każdy rodzaj czyta ten sam arkusz postaci i korzysta z tych samych trzech kluczy, więc zmiana rodzaju nie zmienia części pliku poniżej `resolution`:
+`resolution.kind` wybiera sposób rzutu testu. Każdy rodzaj czyta ten sam arkusz postaci i korzysta z tych samych trzech kluczy, które odczytują jego liczby, więc zmiana rodzaju nie zmienia części pliku poniżej `resolution`:
 
 - `abilityModifier`: jak wynik w arkuszu staje się liczbą. `identity` oznacza, że wynik jest tą liczbą. `floorHalfMinusTen` to reguła 5e. `stepTable` pozwala podać własne progi jako `[[score, number], ...]`.
 - `proficiencyTiers`: poziomy wyszkolenia umiejętności lub rzutu obronnego. Pierwszy dostaje niewymieniona umiejętność. Poziom dodaje `flat`, albo `multiplier` razy premię biegłości, albo oba. Jeśli system ma premię biegłości, wskaż jej źródło przez `"proficiency": { "bonus": { "derived": "proficiency_bonus" } }`.
 - `proficiency`: opcjonalne, potrzebne tylko poziomowi używającemu mnożnika.
 
-Każdy rodzaj inaczej wykorzystuje otrzymaną liczbę: `dice-sum` dodaje ją do rzutu, `dice-pool` i `dice-highest` rzucają tyloma kośćmi. `symbol-pool` trzyma atrybut i wyszkolenie osobno, aby zbudować i ulepszyć kości narracyjne.
+Każdy rodzaj inaczej wykorzystuje otrzymaną liczbę: `dice-sum` dodaje ją do rzutu, `dice-pool` i `dice-highest` rzucają tyloma kośćmi, a `roll-against` rzuca przeciwko niej. `symbol-pool` trzyma atrybut i wyszkolenie osobno, aby zbudować i ulepszyć kości narracyjne.
 
 ### `dice-sum`: dodawanie kości
 
@@ -54,17 +54,17 @@ Test oparty na sumie może rzucić dwiema kośćmi, z których każda ma nazwę.
 }
 ```
 
-- `dice`: dwie nazwy w kolejności rzucania kośćmi. Pierwsza kość w `rolls` to pierwsza wymieniona.
-- `tieIsCritical`: opcjonalne, domyślnie `true`. Remis jest wtedy krytycznym sukcesem niezależnie od sumy.
-- `text`: opcjonalne. Jeden wiersz mówiący mistrzowi gry, co każda kość oznacza przy stole.
+- `dice`: Dwie nazwy w kolejności rzucania. Pierwsza kość w `rolls` to pierwsza wymieniona kość.
+- `tieIsCritical`: Opcjonalne. Domyślnie `true`. Remis jest wtedy krytycznym sukcesem bez względu na sumę.
+- `text`: Opcjonalne. Jeden wiersz wyjaśniający Game Master, co oznacza każda kość w grze.
 
 Wynik to nadal suma dwóch kości i modyfikatora, porównywana jak zwykle z trudnością. Zapis wskazuje kość z wyższym wynikiem, np. `duality="Hope"`, albo remis: `duality="tie"`. Karta rzutu również to pokazuje, a Game Master dostaje polecenie opisania testu zgodnie z wynikiem tej kości.
 
-`duality` wymaga `dice.count` równego 2, zwykłych ścianek (bez `faces`), braku `openEnded` i `advantage` ustawionego na false. Oba identyfikatory muszą się różnić. Etykiety też muszą się różnić i żadna nie może być `tie`, ponieważ zapis wskazuje kość z wyższym wynikiem za pomocą etykiety. Nadpisanie może ustawić lub usunąć tę regułę dla wybranych testów.
+Opcja `duality` wymaga wartości 2 w `dice.count`, zwykłych ścianek (bez `faces`), braku `openEnded` i fałszywego `advantage`. Identyfikatory muszą być różne. Etykiety także muszą się różnić i żadna nie może brzmieć `tie`, ponieważ zapis wskazuje zwycięską kość według etykiety. Nadpisanie może włączyć lub usunąć tę opcję w wybranych testach.
 
-#### Kość fabuły
+#### Kość fabularna
 
-Test sumowany może rzucić dodatkową kością, której ścianki mają symbole zamiast liczb (Capability API 1.822). Zestaw społecznościowy nie wymaga niczego więcej; zestaw w pakiecie deklaruje 1.822.
+Test z sumą może rzucić jeszcze jedną kością, której ścianki mają symbole zamiast liczb (Capability API 1.822). Zestaw społecznościowy niczego nie potrzebuje; zestaw dostarczany jako pakiet deklaruje 1.822.
 
 ```json
 "plotDie": {
@@ -80,18 +80,18 @@ Test sumowany może rzucić dodatkową kością, której ścianki mają symbole 
 }
 ```
 
-- `label`: nazwa kości na karcie i dla mistrza gry.
+- `label`: nazwa kości na karcie rzutu i dla Game Master.
 - `sides`: od 2 do 20.
 - `faces`: ścianki, które wywołują efekt. Każda ma `symbol` – `"complication"`, `"opportunity"` lub `null` – i opcjonalny `bonus` (od -20 do 20) dodawany do sumy. Ścianka, której nie wymienisz, jest pusta.
-- `text`: opcjonalne. Jeden wiersz mówiący mistrzowi gry, co symbole oznaczają przy stole.
+- `text`: opcjonalne. Jedna linia, która mówi Game Master, co symbole znaczą przy stole.
 
-Kość jest rzucana tylko na żądanie mistrza gry, który dodaje `plot="true"` do testu. Rzuca się nią po własnych kościach testu i nie należy ona do `rolls`. Zapis podaje `plotFace="2" plotSymbol="complication" plotBonus="4" plotLabel="Plot die"`. Premia jest zawarta w `modifier`, więc kości i modyfikator nadal dają łącznie sumę. Karta rzutu pokazuje wynik kości.
+Kością rzuca się tylko wtedy, gdy prosi o to Game Master, dodając do testu `plot="true"`. Jest rzucana po własnych kościach testu i nie należy do `rolls`. Zapis zawiera `plotFace="2" plotSymbol="complication" plotBonus="4" plotLabel="Plot die"`. Premia wchodzi w `modifier`, więc kości i modyfikator nadal dają razem sumę. Karta rzutu podaje, co wypadło na kości.
 
-Każda wymieniona ścianka musi istnieć na kości i występować na liście tylko raz.
+Każda wymieniona ścianka musi istnieć na kości i może być wymieniona tylko raz.
 
 #### Naturalna suma i przesunięty przedział
 
-Dwa opcjonalne klucze obsługują systemy sumowane, które odczytują przedziały z więcej niż jednej kości (Capability API 1.823). Zestaw społecznościowy nie wymaga niczego więcej; zestaw w pakiecie deklaruje 1.823.
+Dwa opcjonalne klucze obsługują systemy z sumą, które odczytują przedziały wyników z więcej niż jednej kości (Capability API 1.823). Zestaw społecznościowy niczego nie potrzebuje; zestaw dostarczany jako pakiet deklaruje 1.823.
 
 ```json
 "dice": { "count": 2, "sides": 10 },
@@ -100,15 +100,15 @@ Dwa opcjonalne klucze obsługują systemy sumowane, które odczytują przedział
 ```
 
 - `naturalTotal`: suma samych kości, przed dodaniem czegokolwiek, która daje wynik krytyczny. `atLeast` wyznacza krytyczny sukces, a `atMost` krytyczną porażkę; podaj jedno lub oba. Działa przy dowolnej liczbie kości, podczas gdy `naturals` wymaga pojedynczej kości. Wynik krytyczny trafia do przedziału, którego `on` wskazuje ten wynik krytyczny, a w przeciwnym razie do najlepszego lub najgorszego przedziału.
-- `tierShift`: pozwala mistrzowi gry przesunąć przedział wyniku jednego testu przez `shift="+1"` lub `shift="-1"`, maksymalnie o `max` przedziałów (od 1 do 3) i nigdy poza skrajne przedziały. Wymaga `outcomes`. Gdy przedział się przesunie, zapis podaje `shift="+1"`, a karta rzutu o tym informuje. `text` to opcjonalny wiersz mówiący mistrzowi gry, kiedy tego używać.
+- `tierShift`: pozwala Game Master przesunąć przedział wyniku jednego testu przez `shift="+1"` lub `shift="-1"`, najwyżej o `max` przedziałów (od 1 do 3) i nigdy poza skrajne przedziały. Wymaga `outcomes`. Gdy przedział się przesunął, zapis zawiera `shift="+1"`, a karta rzutu to podaje. `text` to opcjonalna linia, która mówi Game Master, kiedy tego używać.
 
 Stała premia, np. +2 za pojedynczą przewagę, jest liczbą, więc dodaj ją za pomocą modyfikatora stanu. `tierShift` służy regułom, które przesuwają cały przedział.
 
-Każda granica `naturalTotal` musi być sumą, która może wypaść na kościach (2d10 daje od 2 do 20, z uwzględnieniem `dice.faces`, jeśli zestaw je podaje), a `atMost` musi być niższe niż `atLeast`.
+Każda granica `naturalTotal` musi być sumą, którą kości mogą pokazać (2d10 pokazuje od 2 do 20, odczytywane przez `dice.faces`, jeśli zestaw je podaje), a `atMost` musi być niższe niż `atLeast`.
 
 #### Test bez kości
 
-Niektóre systemy w ogóle nie wykonują rzutów: w Amber i Nobilis test porównuje wartość z trudnością i wyższa wygrywa (Capability API 1.825). Zestaw społecznościowy nie wymaga niczego więcej; zestaw w pakiecie deklaruje 1.825.
+Niektóre systemy w ogóle nie rzucają kośćmi: w grach Amber i Nobilis test to wartość porównywana z trudnością, a wygrywa wyższa z nich (Capability API 1.825). Zestaw społecznościowy niczego nie potrzebuje; zestaw dostarczany jako pakiet deklaruje 1.825.
 
 ```json
 "kind": "dice-sum",
@@ -116,9 +116,9 @@ Niektóre systemy w ogóle nie wykonują rzutów: w Amber i Nobilis test porówn
 "abilityModifier": { "op": "identity" }
 ```
 
-Suma to liczba z arkusza postaci, porównywana z trudnością dokładnie tak jak w teście sumowanym: ten sam atrybut, biegłość, `adjust` i kara za rany, te same przedziały wyników, drabiny i nadpisania. Zapis podaje `dice="0d6" rolls=""` wraz z modyfikatorem i sumą, karta rzutu pokazuje porównanie ("Warfare 4 vs 3") zamiast kości, a mistrz gry dowiaduje się, że aplikacja porównuje wartości zamiast rzucać.
+Sumą jest sama liczba z arkusza postaci, porównywana z trudnością dokładnie tak jak w teście z sumą: ten sam atrybut, wyszkolenie, `adjust` i kara za rany, te same przedziały wyników, drabiny trudności i nadpisania. Zapis zawiera `dice="0d6" rolls=""` z modyfikatorem i sumą, karta rzutu zamiast kości pokazuje porównanie ("Warfare 4 vs 3"), a instrukcje mówią Game Master, że Engine porównuje wartości zamiast rzucać kośćmi.
 
-Wszystko, co odczytuje kość, jest tu odrzucane, więc test bez kości nie może po cichu zignorować klucza, który jej wymaga: `advantage`, `openEnded`, `unmodified`, `dice.faces`, `duality`, `plotDie`, `naturalTotal` i reguły `naturals`. Nadpisanie nadal może dać określonym testom własne kości.
+Wszystko, co opiera się na kości, jest tu odrzucane, więc test bez kości nie może po cichu zignorować klucza, który jej wymaga: `advantage`, `openEnded`, `unmodified`, `dice.faces`, `duality`, `plotDie`, `naturalTotal` i reguła `naturals`. Nadpisanie nadal może dać wybranym testom własne kości.
 
 ### `dice-pool`: rzucanie kości i liczenie wyników
 
@@ -182,11 +182,11 @@ Zestaw z pulą dostarczany jako pakiet wymaga Capability API 1.24; `min` w `expl
 [skill_check: skill="Ward" dc="2" reroll="careful"]
 ```
 
-- `dc` to liczba wymaganych **sukcesów**, nie próg pojedynczej kości. Może wynosić od 1 do maksimum możliwego do zliczenia: maksimum puli, podwojonego przy eksplozjach i ponownie podwojonego przy podwójnych sukcesach.
+- `dc` to liczba wymaganych **sukcesów**, nie próg pojedynczej kości. Może wynosić od 1 do maksimum możliwego do zliczenia: maksimum puli, podwojonego przy eksplozjach i ponownie podwojonego przy podwójnych sukcesach (przy `pairs` połowa tych kości razy jego `successes`).
 - `threshold=` zmienia próg pojedynczej kości i jest dostępne tylko, gdy `target.min` jest mniejsze od `target.max`.
 - `bonus=` dodaje lub odejmuje kości i jest dostępne tylko przy zadeklarowanym `situationalDice`.
-- `with=` wykonuje test umiejętności lub rzut obronny z innym atrybutem. Działa w obu rodzajach, więc zestaw 5e uzyskuje "Strength (Intimidation)" tym samym atrybutem. W teście atrybutu dodaje zamiast tego drugi atrybut, jeśli włączono `pool.abilityPlusAbility`.
-- `difficulty=` wskazuje stopień drabiny zamiast `dc=`, w obu rodzajach: jego sukcesy (lub trudność przy sumie) i, przy puli, jego próg. `dc=` zapisane obok nadal decyduje o liczbie, a `threshold=` o progu. Nazwa, której nie ma żaden stopień albo którą dzielą dwa stopnie, jest ignorowana.
+- `with=` wykonuje test umiejętności lub rzut obronny z innym atrybutem. Działa w każdym rodzaju, więc zestaw 5e uzyskuje "Strength (Intimidation)" tym samym atrybutem. W teście atrybutu dodaje zamiast tego drugi atrybut, jeśli włączono `pool.abilityPlusAbility`.
+- `difficulty=` wskazuje stopień drabiny zamiast `dc=`, w każdym rodzaju: przy puli jego sukcesy i próg, przy pozostałych jego trudność. `dc=` zapisane obok nadal decyduje o liczbie, a `threshold=` o progu. Nazwa, której nie ma żaden stopień albo którą dzielą dwa stopnie, jest ignorowana.
 - `explode=` i `double=` przesuwają wyniki tych reguł w danym teście i są dostępne tylko wtedy, gdy reguła ma `min`.
 - `reroll=` wskazuje jeden z twoich wpisów `reroll` dla danego testu i jest dostępne tylko wtedy, gdy jakieś zadeklarowano. Nazwa, której nie odpowiada żaden z nich, jest ignorowana.
 
@@ -361,7 +361,7 @@ Pula odczytywana `by: "total"` to sposób, w jaki system o stałej trudności po
 
 Zapis nazywa przedział przez `outcome="Critical success"`, karta rzutu pokazuje go zamiast zwykłego słowa, a Game Master poznaje przedziały i ich `text`, a instrukcje nakazują mu opisać przedział w narracji. Zestaw dostarczany jako pakiet, który deklaruje przedziały, wymaga Capability API 1.135.
 
-Walka może odczytywać te same przedziały dla ataków i rzutów obronnych, z `combat.attackRoll.outcomes: "resolution"` oraz `onSuccess: "basic"` przy rzucie obronnym. Zobacz [Cztery stopnie sukcesu](ruleset-combat.md#four-degrees-of-success).
+Walka może czytać te same przedziały dla swoich ataków i rzutów obronnych, przez `combat.attackRoll.outcomes: "resolution"` i `onSuccess: "basic"` w rzucie obronnym. Zobacz [Cztery stopnie sukcesu](ruleset-combat.md#four-degrees-of-success).
 
 ## Testy rzucane na własny sposób
 
@@ -399,6 +399,47 @@ Niektóre systemy pozwalają graczowi zapłacić za nadchodzący rzut, np. punkt
 
 **Wydatek wpisuje się w sam test.** Game Master pisze `[skill_check: skill="Nerve" dc="2" spend="resolve:1"]`, nie osobną komendę `[sheet:]`, ponieważ kości rzuca się przed wykonaniem komend arkusza i później nie byłoby już czego zmieniać. Jedno rozstrzygnięcie rzuca kośćmi i płaci za to, co je zmieniło.
 
+<a id="checks-that-move-the-sheet"></a>
+## Testy zmieniające arkusz
+
+W niektórych systemach sam rzut kośćmi ma swój koszt: stres za odparcie konsekwencji, poczytalność za to, co się zobaczyło, zagłada, gdy ciemna kość pokaże najwyższy wynik. Inne pozwalają graczowi zapłacić za rzut już po jego niepowodzeniu. Opisują to `resolution.marks` i `resolution.buys`, a aplikacja sama zmienia liczniki, więc nic nie zależy od tego, czy mistrz gry o tym pamięta. Capability API 1.880.
+
+```json
+"marks": [
+  { "on": ["success", "failure"], "saves": ["sanity"], "track": "sanity", "goes": "down", "amount": "stakes" },
+  { "on": ["dark-highest"], "track": "ruin", "over": "ruin" }
+],
+"buys": [
+  { "id": "push", "label": "Push yourself", "track": "stress", "goes": "up", "cost": 2, "dice": 1 },
+  { "id": "luck", "label": "Luck", "track": "luck", "cost": 1, "bonus": 1, "most": 99 },
+  { "id": "hero", "label": "Hero Point", "track": "hero_points", "cost": 1, "reroll": true }
+]
+```
+
+Każdy wpis znacznika:
+
+- `on`: wynik rzutu: `always`, `success`, `failure`, `critical-success`, `critical-failure`, `complication`, `dark-highest` lub `exact` (raz za każdą kość, która pokazała dokładnie wartość docelową). `bands` ogranicza działanie do wybranych przedziałów wyniku, wskazanych przez identyfikator.
+- `skills`, `saves`, `abilities`: testy, których dotyczy. Bez żadnego z tych pól dotyczy każdego testu.
+- `track` lub `pool`: licznik, który zmienia; `goes` określa kierunek: `up` (domyślnie) albo `down`.
+- `amount`: liczba (domyślnie 1), kości (`{ "count": 1, "sides": 6, "flat": 0 }`), `{ "lessHighest": 6 }` (ta liczba pomniejszona o najwyższy wynik kości) lub `"stakes"`: wartość wpisana przez mistrza gry w teście jako `stakes="1/1d6"`, odpowiednio dla sukcesu i porażki.
+- `over` i `under`: tylko wtedy, gdy najwyższy wynik kości jest większy lub mniejszy od bieżącej wartości tego toru.
+
+Każdy wpis zakupu:
+
+- `id` i `label`: to, co wpisuje mistrz gry (`buy="luck"`, małe litery, cyfry i podkreślenia), i to, co czyta gracz. `text` to opcjonalny wiersz opisujący, kiedy można użyć zakupu.
+- `track` lub `pool`, `goes` i `cost`: koszt każdego zakupu. Zakup, za który nie da się zapłacić, nie dochodzi do skutku.
+- Dokładnie jedno z pól: `dice` (dodatkowe kości przed rzutem, w `dice-pool`, `dice-highest` i `symbol-pool`), `bonus` (dodawany do nieudanego rzutu tylko tyle razy, ile trzeba do sukcesu, w `dice-sum` i `roll-against`; jeśli sukces jest niemożliwy, nic się nie płaci) i `reroll` (`true`: nieudany rzut wykonuje się ponownie i obowiązuje nowy wynik). `most` określa, ile razy można kupić modyfikację w jednym teście.
+- `skills`, `saves`, `abilities`: testy, w których można dokonać zakupu.
+- `asked`: stan arkusza, `{ "state": "luck_next", "is": "ready" }`, który również zleca zakup. Gracz ustawia go w arkuszu, a po zakupie stan wraca do wartości domyślnej. Dodatkowe `dice` kupuje się przy następnym pasującym teście; `bonus` lub `reroll` czeka na nieudany test.
+
+Za `bonus` lub `reroll` można też zapłacić już po opisaniu porażki. Tryb Game mode proponuje to jako dodatkową opcję pod daną odpowiedzią, a aplikacja opłaca wykonany już rzut, zamiast wykonywać nowy.
+
+Zapis testu zawiera wtedy `bought="Luck, 7 times (Luck 38)"` i `marked="Stress 5"`, a karta rzutu pokazuje oba wpisy. Mistrz gry dostaje informację, które liczniki zmienia aplikacja, i nie pisze dla nich komendy arkusza.
+
+To, co dzieje się po zapełnieniu lub opróżnieniu licznika, określa się na samym torze za pomocą [`atMax` i `atMin`](ruleset-sheets.md#a-track-that-does-something-at-its-end).
+
+<a id="a-charm-that-changes-a-roll"></a>
+
 ## Talizman zmieniający rzut
 
 `resolution.spend` jest regułą systemu. Wpis WYBRANY przez postać także może zmienić test, przez `mechanics.check` we wpisie katalogu:
@@ -416,7 +457,7 @@ Niektóre systemy pozwalają graczowi zapłacić za nadchodzący rzut, np. punkt
 - `dice` dodaje kości przed rzutem, `successes` dodaje sukcesy po ich zliczeniu, a `threshold` ustala próg pojedynczej kości tego rzutu w zakresie dozwolonym przez `target`.
 - `explode` i `double` przesuwają wyniki tych reguł dla tego jednego rzutu, tylko gdy reguła ma `min`, i w jego granicach: `"check": { "explode": 8 }` to wpis, dzięki któremu ósemki dają dodatkową kość. Mają pierwszeństwo przed tym, co Game Master zapisał w znaczniku, tak jak `threshold`. Capability API 1.37.
 - Wymagane jest co najmniej jedno z tych pól; inaczej wpis niczego nie robi i jest odrzucany.
-- Obsługuje to wyłącznie `dice-pool`, więc `dice-sum` z `mechanics.check` jest odrzucane przy imporcie.
+- Obsługuje to wyłącznie `dice-pool`, więc zestaw zasad każdego innego rodzaju z `mechanics.check` jest odrzucany przy imporcie.
 
 **Koszt określa własne `cost` wpisu**, płacone tak samo jak za użycie innych rzeczy: pula i jedno użycie każdego licznika zapisanego przez ten wpis. `perCostStep` oznacza wpis, który się SKALUJE. Wpis z tym polem kupuje się raz za każde opłacenie jego ceny. Wpis bez niego kupuje się tylko raz, niezależnie od zaoferowanej kwoty.
 

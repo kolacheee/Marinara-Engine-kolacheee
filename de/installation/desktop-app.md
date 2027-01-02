@@ -121,13 +121,13 @@ Solange die App läuft, findest du ihr Symbol unter Windows im Infobereich der T
 | **Move data folder…** (Datenordner verschieben…) | Verschiebt deine Daten in einen anderen Ordner oder auf ein anderes Laufwerk. |
 | **Quit Marinara Engine** | Beendet Marinara. |
 
-Wenn du auf diesem Computer ein Modell ausführst, schalte **Hardwarebeschleunigung** aus, damit das Modell den Speicher der Grafikkarte nutzen kann. Dein Prozessor zeichnet dann das Fenster, deshalb schaltet die App auch [**Umgebungseffekte reduzieren**](../appearance/appearance-settings.md#effects) ein. Andere Geräte, die dieses Marinara öffnen, teilen diese Einstellung.
+Wenn du auf diesem Computer ein Modell ausführst, schalte **Hardwarebeschleunigung** aus, damit das Modell den Speicher der Grafikkarte nutzen kann. Dein Prozessor zeichnet dann das Fenster, deshalb schaltet die App auch [**Bewegung und Effekte reduzieren**](../appearance/appearance-settings.md#other-app-style-controls) ein. Andere Geräte, die dieses Marinara öffnen, teilen diese Einstellung.
 
-Um die Effekte zu behalten, schalte **Umgebungseffekte reduzieren** unter **Einstellungen → Erscheinungsbild → Effekte** aus. Die App schaltet die Einstellung erst wieder ein, wenn du **Hardware acceleration** das nächste Mal ausschaltest. Wenn du **Hardware acceleration** wieder einschaltest, kommen auch die Effekte zurück, außer du hast die Einstellung selbst geändert.
+Um die Effekte zu behalten, schalte **Reduce motion and effects** in **Settings → Appearance → App style** (Einstellungen → Erscheinungsbild → App-Stil) aus. Die App schaltet die Einstellung erst wieder ein, wenn du **Hardware acceleration** das nächste Mal ausschaltest. Wenn du **Hardware acceleration** wieder einschaltest, kommen auch die Effekte zurück, außer du hast die Einstellung selbst geändert.
 
 Zeigt dein Linux-Desktop kein Symbol, starte die App noch einmal, um das Fenster zurückzuholen. Zum Beenden drückst du <kbd>Ctrl</kbd>+<kbd>Q</kbd>.
 
-Um der App ein anderes Symbol zu geben, verwende [**App-Symbol**](../appearance/appearance-settings.md#app-icon) in **Einstellungen → Erscheinungsbild → Theme**. Das Symbol in der Menüleiste von macOS bleibt gleich.
+Um der App ein anderes Symbol zu geben, nutz [**App icon**](../appearance/appearance-settings.md#app-icon) (App-Symbol) unter **Settings → Appearance → App style**. Das Symbol in der Menüleiste von macOS bleibt gleich.
 
 Das Menü und die eigenen Meldungen der App erscheinen in der Sprache, die du unter **Settings → General → App behavior → Language** (Einstellungen → Allgemein → App-Verhalten → Sprache) auswählst.
 
@@ -146,30 +146,34 @@ Eine `.deb`-Installation kann sich nicht selbst ersetzen, und ein AppImage kann 
 
 <a id="switch-to-a-pre-release-channel"></a>
 
-## Zu einem Vorab-Kanal wechseln
+## Zu einem Vorabversions-Kanal wechseln
 
-Die App wird mit **Latest Stable** geliefert, der neuesten Veröffentlichung. Du kannst sie auf einen Vorab-Branch umstellen, etwa **Staging/UAT** oder **ui/kolacheee**, um neue Funktionen vor der Veröffentlichung auszuprobieren. Vorabversionen können unfertig sein.
+Die App kommt mit **Latest stable**, dem neuesten Release. Du kannst sie auf einen Vorabversions-Branch wie **Staging/UAT** umstellen, um neue Funktionen auszuprobieren, bevor sie erscheinen. Vorabversionen können unfertig sein.
 
-1. Öffne **Einstellungen → Erweitert → Aktualisierungen** und such **Release-Kanal**.
-2. Wähl einen Kanal. Die Zeile darunter sagt, was dieser Kanal ist.
-3. Klick auf **Kanal wechseln** und dann in der Frage der App auf **Annehmen**.
-4. Klick auf **Jetzt neu starten**, oder auf **Später**, um beim nächsten Start der App zu wechseln.
+1. Öffne **Settings → Advanced → Server & updates** (Einstellungen → Erweitert → Server und Updates) und such **Release channel** (Release-Kanal).
+2. Wähle einen Kanal. Die Zeile darunter sagt, was das für ein Kanal ist.
+3. Klick auf **Switch channel** (Kanal wechseln) und dann in der Frage der App auf **Accept** (annehmen).
+4. Klick auf **Restart now** (jetzt neu starten) oder auf **Later** (später), um beim nächsten Start der App zu wechseln.
 
-Der erste Start auf einem neuen Kanal dauert zehn Minuten oder länger. Die App lädt den Branch von GitHub herunter, prüft jede Datei, installiert und baut ihn dann in einem Fenster, das den Fortschritt zeigt. Danach startet Marinara auf diesem Kanal, und das Menü des Tray-Symbols zeigt **Kanal:** und dahinter seinen Namen.
+Der erste Start auf einem neuen Kanal dauert zehn Minuten oder länger. Die App lädt den Branch von GitHub herunter, prüft jede Datei und installiert und baut ihn dann in einem Fenster, das den Fortschritt zeigt. Danach startet Marinara auf diesem Kanal, und im Menü des Tray-Symbols steht **Channel:** (Kanal) mit seinem Namen.
 
-Speichert ein Kanal deine Daten in einem neueren Speicherformat als dem jetzigen, kopiert die App deine Daten zuerst in den Ordner `storage-backups` in deinem Datenordner und sagt dir, wo sie liegen. Ältere Versionen können Daten in einem neueren Format nicht öffnen. Behalte die Kopie also, bis du sicher bist, dass du bleiben willst.
+Speichert ein Kanal deine Daten in einem neueren Speicherformat, als deine Daten haben, kopiert die App deine Daten zuerst in den Ordner `storage-backups` in deinem Datenordner und sagt dir, wo die Kopie liegt. Ältere Versionen können Daten in einem neueren Format nicht öffnen, also behalte die Kopie, bis du sicher bist, dass du bleiben willst.
 
-### Einen Vorab-Kanal aktualisieren
+<a id="update-a-pre-release-channel"></a>
 
-Bei jedem Start prüft die App, ob der Branch des Kanals eine neuere Version hat, und fragt vor dem Update nach. Sie prüft den Kanal erst, wenn die App selbst auf dem neuesten Stand ist. Klick auf **Aktualisieren**, um die neue Version zu bauen, während Marinara weiterläuft. Marinara startet neu, sobald sie gebaut ist. Bei **Später** fragt die App bei der nächsten neueren Version wieder, oder wenn du im Menü des Tray-Symbols **Jetzt nach Updates suchen** wählst.
+### Einen Vorabversions-Kanal aktualisieren
 
-### Zu Latest Stable zurückkehren
+Bei jedem Start prüft die App, ob der Branch des Kanals eine neuere Version hat, und fragt, bevor sie aktualisiert. Den Kanal prüft sie erst, wenn die App selbst auf dem neuesten Stand ist. Klick auf **Update** (aktualisieren), um die neue Version zu bauen, während Marinara weiterläuft. Sobald sie gebaut ist, startet Marinara neu. Mit **Later** fragt die App bei der nächsten neueren Version wieder, oder wenn du im Menü des Tray-Symbols **Check for updates now** wählst.
 
-Wähl **Latest Stable** unter **Release-Kanal**, klick auf **Kanal wechseln** und starte die App dann neu. Die App löscht die Dateien des Kanals beim nächsten Start.
+<a id="go-back-to-latest-stable"></a>
 
-Hat der Kanal deine Daten schon in einem neueren Speicherformat gespeichert, lehnt die App den Wechsel zurück ab, weil Latest Stable diese Daten nicht öffnen kann. Bleib auf dem Kanal, bis Latest Stable aufgeholt hat, oder stell die Kopie in `storage-backups` wieder her.
+### Zurück zu Latest stable
 
-Schlägt der Build eines Kanals fehl oder startet er nicht, läuft Marinara für diesen Start mit Latest Stable, sagt dir den Grund und versucht es beim nächsten Start erneut. Der Kanal und der [Quellcode-Modus](#let-professor-mari-change-marinaras-own-code) können nicht gleichzeitig an sein: Der Wechsel zu einem Kanal schaltet den Quellcode-Modus aus.
+Wähle unter **Release channel** den Kanal **Latest stable**, klick auf **Switch channel** und starte die App dann neu. Beim nächsten Start löscht die App die Dateien des Kanals.
+
+Hat der Kanal deine Daten schon in einem neueren Speicherformat gespeichert, verweigert die App den Wechsel zurück, weil Latest stable diese Daten nicht öffnen kann. Bleib auf dem Kanal, bis Latest stable aufgeholt hat, oder stelle die Kopie aus `storage-backups` wieder her.
+
+Schlägt der Build eines Kanals fehl oder startet er nicht, führt Marinara bei diesem Start Latest stable aus, sagt dir warum und versucht es beim nächsten Start noch einmal. Der Kanal und der [Quellcode-Modus](#let-professor-mari-change-marinaras-own-code) können nicht gleichzeitig an sein: Ein Wechsel zu einem Kanal schaltet den Quellcode-Modus aus.
 
 <a id="find-your-data-and-settings"></a>
 
@@ -201,9 +205,9 @@ Du kannst deine Daten verschieben, zum Beispiel auf ein zweites Laufwerk.
 1. Wähl im Menü des Tray-Symbols **Move data folder…**.
 2. Wähl einen leeren Ordner. Du kannst auch ein Laufwerk wählen oder einen Ordner, in dem schon andere Dateien liegen. Dann bietet die App an, dort einen neuen Ordner namens `Marinara Engine Data` anzulegen. Klick dann auf **Make the folder** (Ordner anlegen).
 3. Prüf beide Ordner und klick dann auf **Verschieben**. Marinara hält an, und eine Antwort, die es gerade schreibt, bricht ab. Die App kopiert deine Daten, prüft die Kopie und startet mit dem neuen Ordner wieder.
-4. Die App fragt **Do you want to remove the old folder?** (Möchtest du den alten Ordner entfernen?) Klick auf **No** (Nein), um ihn zu behalten. Du kannst ihn später selbst löschen.
+4. Die App fragt **Do you want to remove the old folder?** (Möchtest du den alten Ordner entfernen?) Klick auf **Keep old folder** (Alten Ordner behalten), um ihn zu behalten. Du kannst ihn später selbst löschen.
 
-> **Warnung:** **Yes** (Ja) löscht den alten Ordner und alles, was darin ist.
+> **Warnung:** **Remove old folder** (Alten Ordner entfernen) löscht diesen Ordner und alles, was darin ist.
 
 Schlägt das Verschieben fehl oder brichst du es ab, nutzt die App weiter den alten Ordner.
 
@@ -224,7 +228,7 @@ Die Desktop-App antwortet nur dem eigenen Computer, solange die Zeile `HOST` in 
    HOST=0.0.0.0
    ```
 
-3. Klick in Marinara unter **Einstellungen → Erweitert → Server** auf **Server neu starten**.
+3. Klick in Marinara unter **Settings → Advanced → Server & updates** (Einstellungen → Erweitert → Server und Updates) auf **Restart server** (Server neu starten).
 4. Richte eine Anmeldung ein. Siehe [Fernzugriff](../REMOTE_ACCESS.md#option-1-login-recommended).
 
 Unter **Settings → Advanced → Access** (Einstellungen → Erweitert → Zugriff) siehst du dann die Adresse für dein Handy und einen QR-Code dazu. Die weiteren Schritte findest du unter [Zugriff von einem Handy oder Tablet](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet).
@@ -236,6 +240,8 @@ Unter **Settings → Advanced → Access** (Einstellungen → Erweitert → Zugr
 Der Quellcode-Modus ist für alle, die [Professor Mari](../home/professor-mari.md) ändern lassen wollen, wie Marinara selbst funktioniert. Die App führt Marinara dann aus einer Kopie des Quellcodes aus, also der Dateien, aus denen das Programm gebaut wird, und Professor Mari kann diese Kopie bearbeiten. Für etwas anderes brauchst du ihn nicht. Er ist aus, bis du ihn einschaltest.
 
 Prüf vorher, ob auf dem Laufwerk, auf dem `desktop-settings.json` liegt, 4 GB frei sind (siehe [Deine Daten und Einstellungen finden](#find-your-data-and-settings)). Etwa 2,5 GB davon bleiben belegt.
+
+<a id="turn-on-source-mode"></a>
 
 ### Quellcode-Modus einschalten
 
@@ -308,11 +314,11 @@ Die Kopie bleibt mit ihren Änderungen auf dem Laufwerk, und die App verwendet s
 - **Professor Mari** kann keine Programmdateien lesen oder ändern, keine Shell-Befehle ausführen und keine Bibliotheken installieren. Bis du den [Quellcode-Modus](#let-professor-mari-change-marinaras-own-code) einschaltest, hat die App keine Programmdateien, die sie ändern könnte. Charaktere, Personas, Lorebooks und Presets erstellt und bearbeitet sie weiterhin.
 - **Claude (Subscription)** hat eine Schaltfläche **Sign in** (anmelden), solange Claude Code, das Programm dahinter, nicht angemeldet ist. Die Schaltfläche erscheint nur im eigenen Fenster der App, nicht in einem Browser.
 - **Claude Code** gehört nicht zur App. Marinara verwendet das Claude Code auf deinem Computer, wenn es neu genug ist. Sonst lädt es eine eigene Kopie herunter, sobald du das Konto zum ersten Mal testest oder nutzt. Siehe [Wann Marinara Claude Code herunterlädt](../connections/subscription-clis.md#when-marinara-downloads-claude-code).
-- **Auf einem Mac mit Intel-Prozessor** laufen die kleinen lokalen Modelle für Memory Recall, Speech-to-Text, Stimmen und die Stimmungserkennung der Avatare nicht. Für die ersten drei kannst du stattdessen ein Konto bei einem Dienst nutzen.
+- **Auf einem Mac mit Intel-Prozessor** laufen die kleinen lokalen Modelle für Memory recall, Speech-to-Text, Stimmen und die Stimmungserkennung der Avatare nicht. Für die ersten drei kannst du stattdessen ein Konto bei einem Dienst nutzen.
 - **Speech-to-text**, die Mikrofon-Schaltfläche in den Chat-Eingabefeldern, funktioniert im Fenster der App nicht. Wähl im Menü des Tray-Symbols **Open in browser** und diktier dort, in einem Browser, der das unterstützt, etwa Chrome oder Safari. Auf einem Mac kann die App das Mikrofon überhaupt nicht nutzen.
 - **Die Rechtschreibprüfung** richtet sich unter Windows und Linux nach der Sprache deines Systems und funktioniert ohne Internetverbindung für Englisch, Französisch, Deutsch, Hindi, Koreanisch, Polnisch, Portugiesisch, Russisch und Spanisch. Für jede andere Sprache gibt es unter Linux keine Rechtschreibprüfung, und Windows verwendet seine eigene, wenn diese Sprache dort installiert ist. macOS verwendet seine eigene Rechtschreibprüfung.
 - **Klick mit der rechten Maustaste** auf ein unterstrichenes Wort und wähl einen Vorschlag oder **Add to dictionary** (zum Wörterbuch hinzufügen). Unter macOS und Windows trägt **Add to dictionary** das Wort zusätzlich in das Wörterbuch des Systems ein, das auch andere Programme nutzen. In jedem Textfeld bietet ein Rechtsklick **Cut** (Ausschneiden), **Copy** und **Paste** (Einfügen).
-- **Updates** kommen von der App selbst. In den **Einstellungen** gibt es **Release-Kanal**, aber kein **Update einspielen**. Siehe [Zu einem Vorab-Kanal wechseln](#switch-to-a-pre-release-channel).
+- **Updates** kommen von der App selbst. In den **Settings** gibt es **Release channel** (Release-Kanal), aber kein **Apply update** (Update einspielen). Siehe [Zu einem Vorabversions-Kanal wechseln](#switch-to-a-pre-release-channel).
 
 ## App deinstallieren
 

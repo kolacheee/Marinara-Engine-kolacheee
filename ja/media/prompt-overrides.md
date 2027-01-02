@@ -1,30 +1,30 @@
-# 画像と動画のPrompt Overrides
+# 画像と動画のPrompt overrides
 
-Marinaraが画像や動画クリップを作るときは、テンプレートから画像モデルや動画モデルに送るプロンプトを作成します。Prompt Overridesでは、そのテンプレートを編集し、ポートレート、自撮り、スプライト、シーンの絵、Storyboard、動画クリップをモデルにどう説明するかを変えられます。
+Marinaraが画像や動画クリップを作るときは、テンプレートから画像モデルや動画モデルに送るプロンプトを作成します。Prompt overridesでは、そのテンプレートを編集し、ポートレート、自撮り、スプライト、シーンの絵、Storyboard、動画クリップをモデルにどう説明するかを変えられます。
 
-これらのテンプレートは、画像と動画だけに影響します。チャットモデルに送る内容を変えるには、代わりにプリセットを編集してください。[プリセットエディターとプロンプト管理](../prompts/presets.md)を参照してください。
+これらのテンプレートは、画像と動画だけに影響します。例外は2つの**Noodle timeline**テンプレートで、Noodleの投稿の書き方を変えます。チャットモデルに送る内容を変えるには、代わりにプリセットを編集してください。[プリセットエディターとプロンプト管理](../prompts/presets.md)を参照してください。
 
-スプライトとは、表情やポーズなどを描いたキャラクターの立ち絵です。絵コンテとは、Game Modeの1ターン、または完了したRoleplayのエピソードから作られる、挿絵付きのコマの集まりです。
+スプライトとは、表情やポーズなどを描いたキャラクターの立ち絵です。絵コンテとは、Game modeの1ターン、または完了したRoleplayのエピソードから作られる、挿絵付きのコマの集まりです。
 
-始める前に:Prompt Overridesが影響するのは画像や動画を生成する機能だけで、それらの機能を使うには、先に画像生成または動画生成の接続が必要です。接続がなければ、テンプレートは使われません。[画像生成プロバイダーと設定](image-providers.md)と[シーン動画の生成](scene-video.md)を参照してください。
+始める前に: Prompt overridesが関係するのは、画像や動画を生成する機能だけです。先に画像生成や動画生成のアカウントが必要です。アカウントがなければ、テンプレートは使われません。[画像生成プロバイダーと設定](image-providers.md)と[シーン動画の生成](scene-video.md)を参照してください。
 
 ## エディターを探す
 
-画像と動画のテンプレートは2か所に分かれています。
+**Settings → Images & video → Prompt overrides**(設定 → 画像と動画 → プロンプトの上書き)を開きます。エディターのタイトルをクリックすると展開します。
 
-| 場所 | 対象のテンプレート |
+| エディター | 対象のテンプレート |
 | --- | --- |
-| **ライブラリー → チャットセットアップ → 画像設定 → プロンプト** | Conversationの自撮り写真、GameのNPCポートレート、シーンのイラスト、絵コンテのプロンプト、Mapsの場所のイラスト、**Noodle Post Image**テンプレート、エディターの**AIで生成**で作る画像、そのほかの画像ビルダー。 |
-| **設定 → メディア → プロンプトの上書き**(**動画生成のプロンプトの上書き**) | GameとGalleryのシーン動画、Conversationの動画メッセージ、Conversationの通話のキャラクタークリップ、動く表情のポートレート。Illustratorエージェントをインストールするまで、**メディア**タブにはIllustratorのダウンロード案内だけが表示されます。 |
+| **Video prompt templates**(動画プロンプトのテンプレート) | GameとGalleryのシーン動画、Conversationの動画メッセージ、Conversationの通話のキャラクタークリップ、動く表情のポートレート。 |
+| **Image prompt templates**(画像プロンプトのテンプレート) | Conversationの自撮り写真、GameのNPCポートレート、シーンのイラスト、絵コンテのプロンプト、**Noodle post image**テンプレート、エディターの**Generate with AI**(AIで生成)で作る画像、そのほかの画像ビルダー。 |
 
 ## テンプレートの編集
 
 1. エディターを開きます。
-2. **Registered prompt**(登録済みプロンプト)からテンプレートを選びます。一覧の中身はエディターによって変わります。
+2. **Prompt to customize**(カスタマイズするプロンプト)からテンプレートを選びます。一覧の中身はエディターによって変わります。
 3. 横にあるステータス表示を確認し、ドロップダウンの下にある短い説明を読みます。
 4. **Available variables**(使用できる変数)の下にある変数チップをクリックして挿入します。変数は`${charName}`のような形です。
 5. **Template**(テンプレート)欄の文章を編集します。
-6. **Rendered preview**(表示プレビュー)を確認します。テンプレートにサンプルの値を入れて表示します。
+6. **Preview with example values**(例の値でプレビュー)を確認します。Marinaraがテンプレートをどう埋めるかがわかります。
 7. **Unknown variables**の警告が出たら直します。**Available variables**の一覧にない名前には値が入りません。
 8. **Save**(保存)をクリックします。
 
@@ -38,7 +38,7 @@ Marinaraが画像や動画クリップを作るときは、テンプレートか
 
 ## テンプレートを使わずに保存しておく
 
-プレビューの下にある**Apply this override**(この上書きを適用)をオフにします。ヘルプには「Turn this off to keep the template saved without using it.」と書かれています。Marinaraは組み込みのテンプレートを使い続け、ステータス表示は**Custom paused**になります。
+プレビューの下にある**Use custom template**(カスタムテンプレートを使う)をオフにし、**Save**をクリックします。Marinaraは組み込みのテンプレートを使い、編集内容を残したまま**Custom paused**と表示します。
 
 ## 組み込みのテンプレートに戻す
 
@@ -46,22 +46,22 @@ Marinaraが画像や動画クリップを作るときは、テンプレートか
 
 ## エディターのGenerate with AIボタン用テンプレート
 
-キャラクター、ペルソナ、ワードローブ、スプライト、ロアブックのエディターにある**AIで生成**ボタンは、それぞれ**画像プロンプトテンプレート**のテンプレートを使います。
+キャラクター、ペルソナ、ワードローブ、スプライト、ロアブックの各エディターにある**Generate with AI**(AIで生成)ボタンは、それぞれ**Image prompt templates**(画像プロンプトのテンプレート)の中のテンプレートを使います。
 
 | ボタン | テンプレート |
 | --- | --- |
-| アバター → **AIで生成** | **Character Avatar Portrait** |
-| **ワードローブ** → アイテムの**画像** → **AIで生成** | **Wardrobe Outfit Picture** |
-| **Character Sheet** → **AIで生成**、または**ギャラリー** → **AIで生成** → **Character sheet** | **Character Reference Sheet** |
-| **ギャラリー** → **AIで生成** → **背景** | **Character Gallery Background** |
-| **ギャラリー** → **AIで生成** → **ステッカーシート** | **Character Sticker Sheet** |
-| **ギャラリー** → **AIで生成** → **絵文字シート** | **Character Emoji Sheet** |
-| ロアブックエディター → 表紙 → **AIで生成** | **Lorebook Cover** |
-| **スプライト** → **全身** → **スプライトを生成** | **Full-Body Sprite Framing**。全身スプライトのテンプレートの後に追加されます |
+| **Basics** → **Generate** | **Character avatar portrait** |
+| **Wardrobe**(ワードローブ) → アイテムの**Images**(画像) → **Generate with AI** | **Wardrobe outfit picture** |
+| **Character sheet**(キャラクターシート) → **Generate with AI**、または**Gallery**(ギャラリー) → **Generate with AI** → **Character sheet**(キャラクターシート) | **Character reference sheet** |
+| **Gallery** → **Generate with AI** → **Background**(背景) | **Character gallery Background** |
+| **Gallery** → **Generate with AI** → **Sticker sheet**(スタンプシート) | **Character sticker sheet** |
+| **Gallery** → **Generate with AI** → **Emoji sheet**(絵文字シート) | **Character emoji sheet** |
+| ロアブックエディター → カバー → **Generate with AI** | **Lorebook cover** |
+| **Sprites**(スプライト) → **Full-body**(全身) → **Generate sprites**(スプライトを生成) | **Full-body sprite framing**。全身スプライトのテンプレートのあとに追加されます |
 
-**Character Avatar Portrait**と**Wardrobe Outfit Picture**は、スタイルプロファイルのタグが追加される画像プロンプトです。`${appearance}`は、**Generate with AI**の画面に入力した外見です。ワードローブのアイテムの場合は、そのアイテムを身に着けたキャラクターになります。外見が送られるのは、テンプレートに`${appearance}`がある場合だけです。組み込みの文章は、画像スタイルプロファイルの**Prompt grammar**によって変わります。**Natural language**か**Hybrid**の場合と、**オフ**プロファイルの場合は、文章になります。**Tags**か**Danbooru tags**の場合は、タグになります。プロファイルにすでにアバター用のタグがある場合、タグ形式の文法で使う組み込みのアバターテンプレートには`${appearance}`だけが入ります。保存したテンプレートは、文法にかかわらず、書いたとおりに送られます。`upper body`のように、スタイルプロファイルがすでに追加しているタグは、二重には送られません。[画像スタイルプロファイル](style-profiles.md)を参照してください。
+**Character avatar portrait**と**Wardrobe outfit picture**は、スタイルプロファイルのタグが追加される画像プロンプトです。`${appearance}`は、**Generate with AI**の画面に入力した外見です。ワードローブのアイテムの場合は、そのアイテムを身に着けたキャラクターになります。外見が送られるのは、テンプレートに`${appearance}`がある場合だけです。組み込みの文章は、画像スタイルプロファイルの**Prompt grammar**によって変わります。**Natural language**か**Hybrid**の場合と、**オフ**プロファイルの場合は、文章になります。**Tags**か**Danbooru tags**の場合は、タグになります。プロファイルにすでにアバター用のタグがある場合、タグ形式の文法で使う組み込みのアバターテンプレートには`${appearance}`だけが入ります。保存したテンプレートは、文法にかかわらず、書いたとおりに送られます。`upper body`のように、スタイルプロファイルがすでに追加しているタグは、二重には送られません。[画像スタイルプロファイル](style-profiles.md)を参照してください。
 
-**Full-Body Sprite Framing**は空のまま保存できます。フレーミングが空の場合、Marinaraはスプライトのプロンプトのあとにフレーミング用の文章を追加しません。`cropped legs`のような全身用のネガティブタグは残ります。
+**Full-body sprite framing**は空のまま保存できます。フレーミングが空の場合、Marinaraはスプライトのプロンプトのあとにフレーミング用の文章を追加しません。`cropped legs`のような全身用のネガティブタグは残ります。
 
 ## 関連ガイド
 

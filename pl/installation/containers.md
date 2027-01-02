@@ -9,7 +9,7 @@ Zainstaluj jedno z tych narzędzi na komputerze, na którym ma działać aplikac
 - Docker Desktop (Windows lub macOS) albo Docker Engine (Linux).
 - Podman, zamiennik narzędzia Docker, który nie potrzebuje usługi w tle i działa bez uprawnień roota.
 
-Pojęcia używane poniżej:
+Pojęcia używane dalej:
 
 - **Image** (obraz): gotowa do pobrania kopia aplikacji Marinara, tylko do odczytu. Uruchomienie obrazu tworzy kontener.
 - **Volume** (wolumin): miejsce na dane, którym zarządza narzędzie do kontenerów. Zachowuje dane, gdy usuniesz kontener i utworzysz go od nowa.
@@ -74,7 +74,7 @@ Przy każdym starcie kontener poprawia właściciela folderu z danymi, żeby apl
 
 <a id="open-marinara-from-another-device"></a>
 
-## Otwieranie aplikacji Marinara Engine z innego urządzenia
+## Otwieranie aplikacji Marinara na innym urządzeniu
 
 Domyślnie Compose pozwala dotrzeć do aplikacji Marinara tylko z tego komputera. Aby otworzyć ją na telefonie albo innym komputerze, opublikuj port na wszystkich interfejsach, a wcześniej ustaw logowanie. Nigdy nie udostępniaj aplikacji Marinara w sieci bez logowania.
 
@@ -120,7 +120,7 @@ Logowanie w aplikacji możesz później zmienić w **Settings → Advanced → A
 
 W środowiskach Docker Desktop, OrbStack i rootless Docker otwórz aplikację Marinara na tym komputerze pod adresem `http://localhost:7860`, żeby ustawić logowanie w **Settings**. Lista dozwolonych adresów IP nie potrafi tam odróżnić urządzeń, więc użyj logowania. Inne sposoby ograniczania dostępu i to, co robi sekret administratora, opisuje przewodnik [Dostęp zdalny: logowanie i lista dozwolonych adresów IP](../REMOTE_ACCESS.md).
 
-## Aktualizowanie aplikacji Marinara Engine
+## Aktualizacja aplikacji Marinara
 
 Kontenery nie aktualizują się same. Najpierw zrób kopię zapasową (zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](../data/backup-and-restore.md)), a potem pobierz nowy obraz i uruchom kontener ponownie. Uruchom to polecenie w folderze, w którym leży plik `docker-compose.yml`:
 
@@ -128,7 +128,7 @@ Kontenery nie aktualizują się same. Najpierw zrób kopię zapasową (zobacz [K
 docker compose pull && docker compose up -d
 ```
 
-W przypadku narzędzia Podman użyj zamiast tego `podman compose`. W aplikacji **Ustawienia → Zaawansowane → Aktualizacje → Sprawdź aktualizacje** pokazuje tag obrazu i to polecenie. W kontenerze aplikacja nie potrafi sama wgrać aktualizacji.
+W przypadku narzędzia Podman użyj zamiast tego `podman compose`. W aplikacji **Settings → Advanced → Server & updates → Check for updates** (ustawienia, zaawansowane, serwer i aktualizacje, sprawdzenie aktualizacji) pokazuje tag obrazu i to polecenie. W kontenerze aplikacja nie potrafi sama wgrać aktualizacji.
 
 Żeby wrócić do starszego wydania, wpisz jego tag w wierszu `image:` pliku `docker-compose.yml`, a potem uruchom `docker compose up -d`. Najpierw przeczytaj [Powrót do starszej wersji](../UPGRADING.md#downgrading-to-an-older-version). Starsze kompilacje nie otwierają danych zapisanych przez nowsze.
 
@@ -157,13 +157,14 @@ Obraz lite to mniejsze pobieranie, zbudowane na Wolfi, minimalnej bazie Linuksa 
 
 | Brak w lite | Co tracisz |
 | --- | --- |
-| Sidecar (model wbudowany) | Marinara nie może uruchomić własnego małego modelu AI do zadań pomocniczych. |
+| Built-in model (model wbudowany) | Nie da się uruchomić modelu AI na własnym sprzęcie. |
 | Lokalny model embeddingów | Brak embeddingów tekstu liczonych na urządzeniu. |
-| Memory Recall (wyszukiwanie semantyczne) | Zależy od lokalnego modelu embeddingów. |
-| Lokalne wejście głosowe Whisper | Brak zamiany mowy na tekst w rozmowach w trybie Conversation. |
+| Memory recall (wyszukiwanie semantyczne) | Zależy od lokalnego modelu embeddingów. |
+| Lokalne wejście głosowe Whisper | Brak lokalnej zamiany mowy na tekst. Możesz użyć własnego serwera zamiany mowy na tekst. |
+| Wbudowane głosy | Czytanie na głos wymaga usługi głosowej albo własnego serwera mowy. |
 | Odczytywanie nastroju przez awatary | Awatary 2D i 3D wybierają miny na podstawie listy słów, a nie małego lokalnego modelu rozpoznawania emocji. |
 
-Wszystko inne działa: czat, roleplay, Game Mode, agenci, lorebooki, postacie i zdalne usługi AI. Do korzystania z funkcji AI trzeba dodać połączenie z zewnętrzną usługą. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Wszystko inne działa: czat, roleplay, Game mode, agenci, lorebooki, postacie i zdalne usługi AI. Do korzystania z funkcji AI trzeba dodać konto w zewnętrznej usłudze. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 ```bash
 docker run -d --name marinara-lite \
@@ -172,7 +173,7 @@ docker run -d --name marinara-lite \
   ghcr.io/pasta-devs/marinara-engine:lite
 ```
 
-Część starszych obrazów lite wysypuje się na Raspberry Pi 4 i podobnych komputerach ARM z błędem `SIGILL` (błąd niedozwolonej instrukcji) podczas wychodzących wywołań AI. Na takich urządzeniach używaj zwykłego obrazu `latest`. Aktualne szczegóły opisuje przewodnik [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
+Obraz lite wysypuje się na Raspberry Pi 4 i podobnych komputerach ARM z błędem `SIGILL` (błąd niedozwolonej instrukcji) podczas wychodzących wywołań AI. Na takich urządzeniach używaj zwykłego obrazu `latest`. Aktualne szczegóły opisuje przewodnik [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
 
 ## Podman
 

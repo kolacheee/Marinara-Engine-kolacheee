@@ -121,13 +121,13 @@ Gdy aplikacja działa, jej ikona jest w obszarze powiadomień paska zadań (Wind
 | **Move data folder…** (Przenieś folder danych…) | Przenosi dane do innego folderu lub na inny dysk. |
 | **Quit Marinara Engine** | Zatrzymuje aplikację. |
 
-Jeśli uruchamiasz model na tym komputerze, wyłącz **Hardware acceleration**, żeby zostawić mu pamięć karty graficznej. Okno rysuje wtedy procesor, więc aplikacja włącza też [**Ogranicz efekty otoczenia**](../appearance/appearance-settings.md#effects). To ustawienie działa też na innych urządzeniach, które otwierają tę samą kopię aplikacji Marinara Engine.
+Jeśli uruchamiasz model na tym komputerze, wyłącz **Hardware acceleration**, żeby zostawić mu pamięć karty graficznej. Okno rysuje wtedy procesor, więc aplikacja włącza też [**Reduce motion and effects**](../appearance/appearance-settings.md#other-app-style-controls) (ograniczenie animacji i efektów otoczenia). To ustawienie działa też na innych urządzeniach, które otwierają tę samą kopię aplikacji Marinara Engine.
 
-Żeby zachować efekty, wyłącz **Ogranicz efekty otoczenia** w **Ustawienia → Wygląd → Efekty**. Aplikacja włączy to ustawienie ponownie dopiero wtedy, gdy następnym razem wyłączysz **Hardware acceleration**. Gdy włączysz **Hardware acceleration** z powrotem, efekty też wrócą, chyba że to ustawienie zostało zmienione ręcznie.
+Żeby zachować efekty, wyłącz **Reduce motion and effects** w **Settings → Appearance → App style** (ustawienia, wygląd, styl aplikacji). Aplikacja włączy to ustawienie ponownie dopiero wtedy, gdy następnym razem wyłączysz **Hardware acceleration**. Gdy włączysz **Hardware acceleration** z powrotem, efekty też wrócą, chyba że to ustawienie zostało zmienione ręcznie.
 
 Jeśli w twoim systemie Linux nie widać ikony, uruchom aplikację jeszcze raz, a okno wróci. Żeby zakończyć jej pracę, naciśnij <kbd>Ctrl</kbd>+<kbd>Q</kbd>.
 
-Żeby zmienić ikonę aplikacji, użyj opcji [**Ikona aplikacji**](../appearance/appearance-settings.md#app-icon) w **Ustawienia → Wygląd → Motyw**. Ikona na pasku menu systemu macOS się nie zmienia.
+Żeby nadać aplikacji inną ikonę, użyj ustawienia [**App icon**](../appearance/appearance-settings.md#app-icon) (ikona aplikacji) w **Settings → Appearance → App style**. Ikona na pasku menu systemu macOS się nie zmienia.
 
 Menu i własne komunikaty aplikacji są w języku wybranym w **Settings → General → App behavior → Language** (ustawienia, ogólne, zachowanie aplikacji, język).
 
@@ -146,30 +146,34 @@ Instalacja z pliku `.deb` nie potrafi podmienić się sama, tak samo jak AppImag
 
 <a id="switch-to-a-pre-release-channel"></a>
 
-## Przełączanie na kanał przedpremierowy
+## Przełącz na kanał przedpremierowy
 
-Aplikacja domyślnie korzysta z **Latest Stable**, czyli najnowszego wydania. Możesz przełączyć ją na gałąź przedpremierową, taką jak **Staging/UAT** lub **ui/kolacheee**, żeby wypróbować nowe funkcje przed ich wydaniem. Wersje przedpremierowe mogą być niedokończone.
+Aplikacja przychodzi z kanałem **Latest stable**, czyli najnowszym wydaniem. Możesz przełączyć ją na gałąź przedpremierową, taką jak **Staging/UAT**, aby wypróbować nowe funkcje przed ich wydaniem. Wersje przedpremierowe mogą być niedokończone.
 
-1. Otwórz **Ustawienia → Zaawansowane → Aktualizacje** i znajdź **Kanał wydań**.
-2. Wybierz kanał. Wiersz pod nim mówi, czym jest ten kanał.
-3. Kliknij **Zmień kanał**, a potem **Akceptuj** w pytaniu aplikacji.
-4. Kliknij **Uruchom ponownie teraz** albo **Później**, żeby przełączyć kanał przy następnym uruchomieniu aplikacji.
+1. Otwórz **Settings → Advanced → Server & updates** (Ustawienia → Zaawansowane → Serwer i aktualizacje) i znajdź **Release channel** (kanał wydań).
+2. Wybierz kanał. Wiersz pod spodem mówi, czym jest ten kanał.
+3. Kliknij **Switch channel** (zmień kanał), a potem **Accept** (akceptuj) w pytaniu aplikacji.
+4. Kliknij **Restart now** (uruchom ponownie teraz) albo **Later** (później), aby przełączyć się przy następnym uruchomieniu aplikacji.
 
-Pierwsze uruchomienie na nowym kanale trwa dziesięć minut lub dłużej. Aplikacja pobiera gałąź z GitHuba, sprawdza każdy plik, a potem instaluje ją i buduje w oknie pokazującym postęp. Potem Marinara uruchamia się na tym kanale, a menu ikony w zasobniku pokazuje **Kanał:** i jego nazwę.
+Pierwsze uruchomienie na nowym kanale trwa dziesięć minut lub dłużej. Aplikacja pobiera gałąź z GitHuba, sprawdza każdy plik, a potem instaluje ją i buduje w oknie, które pokazuje postęp. Następnie Marinara uruchamia się na tym kanale, a menu ikony w zasobniku pokazuje **Channel:** (kanał) z jego nazwą.
 
-Gdy kanał zapisuje dane w nowszym formacie niż obecny, aplikacja najpierw kopiuje je do folderu `storage-backups` w folderze danych i mówi, gdzie są. Starsze wersje nie otworzą danych w nowszym formacie, więc zachowaj tę kopię, dopóki nie masz pewności, że chcesz zostać.
+Gdy kanał zapisuje dane w nowszym formacie przechowywania niż ten, którego używają Twoje dane, aplikacja najpierw kopiuje dane do folderu `storage-backups` w folderze danych i mówi, gdzie jest kopia. Starsze wersje nie potrafią otworzyć danych w nowszym formacie, więc zachowaj tę kopię, dopóki nie masz pewności, że chcesz zostać.
 
-### Aktualizowanie kanału przedpremierowego
+<a id="update-a-pre-release-channel"></a>
 
-Przy każdym uruchomieniu aplikacja sprawdza, czy gałąź kanału ma nowszą wersję, i pyta przed aktualizacją. Sprawdza kanał dopiero wtedy, gdy sama jest aktualna. Kliknij **Aktualizuj**, żeby zbudować nową wersję, podczas gdy Marinara dalej działa. Po zbudowaniu Marinara uruchomi się ponownie. Po wybraniu **Później** aplikacja zapyta ponownie przy następnej nowszej wersji albo gdy wybierzesz **Sprawdź aktualizacje teraz** w menu ikony w zasobniku.
+### Zaktualizuj kanał przedpremierowy
 
-### Powrót do Latest Stable
+Przy każdym uruchomieniu aplikacja sprawdza, czy gałąź kanału ma nowszą wersję, i pyta przed aktualizacją. Kanał sprawdza dopiero wtedy, gdy sama aplikacja jest aktualna. Kliknij **Update** (aktualizuj), aby zbudować nową wersję, gdy Marinara działa dalej. Po zbudowaniu Marinara uruchamia się ponownie. Po wybraniu **Later** aplikacja zapyta znowu przy kolejnej nowszej wersji albo gdy wybierzesz **Check for updates now** w menu ikony w zasobniku.
 
-Wybierz **Latest Stable** w **Kanał wydań**, kliknij **Zmień kanał** i uruchom aplikację ponownie. Aplikacja usunie pliki kanału przy następnym uruchomieniu.
+<a id="go-back-to-latest-stable"></a>
 
-Jeśli kanał zapisał już dane w nowszym formacie, aplikacja odmówi powrotu, bo Latest Stable nie potrafi otworzyć tych danych. Zostań na kanale, aż Latest Stable go dogoni, albo przywróć kopię z `storage-backups`.
+### Wróć do Latest stable
 
-Jeśli budowanie kanału się nie powiedzie albo kanał się nie uruchomi, Marinara działa tym razem na Latest Stable, podaje powód i próbuje ponownie przy następnym uruchomieniu. Kanał i [tryb kodu źródłowego](#let-professor-mari-change-marinaras-own-code) nie mogą być włączone jednocześnie: przełączenie na kanał wyłącza tryb kodu źródłowego.
+Wybierz **Latest stable** w **Release channel**, kliknij **Switch channel**, a potem uruchom aplikację ponownie. Przy następnym uruchomieniu aplikacja usuwa pliki kanału.
+
+Jeśli kanał zapisał już Twoje dane w nowszym formacie przechowywania, aplikacja odmawia powrotu, bo Latest stable nie potrafi otworzyć tych danych. Zostań na kanale, dopóki Latest stable go nie dogoni, albo przywróć kopię z `storage-backups`.
+
+Jeśli budowanie kanału się nie uda albo kanał się nie uruchomi, Marinara przy tym uruchomieniu działa na Latest stable, mówi dlaczego i próbuje ponownie przy następnym uruchomieniu. Kanał i [tryb kodu źródłowego](#let-professor-mari-change-marinaras-own-code) nie mogą być włączone jednocześnie: przełączenie na kanał wyłącza tryb kodu źródłowego.
 
 <a id="find-your-data-and-settings"></a>
 
@@ -201,9 +205,9 @@ Dane możesz przenieść, na przykład na drugi dysk.
 1. Wybierz **Move data folder…** w menu ikony w zasobniku.
 2. Wybierz pusty folder albo dysk lub folder, w którym są już inne pliki. W tym drugim przypadku aplikacja proponuje utworzenie tam nowego folderu o nazwie `Marinara Engine Data`. Kliknij **Make the folder** (Utwórz folder).
 3. Sprawdź oba foldery, a potem kliknij **Move** (Przenieś). Marinara zatrzymuje się, co przerywa pisaną właśnie odpowiedź. Aplikacja kopiuje dane, sprawdza kopię i uruchamia się ponownie z nowym folderem.
-4. Aplikacja pyta: **Do you want to remove the old folder?** (Czy chcesz usunąć stary folder?) Kliknij **No** (Nie), żeby go zachować. Możesz go później usunąć samodzielnie.
+4. Aplikacja pyta: **Do you want to remove the old folder?** (Czy chcesz usunąć stary folder?) Kliknij **Keep old folder** (Zachowaj stary folder), żeby go zachować. Możesz go później usunąć samodzielnie.
 
-> **Ostrzeżenie:** **Yes** (Tak) usuwa stary folder i wszystko, co w nim jest.
+> **Ostrzeżenie:** **Remove old folder** (Usuń stary folder) usuwa ten folder i wszystko, co w nim jest.
 
 Jeśli przenoszenie się nie uda albo je anulujesz, aplikacja dalej używa starego folderu.
 
@@ -224,7 +228,7 @@ Aplikacja desktopowa odpowiada tylko własnemu komputerowi, chyba że wiersz `HO
    HOST=0.0.0.0
    ```
 
-3. W aplikacji Marinara kliknij **Uruchom ponownie serwer** w **Ustawienia → Zaawansowane → Serwer**.
+3. W aplikacji kliknij **Restart server** (Uruchom ponownie serwer) w **Settings → Advanced → Server & updates** (ustawienia, zaawansowane, serwer i aktualizacje).
 4. Ustaw logowanie. Zobacz [Dostęp zdalny](../REMOTE_ACCESS.md#option-1-login-recommended).
 
 Sekcja **Settings → Advanced → Access** (ustawienia, zaawansowane, dostęp) pokazuje potem adres dla telefonu i jego kod QR. Dalsze kroki znajdziesz w sekcji [Dostęp z telefonu lub tabletu](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet).
@@ -236,6 +240,8 @@ Sekcja **Settings → Advanced → Access** (ustawienia, zaawansowane, dostęp) 
 Tryb kodu źródłowego jest dla osób, które chcą, żeby [Professor Mari](../home/professor-mari.md) zmieniała działanie samej aplikacji Marinara. Aplikacja desktopowa uruchamia wtedy program Marinara z kopii jego kodu źródłowego, czyli plików, z których powstaje program, a asystentka może edytować tę kopię. Do niczego innego ten tryb nie jest potrzebny. Jest wyłączony, dopóki go nie włączysz.
 
 Zanim zaczniesz, sprawdź, czy na dysku z plikiem `desktop-settings.json` są wolne 4 GB (zobacz [Gdzie są dane i ustawienia](#find-your-data-and-settings)). Około 2,5 GB z tego pozostaje zajęte.
+
+<a id="turn-on-source-mode"></a>
 
 ### Włączanie trybu kodu źródłowego
 
@@ -308,11 +314,11 @@ Kopia zostaje na dysku razem ze zmianami, a aplikacja używa jej znowu, gdy wł�
 - **Professor Mari** nie może czytać ani zmieniać plików programu, uruchamiać poleceń powłoki ani instalować bibliotek. Aplikacja nie ma plików programu, które mogłaby zmieniać, dopóki nie włączysz [trybu kodu źródłowego](#let-professor-mari-change-marinaras-own-code). Asystentka nadal tworzy i edytuje postacie, persony, lorebooki i presety.
 - **Claude (Subscription)** ma przycisk **Sign in** (Zaloguj się), dopóki Claude Code, czyli program, z którego korzysta to połączenie, nie jest zalogowany. Przycisk widać tylko we własnym oknie aplikacji, a nie w przeglądarce.
 - **Claude Code** nie jest częścią aplikacji. Marinara używa programu z twojego komputera, jeśli jest wystarczająco nowy. W przeciwnym razie pobiera własną kopię, gdy pierwszy raz przetestujesz konto albo go użyjesz. Zobacz [Kiedy Marinara pobiera Claude Code](../connections/subscription-clis.md#when-marinara-downloads-claude-code).
-- **Na komputerze Mac z procesorem Intel** nie działają małe modele lokalne dla funkcji Memory Recall, zamiany mowy na tekst, głosów i czytnika nastroju awatarów. W przypadku trzech pierwszych możesz zamiast tego użyć konta w usłudze.
+- **Na komputerze Mac z procesorem Intel** nie działają małe modele lokalne dla funkcji Memory recall, zamiany mowy na tekst, głosów i czytnika nastroju awatarów. W przypadku trzech pierwszych możesz zamiast tego użyć konta w usłudze.
 - **Speech-to-text** (zamiana mowy na tekst), czyli przycisk mikrofonu w polach wpisywania czatu, nie działa w oknie aplikacji. Wybierz **Open in browser** w menu ikony w zasobniku i dyktuj tam, w przeglądarce, która to obsługuje, na przykład Chrome lub Safari. Na komputerze Mac aplikacja w ogóle nie może używać mikrofonu.
 - **Sprawdzanie pisowni** w systemach Windows i Linux dopasowuje się do języka systemu i działa bez połączenia z internetem w językach: angielskim, francuskim, niemieckim, hindi, koreańskim, polskim, portugalskim, rosyjskim i hiszpańskim. Dla innych języków w systemie Linux nie ma sprawdzania pisowni, a Windows używa własnego, jeśli dany język jest w nim zainstalowany. System macOS używa własnego sprawdzania pisowni.
 - **Kliknij prawym przyciskiem myszy** podkreślone słowo i wybierz sugerowaną pisownię albo **Add to dictionary** (Dodaj do słownika). W systemach macOS i Windows **Add to dictionary** dodaje słowo także do systemowego słownika, z którego korzystają inne programy. W każdym polu tekstowym kliknięcie prawym przyciskiem myszy pokazuje **Cut** (Wytnij), **Copy** i **Paste** (Wklej).
-- **Aktualizacje** pochodzą z samej aplikacji. W **Ustawienia** jest **Kanał wydań**, ale nie ma **Wgraj aktualizację**. Zobacz [Przełączanie na kanał przedpremierowy](#switch-to-a-pre-release-channel).
+- **Aktualizacje** pochodzą z samej aplikacji. W panelu **Settings** jest pozycja **Release channel** (kanał wydań), ale nie ma **Apply update** (wgranie aktualizacji). Zobacz [Przełącz na kanał przedpremierowy](#switch-to-a-pre-release-channel).
 
 ## Odinstalowanie aplikacji
 

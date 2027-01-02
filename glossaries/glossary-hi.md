@@ -947,3 +947,553 @@ Precedents from the #8999 sync of `roleplay/rulesets.md` (new), `game/rulesets.m
 ## Roleplay message box opacity (2026-11-11, #9063)
 
 Precedents from the #9063 sync of `characters/colors-and-stats.md`, **तीन रंग**, against Engine `ced9558565` (merge of #9091): the old sentence saying the slider *replaces* saved transparency is gone. The construction is multiplication, **स्लाइडर की वैल्यू से गुणा** ("यह स्लाइडर … पारदर्शिता को स्लाइडर की वैल्यू से गुणा करता है"), the same **गुणा** the development guides use for multipliers. *Alpha* stays Devanagari **अल्फा**; the pack does not gloss it and neither does this paragraph. *Fill* is **भराव**, the noun `extending/ruleset-sheets.md` uses; the verb is the plain **भरता है**. *Chat widget* is **चैट विजेट**. The new paragraph reuses the pack's **Apply preset colors** (प्रीसेट के रंग लागू करें) gloss and runs the label bare afterwards.
+
+**ntfy push notifications (2026-11-24, #9756, `settings/settings-overview.md`):** push notification is **पुश नोटिफ़िकेशन**; an ntfy topic is **टॉपिक**, masculine (`टॉपिक लीक हो गया हो`), and subscribing is **सब्सक्राइब करना**; **नोटिफ़िकेशन** agrees masculine (`नोटिफ़िकेशन बताता है`, as in `game/combat.md`), against the lone feminine `दिखती` in `TROUBLESHOOTING.md`; `ntfy` stays lowercase Latin after a carrier noun (`ntfy ऐप`, `ntfy सर्वर`); the new labels run unglossed, as the rest of that file does (2026-10-11 ruling).
+
+**Connections Jobs page (2026-11-24, #9760):** the former **Jobs** box is now the **Jobs** सारांश at the top of the panel and the **Jobs** पेज (masculine, `**Jobs** पेज पर`); a job is clicked as `**Voice** पर क्लिक करें` and its gear is `**Voice** के बगल वाला गियर`, without पंक्ति; coined glosses, recheck when `ui/hi.json` ships `connections.jobs.*` and `connections.switcher.browseAllCount_other`: **All jobs** (सारे काम), **Own model** (अपना मॉडल), **Follow Agents** (Agents को फ़ॉलो करें), **Browse all N models** (सारे N मॉडल ब्राउज़ करें), **Sort: Custom** (सॉर्ट: कस्टम) and the other `Sort:` items; **Pick** (चुनें), **Set up** (सेट अप करें), **Off** (बंद), **Recent** (हाल के) and **All** (सभी) match shipped strings; **Low balance** and **No credit left** run bare (Pattern B); currency is **मुद्रा** and a model family **मॉडल परिवार** (`media/scene-video.md`).
+
+**NovelAI V5 references and automatic defaults (2026-11-25, #9772, `media/image-providers.md`):** the empty **Steps** and **Prompt guidance** fields show the placeholder *Automatic (23)*, which `ui/hi.json` renders *अपने आप (23)*; the new paragraph keeps the English label (§5) and writes **Automatic** (अपने आप); the prose value is the unhyphenated **अपने आप वाली वैल्यू**, and the defaults-table cell is **अपने-आप**, as in the `CONFIGURATION.md` default column. The field labels run unglossed like the file's other field labels; prose uses **स्टेप** and **गाइडेंस** (`ui/hi.json` प्रॉम्प्ट गाइडेंस), and 5.5 keeps the international point. **Style fidelity (V4.5 only)** runs bare because the sentence names **स्टाइल की वफ़ादारी** (`ui/hi.json`). NovelAI's currency **Anlas** stays Latin (हर तस्वीर के 5 Anlas।).
+
+**v2.5.3 catch-up (2026-11-28, Engine `f9fdcdb48d`):** a network share is **नेटवर्क शेयर** (the bare **शेयर** after first mention) and a path stays **पथ**, as in `data/importing-from-sillytavern.md`; the new `TROUBLESHOOTING.md` section carries `<a id="cannot-access-a-network-or-external-folder"></a>`, and `CONFIGURATION.md` gains `<a id="storage"></a>` above **स्टोरेज** because that section now links `#storage`. The otome genre is **ओटोमे गेम**, glossed once as **यानी रोमांस पर आधारित गेम**; love interests are **लव इंटरेस्ट**; the Saucelings pet is **वर्चुअल पालतू**, and the caretaking clause uses subjunctive verbs (`खिलाए`, `खेले`, `दुलारे`) so the chosen character is not gendered. *Saving throw* stays **सेविंग थ्रो** in user guides, while `extending/ruleset-sheets.md` keeps its own **सेव**; *check value* is **चेक की संख्या** (`extending/ruleset-sheets.md`). Professor Mari *floats* (**फ़्लोट करना**) and *docks* (**डॉक होना**); the app behind her centred window is **धुंधला**, the pack's word for dimmed controls. The agent guide window is **डॉक्यूमेंटेशन विंडो**. These are translation choices, not a new native-reader review.
+
+**Security follow-ups (2026-11-28, #9918, #9920, #9924; Engine `4aee33b507`, manifest source commit stays `f9fdcdb48d`):** the new `REMOTE_ACCESS.md` heading is `### फ़ॉरवर्डिंग हेडर जोड़ना`, the `-ना` form of `### .env में एडमिन सीक्रेट सेट करना`, under `<a id="add-a-forwarding-header"></a>`; **फ़ॉरवर्डिंग हेडर** is the file's existing word. The English now links three translated headings by fragment, so `<a id="option-2-ip-allowlist"></a>`, `<a id="private-network-bypass-reference"></a>` and `<a id="set-the-admin-secret-in-env"></a>` were added above them. *This computer's own name* is **इस कंप्यूटर का अपना नाम**; *single-label names* follow each file (**एक शब्द वाले** in `REMOTE_ACCESS.md` and `TROUBLESHOOTING.md`, **एक-शब्द वाले** in `CONFIGURATION.md`); *the address bar* is **एड्रेस बार**. The new Troubleshooting causes are Hindi (**लोकल नाम पर साइन इन माँगा जाता है।**, **बहुत सारे गलत एडमिन सीक्रेट।**); **These can open Marinara without a password:** and **429 Too Many Requests** run unglossed (Pattern B). **Permissions mode** is glossed (परमिशन मोड), the pack's word; **Send push notifications**, **ntfy server** and **Topic** stay bare, as in `settings/settings-overview.md`. New terms: **डिपेंडेंसी पैच**, **सिम्बॉलिक लिंक**, and background jobs as `बैकग्राउंड में ... प्रोसेस`. A masked field shows **बिंदु**. These are translation choices, not a new native-reader review.
+
+**Card ID macro selectors and Individual turns (2026-11-28, #9931; Engine `ef8c52e6bd`, manifest source commit stays `f9fdcdb48d`):** the new `prompts/macros.md` heading is `### ID से किसी दूसरे कार्ड का ज़िक्र करना`, the `-ना` form, under `<a id="reference-another-card-by-its-id"></a>`; the macro table and `chats/group-chats.md` link it with that text. *To reference* stays the file's **ज़िक्र करना**, and *a reference* is **ज़िक्र**. A *field word* is **फ़ील्ड वाला शब्द**; the *card ID macro* is **कार्ड ID मैक्रो**. A *turn* in an Individual group is **बारी** (feminine, so `जो वह ज़िक्र पढ़ती हैं`), as in the **Others' Public Faces** bullet; *knowledge range* is **जानकारी सीमा** (`agents/memory.md`). *RPG attributes* are **RPG एट्रिब्यूट** and *tracker defaults* **ट्रैकर की डिफ़ॉल्ट वैल्यू**. About Me, Convo Behavior, Creator, Version and Tags stay Latin, like the file's other card field names. These are translation choices, not a new native-reader review.
+
+## World Maps 1.8.1 travel, Chat Settings search and the narrator source (2026-11-30, #9971, #9958, #9957, #9973, #9975)
+
+Precedents from the #9971, #9958 and #9957 mirror (`agents/hierarchical-maps.md`, `chats/chat-settings.md`, `development/frontend.md`; docs-i18n #9981), against Engine `4fde7f0e34`, and the #9973 and #9975 mirror (`media/tts-setup.md`), against Engine `3b0b4a2342`:
+
+- `agents/hierarchical-maps.md` gains `### मॉडल लोकेशन का कौन-सा टेक्स्ट पढ़ता है` under `<a id="which-location-text-the-model-reads"></a>` and `### डेस्टिनेशन और यात्रा का तरीका चुनें` under `<a id="choose-a-destination-and-how-to-travel"></a>`, because the file links both fragments. The renamed troubleshooting headings (`### कतार वाली यात्रा Needs review बता रही है`, `### कदम-दर-कदम यात्रा आगे नहीं बढ़ रही`, `### किसी जगह पर No available route from here दिख रहा है`) and `chats/chat-settings.md`'s `## कोई सेटिंग ढूँढना` and `## सेक्शन को Quick Access में रखना` (the `-ना` form) take no anchor; nothing links them. `development/frontend.md` gains the missing `<a id="panel-system-componentspanels"></a>` above **पैनल सिस्टम**, so the existing `[पैनल सिस्टम](#panel-system-componentspanels)` link resolves.
+- Left bare, in line with the pack's sparse glossing and the file's bare **Story map**, **Explore inside** and **Set current story location**: the World Maps package labels (no `ui/hi.json` key) **Step by step**, **Travel now**, **Shortest route**, **Next stop**, **Replace move**, **Leave**, **Enter**, **Nearby**, **Show in bar** and its four options; **No available route from here** and **Needs review** (Pattern B); and **Search settings…**, **Pin Translation to Quick Access** and **Quick Access**, which have no `ui/hi.json` value yet.
+- Glossed (§5 Pattern A): the field table's **Public description** (सार्वजनिक ब्योरा), **Private model memory** (प्राइवेट मॉडल मेमोरी) and **Awareness summary** (जानकारी वाला सारांश, also the prose term); the **Private model memory** gloss moved up from the old paragraph to the table, its new first mention; **Talk to Party** (पार्टी से बात करें) and **Talk to GM** (GM से बात करें), as in `game/getting-started.md`; **Edit** (एडिट करें) and **Done** (हो गया), the `ui/hi.json` strings for the same English.
+- *Stop* is **पड़ाव**, *step-by-step travel* **कदम-दर-कदम यात्रा**, *queued travel* **कतार वाली यात्रा** (*any queued travel* `कतार में लगी कोई भी यात्रा`, *to queue* `कतार में लगाना`), *one step away* **एक कदम दूर**. The location bar is the **Story location** पट्टी, replacing **कंट्रोल**, after the **ऊपर की पट्टी** of `development/frontend.md`; the phone's map pin and the section pin are **पिन**.
+- `development/frontend.md` (#9957): *upright phone* is **सीधे (पोर्ट्रेट) पकड़े गए फ़ोन**, the *Home browser tab strip* **होम ब्राउज़र की टैब वाली पट्टी**, the *pasta logo* **पास्ता लोगो**; *every device* is **हर डिवाइस**. The menu stays **ज़्यादा**.
+- `media/tts-setup.md`: **Narrator source**, **Same as character voices**, **This device**, **Local PocketTTS**, **Built-in model (TTS)**, **Default voice** and **Voice settings** run bare, like the section's **Narrator voice** and **Use separate narrator voice**; `tts.narratorSource.*` has no `ui/hi.json` value. *Source* is **सोर्स**, *main voice model* **मुख्य वॉइस मॉडल**, *auto-play* **ऑटो-प्ले**.
+- **Roleplay speaker extractor** (Roleplay में बोलने वाले की पहचान), the `ui/hi.json` string, moved its one gloss from the emotion-indicators paragraph to the new first mention in the **Narrator voice** section; the two later mentions run bare.
+
+These are translation choices, not a new native-reader review.
+
+## Floating panels (2026-12-01, #10041)
+
+- Coined on the Prof. Mari pattern (the pack keeps फ़्लोट rather than `ui/hi.json`'s तैरती विंडो): **Float Settings** (Settings को फ़्लोट करें), likewise for Characters, Personas, Lorebooks and Presets; **Dock Settings back into the sidebar** (Settings को वापस साइडबार में डॉक करें). *Reduced motion* is मोशन कम करने की सेटिंग, as in `appearance/appearance-settings.md`.
+
+## Weighted Shuffle (2026-12-03, #10150)
+
+- *weight* is **वज़न** (masculine: *वज़न बने रहते हैं*), after `prompts/macros.md`; *total weight* is **कुल वज़न**. The input is **बॉक्स** (*वज़न के बॉक्स*). A model's *chance* is **मौका** (*बराबर मौका*); `prompts/macros.md` says **संभावना** for the same mechanism, which a later sweep may unify. A *share* is **हिस्सा**, the figure **प्रतिशत**.
+- **Weighted Shuffle** is glossed (वज़न वाला Shuffle): Shuffle stays Latin inside glosses (role-name rule). The switch heading is `### वज़न वाला Shuffle`; the guide heading is `### कुछ मॉडल को ज़्यादा बार चुनवाना`.
+- **Skipped** is a status string (Pattern B): bold English, no gloss (*उसके लिए … **Skipped** दिखता है*).
+- *Waiting for review* is **रिव्यू का इंतज़ार**; *needs a key* is **अकाउंट को कुंजी चाहिए** (`chats/chat-settings.md`); *untick* is **टिक हटा दें**; *hover* is **पॉइंटर ले जाएँ**; *the nearest limit* is **सबसे पास वाली सीमा**.
+- `ui/hi.json` has no `settings.features.weightedShuffle.*` or `connections.switcher.shuffle*` value yet, so the **Weighted Shuffle** gloss is coined; recheck it when the UI pack ships those keys.
+- Both new headings carry English anchors: `<a id="weighted-shuffle"></a>` in `configuration/features.md` and `<a id="pick-some-models-more-often"></a>` in `connections/organizing-connections.md`, which `features.md` links.
+
+These are translation choices, checked by one review agent per script family, not a new native-reader review.
+
+## Music & Sound Effects accounts and Own speech server (2026-12-03, #10198, #10205, #10204)
+
+- `ui/hi.json` has no `connections.add.speechServer` or `connections.add.musicServer` value yet, so **Own speech server** (अपना स्पीच सर्वर) and **Own music server** (अपना संगीत सर्वर) are coined after the pack's **Own decision server** (अपना निर्णय सर्वर). Recheck them when the UI pack ships those keys.
+- The three new headings carry English anchors: `<a id="adding-a-music--sound-effects-account"></a>` in `connections/connecting-to-a-provider.md`, `<a id="your-own-speech-server"></a>` in `media/tts-setup.md` and `<a id="generate-music-and-sound-effects"></a>` in `media/music.md`.
+
+These are translation choices, checked by one review agent per language, not a new native-reader review.
+
+## Floating Windows step, Drag and drop it, whole-chat memory (2026-12-03, #10234, #10235, #10236)
+
+- `ui/hi.json` has no `ui.layout.panelFloat.*` or `onboarding.floatPanels.*` value yet. **Float Chats** (Chats को फ़्लोट करें) follows **Float Settings**; **Drag and drop it** (इसे खींचकर छोड़ें) is coined. The tutorial card title **Floating Windows** runs bare, like the pack's other card titles. Recheck them when the UI pack ships those keys.
+- `chats/export-import.md`: *search vectors* are **सर्च वेक्टर**; a *range export* is **रेंज एक्सपोर्ट**, after **Export a range** (एक रेंज एक्सपोर्ट करें); *this install* is **इसी इंस्टॉल**, as in `chats/settings-profiles.md`.
+
+These are translation choices, not a new native-reader review.
+
+## World State hover, deleting messages in memory, Character fields, API 1.847 (2026-12-06, #10300, #10301, #10304, #10311)
+
+- `ui/hi.json` has no `ui.agents.agenteditor.characterFields` or `ui.agents.agenteditor.defaultCustomFields` value yet. **Character fields** (कैरेक्टर फ़ील्ड) and **Default custom fields** (डिफ़ॉल्ट कस्टम फ़ील्ड) are coined; recheck them when the UI pack ships those keys.
+- New headings carry English anchors: `<a id="deleting-messages"></a>` in `agents/memory.md` and `<a id="capability-api-1847-switched-off-lorebook-folders"></a>` in `development/optional-agent-packages.md`.
+
+These are translation choices, not a new native-reader review.
+
+## Capability API 1.848–1.851: host pickers, lorebook management, lorebook providers, help icon (2026-12-06, #10311)
+
+- `development/optional-agent-packages.md` gains four new Capability API sections, each preceded by its English anchor: `<a id="capability-api-1851-help-icon"></a>` (`### Capability API 1.851: मदद आइकन`), `<a id="capability-api-1850-runtime-lorebook-placement-and-grouping"></a>` (`### Capability API 1.850: रनटाइम लोरबुक प्लेसमेंट और ग्रुपिंग`), `<a id="capability-api-1849-lorebook-management-for-packages"></a>` (`### Capability API 1.849: पैकेजों के लिए लोरबुक मैनेजमेंट`) and `<a id="capability-api-1848-host-pickers-floating-window-and-editor-deep-links"></a>` (`### Capability API 1.848: होस्ट पिकर, फ़्लोटिंग विंडो और एडिटर डीप-लिंक`).
+- Prose terms: *lorebook claim* is **लोरबुक क्लेम** (*to claim* क्लेम करना); *lorebook provider* is **लोरबुक प्रोवाइडर**; *contributor* is **कॉन्ट्रिब्यूटर**; *dry run* is **ड्राई रन**; *saved lorebook sets* reuses **सेव किए गए लोरबुक सेट** (`lorebooks/overview.md`); *minimize bubble* reuses **बबल में छोटा करने** (`appearance/custom-css-themes.md`). "Handled by <package name>" stays verbatim English in straight ASCII quotes (Pattern C).
+
+These are translation choices, not a new native-reader review.
+
+## Nested folders (2026-12-07, #10403, #10404)
+
+- A subfolder is **सबफ़ोल्डर**, the pack's majority spelling (`characters/sprites.md`, `game/game-assets.md`, `media/music.md`), not सब-फ़ोल्डर. "Folders inside folders" is **फ़ोल्डर के अंदर फ़ोल्डर**, also the heading `### फ़ोल्डर के अंदर फ़ोल्डर` under `<a id="folders-inside-folders"></a>` in `characters/library-organization.md`. The six linking guides say `फ़ोल्डर के अंदर भी फ़ोल्डर रखे जा सकते हैं। देखें [फ़ोल्डर के अंदर फ़ोल्डर](…)।`. Nesting is `एक-दूसरे के अंदर रखना`, not a loaned नेस्ट, which the pack keeps for technical नेस्टेड.
+- A level is **स्तर** (`छह स्तर तक`). The top level keeps each file's wording (**सबसे ऊपर का स्तर**, **सबसे ऊपर वाला स्तर** in `chats/managing-chats.md`). The parent folder ("the folder above it") is **एक स्तर ऊपर वाला फ़ोल्डर**, so it is not read as the folder listed above.
+- Coined glosses, recheck when `ui/hi.json` ships `ui.folders.*`: **New subfolder** (नया सबफ़ोल्डर); **Move folder** (फ़ोल्डर ले जाएँ), after **Move to folder** (फ़ोल्डर में ले जाएँ); **Top level** (सबसे ऊपर का स्तर), after the pack's prose and **कोई फ़ोल्डर नहीं (सबसे ऊपर का स्तर)** in `extending/regex-scripts.md`, not `ui/hi.json`'s सबसे ऊपरी स्तर. **Delete folder**, the renamed **Delete Folder** dialog, runs bare, as in `appearance/chat-backgrounds.md`, `game/game-assets.md` and `lorebooks/entries.md`.
+- A paused folder's subfolders follow each file's word: `रुके हुए फ़ोल्डर के अंदर का फ़ोल्डर भी रुका रहता है` in `extending/regex-scripts.md`, `पॉज़ किए गए फ़ोल्डर के अंदर का फ़ोल्डर भी पॉज़ रहता है` in `extending/custom-tools.md`. Settings-profile folders are **सेटिंग्स प्रोफ़ाइल के फ़ोल्डर**.
+
+These are translation choices, not a new native-reader review.
+
+## Wardrobe, card libraries and floating panels (2026-12-08)
+
+These are documentation choices from an AI-assisted independent review, not a native-human review. Keep English UI labels bold and exact; give a gloss once per document at its first mention, then run bare. Product, mode and panel names remain Latin.
+
+| Label | Accepted gloss | Public guide evidence under `hi/` |
+| --- | --- | --- |
+| Add outfit | पोशाक जोड़ें | `characters/creating-and-editing-characters.md`, Wardrobe steps |
+| Add transformation | रूपांतरण जोड़ें | Same section |
+| Outfit / Transformation / Form | पोशाक / रूपांतरण / रूप | Same section |
+| Keyword tags | कीवर्ड टैग | Same section |
+| Current Wardrobe | मौजूदा Wardrobe | Same section; `prompts/presets.md` |
+| Avatar while worn | पहने होने पर अवतार | `characters/creating-and-editing-characters.md`, picture-as-avatar paragraph |
+| Reference for image generation | इमेज जेनरेशन के लिए रेफ़रेंस | Same guide, reference-pictures paragraph (first mention) |
+| Only the outfit | सिर्फ़ पोशाक | Same guide; `media/image-providers.md` |
+| Edit in card | कार्ड में एडिट करें | `chats/chat-settings.md`, Wardrobe bullet |
+| Change outfits and forms from the story | कहानी के हिसाब से पोशाक और रूप बदलें | Character guide; `agents/built-in-agents.md` |
+| Wardrobe instruction | Wardrobe निर्देश | `agents/built-in-agents.md`, Character Tracker settings |
+| Reference pictures per image | हर इमेज में रेफ़रेंस तस्वीरें | `media/image-providers.md`, reference-image support |
+| Character references without their art style | आर्ट स्टाइल के बिना कैरेक्टर रेफ़रेंस | Same section |
+| Move to Characters | Characters में ले जाएँ | `characters/personas.md`, editor menu |
+| Move to Personas | Personas में ले जाएँ | `characters/creating-and-editing-characters.md`, editor menu; `characters/personas.md`, move section |
+
+Current shipped UI evidence (2026-12-08): `ui/hi.json` supplies the compatible outfit/transformation/Form, Add outfit/Add transformation, Only the outfit, Edit in card, story-switch, Wardrobe instruction, reference-budget and style-free-reference values above (`ui.cards.wardrobe.*`, `ui.chatSettings.wardrobe.*`, `ui.agents.agenteditor.changeOutfitsFromStory`, `.wardrobeInstruction`, `ui.connections.imagegenerationdefaultspanel.novelaiReferenceBudget`, `.novelaiCharacterReferenceWithoutStyle`). Its Wardrobe titles remain Latin. Its keyword hints use कीवर्ड, supporting the composed heading कीवर्ड टैग. No matching shipped value was found for Current Wardrobe, the Keyword tags heading, Move to Characters/Personas, Avatar while worn or Reference for image generation; their glosses are documentation coinages based on established pack vocabulary. Earlier UI-coverage statistics and missing-key notes elsewhere in this glossary describe their historical snapshots, not the current UI.
+
+Reuse **गद्य**, with **गद्य टेक्स्ट** where needed to distinguish full prose from a short Description, and **छोटा ब्योरा** for that short description. Keep Description bare as in the existing card-field documentation; do not replace established wording with the UI's विवरण. Wardrobe remains Latin throughout. **Float Chats** (Chats को फ़्लोट करें), **Drag and drop it** (इसे खींचकर छोड़ें), Jobs (काम), Undo (वापस लें), फ़्लोट/डॉक and ट्रांज़ैक्शन reuse existing pack precedents; no replacement terms are introduced.
+
+## Scene Summary Prompt, Content Security Policy and speech-text cleanup (2026-12-15, #10837, #10838, #10839, #10859, #10860)
+
+- `ui/hi.json` has no `chat.sceneSummary.*` value yet, so `roleplay/scenes.md` coins **Scene Summary Prompt** (सीन सारांश प्रॉम्प्ट), after the pack's **सीन सारांश** and `chat.advancedMemory.kind.scene`; **Save as template** (टेम्पलेट के रूप में सेव करें), after **Save as mesh avatar** (मेश अवतार के रूप में सेव करें) in `agents/avatars.md`; and **Maximum words** (अधिकतम शब्द), after **Maximum** (अधिकतम). Recheck them when the UI pack ships those keys. **Delete template** (टेम्पलेट डिलीट करें), **Built-in default** (बिल्ट-इन डिफ़ॉल्ट) and **Restore defaults** (डिफ़ॉल्ट बहाल करें) copy the shipped strings of other keys with the same English; **Only read dialogues** (सिर्फ़ डायलॉग पढ़ें) is its own `ui/hi.json` string.
+- `development/optional-agent-packages.md`: **Content Security Policy** stays Latin and unglossed, and is feminine like the pack's **पॉलिसी** (`जो उन्हें … चलाने देती है, लेकिन … अस्वीकार करती है`); **WebAssembly** stays Latin, as in `TROUBLESHOOTING.md`. *Speech text* is **स्पीच टेक्स्ट**, *to clean* **साफ़ करना** and the *cleanup* **सफ़ाई** (`agents/agents-overview.md`'s **टेक्स्ट की सफ़ाई**); *scene tags* are **सीन टैग**.
+- Readings: *because older Engines refuse it* names WebAssembly (**पुराने Engine WebAssembly को अस्वीकार करते हैं**). In `extending/ruleset-mechanics.md` the appositive *an entry with `mechanics`* is what the named use must be, joined with **यानी** (`` यानी `mechanics` वाली कोई एंट्री ``).
+
+These are translation choices, not a new native-reader review.
+
+## Game Mode NPC looks, voices and card sprites (2026-12-16, #10911, #10914, #10918)
+
+- `ui/hi.json` has no `ui.game.npcsview.*` image-appearance or `ui.game.npcvoicepicker.*` value yet. Glossed on first mention (Pattern A, coined): **Edit image appearance** (इमेज की दिखावट बदलें), **Image appearance** (इमेज की दिखावट), **Voice:** (आवाज़), **Automatic** (अपने आप, as the pack's *Automatic (23)* note) and **Use automatic voice** (अपने आप वाली आवाज़ इस्तेमाल करें). **Random NPC voices** (रैंडम NPC आवाज़ें) and **Preview** (सुनें) follow the shipped strings and `media/tts-setup.md`. The status line is Pattern B, bare; the **Voice** job runs bare after the **Voice:** gloss.
+- The portrait stays the file's **तस्वीर**; *scene illustrations* are **सीन की इमेज** (`game/getting-started.md`); an NPC's *look* is **दिखावट**, as in **Attach Card Appearance** (कार्ड की दिखावट जोड़ें); *description* is **ब्योरा**; a *voice model* is **वॉइस मॉडल**.
+- New anchors, because the new links point at translated headings: `<a id="npc-voices"></a>` and `<a id="recruit-and-remove-party-members"></a>` in `game/party-and-npcs.md`, `<a id="random-npc-voices-game-mode-only"></a>` in `media/tts-setup.md`. The new image-appearance heading takes none; nothing links it.
+
+These are translation choices, not a new native-reader review.
+
+## Texts that join the story (#11157)
+
+Terms in `chats/connected-chats.md`:
+
+- A *round* of texts (your message and the replies to it) is **राउंड**.
+- Two chats *tied together* for a while are **एक-दूसरे से बँधी**, never the word for *linked*: the link stays, the tie ends after at most 8 rounds.
+- Card titles (**Texts with Raven**, **Private texts with Raven**, **Texts in**, **Private text from Raven**) stay unglossed, like **Text from Raven**.
+
+These are translation choices, not a new native-reader review.
+
+## Styling menus and the renamed switches (#11166)
+
+Terms in `appearance/custom-css-themes.md` and `appearance/appearance-settings.md`:
+
+- A *wash* of color is **हल्की पारदर्शी परत**; *solid* in the sense of opaque is **अपारदर्शी**, because **ठोस** reads as a plain color; a *busy* background is **रंगों से भरा**, never व्यस्त.
+- The *answer buttons* of an incoming call are both buttons: **आने वाली कॉल उठाने और ठुकराने वाले बटन**.
+
+## Claude Code download (#11285)
+
+Terms in `connections/subscription-clis.md` and `CONFIGURATION.md`:
+
+- The *desktop app* (Marinara's packaged app) is **डेस्कटॉप ऐप**; the *npm registry* is **npm रजिस्ट्री**.
+- Glosses: **Provider tests** (कनेक्शन टेस्ट), which follows the shipped UI pack string, and **Try again** (फिर से कोशिश करें).
+- `CONFIGURATION.md` has `<a id="integrations-and-extras"></a>` above the translated heading, so the guide's link to `#integrations-and-extras` lands there.
+
+These are translation choices, not a new native-reader review.
+
+## Narrated battle system (2026-12-25, #11591)
+
+- The battle system name **Narrated** stays English beside **Turn-Based** and **Tactical**, glossed (कहानी में सुनाई जाने वाली लड़ाई) at first use. The section in `game/combat.md` is **Narrated लड़ाइयाँ**, under `<a id="narrated-battles"></a>`.
+- Gloss for the setting **Battle narration**: (लड़ाई का नैरेशन).
+
+These are translation choices, not a new native-reader review.
+
+## Desktop app and Android app guides (2026-12-25, #11588)
+
+New guides `installation/desktop-app.md` and `installation/android-app.md`, and the passages that link them in `INSTALLATION.md`, `UPGRADING.md`, `FAQ.md`, `TROUBLESHOOTING.md`, `CONFIGURATION.md`, `data/where-data-is-stored.md` and the other installation guides.
+
+| English | Pack term | Note |
+| --- | --- | --- |
+| desktop app / Android app / Termux APK | **डेस्कटॉप ऐप** / **Android ऐप** / **Termux APK** | Three separate programs, never swapped. In `installation/android-termux.md` and the Termux part of `TROUBLESHOOTING.md`, a bare ऐप is the Termux APK, and the file says so once. |
+| earlier install / earlier ways | **पुराना इंस्टॉल** / **पुराने तरीके** | The install you already have is **मौजूदा इंस्टॉल**. |
+| tray icon / notification area / system tray / menu bar | **ट्रे आइकन** / **नोटिफ़िकेशन एरिया** / **सिस्टम ट्रे** / **मेन्यू बार** | **Dock**, **Start Menu** and the Applications folder stay Latin. |
+| let other devices connect | **दूसरे डिवाइस को जुड़ने देना** | Heading and link text in every guide. The app *answers only its own computer* is **सिर्फ़ अपने कंप्यूटर को जवाब देता है**. |
+| comes over / comes over switched off | **आता है** / **बंद होकर आता है** | The move from Termux to the Android app. |
+| private storage (Android) | **निजी स्टोरेज** | |
+| speech to text (local model) / built-in voices / avatar mood reader | **स्पीच-टू-टेक्स्ट** / **बिल्ट-इन आवाज़ें** / **अवतार का मूड पढ़ने वाला मॉडल** | |
+| by itself (runs on the phone) | **अपने दम पर** | *By itself* in the sense of automatically stays **अपने आप**. |
+
+- Desktop labels and messages (`desktop.*` in `ui/hi.json`) are glossed with the shipped string, whole questions and error titles included, because the app shows them in the chosen language: **Start fresh** (नए सिरे से शुरू करें), **Bring my data** (मेरा डेटा लाएँ), **Your data is in the app** (आपका डेटा ऐप में आ गया है), **Keep running when the window is closed** (विंडो बंद होने पर भी चलता रहे), **Quit Marinara Engine** (Marinara Engine बंद करें), **Check for updates now** (अभी अपडेट जाँचें), **Check for updates automatically** (अपडेट अपने आप जाँचें), **Hardware acceleration** (हार्डवेयर एक्सेलरेशन), **Move data folder…** (डेटा फ़ोल्डर ले जाएँ…), **Make the folder** (फ़ोल्डर बनाएँ), **Install and restart** (इंस्टॉल करके रीस्टार्ट करें), **Later** (बाद में), **Open the download page** (डाउनलोड पेज खोलें), **Choose where it is now** (अभी वह कहाँ है, यह चुनें), **Use the default folder** (डिफ़ॉल्ट फ़ोल्डर इस्तेमाल करें).
+- **Try again** is (फिर कोशिश करें) in these guides, after `desktop.dataFolder.tryAgain`. `connections/subscription-clis.md` keeps (फिर से कोशिश करें).
+- The Android app's start screen is English only, so its glosses are coined: **Start Marinara Engine** (Marinara Engine शुरू करें), **Click here to connect to it** (उससे कनेक्ट करने के लिए यहाँ क्लिक करें), **Connect to your Engine** (अपने Engine से कनेक्ट करें), **Scan** (स्कैन करें), **Open the app's settings** (ऐप की सेटिंग्स खोलें), **Change server** (सर्वर बदलें), **Finishing your reply** (आपका जवाब पूरा हो रहा है). Its error sentences stay bare (Pattern B).
+- Coined because `ui/hi.json` has no value yet, or an older one: **Engine in This App** (इस ऐप में Engine), **Connect to another device** (दूसरे डिवाइस से कनेक्ट करें), **Switch Engine** (Engine बदलें), **App Version** (ऐप का वर्ज़न), **No phone version yet** (फ़ोन वाला वर्ज़न अभी नहीं है), **Server & Updates** (सर्वर और अपडेट), **Settings → Data → Backup & Restore** (सेटिंग्स → डेटा → बैकअप और रिस्टोर). Recheck them when the UI pack ships those keys.
+- Android and Windows settings: **Nearby devices** (आस-पास के डिवाइस), **Restricted** (प्रतिबंधित), **Clear storage** (स्टोरेज मिटाएँ), **Stop** (रोकें), **Installed apps** (इंस्टॉल किए गए ऐप्स).
+- New English anchors sit above every translated heading that a guide links to by fragment, among them `<a id="manual-setup-without-the-launcher"></a>` in `installation/windows.md` and `installation/macos-linux.md`, `<a id="find-the-data-folder"></a>` in `data/where-data-is-stored.md` and `<a id="when-marinara-downloads-claude-code"></a>` in `connections/subscription-clis.md`.
+- *Spell-check* (`installation/desktop-app.md`, #11624) is **वर्तनी जाँच** (feminine), from वर्तनी, the pack's word for *spelling*.
+- The right-click menu (`installation/desktop-app.md`, #11633, #11636): *Right-click* is **राइट-क्लिक**, and an *underlined word* is **अंडरलाइन किया गया शब्द**. Glosses: **Add to dictionary** (शब्दकोश में जोड़ें), **Cut** (कट करें), **Paste** (पेस्ट करें). **Copy** stays bare there, because the guide glosses it earlier.
+
+These are translation choices, not a new native-reader review.
+
+## Termux APK wording and missing anchors (2026-12-25, #11610, #11611)
+
+- Two headings now name the Termux APK: "Termux APK से इंस्टॉल करना" (`installation/android-termux.md`) and "Termux APK Connecting या Waiting for Server पर अटक जाता है" (`TROUBLESHOOTING.md`). Each keeps its old English slug and its old translated slug as `<a id>` anchors on one line above it, so links to either still land there. Do the same when an English heading is renamed.
+- The old **Settings → Advanced → Backup & Export** and **Settings → Imports** are gone from the guides. Glosses: **Data** (डेटा), **Backup & Restore** (बैकअप और रिस्टोर).
+- "There is no replacement" was already "इसका कोई विकल्प नहीं है।" (`installation/android-app.md`, Professor Mari's work on program files).
+- 30 English anchors were added above translated headings that English links by fragment, plus `<a id="timeouts"></a>` in `CONFIGURATION.md`. `validate-pack.mjs` now fails on a link whose `#fragment` has no heading or anchor in the pack.
+
+These are translation choices, not a new native-reader review.
+
+## The phone apps' two switches (2026-12-25, #11607, #11620)
+
+- `CONFIGURATION.md` names a new section, **Settings → Advanced → Background Requests** (बैकग्राउंड रिक्वेस्ट), with the switches **Marinara notices** (Marinara नोटिस) and **Background model list refresh** (बैकग्राउंड में मॉडल लिस्ट रिफ़्रेश). The glosses follow the pack's headings for the same two features.
+- "The phone app" is "फ़ोन का ऐप" in both sentences.
+
+These are translation choices, not a new native-reader review.
+
+## Source mode of the desktop app (2026-12-26, #11632)
+
+- *Source mode* is **सोर्स मोड** in prose, and the bold **Source mode** takes the gloss (सोर्स मोड). *The source* is **सोर्स कोड**, *the built-in version* is **बिल्ट-इन वर्ज़न**, *to build* and *a build* are **बिल्ड करना, बिल्ड**, and *the npm registry* is **npm रजिस्ट्री**.
+- **Build again** is glossed (फिर से बिल्ड करें).
+- `installation/desktop-app.md` has `<a id="let-professor-mari-change-marinaras-own-code"></a>` above the new section, because its own list and `home/professor-mari.md` link there.
+
+These are translation choices, not a new native-reader review.
+
+## Source mode after an update of the app (2026-12-26, #11632)
+
+- *The changes come along* is **साथ आना**, *a change fits* is **फ़िट होना**, and *the old copy* is **पुरानी कॉपी**.
+- `installation/desktop-app.md` has `<a id="if-a-build-fails"></a>` above "अगर बिल्ड फ़ेल हो जाए", because the new section "If a change does not fit the new version" links there.
+
+These are translation choices, not a new native-reader review.
+
+## What a tracker agent may return (2026-12-26, #11694)
+
+- `agents/custom-agents.md`: a *tracker agent* is **ट्रैकर एजेंट**, *the short form* of a reply is **छोटा रूप**, *a whole list* is **पूरी लिस्ट**, and a JSON *key* is **कुंजी**.
+- **Tracker data** (ट्रैकर डेटा), **All** (सभी) and **Custom fields** (कस्टम फ़ील्ड) under **Context Sources** take their glosses from the UI pack.
+- `agents/custom-agents.md` has `<a id="what-a-tracker-agent-may-return"></a>` above the new section, because its own list and `roleplay/hud-and-trackers.md` link there.
+
+These are translation choices, not a new native-reader review.
+
+## Read what an agent thought (2026-12-26, #11685)
+
+- `agents/agents-overview.md`: **Agent thoughts** (एजेंट की सोच) is the heading in the app's **Injections** tab. The UI pack has no value for it yet. An agent's *thoughts* are **सोच**, and one *call* of an agent to its model is **कॉल**.
+- `UPGRADING.md`, `INSTALLATION.md` and the Windows and macOS / Linux guides: *running Marinara headless* is **हेडलेस (बिना विंडो के)**. A *headless server* in `REMOTE_ACCESS.md` stays **हेडलेस सर्वर**.
+
+These are translation choices, not a new native-reader review.
+
+## Changing a speaker, whispers read aloud and long tracker texts (2026-12-28)
+
+- `chats/messages.md` and `chats/group-chats.md`: **Change speaker** (बोलने वाला बदलें) has no value in the UI pack yet. A *speaker* in a group chat is **बोलने वाला**.
+- `media/tts-setup.md`: **Voice script & takes** (आवाज़ की स्क्रिप्ट और टेक) has no value in the UI pack yet. A *whisper* that is read aloud is **फुसफुसाहट**, as in `roleplay/commands.md`.
+- `roleplay/hud-and-trackers.md`: **Expand editor** (एडिटर फैलाएँ), from the UI pack.
+- `chats/sending-and-streaming.md`: **Rate limited. Retrying in 12s (3/6)…** and **Pacing requests. Continuing in 4s…** are status strings and take no gloss.
+- `<a id="change-who-said-a-message"></a>` and `<a id="whispers-to-your-persona"></a>` stand above the new sections, because other guides link there.
+
+These are translation choices, not a new native-reader review.
+
+## Options and ranges of a persona's status bars (2026-12-28, #11937)
+
+- `characters/colors-and-stats.md`: a *range* of a status bar is **रेंज**, its *effect* **असर** and its *label* **लेबल**. **More options** (और विकल्प), **Bad end** (खराब सिरा) and **Tracking note** (ट्रैकिंग नोट) have no value in the UI pack yet.
+- `<a id="say-what-a-status-bar-means"></a>` stands above the new section, because its own guide, `roleplay/hud-and-trackers.md` and the JSON section link there.
+
+These are translation choices, not a new native-reader review.
+
+## The mask command (2026-12-28, #11981)
+
+- `roleplay/commands.md`: a *mask* is **मास्क**, the *phrase* it shows is **वाक्यांश**, and the *truth* behind it is **सच**. **Masks**, **Masked phrases**, **Hidden**, **Spoiler**, **Truth** and **Who else knows the truth** have no value in the UI pack yet.
+
+These are translation choices, not a new native-reader review.
+
+## Interface texts for 3.0.0 (2026-12-29)
+
+Terms chosen for the interface texts that had no translation yet:
+
+- influence (linked chat) = असर
+- text on the story phone = मैसेज; chat message = संदेश
+- Story phone = कहानी का फ़ोन
+- Shared time = साझा समय; Follows / Leads / Together = पीछे चलें / आगे चलें / साथ चलें; Redraft = फिर से ड्राफ़्ट करें; Out of date = पुराना हो गया
+- Masks = मास्क; masked phrase = मास्क वाला वाक्यांश; truth = सच
+- Terms of use = इस्तेमाल की शर्तें; Privacy policy = प्राइवेसी पॉलिसी
+- invitation = न्योता; guest = मेहमान; fingerprint = फ़िंगरप्रिंट
+- floating window = तैरती विंडो; Dock = डॉक करें; top bar = ऊपर की पट्टी
+- Source mode = सोर्स मोड; source = सोर्स कोड; build = बिल्ड
+- Revision history = रिविज़न हिस्ट्री
+- Wardrobe outfit = पोशाक; tracker outfit = पहनावा; transformation = रूपांतरण; Restore point = रीस्टोर पॉइंट
+- RPG pools = RPG पूल; stat bar = स्टैट बार; ranges = रेंज
+- voice script and takes = आवाज़ की स्क्रिप्ट और टेक; emotion cues = भाव के संकेत
+- private notes = निजी नोट्स; Re-summarize = फिर से सारांश बनाएँ; Read behind = इतना पीछे रहें; Semantic retrieval = सिमैंटिक रिट्रीवल; Older Summaries = पुराने सारांश
+- guidance = दिशा-निर्देश in settings; मार्गदर्शन in the replay details window, as its present texts have it
+- Advanced Memory = उन्नत मेमोरी
+- Backfill Trackers = ट्रैकर बैकफ़िल करें; Quick Access = क्विक एक्सेस; More = ज़्यादा; Unhide = फिर दिखाएँ
+- Player Setup = खिलाड़ी सेटअप
+- Data = डेटा; Server & Updates = सर्वर और अपडेट; Backup & Restore = बैकअप और रीस्टोर; Debug & Support = डीबग और सपोर्ट; Images & Video = इमेज और वीडियो
+- Prompt Overrides = प्रॉम्प्ट ओवरराइड; Image/Video prompt templates = इमेज/वीडियो प्रॉम्प्ट टेम्पलेट; Model Request Parameters = मॉडल रिक्वेस्ट पैरामीटर
+- Speech-to-text = स्पीच टू टेक्स्ट; Weather effects = मौसम इफ़ेक्ट; Reduce motion and effects = एनिमेशन और इफ़ेक्ट कम करें; reasoning = रीज़निंग
+- Automatic Reply Notifications = अपने-आप आए जवाबों के नोटिफ़िकेशन; Message Reply Sounds = जवाब आने की आवाज़ें; Reply sound = जवाब आने की आवाज़; Conversation Presentation = Conversation प्रस्तुति
+- Professor Mari presets = Professor Mari प्रीसेट; Classic / Office / Party / After-Party / Golden Chad / Feral Raccoon / Safari Mari = क्लासिक Mari / ऑफ़िस वाली Mari / पार्टी वाली Mari / पार्टी के बाद वाली Mari / गोल्डन चैड Mari / जंगली रैकून Mari / सफ़ारी Mari
+- Marinara's host device = Marinara चलाने वाला डिवाइस
+- shared speech or voice = सभी कैरेक्टर की साझा आवाज़
+- characters as a count of letters = अक्षर, so it is not read as AI characters
+- Compatible JSON / PNG = कम्पैटिबल JSON / PNG; Marinara Native stays Latin
+- Options that are hard-coded English in the app stay Latin inside help texts: Docked, Floating, Compact, Expanded, None, Glued Side Panel, Active & Hovered, Classic, History Above Dialogue Box, Auto
+
+Places that a native reader should look at first:
+
+- settings.accessStatus.devices.title, .devices.loadFailed, .devices.signOutOthersConfirm, .login.changed, .login.changeHint, .pairing.hint, .peer.allowlist, .peer.privateNetwork, .peer.tailscale, .fix.allowlist: the older Hindi uses डिवाइस as feminine. My texts in the same window use the masculine, as most of the app does. These keys were not in my files.
+- mari.needsYou.then.held, .file, .install, .delete: the present Hindi names the buttons in English (Apply, Undo, Don't apply), but the buttons are Hindi.
+- ui.characters.onboarding.tutorialResultBefore says only 'Roleplay चैट सेट करते समय'. I put 'या Conversation' into tutorialResultAfter; the first half should be reworded.
+- ui.panels.advancedsettings.copySupportDiagnostics is half English ('Support Diagnostics कॉपी करें'). settings.search.copySupportDiagnostics.label was made to match it.
+- connections.tts.category says 'टेक्स्ट से आवाज़'; everywhere else it is 'टेक्स्ट टू स्पीच'. tts.errors.timeout and ui.characters.voice.* still name it in Latin.
+- settings.application.docsLanguage.* writes 'English'; settings.application.language.* writes 'अंग्रेज़ी'.
+- ui.chat.slash.usage.impersonate_draft and .impersonate_post: the present Hindi is still English.
+- connections.audioGeneration.connection, .defaultChoice, roleplay.commands.sound.defaultConnection, .requirements: the present Hindi speaks of a connection or ElevenLabs where the English now says account or compatible connection.
+- ui.panels.ttsconfigcard.allCharactersVoice: English 'Shared voice', Hindi 'सभी कैरेक्टर की आवाज़'. My help texts follow the Hindi label.
+- game.worldKit.setup.cultures, .cultureName, .addCulture keep समुदाय (community), although the English now says Culture.
+- chat.help.* and some older onboarding texts use older words (पात्र, शाखा, प्रविष्टि) or name Home, Settings and Documentation in Latin though the labels are Hindi.
+- multiplayer.password counts letters as 'कैरेक्टर'; multiplayer.passwordSpaces follows it. Other places now say अक्षर.
+- schedule.links.kind.*: पीछे चलें / आगे चलें / साथ चलें are short button words; check that the direction is clear.
+- roleplay.linkedChat.*: influence = असर; check that it reads naturally in 'बाकी असर'.
+- ui.chat.summarypopover.readBehind: 'इतना पीछे रहें' is a free rendering of 'Read behind'.
+- ui.personas.personastatstab.direction: 'Bad end' = 'बुरा सिरा'.
+- agents.thoughts.call.lane: 'Pass' = चरण; chat.input.menu.sections.reference = जानकारी.
+- multiplayer.guest.fightHeighten, .fightDesignate, .bagBind, .bagUnbind: game-rule words with no set Hindi term.
+- chat.presence.storyTime.roundsOrHeard_*, chat.input.forms.remind.hoursShort, .minutesShort: full Hindi words instead of short forms; check that they fit on phones.
+- ui.modals.whatsnewmodal.release254.*, mari.appearancePacks.*.description, ui.chat.homeprofessormarichat.welcomeIntro ('skill issue') and home.professorMari.*: jokes; a native speaker should check the tone.
+- onboarding.introduction.cards.*: button names are inserted inside sentences; worth one look on the screen.
+- ui.presets.sectionstab.recentHistory: stays Latin like the present Chat History and Chat Summary markers.
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, second round (2026-12-29)
+
+Buttons, messages and option names that were written in the code until now, and older translations that still used an English or a former name for them. Where this list differs from an earlier section, this list counts.
+
+Chosen terms:
+
+- Trigger Cadence = ट्रिगर की रफ़्तार
+- Pre-Generation = जेनरेशन से पहले
+- Parallel = साथ-साथ
+- Post-Processing = पोस्ट-प्रोसेसिंग
+- Latest Stable = सबसे नया स्टेबल
+- Send parameter = पैरामीटर भेजें
+- State badge = अवस्था
+- Direction badge = निर्देश
+- Secret plot = छिपी कहानी
+- Plot arc = कहानी-धारा
+- Selective logic = सेकंडरी कीवर्ड का लॉजिक
+- AND Any / AND All / NOT Any / NOT All = AND कोई भी / AND सभी / NOT कोई भी / NOT सभी
+- Last Card = लास्ट कार्ड
+- Reputation scale (Hostile to Devoted) = दुश्मन, शत्रुतापूर्ण, रूखा, तटस्थ, दोस्ताना, सहयोगी, समर्पित
+- Rogue = चोर
+- Force interrupt = ज़बरदस्ती बीच में रोकें
+- Tones Campy / Comedic / Gritty / Whimsical = अतिनाटकीय / हास्य भरा / कठोर यथार्थ / चुलबुला
+- Glued Side Panel = चिपका साइड पैनल
+- Small Circles / Small Rectangles = छोटे गोले / छोटे आयत
+- Active & Hovered = सक्रिय और होवर वाली
+- Every Row = हर पंक्ति
+- Classic Dialogue Box = क्लासिक डायलॉग बॉक्स
+- History Above Dialogue Box = डायलॉग बॉक्स के ऊपर हिस्ट्री
+- Docked / Floating = डॉक किए हुए / तैरते हुए
+- Compact / Standard / Expanded = छोटा / स्टैंडर्ड / चौड़ा
+- Straight / Typographic (quotes) = सीधे / घुमावदार
+- Linear = सीधी पंक्तियाँ
+- Past / present / future tense = भूतकाल / वर्तमान काल / भविष्य काल
+- Chat History = चैट हिस्ट्री
+- Recent History = हाल की हिस्ट्री
+- Memory Recall = मेमोरी रिकॉल
+- Recalled Scenes = रिकॉल किए गए सीन
+- Lorebook Marker (All / Before / After) = लोरबुक मार्कर (सभी / पहले / बाद में)
+- Dialogue Examples = डायलॉग के उदाहरण
+- Agent Data = एजेंट डेटा
+- Personal Extension = पर्सनल एक्सटेंशन
+- Full page access = पूरे पेज की पहुँच
+- Tracker art = ट्रैकर की तस्वीर
+- Idle / talking loop = शांत बैठने / बोलने का लूप
+- Slices = कटाई
+- Nudge X / Y = X / Y खिसकाएँ
+- Wand / Feather / Softness / Erase / Blur = वैंड / फ़ेदर / नरमी / मिटाएँ / ब्लर
+- Surface / Material / Glow / Haze / Ambient / Plain = सतह / मटीरियल / चमक / धुंध / माहौल / सादा
+- Crisp / Soft / Vivid = साफ़ / हल्का / चटख
+- Emoji group Flags = झंडे
+- Stream responses = जवाब स्ट्रीम करें
+- Checkboxes / Dropdown / Listbox / Radios = चेकबॉक्स / ड्रॉपडाउन / लिस्ट बॉक्स / रेडियो बटन
+- Built-in model = बिल्ट-इन मॉडल
+- Decision model = डिसीजन मॉडल
+- About Me = मेरे बारे में
+- Tools (panel section, formerly Functions) = टूल
+- Alternate Greetings = वैकल्पिक ग्रीटिंग
+- Agent Organizer = Agent Organizer (kept in Latin script)
+
+Places that a native reader should look at first:
+
+- chat.notifications.someone: "किसी" is the inflected form, chosen because it is inserted as {{name}} before "ने"; it would be wrong if the app ever shows it alone or in another sentence
+- ui.chat.conversationview.*: characters get the respectful plural, which avoids a gender for them; a native speaker should confirm that it does not sound too formal
+- ui.game tone options Campy / Gritty / Whimsical (अतिनाटकीय / कठोर यथार्थ / चुलबुला): Hindi has no set genre words for these
+- Rogue = चोर: clear, but narrower than the RPG class; players may expect रोग in transliteration, which reads as "disease"
+- Reputation step Unfriendly = रूखा: check that it sits clearly between शत्रुतापूर्ण and तटस्थ
+- Last Card = लास्ट कार्ड: transliterated as a game name, not translated
+- State badge = अवस्था and Direction badge = निर्देश: very short labels, check them on the screen
+- desktop.channel stable option "सबसे नया स्टेबल": स्टेबल is used as a noun here
+- ui.characters.dialoguetab.addAlternateGreeting (older text, left): says "वैकल्पिक अभिवादन जोड़ें", while the list above it and the new texts say "वैकल्पिक ग्रीटिंग"; editor.avatar.cardChoice.field.alternate_greetings says "वैकल्पिक शुरुआती संदेश"
+- Sprite gender: new texts treat स्प्राइट as masculine, older texts of the sprite tab as feminine
+- Command gender: कमांड is feminine in the new texts and in most older ones, but some older texts still use the masculine
+- Older texts say कनेक्शन in places where the English now says provider or account; the meaning still fits, so they were left
+- Tracker size Expanded = चौड़ा: check on the screen that the size really grows in width
+- Older texts keep Carryover, Ambient profiles, World Maps and Creator (Noodle) in Latin script; left as they were
+- Map is मैप in most texts and नक्शा in a few older labels; left as they were
+- The pack uses both स्टेप and चरण for step, and both मान and वैल्यू for value; left as they were
+- Chat Settings still calls its section फ़ंक्शन because the English there still says "Functions", while the preset panel's section is now टूल
+
+These are translation choices, not a native-reader review.
+
+## ElevenLabs voice IDs (2026-12-29, #12042)
+
+- `media/tts-setup.md`: a *voice ID* is **आवाज़ की ID** and ElevenLabs' *Default voices* are **डिफ़ॉल्ट आवाज़ें**, with the English name once in brackets. **Add voice ID** (आवाज़ की ID जोड़ें) follows the app's own label.
+- **My Voices** (मेरी आवाज़ें) and **Copy voice ID** (आवाज़ की ID कॉपी करें) are labels on the ElevenLabs website. The link text **What are Default voices?** is the title of an English page and stays English.
+- `<a id="one-voice-for-all"></a>` stands above its section, because the troubleshooting list links there.
+
+These are translation choices, not a new native-reader review.
+
+## Interface texts for 3.0.0, third round (2026-12-29)
+
+The FAQ on Home, renamed buttons and the ElevenLabs voice IDs. Chosen terms:
+
+- Game Mode = Game मोड (as in the six standalone labels of the interface; 32 older texts, the FAQ and two labels now follow it)
+- Model override = मॉडल ओवरराइड
+- Image model override = इमेज मॉडल ओवरराइड
+- Voice settings = आवाज़ (टेक्स्ट टू स्पीच) सेटिंग्स (built from the job name Voice)
+- Decision settings = डिसीजन सेटिंग्स
+- Embedding model = एम्बेडिंग मॉडल
+- voice ID = आवाज़ की ID
+- stronger model = ज़्यादा मज़बूत मॉडल
+- Fast mode = Fast मोड
+- None (wrap format) = कोई नहीं
+- fire / ice / lightning / poison / holy / shadow = आग / बर्फ़ / बिजली / ज़हर / पवित्र / छाया
+- Top issue = सबसे आम समस्या
+- Basics (FAQ category) = बुनियादी बातें
+- commit = कमिट
+- up to date = अप टू डेट
+- quarantine = क्वारंटीन
+- antivirus exclusions = एंटीवायरस की छूट वाली सूची
+- speech bubble = स्पीच बबल
+- World map source = दुनिया के मैप का स्रोत
+- finish M/G/C = फ़िनिश (मटीरियल/चमक/कॉन्ट्रास्ट)
+
+Places that a native reader should look at first:
+
+- connections.select.fromDefaults, connections.star.reason.role, ui.faq.agentModel.answer and other texts naming the Jobs tab: the tab is called काम, which is also the everyday word for work or task. I put it in quotes outside longer arrow paths; check that it reads as a tab name.
+- ui.faq.audioCalls.voice, ui.faq.voices.autoPlay, tts.errors.timeout: the button name आवाज़ (टेक्स्ट टू स्पीच) सेटिंग्स is long and comes from the present name of the Voice job.
+- ui.ui.trackercardcolorcontrols.colorsSummary: M/G/C is spelled out in Hindi, so the line is longer; check it on a phone.
+- ui.game.gamesurfacecomponent.elements.holy: पवित्र is an adjective beside nouns such as आग and बर्फ़; check it where the element is shown in a sentence.
+- chat.settings.ruleset.help: the Roleplay chat settings call a ruleset नियमसेट, the rest of the app mostly रूलसेट. I kept each section's own word.
+- ui.personas.personaspritestab.uploadVnStyleSpritesForYourPersonaTheseAre: only the mode name was changed; the text still treats स्प्राइट as feminine, the new texts treat it as masculine.
+- ui.connections.connectioneditor.letGameModeGenerateMusicWithThisConnection and ...SoundEffectsWithThisConnection: the Hindi says this connection, the English now says this provider; left because the meaning fits.
+- ui.faq.audioCalls.*, ui.faq.pictureModes.default: Audio input mode, Mic recording + Local Whisper, Audio/Video Calls, Call Audio Pipeline and the names of Illustrator's prompts stay English, because the interface shows them in English.
+- ui.faq.dataFolder.guide: the guide title Where Marinara Stores Your Data stays English, like the guide titles in the older FAQ texts.
+- ui.agents.contextinjectionpanel.injectionsHelp: transcript slice is rendered freely as बातचीत का मूल हिस्सा.
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, older texts read again and number forms (2026-12-29)
+
+About 1,450 older translations were compared with the present English, and about 80 messages with a number became whole sentences with real number forms. Where an older section names something differently, this one counts.
+
+One name per thing:
+
+- Provider = प्रोवाइडर (was कनेक्शन wherever English no longer says connection)
+- Account = अकाउंट (was कनेक्शन in the Decision, audio, import and model picker texts)
+- Image / Video / Selfie / Captioning / Generation / Audio / Scene effects model = इमेज / वीडियो / सेल्फ़ी / कैप्शनिंग / जेनरेशन / ऑडियो / सीन इफ़ेक्ट मॉडल (was the same words with कनेक्शन)
+- Built-in model = बिल्ट-इन मॉडल (was also डिवाइस पर मॉडल and बिल्ट-इन लोकल मॉडल)
+- Game Master = Game Master (was also गेम मास्टर)
+- AI GM = AI GM and the AI badges = AI (was एआई गेम मास्टर, एआई)
+- Voice (job) = आवाज़ and Voice settings = आवाज़ सेटिंग्स (was आवाज़ (टेक्स्ट टू स्पीच) and आवाज़ (टेक्स्ट टू स्पीच) सेटिंग्स)
+- Dictation (job) = डिक्टेशन (was डिक्टेशन (स्पीच टू टेक्स्ट))
+- Embedding provider = एम्बेडिंग प्रोवाइडर, Summary provider = सारांश प्रोवाइडर, Decision provider = डिसीजन प्रोवाइडर (was the same words with कनेक्शन)
+- Provider test(s) = प्रोवाइडर टेस्ट (was कनेक्शन टेस्ट)
+- Service (field in the model editor) = सर्विस (was प्रोवाइडर)
+- Shared voice = साझा आवाज़ (was सभी कैरेक्टर की आवाज़)
+- Already one name everywhere, nothing changed: Tools = टूल in ui.panels.functionssection.*, Decision model = डिसीजन मॉडल, Model override = मॉडल ओवरराइड, Embedding model = एम्बेडिंग मॉडल, Agent Organizer = Agent Organizer
+
+Messages with a number, and the last new texts:
+
+- short unit for seconds (settings.units.secondsAfterField, game.timer.seconds) = सेकंड, as in settings.units.secondsShort
+- keyword match (a count) = मिलान, the same for one and more
+- chars in the notes counter = अक्षर, following the 3.0.0 glossary; the old piece said कैरेक्टर, which also means an AI character
+- unchanged line / lines = बिना बदली लाइन / बिना बदली लाइनें
+- memory chunk / chunks = याद का हिस्सा / यादों के हिस्से, as in ui.chat.memoryRecall.chunkCount
+- agent job(s) in the slider value = एजेंट का एक काम / एजेंट के N काम; the old text said एजेंट काम
+- calls per turn = कॉल/बारी
+- stored vector = स्टोर किया गया वेक्टर (more: स्टोर किए गए वेक्टर)
+- proposed a change = बदलाव प्रस्तावित किया (more: किए), as in ui.modals.agentwriteapprovalmodal.agentProposedChange
+- tool = टूल; param = पैरामीटर
+- source sheets (plural) = स्रोत शीटें
+- Follow Main = Main को फ़ॉलो करें; Shuffle and the Shuffle pool = Shuffle, Shuffle पूल
+- ComfyUI workflow field = "ComfyUI वर्कफ़्लो" फ़ील्ड, without the word in brackets, because the label now shows 'required' or 'optional' there
+- Choose a date = तारीख चुनें
+
+Places that a native reader should look at first:
+
+- ui.ui.spritegenerationmodal.providerType: the English is only a leftover sentence piece and I found no use of the key in the client code, so it was left with कनेक्शन.
+- connections.editor.section.advanced: ज़्यादा is the app's word for More; check that it reads as a section title in the model editor.
+- ui.panels.ttsconfigcard.allCharactersVoice: साझा आवाज़ is short like the English; check that it is clear who shares the voice.
+- home.professorMari.newChat: the Chats panel is called चैट, so the line reads मौजूदा चैट "चैट" में सेव है; the quotes help, but it still repeats the word.
+- game.combat.ruleset.preferenceIgnored and game.combat.ruleset.preferencePositions: Narrated stays in Latin script like its own label, next to टर्न-बेस्ड and टैक्टिकल.
+- ui.chatSettings.functioncallingsection.*: Chat Settings still says फ़ंक्शन because its English still says Functions, while the Presets tab says टूल.
+- Greeting has two words: ग्रीटिंग in the character editor's list and Chat Settings, अभिवादन in editor.tabs.greetings, ui.chat.swipepicker.* and ui.chat.greetingpicker.*. I changed only ui.characters.dialoguetab.closeGreeting; the rest needs one decision.
+- chat.settings.makeVersion.*: version is spelled वर्शन there and वर्ज़न in most other texts; left as it was.
+- chat.help.actions.*: older wording (संपादित करें, जनरेट, उत्तर) beside एडिट, जेनरेट and जवाब elsewhere; the meaning is right, so it was left.
+- chat.settings.ruleset.*: a ruleset is नियमसेट there and रूलसेट in the rest of the app; left, as the glossary records it.
+- All _one forms: Hindi uses this form for 0 too, so 0 gets the singular (0 फ़ाइल कॉपी हुई, 0 पिछला सेशन). As far as I saw, most of these texts only appear from 1 upwards.
+- Many families read the same in _one and _other (एंट्री, चैट, लोरबुक, कैरेक्टर, इमेज, क्लिप, डिवाइस, सेक्शन, टोकन), because this translation does not inflect these loanwords in the plural. That is intended. Only फ़ाइल, लाइन and शीट take a plural ending.
+- ui.characters.spritestab.exportedSpritesAsFolder, exportedExpressionSpritesAsFolder, exportedFullBodySpritesAsFolder: older texts of this tab treat स्प्राइट as feminine, the glossary wants masculine in new texts. I used 'को ... एक्सपोर्ट किया गया', where the verb shows no gender; पूरे शरीर वाले is still masculine. Check that it does not sound stiff for a short message.
+- ui.chat.chatsettingsdrawer.schedulesUpToDate_one: says 'the schedule is' in the singular, because it is shown for exactly one character; the English has the plural 'Schedules are'.
+- ui.connections.connectioneditor.parallelAgentJobs_*: the label above still says एजेंट काम, the value now says एजेंट के N काम. Check them together on the screen.
+- ui.agents.customagentrepositoriesmodal.contentChangesToReview_*: kept the older wording 'कंटेंट बदलाव' without a verb; a native speaker may prefer 'कंटेंट में N बदलाव'.
+- ui.gameAssets.gameassetsbrowserview.movedFiles_* and filesFailedToMove_*: 'जगह बदली गई' is kept from the older texts, while the window title says 'ले जाएँ'.
+- ui.game.gamesetupwizard.mapExtendsSelectedLorebooks_*: canon = मूल कहानी, kept from the older text; it is a free rendering.
+- ui.chat.chatsettingsdrawer.extraCallsPerTurn_*: 'अतिरिक्त कॉल/बारी' is short but a little technical; check that it fits on phones beside the token count.
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, numbers and forgotten English words (2026-12-29)
+
+About 200 messages with a number got a form for each number, and words that were still English in the middle of a translation were translated. Where an older section names something differently, this one counts.
+
+Names that were settled:
+
+- MRPG archetypes, also in multiplayer.guest.build*: Blade = तलवारबाज़, Guard = प्रहरी, Scout = स्काउट, Marksman = निशानेबाज़ (as in game.combat.ai.role), Channeler = तत्वसाधक, Hexer = टोनेबाज़, Mender = वैद्य, Herald = अग्रदूत
+- MRPG values, with the same word for the long and the short form: Strength = शक्ति, Magic = जादू, Skill = हुनर, Speed = रफ़्तार, Luck = किस्मत, Defense = बचाव, Resistance = प्रतिरोध
+- Strength is शक्ति and not ताकत, because ताकत is already the Might of a weapon on the same sheet. Skill is हुनर, because स्किल is the word for the abilities on the Skills tab.
+- Stamina = स्टैमिना (ST stays), Pure = प्योर
+- Temperaments follow game.combat.ai.adjective.* (घमंडी, सतर्क, डरपोक, क्रूर, अनुशासित, मौकापरस्त, धैर्यवान, रक्षक, लापरवाह, मददगार), except Coordinated = तालमेल-पसंद, Honourable = उसूल-पसंद, Methodical = व्यवस्थित, which stay correct before से
+- Date in the World State = तारीख
+- Shuffle pool = Shuffle पूल, Shuffle = Shuffle (रैंडम पूल is gone from the changed texts)
+- Decision model = डिसीजन मॉडल, Default agent provider = डिफ़ॉल्ट एजेंट प्रोवाइडर, Sound effects account = साउंड इफ़ेक्ट अकाउंट, GM model = GM मॉडल
+- Omnibar (region in the UI Editor) = ओम्नीबार since 2026-12-30 (before: Search विंडो, the name that the Search settings use)
+- Overworld (game style) = ओवरवर्ल्ड, POV = नज़रिया, boolean chip on a preset variable = चालू/बंद, Lorebook Assistant = लोरबुक असिस्टेंट, folder icon Game = गेम
+- command = कमांड, feminine (1 कमांड इस्तेमाल की, 2 कमांड इस्तेमाल कीं)
+- turn = बारी / बारियाँ, square = खाना / खाने / खानों, target = निशाना / निशाने / निशानों, discovery = खोज / खोजें
+- 'X of Y' texts use wording without an agreeing verb where the form follows Y but the verb would follow X, so '5 में से 1' stays correct (बदलाव होगा, इस्तेमाल में, परास्त, डिलीट / फ़ेल, चुने गए: Y में से X)
+- Pure in the combat sheet = प्योर, Stamina = स्टैमिना and Overworld (a game style) = ओवरवर्ल्ड in every text
+
+Places that a native reader should look at first:
+
+- game.combat.ai.adjective.coordinated, .honourable, .methodical: these say तालमेल वाला, उसूलों वाला, सधा हुआ, but the MRPG sheet now says तालमेल-पसंद, उसूल-पसंद, व्यवस्थित. The older words would be wrong grammar in 'from {{temperament}}' ('उसूलों वाला से').
+- game.combat.marinara.archetype.*: the class names themselves (Blade, Duelist, Sentinel and so on) come from the shared code in English, so a tree can read तलवारबाज़ with its base class 'Blade' beside it. In ClassicCardSection the line that hides an identical name will now always show the English one.
+- game.combat.marinara.archetype.hexer, .mender, .channeler, .herald: टोनेबाज़, वैद्य, तत्वसाधक and अग्रदूत are my choices, since Hindi has no fixed game words here. Check that टोनेबाज़ is not too colloquial and that वैद्य does not sound too much like an Ayurvedic doctor.
+- game.combat.marinara.stat.*: full Hindi words instead of three letters, because Hindi has no natural short forms. They looked short enough when I read the grid code, but I have not seen them on a screen. Check प्रतिरोध and रफ़्तार on a phone.
+- ui.game.gamecharactersheet.str: the Legacy sheet says ताकत for STR, the MRPG sheet now says शक्ति.
+- The Hindi guides (for example hi/game/combat.md) still write Stamina, Strength, Defense, Magic and Resistance in Latin, as the app did until now. They need a follow-up.
+- game.style.overworld.title: ओवरवर्ल्ड follows its own description, but game.worldKit.setup.overworldLocked still writes 'Overworld गेम' and game.overworld.region says बाहरी दुनिया.
+- game.combat.preference.narrated: left as Narrated, because the glossary and four other texts name it so, although टर्न-बेस्ड and टैक्टिकल beside it are in Hindi script.
+- ui.selection.selectedCount_*: always masculine (1 चुना गया, 5 चुने गए), also when images or chats are selected, because the text does not know what is selected.
+- game.combat.ruleset.screen.endFoes_*: परास्त is a little more formal than the old हारे. I chose it because it does not change with the number.
+- ui.game.gameinventory.stored_*: reworded to 'इसमें रखा है: … · 5 में से 3 लेवल', because 'हैं' was wrong for a single entry.
+- chat.replyCheckup.why.replyBudgetCut_*: now feminine (पहले … टोकन थी … घटाई गई), because it speaks of जवाब की सीमा. It assumes that the label with सीमा stands above it.
+- ui.chat.greetingpicker.shown_*, ui.chat.swipepicker.count_*: kept अभिवादन from the old texts. The character editor says ग्रीटिंग, and the glossary already lists this as undecided.
+- All _one forms are also used for 0 in Hindi, so 0 gets the singular (0 अक्षर मिला, 0 चुना गया). This is normal Hindi, but a native speaker may want to look at counters that can show 0.
+
+These are translation choices, not a native-reader review.
+
+## Whole texts and card wands (2026-12-30)
+
+- The **Undo** in the message after a card wand is glossed (पहले जैसा करें), the `ui/hi.json` string of its key `ui.cards.move.undo`. The other **Undo** buttons stay (वापस लें). `characters/personas.md` still glosses the same key as (वापस लें) in the paragraph about moving cards.
+- *Whole* (an item or a summary that is not cut) is **पूरा** (`हर सारांश पूरा जोड़ा जाता है`). *Labeled lines* are **लेबल वाली लाइनें**, and *bullet points* **बुलेट पॉइंट**.
+- *Too many sources* is **सोर्स बहुत ज़्यादा हैं**, not **बहुत बड़ा है**, because only the number of sources is limited now.
+
+## The omnibar by name (2026-12-30)
+
+- The app's search has a name of its own now: **ओम्नीबार**, masculine, in the interface texts and the guides (`onboarding.omnibar.*`, `home.browser.omnibar*`, `home/tutorial.md`, `home/welcome.md`). The first mention explains it: `यानी Marinara का सर्च बार`. The region of the UI Editor (`settings.appearance.uiStyles.regions.omnibar`) uses it too, instead of Search विंडो.

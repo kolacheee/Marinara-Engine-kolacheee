@@ -1,18 +1,18 @@
 # Pruebas de conjuntos de reglas
 
-Usa esta página para establecer cómo tira tu conjunto de reglas una prueba o una salvación: los cinco tipos de resolución, las franjas de resultado, las pruebas que tiran a su manera y el gasto o los amuletos que cambian una tirada. Es para quienes escriben conjuntos de reglas. Antes de empezar, lee [Escribir conjuntos de reglas de Game Mode](writing-rulesets.md).
+Usa esta página para establecer cómo tira tu conjunto de reglas una prueba o una salvación: los cinco tipos de resolución, las franjas de resultado, las pruebas que tiran a su manera y el gasto o los amuletos que cambian una tirada. Es para quienes escriben conjuntos de reglas. Antes de empezar, lee [Escribir conjuntos de reglas de Game mode](writing-rulesets.md).
 
 <a id="resolution-kinds"></a>
 
 ## Tipos de resolución
 
-`resolution.kind` elige cómo tirar. Todos los tipos leen la misma ficha y comparten tres claves; las partes del archivo posteriores a `resolution` no cambian al alternar:
+`resolution.kind` elige cómo tirar. Todos los tipos leen la misma ficha y comparten las tres claves que leen sus números; las partes del archivo posteriores a `resolution` no cambian al alternar:
 
 - `abilityModifier`: cómo se convierte una puntuación en un número. `identity` usa la propia puntuación; `floorHalfMinusTen` es la regla de 5e; `stepTable` permite definir umbrales como `[[score, number], ...]`.
 - `proficiencyTiers`: niveles de entrenamiento de una habilidad o salvación. El primero se aplica a habilidades no incluidas. Cada nivel añade `flat`, o `multiplier` por la bonificación de competencia, o ambos. Si el sistema tiene esa bonificación, indica su origen con `"proficiency": { "bonus": { "derived": "proficiency_bonus" } }`.
 - `proficiency`: opcional; solo se necesita para un nivel que multiplica.
 
-Cada tipo usa el número resultante de forma distinta: `dice-sum` lo suma a la tirada; `dice-pool` y `dice-highest` tiran esa cantidad de dados. `symbol-pool` mantiene separados el atributo y el entrenamiento para formar y mejorar dados narrativos.
+Cada tipo usa el número resultante de forma distinta: `dice-sum` lo suma a la tirada; `dice-pool` y `dice-highest` tiran esa cantidad de dados; `roll-against` tira contra él. `symbol-pool` mantiene separados el atributo y el entrenamiento para formar y mejorar dados narrativos.
 
 ### `dice-sum`: sumar los dados
 
@@ -54,17 +54,17 @@ Una prueba por suma puede tirar dos dados, cada uno con su nombre, cuando la his
 }
 ```
 
-- `dice`: los dos nombres, en el orden en que se tiran los dados. El primer dado de `rolls` es el primero que se nombra.
-- `tieIsCritical`: opcional, `true` salvo que indiques lo contrario. Un empate es entonces un éxito crítico sea cual sea el total.
-- `text`: opcional. Una línea que le dice al Game Master qué significa cada dado en la mesa.
+- `dice`: Los dos nombres en el orden de tirada. El primer dado en `rolls` es el primero de la lista.
+- `tieIsCritical`: Opcional, `true` de forma predeterminada. Con ese valor, un empate cuenta como éxito crítico con cualquier total.
+- `text`: Opcional. Una línea que indica al Game Master qué significa cada dado en la mesa.
 
 El total sigue siendo la suma de los dos dados y el modificador, que se compara con la dificultad habitual. El registro indica qué dado sacó más, `duality="Hope"`, o que hubo empate, `duality="tie"`. La tarjeta de dados lo muestra y el Game Master recibe instrucciones para narrar la prueba según ese dado.
 
-`duality` necesita `dice.count` 2, caras normales (sin `faces`), ningún `openEnded` y `advantage` false, y los dos id deben ser distintos. Las dos etiquetas también deben ser distintas, y ninguna puede ser `tie`, porque el registro nombra al dado que va por delante mediante su etiqueta. Una sobrescritura puede establecerlo o quitarlo para algunas pruebas.
+`duality` exige `dice.count` igual a 2, caras normales (sin `faces`), ausencia de `openEnded` y `advantage` en false. Los dos identificadores y las dos etiquetas deben ser distintos. Ninguna etiqueta puede ser `tie`, porque el registro identifica al dado de mayor valor por su etiqueta. Una anulación puede activar o quitar esta opción para determinadas pruebas.
 
 #### Un dado de trama
 
-Una prueba sumada puede tirar un dado más cuyas caras llevan símbolos en lugar de números (Capability API 1.822). Un conjunto de reglas comunitario no necesita nada; uno empaquetado declara 1.822.
+Una prueba sumada puede tirar un dado más cuyas caras llevan símbolos, no números (Capability API 1.822). Un conjunto comunitario no necesita nada; uno empaquetado declara 1.822.
 
 ```json
 "plotDie": {
@@ -80,18 +80,18 @@ Una prueba sumada puede tirar un dado más cuyas caras llevan símbolos en lugar
 }
 ```
 
-- `label`: cómo se llama el dado en la tarjeta y para el Game Master.
+- `label`: cómo se llama el dado en la tarjeta y ante el Game Master.
 - `sides`: de 2 a 20.
 - `faces`: las caras que tienen un efecto. Cada una tiene un `symbol`, `"complication"`, `"opportunity"` o `null`, y un `bonus` opcional (de -20 a 20) que se suma al total. Una cara que no incluyas queda en blanco.
-- `text`: opcional. Una línea que le dice al Game Master qué significan los símbolos en la mesa.
+- `text`: opcional. Una línea que explica al Game Master qué significan los símbolos en la mesa.
 
-El dado se tira solo cuando el Game Master lo pide, añadiendo `plot="true"` a la prueba. Se tira después de los dados de la propia prueba y no es uno de `rolls`. El registro indica `plotFace="2" plotSymbol="complication" plotBonus="4" plotLabel="Plot die"`. La bonificación está dentro de `modifier`, así que los dados y el modificador siguen sumando el total. La tarjeta de dados indica qué salió en el dado.
+El dado solo se tira cuando el Game Master lo pide, añadiendo `plot="true"` a la prueba. Se tira después de los dados propios de la prueba y no forma parte de `rolls`. El registro indica `plotFace="2" plotSymbol="complication" plotBonus="4" plotLabel="Plot die"`. La bonificación está incluida en `modifier`, así que los dados y el modificador siguen sumando el total. La tarjeta de dados indica lo que mostró el dado.
 
-Cada cara de la lista debe existir en el dado y aparecer una sola vez.
+Cada cara incluida debe existir en el dado y aparecer una sola vez.
 
 #### Un total natural y una franja desplazada
 
-Dos claves opcionales cubren los sistemas de suma que leen niveles a partir de más de un dado (Capability API 1.823). Un conjunto de reglas comunitario no necesita nada; uno empaquetado declara 1.823.
+Dos claves opcionales cubren los sistemas sumados que leen las franjas a partir de más de un dado (Capability API 1.823). Un conjunto comunitario no necesita nada; uno empaquetado declara 1.823.
 
 ```json
 "dice": { "count": 2, "sides": 10 },
@@ -100,15 +100,15 @@ Dos claves opcionales cubren los sistemas de suma que leen niveles a partir de m
 ```
 
 - `naturalTotal`: el total propio de los dados, antes de sumar nada, que cuenta como crítico. `atLeast` es un éxito crítico y `atMost`, un fracaso crítico; indica uno o ambos. Funciona con cualquier cantidad de dados, mientras que `naturals` requiere un único dado. Un crítico cae en la franja cuyo `on` coincide con él o, si no la hay, en la mejor o la peor franja.
-- `tierShift`: permite al Game Master mover la franja de resultado de una prueba con `shift="+1"` o `shift="-1"`, hasta `max` franjas (de 1 a 3) y nunca más allá de los extremos. Necesita `outcomes`. El registro indica `shift="+1"` cuando la franja se ha movido, y la tarjeta de dados lo muestra. `text` es una línea opcional que le dice al Game Master cuándo usarlo.
+- `tierShift`: permite que el Game Master mueva la franja de resultado de una prueba con `shift="+1"` o `shift="-1"`, hasta `max` franjas (de 1 a 3) y nunca más allá de los extremos. Requiere `outcomes`. El registro indica `shift="+1"` cuando la franja se movió, y la tarjeta de dados lo muestra. `text` es una línea opcional que explica al Game Master cuándo usarlo.
 
 Una bonificación fija, como el +2 de un solo edge, es un número, así que añádelo con el modificador de un estado. `tierShift` es para reglas que mueven una franja entera.
 
-Cada límite de `naturalTotal` debe ser un total que puedan mostrar los dados (2d10 muestra de 2 a 20, leído mediante `dice.faces` cuando el conjunto de reglas lo define), y `atMost` debe estar por debajo de `atLeast`.
+Cada límite de `naturalTotal` debe ser un total que los dados puedan mostrar (2d10 muestra de 2 a 20; si el conjunto define `dice.faces`, se leen sus valores), y `atMost` debe estar por debajo de `atLeast`.
 
 #### Una prueba sin dados
 
-Algunos sistemas no tiran nada: en Amber y Nobilis, una prueba compara una puntuación con una dificultad, y gana la más alta (Capability API 1.825). Un conjunto de reglas comunitario no necesita nada; uno empaquetado declara 1.825.
+Algunos sistemas no tiran nada: en Amber y Nobilis una prueba es una puntuación comparada con una dificultad, y gana la más alta (Capability API 1.825). Un conjunto comunitario no necesita nada; uno empaquetado declara 1.825.
 
 ```json
 "kind": "dice-sum",
@@ -116,9 +116,9 @@ Algunos sistemas no tiran nada: en Amber y Nobilis, una prueba compara una puntu
 "abilityModifier": { "op": "identity" }
 ```
 
-El total es el número de la propia ficha del personaje, comparado con la dificultad exactamente igual que en una prueba sumada: el mismo atributo, competencia, `adjust` y penalización por heridas, las mismas franjas de resultado, escalas y sobrescrituras. El registro indica `dice="0d6" rolls=""` con el modificador y el total, la tarjeta de dados muestra la comparación ("Warfare 4 vs 3") en lugar de un dado, y se le indica al Game Master que el motor compara en vez de tirar.
+El total es el propio número de la ficha, comparado con la dificultad exactamente igual que en una prueba sumada: el mismo atributo, la misma competencia, el mismo `adjust` y la misma penalización por heridas, las mismas franjas de resultado, escalas y sustituciones. El registro indica `dice="0d6" rolls=""` con el modificador y el total, la tarjeta de dados muestra la comparación ("Warfare 4 vs 3") en lugar de un dado, y se indica al Game Master que el motor compara en vez de tirar.
 
-Aquí se rechaza todo lo que lee un dado, de modo que una prueba sin dados no pueda ignorar silenciosamente una clave que lo necesita: `advantage`, `openEnded`, `unmodified`, `dice.faces`, `duality`, `plotDie`, `naturalTotal` y una política `naturals`. Una sobrescritura puede seguir dando sus propios dados a pruebas concretas.
+Todo lo que lee un dado se rechaza aquí, así que una prueba sin dados no puede ignorar en silencio una clave que necesite uno: `advantage`, `openEnded`, `unmodified`, `dice.faces`, `duality`, `plotDie`, `naturalTotal` y una política de `naturals`. Una sustitución todavía puede dar a ciertas pruebas sus propios dados.
 
 ### `dice-pool`: tirar los dados y contarlos
 
@@ -182,11 +182,11 @@ Un conjunto empaquetado de reservas requiere Capability API 1.24; un `min` en `e
 [skill_check: skill="Ward" dc="2" reroll="careful"]
 ```
 
-- `dc` es la cantidad de **éxitos** necesaria, no un objetivo por dado. Va de 1 al máximo que pueda contar una tirada: el máximo de la reserva, duplicado si hay explosiones y otra vez si las caras cuentan doble.
+- `dc` es la cantidad de **éxitos** necesaria, no un objetivo por dado. Va de 1 al máximo que pueda contar una tirada: el máximo de la reserva, duplicado si hay explosiones y otra vez si las caras cuentan doble (con `pairs`, la mitad de esos dados por su `successes`).
 - `threshold=` mueve el objetivo por dado y solo se ofrece si `target.min` es menor que `target.max`.
 - `bonus=` añade o quita dados y solo se ofrece si se declara `situationalDice`.
-- `with=` tira una habilidad o salvación con otro atributo. Funciona con ambos tipos; 5e obtiene "Strength (Intimidation)" con el mismo atributo. En una prueba de atributo, en cambio, añade un segundo atributo si `pool.abilityPlusAbility` está activado.
-- `difficulty=` nombra un peldaño de la escala en lugar de `dc=`, en ambos tipos: sus éxitos (o su dificultad en una suma) y, en una reserva, su objetivo. Un `dc=` escrito junto a él sigue teniendo prioridad para el número, y `threshold=` para el objetivo. Se ignora un nombre al que no responde ningún peldaño o que comparten dos.
+- `with=` tira una habilidad o salvación con otro atributo. Funciona con todos los tipos; 5e obtiene "Strength (Intimidation)" con el mismo atributo. En una prueba de atributo, en cambio, añade un segundo atributo si `pool.abilityPlusAbility` está activado.
+- `difficulty=` nombra un peldaño de la escala en lugar de `dc=`, en todos los tipos: en una reserva, sus éxitos y su objetivo; en los demás, su dificultad. Un `dc=` escrito junto a él sigue teniendo prioridad para el número, y `threshold=` para el objetivo. Se ignora un nombre al que no responde ningún peldaño o que comparten dos.
 - `explode=` y `double=` mueven las caras de esas reglas para esta prueba y solo se ofrecen si la regla tiene un `min`.
 - `reroll=` nombra una de tus entradas `reroll` para esta prueba y solo se ofrece si declaraste alguna. Se ignora un nombre al que no responde ninguna.
 
@@ -361,7 +361,7 @@ Una reserva leída `by: "total"` es como expresa sus resultados un sistema de di
 
 El registro nombra la franja con `outcome="Critical success"`, la tarjeta de dados la muestra en lugar de la palabra simple, y al Game Master se le enseñan las franjas y su `text` y se le indica que narre la franja. Un conjunto empaquetado que declara franjas necesita Capability API 1.135.
 
-Un combate puede usar los mismos intervalos para sus ataques y salvaciones, con `combat.attackRoll.outcomes: "resolution"` y `onSuccess: "basic"` en una salvación. Consulta [Cuatro grados de éxito](ruleset-combat.md#four-degrees-of-success).
+Un combate puede leer las mismas franjas para sus ataques y salvaciones, con `combat.attackRoll.outcomes: "resolution"` y `onSuccess: "basic"` en una salvación. Consulta [Cuatro grados de éxito](ruleset-combat.md#four-degrees-of-success).
 
 ## Pruebas que tiran a su manera
 
@@ -399,6 +399,47 @@ Algunos sistemas permiten pagar por una tirada que está a punto de hacerse: un 
 
 **El gasto se escribe en la propia prueba.** El GM escribe `[skill_check: skill="Nerve" dc="2" spend="resolve:1"]`, no un comando `[sheet:]` separado: los dados se tiran antes de aplicar esos comandos y ya no quedaría nada que cambiar. Una sola resolución tira los dados y paga lo que los modificó.
 
+<a id="checks-that-move-the-sheet"></a>
+## Pruebas que modifican la ficha
+
+Algunos sistemas hacen que los propios dados cuesten algo: Estrés por resistir una consecuencia, Cordura por lo que se ha visto, Ruina cuando el dado oscuro saca el valor más alto. Otros dejan que un jugador pague por una tirada después de fallarla. `resolution.marks` y `resolution.buys` lo indican, y Engine modifica los contadores por su cuenta, así que nada depende de que el Game Master lo recuerde. Capability API 1.880.
+
+```json
+"marks": [
+  { "on": ["success", "failure"], "saves": ["sanity"], "track": "sanity", "goes": "down", "amount": "stakes" },
+  { "on": ["dark-highest"], "track": "ruin", "over": "ruin" }
+],
+"buys": [
+  { "id": "push", "label": "Push yourself", "track": "stress", "goes": "up", "cost": 2, "dice": 1 },
+  { "id": "luck", "label": "Luck", "track": "luck", "cost": 1, "bonus": 1, "most": 99 },
+  { "id": "hero", "label": "Hero Point", "track": "hero_points", "cost": 1, "reroll": true }
+]
+```
+
+Cada marca:
+
+- `on`: el resultado de la tirada: `always`, `success`, `failure`, `critical-success`, `critical-failure`, `complication`, `dark-highest` o `exact` (una vez por cada dado que sacó exactamente el valor objetivo). `bands` la limita a ciertas franjas de resultado, por id.
+- `skills`, `saves`, `abilities`: las pruebas a las que se aplica. Sin ninguna de ellas, se aplica a todas las pruebas.
+- `track` o `pool`: el contador que modifica, `goes` `up` (el valor predeterminado) o `down`.
+- `amount`: un número (1 de forma predeterminada), dados (`{ "count": 1, "sides": 6, "flat": 0 }`), `{ "lessHighest": 6 }` (ese número menos el dado más alto) o `"stakes"`: lo que el Game Master escribió en la prueba, como `stakes="1/1d6"`, para un éxito y para un fallo.
+- `over` y `under`: solo cuando el dado más alto es mayor o menor que el valor actual de este contador.
+
+Cada compra:
+
+- `id` y `label`: lo que escribe el Game Master (`buy="luck"`, letras minúsculas, dígitos y guiones bajos) y lo que lee el jugador. `text` es una línea opcional sobre cuándo puede usarse.
+- `track` o `pool`, `goes` y `cost`: lo que cuesta cada una. Una compra que no se puede pagar no se realiza.
+- Exactamente uno de estos: `dice` (más dados antes de la tirada, en `dice-pool`, `dice-highest` y `symbol-pool`), `bonus` (se añade a una tirada fallida, solo las veces necesarias para que tenga éxito, en `dice-sum` y `roll-against`; no se paga nada si no puede conseguirlo) y `reroll` (`true`: una tirada fallida se vuelve a tirar y se conserva la nueva). `most` indica cuántas veces puede comprarse en una prueba.
+- `skills`, `saves`, `abilities`: las pruebas en las que puede comprarse.
+- `asked`: un estado de la ficha, `{ "state": "luck_next", "is": "ready" }`, que también solicita la compra. El jugador lo establece en la ficha y vuelve a su valor predeterminado una vez hecha la compra. Los `dice` adicionales se compran en la siguiente prueba a la que se apliquen; un `bonus` o un `reroll` espera a una fallida.
+
+También se puede pagar un `bonus` o un `reroll` después de que se haya narrado el fallo. Game mode lo ofrece como una opción más bajo esa respuesta, y Engine paga por la tirada que ya se hizo en vez de hacer una nueva.
+
+El registro de la prueba dice entonces `bought="Luck, 7 times (Luck 38)"` y `marked="Stress 5"`, y la tarjeta de dados muestra ambos. Se le indica al Game Master qué contadores modifica Engine, y no escribe ningún comando de ficha para ellos.
+
+Lo que ocurre cuando un contador está lleno o vacío se indica en el propio contador, con [`atMax` y `atMin`](ruleset-sheets.md#a-track-that-does-something-at-its-end).
+
+<a id="a-charm-that-changes-a-roll"></a>
+
 ## Un amuleto que cambia una tirada
 
 `resolution.spend` es una regla del sistema. Una entrada que el personaje ELIGIÓ también puede cambiar una prueba, mediante `mechanics.check` en la entrada de catálogo:
@@ -416,7 +457,7 @@ Algunos sistemas permiten pagar por una tirada que está a punto de hacerse: un 
 - `dice` añade dados antes de tirar; `successes` añade éxitos después de contar; `threshold` fija el objetivo por dado para esa tirada, dentro del rango permitido por `target`.
 - `explode` y `double` mueven las caras de esas reglas para esa tirada, solo si tu regla tiene un `min` y dentro de él: `"check": { "explode": 8 }` es una entrada que hace volver a tirar los ochos. Tienen prioridad sobre lo que escribió el GM en la etiqueta, igual que `threshold`. Capability API 1.37.
 - Debe haber al menos uno de ellos; si no, la entrada no hace nada y se rechaza.
-- Solo `dice-pool` puede aplicarlo; un conjunto `dice-sum` con `mechanics.check` se rechaza al importar.
+- Solo `dice-pool` puede aplicarlo; un conjunto de cualquier otro tipo con `mechanics.check` se rechaza al importar.
 
 **El coste es el `cost` de la entrada**, pagado con el mismo mecanismo que cualquier otro uso: la reserva y un uso de cada contador que escribió esa entrada. `perCostStep` indica que la entrada ESCALA. Una entrada que lo declara se compra una vez por cada vez que se paga su precio. Una entrada sin él se compra una sola vez, por mucho que se ofrezca.
 

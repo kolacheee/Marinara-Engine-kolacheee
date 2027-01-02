@@ -9,7 +9,7 @@ Marinaraを動かすコンピューターに、次のどちらかをインスト
 - Docker Desktop(WindowsまたはmacOS)、またはDocker Engine(Linux)。
 - Podman。Dockerの代わりに使えるツールで、常駐サービスが不要で、root権限なしで動作します。
 
-この後で使う用語は次のとおりです。
+以下で使う用語は次のとおりです。
 
 - **イメージ:** ダウンロードできる、読み取り専用のMarinaraのコピーです。イメージを実行すると、コンテナーが作られます。
 - **ボリューム:** コンテナーツールが管理する保存領域です。コンテナーを削除して作り直しても、データが残ります。
@@ -120,7 +120,7 @@ docker logs <container> 2>&1 | grep "setup code"
 
 Docker Desktop、OrbStack、rootless Dockerでは、このコンピューターで`http://localhost:7860`からMarinaraを開き、**Settings**(設定)でログインを設定します。これらの環境ではIP許可リストでデバイスを区別できないため、ログインを使ってください。アクセスを制限するほかの方法と、管理者用シークレットの役割については、[リモートアクセス: ログインとIP許可リスト](../REMOTE_ACCESS.md)を参照してください。
 
-## Marinaraのアップデート
+## Marinaraをアップデートする
 
 コンテナーは自動ではアップデートされません。先にバックアップを作成し([Marinaraのバックアップと復元](../data/backup-and-restore.md)を参照)、新しいイメージを取得して再起動します。`docker-compose.yml`のあるフォルダーで次のコマンドを実行します。
 
@@ -128,7 +128,7 @@ Docker Desktop、OrbStack、rootless Dockerでは、このコンピューター�
 docker compose pull && docker compose up -d
 ```
 
-Podmanでは、代わりに`podman compose`を使います。アプリでは、**設定 → 詳細設定 → アップデート → アップデートを確認**にイメージのタグとこのコマンドが表示されます。コンテナーの場合、アプリ自身がアップデートを適用することはできません。
+Podmanでは、代わりに`podman compose`を使います。アプリでは、**Settings → Advanced → Server & updates → Check for updates**(設定 → 詳細設定 → サーバーとアップデート → アップデートの確認)にイメージのタグとこのコマンドが表示されます。コンテナーの場合、アプリ自身がアップデートを適用することはできません。
 
 古いリリースに戻すには、`docker-compose.yml`の`image:`行にそのタグを指定してから、`docker compose up -d`を実行します。先に[古いバージョンに戻す](../UPGRADING.md#downgrading-to-an-older-version)を参照してください。古いビルドは、新しいビルドが保存したデータを開けません。
 
@@ -157,13 +157,14 @@ liteイメージは、コンテナー向けの最小構成のLinuxベースで�
 
 | liteで省かれるもの | 使えなくなること |
 | --- | --- |
-| Sidecar(内蔵モデル) | 補助作業用の小型AIモデルをMarinaraで実行できません。 |
+| 内蔵モデル | AIモデルを自分のハードウェアで動かせません。 |
 | ローカル埋め込みモデル | デバイス上でのテキスト埋め込みができません。 |
-| Memory Recall(セマンティック検索) | ローカル埋め込みモデルに依存しています。 |
-| ローカルのWhisper音声入力 | Conversationの通話で音声をテキストに変換できません。 |
+| Memory recall(セマンティック検索) | ローカル埋め込みモデルに依存しています。 |
+| ローカルのWhisper音声入力 | ローカルの音声認識はありません。自分の音声認識サーバーを使えます。 |
+| 内蔵の声 | 読み上げには、音声サービスか自分の音声サーバーが必要です。 |
 | アバターの気分の読み取り | 2D Avatarsと3D Avatarsは、小さなローカルの感情モデルではなく、単語の一覧から表情を選びます。 |
 
-チャット、Roleplay、Game Mode、エージェント、ロアブック、キャラクター、リモートのAIサービスなど、それ以外の機能はすべて動きます。AIの機能を使うには、外部サービスへの接続を追加する必要があります。[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。
+チャット、Roleplay、Game mode、エージェント、ロアブック、キャラクター、リモートのAIサービスなど、それ以外の機能はすべて動きます。AIの機能を使うには、外部サービスのアカウントを追加する必要があります。[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。
 
 ```bash
 docker run -d --name marinara-lite \
@@ -172,7 +173,7 @@ docker run -d --name marinara-lite \
   ghcr.io/pasta-devs/marinara-engine:lite
 ```
 
-古いliteイメージの一部は、Raspberry Pi 4などのARMコンピューターで、AIへの送信中に`SIGILL`エラー(不正命令エラー)を出して異常終了します。こうしたデバイスでは、通常の`latest`イメージを使ってください。最新の情報は[Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)を参照してください。
+liteイメージは、Raspberry Pi 4などのARMコンピューターで、AIへの送信中に`SIGILL`エラー(不正命令エラー)を出して異常終了します。こうしたデバイスでは、通常の`latest`イメージを使ってください。最新の情報は[Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)を参照してください。
 
 ## Podman
 
@@ -226,7 +227,7 @@ docker build -f Dockerfile.lite -t marinara-engine:lite .
 
 **liteイメージがRaspberry Pi 4で異常終了する。** 通常の`latest`イメージを使ってください。
 
-さらに詳しい情報は、[Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)を参照してください。
+さらに詳しくは[Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)を参照してください。
 
 ## 関連ガイド
 

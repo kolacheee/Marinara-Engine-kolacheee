@@ -1,41 +1,42 @@
 # Storyboard 智能体指南
 
-可下载的 **Storyboard** 智能体会把写完的故事文本变成一组有先后顺序的关键帧图像，还可以再加上短小的图生视频片段。它适用于 Game Mode(游戏模式) 和 Roleplay(角色扮演)。Conversation(对话模式) 的聊天不使用它。
+可下载的 **Storyboard** 智能体会把写完的故事文本变成一组有先后顺序的关键帧图像，还可以再加上短小的图生视频片段。它适用于 Game mode(游戏模式) 和 Roleplay(角色扮演)。Conversation(对话模式) 的聊天不使用它。
 
-Storyboard 包提供规划用的提示词、各项默认值和按聊天设置的控件。Marinara 负责生成媒体，把结果保存进 Gallery(图库)，再显示在聊天或 Game 查看器里。本指南先讲 Game Mode，Roleplay 的工作流在后面的 [Roleplay 分镜](#roleplay-storyboards)。Roleplay 的其他内容见 [Roleplay 模式：入门](../roleplay/getting-started.md)。
+Storyboard 包提供规划用的提示词、各项默认值和按聊天设置的控件。Marinara 负责生成媒体，把结果保存进 Gallery(图库)，再显示在聊天或 Game 查看器里。本指南先讲 Game mode，Roleplay 的工作流在后面的 [Roleplay 分镜](#roleplay-storyboards)。Roleplay 的其他内容见 [Roleplay 模式：入门](../roleplay/getting-started.md)。
 
-- **Game Mode** 使用一个已完成的游戏主持人（GM）叙述回合。它有 **Automatic storyboard illustrations**(自动分镜插图) 和 **Automatic storyboard animations**(自动分镜动画) 两个独立开关，最近一个 GM 回合可以用 **Gallery → Create storyboard**(图库 → 创建分镜)。分镜显示在浮动查看器里或作为 Game 背景，与叙述同步，静态规划器和动画规划器各自独立。
+- **Game mode** 使用一个已完成的游戏主持人（GM）叙述回合。它有 **Automatic storyboard illustrations**(自动分镜插图) 和 **Automatic storyboard animations**(自动分镜动画) 两个独立开关，最近一个 GM 回合可以用 **Gallery → Create storyboard**(图库 → 创建分镜)。分镜显示在浮动查看器里或作为 Game 背景，与叙述同步，静态规划器和动画规划器各自独立。
 - **Roleplay** 使用上一次成功生成剧集之后所有已完成的消息。自动选项有 **Manual only**(仅手动)、**Still images**(静态图片) 和 **Animations**(动画)，**Gallery → Create storyboard** 作用于最近一条已完成的 Assistant 回复。分镜内嵌显示在结束该剧集的那条回复下方。Roleplay 使用 episode contract、visual style、可选的 animation addon 和 output contract。
 
 两种模式都会把关键帧图像保存到 Gallery 的 **Images**(图像) 选项卡，把片段保存到 **Videos**(视频) 选项卡。
 
 ## 安装智能体
 
-1. 打开 **Library → Agents**(资料库 → 智能体)，点击 **全部**。
-2. 找到 **Storyboard**，点击 **Get**(获取)。
-3. 打开一个 Game 或 Roleplay 聊天，然后打开 **Chat settings → Agents**(聊天设置 → 智能体)。
-4. 开启 **Enable agents**(启用智能体)，再在 Storyboard 卡片里开启 **Enable storyboards**(启用分镜)。
+1. 打开 **Agents**(智能体) 面板（Sparkles 图标）。
+2. 选择 **Agent organizer**(智能体管理器)。
+3. 打开 **Storyboard**，选择 **Install**(安装)。
+4. 打开一个 Game 或 Roleplay 聊天，然后打开 **Chat settings → Agents**(聊天设置 → 智能体)。
+5. 开启 **Enable agents**(启用智能体)，再在 Storyboard 卡片里开启 **Enable storyboards**(启用分镜)。
 
 安装只是让这个智能体可以使用，并不会在每个聊天里启用它。不需要重启 Marinara。
 
 如果没有成功，而且 Chat settings 里没有 Storyboard：确认这个包已经装好、当前聊天是 Game 或 Roleplay，并且包的版本与你的 Marinara 版本兼容。
 
-## Game Mode 分镜
+## Game mode 分镜
 
-Game Mode 的 Storyboard 只拿一个已完成的 GM 叙述回合当故事来源。它会去掉隐藏的 GM 命令标记，规划出有先后顺序的帧，并把每一帧关联到该回合里的一组连续段落。读者读到这些段落时，查看器就会切换到对应的帧。
+Game mode 的 Storyboard 只拿一个已完成的 GM 叙述回合当故事来源。它会去掉隐藏的 GM 命令标记，规划出有先后顺序的帧，并把每一帧关联到该回合里的一组连续段落。读者读到这些段落时，查看器就会切换到对应的帧。
 
 ### 制作 Game 分镜
 
-**开始之前：** 这局游戏需要一个图像连接（游戏自己的，或者全局 Storyboard 设置里的）。见[图像生成服务商与设置](../media/image-providers.md)。
+**开始之前：** 这局游戏需要一个图像账号（游戏自己的，或者全局 Storyboard 设置里的）。见[图像生成服务商与设置](../media/image-providers.md)。
 
-1. 安装 Storyboard，打开一个 Game Mode 聊天。
+1. 安装 Storyboard，打开一个 Game mode 聊天。
 2. 打开 **Chat settings → Agents**，开启 **Enable agents**，再开启 **Enable storyboards**。
 3. 玩完一个 GM 叙述回合。
 4. 打开 **Chat settings → Gallery**(聊天设置 → 图库)，选择 **Create storyboard**(创建分镜)。
 
 在 Gallery 里选择 **View storyboard**(查看分镜)，可以重新打开关掉的查看器。手动生成沿用当前的动画设置：**Automatic storyboard animations** 开着时，手动生成的分镜同样会请求片段。
 
-没有成功时，见[故障排查](#troubleshooting)。
+如果没有成功，见[故障排查](#troubleshooting)。
 
 ### Game 的自动分镜
 
@@ -46,7 +47,7 @@ Storyboard 卡片上有两个开关：
 
 只有智能体在这局游戏里处于启用状态时，自动生成才会运行；已经有分镜的回合，它也不会再生成一次。想给最近这个回合再做一份，就用 Gallery 里的手动操作。
 
-在 **设置 → 媒体 → 生成默认设置** 中开启 **发送前检查提示词** 后，手动生成的 Game 分镜可以先把编译好的图像提示词显示出来供检查。自动分镜会跳过检查，以免打断游戏进程。
+开启 **Review image and video prompts**(发送前显示媒体提示词)（**Settings → Images & video → Overall generations**(设置 → 图像与视频 → 总体生成)）后，手动生成的 Game 分镜可以先把编译好的图像提示词显示出来供检查。自动分镜会跳过检查，以免打断游戏进程。
 
 ### Game 设置
 
@@ -60,27 +61,27 @@ Storyboard 卡片上有两个开关：
 | **Keyframes per turn** | 3(范围 1 到 200) | 目标帧数。回合太短时可能少于这个数。 |
 | **Animation clip duration** | 5 秒（范围 1 到 15） | 每个片段请求的时长。服务可能会把它压到自己允许的范围内。 |
 | **Viewer display** | **Floating viewer**(浮动查看器) | **Floating viewer**（可拖动）或 **Game background**(游戏背景)。 |
-| **Illustration Planner** | Still Keyframes | 规划成品静态插图。 |
-| **Animation Planner** | Comic Page Animation | 规划可直接用于动画的首帧和运动指示。 |
+| **Still planner**(静态图规划器) | Still keyframes | 规划成品静态插图。 |
+| **Animation planner**(动画规划器) | Comic page animation | 规划可直接用于动画的首帧和运动指示。 |
 | **Use storyboard template** | On | 套用选中的最终插图格式化器。 |
-| **Storyboard illustration prompt** | Game Scene Illustration | 把规划好的帧整理成图像服务能用的形式。 |
-| **Storyboard video prompt** | Cinematic Scene Video | 把首帧和运动方案整理成视频服务能用的形式。 |
+| **Storyboard illustration prompt** | Game scene illustration | 把规划好的帧整理成图像服务能用的形式。 |
+| **Storyboard video prompt** | Cinematic scene video | 把首帧和运动方案整理成视频服务能用的形式。 |
 
-包里还带了 NovelAI、美漫、漫画、动画和面向 LTX 的规划器。光选一个动画规划器并不会因此开启视频，仍然需要 **Automatic storyboard animations** 和一个视频连接。
+包里还带了 NovelAI、美漫、漫画、动画和面向 LTX 的规划器。光选一个动画规划器并不会因此开启视频，仍然需要 **Automatic storyboard animations** 和一个视频账号。
 
 每个聊天都可以覆盖智能体的默认值。继承来的值，Chat settings 会标上 **Using agent default**(使用智能体默认值)；你覆盖某一项之后，旁边就会出现一个重置控件。
 
 ### Game 分镜是怎么生成的
 
-Game Mode 给静态图和动画各留了一个规划器。
+Game mode 给静态图和动画各留了一个规划器。
 
 ```text
 completed GM narration
   -> still or animation planner
   -> Storyboard illustration prompt
-  -> image connection
-  -> optional Storyboard video prompt
-  -> video connection
+  -> image account
+  -> optional storyboard video prompt
+  -> video account
 ```
 
 挑哪些故事节拍、按什么顺序排，由规划器决定。插图提示词是面向服务的格式化器，不是第二个规划器。开启动画之后，动画规划器会给出一段精确的首帧描述和一段运动指示，视频提示词再把这段运动指示变成最终请求。
@@ -90,34 +91,34 @@ completed GM narration
 - **Floating viewer**(浮动查看器) 是浮在游戏上方的一个面板，可以拖动，也可以调大小。它跟着读者在叙述里的阅读位置，显示对应的那一帧。视频就绪时播放视频，否则显示这一帧的图像。关掉它只会在当前回合隐藏。要重新打开，用 **Gallery → View storyboard**。
 - **Game background**(Game 背景) 把当前帧铺在画面其余部分的后面。开着时它会替换平时生成的场景背景，所以 **Generate background**(生成背景) 不可用。背景片段只播一次，然后停在最后一帧。
 
-要重播、播放/暂停和静音，打开 **聊天设置** 的 **游戏进程** 区域。在经典布局中，打开 **Game controls**(游戏控制)（游戏手柄按钮，在聊天右上角附近）。电脑上它以窗口打开，手机上是面板。如果你已经把它移进 Chat settings，就打开那里的 **Game controls** 区域。
+浮动查看器有自己的重播、播放/暂停和静音按钮。对于背景片段，打开 **Game controls**(游戏控制)（游戏手柄按钮，在聊天右上角附近）。电脑上它以窗口打开，手机上是面板。如果你已经把它移进 Chat settings，就打开那里的 **Game controls** 区域。
 
-### Storyboard Optimized 呈现方式不等于智能体开关
+### Storyboard optimized 呈现方式不等于智能体开关
 
-设置页里的 **Storyboard Optimized**(分镜优化) 呈现方式会改动 GM 的叙述提示词，让每个回合带上更适合入画的视觉锚点。它不会安装或启用 Storyboard，不会开启自动媒体生成，也不会替你选图像连接和视频连接。**Standard**(标准) 和 **Storyboard Optimized** 两种呈现方式都可以配合这个智能体使用。智能体要另外安装和启用。
+设置向导里的 **Storyboard optimized**(分镜优化) 呈现方式会改动 GM 的叙述提示词，让每个回合带上更适合入画的视觉锚点。它不会安装或启用 Storyboard，不会开启自动媒体生成，也不会替你选图像账号和视频账号。**Standard**(标准) 和 **Storyboard optimized** 两种呈现方式都可以配合这个智能体使用。智能体要另外安装和启用。
 
-### Game Mode 配置组合
+### Game mode 配置组合
 
 每套组合都把一条 Storyboard 链路和其余的 Game 设置、服务设置搭配在一起。包里有同名链路就直接套用，没有就照着列出的选项手动选。
 
 #### Google 美漫分镜
 
-链路：**Illustration Planner** 选 Still Keyframes，**Animation Planner** 选 Comic Page Animation，**Storyboard illustration prompt** 选 Game Scene Illustration，**Storyboard video prompt** 选 Comic Page Video，**Use storyboard template** 设为 On。
+链路：**Still planner** 选 Still keyframes，**Animation planner** 选 Comic page animation，**Storyboard illustration prompt** 选 Game scene illustration，**Storyboard video prompt** 选 Comic page video，**Use storyboard template** 设为 On。
 
 Game 侧的检查清单：
 
-- **插画师**：On(设置页，**更多选项 → 功能**)
-- 图像连接：Google/Nano Banana；**Image style**: Default；保留设置阶段生成的美术风格
+- **Illustrator**: On(在向导的 Features 步骤)
+- 图像账号：Google/Nano Banana；**Image style**: Default；保留设置阶段生成的美术风格
 - **Automatic storyboard illustrations**: On
 - **Automatic storyboard animations**: Off
 - **Keyframes per turn**: 3
-- 视频连接：None
+- 视频账号：None
 
-这样出来的是普通的静态分镜。保存下来的 Comic Page 动画链路，要等你以后选好视频连接并开启 **Automatic storyboard animations** 才会生效。
+这样出来的是普通的静态分镜。保存下来的 Comic page 动画链路，要等你以后选好视频账号并开启 **Automatic storyboard animations** 才会生效。
 
 #### NovelAI 直出标签
 
-链路：**Illustration Planner** 选 NovelAI Keyframes。**Storyboard illustration prompt** 则新建一个自定义选项，提示词正文只写下面这段文字。把 **Use storyboard template** 设为 On。Animation Planner 和 Video Prompt 保持不动。
+链路：**Still planner** 选 NovelAI keyframes。**Storyboard illustration prompt** 则新建一个自定义选项，提示词正文只写下面这段文字。把 **Use storyboard template** 设为 On。动画规划器和视频提示词保持不动。
 
 ```text
 ${scenePrompt}
@@ -125,7 +126,7 @@ ${scenePrompt}
 
 Game 侧的检查清单：
 
-- **Image style**: Danbooru。它的 **Style text**(风格描述) 是一句描述画面风格的话；如果只想在提示词里使用标签，就清空它
+- **Image style**: Danbooru，并把 Danbooru 方案里那段散文式的 **Style text**(风格描述) 删掉
 - **Use campaign art style**: Off
 - **Attach card appearance**: Off
 - **Send avatar references**: Off
@@ -137,9 +138,9 @@ Game 侧的检查清单：
 
 #### 本地 Krea 2 + LTX 2.3
 
-链路：**Illustration Planner** 选 Still Keyframes，作为只出静态图时的回退选项；**Animation Planner** 选 LTX Simple Image-to-Video；**Storyboard illustration prompt** 选 Storyboard First Frame；**Storyboard video prompt** 选 Narration Passthrough；**Use storyboard template** 设为 On。
+链路：**Still planner** 选 Still keyframes，作为只出静态图时的回退选项；**Animation planner** 选 LTX simple image-to-video；**Storyboard illustration prompt** 选 Storyboard first frame；**Storyboard video prompt** 选 Narration passthrough；**Use storyboard template** 设为 On。
 
-显存 8 GB 的显卡先从 480p、单个关键帧起步。跑通之后，再往 3 个关键帧和更高分辨率上加。ComfyUI 连接、占位符和完整的测试见 [Game Mode 中的 LTX 2.3 分镜](../media/ltx-2-3-storyboards.md)。
+显存 8 GB 的显卡先从 480p、单个关键帧起步。跑通之后，再往 3 个关键帧和更高分辨率上加。ComfyUI 账号、占位符和完整的测试见 [Game mode 中的 LTX 2.3 分镜](../media/ltx-2-3-storyboards.md)。
 
 <a id="roleplay-storyboards"></a>
 
@@ -154,7 +155,7 @@ Roleplay 分镜会把已完成的几轮往来合成一段画面剧集，显示�
 3. 选一种 **Automatic mode**(自动模式)：
    - **Manual only**：不生成自动剧集。**Create storyboard** 按需现做一段静态剧集。
    - **Still images**：自动生成配好插图的剧集。
-   - **Animations**：自动生成关键帧图像，并为每一帧生成一段片段。需要视频连接。
+   - **Animations**：自动生成关键帧图像，并为每一帧生成一段片段。需要视频账号。
 4. 设定 **Messages per episode**(每段剧集的消息数) 和 **Keyframes per episode**(每段剧集的关键帧数)。
 5. 等一条新的 Assistant 回复生成完，或者打开 **Chat settings → Gallery** 选择 **Create storyboard**。
 
@@ -172,12 +173,12 @@ Roleplay 会把选中的四段提示词拼成一个规划请求：
 
 | 设置 | 默认值 | 作用 |
 | --- | --- | --- |
-| **Episode contract** | Completed Roleplay Episode | 挑出有原文依据的节拍，并保持消息原有的顺序。 |
-| **Visual style** | Normal / Anime | 每个关键帧的视觉风格。其他选项：NovelAI、Comic、Colored Manga、B&W Manga。 |
-| **Animation addon** | Simple Storyboard Motion | 只在出片段时使用。加入一个做得到的动作、镜头行为、原文对白与音效、环境音和结尾定格。 |
-| **Output contract** | Roleplay Keyframe JSON | 规划器返回的结构化关键帧字段。 |
+| **Episode contract** | Completed Roleplay episode | 挑出有原文依据的节拍，并保持消息原有的顺序。 |
+| **Visual style** | Normal / Anime | 每个关键帧的视觉风格。其他选项：NovelAI、Comic、Colored manga、B&W manga。 |
+| **Animation addon** | Simple storyboard motion | 只在出片段时使用。加入一个做得到的动作、镜头行为、原文对白与音效、环境音和结尾定格。 |
+| **Output contract** | Roleplay keyframe JSON | 规划器返回的结构化关键帧字段。 |
 
-接着由 **Storyboard illustration prompt** 把每个首帧整理成图像服务能用的形式；开启片段时，**Storyboard video prompt** 再整理运动方案。打开 Stage 1 里折叠的 **Prompt library**(提示词库) 编辑这些提示词。用 **Add option**(添加选项) 添加自定义提示词，然后重命名、填写简短说明并编辑正文。内置选项可以恢复为默认值。改了 Roleplay 的视觉风格，不会动到 Game Mode 的规划器。
+接着由 **Storyboard illustration prompt** 把每个首帧整理成图像服务能用的形式；开启片段时，**Storyboard video prompt** 再整理运动方案。打开 Stage 1 里折叠的 **Prompt library**(提示词库) 编辑这些提示词。用 **Add option**(添加选项) 添加自定义提示词，然后重命名、填写简短说明并编辑正文。内置选项可以恢复为默认值。改了 Roleplay 的视觉风格，不会动到 Game mode 的规划器。
 
 ### Storyboard 和 Illustrator 一起用
 
@@ -185,12 +186,12 @@ Storyboard 和 Illustrator 是分开的，手动触发的 Illustrator 操作照�
 
 ## Storyboard 智能体设置
 
-打开 **Library → Agents**，点击 **Storyboard**，进入它的设置。没有自己覆盖设置的聊天，用的就是这里的默认值。
+打开 **Agents** 面板，选择 **Storyboard**，进入它的设置。没有自己覆盖设置的聊天，用的就是这里的默认值。
 
 | 设置 | 默认值 | 作用 |
 | --- | --- | --- |
-| 智能体连接 | 你选中的智能体连接 | 用模型规划分镜。 |
-| **Image model** | **Use the chat image connection**(使用聊天的图像连接) | 生成每一个关键帧。回退链条上必须有一个图像连接。 |
+| 智能体连接 | 你选中的智能体账号 | 用模型规划分镜。 |
+| **Image model** | **Use the chat image connection**(使用聊天的图像连接) | 生成每一个关键帧。回退链条上必须有一个图像账号。 |
 | **Video connection**(视频连接) | **Use the chat video connection**(使用聊天的视频连接) | 开启动画时生成片段。 |
 | **Automatic generation**(自动生成) | Still images | 新启用的聊天一开始的自动行为。 |
 | **Keyframes per turn** | 3(范围 1 到 200) | 有序帧的目标数量。 |
@@ -200,15 +201,15 @@ Storyboard 和 Illustrator 是分开的，手动触发的 Illustrator 操作照�
 | **Attach card appearance** | 开启 | 将匹配角色的外貌加入图像提示词。正在使用 **Image tags**(图片标签) 的角色卡或用户角色会提供这些标签，而不是 **Appearance** 的文字描述。 |
 | **Send avatar references** | On | 图像服务接受参考图时，发送匹配到的角色头像和用户角色头像。 |
 | **Use the final image template** | On | 规划好的帧发给图像服务之前先格式化一次。在 Game 聊天里，这一项是 **Use storyboard template**。 |
-| **Use NovelAI character prompts** | On | 只在受支持的 NovelAI V4 和 V4.5 官方连接上按角色使用原生提示词。其他服务走共用的提示词路径。 |
+| **Use NovelAI character prompts** | On | 只在受支持的 NovelAI 官方 V4、V4.5 和 V5 模型上按角色使用原生提示词。其他服务走共用的提示词路径。 |
 
-对 Game Mode 来说，库里有两个规划器设置，Marinara 会根据这局游戏生成静态图还是视频片段来选择：**Still planner**(静态图规划器)（默认 Still Keyframes）和 **Animation planner**(动画规划器)（默认 Comic Page Animation）。规划器的正文可以在全局的智能体设置里改，每个 Game 聊天在自己的设置里从这些选项中选择。
+对 Game mode 来说，库里有两个规划器设置，Marinara 会根据这局游戏生成静态图还是视频片段来选择：**Still planner**(静态图规划器)（默认 Still keyframes）和 **Animation planner**(动画规划器)（默认 Comic page animation）。规划器的正文可以在全局的智能体设置里改，每个 Game 聊天在自己的设置里从这些选项中选择。
 
-规划之后，由共用的格式化器生成最终请求：**Default image prompt**(默认图像提示词)（Game Scene Illustration）和 **Default video prompt**(默认视频提示词)（Cinematic Scene Video）。每个编号阶段都有自己折叠的 **Prompt library**：Stage 2 管图像格式化器，Stage 3 管图像感知的运动规划器，Stage 4 管视频直传格式化器。图像选项还包括 **Storyboard Illustration** 和 **Storyboard First Frame**。视频选项包括 **Anime Game Video**、**Comic Page Video** 和 **Narration Passthrough**。Game 和 Roleplay 聊天可以选择不同的格式化器。
+规划之后，由共用的格式化器生成最终请求：**Default image prompt**(默认图像提示词)（Game scene illustration）和 **Default video prompt**(默认视频提示词)（Cinematic scene video）。每个编号阶段都有自己折叠的 **Prompt library**：Stage 2 管图像格式化器，Stage 3 管图像感知的运动规划器，Stage 4 管视频直传格式化器。图像选项还包括 **Storyboard illustration** 和 **Storyboard first frame**。视频选项包括 **Anime Game video**、**Comic page video** 和 **Narration passthrough**。Game 和 Roleplay 聊天可以选择不同的格式化器。
 
-Stage 3 的 **Image-aware shot planning**(图像感知镜头规划) 还会遵循视频连接的 **Video prompting instructions**(视频提示词指令)。在连接编辑器的这个字段里写明你的视频模型需要什么，比如镜头用语、提示词长度或声音提示。
+Stage 3 的 **Image-aware shot planning**(图像感知镜头规划) 还会遵循视频账号的 **Video prompting instructions**(视频提示词指令)。在账号编辑器的这个字段里写明你的视频模型需要什么，比如镜头用语、提示词长度或声音提示。
 
-连接的选取方式在两种模式下略有不同。Roleplay 提供按聊天设置的提示词、图像和视频选择器，选 **Use global default** 就继承 Storyboard 的设置。Game Mode 会优先用这局游戏自己的规划连接、图像连接和视频连接，没设置时再回退到智能体的默认值。出静态图需要图像连接。出动画需要关键帧图像先生成成功，还要有视频连接。
+账号的选取方式在两种模式下略有不同。Roleplay 提供按聊天设置的提示词、图像和视频选择器，选 **Use global default** 就继承 Storyboard 的设置。Game mode 会优先用这局游戏自己的规划账号、图像账号和视频账号，没设置时再回退到智能体的默认值。出静态图需要图像账号。出动画需要关键帧图像先生成成功，还要有视频账号。
 
 ## 图像提示词与角色一致性
 
@@ -234,7 +235,7 @@ Stage 3 的 **Image-aware shot planning**(图像感知镜头规划) 还会遵循
 ### Create storyboard 能点，但生成失败
 
 - 在这个聊天里开启 **Enable agents** 和 **Enable storyboards**。
-- 在 Roleplay 的 Storyboard 卡片、Game 设置或全局的 Storyboard 设置里，选一个可用的图像生成连接。
+- 在 Roleplay 的 Storyboard 卡片、Game 设置或全局的 Storyboard 设置里，选一个可用的图像生成账号。
 - 等 Assistant 或 GM 的回复生成完，再试一次。
 
 ### Roleplay 没有生成自动剧集
@@ -246,8 +247,8 @@ Stage 3 的 **Image-aware shot planning**(图像感知镜头规划) 还会遵循
 
 ### 图像出来了，视频没出来
 
-- Roleplay 里选 **Animations**；Game Mode 里开启 **Automatic storyboard animations**。
-- 选一个支持图生视频输入的 Video Generation 连接。
+- Roleplay 里选 **Animations**；Game mode 里开启 **Automatic storyboard animations**。
+- 选一个支持图生视频输入的 Video generation 账号。
 - 看看 Gallery 的 **Videos** 选项卡。片段可能比它的关键帧图像晚完成。
 - 如果模型出错后规划走了回退流程，Marinara 可能会保留回退生成的图像，同时跳过这一次的视频。
 
@@ -267,8 +268,8 @@ Stage 3 的 **Image-aware shot planning**(图像感知镜头规划) 还会遵循
 
 - [智能体：聊天里的 AI 帮手](../agents/agents-overview.md)
 - [可下载智能体参考](../agents/built-in-agents.md)
-- [Game Mode：入门](getting-started.md)
+- [Game mode：入门](getting-started.md)
 - [Roleplay 模式：入门](../roleplay/getting-started.md)
 - [图像生成服务商与设置](../media/image-providers.md)
 - [场景视频生成](../media/scene-video.md)
-- [Game Mode 中的 LTX 2.3 分镜](../media/ltx-2-3-storyboards.md)
+- [Game mode 中的 LTX 2.3 分镜](../media/ltx-2-3-storyboards.md)

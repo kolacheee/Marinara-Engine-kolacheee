@@ -2,31 +2,31 @@
 
 图像生成支撑着场景插图、自拍、场景背景，以及生成出来的头像、肖像和立绘。本指南介绍如何添加图像服务，也说明各个服务需要什么。只要有一个图像模型可用，应用里所有图像功能都能用上它。
 
+<a id="add-an-image-service"></a>
+
 ## 添加图像服务
 
 API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账号。每个服务的网址都由 Marinara 自动填好，所以很少需要自己输入。
 
-1. 打开 **资料库 → 连接**，点击 **新建连接**。服务列表随即打开。
-2. 打开 **Image**(图像) 选项卡，找到要用的服务。可以用 **Search services**(搜索服务) 查找。
+1. 点击顶栏里的 **Connections**(连接)，再点击 **Add**(添加)。**Add account**(添加账号) 窗口随即打开。
+2. 找到要用的服务。点击类型筛选中的 **Image**(图像)，或者在 **Search providers**(搜索服务商) 中输入文字。
 3. 把密钥粘贴到 **API key**(API 密钥) 输入框。免费服务和本地服务不需要密钥。如果是你自己运行的服务器，就填好地址字段。
-4. 点击 **Connect**(连接)。Marinara 会测试这个连接。
-5. 在 **Found in … — use it for:**(在……中找到，用于：) 下勾选 **图片**。如果服务没有模型列表，就在这一行输入模型 ID。点击 **完成**。
-6. 打开这个图像模型，点击 **Test image**(测试图像)。Marinara 会生成一张 1024 × 1024 的测试图，和其他图片一样会消耗额度。
-7. 在第 5 步勾选 **图片**，也会设置 **图片** 任务。之后要更改，在 **连接** 页点击 **主模型** 下的 **任务 ›**，再点击 **图片**。
+4. 点击 **Connect**(连接)。Marinara 会测试这个账号。
+5. 在 **Found in … — use it for:** 下勾选 **Images**(图像)。如果服务没有模型列表，就在这一行输入模型 ID。点击 **Done**(完成)。
+6. 打开这个图像模型，点击 **Test image**(测试图像)。Marinara 会生成一张小尺寸的测试图。
+7. 在第 5 步勾选 **Images**，也会设置 **Connections** 面板中 **Jobs**(分工) 选项卡上的 **Images** 工作。以后要修改，在那里点击 **Images**。
 
-要给某个连接再添加一个图像模型，点击连接行上的 **⋯**，选择 **添加模型**。窗口的完整说明见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
+要给某个账号再添加一个图像模型，点击账号行中的 **⋯**，选择 **Add model**(添加模型)。窗口的完整说明见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
 
-如果没有成功：密钥或地址不对时，**Test image** 会失败，先把这两项都检查一遍。**Test provider**(测试服务商) 只检查 Marinara 能否连上这个服务。**Test image** 会实际生成一张图，可能消耗额度。
+如果没有成功：密钥或地址不对时，**Test image** 会失败，先把这两项都检查一遍。账号 **⋯** 菜单里的 **Test**(测试) 只检查 Marinara 能否连上这个服务。**Test image** 会实际生成一张图，可能消耗额度。
 
 ## 在聊天里生成图片
 
 把某个图像模型设为 **Images** 这项工作之后，就可以在聊天里要图了。
 
-1. 安装 Illustrator 智能体：打开**资料库 → 智能体**，在 **全部** 选项卡中找到**插画师**，点击**获取**。见 [Illustrator 智能体](illustrator-agent.md)。
-2. 打开一个 Roleplay(角色扮演) 聊天，再打开**聊天设置**，展开**图库**，点击**绘制插图**。使用这个功能不需要把 Illustrator 添加到聊天里。
+1. 把 Illustrator 智能体添加到一个 Roleplay(角色扮演) 聊天里。见 [Illustrator 智能体](illustrator-agent.md)。
+2. 打开 **Chat settings**(聊天设置)，展开 **Gallery**(图库)，点击 **Illustrate**(生成插图)。
 3. 等 **Generating...** 结束。图片会出现在 Gallery 里。
-
-安装 Illustrator 之前，图库中的**绘制插图**和**背景**会变灰，并显示：“绘制插图”和“背景”需要插画师智能体。点击这里的**获取插画师**，就会在**智能体**中打开它。
 
 在 Roleplay 聊天里，也可以用 `/illustrate` 命令。见[斜杠命令](../chats/slash-commands.md)。
 
@@ -38,22 +38,18 @@ API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账�
 
 | 服务 | API 密钥 | 运行位置 |
 | --- | --- | --- |
-| OpenAI (DALL-E) | 需要 | 云端 |
+| OpenAI | 需要 | 云端 |
 | OpenAI (ChatGPT) | 不需要，改用 `codex login` 登录 | 云端 |
-| Google Gemini | 需要 | 云端 |
-| Stability AI | 需要 | 云端 |
-| Together AI | 需要 | 云端 |
 | Arli AI | 需要 | 云端 |
 | NovelAI | 需要 | 云端 |
-| OpenRouter Images | 需要 | 云端 |
-| xAI / Grok Imagine | 需要 | 云端 |
+| OpenRouter | 需要 | 云端 |
+| xAI / Grok | 需要 | 云端 |
 | Venice.ai | 需要 | 云端 |
 | Z.AI | 需要 | 云端 |
 | Atlas Cloud | 需要 | 云端 |
 | fal.ai | 需要 | 云端 |
 | SpicyAPI | 需要 | 云端 |
 | NanoGPT | 需要 | 云端 |
-| LinkAPI | 需要 | 云端 |
 | Block Entropy | 需要 | 云端 |
 | RunPod Serverless (ComfyUI) | 需要 | 云端 |
 | Pollinations | 不需要 | 免费云端 |
@@ -63,36 +59,34 @@ API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账�
 | SwarmUI | 可选 | 本地 |
 | Draw Things | 不需要 | 本地 |
 
+**Stability AI** 已于 2026 年 12 月 10 日终止图像服务，**Together AI** 将于 2027 年 1 月 4 日终止图像服务。**Add account** 不再为图像提供这两项服务。已有的账号会在编辑器和 **Test**(测试) 里显示终止日期。过了这个日期就无法再生成图片，所以请换一个服务。如果你自己的服务器采用与其中某个服务相同的工作方式，则可以继续使用。
+
 简单服务的说明：
 
-- **OpenAI (DALL-E)**：提供 DALL-E 和 GPT Image 系列模型。只有 GPT Image 2.6 能生成循环播放的 GIF。见 [GPT Image 2.6](#gpt-image-26)。
-- **Google Gemini**：使用与 Gemini 聊天相同的 Google 账号，由它的图像模型（例如 `gemini-3.1-flash-image`）生成图片。
-- **Stability AI**：Stable Diffusion 和 Stable Image 系列模型。
-- **Together AI**：FLUX 以及其他开源图像模型。
-- **OpenRouter Images**：通过 OpenRouter 的聊天接口调用图像模型，所以具体能用哪些模型因连接而异。
-- **xAI / Grok Imagine**：使用 Grok Imagine。
-- **NanoGPT**：一个聚合平台，所以要用它的模型列表。 Marinara 按 NanoGPT 列出的模型尺寸发送，例如以 `1.5k` 配宽高比替代 `1344x768`，参考图也不超过模型上限。模型拒绝负面提示词时，移除后生成并记录服务器警告。
-- **LinkAPI**：有自己的密钥的网关，和其他服务一样，在**图像**选项卡中设置。使用 LinkAPI 列表中的模型 ID。
+- **OpenAI**：提供 GPT Image 系列模型。只有 GPT Image 2.6 能生成循环播放的 GIF。见 [GPT Image 2.6](#gpt-image-26)。
+- **OpenRouter**：一个账号就能使用许多图像模型。Marinara 会读取 OpenRouter 自己的列表，了解每个模型接受哪些内容，然后发送尺寸、宽高比，以及不超过模型上限的参考图。设置了 **Custom parameters**(自定义参数) 的模型沿用原来的请求格式，所以你的参数仍然适用。对这类模型来说，只有透明背景的图片才使用新格式。
+- **xAI / Grok**：使用 Grok Imagine。
+- **NanoGPT**：一个聚合平台，所以要用它的模型列表。Marinara 会给每个模型发送 NanoGPT 为它列出的尺寸，例如用 `1.5k` 加宽高比，而不是 `1344x768`；参考图也只发送模型能接受的数量。如果某个模型拒绝负面提示词，Marinara 会不带负面提示词生成图片，并在服务器上记录一条警告。
 - **Pollinations**：想试试图像生成，这是最快的办法。不需要账号。
 - **Stable Horde**：一个众包算力网络。申请一个免费密钥能获得更高的排队优先级。
 - **SD Web UI** 和 **Draw Things**：启动软件时要开启它的应用接口。Marinara 把 Draw Things 当作 AUTOMATIC1111 服务器来对待（这个应用运行在 macOS 或 iOS 上）。
 - **Block Entropy**：Marinara 没有为它专门写处理逻辑，所以按 OpenAI 兼容格式发送请求。实际兼容性尚未确认。正式使用前先用 **Test image** 测一下。
 
-对于 **OpenAI (DALL-E)**、**xAI / Grok Imagine**、**Together AI** 和 **OpenAI 兼容** 连接，填写服务文档给出的地址。Marinara 会在末尾加上 `/images/generations`，发送参考图时则加上 `/images/edits`，并保留 `?api-version=…` 之类的查询参数。不带路径的地址，例如 `https://example.com`，会加上 `/v1/images/generations`。已经以 `/images/generations` 或 `/images/edits` 结尾的地址会直接使用，只按需在这两种结尾之间切换。有两个例外：`https://nano-gpt.com/api/v1` 这样的 NanoGPT 地址会转到 NanoGPT 的 `/v1/images/generations`；**OpenAI 兼容** 连接上的 Gemini 图像模型则会改为访问该地址下的 `/chat/completions`。
+**OpenAI**、**xAI / Grok** 和 **OpenAI-compatible**(OpenAI 兼容) 账号的地址如果要自己填写，照服务文档给出的填写即可。Marinara 会在末尾加上 `/images/generations`，发送参考图时则加上 `/images/edits`，并保留 `?api-version=…` 这样的查询字符串。没有路径的地址，例如 `https://example.com`，会加上 `/v1/images/generations`。已经以 `/images/generations` 或 `/images/edits` 结尾的地址按原样使用，只在需要时把最后一段在两者之间切换。有两个例外：NanoGPT 的地址，例如 `https://nano-gpt.com/api/v1`，会发到 NanoGPT 的 `/v1/images/generations`；**OpenAI-compatible** 账号上的 Gemini 图像模型则改为发到该地址的 `/chat/completions`。
 
 ## 需要特别设置的服务
 
 ### GPT Image 2.6
 
-GPT Image 2.6 通过 **OpenAI (DALL-E)** 连接运行。**GPT Image 2.6 Flare** 是速度更快的模型。**GPT Image 2.6 Sunburst** 质量更高，多次编辑后的结果也更一致。两者支持的尺寸和透明背景与 GPT Image 2.5 相同，**图像质量** 最高可到 **最大值**。
+GPT Image 2.6 要通过 **OpenAI** 账号使用。**GPT Image 2.6 Flare** 是速度更快的模型。**GPT Image 2.6 Sunburst** 画质更高，多次编辑时也更稳定。两者支持的尺寸和透明背景都与 GPT Image 2.5 相同，**Image quality**(图像质量) 可以一直调到 **Max**(最高) 档。
 
-这个模型在作画之前会先规划每张图片。想让它少规划一些，就在图像模型的 **Custom Parameters**(自定义参数) 里加上 `{"complexity": "low"}` 或 `{"complexity": "medium"}`。默认值是 `high`。复杂度越高，耗时可能越长，编辑时也可能改动超出你要求的范围。
+这个模型在作画之前会先规划每张图片。想让它少规划一些，就在图像模型的 **Custom parameters**(自定义参数) 里加上 `{"complexity": "low"}` 或 `{"complexity": "medium"}`。默认值是 `high`。复杂度越高，耗时可能越长，编辑时也可能改动超出你要求的范围。
 
 GPT Image 2.6 还能生成一小段循环播放的 GIF。只有在某个功能或下载的智能体提供 GIF 时，Marinara 才会请求生成：
 
 | 限制 | 值 |
 | --- | --- |
-| 连接 | **OpenAI (DALL-E)**，使用 API 密钥 |
+| 账号 | **OpenAI**，使用 API 密钥 |
 | 模型 | GPT Image 2.6 Flare 或 Sunburst |
 | 帧数 | 2 到 12，默认 9 |
 | 每帧时长 | 20 到 2000 ms，默认 200 ms |
@@ -100,7 +94,7 @@ GPT Image 2.6 还能生成一小段循环播放的 GIF。只有在某个功能�
 | 发送的图片 | 无。GIF 只根据提示词绘制 |
 | 透明背景 | 不支持 |
 
-OpenAI 允许更多帧，但没有公布一个 GIF 最多可以有多少像素，所以 Marinara 只用 12 个小尺寸的帧。**OpenAI (ChatGPT)**、**OpenRouter Images**、**NanoGPT** 等服务不能制作 GIF。Marinara 会在发出任何内容之前就拒绝这些请求，所以你不用付任何费用。Marinara 向 **OpenAI-compatible** 连接发送 GIF 请求的方式与发送给 OpenAI 的相同。
+OpenAI 允许更多帧，但没有公布一个 GIF 最多可以有多少像素，所以 Marinara 把 GIF 控制在最多 12 帧，每帧尺寸也较小。**OpenAI (ChatGPT)**、**OpenRouter**、**NanoGPT** 和其他服务都不能生成 GIF。Marinara 会在发出任何内容之前就拒绝这些请求，所以你不用付任何费用。Marinara 会用向 OpenAI 发送 GIF 请求的相同方式，向 **OpenAI-compatible** 账号发送这类请求。
 
 生成失败的 GIF 绝不会换成静态图。如果服务返回的是静态图，这次请求就失败。只有当 **Images** 这项工作的 **If it fails**(失败时) 模型能生成 GIF 时，才会转而尝试它。
 
@@ -110,10 +104,10 @@ OpenAI 允许更多帧，但没有公布一个 GIF 最多可以有多少像素�
 
 这个服务用 ChatGPT 套餐代替 API 密钥，所以生成图像不需要 OpenAI API 额度。
 
-1. 在运行 Marinara 的那台电脑上安装 Codex CLI，然后运行一次 `codex login`。这和 ChatGPT 聊天连接用的是同一套登录。见 [Claude、ChatGPT 和 Grok 订阅连接](../connections/subscription-clis.md#openai-chatgpt)。
-2. 在**新建连接**中打开**图像**选项卡，选择 **OpenAI (ChatGPT)**。不需要填写密钥或地址。在**在 … 中找到，可用于：** 下，**图像**一行会自动填入模型 `gpt-image-2`，也就是 Codex 生成图像所用的模型。
+1. 在运行 Marinara 的那台电脑上安装 Codex CLI，然后运行一次 `codex login`。这和 ChatGPT 聊天账号用的是同一套登录。见 [Claude、ChatGPT 和 Grok 订阅连接](../connections/subscription-clis.md#openai-chatgpt)。
+2. 选择 **OpenAI (ChatGPT)**。不需要填写密钥或地址。Marinara 会自动填入模型 `gpt-image-2`，也就是 Codex 生成图像所用的模型。
 
-**Test provider** 只检查 Marinara 能否读到你的 Codex 登录信息。**Test image** 会实际生成一张图像，并计入 ChatGPT 的图像用量上限。即使填的是 GPT Image 2.6 的模型 ID，这个服务也不能生成 GIF。带参考图时，Marinara 会发送图像编辑请求，最多附带 16 张参考图。ChatGPT 返回的像素尺寸可能不一样，所以 Marinara 还会在提示词里写明想要的宽高比。这个服务调用的是 Codex 所用的 ChatGPT 图像端点，而不是公开的 OpenAI API，所以 OpenAI 可能随时改动它，不会提前通知。
+账号 **⋯** 菜单里的 **Test**(测试) 只检查 Marinara 能否读到你的 Codex 登录信息。**Test image** 会实际生成一张图像，并计入 ChatGPT 的图像用量上限。即使填的是 GPT Image 2.6 的模型 ID，这个服务也不能生成 GIF。带参考图时，Marinara 会发送图像编辑请求，最多附带 16 张参考图。ChatGPT 返回的像素尺寸可能不一样，所以 Marinara 还会在提示词里写明想要的宽高比。这个服务调用的是 Codex 所用的 ChatGPT 图像端点，而不是公开的 OpenAI API，所以 OpenAI 可能随时改动它，不会提前通知。
 
 ### Arli AI
 
@@ -122,6 +116,8 @@ OpenAI 允许更多帧，但没有公布一个 GIF 最多可以有多少像素�
 ### NovelAI
 
 NovelAI 专注于动漫风格的图像。使用 V4、V4.5 和 V5 模型时，Marinara 会为分镜、Illustrator 场景和 Professor Mari 的图片，给每个可见角色发送一条原生角色提示词，只有一个角色时也一样。只有场景布局清晰时，提示词才会带位置；否则由 NovelAI 自己安排角色。精确参考图可以在 V4.5 和 V5 模型上使用。
+
+`nai-diffusion-5-full-medium` 是以 NovelAI 的 Medium 强度（effort）运行的 V5 Full。它的步数、采样器、噪声调度和引导重缩放都由 NovelAI 设定，也不接受你填写的负面内容（undesired content），因此 Marinara 不会发送你为这些项设置的值，也不会发送你的负面提示词。
 
 ### Venice.ai
 
@@ -133,19 +129,19 @@ Marinara 使用 Venice 的原生图像端点，会关闭 Venice 可选的安全�
 
 ### Atlas Cloud
 
-Marinara 会加载 Atlas Cloud 当前的文生图和图生图模型目录。加载不了时，会显示一份初始列表（Nano Banana、Gemini Flash Image、FLUX 1.1 Pro）。你也可以随时输入准确的模型 ID。任务以异步方式运行，所以 Marinara 会先启动任务，再轮询到图像就绪为止。ID 表明支持图生图、编辑或 Kontext 的模型会收到参考图。Atlas 各模型的输入结构不同，使用其他 ID 时，请查看该模型的 Atlas Cloud 文档。
+Marinara 会加载 Atlas Cloud 当前的文生图和图生图模型目录。加载不了时，会显示一份初始列表（Nano Banana、Gemini Flash Image、FLUX 1.1 Pro）。你也可以随时输入准确的模型 ID。任务以异步方式运行，所以 Marinara 会先启动任务，再轮询到图像就绪为止。每次请求前，Marinara 都会读取该模型公布的输入项列表，并按模型接受的方式发送宽高比、分辨率和参考图。参考图会发给编辑、图生图、参考生图和 Kontext 模型。要在 Nano Banana 3 或 FLUX 3.1 上使用参考图，请选择以 `/edit` 结尾的模型 ID。
 
 ### fal.ai
 
-在 [fal.ai](https://fal.ai/dashboard/keys) 创建 API 密钥。初始列表提供 `fal-ai/flux/schnell` 和 `fal-ai/flux/dev`。也可以输入其他文生图端点 ID，只要输入和输出兼容就行。**Test provider** 只检查配置。**Test image** 会发送真实请求，消耗 fal.ai 额度。
+在 [fal.ai](https://fal.ai/dashboard/keys) 创建 API 密钥。初始列表提供 FLUX.1、FLUX 3.1、Nano Banana 3 和 Muse Image 2。也可以输入其他文生图端点 ID，只要输入和输出兼容就行。账号 **⋯** 菜单里的 **Test** 只检查配置。**Test image** 会发送真实请求，消耗 fal.ai 额度。
 
 Marinara 发送提示词和尺寸，然后下载返回的第一张图像。负面提示词会以文字形式追加。模型选项（例如 `seed`、`num_inference_steps` 或 `image_size`）用 **Custom parameters** 设置。它使用同步的文生图请求，不发送参考图，也不会恢复中断的任务。见该模型的 [API 参考](https://fal.ai/models/fal-ai/flux/schnell/api)。
 
 ### SpicyAPI
 
-在 [SpicyAPI 控制台](https://spicyapi.ai/console/keys)创建密钥，然后选择 **SpicyAPI**。Marinara 会自动填入模型 `alibaba/z-image-spicy-pro/text-to-image`。也可以输入其他 ID，例如 `bytedance/seedream-5.0-pro/text-to-image`。**Test provider** 读取的是模型列表，所以不花钱。**Test image** 会实际生成一张图像，消耗你的余额。
+在 [SpicyAPI 控制台](https://spicyapi.ai/console/keys)创建密钥，然后选择 **SpicyAPI**。Marinara 会自动填入模型 `alibaba/z-image-spicy-pro/text-to-image`。也可以输入其他 ID，例如 `bytedance/seedream-5.0-pro/text-to-image`。账号 **⋯** 菜单里的 **Test** 读取的是模型列表，所以不花钱。**Test image** 会实际生成一张图像，消耗你的余额。
 
-请选择 **SpicyAPI** 服务。不要用 **OpenAI (DALL-E)** 或 OpenAI 兼容连接搭配 SpicyAPI 的地址。SpicyAPI 的 OpenAI 风格地址只处理文本。
+请选择 **SpicyAPI** 服务。不要用 **OpenAI** 或 OpenAI 兼容账号搭配 SpicyAPI 的地址。SpicyAPI 的 OpenAI 风格地址只处理文本。
 
 每个模型接受的设置各不相同。Marinara 会向 SpicyAPI 查询模型接受哪些设置，并且只发送这些设置，选用模型提供的最接近的尺寸形式（宽高比、宽和高，或者固定尺寸）。如果模型没有负面提示词字段，负面提示词会追加到提示词末尾。其他选项（例如 `seed`、`resolution` 或 `loras`）用 **Custom parameters** 设置。
 
@@ -153,33 +149,35 @@ Marinara 发送提示词和尺寸，然后下载返回的第一张图像。负�
 
 ### SwarmUI
 
-SwarmUI 可以把 ComfyUI 任务分配到自己的队列中处理。没有账号体系的本地服务器不需要密钥。如果你的服务器要求账号，就把 Swarm Auth Token 粘贴到 **API key**。模型列表显示的是 SwarmUI 服务器上的模型。
+SwarmUI 可以把 ComfyUI 任务分配到自己的队列中处理。没有账号体系的本地服务器不需要密钥。如果你的服务器要求账号，就把 Swarm Auth token 粘贴到 **API key**。模型列表显示的是 SwarmUI 服务器上的模型。
 
 **ComfyUI workflow (optional)**(ComfyUI 工作流，可选) 输入框可以留空。留空就使用 SwarmUI 自己的图像设置，也可以粘贴一份工作流（见下文）。在 **Local image defaults** 里开启 **Save images in SwarmUI**(在 SwarmUI 中保存图像)，每张图像还会另外保存在 SwarmUI 的输出文件夹里。无论哪种方式，Marinara 都会保留自己的一份副本。
 
 ### 网络中的本地服务
 
-`localhost` 指的就是运行 Marinara 的这台电脑。这台电脑上的本地图像服务器不用额外设置就能直接用。如果服务器跑在网络里的另一台电脑上，就要在服务器配置中放行本地网络地址。见[服务器配置参考](../CONFIGURATION.md)。
+`localhost` 指的就是运行 Marinara 的这台电脑。这台电脑上的本地图像服务器不用额外设置就能直接用。如果服务器跑在网络里的另一台电脑上，就填那台电脑的地址。如果那里运行的是 **OpenAI-compatible** 图像服务器，还要在服务器配置中放行本地网络地址。见[服务器配置参考](../CONFIGURATION.md)。
 
 如果服务返回的不是图像数据而是一个 URL，Marinara 会按照常规的出站请求检查来下载公开 CDN 地址。指向私有地址或环回地址的结果 URL，只有在协议、主机名和端口与已配置的图像服务完全一致时才会被接受。从该源发出的跳转也不能转到另一个本地服务。如果某个本地代理把结果存放在另一个私有源上，请让它用与其图像 API 相同的源来提供这些文件。
 
-## 编辑现有图片
+<a id="edit-an-existing-picture"></a>
 
-在图库打开图片选 **重新生成图片**；头像则在角色或用户角色编辑器选 **编辑头像**。选图像模型后点 **编辑图片**。功能取决于服务：
+## 编辑已有图片
 
-| 服务 | 整图编辑 | 绘制蒙版编辑 |
+在图库里打开一张图片，选择 **Regenerate image**(重新生成图片)。如果是头像，就在角色或用户角色编辑器的 **Basics** 部分点击 **Edit**(编辑)。选择一个图像模型，然后选择 **Edit image**(编辑图片)。可用的控件取决于所选服务：
+
+| 服务 | 整图编辑 | 涂抹蒙版编辑 |
 | --- | --- | --- |
-| Native NovelAI | 支持 | 支持 |
-| SD Web UI (AUTOMATIC1111 / Forge) | 支持 | 支持 |
-| Draw Things | 支持 | 不支持 |
+| 原生 NovelAI | 是 | 是 |
+| SD Web UI (AUTOMATIC1111 / Forge) | 是 | 是 |
+| Draw Things | 是 | 否 |
 
-修改提示词和 **强度** 后选 **应用编辑**。支持蒙版时涂抹重绘区域，选 **局部重绘图片**。**噪声** 和 **复用原始种子** 仅限原生 NovelAI。其他服务仍可用新提示词普通重新生成。
+修改提示词和 **Strength**(强度)，然后选择 **Apply edit**(应用编辑)。有蒙版工具时，涂抹要重画的区域，然后选择 **Inpaint image**(局部重绘图片)。**Noise**(噪声) 和 **Reuse original seed**(复用原始种子) 只适用于原生 NovelAI。其他服务仍支持改了提示词后照常重新生成。
 
-以当前图片为源图。切换到不支持蒙版的服务会清除蒙版。头像编辑在 **用作头像** 前只是预览。
+编辑以当前显示的图片作为源画布。换成不支持蒙版的服务会清除已涂抹的蒙版。头像编辑在你选择 **Use as avatar**(用作头像) 之前一直只是预览。
 
 ## ComfyUI 工作流 JSON 与 RunPod
 
-对于 **ComfyUI**、**SwarmUI** 和 **RunPod Serverless (ComfyUI)**，会出现 **ComfyUI 工作流（可选）** 或 **（必填）** 字段。把从 ComfyUI 导出的工作流 JSON 粘贴进去；导出用的菜单项因 ComfyUI 版本而异，可能叫 **Save (API format)**、**Export (API)** 或 **Export to API**。对 ComfyUI 和 SwarmUI 是可选的，对 RunPod 则是必需的；RunPod 需要把 RunPod API 令牌用作 API 密钥，还需要 **RunPod 端点 ID** 和工作流。
+选择 **ComfyUI**、**SwarmUI** 或 **RunPod Serverless (ComfyUI)** 时，会出现 **ComfyUI workflow (optional)** 或 **(required)**(必填) 输入框。把从 ComfyUI 导出的工作流 JSON 粘贴进去；导出用的菜单项因 ComfyUI 版本而异，可能叫 **Save (API Format)**、**Export (API)** 或 **Export to API**。它对 ComfyUI 和 SwarmUI 是可选的，对 RunPod 是必填的。RunPod 需要把 RunPod API Token 填作 API 密钥，还需要一个 **RunPod endpoint ID**(RunPod 端点 ID) 和这份工作流。
 
 把下面这些文本标记放在工作流中需要 Marinara 填值的位置：
 
@@ -187,9 +185,9 @@ SwarmUI 可以把 ComfyUI 任务分配到自己的队列中处理。没有账号
 - `%width%`、`%height%` 和 `%seed%` 对应尺寸和种子。
 - `%model%`、`%steps%`、`%cfg%`、`%sampler%`、`%scheduler%` 和 `%denoise%` 对应生成参数。
 - `%reference_image%` 以及 `%reference_image_01%` 到 `%reference_image_04%` 用于参考图数据。
-- `%reference_image_name%` 以及 `%reference_image_name_01%` 到 `%reference_image_name_04%` 用于上传参考图，并把文件名填进本地 ComfyUI 的 LoadImage 节点。
+- `%reference_image_name%` 以及 `%reference_image_name_01%` 到 `%reference_image_name_04%` 用于上传参考图，并把文件名填进 ComfyUI 的 LoadImage 节点。
 
-最关键的是 `%prompt%`，缺了它编辑器会给出警告。对 ComfyUI 来说，输入框留空就会使用内置的默认工作流。对 SwarmUI 来说，留空则使用 SwarmUI 自己的设置。RunPod 没有默认工作流，所以必须填。三者都最多接受 4 张原始 base64 参考图。文件名上传类的占位符只有本地 ComfyUI 能用。
+最关键的是 `%prompt%`，缺了它编辑器会给出警告。对 ComfyUI 来说，输入框留空就会使用内置的默认工作流。对 SwarmUI 来说，留空则使用 SwarmUI 自己的设置。RunPod 没有默认工作流，所以必须填。三者都最多接受 4 张原始 base64 参考图。文件名上传类的占位符可用于 ComfyUI 和 RunPod，不能用于 SwarmUI。
 
 完整的导出步骤、示例、引号规则、参考图、为特定角色准备的工作流、网络访问以及故障排查，见 [ComfyUI 工作流设置](comfyui.md)。
 
@@ -217,11 +215,11 @@ SwarmUI 可以把 ComfyUI 任务分配到自己的队列中处理。没有账号
 | NovelAI | Sampler | k_euler_ancestral |
 | NovelAI | Noise schedule | karras |
 
-每个服务还有 **Prompt prefix**(提示词前缀) 和 **Negative prefix**(负面前缀) 两个字段。写在这里的文字会加在这个模型每一条提示词的最前面。AUTOMATIC1111 / Forge 和 ComfyUI 都有 **Clip skip** 字段。AUTOMATIC1111 / Forge 另有一个 **Restore faces** 开关。ComfyUI 另有一个开关，用于在没有提供参考图时上传一张 1x1 占位图，它只对带参考图占位符的自定义工作流有意义。NovelAI 另有 **Guidance rescale** 和 **UC preset**。
+每个服务还有 **Prompt prefix**(提示词前缀) 和 **Negative prefix**(负面前缀) 两个字段。写在这里的文字会加在这个模型每一条提示词的最前面。AUTOMATIC1111 / Forge 和 ComfyUI 都有 **Clip skip** 字段。AUTOMATIC1111 / Forge 另有一个 **Restore faces** 开关。ComfyUI 另有一个开关，用于在没有提供参考图时上传一张极小的占位图，它只对带参考图占位符的自定义工作流有意义。NovelAI 另有 **Guidance rescale** 和 **UC preset**。
 
 NovelAI 的 **Steps**(步数) 和 **Prompt guidance**(提示词引导) 默认留空，表示 **Automatic**(自动)：Marinara 会发送 NovelAI 自己为该模型设定的默认值，并在空字段中显示出来。也就是 23 步，提示词引导在 V5 上为 7，在 V4.5 上为 5，在 V4 上为 5.5。输入数字即可使用你自己的值。清空字段即可恢复为自动。
 
-NovelAI 还有 **Background dataset for backgrounds**(为背景使用背景数据集) 开关，默认关闭。开启后，使用 V4.5 和 V5 模型生成背景图片（角色和用户角色图库的背景、聊天和 Illustrator 的场景背景、聊天图库的地点图片以及游戏背景）时，提示词会以 NovelAI 的 `background dataset` 标签开头。NovelAI 的背景数据集偏向摄影风格，所以如果想让背景与动漫风格的聊天保持一致，就让它保持关闭。
+NovelAI 还有 **Background dataset for backgrounds**(背景图使用背景数据集) 开关，默认关闭。开启后，使用 V4.5 和 V5 模型生成背景图片（角色和用户角色图库的背景、聊天和 Illustrator 的场景背景、聊天图库的地点图片以及游戏背景）时，提示词会以 NovelAI 的 `background dataset` 标签开头。NovelAI 的背景数据集偏向摄影风格，所以如果想让背景与动漫风格的聊天保持一致，就让它保持关闭。
 
 <a id="transparent-backgrounds"></a>
 
@@ -229,15 +227,15 @@ NovelAI 还有 **Background dataset for backgrounds**(为背景使用背景数�
 
 立绘、贴纸表和表情表使用透明背景时效果最好。每个图像模型都有一项 **Transparent backgrounds**(透明背景) 设置，用来指定它是否能生成透明背景图片：
 
-- **Automatic**(自动)（默认值）使用 Marinara 已知的模型信息。对于 OpenAI、OpenRouter 或 OpenAI (ChatGPT) 上的 GPT Image 1、1.5、2.5 和 2.6，以及 NovelAI 自家服务上的 NovelAI V5(Full 或 Curated)，会显示 **Automatic (supported)**(自动（支持）)。其他模型（包括 GPT Image 2）则显示 **Automatic (not supported)**(自动（不支持）)。
+- **Automatic**(自动)（默认值）使用 Marinara 已知的模型信息。对于 OpenAI、OpenRouter 或 OpenAI (ChatGPT) 上的 GPT Image 1、1.5、2.5 和 2.6，NovelAI 自家服务上的 NovelAI V5(Full 或 Curated)，以及 OpenRouter 上的 Nano Banana 3、Riverflow Pro 2.5 及更高版本、MAI Image 2.7、Seedream 5.0 和 5.5，会显示 **Automatic (supported)**(自动（支持）)。其他模型（包括 GPT Image 2）则显示 **Automatic (not supported)**(自动（不支持）)。
 - **Supported**(支持)：模型或工作流会返回真正带透明背景的图片，例如在保存前去除背景的 ComfyUI 工作流。
 - **Not supported**(不支持)：始终使用由 Marinara 去除的纯色背景，即使模型本来能生成更好的透明背景。
 
-模型能生成透明背景图片时，生成立绘和整张表都会要求它使用透明背景，并原样保留结果。否则，会要求模型使用纯绿色、洋红或青色背景，再由 Marinara 去掉。无论怎么设置，返回的图片如果已经透明，就不会再次清理。支持透明背景的模型如果返回了纯色背景图片，应用会保留原图，并在立绘检查步骤中标记出来，点击 **Apply Cleanup**(应用清理) 即可去掉背景。
+模型能生成透明背景图片时，生成立绘和整张表都会要求它使用透明背景，并原样保留结果。否则，会要求模型使用纯绿色、洋红或青色背景，再由 Marinara 去掉。无论怎么设置，返回的图片如果已经透明，就不会再次清理。支持透明背景的模型如果返回了纯色背景图片，应用会保留原图，并在立绘检查步骤中标记出来，点击 **Apply cleanup**(应用清理) 即可去掉背景。
 
 请求 NovelAI 时会使用它自己的标签 `transparent background, alpha transparency`，不附加纯色背景的备用方案，因为使用标签的模型会把它理解为要画出来的内容。
 
-如果兼容 OpenAI 的服务器需要专用的透明背景选项，可以通过 **Custom Parameters** 传入，例如 `"background": "transparent"`。
+如果兼容 OpenAI 的服务器需要专用的透明背景选项，可以通过 **Custom parameters** 传入，例如 `"background": "transparent"`。
 
 ## 参考图支持因服务而异
 
@@ -245,32 +243,60 @@ NovelAI 还有 **Background dataset for backgrounds**(为背景使用背景数�
 
 | 服务 | 参考图 |
 | --- | --- |
-| OpenAI (DALL-E) | 最多 16 张，仅限 GPT Image 模型。GIF 不能带参考图 |
+| OpenAI | 最多 16 张，仅限 GPT Image 模型。GIF 不能带参考图 |
 | OpenAI (ChatGPT) | 最多 16 张 |
-| NovelAI | 最多 16 张，仅 V4.5 和 V5 |
-| xAI / Grok Imagine | 最多 3 张 |
-| NanoGPT | 最多 3 张，不超过模型上限；文生图模型无参考 |
+| NovelAI | 最多 16 张，仅限 V4.5 和 V5 模型 |
+| xAI / Grok | 最多 3 张 |
+| NanoGPT | 最多 3 张，不超过模型的上限。文生图模型不支持 |
 | ComfyUI、RunPod Serverless (ComfyUI)、SwarmUI | 最多 4 张，通过工作流占位符传入 |
-| Stability AI、Arli AI、SD Web UI、Draw Things | 只取第一张，按图生图使用 |
-| Atlas Cloud | 取第一张，用于兼容的图生图、编辑或 Kontext 模型 ID |
+| Arli AI、SD Web UI、Draw Things | 只取第一张，按图生图使用 |
+| Atlas Cloud | 仅限能编辑图片的模型，不超过模型的上限 |
 | SpicyAPI | 仅限编辑模型，不超过模型的上限，会缩小到符合要求 |
-| OpenRouter Images | 支持，无固定上限 |
+| OpenRouter | 不超过 OpenRouter 为该模型列出的上限 |
 | Venice.ai、Z.AI | 文生图不支持 |
-| Together AI、Pollinations、Stable Horde、fal.ai | 不支持 |
+| Pollinations、Stable Horde、fal.ai | 不支持 |
 
 NovelAI 的精确参考图可以在 V4.5 和 V5 模型上使用，比如 `nai-diffusion-4-5-full` 或 `nai-diffusion-5-full`。在更早的模型上，Marinara 会在不使用参考图的情况下生成图像，并在服务器上记录一条警告。V5 没有风格保真度，因此会忽略 **Style fidelity (V4.5 only)**。每次生成图片时，NovelAI 都会对每张参考图收取 5 Anlas。
 
 想限制这项开销，在连接的 NovelAI 设置里设置 **Reference pictures per image**(每张生成图片的参考图数)。留空表示不限。风格参考图也计入其中。聊天图片（Illustrator、自拍、Regenerate）的参考图超过上限时，Marinara 会先丢弃世界书图片，再丢弃 Maps 地点图片，然后丢弃服装图片，尽可能保留角色自己的图片。使用该连接的其他功能，例如 Game mode 和智能体包，会保留列表最前面的图片，丢弃其余图片。上限为 0 时不发送任何参考图。
 
-在 V5 上，聊天图片（Illustrator、自拍、Regenerate）会告诉 NovelAI 每张参考图的用途。头像、Character Sheet 或变身形态图片说明角色是谁，因此发送时会关闭 **Prefer same outfit**(优先保持相同服装)，使用提示词里描述的衣服。发送当前穿着的服装图片时，Marinara 则会开启 **Prefer same outfit**，让角色保持穿着这套服装。衣橱里标为 **Only the outfit**(仅服装) 的图片，会作为 NovelAI 的 Outfit 参考图发送，只提取衣服，不提取脸部。提示词提到衣服时，即使只有一两个词，效果也最好：提示词完全不写衣着时，NovelAI 仍会复制参考图里的服装。地点和世界书图片保持原有设置。
+同一组设置里的 **Reference strength**(参考强度)决定图片贴近参考图的程度。在 V5 上最高为 5，NovelAI 表示较高的强度往往效果最好，因此默认值是 2。角色看起来不像本人时就调高。图片连参考图的姿势或表情也照搬时就调低，数值非常高时会出现这种情况。V4.5 最高为 1，更大的数值在那里按 1 计算。它适用于除风格参考图以外的所有参考图，风格参考图有自己的 **Style strength**(风格强度)。
+
+在 V5 上，聊天图片（Illustrator、自拍、Regenerate）会告诉 NovelAI 每张参考图的用途。头像、Character sheet 或变身形态图片说明角色是谁，因此发送时会关闭 **Prefer same outfit**(优先保持相同服装)，使用提示词里描述的衣服。发送当前穿着的服装图片时，Marinara 则会开启 **Prefer same outfit**，让角色保持穿着这套服装。衣橱里标为 **Only the outfit**(仅服装) 的图片，会作为 NovelAI 的 Outfit 参考图发送，只提取衣服，不提取脸部。提示词提到衣服时，即使只有一两个词，效果也最好：提示词完全不写衣着时，NovelAI 仍会复制参考图里的服装。地点和世界书图片保持原有设置。
 
 **Character references without their art style**(仅参考角色，不参考画风) 会把这些图片作为 NovelAI 的 Character 参考图发送，代替 Character & Style，让图片提供角色身份和穿着，由提示词的风格标签决定画风。它也适用于在角色衣橱里生成服装时发送的头像图片，以及 Otome Hearth 等智能体包绘制的角色。它默认关闭，仅对 V5 生效。
 
-## 媒体生成请求排队
+<a id="use-another-model-for-pictures-with-references"></a>
 
-**Queue media generation requests**(媒体生成请求排队) 开关位于 **Settings → Media → Generation defaults**(设置 → 媒体 → 生成默认设置)。默认开启。
+## 带参考图时改用另一个模型
 
-开启时，Marinara 用两条独立的队列：每个图像连接的图像任务一次只发一个，每个视频连接的视频任务也一次只发一个。同一个连接的图像和视频可以同时进行。所有会请求图像或视频的功能都适用：Illustrator、追踪器、命令、Gallery、Game 素材，以及 Slurp 等下载的智能体。地址和 API 密钥都相同的两个模型共用一条队列。不同的连接仍然可以同时工作。NovelAI 的任务之间还会有短暂停顿；它回复繁忙时，Marinara 会等待，然后再试两次。
+有些图像模型只凭文字就能画得很好，有些则能照着参考图画出同样的长相或服装。两种模型可以搭配使用：一个负责画普通图片，遇到带参考图的图片就全部交给另一个。
+
+开始之前，先把两个模型都添加好。见[添加图像服务](#add-an-image-service)。
+
+1. 在 **Connections** 中，打开负责画普通图片的图像模型。
+2. 在 **Connection for pictures with references**(带参考图时使用的连接) 下，选择另一个图像模型。
+3. 点击 **Save**(保存)。
+
+现在，凡是带参考图的图片，都由另一个模型来画。参考图可以是头像或角色设定图、服装、世界书条目或地点的图片，也可以是你让 Professor Mari 修改的已有图片。另一个模型会使用它自己的设置、**Image prompting instructions**(图像提示词指令) 和风格方案。如果给聊天选过风格方案，仍然以聊天的方案为准。Gallery 会记下每张图片是由哪个模型画的。不带参考图的图片仍由第一个模型来画。
+
+如果没有成功：另一个模型不接受参考图时，字段下方会有一行文字提示。这时所有图片都由第一个模型来画。选择 **This connection**(此连接) 时，或者删除另一个模型之后，也是如此。
+
+以下情况不受这项设置影响：
+
+- **Regenerate image** 会沿用画出这张图片的模型，或者使用你在那里选择的模型。
+- **Edit image** 和 **Inpaint image** 使用你在那里选择的模型。
+- 关闭 **Send avatar references**(发送头像参考图)时，提示词按第一个模型的 **Image prompting instructions** 来写，即使同时发送了角色设定图、由另一个模型来画也是如此。
+- 有些下载的智能体会直接请求图片，这些图片全部由第一个模型来画。
+- 另一个模型自己的 **Connection for pictures with references** 会被忽略。
+
+<a id="queue-media-generation-requests"></a>
+
+## 图片和视频请求排队
+
+**Queue image and video requests**(媒体生成请求排队) 开关位于 **Settings → Images & video → Overall generations**(设置 → 图像与视频 → 通用生成设置)。默认开启。
+
+开启时，Marinara 用两条独立的队列：每个图像账号的图像任务一次只发一个，每个视频账号的视频任务也一次只发一个。同一个账号的图像和视频可以同时进行。所有会请求图像或视频的功能都适用：Illustrator、追踪器、命令、Gallery、Game 素材，以及 Slurp 等下载的智能体。地址和 API 密钥都相同的两个模型共用一条队列。不同的账号仍然可以同时工作。NovelAI 的任务之间还会稍作停顿；NovelAI 回复正忙时，Marinara 会等一会儿再重试两次。
 
 如果服务不接受同时两个请求，就保持开启。只有当服务能同时处理多个请求、而你又想快一点时，才关掉它。
 
@@ -279,6 +305,6 @@ NovelAI 的精确参考图可以在 V4.5 和 V5 模型上使用，比如 `nai-di
 - [ComfyUI 工作流设置](comfyui.md)
 - [Illustrator 智能体](illustrator-agent.md)
 - [图像风格方案](style-profiles.md)
-- [Illustrator 生成的背景](scene-backgrounds.md)
+- [场景背景与 Gallery 面板](scene-backgrounds.md)
 - [自拍](../conversation/selfies.md)
 - [支持的 AI 服务商](../connections/providers-reference.md)

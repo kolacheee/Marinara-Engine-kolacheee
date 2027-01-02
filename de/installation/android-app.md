@@ -4,7 +4,7 @@ Mit der Android-App von Marinara Engine läuft Marinara eigenständig auf deinem
 
 <a id="before-you-start"></a>
 
-## Bevor du loslegst
+## Bevor du anfängst
 
 - Du brauchst Android 8 oder neuer.
 - Damit Marinara auf dem Handy selbst läuft, brauchst du außerdem Version 124 oder neuer von **Android System WebView**, dem Teil von Android, der Webseiten in Apps anzeigt. Google Play aktualisiert ihn. Auf manchen Handys übernimmt Chrome diese Aufgabe, und die App nennt dir, was du aktualisieren musst.
@@ -33,7 +33,7 @@ Nach deinem Alter fragt die App einmal. Ändern sich die Bedingungen später, ze
 
 Öffnest du die App das nächste Mal, startet sie Marinara von selbst.
 
-Deine Chats und Charaktere bleiben auf dem Handy. Nur die App kann dieses Marinara öffnen, ein Browser oder ein anderes Gerät nicht.
+Deine Chats und Charaktere werden auf dem Handy gespeichert. Nur die App kann dieses Marinara öffnen, ein Browser oder ein anderes Gerät nicht.
 
 Wenn es nicht funktioniert hat:
 
@@ -72,12 +72,13 @@ Einiges funktioniert nicht, wenn Marinara auf dem Handy selbst läuft.
 | --- | --- |
 | Das eingebaute Modell, lokales Speech-to-Text und die eingebauten Stimmen | Nutz ein Konto bei einem Dienst. |
 | Abos für Claude, ChatGPT und Grok | Nutz einen API-Key. Die Abos brauchen ein Programm auf einem Computer. |
-| Agenten ohne Handy-Version, etwa Calls, Noodle und Slurp | Schau unter **Bibliothek → Agenten** nach. Bei diesen Agenten steht **No phone version yet**. |
+| Agenten ohne Handy-Version, etwa Calls, Noodle und Slurp | Sieh im **Agent organizer** (Agentenverwaltung) nach. Bei diesen Agenten steht **No phone version yet**. |
+| Charakterkarten und Lorebooks in Marinara herunterladen | Lade die Datei in deinem Browser herunter und [importier sie dann](../characters/import-export.md#importing-a-character). |
 | Sprites erstellen, Hintergründe entfernen und Bilder bearbeiten | Mach das auf einem Computer. |
 | Einen ganzen SillyTavern-Ordner importieren | Importier Charaktere, Chats, Presets und Lorebooks einzeln. |
 | Professor Maris Arbeit an Programmdateien | Dafür gibt es keinen Ersatz. Charaktere, Personas, Lorebooks und Presets erstellt und bearbeitet sie weiterhin. |
 | Erweiterungen von anderen Leuten | Nutz ein Marinara auf einem Computer. Erweiterungen, die Professor Mari auf dem Handy für dich schreibt, laufen. |
-| Mehrspielermodus, separate Fenster und die `.env`-Datei mit den Server-Einstellungen | Nutz ein Marinara auf einem Computer. |
+| Mehrspielermodus, GIF-Suche, separate Fenster und die `.env`-Datei mit den Server-Einstellungen | Nutz ein Marinara auf einem Computer. |
 
 Eigene Tools, die ein Skript ausführen, funktionieren auf dem Handy, sind aber zuerst aus. Schalte **Run custom script tools** (eigene Skript-Tools ausführen) unter **Settings → Advanced → Custom script tools** (Einstellungen → Erweitert → Eigene Skript-Tools) ein.
 
@@ -85,11 +86,11 @@ Zeigt die App ein Marinara auf einem anderen Gerät, erledigt dieses Gerät die 
 
 Wenn Marinara auf dem Handy selbst läuft, kannst du unter **Settings → Advanced → Background requests** (Einstellungen → Erweitert → Anfragen im Hintergrund) zwei Downloads im Hintergrund abschalten. **Marinara notices** (Marinara-Hinweise) ist der stündliche Download von [Warnungen der Maintainer](../CONFIGURATION.md#marinara-notices), etwa zu einem Sicherheitsproblem. **Background model list refresh** (Modelllisten im Hintergrund aktualisieren) ist der tägliche Download der [Modelllisten deiner Onlinedienste](../CONFIGURATION.md#background-model-list-refresh). Wenn du den zweiten ein- oder ausgeschaltet hast, schließ die App und öffne sie wieder.
 
-Wenn Marinara auf dem Handy selbst läuft, fragt es für jeden KI-Dienst einmal nach, bevor deine Chats dorthin gehen. Die Frage lautet **Send your chats to …?** (Deine Chats an … senden?) mit dem Namen des Dienstes. Tipp auf **Allow** (Zulassen), wenn du einverstanden bist. Wenn du auf **Not now** (Jetzt nicht) tippst, wird nichts dorthin gesendet. Um deine Antwort zu ändern, öffne **Connections** (Verbindungen), tipp beim Konto auf **⋯**, wähl **Edit account** (Konto bearbeiten) und sieh unter **What this phone sends** (Was dieses Handy sendet) nach. Für ein Modell auf deinem Handy oder in deinem Heimnetz kommt keine Frage. Vor deiner ersten Übersetzung mit Google Translate oder DeepL kommt dieselbe Frage. Diese Antwort änderst du in **Chat Settings** (Chat-Einstellungen) unter **Translation** (Übersetzung).
+Wenn Marinara auf dem Handy selbst läuft, fragt es für jeden KI-Dienst einmal nach, bevor deine Chats dorthin gehen. Die Frage lautet zum Beispiel **Send your chats to …?** (Deine Chats an … senden?) mit dem Namen des Dienstes. Tipp auf **Allow** (Zulassen), wenn du einverstanden bist. Wenn du auf **Not now** (Jetzt nicht) tippst, wird nichts dorthin gesendet. Um deine Antwort zu ändern, öffne **Connections** (Verbindungen), tipp beim Konto auf **⋯**, wähl **Edit account** (Konto bearbeiten) und sieh unter **What this phone sends** (Was dieses Handy sendet) nach. Für ein Modell auf deinem Handy oder in deinem Heimnetz kommt keine Frage. Vor deiner ersten Übersetzung mit Google Translate oder DeepL kommt dieselbe Frage. Diese Antwort änderst du in **Chat settings** (Chat-Einstellungen) unter **Translation** (Übersetzung). Für andere Dienste, die du selbst einrichtest, etwa die [Discord-Spiegelung](../integrations/discord-mirror.md) oder den Webhook eines eigenen Tools, kommt keine Frage.
 
 ### Das App-Symbol ändern
 
-Öffne **Einstellungen → Erscheinungsbild → Theme** und wähle unter **App-Symbol** eines aus. Der Startbildschirm zeigt es ein paar Sekunden, nachdem du die App verlassen hast. Der Wechsel schließt die App, sie startet also beim nächsten Öffnen neu. Siehe [App icon](../appearance/appearance-settings.md#app-icon).
+Öffne **Settings → Appearance → App style** und wähl unter **App icon** (App-Symbol) eines aus. Der Startbildschirm zeigt es ein paar Sekunden, nachdem du die App verlassen hast. Der Wechsel schließt die App, sie startet also beim nächsten Öffnen neu. Siehe [App icon](../appearance/appearance-settings.md#app-icon).
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -100,7 +101,7 @@ Du kannst eine andere App nutzen oder das Handy sperren, während Marinara eine 
 So bekommst du eine Benachrichtigung, wenn die Antwort fertig ist:
 
 1. Öffne **Settings → General → Notifications**.
-2. Schalte unter **System Notifications** (Systembenachrichtigungen) den Punkt **Generation completions** (abgeschlossene Generierungen) ein. Android fragt, ob die App dir Benachrichtigungen senden darf.
+2. Schalte unter **System notifications** (Systembenachrichtigungen) den Punkt **Generation completions** (abgeschlossene Generierungen) ein. Android fragt, ob die App dir Benachrichtigungen senden darf.
 3. Tipp auf **Allow** (Zulassen).
 
 In der Benachrichtigung steht, wer geschrieben hat, dazu der Satz „Open Marinara to read it.“ (Öffne Marinara, um sie zu lesen). Tipp darauf, um die App zu öffnen. Hast du Benachrichtigungen nicht erlaubt, kannst du sie für Marinara Engine in den Android-Einstellungen immer noch erlauben.
@@ -108,6 +109,8 @@ In der Benachrichtigung steht, wer geschrieben hat, dazu der Satz „Open Marina
 Zeigt die App ein Marinara auf einem anderen Gerät, bekommst du diese Benachrichtigung nur, wenn die Antwort innerhalb weniger Sekunden nach dem Verlassen der App fertig ist. Nutz für längere Antworten die [Push-Benachrichtigungen](../settings/settings-overview.md#get-notifications-on-your-phone-while-marinara-is-closed).
 
 Wisch die App nicht aus der Liste der zuletzt genutzten Apps, und tipp in Androids Liste der aktiven Apps nicht auf **Stop** (Stoppen). Die unfertige Antwort ginge verloren. Eine Antwort kann auch abbrechen, wenn die Akkunutzung der App in den Android-Einstellungen auf **Restricted** (Eingeschränkt) steht.
+
+<a id="update-the-app"></a>
 
 ## App aktualisieren
 
@@ -124,11 +127,44 @@ Deine Chats und Einstellungen bleiben erhalten.
 
 Zeigt die App ein Marinara auf einem anderen Gerät, aktualisiere Marinara auch dort. Siehe [Marinara Engine aktualisieren](../UPGRADING.md).
 
+<a id="switch-to-a-pre-release-channel"></a>
+
+## Zu einem Vorabkanal wechseln
+
+Ein Release-Kanal ist die Version von Marinara, die die App ausführt. **Latest Stable** kommt mit der App. Die anderen Kanäle, zum Beispiel **Staging/UAT**, sind Versionen, die noch getestet werden: Sie bekommen neue Funktionen zuerst und können Fehler haben.
+
+Release-Kanäle gibt es nur in der App von GitHub. Eine Kopie aus Google Play bekommt ihre Versionen von Google Play und hat keinen **Release Channel**.
+
+1. Öffne **Settings → Advanced → App Version** (Einstellungen → Erweitert → Server und Updates) und such **Release Channel** (Release-Kanal).
+2. Wähle einen Kanal. Die Zeile darunter sagt, was das für ein Kanal ist.
+3. Tipp auf **Switch channel** (Kanal wechseln). Die App lädt den Kanal herunter und zeigt, wie weit sie ist.
+4. Tipp auf **Restart now** (Jetzt neu starten). Marinara startet auf dem neuen Kanal neu.
+
+Der Download braucht eine Internetverbindung und etwas freien Speicher. Die App prüft jeden Download, bevor sie ihn verwendet. Hält ein Kanal beim Start zweimal an, kehrt die App zu **Latest Stable** zurück und sagt unter **Release Channel**, warum. Sind deine Daten schon in einem Format, das **Latest Stable** nicht öffnen kann, bleibt die App stattdessen auf dem Kanal.
+
+Speichert ein Kanal deine Daten in einem neueren Speicherformat, als deine Daten haben, kopiert die App deine Daten zuerst in eine Sicherung in ihrem privaten Speicher. **Latest Stable** in deiner App kann Daten im neueren Format möglicherweise nicht öffnen. Für eine Kopie, die du überall wiederherstellen kannst, [lade vor dem Wechsel eine Sicherung herunter](#keep-a-copy-of-your-data).
+
+<a id="update-a-pre-release-channel"></a>
+
+### Einen Vorabkanal aktualisieren
+
+Hat der Kanal eine neuere Version, fragt Marinara beim Start. Tipp auf **Download update** (Update herunterladen) und dann auf **Restart now**, sobald es bereit ist. Mit **Later** (Später) fragt Marinara beim nächsten Mal wieder.
+
+Manche Versionen eines Kanals brauchen eine neuere Version der App selbst. **Release Channel** sagt dann, dass du zuerst die App aktualisieren sollst: siehe [Die App aktualisieren](#update-the-app).
+
+<a id="go-back-to-latest-stable"></a>
+
+### Zurück zu Latest Stable
+
+Wähle unter **Release Channel** den Kanal **Latest Stable**, tipp auf **Switch channel** und dann auf **Restart now**. Sind deine Daten in einem Speicherformat, das neuer ist, als das **Latest Stable** der App öffnen kann, verweigert die App den Wechsel zurück. Bleib auf dem Kanal, bis ein Update der App ein **Latest Stable** bringt, das sie öffnet, oder stelle eine Sicherung von vor dem Wechsel wieder her.
+
+<a id="keep-a-copy-of-your-data"></a>
+
 ## Eine Kopie deiner Daten aufbewahren
 
 Deine Daten liegen im privaten Speicher der App, den keine andere App lesen kann. Android löscht sie, wenn du die App entfernst oder **Clear storage** (Speicherinhalt löschen) nutzt. Automatische Backups liegen im selben Speicher und werden deshalb mit gelöscht.
 
-1. Öffne **Einstellungen → Daten → Backup & Wiederherstellung**.
+1. Öffne **Settings → Data → Backup & restore** (Einstellungen → Daten → Backup und Wiederherstellung).
 2. Tipp auf **Download backup** (Backup herunterladen). Die App speichert eine ZIP-Datei unter „Downloads“.
 3. Kopiere die Datei auf ein anderes Gerät.
 
@@ -159,7 +195,7 @@ Wenn es nicht funktioniert hat:
 
 - **Die App meldet, dass in der ZIP-Datei eine Asset-Datei fehlt.** Tipp auf **Abbrechen** und leg ein neues Backup an. Nennt die App dieselbe Datei noch einmal, kann Marinara in Termux diese Datei nicht lesen. Importier dann trotzdem. Alles andere wird importiert.
 - **`Import failed: ENOSPC: no space left on device`.** Das Handy ist voll. Deine Daten in der App sind wie vorher. Gib Speicherplatz frei und importier dann erneut.
-- **Die JSON-Datei ist zu groß.** Du hast eine Datei aus **Export Profile** (Profil exportieren) gewählt. Nimm stattdessen **Download backup**.
+- **Die JSON-Datei ist zu groß.** Du hast eine Datei aus **Export profile** (Profil exportieren) gewählt. Nimm stattdessen **Download backup**.
 
 ### Was importiert wird
 

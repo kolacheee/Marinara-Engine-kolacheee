@@ -8,7 +8,7 @@
 
 - **CSS** 控制颜色、字体、边框和间距。
 - **角色卡 CSS** 是嵌在卡里的 CSS，用来给这张卡的消息做主题。
-- **卡片主题** 是按聊天开启角色卡 CSS 的控件，位于 **Chat settings → Characters**(聊天设置 → 角色)（Game 中则是 **Party**(队伍)）。
+- **Card theming**(角色卡主题) 是按聊天开启角色卡 CSS 的控件，位于 **Chat settings → Characters**(聊天设置 → 角色)（Game 中则是 **Party**(队伍)）。
 - **选择器**是 CSS 规则里决定给哪些元素设置样式的部分。两个选择器之间的空格表示“内部”，所以 `.a .b` 匹配的是位于 `.a` 内部的 `.b`。
 - **布局**指消息的排布方式。Conversation(对话模式) 有 **Linear**(线性) 行布局和 **Bubbles**(气泡) 两种。
 
@@ -37,15 +37,15 @@
 
 先把 CSS 加到卡上，再到聊天里把它开启。
 
-1. 在 Character Editor(角色编辑器) 里打开角色，找到 **Creator notes**。用户角色在 Persona Editor(用户角色编辑器) 里有同样的字段。
+1. 在 Character editor(角色编辑器) 里打开角色，找到 **Creator notes**。用户角色在 Persona editor(用户角色编辑器) 里有同样的字段。
 2. 把起步代码粘进 **Creator notes**，保存角色卡。
 3. 打开与这个角色的聊天。
 4. 打开 **Chat settings**，再进入 **Characters**，Game 中则是 **Party**。
-5. 在 **卡片主题** 下选择 **Exclusive**(独占) 或 **Chat**(聊天)。它初始为 **Disabled**(禁用)。
+5. 在 **Card theming** 下选择 **Exclusive**(独占) 或 **Chat**(聊天)。它初始为 **Disabled**(禁用)。
 
 角色的消息会立刻变样。
 
-如果没有成功：只有当聊天里的某个活跃角色在 **Creator notes** 中写了 CSS 时，**Disabled**、**Exclusive** 和 **Chat** 按钮才会出现。光有用户角色的 CSS 不会让它们出现，所以用户角色的主题还需要聊天里有一个带 `<style>` 块的角色。确认你的 `<style>` 块已经保存。在 Roleplay(角色扮演) 聊天里，**Color character names in text**(为正文中的角色名称着色) 位于 **Characters** 中，在 **Add character**(添加角色) 下方。
+如果没有生效：只有当聊天里的某个活跃角色在 **Creator notes** 中写了 CSS 时，**Disabled**、**Exclusive** 和 **Chat** 按钮才会出现。光有用户角色的 CSS 不会让它们出现，所以用户角色的主题还需要聊天里有一个带 `<style>` 块的角色。确认你的 `<style>` 块已经保存。
 
 在所有布局下，名字都会泛起粉色光晕，正文变成淡粉色。气泡规则会加上紫色渐变和粉色边框。`.mari-message-bubble` 只存在于 **Bubbles** 布局和 Roleplay 里，所以在 Conversation 默认的 **Linear** 布局下，气泡规则不起作用。
 
@@ -57,7 +57,7 @@
 }
 ```
 
-## 卡片主题的工作方式
+## Card theming 的工作方式
 
 当一个在 **Creator notes** 里写了 CSS 的角色处于活跃状态时，Marinara 会读取每一段 `<style>` 块，剥掉一切危险内容（见[哪些东西不能改](#what-you-cannot-style)），给 CSS 加上作用域，让它只能影响聊天，然后注入这段 CSS，让它的选择器盖过应用自带的消息样式。
 
@@ -120,7 +120,7 @@ Marinara 会改写你的 CSS，让它只能影响聊天。
 </style>
 ```
 
-Game Mode(游戏模式) 目前只有基础支持。在 **Chat** 模式下，角色卡 CSS 能作用于整个游戏界面，所以 `[data-card-css]` 会给游戏区域做主题。Game 使用自己的一套布局，没有消息气泡，所以要针对范围更大的目标，比如区域背景。按角色区分（**Exclusive**）的游戏旁白样式还不支持。
+Game mode(游戏模式) 目前只有基础支持。在 **Chat** 模式下，角色卡 CSS 能作用于整个游戏界面，所以 `[data-card-css]` 会给游戏区域做主题。Game 使用自己的一套布局，没有消息气泡，所以要针对范围更大的目标，比如区域背景。按角色区分（**Exclusive**）的游戏旁白样式还不支持。
 
 ## 哪些东西可以改
 
@@ -140,7 +140,7 @@ Roleplay 和 Conversation 使用相同的结构。请只用下表里的 `mari-*`
 | `[data-card-css] p`、`[data-card-css] span` | 正文里的段落和行内 span。 |
 | `[data-grouped]` | 同一角色连续发出的后续消息。仅限 Conversation。想选中一组里的第一条，用 `[data-card-css]:not([data-grouped])`。 |
 
-要更改布局，请打开 **设置 → 对话 → 对话布局 → 聊天布局**。在 **Linear** 里没有气泡，请为 `.mari-message-content`（文字）和 `[data-card-css]`（整行）设置样式。
+要切换布局，打开 **Settings → Appearance → Conversation presentation → Chat layout**(设置 → 外观 → 对话呈现 → 聊天布局)。**Linear** 布局没有气泡，所以给 `.mari-message-content`(正文) 和 `[data-card-css]`(消息行) 设置样式。
 
 一个做过样式的气泡：
 
@@ -162,7 +162,7 @@ Roleplay 和 Conversation 使用相同的结构。请只用下表里的 `mari-*`
 
 ### 正在输入提示
 
-在 Conversation 的 **Linear** 布局中，角色写回复时会显示“(name) is typing...”这一行。
+在 Conversation 的 **Linear** 布局中，角色写回复时会显示“(name) is typing…”这一行。
 
 | 选择器 | 作用对象 |
 | --- | --- |
@@ -196,7 +196,7 @@ Roleplay 和 Conversation 使用相同的结构。请只用下表里的 `mari-*`
 }
 ```
 
-### About Me 个人资料浮层（仅限 Conversation）
+### About me 个人资料浮层（仅限 Conversation）
 
 在 Conversation 模式下点击头像，会弹出一个展示“about me”的个人资料浮层。角色卡和用户角色都可以给自己的浮层做主题。Roleplay 和 Game 里没有这个浮层，所以如果卡还带其他模式的样式，就把这些规则包进 `@chat-mode conversation`。
 
@@ -209,9 +209,9 @@ Roleplay 和 Conversation 使用相同的结构。请只用下表里的 `mari-*`
 | `[data-card-css] .mari-about-me-avatar` | 放大后的头像容器。圆形本身用 `... > div`。 |
 | `[data-card-css] .mari-about-me-status` | 在线状态圆点（仅角色有）。 |
 | `[data-card-css] .mari-about-me-name` | 显示名标题。 |
-| `[data-card-css] .mari-about-me-handle` | 第二行的 @name，Conversation 显示名不同时才出现。 |
+| `[data-card-css] .mari-about-me-handle` | 第二行的 @name，Convo 显示名不同时才出现。 |
 | `[data-card-css] .mari-about-me-presence` | 状态或活动那一行（仅角色有）。 |
-| `[data-card-css] .mari-about-me-box` | About Me 的容器方框。 |
+| `[data-card-css] .mari-about-me-box` | About me 的容器方框。 |
 | `[data-card-css] .mari-about-me-label` | “ABOUT ME”那行小标题。 |
 | `[data-card-css] .mari-about-me-badge` | Default 或 Chat-specific 胶囊标记。 |
 | `[data-card-css] .mari-about-me-text` | about-me 正文。 |
@@ -246,7 +246,7 @@ Roleplay 和 Conversation 使用相同的结构。请只用下表里的 `mari-*`
 | `:has()` 选择器 | 可能探测到聊天之外的元素。 |
 | 嵌套规则、规则内的 `@scope`、直接写在 `@scope` 里的声明，以及以 `~` 或 `+` 开头的选择器 | 会被丢弃，这样角色卡 CSS 就无法越出自己的作用范围。请改写成普通选择器。 |
 | `@media`、`@supports` 或 `@container` 的条件里，引号之外的方括号、花括号或分号 | 整个块都会被丢弃，例如 `@supports selector([data-grouped])`。圆括号可以用。 |
-| `content:` 里的 HTML | 装饰性文字可以用，但 `<` 和 `>` 会被剥掉，文字上限 200 个字符。`attr()` 和 `counter()` 允许使用。 |
+| `content:` 里的 HTML | 装饰性文字可以用，但 `<` 会被剥掉，文字上限 200 个字符。`attr()` 和 `counter()` 允许使用。 |
 | `position: fixed`，或者没有直接写明值的 `position` | `fixed` 会被改写成 `absolute`，因此做不出全屏遮罩层。变量、函数或 `inherit` 这类关键词会变成 `static`。请写 `static`、`relative`、`absolute` 或 `sticky`。 |
 | `!important` | 会被剥掉，所以角色卡 CSS 无法强行盖过应用样式。 |
 | 应用主题变量 | 像 `--primary`、`--background` 这类变量会被剥掉，所以角色卡 CSS 无法给应用界面换色。 |
@@ -272,7 +272,7 @@ Roleplay 和 Conversation 使用相同的结构。请只用下表里的 `mari-*`
 
 ## 示例展示：Eldritch Grimoire
 
-这个例子在每种模式下都用到了主要的钩子：泛着光的名字、带主题的衬线正文、加了描边的头像、带角落符文的动态 Roleplay 气泡、Conversation 气泡、诡异的正在输入提示，以及游戏界面。把它粘进 **Creator notes**，再到 **Chat settings → Characters** 里选择一种卡片主题模式，Game 中则在 **Party** 里选。游戏界面要设为 **Chat**。把颜色、`content` 里的字符和字体换掉，这套主题就成了你自己的。
+这个例子在每种模式下都用到了主要的钩子：泛着光的名字、带主题的衬线正文、加了描边的头像、带角落符文的动态 Roleplay 气泡、Conversation 气泡、诡异的正在输入提示，以及游戏界面。把它粘进 **Creator notes**，再到 **Chat settings → Characters** 里选择一种 Card theming 模式，Game 中则在 **Party** 里选。游戏界面要设为 **Chat**。把颜色、`content` 里的字符和字体换掉，这套主题就成了你自己的。
 
 ```html
 <style>
@@ -426,5 +426,5 @@ Output a single <style> block I can paste into Creator Notes.
 ## 相关指南
 
 - [外观设置](appearance-settings.md)
-- [自定义 CSS 主题](custom-css-themes.md)
+- [自定义 CSS 主题（Theme library）](custom-css-themes.md)
 - [创建和编辑角色](../characters/creating-and-editing-characters.md)

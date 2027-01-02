@@ -4,25 +4,25 @@
 
 项目分为两种：
 
-- **服装** 补充外观。在穿着它的聊天里，AI 会先读取外观，再读取 `Outfit (name): …`。
+- **服装**补充 Appearance。在穿着它的聊天中，AI 会先读 Appearance，再读 `Outfit (name): …`。
 - **变身形态**替代 Appearance，例如狼人形态、强化形态或伪装。AI 会读取 `Form (name): …` 而不是 Appearance，默认服装也会随之脱下。聊天中选用的服装仍可叠加穿着。
 
 没有正文的项目仍然有效。AI 会改读它的描述；没有描述就读勾选的图片标签，例如 `Outfit (Pyjamas): striped flannel pyjamas`；这些都没有时则读 `Current outfit: name`。没有正文的变身形态不会替代 Appearance：角色卡的 Appearance 和默认服装会保留，后面再加上变身形态的那一行。只有名字和立绘文件夹的项目也照常可用。
 
 ## 添加服装或变身形态
 
-**Wardrobe**(衣橱) 位于 Character Editor(角色编辑器) 或 Persona Editor(用户角色编辑器) 的 **Appearance** 板块中，在 **Appearance** 字段下方。见[创建与编辑角色](creating-and-editing-characters.md)。
+**Wardrobe**(衣橱) 位于 Character editor(角色编辑器) 或 Persona editor(用户角色编辑器) 的 **Appearance** 板块中，在 **Appearance** 字段下方。见[创建与编辑角色](creating-and-editing-characters.md)。
 
-1. 点击 **添加服装** 或 **添加变身形态**。
-2. 可选：点击标题，例如 **服装 1**，输入 `Pyjamas` 这样的名字。名字最多 60 个字符。
-3. 可选：输入一行 **描述**，例如 `white terry bathrobe`，最多 120 个字符。它会显示在 **Chat settings → Wardrobe**(聊天设置 → 衣橱) 中该项目的菜单下方，Character Tracker 会读取它来选择项目。穿着该项目时，或[关键词标签](#bring-up-an-item-with-keyword-tags)提起它时，旁白会在简短的 `<current_wardrobe>` 提醒中看到这段描述。
+1. 点击 **Add outfit**(添加服装) 或 **Add transformation**(添加变身形态)。
+2. 可选：点击标题，例如 **Outfit 1**(服装 1)，输入 `Pyjamas` 这样的名字。名字最多 60 个字符。
+3. 可选：填写一行 **Description**(描述)，例如 `white terry bathrobe`，最多 120 个字符。它会显示在 **Chat settings → Wardrobe**(聊天设置 → 衣橱) 中该项目的菜单下方，Character Tracker 会读取它来选择项目。穿着该项目时，或[关键词标签](#bring-up-an-item-with-keyword-tags)提起它时，旁白会在简短的 `<current_wardrobe>` 提醒中看到这段描述。
 4. 在 **Prose**(文字描述) 选项卡写出外观，也可以先写几个词，再让魔杖补全。见[用魔杖补全项目](#finish-an-item-with-the-wand)。随时可以在 **Outfit**(服装) 与 **Transformation**(变身形态) 之间切换；开关旁的 **?** 会解释两者的区别。
-5. 可选：打开 **图片标签**，为图像提示词添加标签和 **负面标签**，用法与外观相同。
+5. 可选：打开 **Image tags**(图片标签)，像 Appearance 一样添加图片提示词所用的标签和 **Negative tags**(负向标签)。
 6. 可选：在 **Sprites**(立绘) 下选择立绘文件夹，例如 `Pyjamas` 文件夹。菜单会列出表情和全身立绘文件夹；同名的表情文件夹和全身立绘文件夹会合为一个选项，只有其中一种的文件夹会注明，例如 `Beach (full-body only)`。在 **Images**(图片) 板块的 **Sprites** 下创建文件夹。见[角色立绘](sprites.md#folders-and-selection)。
 7. 可选：打开 **Images**，点击 **Add image**(添加图片)，最多添加四张外观图片，每张都可加说明；也可以用 **Generate with AI**(使用 AI 生成) 绘制一张。见[生成项目图片](#generate-a-picture-of-an-item)。
 8. 可选：在 **Tags**(标签) 下输入 `date, sportswear` 这样的标签，按 <kbd>Enter</kbd> 或点击 **Add**(添加)。字段下方的列表会建议使用角色卡其他项目已有的标签。点击标签可将其设为关键词：它会发光并显示钥匙图标。见[用关键词标签提起项目](#bring-up-an-item-with-keyword-tags)。
 9. 可选，仅服装：点击删除按钮旁的星标，将其设为角色卡的默认服装。只能有一套默认服装；给另一套加星标，那一套就成为默认服装。
-10. 点击 **保存**。
+10. 点击 **Save**(保存)。
 
 衣橱最多可容纳 100 个项目。
 
@@ -71,16 +71,16 @@ Character Tracker(角色追踪器) 可以替你更换服装和形态。在它的
 
 展开项目后，**Prose** 和 **Image tags** 一行末尾的魔杖会重写该项目，不会创建新项目。先创建一个项目，简单写些内容，例如名字 `outfit a for beach` 和一行正文，然后点击魔杖。
 
-- 在 **Prose** 上，它会根据项目现有的内容编写名字、**Description** 和正文，并参考角色卡的 **Description** 与 **Appearance**。服装只写穿着和携带的东西；变身形态则写完整的变化后外观。像 `Beach bikini set` 这样看起来已定稿的名字会保留，草稿名字则会替换。
+- 在 **Prose** 上，它会根据项目现有的内容编写名字、**Description** 和正文，并参考角色卡。它还会读取其他项目的名字和描述，避免写出重复的项目。服装只写穿着和携带的东西；变身形态则写完整的变化后外观。像 `Beach bikini set` 这样看起来已定稿的名字会保留，草稿名字则会替换。
 - 在 **Image tags** 上，它会编写项目的标签：服装只写衣着标签，因为角色卡自身的标签已经描述身体；变身形态则写完整外观，其标签会替代角色卡的标签。不是来自项目文字的已有标签（例如 LoRA 触发词）会保留在最前面，**Negative tags** 保持不变。
 
-它使用与角色卡魔杖相同的连接（见[用魔杖编写角色卡字段](creating-and-editing-characters.md#write-a-card-field-with-the-wand)），只改动尚未保存的草稿。如果运行期间编辑了这些字段，或切换了角色卡，迟到的结果不会覆盖你的改动。
+它使用与角色卡魔杖相同的连接（见[用魔杖编写角色卡字段](creating-and-editing-characters.md#write-a-card-field-with-the-wand)），只改动尚未保存的草稿。想恢复项目之前的内容，就在写完时出现的提示消息里点击 **Undo**(撤销)。如果运行期间编辑了这些字段，或切换了角色卡，迟到的结果不会覆盖你的改动。
 
 <a id="generate-a-picture-of-an-item"></a>
 
 ## 生成项目图片
 
-在项目的 **图片** 中点击 **使用 AI 生成**。头像生成器会打开，并设为从头到脚画出角色，这样能看到整套服装。提示词会按聊天只穿着该项目时的方式填入：**Appearance** 后接服装，或只用变身形态；角色卡使用图片标签时，就用标签和对应的负向标签。角色卡的头像和[角色设定图](sprites.md#character-sheet)会作为相貌参考提供。点击 **添加到图片**，把结果加入项目图片，随后可以添加说明或勾选 **穿戴时用作头像**。
+在项目的 **Images** 中点击 **Generate with AI**。头像生成器会打开，取景从头到脚，以便展示完整服装。提示词会按聊天只穿着该项目时的方式填入：**Appearance** 后接服装，或只用变身形态；角色卡使用图片标签时，就用标签和对应的负向标签。角色卡的头像和[角色设定图](sprites.md#character-sheet)会作为相貌参考提供。点击 **Add to pictures**(添加到图片) 可将结果加入项目图片，随后可以添加说明，或勾选 **Avatar while worn**(穿着时用作头像)。
 
 ## 穿着时用图片作为头像
 
@@ -94,7 +94,7 @@ Character Tracker(角色追踪器) 可以替你更换服装和形态。在它的
 - 在用表情立绘替代头像的地方（**Expression avatars**(表情头像)、**Use expression sprites for tracker portraits**(使用表情立绘作为追踪器肖像)），表情立绘仍优先。追踪器中设置的场景肖像也优先。
 - 聊天列表和通知保留原头像。
 
-每张图片还有默认开启的 **Reference for image generation**(用作图像生成参考)。只想用作头像的图片可以取消勾选，这样它就绝不会发送给图像生成。两项设置互相独立，因此可以用干净的肖像当头像，用多视角角色设定图作参考。变身形态的第一张参考图会在图像生成时替代头像或 Character Sheet(角色设定图)。
+每张图片还有默认开启的 **Reference for image generation**(用作图像生成参考)。只想用作头像的图片可以取消勾选，这样它就绝不会发送给图像生成。两项设置互相独立，因此可以用干净的肖像当头像，用多视角角色设定图作参考。变身形态的第一张参考图会在图像生成时替代头像或 Character sheet(角色设定图)。
 
 <a id="bring-up-an-item-with-keyword-tags"></a>
 
@@ -108,10 +108,10 @@ Character Tracker(角色追踪器) 可以替你更换服装和形态。在它的
 
 ## 导入或导出衣橱
 
-打开 **衣橱** 标题旁的 **⋯** 菜单。
+在 **Wardrobe** 中点击 **Import / Export**(导入 / 导出)，打开 **Import / Export wardrobe**(导入 / 导出衣橱)。
 
-- **Export JSON**(导出 JSON) 将角色卡的服装和变身形态下载为一个 JSON 文件。**导出包含 N 张图片的 JSON**（N 是图片数量）还会把参考图和头像图片放进文件，所以文件更大。
-- **导入 JSON 文件…** 可以从 Marinara 衣橱导出文件、Slurp 衣橱、角色卡 JSON 或服装列表载入物品。**粘贴 JSON…** 则从剪贴板读取同样的文本。无论用哪种方式，**衣橱** 分区里都会直接打开一个列表：勾选你想要的物品，然后添加。
+- **Export JSON**(导出 JSON) 将角色卡的服装和变身形态下载为一个 JSON 文件。勾选 **Include N pictures**(包含 N 张图片)（N 是图片数量）可把参考图和头像图片放进文件，文件也会更大。
+- **Import JSON**(导入 JSON) 可从 Marinara 衣橱导出文件、Slurp 衣橱、角色卡 JSON 或服装列表加载项目。把文件拖到框中，或粘贴 JSON，然后点击 **Preview items**(预览项目)。勾选需要的项目，再点击 **Import N items**(导入 N 个项目)。开启 **Replace current wardrobe**(替换当前衣橱) 会替换现有项目，而不是追加到后面。
 
 超过 100 个项目上限的部分会被忽略。点击 **Save** 保留导入的项目。
 
@@ -123,12 +123,12 @@ Character Tracker(角色追踪器) 可以替你更换服装和形态。在它的
 
 聊天中有穿着项目时，提示词会在聊天历史之后以一段简短的 `<current_wardrobe>` 提示结束。它为角色和用户角色当前穿着的每个变身形态和服装各写一行，内容是它的描述，没有描述时用正文开头（例如 `Raven has taken the "Possessed" form: white hair, red glowing eyes, horns, dark aura.`），并说明形态会改变角色外观，服装会替代外观中的衣着。完整描述仍在 Appearance 中。关键词标签提起的项目会跟在后面。没有穿着任何项目、也没有匹配关键词的聊天不会收到这段提示。
 
-要在 Roleplay(角色扮演) 中把提示放到别处，可在[预设](../prompts/presets.md)中添加 **Current Wardrobe**(当前衣橱) 标记，再拖到想要的位置；隐藏标记可省略提示。预设也可以用 `{{outfit}}` 和 `{{personaOutfit}}` 单独放置服装。没有穿着任何项目时，它们为空。Appearance 已经包含服装，所以大多数预设都不需要这两个宏。
+要在 Roleplay(角色扮演) 中把提示放到别处，可在[预设](../prompts/presets.md)中添加 **Current wardrobe**(当前衣橱) 标记，再拖到想要的位置；隐藏标记可省略提示。预设也可以用 `{{outfit}}` 和 `{{personaOutfit}}` 单独放置服装。没有穿着任何项目时，它们为空。Appearance 已经包含服装，所以大多数预设都不需要这两个宏。
 
 ### 图片提示词
 
-- 角色卡使用 **图片标签** 时，服装已勾选的标签会接在后面。没有勾选的标签时，则添加服装的文字描述。它的 **负面标签** 会加到角色卡的负面标签中。
-- 变身形态已勾选的标签和负面标签会替换角色卡的标签。没有这些标签时，图像提示词会使用变身形态的文字描述，不会使用角色卡的标签。既没有文字描述也没有勾选标签的变身形态，则保留角色卡标签。
+- 角色卡使用 **Image tags** 时，服装中勾选的标签会跟在后面。没有勾选标签时，则添加正文。服装的 **Negative tags** 会追加到角色卡的负向标签中。
+- 变身形态勾选的标签和负向标签会替代角色卡的标签。没有这些标签时，图片提示词使用变身形态的正文，不使用角色卡标签。既没有正文也没有勾选标签的变身形态会保留角色卡标签。
 - 场景中的描述仍然优先于衣橱，包括 Character Tracker 的服装描述行。
 
 ### 立绘
@@ -148,21 +148,21 @@ Character Tracker(角色追踪器) 可以替你更换服装和形态。在它的
 
 ### 参考图
 
-开启 **发送头像参考图** 时，Illustrator、自拍和短片（从头像开始的短片除外）会在头像或设定图之后，发送当前所穿服装的参考图。对于正在使用的变身形态，会发送它的第一张参考图，而不是头像或设定图。关闭了 **用作图片生成参考图** 的图片永远不会发送。
+开启 **Send avatar references**(发送头像参考图) 后，Illustrator、自拍和短片（从头像开始的短片除外）会在头像或 Character sheet 之后发送所穿服装的参考图；对于所穿的变身形态，则发送它的第一张参考图，代替头像或 Character sheet。关闭 **Reference for image generation** 的图片绝不会发送。
 
 - 对于 Illustrator，这些图片遵循 **Reference pictures go to**(参考图发送给) 设置，因此编写提示词的模型也能看到它们。见 [Illustrator](../media/illustrator-agent.md)。自拍始终像发送头像一样，将它们发送给图像模型。
 - 每个角色自己的图片先发送，服装图片使用剩余的参考图名额。
-- 从第一张参考图开始绘制的图像服务（例如 Stability AI），只会收到变身形态的第一张参考图。
+- 从第一张参考图开始绘制的图像服务（例如 Arli AI），只会收到变身形态的第一张参考图。
 - 以头像作为首帧的短片不会发送衣橱图片：它从头像开始，没有头像就从立绘开始。
 - 重新生成图片时，只要重新生成所用的连接接受，就会再次发送相同图片：从第一张参考图开始绘制的连接只会收到变身形态图片。
 - 导出的角色卡会携带这些图片。
 - 使用 NovelAI V5 时，如果服装图片中是另一个人在穿这套衣服，就在图片下勾选 **Only the outfit**(仅服装)：NovelAI 只会参考衣服，不会参考那个人的脸。见[图像服务商](../media/image-providers.md)。
 
-关闭 **发送头像参考图** 后，不会发送任何衣橱图片。打开了 **Use as reference for illustrations**(用作插图参考) 的 Character Sheet 仍会发送给插图和自拍，但穿着带有参考图的变身形态时除外，因为设定图上的样子不对。
+关闭 **Send avatar references** 后，不会发送衣橱里的任何图片。打开了 **Use as reference for illustrations**(用作插图参考) 的 Character sheet 仍会发送给插图和自拍，但穿着带有参考图的变身形态时除外，因为设定图上的样子不对。
 
 ## 相关指南
 
-- [创建和编辑角色](creating-and-editing-characters.md)
+- [创建与编辑角色](creating-and-editing-characters.md)
 - [用户角色](personas.md)
 - [角色立绘](sprites.md)
 - [聊天设置](../chats/chat-settings.md)

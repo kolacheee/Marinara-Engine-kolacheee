@@ -1095,6 +1095,7 @@ Precedents from the #8464 and #8603 catch-up against Engine `staging` `6d96cf919
   zadań agentów)*. The Decision row's gear is **ikona zębatki**, then **zębatka**
   (`connections/decision-models.md:51`, `:100`), as in the pack's existing "ikona
   zębatki" (§7 residual 3).
+- 2026-11-24 (#9760): the **Jobs** box is retired; the summary is **podsumowanie Jobs** and the page **strona Jobs** (*na stronie **Jobs***), glossed once *(zadania)*, with page parts as **części** and *the gear beside* as *koło zębate obok*; new glosses **All jobs** *(wszystkie zadania)*, **Own model** *(własny model)*, **Follow Agents** *(podążanie za modelem agentów)*, **Saved** *(zapisane)*, **Browse all N models** *(przeglądanie wszystkich N modeli)*, **Low balance** *(niskie saldo)*, **No credit left** *(brak środków)*; **Off** stays bare.
 - **Main** stays English in prose behind *model* (**model Main**, *nie masz modelu
   Main*); in the connection docs *model główny* appears only inside glosses:
   **Follow Main** *(podążanie za modelem głównym)*, **Make it my Main model**
@@ -1475,3 +1476,533 @@ Precedents from the #8999 sync of `roleplay/rulesets.md` (new), `game/rulesets.m
 ## Roleplay message box opacity (2026-11-11, #9063)
 
 Precedents from the #9063 sync of `characters/colors-and-stats.md`, "Trzy kolory", against Engine `ced9558565` (merge of #9091): the old sentence saying the slider *replaces* saved transparency is gone. The verb is **skalować** ("Suwak skaluje przezroczystość zapisaną w kolorze pola wiadomości"), matching the pack's use of the verb where a value scales another. *Alpha* is **wartość alfa**. *Fill* is **wypełnienie** (noun) with **ustalać** for the slider, after **Background Color** (kolor tła) wypełnia…; *chat widget* is **widget czatu**, matching **Chat widget style** (styl widgetów czatu). The new paragraph reuses the pack's **Apply preset colors** (zastosowanie kolorów presetu) from the same bold label convention in this file and runs it bare afterwards.
+
+## NovelAI V5 references and automatic defaults (2026-11-25, #9772)
+
+Precedents from the #9772 sync of `media/image-providers.md`: the empty **Steps** and **Prompt guidance** fields show the placeholder *Automatic (23)*, which `ui/pl.json` renders *Automatycznie (23)*; the new paragraph keeps the English label (R-110) and writes **Automatic** (automatycznie); the defaults-table cell is plain **Automatycznie**, like the word defaults in `CONFIGURATION.md`. *Guidance* in prose is **współczynnik guidance**, a carrier noun before the undeclined loanword, because `ui/pl.json`'s Prowadzenie promptu reads poorly next to a number; counts agree as **23 kroki** and **28 kroków**, and decimals take a comma (**5,5**) while model names keep **V4.5**. **Style fidelity (V4.5 only)** takes the carrier noun **ustawienie** and runs bare because the sentence names **wierność stylu**. NovelAI's currency **Anlas** stays Latin and undeclined (5 Anlas za obraz).
+
+## v2.5.3 catch-up (2026-11-28)
+
+Precedents from the catch-up against Engine `staging` `f9fdcdb48d`:
+
+- A *network share* is **udział sieciowy** (w udziale sieciowym, z udziału sieciowego), glossed once per file as *(folder udostępniony w sieci)*; *the share is connected* is **udział jest podłączony**, *disconnected* **odłączony**. The *home folder* is **folder domowy** and the *in-app folder browser* **przeglądarka folderów w aplikacji**, after `data/importing-from-sillytavern.md`. Replacing a folder with a link to another drive is **zastąpienie dowiązaniem**, the pack's *dowiązanie* from `development/optional-agent-packages.md`. The new headings `### Brak dostępu do folderu sieciowego lub zewnętrznego` (`TROUBLESHOOTING.md`) and `## Przechowywanie danych` (`CONFIGURATION.md`) carry `<a id="cannot-access-a-network-or-external-folder"></a>` and `<a id="storage"></a>`, because English now links both by fragment.
+- Rulesets: a skill's *check value* is **wartość testu**; a *proficiency tier* keeps **poziom wyszkolenia** (`extending/ruleset-checks.md`); *practice* is **postęp ćwiczenia**, after **Practice meter** (wskaźnik ćwiczenia). New glosses: **Show ranks on the sheet as** (sposób pokazywania rang w arkuszu), **Check value (+2)** (wartość testu), **Rank name** (nazwa rangi), **Dots (●●○)** (kropki), **Roman numerals (II)** (cyfry rzymskie), **Rank number (2)** (numer rangi). In `appearance/custom-css-themes.md` *data attributes* are **atrybuty danych**; ruleset data names such as Health and Gear stay English.
+- Packages: *love interests* are **obiekty westchnień (love interests)** on first use; the currency **Starlight** stays Latin and undeclined; **Lines & Veils** (granice i zasłony), **Remind Me** (przypomnij mi), **Nook** (kącik), **Menagerie** (menażeria). *Against the house* is **przeciwko kasynu**; *from a character prompt* is **po zaproszeniu od postaci**, after the invitation wording of `conversation/getting-started.md`.
+- Agent guides: **Read how this agent works** (przeczytaj, jak działa ten agent) is the lowercase shipped `ui/pl.json` string; **View source** (wyświetlenie źródła), **Show older versions** (pokazanie starszych wersji), **Show fewer versions** (pokazanie mniejszej liczby wersji) are coined. **What's new** now first appears in `### Czytanie przewodników agenta`, so its *(co nowego)* gloss moved there (R-113).
+- Professor Mari's floating window: **Float Prof. Mari** (pływające okno Professor Mari), **Dock Prof. Mari back** (powrót Professor Mari na środek ekranu), **Back to Search** (powrót do wyszukiwarki); the window is **pływające okno**, *dock* is **zadokować**, the *editor companion* is **towarzyszka edytora** (feminine, R-18). *Workspace mode* is **tryb Workspace**, unbolded as in English.
+- Picture editing (`media/image-providers.md`): **Edit image** (edycja obrazu), **Edit avatar** (edycja awatara), **Strength** (siła), **Apply edit** (zastosowanie edycji), **Inpaint image** (przerysowanie zamalowanego obszaru), **Noise** (szum), **Reuse original seed** (ponowne użycie pierwotnego ziarna), **Use as avatar** (użycie jako awatara); a painted mask is **namalowana maska**, the source canvas **płótno źródłowe**. Portraits: **Revert to card portrait** (powrót do portretu z karty), **Rewrite portrait prompts with AI** (przepisywanie promptów portretów przez AI). These are coined; recheck them when the UI pack ships the keys.
+- Found while scanning, not fixed: `roleplay/rulesets.md:5` "zrobiłeś" and `:41` "skończyłeś" are reader-gendered past forms that R-3 bans. English did not change there, so they await the separate sweep noted on 2026-11-02.
+
+These are documented choices for this catch-up, not a claim of independent native-reader review.
+
+## v2.5.3 security guides (2026-11-28, #9918, #9920, #9924)
+
+- `REMOTE_ACCESS.md` gains `### Dodawanie nagłówka przekazywania` under `<a id="add-a-forwarding-header"></a>`. English now links three older headings by fragment, so `<a id="option-2-ip-allowlist"></a>`, `<a id="private-network-bypass-reference"></a>` and `<a id="set-the-admin-secret-in-env"></a>` sit above them. *Forwarding header* is **nagłówek przekazywania**, *single-label name* **jednoczłonowa nazwa**, *this computer's own name* **własna nazwa tego komputera**.
+- Coined glosses: **These can open Marinara without a password:** (lista urządzeń wpuszczanych bez hasła), **Permissions mode** (tryb uprawnień) and **Too many wrong admin secrets** (zbyt wiele błędnych sekretów administratora), the last after **Too many wrong passwords** in `TROUBLESHOOTING.md`.
+- Professor Mari's limits: *dependency patches* **łatki zależności**, *background jobs* **zadania w tle**, *symbolic links* **dowiązania symboliczne**.
+
+## Card ID macro selectors and Individual turns (2026-11-28, #9931)
+
+- `prompts/macros.md` gains `### Odwołanie do innej karty przez jej ID` under `<a id="reference-another-card-by-its-id"></a>`, because the macro table and `chats/group-chats.md` link that fragment.
+- *Reference* is **odwołanie** (odwołać się do), as in the file's persona paragraph. The suffixes after the ID are **słowa**, a *field word* is **słowo pola**, and the *card added* column is **Dodana karta** with **Brak**.
+- **ID Macro Cards** keeps the `prompts/presets.md` gloss (karty wstawiane makrem identyfikatora) behind the carrier **znacznik**. **Author's Notes** (notatki autora) takes the carrier **sekcja** after a preposition (R-15). The unbolded *Author's Note* in `chats/group-chats.md` is Author's Note (notatka autora).
+- *Tracker defaults* is **domyślne wartości trackerów** and *RPG attributes* **atrybuty RPG**. Group modes: **w grupie Merged**, **w grupie Individual**, **w grupie Roleplay w trybie Individual**. A *member* is **członek grupy**, a *turn* **tura**, *knowledge range* **zakres wiedzy**, and the `<Bob>` *tags* are **tagi**.
+
+These are translation choices, not a new native-reader review.
+
+## World Maps 1.8.1 travel, Chat Settings search and the narrator source (2026-11-30, #9971, #9958, #9957, #9973, #9975)
+
+Precedents from the sync of `agents/hierarchical-maps.md`, `chats/chat-settings.md` and `development/frontend.md` against Engine `4fde7f0e34`, and of `media/tts-setup.md` against `3b0b4a2342`:
+
+- `agents/hierarchical-maps.md` gains `<a id="which-location-text-the-model-reads"></a>` above `### Jaki tekst lokalizacji czyta model` and `<a id="choose-a-destination-and-how-to-travel"></a>` above `### Wybór celu i sposobu podróży`, because the awareness-summary bullet and step 4 of the Story location steps link them. `development/frontend.md` gains `<a id="panel-system-componentspanels"></a>` above `` ### System paneli (`components/panels/`) ``, which the Panels bullet links. The renamed Troubleshooting entries (`### Zakolejkowana podróż ma status Needs review`, `### Podróż krok po kroku nie posuwa się dalej`, `### Miejsce pokazuje komunikat No available route from here`) and the new Chat Settings headings are not linked and carry none.
+- World Maps labels are package strings with no `ui/pl.json` key and stay bare, like the old **Set destination** and **Plan route**: **Step by step**, **Travel now**, **Shortest route**, **No available route from here**, **Needs review**, **Show in bar** with **As much as fits**, **Current place only**, **Current and two above** and **Full path**, and **Leave**, **Enter** and **Nearby**. Most take an R-15 carrier: "pod nagłówkiem **Shortest route**", "komunikat **No available route from here**", "status **Needs review**", "w sekcji **Show in bar**", "w grupach **Leave**, **Enter** i **Nearby**". **Next stop** and **Replace move** follow the Polish that describes them: "następny przystanek (**Next stop**)", "czy zastąpić ruch (**Replace move**)". **Talk to Party** (rozmowa z drużyną) and **Talk to GM** (rozmowa z GM) reuse `game/getting-started.md`.
+- Terms: a *stop* is **przystanek**, *queued travel* **zakolejkowana podróż** (*po zakolejkowaniu*), *step-by-step travel* **podróż krok po kroku**. The location control is **pasek Story location**, replacing **kontrolka**; the map stays **panel Story map**, **mapa fabuły** in prose. The phone's map pin and the section pin are both **pinezka**.
+- The new field table glosses the file's prose words: **Public description** (jawny opis), **Private model memory** (prywatna pamięć modelu), **Awareness summary** (podsumowanie tego, co widać na miejscu).
+- Chat Settings: **Search settings…** (wyszukiwanie ustawień) takes the R-112 verbal noun and the carrier **pole**; **Pin Translation to Quick Access** (przypięcie tłumaczenia do szybkiego dostępu), with **szybki dostęp** after `settings.common.quickAccess`; **Edit** (edycja), **Done** (gotowe). Quick Access takes the carrier **pasek**: `## Przypinanie sekcji do paska Quick Access`, "Pasek Quick Access zapisuje się"; the other heading is `## Wyszukiwanie ustawień`.
+- Top bar (`development/frontend.md`): the *Home browser tab strip* is **pasek zakładek przeglądarki Home** (**przeglądarka Home** as in `development/optional-agent-packages.md`), the *pasta logo* **logo z makaronem**, an *upright phone* **telefon trzymany pionowo**. The Home button stays **Strona główna**, and Home's main page is **strona główna ekranu Home**.
+- Narrator source (`media/tts-setup.md`): **Narrator source** (źródło narratora) and **Same as character voices** (tak jak głosy postaci) are coined; **This device** (to urządzenie) and **Local PocketTTS** (lokalny PocketTTS) are the `ui/pl.json` values in lowercase (R-112); **Built-in model (TTS)** takes the pack's **Built-in model** gloss (model wbudowany), without the "(TTS)" of the `ui/pl.json` value. The *main voice model* is **główny model głosu**, a *source* **źródło**, the *character voices' model* **model głosów postaci**; *Auto-play* in prose is **automatyczne odtwarzanie**, as elsewhere in the file. **Roleplay speaker extractor** (rozpoznawanie mówców w trybie Roleplay) moved its gloss to the new first mention in the narrator section (`:106`, R-113); the emotion-indicators sentence and the **Speak** bullet run it bare, the bullet as **rozpoznawanie mówców**.
+- Residuals: `ui/pl.json` says "Rozpoznawanie mówiących w trybie Roleplay" where the pack's gloss says **mówców**, and "Szukaj w ustawieniach" for `settings.common.search`. `chat.settings.find.placeholder`, `chat.settings.quickAccess.*` and `tts.narratorSource.*` have no `ui/pl.json` value yet; recheck these glosses when the UI pack ships them.
+
+These are translation choices, not a new native-reader review.
+
+## Weighted Shuffle (2026-12-03, #10150)
+
+- *weight* is **waga** (*wagi, wag, wagą*); the input is **pole wagi** (pl. *pola wag*). A *share* is **udział**; a model's *chance* is **szansa**.
+- **Weighted Shuffle** is glossed (losowanie ważone), after **Shuffle** (losowanie); the switch heading is `### Losowanie ważone` and the guide heading `### Częstsze losowanie niektórych modeli`. In the genitive the label takes the carrier **przełącznik** (*po wyłączeniu przełącznika **Weighted Shuffle***).
+- **Skipped** is a status string: bold English with the carrier **status** and no gloss (*pokazuje status **Skipped***).
+- *Hover* is **najedź kursorem na**; *untick* is **odznacz**; *waiting for review* is **czeka na sprawdzenie**; the model picker is **selektor modeli**.
+- Structure fix: `configuration/features.md` had `<a id="precedence"></a>` above the Vectors section instead of above `## Pierwszeństwo`, so `#precedence` opened the wrong section. The anchor now sits above `## Pierwszeństwo`, and the new section follows Vectors, as in English.
+- `ui/pl.json` has no `settings.features.weightedShuffle.*` or `connections.switcher.shuffle*` value yet, so the **Weighted Shuffle** gloss is coined; recheck it when the UI pack ships those keys.
+- Both new headings carry English anchors: `<a id="weighted-shuffle"></a>` in `configuration/features.md` and `<a id="pick-some-models-more-often"></a>` in `connections/organizing-connections.md`, which `features.md` links.
+
+These are translation choices, checked by one review agent per script family, not a new native-reader review.
+
+## Music & Sound Effects accounts and Own speech server (2026-12-03, #10198, #10205, #10204)
+
+- `ui/pl.json` has no `connections.add.speechServer` or `connections.add.musicServer` value yet, so **Own speech server** (własny serwer mowy) and **Own music server** (własny serwer muzyki) are coined after the pack's **Own decision server** (własny serwer decyzyjny). Recheck them when the UI pack ships those keys.
+- The three new headings carry English anchors: `<a id="adding-a-music--sound-effects-account"></a>` in `connections/connecting-to-a-provider.md`, `<a id="your-own-speech-server"></a>` in `media/tts-setup.md` and `<a id="generate-music-and-sound-effects"></a>` in `media/music.md`.
+
+These are translation choices, checked by one review agent per language, not a new native-reader review.
+
+## Floating Windows step, Drag and drop it, whole-chat memory (2026-12-03, #10234, #10235, #10236)
+
+- `ui/pl.json` has no `ui.layout.panelFloat.*` or `onboarding.floatPanels.*` value yet. **Float Chats** (pływające okno czatów) follows **Float Settings**; **Drag and drop it** (przeciągnij i upuść) is coined. The tutorial card title **Floating Windows** runs bare, like the pack's other card titles. Recheck them when the UI pack ships those keys.
+- `chats/export-import.md`: *search vectors* are **wektory wyszukiwania**; a *range export* is **eksport zakresu**, after **Export a range** (eksport zakresu); characters are matched **po identyfikatorze**, then **po imieniu**.
+
+These are translation choices, not a new native-reader review.
+
+## World State hover, deleting messages in memory, Character fields, API 1.847 (2026-12-06, #10300, #10301, #10304, #10311)
+
+- `ui/pl.json` has no `ui.agents.agenteditor.characterFields` or `ui.agents.agenteditor.defaultCustomFields` value yet. **Character fields** (pola postaci) and **Default custom fields** (domyślne pola własne) are coined; recheck them when the UI pack ships those keys.
+- New headings carry English anchors: `<a id="deleting-messages"></a>` in `agents/memory.md` and `<a id="capability-api-1847-switched-off-lorebook-folders"></a>` in `development/optional-agent-packages.md`.
+
+These are translation choices, not a new native-reader review.
+
+## Capability API 1.848–1.851 (2026-12-06, #10311)
+
+- New headings in `development/optional-agent-packages.md` carry English anchors: `<a id="capability-api-1851-help-icon"></a>`, `<a id="capability-api-1850-runtime-lorebook-placement-and-grouping"></a>`, `<a id="capability-api-1849-lorebook-management-for-packages"></a>`, and `<a id="capability-api-1848-host-pickers-floating-window-and-editor-deep-links"></a>` (the `api.registerPromptContext` paragraph links `#capability-api-1849-lorebook-management-for-packages`).
+- Terms in `development/optional-agent-packages.md`: *lorebook claim* is **przejęcie lorebooka** (`przejęcia lorebooków`, `przejęty lorebook`); *lorebook provider* is **dostawca lorebooków** (`dostawca`); *picker* keeps **selektor** (`przeszukiwalne selektory`), *floating window* keeps **pływające okno**; *help icon* is **ikona pomocy**; *dry run* is **próbny przebieg (dry run)** on first use, then **próbny przebieg**. Package name **Lorebook Manager** stays Latin and undeclined; quoted runtime string `"Handled by <package name>"` stays English (R-115).
+
+These are translation choices, not a new native-reader review.
+
+## Folders inside folders (2026-12-07, #10403, #10404)
+
+- `ui/pl.json` has no `ui.folders.newSubfolder`, `ui.folders.moveFolder`, `ui.folders.topLevel` or `ui.folders.deleteTitle` value yet. **New subfolder** (nowy podfolder) is coined after **New Folder** (nowy folder) and the pack's **podfolder**; **Move folder** (przeniesienie folderu) after **Move to folder** (przeniesienie do folderu). **Top level** (poziom główny) reuses **No folder (top level)** (bez folderu, poziom główny), not `ui/pl.json`'s "najwyższy poziom" (R-119); **Delete folder** (usunięcie folderu) reuses `lorebooks/entries.md`, and the dialog in `chats/managing-chats.md`, now **Delete folder**, keeps that gloss. Recheck them when the UI pack ships those keys.
+- *Subfolder* is **podfolder**, *nest* **zagnieżdżać** (`lorebooks/entries.md`), *level* **poziom**, *the folder above it* **folder nadrzędny** (cf. **lokalizacja nadrzędna**, `agents/hierarchical-maps.md`); a picker stays **selektor**.
+- The heading `### Foldery w folderach` (`characters/library-organization.md`) carries `<a id="folders-inside-folders"></a>`; six other guides link it with that text.
+
+These are translation choices, not a new native-reader review.
+
+## Wardrobe, floating panels and shared card libraries (2026-12-08, #10070, #10079, #10086)
+
+- Wardrobe is **garderoba**, an outfit **strój**, a transformation **przemiana**, and the **Form** menu **forma**. A default outfit is **domyślny strój**. These follow current `ui/pl.json` (`ui.cards.wardrobe.*`, `ui.chatSettings.wardrobe.form`), with lowercase descriptive glosses under R-112. The wardrobe menu's **Original** is *(pierwotna forma)*, distinct from an original card/version's *(oryginał)*. **Default (name)** is glossed *(domyślny strój z nazwą)*. Evidence: `pl/characters/creating-and-editing-characters.md`, "Ubieranie postaci przy użyciu garderoby"; `pl/chats/chat-settings.md`, Wardrobe bullet.
+- Actions use descriptive verbal nouns: **Add outfit** *(dodanie stroju)*, **Add transformation** *(dodanie przemiany)*, **Add image** *(dodanie obrazu)*, **Move to Characters** *(przeniesienie do postaci)*, **Move to Personas** *(przeniesienie do person)* and **Edit in card** *(edycja na karcie)*. **Outfit 1** is *(strój 1)*; **Outfit** *(strój)*; **Transformation** *(przemiana)*; **Prose** *(proza)*; **Image tags** *(tagi obrazów)*. Evidence: `pl/characters/creating-and-editing-characters.md`, wardrobe steps and editor menu; `pl/characters/personas.md`, editor menu and library-move section; `pl/chats/chat-settings.md`.
+- **Keyword tags** are *(tagi będące słowami kluczowymi)*: the tags themselves can be keywords and are never sent to the model. **Current Wardrobe** is *(bieżąca garderoba)*. **Change outfits and forms from the story** is *(zmiana strojów i form na podstawie fabuły)*; **Wardrobe instruction** *(instrukcja garderoby)*. Evidence: `pl/characters/creating-and-editing-characters.md`; `pl/agents/built-in-agents.md`, Character Tracker; `pl/prompts/presets.md`.
+- Per-picture controls: **Only the outfit** *(tylko strój)*, **Avatar while worn** *(awatar podczas używania)*, **Reference for image generation** *(obraz referencyjny do generowania obrazów)* and **Adjust crop** *(dostosowanie kadrowania)*. The last follows current `ui.noodle.noodlehome.adjustCrop` = "Dostosuj kadrowanie", adapted to R-112's noun form. The shipped pack still lacks `ui.cards.wardrobe.imageAsAvatar` and `ui.cards.wardrobe.imageAsReference`, so the two corresponding glosses are coined. Evidence: `pl/characters/creating-and-editing-characters.md`, avatar and per-picture paragraphs.
+- NovelAI labels: **Reference pictures per image** *(obrazy referencyjne na obraz)*, **Prefer same outfit** *(preferowanie tego samego stroju)* and **Character references without their art style** *(obrazy referencyjne postaci bez ich stylu graficznego)*. Documentation keeps established **obrazy referencyjne** where current UI uses **referencje**. Evidence: `pl/media/image-providers.md`, NovelAI precise-reference paragraphs. Existing **Send Avatar References**, **Reference pictures go to**, **Expression Avatars** and **Use expression sprites for tracker portraits** keep their established glosses.
+- UI paths keep a single Polish chain: **Chat Settings › Wardrobe** *(ustawienia czatu, garderoba)* and **Images › Sprites** *(obrazy, sprite'y)*. Example labels preserve the literal name: **Outfit · White Raven** *(strój White Raven)* and **Show White Raven in Sprites** *(pokazanie White Raven w sekcji Sprites)*. Evidence: `pl/characters/creating-and-editing-characters.md`.
+- Floating-panel text reuses **Float Chats** *(pływające okno czatów)* and **Drag and drop it** *(przeciągnij i upuść)*. **Chats** *(Czaty)* follows current `navigation.topbar.chats`; **Connections** *(Połączenia)* keeps the pack precedent. Evidence: `pl/settings/settings-overview.md` and `pl/chats/managing-chats.md`.
+
+Earlier glossary UI-coverage counts and missing-key notes describe historical snapshots. Current `ui/pl.json` has extensive wardrobe and library-move translations; those historical notes do not establish that these labels remain untranslated. These choices received AI-assisted independent review, not native-human review.
+
+## Scene Summary Prompt, Content Security Policy and cleanSpeechText (2026-12-15, #10837, #10859, #10860, #10839)
+
+- `ui/pl.json` has no `chat.sceneSummary.*` value yet. **Scene Summary Prompt** (prompt podsumowania sceny), **Save as template** (zapisanie jako szablon), **Maximum words** (maksymalna liczba słów) and **Delete template** (usunięcie szablonu, after "Usuń szablon") are coined in `roleplay/scenes.md`. **Built-in default** reuses `ui.chat.summarypopover.builtInDefault`, but its gloss (wbudowany domyślny) agrees with *prompt*, not "Wbudowane domyślne" (R-119). Recheck them when the UI pack ships those keys.
+- English dropped the **End and save summary?** step, so the one-time **Yes** (tak) gloss moved to the **Discard** row (`roleplay/scenes.md:44`, R-113).
+- `development/optional-agent-packages.md`: *Content Security Policy* stays English and unbolded behind the carrier **zasady** (podlegają zasadom Content Security Policy strony aplikacji Marinara Engine); `development/personal-extensions.md`'s "polityka strony … CSP" is a different sentence and stays. *Clean speech text* is **czyszczenie tekstu mowy** (cleaned text **oczyszczony tekst**), and unbolded *Speak* (the feature) is **funkcja Speak**, after **funkcja Text to Speech**.
+
+These are translation choices, not a new native-reader review.
+
+## Game Mode NPC looks, voices and card sprites (2026-12-16, #10911, #10914, #10918)
+
+- `ui/pl.json` has no `ui.game.npcsview.*` image-appearance or `ui.game.npcvoicepicker.*` value yet. Coined verbal-noun glosses (R-112): **Edit image appearance** (edycja wyglądu na obrazach, ikona palety, with the R-114 shape gloss), **Image appearance** (wygląd na obrazach), **Voice:** (głos), **Automatic** (automatyczny), **Use automatic voice** (użycie automatycznego głosu); recheck them when the UI pack ships those keys. **Preview** (Odsłuchaj) is the shipped string, as in `media/tts-setup.md` (RR-4), and **Random NPC voices** (losowe głosy postaci NPC) keeps that file's gloss. The status line is bold English, no gloss.
+- *Scene illustrations* are **ilustracje scen**, an NPC's *look* **wygląd**, a *voice model* **model głosowy**; the Adventure Journal takes the carrier **panel** (`w panelu Adventure Journal`), as the file's heading.
+- New anchors, because the new links point at translated headings: `<a id="npc-voices"></a>` and `<a id="recruit-and-remove-party-members"></a>` in `game/party-and-npcs.md`, `<a id="random-npc-voices-game-mode-only"></a>` in `media/tts-setup.md`. The new image-appearance heading takes none; nothing links it.
+
+These are translation choices, not a new native-reader review.
+
+## Texts that join the story (#11157)
+
+Terms in `chats/connected-chats.md`:
+
+- A *round* of texts (your message and the replies to it) is **runda**.
+- Two chats *tied together* for a while are **związane**, never the word for *linked*: the link stays, the tie ends after at most 8 rounds.
+- Card titles (**Texts with Raven**, **Private texts with Raven**, **Texts in**, **Private text from Raven**) stay unglossed, like **Text from Raven**.
+
+These are translation choices, not a new native-reader review.
+
+## Menus in the theme guide (#11166)
+
+- `appearance/custom-css-themes.md`: *see-through* is **półprzezroczysty** and *solid* (not see-through) **nieprzezroczysty**; a phone *sheet* is **panel wysuwany od dołu ekranu**, then **taki panel**. An accent *toned down* for readability is **łagodzony**, not **przygaszany**: in `appearance/appearance-settings.md` **przygasać** is a color getting darker, and a very dark accent gets lighter. The three **Use widget … in chat** switches (were **Apply preset …**) are glossed *(użycie czcionki / kształtu / kolorów widgetu w czacie)*.
+
+## The linked chat choice (#11192)
+
+Terms in `chats/connected-chats.md`:
+
+- Glosses: **The Conversation is** (czat Conversation jest), **Out of character** (poza fabułą), **Part of the story** (część fabuły), **Roleplay counts as time together** (Roleplay liczy się jako wspólny czas), **Game counts as time together** (Game liczy się jako wspólny czas).
+- *Out of character* (OOC) is **poza fabułą** everywhere in this file, also in the gloss of the label.
+
+These are translation choices, not a new native-reader review.
+
+## Claude Code download (#11285)
+
+Terms in `connections/subscription-clis.md` and `CONFIGURATION.md`:
+
+- The *desktop app* (Marinara's packaged app) is **aplikacja desktopowa**; the *npm registry* is **rejestr npm**.
+- Glosses: **Provider tests** (testy połączenia), which follows the shipped UI pack string, and **Try again** (spróbuj ponownie).
+- `CONFIGURATION.md` has `<a id="integrations-and-extras"></a>` above the translated heading, so the guide's link to `#integrations-and-extras` lands there.
+
+These are translation choices, not a new native-reader review.
+
+## Narrated battle system (2026-12-25, #11591)
+
+- The battle system name **Narrated** stays English beside **Turn-Based** and **Tactical**, glossed (walka opowiadana) at first use. The section in `game/combat.md` is **Walki Narrated**, under `<a id="narrated-battles"></a>`.
+- Gloss for the setting **Battle narration**: (narracja bitwy).
+
+These are translation choices, not a new native-reader review.
+
+## Desktop app and Android app guides (2026-12-25, #11588)
+
+Precedents from `installation/desktop-app.md`, `installation/android-app.md` and the nine guides changed with them:
+
+- The *desktop app* stays **aplikacja desktopowa** (#11285). The *Android app* is **aplikacja na system Android**, now only for `marinara-engine-android-app.apk`. The *Termux APK* (`marinara-engine-android.apk`) is **plik APK dla środowiska Termux**; its launcher screen stays **ekran uruchamiania**. The two headings that still said "Android app" for it were renamed with #11610 (last section).
+- *Tray icon* is **ikona w zasobniku**; the *notification area* (Windows) **obszar powiadomień paska zadań**, the *menu bar* (macOS) **pasek menu**, the *system tray* (Linux) **zasobnik systemowy**, a *Linux desktop* **środowisko graficzne**. An *earlier install* is **wcześniejsza instalacja**, *quit* the app **zakończyć pracę aplikacji**, the *data folder* **folder danych**, *moved data folder* **folder został przeniesiony** (no reader gender, R-3).
+- Desktop app labels (`desktop.*`) have shipped `ui/pl.json` values, and the app shows them in Polish. Their glosses are those strings verbatim, capitalized as RR-4 allows: **Start fresh** (Zacznij od nowa), **Bring my data** (Skopiuj moje dane), **Copy** (Kopiuj), **Cancel** (Anuluj), **Your data is in the app** (Twoje dane są w aplikacji), **Open Marinara Engine** (Otwórz Marinara Engine), **Open in browser** (Otwórz w przeglądarce), **Check for updates now** (Sprawdź aktualizacje teraz), **Check for updates automatically** (Automatycznie sprawdzaj aktualizacje), **Keep running when the window is closed** (Działaj dalej po zamknięciu okna), **Hardware acceleration** (Akceleracja sprzętowa), **Move data folder…** (Przenieś folder danych…), **Make the folder** (Utwórz folder), **Move** (Przenieś), **Quit Marinara Engine** (Zakończ Marinara Engine), **Install and restart** (Zainstaluj i uruchom ponownie), **Later** (Później), **Open the download page** (Otwórz stronę pobierania), **Try again** (Spróbuj ponownie), **Choose where it is now** (Wskaż, gdzie jest teraz), **Use the default folder** (Użyj domyślnego folderu), and the questions and error titles.
+- The Android app's start screen and errors are English only, so their glosses are coined and lowercase (R-112): **Start Marinara Engine** (uruchomienie aplikacji Marinara Engine), **Click here to connect to it** (kliknij tutaj, żeby się połączyć), **Connect to your Engine** (połączenie z twoją aplikacją Marinara Engine), **Scan** (skanowanie), **Change server** (zmiana serwera), **Open the app's settings** (otwórz ustawienia aplikacji), **Finishing your reply** (kończenie odpowiedzi). Full-sentence messages get a full Polish sentence in the parentheses.
+- Coined, because `ui/pl.json` has no value yet: **Engine in This App** (Marinara Engine w tej aplikacji), **Connect to another device** (połączenie z innym urządzeniem), **Switch Engine** (zmiana urządzenia), **App Version** (wersja aplikacji), **No phone version yet** (jeszcze bez wersji na telefon). Recheck them when the UI pack ships those keys. **Data** (dane), **Backup & Restore** (kopia zapasowa i przywracanie) and **Server & Updates** (serwer i aktualizacje) follow the current English, not the older `ui/pl.json` values.
+- System labels: **Nearby devices** (urządzenia w pobliżu), **Restricted** (z ograniczeniami), **Clear storage** (wyczyść pamięć), **Installed apps** (zainstalowane aplikacje). The macOS Applications folder is **folder Aplikacje**.
+- English anchors: every heading of the two new guides that another guide links carries one, and so do `move-an-existing-install-into-an-app`, `desktop-app` and `android-app` in `UPGRADING.md`, `desktop-app-problems`, `android-app-problems` and `android-problems` in `TROUBLESHOOTING.md`, `find-the-data-folder` and `copy-your-data-from-android` in `data/where-data-is-stored.md`, `manual-setup-without-the-launcher` in `installation/windows.md` and `installation/macos-linux.md`, and `when-marinara-downloads-claude-code` in `connections/subscription-clis.md`.
+- *Spell-check* (`installation/desktop-app.md`, #11624) is **sprawdzanie pisowni**.
+- The right-click menu (`installation/desktop-app.md`, #11633, #11636): *Right-click* is **kliknąć prawym przyciskiem myszy**, and an *underlined word* is **podkreślone słowo**. Glosses: **Add to dictionary** (Dodaj do słownika), **Cut** (Wytnij), **Paste** (Wklej), in the menu form that other programs use, like **Copy** (Kopiuj) in the same guide. **Copy** stays bare there, because the guide glosses it earlier.
+
+These are translation choices, not a new native-reader review.
+
+## Termux APK wording and missing anchors (2026-12-25, #11610, #11611)
+
+- Two headings now name the Termux APK: "Instalacja przez plik APK dla środowiska Termux" (`installation/android-termux.md`) and "Aplikacja z pliku APK dla środowiska Termux stoi na Connecting albo Waiting for Server" (`TROUBLESHOOTING.md`). Each keeps its old English slug and its old translated slug as `<a id>` anchors on one line above it, so links to either still land there. Do the same when an English heading is renamed.
+- The old **Settings → Advanced → Backup & Export** and **Settings → Imports** are gone from the guides. Glosses: **Data** (Dane), **Backup & Restore** (kopia zapasowa i przywracanie).
+- "There is no replacement" was already "Nie da się tego obejść." (`installation/android-app.md`, Professor Mari's work on program files).
+- 33 English anchors were added above translated headings that English links by fragment, plus `<a id="timeouts"></a>` in `CONFIGURATION.md`. `validate-pack.mjs` now fails on a link whose `#fragment` has no heading or anchor in the pack.
+
+These are translation choices, not a new native-reader review.
+
+## The phone apps' two switches (2026-12-25, #11607, #11620)
+
+- `CONFIGURATION.md` names a new section, **Settings → Advanced → Background Requests** (żądania w tle), with the switches **Marinara notices** (powiadomienia Marinara) and **Background model list refresh** (odświeżanie list modeli w tle). The glosses follow the pack's headings for the same two features.
+- "The phone app" is "aplikacja mobilna" in both sentences.
+
+These are translation choices, not a new native-reader review.
+
+## Source mode of the desktop app (2026-12-26, #11632)
+
+- *Source mode* is **tryb kodu źródłowego** in prose, and the bold **Source mode** takes the gloss (tryb kodu źródłowego). *The source* is **kod źródłowy**, *the built-in version* is **wersja wbudowana**, *to build* and *a build* are **kompilować, kompilacja**, and *the npm registry* is **rejestr npm**.
+- **Build again** is glossed (Skompiluj ponownie).
+- `installation/desktop-app.md` has `<a id="let-professor-mari-change-marinaras-own-code"></a>` above the new section, because its own list and `home/professor-mari.md` link there.
+
+These are translation choices, not a new native-reader review.
+
+## Source mode after an update of the app (2026-12-26, #11632)
+
+- *The changes come along* is **przechodzić do nowej wersji**, *a change fits* is **pasować do nowej wersji**, and *the old copy* is **stara kopia**.
+- `installation/desktop-app.md` has `<a id="if-a-build-fails"></a>` above "Gdy kompilacja się nie uda", because the new section "If a change does not fit the new version" links there.
+
+These are translation choices, not a new native-reader review.
+
+## What a tracker agent may return (2026-12-26, #11694)
+
+- `agents/custom-agents.md`: a *tracker agent* is **agent śledzący**, *the short form* of a reply is **krótka forma**, *a whole list* is **cała lista**, and a JSON *key* is **klucz**.
+- **Tracker data** (dane trackerów), **All** (wszystkie) and **Custom fields** (własne pola) under **Context Sources** take their glosses from the UI pack. Elsewhere the pack glosses the **Custom fields** switch of **Persona fields** as (pola niestandardowe). That is another control, and the UI pack has no value for it yet.
+- `agents/custom-agents.md` has `<a id="what-a-tracker-agent-may-return"></a>` above the new section, because its own list and `roleplay/hud-and-trackers.md` link there.
+
+These are translation choices, not a new native-reader review.
+
+## Read what an agent thought (2026-12-26, #11685)
+
+- `agents/agents-overview.md`: **Agent thoughts** (myśli agentów) is the heading in the app's **Injections** tab. The UI pack has no value for it yet. An agent's *thoughts* are **myśli**, and one *call* of an agent to its model is **wywołanie**.
+- `UPGRADING.md`, `INSTALLATION.md` and the Windows and macOS / Linux guides: *running Marinara headless* is **bez okna (headless)**. A *headless server* in `REMOTE_ACCESS.md` stays **serwer bez interfejsu**.
+
+These are translation choices, not a new native-reader review.
+
+## Changing a speaker, whispers read aloud and long tracker texts (2026-12-28)
+
+- `chats/messages.md` and `chats/group-chats.md`: **Change speaker** (zmiana mówiącego) has no value in the UI pack yet. A *speaker* in a group chat is **mówiący**.
+- `media/tts-setup.md`: **Voice script & takes** (tekst dla głosu i nagrania) has no value in the UI pack yet. A *whisper* that is read aloud is **szept**, as in `roleplay/commands.md`.
+- `roleplay/hud-and-trackers.md`: **Expand editor** (rozwinięcie edytora), as in `prompts/macros.md`.
+- `chats/sending-and-streaming.md`: **Rate limited. Retrying in 12s (3/6)…** and **Pacing requests. Continuing in 4s…** are glossed like **Finishing in background...** in the same guide.
+- `<a id="change-who-said-a-message"></a>` and `<a id="whispers-to-your-persona"></a>` stand above the new sections, because other guides link there.
+
+These are translation choices, not a new native-reader review.
+
+## Options and ranges of a persona's status bars (2026-12-28, #11937)
+
+- `characters/colors-and-stats.md`: a *range* of a status bar is **zakres**, its *effect* **wpływ** and its *label* **etykieta**. **More options** (więcej opcji), **Bad end** (zły koniec) and **Tracking note** (notatka do śledzenia) have no value in the UI pack yet.
+- `<a id="say-what-a-status-bar-means"></a>` stands above the new section, because its own guide, `roleplay/hud-and-trackers.md` and the JSON section link there.
+
+These are translation choices, not a new native-reader review.
+
+## The mask command (2026-12-28, #11981)
+
+- `roleplay/commands.md`: a *mask* is **maska**, the *phrase* it shows is **określenie**, and the *truth* behind it is **prawda**. **Masks**, **Masked phrases**, **Hidden**, **Spoiler**, **Truth** and **Who else knows the truth** have no value in the UI pack yet.
+
+These are translation choices, not a new native-reader review.
+
+## Interface texts for 3.0.0 (2026-12-29)
+
+Terms chosen for the interface texts that had no translation yet:
+
+- Data (Settings tab) = Dane
+- Server & Updates = Serwer i aktualizacje
+- Backup & Restore = Kopia zapasowa i przywracanie
+- Debug & Support = Debugowanie i wsparcie
+- Player Setup = Konfiguracja gracza
+- Conversation Presentation = Prezentacja trybu Conversation
+- Weather effects = Efekty pogody
+- Reduce motion and effects = Ogranicz ruch i efekty
+- Speech-to-text = Zamiana mowy na tekst
+- Reply sound = Dźwięk odpowiedzi
+- Revision history = Historia wersji
+- Model Request Parameters = Parametry żądań do modelu
+- Background Requests = Żądania w tle
+- Marinara notices = Komunikaty Marinara (kept apart from notifications = powiadomienia)
+- App icon = Ikona aplikacji
+- Home tabs = karty strony głównej
+- Switch Engine = Zmień urządzenie
+- Source mode = Tryb kodu źródłowego; built-in version = wbudowana wersja; sandbox = piaskownica
+- Professor Mari looks: Klasyczna Mari, Złota Chad Mari, Mari po imprezie, Imprezowa Mari, Zdziczała szopica Mari, Mari na safari, Biurowa Mari
+- Backfill Trackers = Uzupełnij trackery; Sync from card = Synchronizuj z karty
+- Shared time = Wspólny czas; Follows / Leads / Together = Dostosowuje się / Wyznacza plan / Razem; Redraft = Ułóż na nowo; Out of date = Nieaktualne
+- Mask = Maska; masked phrase = określenie maskujące
+- Pending influences = Oczekujące wpływy
+- Story phone = Telefon w historii
+- Part of the story = Częścią historii; Out of character = Poza fabułą
+- Outfit = strój; Transformation = przemiana; wardrobe item = element garderoby; Current Wardrobe = Aktualna garderoba
+- Negative tags = Tagi negatywne; Image appearance = Wygląd na obrazach
+- Voice script & takes = Tekst dla głosu i nagrania; take = nagranie; line = kwestia; speaker = mówiący; emotion cues = oznaczenia emocji
+- GM voice = Głos mistrza gry
+- Private notes = Prywatne notatki; Re-summarize = Podsumuj ponownie; Keep as is = Zostaw bez zmian; Read behind = Opóźnienie odczytu
+- Guidance = wskazówki; Guided re-roll = Ponowne losowanie ze wskazówką
+- RPG pools = Pule RPG; Status bars = Paski stanu; Status = Stan; Ranges = Zakresy; Tracking note = Notatka do śledzenia; Bad end = Zły koniec (Dużo to źle / Mało to źle / Żaden)
+- DC = ST; recovery check = rzut na odzyskanie sił; basic save = podstawowy rzut obronny; Narrated combat = Opisywany
+- Import / Export = Importuj / eksportuj; Native = Natywny; Compatible JSON = Zgodny JSON; PNG Card = Karta PNG; batch ZIP = zbiorczy plik ZIP
+- Float X = Otwórz w pływającym oknie: X; Dock back = Przywróć na pasek boczny: X; Back to a full page = Wróć do pełnej strony
+- Top level (folders) = Najwyższy poziom; Fold / Open all folders = Zwiń / Rozwiń wszystkie foldery
+- Older Summaries = Starsze podsumowania; Recent History = Najnowsza historia; Others' Public Faces = Wizerunki publiczne innych; marker = znacznik
+- Tag match mode = Tryb dopasowania tagów (Wszystkie / Dowolny)
+- Icon pack = pakiet ikon; Your bag = Twoja torba
+- Terms of use = warunki użytkowania; Report (a problem) = Zgłoszenie / Zgłoś problem
+- Android app = aplikacja na system Android; Termux APK = plik APK dla środowiska Termux; headless server = serwer bez interfejsu
+- 'in chat' = 'w czacie' in the new texts (the older translations mix 'w czacie' and 'na czacie')
+
+Places that a native reader should look at first:
+
+- Presets and appearance: 'Zdziczała szopica Mari' (feral raccoon look) and the jokes in ui.modals.whatsnewmodal.release254.* deserve a native reader for tone
+- roleplay.commands.mask.*: 'określenie maskujące' for a masked phrase is my own wording
+- ui.personas.personastatstab.direction 'Zły koniec' for Bad end, with 'Dużo to źle / Mało to źle / Żaden'
+- 'Konfiguracja gracza' for Player Setup, 'Stan' for Status, 'wpływ' for influence, 'Opisywany' for Narrated, 'Poległa postać' for Fallen, 'rzut na odzyskanie sił' for recovery check: correct, but choices a player may see differently
+- ui.presets.addsection.lorebookAfterHint / lorebookBeforeHint: 'ustawione jako późniejsze (po) / wcześniejsze (przed)' is a little stiff
+- ui.chatSettings.wardrobe.help: long rule about transformations and default outfits, check that it reads clearly
+- ui.modals.whatsnewmodal.release254.paragraphs.settings: the search word 'sidebar' stays English because the settings search accepts it as an English word; chat and item names from the screenshots stay English too
+- Older Polish, not changed: settings.modes.conversation/roleplay/game say Rozmowa / Odgrywanie roli / Gra, although mode names stay English elsewhere, and the introduction inserts them
+- Older Polish, not changed: desktop.channel.builtInDetail and desktop.channel.noSourceMode still say 'Zaawansowane > Aktualizacje', but that section is now 'Serwer i aktualizacje'; desktop.* texts also write 'Twoje' with a capital letter
+- Older Polish, not changed: masculine forms for the user or a character in multiplayer.host.consent ('Przejrzałem'), multiplayer.joinConsent ('Zweryfikowałem'), home.professorMari.widgetDescription ('zagubiony'), chat.presence.status.busy ('Zajęty') and the 'gdy jesteś zajęty' delay text
+- Older Polish, not changed: Text to Speech has three names ('Synteza mowy', 'Zamiana tekstu na mowę', and English 'Text to Speech' in ui.characters.voice.* and tts.errors.timeout); I used the card title 'Zamiana tekstu na mowę' in ui.game.gmVoice.recipient
+- Older Polish, not changed: Advanced Memory appears both in English and as 'Zaawansowane przywoływanie pamięci' (chat.advancedMemory.title); Impersonate both as 'Impersonate' and 'Podszyj się'; tools are 'funkcje' in ui.panels.functionssection.* and 'narzędzia' elsewhere
+- Older Polish, not changed: settings.sections.promptOverrides.title 'Nadpisania poleceń' while prompt is 'prompt' everywhere else; my texts quote the present title
+- Older Polish, not changed: ui.game.gamesetupwizard.tactical 'Taktyczny' next to English 'Turn-Based'; ui.agents.agenteditor.knowledgeRetrieval 'Wyszukiwanie wiedzy' while the agent's name stays Knowledge Retrieval; settings.transfer.importLorebook 'księgę wiedzy'; chat.help.targets.widgets.title 'Widżety' where the app says 'widgety'
+- Older Polish, not changed: navigation.sidebarHelp.personas says 'na czacie', its new phone version says 'w czacie'; ui.chat.chatsettingsdrawer.videoFirstFrame.prompt_only_avatar quotes the English label 'Send Avatar References', which is translated as 'Wysyłaj referencje awatarów'
+- Older Polish, not changed: chat.presence.sceneBusyNotice and multiplayer.host.retryLimitReached quote English button names; ui.chat.slash.usage.impersonate_draft and _post are still in English
+- chat.rangeExport.summary uses Polish quotes „ ” while the rest uses straight quotes; I kept them in its new plural forms
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, second round (2026-12-29)
+
+Buttons, messages and option names that were written in the code until now, and older translations that still used an English or a former name for them. Where this list differs from an earlier section, this list counts.
+
+Chosen terms:
+
+- Latest Stable = Najnowsza stabilna ("kanał Najnowsza stabilna" inside sentences)
+- Pre-Generation / Parallel / Post-Processing = Przed generowaniem / Równolegle / Przetwarzanie końcowe
+- Trigger Cadence = Częstotliwość wyzwalania
+- Concurrency limit = Limit równoczesnych żądań; Rate limit = Limit żądań
+- Chat Summary (marker) = Podsumowanie czatu; Recent History = Najnowsza historia; Memory Recall = Przywoływanie pamięci
+- Lorebook Marker (All / After / Before) = Znacznik lorebooka (wszystkie / po / przed)
+- Agent Data = Dane agentów; Character Info = Informacje o postaciach; Dialogue Examples = Przykłady dialogów
+- Agent result types: Character Tracker = Tracker postaci, Custom Tracker = Własny tracker, Persona Stats = Statystyki persony, Game State = Stan gry, Context Injection = Wstawianie kontekstu, Frontend Style = Styl interfejsu, Prompt Patch = Poprawka promptu, Text Rewrite = Przepisanie tekstu (the agents themselves keep their English names)
+- Avatar styles None / Small Circles / Small Rectangles / Glued Side Panel = Brak / Małe kółka / Małe prostokąty / Przyklejony panel boczny
+- Classic Dialogue Box = Klasyczne okno dialogowe; History Above Dialogue Box = Historia nad oknem dialogowym
+- Active & Hovered = Aktywny i wskazany; Every Row = Każdy wiersz; Off = Wył.
+- Compact / Standard / Expanded = Kompaktowy / Standardowy / Rozszerzony
+- Docked / Floating (thoughts) = Przypięte / Pływające; Bubbles / Linear = Dymki / Liniowy
+- Custom Music = Własna muzyka; Any Spotify = Całe Spotify; Liked Songs = Polubione utwory
+- Popular NSFW = Popularne NSFW; Hot this month / week = Na topie w tym miesiącu / tygodniu; Fresh = Świeże; Recent Hits = Ostatnie hity
+- Strict lore = Tylko wiedza; Lore + AI = Wiedza + AI; Game setup = Konfiguracja gry
+- Difficulties Casual / Normal / Hard / Brutal = Swobodny / Normalny / Trudny / Brutalny
+- Tones Campy / Comedic / Dark / Gritty / Heroic / Serious / Whimsical = Kiczowaty / Komediowy / Mroczny / Surowy / Heroiczny / Poważny / Fantazyjny
+- Reputation Devoted / Allied / Friendly / Neutral / Unfriendly / Hostile / Enemy = Oddanie / Sojusz / Przyjaźń / Neutralność / Niechęć / Wrogość / Wróg
+- Tactical classes = Łucznik / Wojownik / Uzdrowiciel / Rycerz / Mag / Łotr
+- Turn-Based = Turowy (beside Taktyczny and Opisywany)
+- Narration badges Direction = Reżyseria, State = Stan, Status = Status, Element = Żywioł, Skill Check = Test umiejętności
+- Talkativeness Rare / Quiet / Balanced / Social / Very frequent = Rzadka / Cicha / Umiarkowana / Towarzyska / Bardzo częsta (gadatliwość)
+- Check-in = odezwanie
+- Calls = Rozmowy głosowe; Cross-Post = Przekierowanie do czatu; Last Card = Ostatnia karta; 8-Ball Pool = Bilard 8-ball
+- Emote = ekspresja; Injections = Wstawki; Slash command = Komenda slash
+- Idle loop / Talking loop = Pętla bezczynności / Pętla mówienia; tracker art = obraz w trackerze
+- Sprite cleanup tools Erase / Wand / Blur / Brush / Clean = Gumka / Różdżka / Rozmycie / Pędzel / Czyszczenie
+- Tracker card colors Display = Napisy, Surface = Powierzchnia, Material / Glow / Contrast = Materiał / Poświata / Kontrast; Stage = Tło portretu
+- Tracker card stages Ambient / Haze / Plain / Spotlight = Nastrojowe / Zamglone / Gładkie / Z reflektorem; presets Crisp / Soft / Vivid = Wyraźne / Miękkie / Żywe
+- AND All / AND Any / NOT All / NOT Any = AND wszystkie / AND dowolny / NOT wszystkie / NOT dowolny; Fired = Aktywacje
+- Built-in model = Model wbudowany (one name now; it was also Local Model, sidecar and model lokalny)
+- Text to Speech = Zamiana tekstu na mowę; Speech to text = Zamiana mowy na tekst (one name each now)
+- Prompt Overrides = Nadpisania promptów (was Nadpisania poleceń)
+- Conversation / Roleplay / Game as mode names stay English everywhere, also in Settings, multiplayer, the tour and help; CONVO stays CONVO
+- Agent Organizer stays English on its buttons (they still read Pobierz agentów)
+- Busy (presence) = Brak czasu; own status Active / Idle / Invisible = Online / Bezczynność / Tryb niewidoczny
+- Decision model = Model decyzyjny (window title was Decyzyjny sidecar)
+
+Places that a native reader should look at first:
+
+- chat.presence.status.busy: 'Brak czasu' replaces 'Zajęty' so the user gets no gender; a native speaker should judge whether it reads well as a badge
+- commandCenter.presence.active / idle / invisible: 'Online', 'Bezczynność', 'Tryb niewidoczny' replace the masculine 'Aktywny', 'Bezczynny', 'Niewidoczny'. The glossary did not list these; restore them if they are read as describing the word 'stan'
+- ui.chat.conversationview.multiplePeople: 'Różne osoby' was chosen because it must fit the plural verbs in the typing and away sentences
+- ui.game.gamejournal.reputation*: nouns (Sojusz, Przyjaźń, Wrogość) avoid giving an NPC a gender, except 'Wróg'
+- ui.game.gamesetupwizard.buildFromLoreStrict and gamesetupsummary.strictLore: 'Tylko wiedza' is short but does not say 'strict' literally
+- ui.game.gamesetupwizard.tones.whimsical / campy: 'Fantazyjny' and 'Kiczowaty' are close, not exact
+- game.narration.badge.state / status: 'Stan' and 'Status' sit side by side, although the glossary has Status = Stan elsewhere
+- ui.chat.conversationcommands.lastCard: 'Ostatnia karta' translates the game's name; the installed game package may show 'Last Card'
+- ui.ui.trackercardcolorcontrols.*: names of the stages and presets (Zamglone, Z reflektorem, Wyraźne, Miękkie) should be looked at in the panel
+- ui.ui.trackercardcolorcontrols.stageFinishMGC: the sentence is glued together in code, so the Polish uses brackets and the initials M/P/K
+- ui.panels.functionssection.*: this section still says 'funkcje' while the tool editor says 'narzędzia' (left as it was)
+- ui.panels.ttsconfigcard.characterVoices and assignVoicesToSpecificCharacters...: the Polish still speaks only of characters, although the English now includes personas (not in the lists given)
+- Older texts outside the lists may also lag behind reworded English: ui.chat.chatsettingsdrawer.memoryNagSetupMessage and ui.chatSettings.connectionsection.whichAiProviderAndModelToUseForThis did and are corrected, but I did not compare every older text
+- ui.chat.chatsettingsdrawer.memoryNagSetupMessage: 'Create Memories' stays English because I found no translated button of that name in the app
+- ui.game.gamesetupwizard.*StoryboardGamePrompt*: 'Storyboard Game Prompt' stays English as the prompt's own name
+- ui.game.gamesetupshare.saved*: written in lower case because they are inserted after a colon ('Niedostępne: zapisany lorebook')
+- mari.table.agent_configs_few: 'Agentów', because the name is shown after its number ('3 agentów')
+- chat.advancedMemory.*: Advanced Memory still appears both in English and as 'Zaawansowane przywoływanie pamięci' (left as it was)
+
+These are translation choices, not a native-reader review.
+
+## ElevenLabs voice IDs (2026-12-29, #12042)
+
+- `media/tts-setup.md`: a *voice ID* is **identyfikator głosu** (**ID głosu** in the app's labels) and ElevenLabs' *Default voices* are **domyślne głosy**, with the English name once in brackets. **Add voice ID** (dodaj ID głosu) follows the app's own label.
+- **My Voices** (moje głosy) and **Copy voice ID** (kopiuj ID głosu) are labels on the ElevenLabs website. The link text **What are Default voices?** is the title of an English page and stays English.
+- `<a id="one-voice-for-all"></a>` stands above its section, because the troubleshooting list links there.
+
+These are translation choices, not a new native-reader review.
+
+## Interface texts for 3.0.0, third round (2026-12-29)
+
+The FAQ on Home, renamed buttons and the ElevenLabs voice IDs. Chosen terms:
+
+- Tools (tab in Presets) = Narzędzia (the whole ui.panels.functionssection.* group moved from 'funkcje' to 'narzędzia', in recheck.json)
+- Model override = Zastąpienie modelu (the section label ui.agents.agenteditor.connectionOverride now matches the editor tab, in recheck.json)
+- Voice settings = Ustawienia: Głos (synteza mowy) (what the '{{role}} settings' pattern shows)
+- Decision settings = Ustawienia: Decyzje
+- Top issue (FAQ category) = Częsty problem
+- Setup (FAQ category) = Konfiguracja
+- Calls = Calls for the agent package, Rozmowy głosowe for the command
+- World map source = Źródło mapy świata
+- fire / holy / ice / lightning / poison / shadow = ogień / świętość / lód / błyskawica / trucizna / cień
+- updater = aktualizator
+- stronger model = mocniejszy model
+- tiny placeholder (image) = malutki obraz zastępczy
+- Character and persona voices = Głosy postaci i person
+- Embedding model = Model embeddingów
+
+Places that a native reader should look at first:
+
+- ui.faq.audioCalls.voice, ui.faq.voices.autoPlay, tts.errors.timeout, ui.characters.voice.help: the window name 'Ustawienia: Głos (synteza mowy)' follows the interface exactly but is long inside a sentence
+- ui.faq.imageSize.answer: 'Canvases' is 'Obszary robocze' in the interface; it reads oddly for picture sizes, 'Rozmiary obrazów' would be clearer if the label itself is ever changed
+- chat.advancedMemory.recallHelp and chat.activeContext.summary.advancedMemoryManages: the interface names the same feature both 'Zaawansowane przywoływanie pamięci' and 'Advanced Memory'; I kept each text's present name
+- ui.cards.wardrobe.transfer.capWarning_*, ui.chat.slash.selfie.withTooMany_other: reworded with 'tyle elementów/osób: {{max}}' because the second number has no plural form of its own; correct but a little stiff
+- ui.connections.connectioneditor.fastModeHelp / fastModeConfirm: 'może to kosztować dodatkowo, poza twoim planem' for 'cost extra on top of your plan'
+- ui.characters.onboarding.tutorialResult: I assumed <option/> is the name of a choice the player clicks; worth a look on the screen
+- multiplayer.guest.fightLift: 'Na jaką wysokość unieść' leaves out 'them', because the target's gender and number are unknown
+- ui.faq.gameSetup.repair: 'Repair Game Setup JSON' stays in English because the server sends that window title untranslated
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, older texts read again and number forms (2026-12-29)
+
+About 1,450 older translations were compared with the present English, and about 80 messages with a number became whole sentences with real number forms. Where an older section names something differently, this one counts.
+
+One name per thing:
+
+- Provider = dostawca (was połączenie) wherever the English now says provider
+- Account = konto (was połączenie), for example in the Decision, audio and model picker texts
+- Image model, Video model, Audio model, Selfie model = Model obrazów, Model wideo, Model audio, Model selfie (was Połączenie obrazów and so on)
+- Captioning model / Captioning provider = Model opisywania obrazów / Dostawca opisywania obrazów (was Połączenie opisywania obrazów)
+- Generation model = Model generowania; Video generation model = Model generowania wideo (was Połączenie do generowania, Połączenie generowania wideo)
+- Game Master model = Model mistrza gry (was Model mistrza gry / drużyny)
+- Embedding provider = Dostawca embeddingów (was Połączenie embeddingów); Embedding model stays model embeddingów
+- Decision provider = dostawca modelu decyzyjnego (was połączenie decyzyjne); Decision model was already Model decyzyjny everywhere
+- Built-in model = Model wbudowany (was also Wbudowany model, Skonfigurowany model lokalny)
+- Image model override = Zastąpienie modelu obrazów (was Zastąpienie połączenia do generowania obrazów), matching Zastąpienie modelu
+- Image reading model = Model odczytywania obrazów (was also Model odczytujący obrazy)
+- Advanced Memory = Zaawansowane przywoływanie pamięci, the name on its own switch (was Advanced Memory in English)
+- The Engine = aplikacja in rules, battle and storage texts (was silnik)
+- Service in the model editor = Usługa (was Dostawca); Model ID = ID modelu (was Model)
+- Parameters and More sections of the model editor = Parametry, Więcej (was Domyślne ustawienia czatu, Zaawansowane)
+- Provider tests = Testy dostawcy (was Testy połączenia)
+- Same as narrator = Tak samo jak narrator (was Takie samo jak narrator)
+- Trim incomplete sentences from the response = Przycinaj niedokończone zdania w odpowiedzi (was Przycinaj niedokończone zakończenia modelu)
+- Custom agents = własni agenci (was once Własne agenty)
+
+Messages with a number, and the last new texts:
+
+- Counted nouns get real forms for one / few / many. The "other" form (fractions only in Polish) mostly uses the pack's colon or bracket pattern, for example "Usunięto pliki: {{count}}" or "Usunąć pliki ({{count}})?"
+- regex / regexes (exported) = skrypt regex / skrypty regex / skryptów regex, as in the import and delete messages
+- disabled draft (Personal Extensions) = wyłączony szkic / wyłączone szkice, as in the neighbouring messages; the old glued text said "kopie robocze"
+- Removed / failed to remove agents = Usunięto / Nie udało się usunąć, matching the button "Usuń agentów"; the old text said "Odłączono"
+- item in a game assets folder = element (the old piece said "przedmiot", which stays for inventory items)
+- memory chunk = fragment pamięci; provider block = blok dostawcy; section = sekcja; line = wiersz; match = dopasowanie; schedule block = blok
+- agents triggered = Uruchomiono {{count}} agentów
+- extra calls/turn = dodatkowe wywołania/turę
+- {{chars}} chars = "znaków: {{chars}}", because the second number has no plural form of its own
+- characters: few = postacie, many = postaci, as in the present translation
+- embedding vector = wektor embeddingu (one), wektory embeddingów (more)
+- sprite as the object of a counted sentence = "1 sprite", as in the same window and tab ("Zapisano 1 sprite", "Usuń sprite")
+- seconds unit = s after a space ("{{seconds}} s"), as in settings.units.secondsShort
+- Follow Main = Podążaj za Main, Shuffle = Shuffle, Shuffle pool = pula Shuffle
+- FAQ labels: Local runtime unavailable = Lokalne środowisko uruchomieniowe niedostępne, Retry = Ponów, Runtime settings = Ustawienia środowiska uruchomieniowego, Reinstall runtime = Zainstaluj ponownie środowisko
+
+Places that a native reader should look at first:
+
+- ui.game.gamesetupshare.savedGmConnection and its neighbours, chat.advancedMemory.decisionConnection, chat.advancedMemory.decisionHelp and several agent editor texts still say "połączenie" because their English still says connection. They stand next to labels that now say "model" or "dostawca".
+- Length: "Zaawansowane przywoływanie pamięci" is much longer than "Advanced Memory". Check the notices chat.advancedMemory.fix.attention, chat.advancedMemory.failed and chat.advancedMemory.fix.notice_few on a phone.
+- game.combat.ruleset.event.drawn, game.combat.ruleset.event.inside, game.combat.ruleset.event.thrown, game.combat.ruleset.event.turnedOn and game.combat.ruleset.event.skipWild: reworded so that no fighter gets a gender. Names stay uninflected. "wypada z siodła" for being thrown from a mount deserves a look by a native speaker who plays tabletop games.
+- game.combat.ruleset.event.reason.holding and similar reasons are now in the present tense where the English uses the past, because the Polish past tense would show a gender.
+- ui.chat.chatsettingsdrawer.youtubeModeUsesTheMusicDjAgentSYoutube and ui.chat.musicdjsetupfields.youtubeModeUsesTheMusicDjAgentSSaved: "dostawca YouTube" follows the English "YouTube provider", though it is really a linked YouTube access.
+- ui.characters.charactersheet.remove: "Usuń arkusz postaci" could sound like deleting the picture itself. I did not verify what the button does beyond the English label.
+- ui.chatSettings.functioncallingsection.*: still "funkcje", because the English there still says Function Calling and Add Functions, while the Presets tab says Tools.
+- ui.chatSettings.combatstylesection.narrationHelp: I only corrected the model's name. The Polish text was already shorter than the English.
+- home.professorMari.placeholder: "@ dodaje link, / otwiera polecenia" uses the word of her own menu (Polecenia), while other places in the app call slash commands "komendy".
+- home.learn.title: still "Poznaj silnik", left as a set title although the Engine is "aplikacja" elsewhere.
+- ui.characters.spritestab.exported*SpritesAsFolder_one, ui.ui.spritegenerationmodal.save*Sprites_one: "1 sprite" follows the same window and tab, but sprites.library.* says "1 sprite'a" (Zaimportowano, Oczyść). Both are heard in Polish; the older texts should be made uniform one day
+- ui.chat.chatsettingsdrawer.extraCallsPerTurn_*: "~5 dodatkowych wywołań/turę" keeps the slash to stay short, because the line is cut off on narrow phones; "na turę" would read more naturally. I have not looked at it on a screen
+- ui.chat.conversationnotessection.notesSummary_*: "2 notatki · znaków: 1203" is correct for every number but a little stiff
+- ui.panels.ttsconfigcard.pauseBetweenDialogues_other: the number may be shown with a point ("1.5 sekundy") where Polish writes a comma; that comes from the code, not from the translation
+- ui.game.gamesetupwizard.mapFollowsOnlySelectedLorebooks_*: "zgodne z" for "supported by" is kept from the old text and is slightly weaker than the English
+- ui.ui.spritegenerationmodal.sliceAgainHelp_*: "odstępy" for gutters and "nierówne rozmieszczenie" for uneven spacing are kept from the old text; "Zastosowanie tnie na nowo" is my own wording
+- ui.panels.imagestyleprofileseditor.fragmentsCleaned_*: "Wyczyszczono … fragmentów" is kept from the old text; "Usunięto" may be clearer if the fragments are always removed
+- ui.chat.homeprofessormarichat.imagesResizedForVision_*: "prompt wizyjny" is kept from the old text and sounds technical
+- ui.panels.agentspanel.failedToDeleteAgents_* and failedToRemoveAgents_* now read the same in Polish, because both buttons say "Usuń"
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, numbers and forgotten English words (2026-12-29)
+
+About 200 messages with a number got a form for each number, and words that were still English in the middle of a translation were translated. Where an older section names something differently, this one counts.
+
+Names that were settled:
+
+- Shuffle pool = pula Shuffle
+- _other (fractions only) mostly uses a number-proof form with a colon or bracket, e.g. 'Tokeny: {{tokens}}'; _few and _many are full phrases (2 tokeny, 5 tokenów, 21 tokenów)
+- A second number without its own form is written so that it always fits, e.g. '(żądania: {{requests}})', '(zakresy: {{ranges}})'
+- Selected in lists = Zaznaczono: {{count}}; chosen in the game wizard and sprite generator = (wybrano: {{count}})
+- Combat trees: Blade = Szermierz, Guard = Strażnik, Scout = Zwiadowca, Marksman = Strzelec, Channeler = Mag żywiołów, Hexer = Klątwiarz, Mender = Uzdrowiciel, Herald = Herold; the multiplayer guest builds use the same names
+- Combat values: Siła (Sił), Magia (Mag), Biegłość (Bie), Szybkość (Szy), Obrona (Obr), Odporność (Odp), Szczęście (Szc)
+- Temperaments use the same adjectives as game.combat.ai.adjective: Ostrożny, Lekkomyślny, Zgrany, Honorowy, Opiekuńczy and so on
+- Pure = Czysty {{tree}}; Stamina stays Stamina and is declined (staminy)
+- Impersonate = Podszywanie się for the feature, Podszyj się for the button; 6 older texts were changed to agree
+- Overworld = Mapa świata; Permadeath = Trwała śmierć; Lorebook Assistant (trigger) = Asystent lorebooków
+- Inventory Tracker as a section or data type = Tracker ekwipunku; 9 older error texts were changed to agree; the agent keeps its English name
+- decision model = model decyzyjny; agent provider = dostawca agentów; music and sound account = konto muzyki i efektów dźwiękowych
+- Names of characters and creatures are not declined: '{{label}} ({{actor}})', 'Dług ({{actor}})', 'Postać {{name}}'
+
+Places that a native reader should look at first:
+
+- game.combat.marinara.archetype.* and multiplayer.guest.build*: 'Klątwiarz' (Hexer), 'Mag żywiołów' (Channeler) and 'Szermierz' (Blade) are my own choices; 'Mag żywiołów' is longer than the English, so check it on a narrow phone.
+- game.combat.marinara.archetype.blade: class names such as Blade or Duelist come from the shared package in English, so an English 'Blade' can stand beside the tree 'Szermierz'. This needs a code change, not a translation.
+- game.combat.marinara.legacy.sister and legacy.pure: the code passes the raw English temperament into them, so an English word still appears inside a Polish sentence.
+- game.combat.marinara.stat.defense: 'Obr' (Obrona) could be read as 'obrażenia' (damage) in a status chip such as 'Obr -20%'. For that reason item.defense and item.resistance use the full words.
+- game.combat.marinara.card.statName.skill: 'Biegłość' for Skill; 'Umiejętność' would clash with the skills in the same screen.
+- game.combat.marinara.sheet.pure, sheet2.pureTree, sheet2.pureOnly: 'czysty/czyste' for Pure is literal; a player of the system should confirm it is understood as 'only one tree'.
+- connections.picker.job.impersonate and ui.chat.impersonateDraft.*: these texts said Impersonate in English until now, while the menu command and quick reply already said 'Podszyj się'. I made them agree in Polish.
+- game.combat.ruleset.board.foesAway_one: 'Pokaż go' refers to the grammatical gender of 'przeciwnik', not to the gender of the character.
+- chat.replyCheckup.title.cutOff: 'Urwana po ...' is feminine because it refers to 'odpowiedź' (reply); it assumes that this title always speaks about a reply.
+- chatInsights.stats.speakerMessages: shortened to 'wiad.' in all forms to stay as short as 'msgs'.
+- The Polish guides in the docs pack still use the English names of the combat trees and values, so guide and screen differ until the guides are updated.
+
+These are translation choices, not a native-reader review.

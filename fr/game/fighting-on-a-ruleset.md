@@ -1,22 +1,22 @@
-# Game Mode : combats avec un ensemble de règles
+# Game mode : combats avec un ensemble de règles
 
-Certains ensembles de règles, comme 5e (SRD 5.1), résolvent une bataille entière selon leurs propres règles au lieu de simplement fournir des valeurs numériques au système de combat propre à Marinara. Ce guide montre à quoi ressemble un tel combat et comment jouer ton tour. Pour les parties utilisant les règles propres à Marinara, voir [Game Mode : combat](combat.md). Pour choisir un ensemble de règles, voir [Jouer avec un ensemble de règles](rulesets.md).
+Certains ensembles de règles, comme 5e (SRD 5.1), résolvent une bataille entière selon leurs propres règles au lieu de simplement fournir des valeurs numériques au système de combat propre à Marinara. Ce guide montre à quoi ressemble un tel combat et comment jouer ton tour. Pour les parties utilisant les règles propres à Marinara, voir [Game mode : combat](combat.md). Pour choisir un ensemble de règles, voir [Jouer avec un ensemble de règles](rulesets.md).
 
 Tu ne déclenches pas ces combats. Le Game Master (GM, le maître du jeu) en déclenche un quand l'histoire le demande, comme dans toute partie. Marinara le construit à partir des fiches de l'équipe et des créatures de l'ensemble de règles, ou à partir d'adversaires que le GM décrit dans les termes de l'ensemble de règles.
 
-> **Remarque :** quand **Préférence de combat** est sur **Narrated** (raconté), aucun combat de l'ensemble de règles ne démarre. Le GM raconte le combat dans l'histoire. Voir [Batailles Narrated](combat.md#narrated-battles).
+> **Remarque :** quand **Préférence de combat** est sur **Narrated** (raconté), aucun combat de l'ensemble de règles ne démarre. Le GM raconte le combat dans l'histoire, et Marinara effectue les jets d'attaque à partir des fiches de personnage. Voir [Batailles Narrated](combat.md#narrated-battles).
 
 ## L'écran de combat
 
 L'écran est celui de l'ensemble de règles :
 
 - **Le menu** présente les attaques et les capacités de ton personnage. Chaque entrée indique ce qu'elle dépense dans l'économie d'actions de l'ensemble de règles (ce que tu peux faire à chaque tour) et dans ses réserves (des stocks comme les emplacements de sorts).
-- **Le panneau en dessous** affiche l'ordre des tours, le round, les états de chacun sous les noms de l'ensemble de règles et ce qui reste de chaque budget.
+- **Le panneau en dessous** (à côté du plateau sur un champ de bataille, ou dans les onglets **Actions** et **Ordre des tours** sur un téléphone) affiche l'ordre des tours, le round, les états de chacun sous les noms de l'ensemble de règles et ce qui reste de chaque budget.
 - **Le journal** affiche le vrai calcul, par exemple "Juno attacks Rust jackal with Road axe: 8 (5 + 3) + 3 = 11 against Guard 6, a hit."
 
 Marinara enregistre chaque action sur la fiche du personnage dès qu'elle a lieu. Tu ne perds rien si tu fermes l'onglet en plein combat, et après le combat, le GM est informé que les valeurs numériques sont définitives.
 
-Pour examiner une action sans l'utiliser, passe le pointeur dessus ou appuie sur <kbd>Tab</kbd> pour lui donner le focus. Sur téléphone, touche **Inspect action** à côté. Les détails montrent la description et les effets possibles fournis par l'ensemble de règles. Appuie sur <kbd>Esc</kbd> ou touche à l'extérieur pour les fermer.
+Pour consulter une action sans l'exécuter, survole-la avec la souris ou utilise la touche <kbd>Tab</kbd> pour placer le focus dessus. Sur ton téléphone, touche **Inspect action** (examiner l'action) à côté de l'action. Tu verras la description et les effets possibles prévus par l'ensemble de règles. Appuie sur <kbd>Esc</kbd> ou touche l'écran en dehors de l'encadré pour le fermer.
 
 ## Jouer ton tour
 
@@ -24,7 +24,7 @@ Pour examiner une action sans l'utiliser, passe le pointeur dessus ou appuie sur
 2. Choisis une attaque ou une capacité dans le menu.
 3. Si elle a besoin d'une cible, choisis-en une dans la liste. Sur un champ de bataille, tu peux aussi cliquer sur une cible sur le plateau.
 4. Lis la ligne du journal pour voir ce qui s'est passé.
-5. Quand il ne reste rien à faire, ou si tu veux passer ton tour, choisis **Passer**.
+5. Quand il ne reste rien à faire, ou si tu veux passer ton tour, choisis **Terminer le tour**.
 
 Si tu ne peux pas agir, une action peut manquer volontairement dans le menu. Vérifie ces points :
 
@@ -68,7 +68,7 @@ Certains ensembles de règles comptent l'agonie comme un seul nombre qui monte e
 - **Être blessé à terre.** Chaque coup relève le compteur du montant défini par l'ensemble de règles, et un coup critique peut le relever davantage.
 - **Atteindre 0.** Si le compteur tombe à 0, le personnage cesse de mourir et meurtri monte de 1, mais il reste à terre à 0 point de vie et ne fait plus de tests. Un allié peut encore le soigner, et un nouveau coup fait recommencer l'agonie.
 - **Être soigné.** Des soins au-dessus de 0 point de vie réveillent le personnage, qui agit à son prochain tour. S'il était encore en agonie, elle prend fin et meurtri monte de 1, à moins que l'ensemble de règles ne dise que ce genre de soins ne le fait pas monter. Un personnage déjà stable garde la valeur de meurtri reçue quand le compteur a atteint 0.
-- **Mourir.** Quand le compteur atteint la limite de l'ensemble de règles, le personnage meurt. Le compteur de condamnation abaisse cette limite.
+- **Mourir.** Quand le compteur atteint la limite de l'ensemble de règles, le personnage est mort. Condamné abaisse cette limite.
 - **Échapper à la mort.** Un ensemble de règles peut laisser des points, comme des points de héros, sauver un personnage. Marinara les dépense alors tous de lui-même au moment où le personnage devrait mourir, sans te le demander d'abord. Le personnage cesse d'être en agonie et reste stable à 0 point de vie, et meurtri ne monte pas. Le journal dit ce qui a été dépensé. Sans points, le personnage meurt. Les points n'aident pas quand condamné abaisse la limite jusqu'à la valeur actuelle du personnage, ni contre un effet qui tue net.
 - **Premiers secours.** Un ensemble de règles peut proposer une action de premiers secours à quelqu'un qui se trouve juste à côté d'un personnage en agonie. Plus ce personnage est proche de la mort, plus le nombre à atteindre est élevé. Une réussite stabilise le personnage en agonie, et un échec critique peut le rapprocher d'un cran de la mort.
 - **Plus personne debout.** Le combat est perdu quand plus personne dans ton équipe n'est debout, même si quelqu'un est encore en agonie. Il continue seulement si un personnage en agonie régénère de la santé et que cela peut le remettre debout.
@@ -93,16 +93,16 @@ Un ensemble de règles qui lance des dés à symboles narratifs, comme un systè
 
 ## Confrontations
 
-Un ensemble de règles peut permettre à n'importe qui dans un combat de lancer une confrontation : un jet contre un adversaire. Tu peux saisir quelqu'un, le renverser ou le repousser, ou te libérer d'une prise. Dans la plupart des confrontations, les deux camps lancent les dés et ajoutent leur propre nombre, et le total le plus élevé l'emporte. Dans d'autres, toi seul lances les dés, contre un nombre fixe ou tiré de la sauvegarde ou de la compétence de ton adversaire. Le menu affiche tes chances de gagner avant que tu choisisses.
+Un ensemble de règles peut permettre à n'importe qui dans un combat de lancer une confrontation : un jet contre un adversaire. Tu peux saisir quelqu'un, le renverser ou le repousser, ou te libérer d'une prise. Dans la plupart des confrontations, les deux camps lancent les dés et ajoutent leur propre nombre, et le total le plus élevé l'emporte. Dans d'autres, toi seul lances, contre un nombre fixe ou un nombre tiré de la propre sauvegarde ou compétence de ton adversaire. Le menu affiche tes chances de gagner avant que tu choisisses.
 
 - Réussir une saisie immobilise ton adversaire jusqu'à ce qu'il se libère ou que tu tombes. Échouer n'a généralement aucun effet.
-- Dans un ensemble de règles avec des réussites et des échecs critiques, une confrontation peut avoir plus d'effet sur une réussite critique. Un échec critique peut aussi te coûter, par exemple en te renversant.
+- Dans un ensemble de règles avec des réussites et des échecs critiques, une confrontation peut faire plus sur une réussite critique. Un échec critique peut aussi te coûter quelque chose, par exemple en te renversant.
 - Se libérer n'apparaît dans le menu que tant que quelque chose te retient, et seulement contre celui qui te retient.
 - Une poussée ne déplace la cible que sur un champ de bataille, et la cible s'arrête aux murs et à quiconque se trouve sur le chemin.
 
 ## Répondre à l'action de quelqu'un d'autre
 
-Certaines capacités sont des réactions : tu les utilises en réponse à l'action d'un autre combattant plutôt que pendant ton propre tour. Le combat se met en pause et le menu propose ta réaction à côté de **Passer** quand :
+Certaines capacités sont des réactions : tu les utilises en réponse à l'action d'un autre combattant plutôt que pendant ton propre tour. Le combat se met en pause et le menu propose ta réaction à côté de **Ne pas réagir** quand :
 
 - un adversaire s'apprête à utiliser quelque chose,
 - quelque chose te vise,
@@ -117,7 +117,7 @@ Les adversaires peuvent aussi réagir, par exemple avec une parade. Un contre pe
 
 ## Sur un champ de bataille
 
-Un ensemble de règles peut définir la distance que couvre une case du champ de bataille, en pieds, en pas ou dans sa propre unité. S'il le fait et que le réglage **Préférence de combat** de ta partie est sur **Tactique**, le combat se déroule sur un champ de bataille : les mêmes plateaux générés, terrains et déploiements que les [batailles Tactical](combat.md#tactical-battles-and-terrain) propres à Marinara. Un ensemble de règles sans distance, ou une partie réglée sur **Turn-Based**, combat sans positions, et chacun peut cibler n'importe qui.
+Un ensemble de règles peut définir la distance que couvre une case du champ de bataille, en pieds, en pas ou dans sa propre unité. S'il le fait et que le réglage **Préférence de combat** de ta partie est sur **Tactique**, le combat se déroule sur un champ de bataille : les mêmes plateaux générés, terrains et déploiements que les [batailles Tactical](combat.md#tactical-battles-and-terrain) propres à Marinara. Un ensemble de règles sans distance, ou une partie réglée sur **Turn-based**, combat sans positions, et chacun peut cibler n'importe qui.
 
 Sur le champ de bataille, les nombres de l'ensemble de règles déterminent tout :
 
@@ -140,11 +140,11 @@ Tu peux dépenser ton déplacement avant et après une action. Le menu revient a
 
 Certains ensembles de règles font payer une action pour marcher. Ton tour commence alors sans déplacement, et chaque case indique ce qu'elle coûte, comme "1 action". Un seul **Se déplacer** peut te donner plusieurs fois la distance que ta vitesse te permet de parcourir, et le journal dit combien d'actions il a dépensées. La distance que tu as achetée sans l'utiliser est perdue quand tu fais autre chose qui coûte l'une de ces actions : utilise donc la distance achetée avant de frapper, ou marche en dernier.
 
-Un ensemble de règles peut exploiter davantage le champ de bataille : un couvert gradué jusqu'au couvert aux trois quarts, des hauteurs qui modifient les attaques et les chutes, des créatures qui volent, nagent, grimpent ou creusent, **Hide** (se cacher) et **Search** (fouiller) dans le menu, et une pause qui demande à un adversaire s'il veut frapper quand quelqu'un se dégage de lui. Ce qu'un combat utilise parmi ces éléments dépend de l'ensemble de règles. Un ensemble de règles peut aussi permettre à une créature de se faufiler dans un espace plus petit, de monter une monture ou de traîner quelqu'un qu'elle tient. Le vol au-dessus des obstacles n'est pas encore implémenté : une créature volante se déplace comme n'importe qui d'autre.
+Un ensemble de règles peut exploiter davantage le champ de bataille : un couvert gradué jusqu'au couvert aux trois quarts, des hauteurs qui modifient les attaques et les chutes, des créatures qui volent, nagent, grimpent ou creusent, **Hide** (se cacher) et **Search** (fouiller) dans le menu, et une pause qui demande à un adversaire s'il veut frapper quand quelqu'un se dégage de lui. Ce qu'un combat utilise parmi ces éléments dépend de l'ensemble de règles. Un ensemble de règles peut aussi permettre à une créature de se faufiler dans un espace plus petit, de monter une monture ou de traîner quelqu'un qu'elle tient. Une créature volante traverse l'eau et franchit les dénivelés de toute hauteur, mais pas un mur.
 
 ## Guides associés
 
-- [Game Mode : jouer avec un ensemble de règles](rulesets.md)
-- [Game Mode : le combat](combat.md)
-- [Game Mode : jets de dés et jets de compétence](dice-and-skill-checks.md)
-- [Écrire des ensembles de règles Game Mode](../extending/writing-rulesets.md)
+- [Game mode : jouer avec un ensemble de règles](rulesets.md)
+- [Game mode : le combat](combat.md)
+- [Game mode : les dés et les tests de compétence](dice-and-skill-checks.md)
+- [Écrire des ensembles de règles de Game mode](../extending/writing-rulesets.md)

@@ -31,12 +31,12 @@ iPhoneとiPad用のMarinara Engineアプリは、そのデバイスだけでMari
 
 次にアプリを開いたときは、Marinaraが自動的に起動します。
 
-チャットとキャラクターは、iPhoneの中に残ります。このMarinaraを開けるのは、このアプリだけです。Safariやほかのアプリ、ほかのデバイスからは開けません。
+チャットとキャラクターは、iPhoneに保存されます。このMarinaraを開けるのは、このアプリだけです。Safariやほかのアプリ、ほかのデバイスからは開けません。
 
 うまくいかなかった場合:
 
 - **Start Marinara Engineボタンがない。** iOSが古すぎます。iPhoneの設定の**General → Software Update**(一般 → ソフトウェアアップデート)でアップデートしてから、もう一度Marinara Engineを開きます。
-- **This is taking longer than usual.** と表示される。通常より時間がかかっています。そのまま待つか、**Try again**(もう一度試す)をタップします。
+- **This is taking longer than usual.**と表示される。通常より時間がかかっています。そのまま待つか、**Try again**(もう一度試す)をタップします。
 
 そのほかのメッセージについては、[iPhoneとiPadのアプリの問題](../TROUBLESHOOTING.md#iphone-and-ipad-app-problems)を参照してください。
 
@@ -59,8 +59,8 @@ Marinaraの手前にある[ログイン用プロキシ](../REMOTE_ACCESS.md#logi
 
 うまくいかなかった場合:
 
-- **This phone does not let the app reach your network.** と表示される。iPhoneがアプリのネットワーク接続を許可していません。iPhoneの設定で**Privacy & Security → Local Network**(プライバシーとセキュリティ → ローカルネットワーク)を開き、Marinara Engineをオンにします。それからアプリで**Try again**(もう一度試す)をタップします。iPhone自体で動くMarinaraも、自宅のネットワーク上のモデルを使うには同じ許可が必要です。
-- **This phone keeps the app off the camera.** と表示される。アプリにカメラの使用が許可されていません。**Open the app's settings**(アプリの設定を開く)をタップしてカメラをオンにするか、アドレスを入力します。アプリがカメラの許可を求めるのは、**Scan**をタップしたときだけです。
+- **This phone does not let the app reach your network.**と表示される。iPhoneがアプリのネットワーク接続を許可していません。iPhoneの設定で**Privacy & Security → Local Network**(プライバシーとセキュリティ → ローカルネットワーク)を開き、Marinara Engineをオンにします。それからアプリで**Try again**(もう一度試す)をタップします。iPhone自体で動くMarinaraも、自宅のネットワーク上のモデルを使うには同じ許可が必要です。
+- **This phone keeps the app off the camera.**と表示される。アプリにカメラの使用が許可されていません。**Open the app's settings**(アプリの設定を開く)をタップしてカメラをオンにするか、アドレスを入力します。アプリがカメラの許可を求めるのは、**Scan**をタップしたときだけです。
 
 <a id="switch-between-your-iphone-and-another-device"></a>
 
@@ -78,7 +78,7 @@ iPhone自体でMarinaraを動かす場合、使えないものがあります。
 | --- | --- |
 | **Built-in model**(内蔵モデル)、ローカルの音声認識、内蔵の声 | サービスのアカウントを使います。 |
 | Claude、ChatGPT、Grokのサブスクリプション | APIキーを使います。サブスクリプションには、コンピューターで動くプログラムが必要です。 |
-| Calls、Noodle、Slurpなど、スマートフォン版のないエージェント | **ライブラリー → エージェント**で探します。スマートフォン版がないエージェントには**No phone version yet**と表示されます。 |
+| Calls、Noodle、Slurpなど、スマートフォン版のないエージェント | **Agent organizer**(エージェント管理)で確認します。スマートフォン版がないエージェントには**No phone version yet**と表示されます。 |
 | Marinaraの中でのキャラクターカードやロアブックのダウンロード | Safariでファイルをダウンロードしてから、[インポート](../characters/import-export.md#importing-a-character)します。 |
 | スプライトの作成、背景の除去、画像の編集 | コンピューターで行います。 |
 | SillyTavernのフォルダー全体のインポート | キャラクター、チャット、プリセット、ロアブックを1つずつインポートします。 |
@@ -86,13 +86,13 @@ iPhone自体でMarinaraを動かす場合、使えないものがあります。
 | 他の人が作った拡張機能 | コンピューターのMarinaraを使います。iPhoneでProfessor Mariが書いてくれた拡張機能は動きます。 |
 | マルチプレイヤー、GIFの検索、別ウィンドウでの表示、サーバーの設定を書く`.env`ファイル | コンピューターのMarinaraを使います。 |
 
-スクリプトを実行するカスタムツールはiPhoneでも動きますが、最初はオフになっています。**設定 → 詳細設定 → カスタムスクリプトツール**で**カスタムスクリプトツールを実行**をオンにします。
+スクリプトを実行するカスタムツールはiPhoneでも使えますが、最初はオフになっています。**Settings → Advanced → Custom script tools**(設定 → 詳細設定 → カスタムのスクリプトツール)で**Run custom script tools**(カスタムのスクリプトツールを実行)をオンにします。
 
 アプリで別のデバイスのMarinaraを開いている場合は、そのデバイスが処理を行います。このとき使えないのは、別ウィンドウでの表示だけです。
 
-iPhone自体でMarinaraを動かしているときは、**設定 → 詳細設定 → バックグラウンドリクエスト**でバックグラウンドの2つのダウンロードをオフにできます。**Marinaraのお知らせ**は、セキュリティの問題などについての[開発チームからの警告](../CONFIGURATION.md#marinara-notices)を1時間ごとにダウンロードします。**バックグラウンドでのモデル一覧の更新**は、[オンラインサービスのモデル一覧](../CONFIGURATION.md#background-model-list-refresh)を1日1回ダウンロードします。2つ目をオンまたはオフにしたら、アプリを閉じて開き直してください。
+iPhone自体でMarinaraを動かしている場合は、**Settings → Advanced → Background requests**(設定 → 詳細設定 → バックグラウンドのリクエスト)で、バックグラウンドで行われる2つのダウンロードをオフにできます。**Marinara notices**(Marinaraのお知らせ)は、セキュリティ上の問題などを伝える[メンテナーからの警告](../CONFIGURATION.md#marinara-notices)を1時間ごとにダウンロードします。**Background model list refresh**(モデル一覧のバックグラウンド更新)は、[オンラインサービスのモデル一覧](../CONFIGURATION.md#background-model-list-refresh)を1日1回ダウンロードします。2つ目のオンとオフを切り替えたら、アプリを閉じてもう一度開いてください。
 
-iPhone自体でMarinaraを動かしているときは、AIサービスごとに、チャットが送られる前に一度だけ確認されます。質問は**Send your chats to …?** で、サービスの名前が入ります。同意するには**許可**をタップします。**今はしない**をタップすると、そのサービスには何も送られません。答えを変えるには、**接続**を開き、アカウントの **⋯** をタップして**Edit account**を選び、**このスマホが送信するもの**を確認します。自宅のネットワーク上のモデルについては、質問は出ません。Google翻訳とDeepLについても、最初にメッセージを翻訳するときに同じ質問が表示されます。この答えは、**チャット設定**の**翻訳**で変更します。
+iPhone自体でMarinaraを動かしている場合は、チャットがAIサービスに送られる前に、サービスごとに1回だけ確認があります。表示される質問は、たとえばサービス名の入った**Send your chats to …?**(チャットを…に送りますか?)です。同意する場合は**Allow**(許可)をタップします。**Not now**(今はしない)をタップすると、そのサービスには何も送られません。答えを変えるには、**Connections**(接続)を開き、アカウントの**⋯**をタップし、**Edit account**(アカウントの編集)を選んで、**What this phone sends**(このスマートフォンが送るもの)を見てください。自宅のネットワーク上のモデルについては、質問は出ません。Google TranslateやDeepLで初めてメッセージを翻訳するときにも、同じ質問が表示されます。その答えは、**Chat settings**(チャット設定)の**Translation**(翻訳)で変えられます。[Discordミラー](../integrations/discord-mirror.md)やカスタムツールのWebhookなど、自分で設定したほかのサービスについては、質問は表示されません。
 
 ### YouTubeの音楽を流す
 
@@ -102,7 +102,7 @@ YouTubeのCookieはiPhoneに保存されません。音楽を止めたとき、�
 
 ### アプリのアイコンを変える
 
-この設定にはiOS 16.4またはiPadOS 16.4以降が必要です。**設定 → 外観 → テーマ**を開き、**アプリのアイコン**から1つ選びます。ホーム画面のアイコンがすぐに変わり、変更したことを知らせるメッセージがiOSに表示されます。[App icon](../appearance/appearance-settings.md#app-icon)を参照してください。
+この設定にはiOS 16.4またはiPadOS 16.4以降が必要です。**Settings → Appearance → App style**を開き、**App icon**(アプリのアイコン)で1つ選びます。ホーム画面のアイコンがすぐに変わり、変更したことを知らせるメッセージがiOSに表示されます。[App icon](../appearance/appearance-settings.md#app-icon)を参照してください。
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -118,7 +118,7 @@ iOSまたは自分がこの作業を止めると、返信も止まります。�
 返信ができたときに通知を受け取るには、次のようにします。
 
 1. **Settings → General → Notifications**を開きます。
-2. **System notifications**の**このアプリ**の列で、**Generation completions**をオンにします。アプリからの通知を許可するかどうかをiOSが確認します。
+2. **System notifications**(システム通知)の**This app**(このアプリ)の列で、**Generation completions**(生成完了)をオンにします。アプリからの通知を許可するかどうかをiOSが確認します。
 3. **Allow**(許可)をタップします。
 
 通知には、誰が書いたかと「Open Marinara to read it.」が表示されます。タップするとアプリが開きます。通知を許可しなかった場合も、iPhoneの設定の**Notifications**(通知)で、Marinara Engineの通知をあとから許可できます。
@@ -135,6 +135,25 @@ iOSまたは自分がこの作業を止めると、返信も止まります。�
 
 アプリで別のデバイスのMarinaraを開いている場合は、そのデバイスのMarinaraもアップデートします。[Marinara Engineのアップデート](../UPGRADING.md)を参照してください。
 
+<a id="try-a-pre-release-version"></a>
+
+## プレリリース版を試す
+
+リリースチャンネルとは、アプリが動かすMarinaraのバージョンのことです。App Storeのアプリは、Appleの承認後、**Latest Stable**に従います。iPhoneでは、ほかのチャンネルはTestFlightのビルドとして配信されます。App Storeのアプリは、自分の新しいバージョンをダウンロードできないためです。TestFlightは、App Storeに出る前のアプリをテストするためのAppleのアプリです。
+
+| チャンネル | 内容 | 参加 |
+| --- | --- | --- |
+| **Staging/UAT** | テスト中の次のリリース | [TestFlightのStaging/UAT](https://testflight.apple.com/join/j5NWcw7e) |
+| **ui/kolacheee** | レイアウトとデザインが異なるバージョン。毎日**Staging/UAT**の変更を取り込み、独自の変更もあります。 | [TestFlightのui/kolacheee](https://testflight.apple.com/join/dQFpkG5g) |
+
+1. App Storeから**TestFlight**をインストールします。
+2. iPhoneで使いたいチャンネルのリンクを開き、**Accept**(承認)をタップします。
+3. TestFlightで**Install**(インストール)をタップします。TestFlightのビルドが今のアプリと置き換わり、データはそのまま残ります。
+
+参加するチャンネルは1つだけにしてください。2つに参加すると、TestFlightはどちらか新しいほうのビルドをインストールします。使っているチャンネルを確認するには、**Settings → Advanced → App Version**(設定 → 詳細 → サーバーと更新)を開き、**Release Channel**(リリースチャンネル)を探します。**Latest Stable**に戻すには、App Storeに公開されたらそこからMarinara Engineをインストールしてください。
+
+> **Warning:** チャンネルによっては、App Store版では開けない新しい保存形式でデータが保存されます。参加する前に[データのコピーを取っておいてください](#keep-a-copy-of-your-data)。
+
 <a id="keep-a-copy-of-your-data"></a>
 
 ## データのコピーを取っておく
@@ -143,7 +162,7 @@ iOSまたは自分がこの作業を止めると、返信も止まります。�
 
 iPhone自体のバックアップには、iCloudでもコンピューターでも、このデータが含まれます。自分で開いたり移したりできるコピーを取っておくには、次のようにします。
 
-1. **設定 → データ → バックアップと復元**を開きます。
+1. **Settings → Data → Backup & restore**(設定 → データ → バックアップと復元)を開きます。
 2. **Download backup**(バックアップのダウンロード)をタップします。ZIPファイルができると、保存する場所をiOSが確認します。
 3. 「ファイル」のフォルダー(たとえばiCloud Drive)を選び、ファイルを保存します。キャンセルすると、何も保存されません。
 
@@ -153,10 +172,10 @@ iPhone自体のバックアップには、iCloudでもコンピューターで�
 
 ### 新しいiPhoneに移行する
 
-iPhoneからiPhoneへの転送と、iPhone全体のバックアップでも、データを移せます。先に**バックアップをダウンロード**でバックアップを作り、新しいiPhoneでチャットを確認できるまで古いiPhoneを手元に残してください。新しいiPhoneでは、次の2つに対応が必要になることがあります。
+iPhoneからiPhoneへの転送と、iPhone全体のバックアップでも、データを移せます。先に**Download backup**でバックアップを作成し、新しいiPhoneでチャットを確認できるまで、古いiPhoneを残しておいてください。新しいiPhoneでは、次の2つに対応が必要になることがあります。
 
 - **APIキー。** iPhoneからiPhoneへの転送と、コンピューターに作成した暗号化バックアップでは一緒に移ります。iCloudバックアップの場合は、そのバックアップを作成したiPhoneにしか戻りません。別のiPhoneでは、Marinaraに**Some API keys are needed again**(もう一度必要なAPIキーがあります)とアカウントの名前が表示されます。
-- **エージェント.** **ライブラリー → エージェント**に「Not downloaded on this device. Get it again to use it.」と表示されます。もう一度ダウンロードしてください。エージェントのデータは残っています。
+- **エージェント。** **Agent organizer**(エージェント管理)に「Not downloaded on this device. Get it again to use it.」(このデバイスでダウンロードされていません。使うにはもう一度入手してください)と表示されます。もう一度ダウンロードしてください。エージェントのデータは残っています。
 
 <a id="move-your-data-over-from-another-marinara"></a>
 
@@ -168,9 +187,9 @@ iPhoneからiPhoneへの転送と、iPhone全体のバックアップでも、�
 
 始める前に、iPhoneの空き容量を増やしておきます。インポートには、バックアップファイル自体よりも多くの空き容量が必要です。
 
-1. Marinaraを動かしているデバイスで、返信と画像の生成が終わるまで待ちます。次に**設定 → データ → バックアップと復元**を開き、**バックアップをダウンロード**をクリックします。`marinara-backup-`のあとに日付が続く名前のファイルができます。それ以外のデバイスでは、Marinaraが先に管理者用のシークレットを求めます。[Marinaraのバックアップと復元](../data/backup-and-restore.md)を参照してください。
+1. Marinaraを動かしているデバイスで、返信と画像の生成が終わるまで待ちます。それから**Settings → Data → Backup & restore**を開き、**Download backup**をクリックします。`marinara-backup-`のあとに日付が続く名前のファイルができます。それ以外のデバイスでは、Marinaraが先に管理者用のシークレットを求めます。[Marinaraのバックアップと復元](../data/backup-and-restore.md)を参照してください。
 2. iPhoneの「ファイル」アプリに表示される場所(たとえばiCloud Drive)に、そのファイルを置きます。
-3. アプリを開き、**Start Marinara Engine**をタップします。**設定 → データ → バックアップと復元**を開き、**プロファイルをインポート(JSON/ZIP)** をタップしてファイルを選びます。見つかった内容がアプリに一覧表示されます。**インポート**をタップし、**プロファイルのインポートが警告付きで完了しました**と表示されるまで待ちます。警告には、オフの状態で移されたものが示されます。
+3. アプリを開き、**Start Marinara Engine**をタップします。**Settings → Data → Backup & restore**を開き、**Import profile (JSON/ZIP)**(プロファイルをインポート)をタップしてファイルを選びます。見つかった内容がアプリに一覧表示されます。**Import**(インポート)をタップし、**Profile import complete with warnings**(プロファイルのインポートが警告付きで完了しました)と表示されるまで待ちます。警告には、オフの状態で移されたものが示されます。
 4. APIキーを入力し直し、使いたいものをオンにして、エージェントをインストールし直します。
 5. 移行元のMarinaraを削除する前に、すべて移っているか確認してください。チャットと画像を見て確かめます。次に、コンピューターでバックアップファイルを開き、中の`RESTORE.txt`を読みます。Marinaraが読み取れなかったファイルやフォルダーがある場合は、このメモの最後にその名前を示す警告があり、その部分は移っていません。足りないものがなければ、バックアップファイルを削除するか、安全な場所に移します。このファイルには、保存済みのAPIキーと、それを復号するファイルが入っていることがあります。
 
@@ -178,7 +197,7 @@ iPhoneからiPhoneへの転送と、iPhone全体のバックアップでも、�
 
 - **ZIPにアセットファイルが足りないとアプリに表示される。** **Cancel**(キャンセル)をタップして、新しいバックアップを作成します。もう一度同じファイルの名前が表示される場合は、移行元のMarinaraがそのファイルを読み取れません。そのままインポートしてください。残りは移されます。
 - **`Import failed: ENOSPC: no space left on device`と表示される。** iPhoneの空き容量がありません。空き容量を増やしてから、もう一度インポートしてください。
-- **JSONファイルが大きすぎます。** **プロファイルをエクスポート**で作ったファイルを選んでいます。代わりに**Download backup**を使ってください。
+- **JSONファイルが大きすぎると表示される。** **Export profile**(プロファイルをエクスポート)で作ったファイルを選んでいます。代わりに**Download backup**を使ってください。
 
 ### インポートされるもの
 

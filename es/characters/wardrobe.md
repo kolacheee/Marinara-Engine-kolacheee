@@ -11,18 +11,18 @@ Puedes usar un elemento sin prosa. La IA lee su descripción o, si no hay descri
 
 ## Añadir un atuendo o una transformación
 
-El **Wardrobe** (Vestuario) está debajo del campo **Appearance**, en la sección **Appearance** del Character Editor o del Persona Editor. Consulta [Crear y editar personajes](creating-and-editing-characters.md).
+El **Wardrobe** (Vestuario) está debajo del campo **Appearance**, en la sección **Appearance** del Character editor o del Persona editor. Consulta [Crear y editar personajes](creating-and-editing-characters.md).
 
-1. Haz clic en **Añadir atuendo** o **Añadir transformación**.
-2. Opcional: haz clic en su título, como **Atuendo 1**, y escribe un nombre como `Pyjamas`. Los nombres admiten hasta 60 caracteres.
-3. Opcional: escribe una **Descripción** de una línea, como `white terry bathrobe`, de hasta 120 caracteres. Aparece debajo del menú del elemento en **Chat settings → Wardrobe** (Ajustes del chat → Vestuario), y el agente Character Tracker la lee para elegir el elemento. El narrador la ve en el breve recordatorio `<current_wardrobe>` mientras se usa el elemento, o cuando una [etiqueta de palabra clave](#bring-up-an-item-with-keyword-tags) lo menciona.
+1. Haz clic en **Add outfit** (Añadir atuendo) o **Add transformation** (Añadir transformación).
+2. Opcional: haz clic en su título, como **Outfit 1** (Atuendo 1), y escribe un nombre como `Pyjamas`. Los nombres admiten hasta 60 caracteres.
+3. Opcional: escribe una **Description** (Descripción) de una línea, como `white terry bathrobe`, de hasta 120 caracteres. Aparece debajo del menú del elemento en **Chat settings → Wardrobe** (Ajustes del chat → Vestuario), y el agente Character Tracker la lee para elegir el elemento. El narrador la ve en el breve recordatorio `<current_wardrobe>` mientras se usa el elemento, o cuando una [etiqueta de palabra clave](#bring-up-an-item-with-keyword-tags) lo menciona.
 4. Describe su aspecto en la pestaña **Prose** (Prosa), o escribe unas palabras y deja que la varita lo termine. Consulta [Terminar un elemento con la varita](#finish-an-item-with-the-wand). Cambia entre **Outfit** (Atuendo) y **Transformation** (Transformación) en cualquier momento; el **?** junto al interruptor explica ambos.
-5. Opcional: abre **Etiquetas de imagen** y añade etiquetas y **Etiquetas negativas** para los prompts de imagen, como en Apariencia.
+5. Opcional: abre **Image tags** (Etiquetas de imagen) y añade etiquetas y **Negative tags** (Etiquetas negativas) para los prompts (las instrucciones enviadas a la IA) de imagen, como en Apariencia.
 6. Opcional: elige una carpeta de sprites en **Sprites**, como una carpeta `Pyjamas`. El menú enumera carpetas de expresiones y de cuerpo entero; una carpeta de caras y otra de cuerpo entero con el mismo nombre son una sola opción, y una carpeta que solo tiene un tipo lo indica, como `Beach (full-body only)`. Crea carpetas en la sección **Images** (Imágenes), en **Sprites**. Consulta [Sprites de personajes](sprites.md#folders-and-selection).
 7. Opcional: abre **Images** y haz clic en **Add image** (Añadir imagen) para añadir hasta cuatro imágenes del aspecto, cada una con un pie de imagen, o en **Generate with AI** (Generar con IA) para dibujar una. Consulta [Generar una imagen de un elemento](#generate-a-picture-of-an-item).
 8. Opcional: en **Tags** (Etiquetas), escribe etiquetas como `date, sportswear` y pulsa <kbd>Enter</kbd> o haz clic en **Add** (Añadir). La lista debajo del campo sugiere etiquetas de otros elementos de la tarjeta. Haz clic en una etiqueta para convertirla en palabra clave: brilla y muestra una llave. Consulta [Mencionar un elemento mediante etiquetas de palabras clave](#bring-up-an-item-with-keyword-tags).
 9. Opcional, solo para atuendos: haz clic en la estrella junto al botón de eliminar para convertirlo en el atuendo predeterminado de la tarjeta. Solo un atuendo puede ser el predeterminado. Si marcas otro atuendo con la estrella, ese pasa a ser el predeterminado.
-10. Haz clic en **Guardar**.
+10. Haz clic en **Save** (Guardar).
 
 Un vestuario admite hasta 100 elementos.
 
@@ -71,16 +71,16 @@ Un atuendo predeterminado funciona como un atuendo elegido: la IA lo lee despué
 
 La varita al final de la fila de **Prose** e **Image tags** de un elemento abierto reescribe ese elemento. Nunca crea uno nuevo. Crea un elemento, escribe unas notas, como el nombre `outfit a for beach` y una línea de prosa, y haz clic en la varita.
 
-- En **Prose** escribe el nombre, la **Description** y la prosa a partir de lo que ya tiene el elemento, con la **Description** y la **Appearance** de la tarjeta como referencia. Para un atuendo, la varita describe solo lo que se lleva puesto y encima. Para una transformación, describe todo el aspecto cambiado. Conserva un nombre que parece terminado, como `Beach bikini set`, y reemplaza un nombre provisional.
+- En **Prose** escribe el nombre, la **Description** y la prosa a partir de lo que ya tiene el elemento, con la tarjeta como referencia. También lee los nombres y las descripciones de tus otros elementos, para no repetir ninguno. Para un atuendo, la varita describe solo lo que se lleva puesto y encima. Para una transformación, describe todo el aspecto cambiado. Conserva un nombre que parece terminado, como `Beach bikini set`, y reemplaza un nombre provisional.
 - En **Image tags** escribe las etiquetas del elemento: etiquetas de ropa para un atuendo, porque las etiquetas de la propia tarjeta ya cubren el cuerpo, y el aspecto completo para una transformación, cuyas etiquetas reemplazan las de la tarjeta. Las etiquetas existentes que no provienen del texto del elemento, como un activador de LoRA, se mantienen al principio, y las **Negative tags** no se tocan.
 
-Usa la misma conexión que la varita de la tarjeta (consulta [Escribir un campo de la tarjeta con la varita](creating-and-editing-characters.md#write-a-card-field-with-the-wand)) y cambia solo tu borrador sin guardar. Si editas esos campos mientras trabaja, o cambias de tarjeta, el resultado tardío no sobrescribe tu trabajo.
+Usa la misma conexión que la varita de la tarjeta (consulta [Escribir un campo de la tarjeta con la varita](creating-and-editing-characters.md#write-a-card-field-with-the-wand)) y cambia solo tu borrador sin guardar. Para recuperar el elemento tal como estaba, haz clic en **Undo** (Deshacer) en el mensaje que aparece cuando termina. Si editas esos campos mientras trabaja, o cambias de tarjeta, el resultado tardío no sobrescribe tu trabajo.
 
 <a id="generate-a-picture-of-an-item"></a>
 
 ## Generar una imagen de un elemento
 
-En **Images** de un elemento, haz clic en **Generate with AI**. Se abre el generador del avatar, configurado para dibujar al personaje de pies a cabeza, de modo que se vea todo el atuendo. Su prompt se rellena como lo enviaría un chat que usara solo ese elemento: **Apariencia** seguida del atuendo, o solo la transformación, como etiquetas de imagen cuando la tarjeta las usa, con sus etiquetas negativas. El avatar y la [hoja del personaje](sprites.md#character-sheet) de la tarjeta se ofrecen como referencia del aspecto. Haz clic en **Add to Pictures** (Añadir a Imágenes) para añadir el resultado a las imágenes del elemento, donde puedes ponerle una leyenda o marcar **Avatar mientras se usa**.
+En **Images** de un elemento, haz clic en **Generate with AI**. Se abre el generador del avatar, configurado para dibujar al personaje de pies a cabeza, de modo que se vea todo el atuendo. Su prompt se rellena como lo enviaría un chat que usara solo ese elemento: **Appearance** seguida del atuendo, o solo la transformación, como etiquetas de imagen cuando la tarjeta las usa, con sus etiquetas negativas. El avatar y la [hoja del personaje](sprites.md#character-sheet) de la tarjeta se ofrecen como referencia del aspecto. Haz clic en **Add to pictures** (Añadir a Imágenes) para añadir el resultado a las imágenes del elemento, donde puedes ponerle un pie de imagen o marcar **Avatar while worn** (Avatar mientras se lleva puesto).
 
 ## Usar una imagen como avatar mientras se lleva puesto
 
@@ -91,10 +91,10 @@ En **Images** de un elemento, haz clic en **Generate with AI**. Se abre el gener
 En un chat donde se use el elemento, esa imagen reemplaza el avatar del personaje o de la persona. Aparece junto a los mensajes (también los anteriores), en la cabecera del chat y en los retratos del tracker. La tarjeta conserva su propio avatar: la biblioteca muestra el normal, y cualquier otro chat usa sus propias elecciones de vestuario.
 
 - La transformación que se esté usando tiene prioridad sobre el atuendo. El chat muestra la imagen marcada de la transformación, o el avatar normal si no tiene ninguna, incluso si el atuendo tiene una imagen marcada.
-- Los sprites de expresión siguen teniendo prioridad donde reemplazan avatares (**Expression avatars** (Avatares de expresión), **Use expression sprites for tracker portraits** (Usar sprites de expresión en los retratos de los trackers)). También un retrato de escena establecido en el tracker.
+- Los sprites de expresión siguen teniendo prioridad donde reemplazan avatares (**Expression avatars** (Avatares de expresión), **Use expression sprites for tracker portraits** (Usar sprites de expresión en los retratos de los trackers)). Lo mismo ocurre con un retrato de escena establecido en el tracker.
 - La lista de chats y las notificaciones conservan el avatar normal.
 
-Cada imagen también tiene **Reference for image generation** (Referencia para la generación de imágenes), activado de forma predeterminada. Desmárcalo en una imagen que solo deba ser el avatar: así nunca se envía a la generación de imágenes. Ambas opciones son independientes, de modo que un retrato limpio puede ser el avatar mientras una hoja de personaje con varias vistas es la referencia. En una transformación, su primera imagen que sea una referencia es la que reemplaza al avatar o a Character Sheet en la generación de imágenes.
+Cada imagen también tiene **Reference for image generation** (Referencia para la generación de imágenes), activado de forma predeterminada. Desmárcalo en una imagen que solo deba ser el avatar: así nunca se envía a la generación de imágenes. Ambas opciones son independientes, de modo que un retrato limpio puede ser el avatar mientras una hoja de personaje con varias vistas es la referencia. En una transformación, su primera imagen que sea una referencia es la que reemplaza al avatar o a Character sheet en la generación de imágenes.
 
 <a id="bring-up-an-item-with-keyword-tags"></a>
 
@@ -108,10 +108,10 @@ Las etiquetas que no son palabras clave solo identifican elementos para ti y par
 
 ## Importar o exportar un vestuario
 
-Abre el menú **⋯** junto al encabezado **Vestuario**.
+Haz clic en **Import / Export** (Importar / Exportar) en **Wardrobe** para abrir **Import / Export wardrobe** (Importar / Exportar vestuario).
 
-- **Export JSON** (Exportar JSON) descarga los atuendos y las transformaciones de la tarjeta como un único archivo JSON. **Exportar JSON con N imágenes** (N es la cantidad de imágenes) también incluye en el archivo las imágenes de referencia y de avatar, lo que lo hace más grande.
-- **Importar archivo JSON…** carga elementos de una exportación de vestuario de Marinara, un vestuario de Slurp, un JSON de tarjeta de personaje o una lista de atuendos. **Pegar JSON…** toma el mismo texto del portapapeles. En ambos casos, se abre una lista en la propia sección **Vestuario**: marca los elementos que quieras y añádelos.
+- **Export JSON** (Exportar JSON) descarga los atuendos y las transformaciones de la tarjeta como un único archivo JSON. Marca **Include N pictures** (Incluir N imágenes) (N es la cantidad de imágenes) para incluir las imágenes de referencia y de avatar en el archivo, lo que aumenta su tamaño.
+- **Import JSON** (Importar JSON) carga elementos desde una exportación de vestuario de Marinara, un vestuario de Slurp, un JSON de tarjeta de personaje o una lista de atuendos. Suelta archivos en el cuadro, o pega JSON, y haz clic en **Preview items** (Vista previa de elementos). Marca los elementos que quieras y haz clic en **Import N items** (Importar N elementos). Activa **Replace current wardrobe** (Reemplazar el vestuario actual) para reemplazar tus elementos en lugar de añadirlos después.
 
 Los elementos que superen el límite de 100 quedan fuera. Haz clic en **Save** para conservar los elementos importados.
 
@@ -123,11 +123,11 @@ Esta sección sirve de referencia sobre lo que hace cada parte de Marinara con u
 
 En un chat donde se usa algo, el prompt termina con una breve nota `<current_wardrobe>` después del historial del chat. Da a cada transformación y atuendo en uso una línea breve con su descripción, o con el inicio de su prosa si no tiene descripción (como `Raven has taken the "Possessed" form: white hair, red glowing eyes, horns, dark aura.`), para los personajes y la persona, e indica que una forma cambia la apariencia del personaje y un atuendo reemplaza su ropa. La descripción completa se mantiene en Apariencia. A continuación se enumeran los elementos mencionados por etiquetas de palabras clave. Un chat donde no se usa nada ni coincide ninguna palabra clave no recibe la nota.
 
-Para poner la nota en otro lugar en Roleplay, añade un marcador **Current Wardrobe** (Vestuario actual) a tu [preset](../prompts/presets.md) (ajuste guardado) y arrástralo allí. Oculta el marcador para omitir la nota. Los presets también pueden colocar el atuendo por separado con `{{outfit}}` y `{{personaOutfit}}`. Están vacíos cuando no se usa nada. Apariencia ya incluye el atuendo, así que la mayoría de los presets no necesitan ninguno.
+Para poner la nota en otro lugar en Roleplay, añade un marcador **Current wardrobe** (Vestuario actual) a tu [preset](../prompts/presets.md) (ajuste guardado) y arrástralo allí. Oculta el marcador para omitir la nota. Los presets también pueden colocar el atuendo por separado con `{{outfit}}` y `{{personaOutfit}}`. Están vacíos cuando no se usa nada. Apariencia ya incluye el atuendo, así que la mayoría de los presets no necesitan ninguno.
 
 ### Prompts de imagen
 
-- Cuando la tarjeta usa **Etiquetas de imagen**, las etiquetas marcadas de un atuendo van después. Si no tiene etiquetas marcadas, se añade su prosa en su lugar. Sus **Etiquetas negativas** se añaden a las de la tarjeta.
+- Cuando la tarjeta usa **Image tags**, las etiquetas marcadas de un atuendo van después. Sin etiquetas marcadas, se añade su prosa en su lugar. Sus **Negative tags** se añaden a las de la tarjeta.
 - Las etiquetas marcadas y las etiquetas negativas de una transformación reemplazan las de la tarjeta. Sin ellas, los prompts de imagen usan la prosa de la transformación, nunca las etiquetas de la tarjeta. Una transformación sin prosa ni etiquetas marcadas conserva las etiquetas de la tarjeta.
 - La descripción de la escena, incluida la línea de atuendo del agente Character Tracker, sigue teniendo prioridad sobre el vestuario.
 
@@ -148,17 +148,17 @@ En **Images → Sprites** (Imágenes → Sprites), una carpeta vinculada muestra
 
 ### Imágenes de referencia
 
-Con **Send avatar references** (Enviar referencias de avatar) activado, Illustrator, las selfies y los clips (excepto un clip que empieza desde el avatar) envían las imágenes de referencia de un atuendo en uso después del avatar o de Character Sheet. Con una transformación en uso, envían su primera imagen de referencia en lugar del avatar o de Character Sheet. Una imagen con **Reference for image generation** desactivado nunca se envía.
+Con **Send avatar references** (Enviar referencias de avatar) activado, Illustrator, las selfies y los clips (excepto un clip que empieza desde el avatar) envían las imágenes de referencia de un atuendo en uso después del avatar o de Character sheet. Con una transformación en uso, envían su primera imagen de referencia en lugar del avatar o de Character sheet. Una imagen con **Reference for image generation** desactivado nunca se envía.
 
 - Para Illustrator siguen **Reference pictures go to** (Las imágenes de referencia se envían a), así que quien escribe el prompt también puede verlas. Consulta [Illustrator](../media/illustrator-agent.md). Las selfies siempre las envían al modelo de imagen, como el avatar.
 - La imagen propia de cada personaje se envía primero. Las imágenes del atuendo usan las ranuras de referencia restantes.
-- Un servicio de imágenes que inicia la imagen desde su primera referencia, como Stability AI, recibe solo la primera imagen de referencia de una transformación.
+- Un servicio de imágenes que inicia la imagen desde su primera referencia, como Arli AI, recibe solo la primera imagen de referencia de una transformación.
 - Un clip cuyo primer fotograma es el avatar no envía imágenes de vestuario: empieza desde el avatar, o desde un sprite si no hay avatar.
 - Regenerar una imagen vuelve a enviar las mismas imágenes, si la conexión con la que regeneras las admite. Una conexión que empieza desde su primera referencia recibe solo las imágenes de transformación.
 - Las tarjetas exportadas llevan las imágenes.
 - En NovelAI V5, marca **Only the outfit** (Solo el atuendo) debajo de una imagen de atuendo cuando otra persona lleve la ropa: NovelAI toma entonces la ropa, no la cara de esa persona. Consulta [Proveedores de imágenes](../media/image-providers.md).
 
-Con **Enviar referencias de avatar** desactivado, no se envía ninguna imagen del vestuario. Una hoja del personaje con **Use as reference for illustrations** (Usar como referencia para las ilustraciones) activado sigue yendo a las ilustraciones y los selfies, excepto mientras se usa una transformación con imagen de referencia, porque la hoja mostraría un aspecto equivocado.
+Con **Send avatar references** desactivado, no se envía ninguna imagen del guardarropa. Una hoja del personaje con **Use as reference for illustrations** (Usar como referencia para las ilustraciones) activado sigue yendo a las ilustraciones y los selfies, excepto mientras se usa una transformación con imagen de referencia, porque la hoja mostraría un aspecto equivocado.
 
 ## Guías relacionadas
 

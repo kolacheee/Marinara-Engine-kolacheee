@@ -121,13 +121,13 @@ Enquanto o aplicativo roda, o ícone dele fica na área de notificação da barr
 | **Move data folder…** (mover a pasta de dados…) | Move os seus dados para outra pasta ou unidade. |
 | **Quit Marinara Engine** | Para Marinara. |
 
-Se você roda um modelo neste computador, desative **Hardware acceleration** para deixar a memória da placa de vídeo para ele. O processador passa a desenhar a janela, então o aplicativo também ativa [**Reduzir efeitos de ambiente**](../appearance/appearance-settings.md#effects). Os outros dispositivos que abrem este Marinara compartilham essa configuração.
+Se você roda um modelo neste computador, desative **Hardware acceleration** para deixar a memória da placa de vídeo para ele. O processador passa a desenhar a janela, então o aplicativo também ativa [**Reduce motion and effects**](../appearance/appearance-settings.md#other-app-style-controls) (reduzir animações e efeitos de ambiente). Os outros dispositivos que abrem este Marinara compartilham essa configuração.
 
-Para manter os efeitos, desative **Reduzir efeitos de ambiente** em **Configurações → Aparência → Efeitos**. O aplicativo só ativa essa opção de novo na próxima vez que você desativar **Hardware acceleration**. Quando você ativa **Hardware acceleration** de novo, os efeitos também voltam, a menos que você tenha mudado a configuração manualmente.
+Para manter os efeitos, desative **Reduce motion and effects** em **Settings → Appearance → App style** (Configurações → Aparência → Estilo do aplicativo). O aplicativo só ativa essa opção de novo na próxima vez que você desativar **Hardware acceleration**. Quando você ativa **Hardware acceleration** de novo, os efeitos também voltam, a menos que você tenha mudado a configuração manualmente.
 
 Se o seu ambiente gráfico do Linux não mostrar nenhum ícone, inicie o aplicativo de novo para trazer a janela de volta. Para sair, pressione <kbd>Ctrl</kbd>+<kbd>Q</kbd>.
 
-Para dar outro ícone ao app, use [**Ícone do aplicativo**](../appearance/appearance-settings.md#app-icon) em **Configurações → Aparência → Tema**. O ícone da barra de menus do macOS não muda.
+Para dar outro ícone ao aplicativo, use [**App icon**](../appearance/appearance-settings.md#app-icon) (ícone do aplicativo) em **Settings → Appearance → App style**. O ícone da barra de menus do macOS não muda.
 
 O menu e as mensagens do próprio aplicativo usam o idioma que você escolhe em **Settings → General → App behavior → Language** (Configurações → Geral → Comportamento do aplicativo → Idioma).
 
@@ -146,30 +146,34 @@ A instalação pelo arquivo `.deb` não consegue se substituir, e um AppImage em
 
 <a id="switch-to-a-pre-release-channel"></a>
 
-## Mudar para um canal de pré-lançamento
+## Trocar para um canal de pré-lançamento
 
-O aplicativo vem com **Latest Stable**, a versão lançada mais recente. Você pode mudá-lo para uma branch de pré-lançamento, como **Staging/UAT** ou **ui/kolacheee**, para experimentar recursos novos antes do lançamento. As versões de pré-lançamento podem estar inacabadas.
+O aplicativo vem com **Latest stable**, a versão publicada mais recente. Você pode trocá-lo para um branch de pré-lançamento, como **Staging/UAT**, para testar recursos novos antes de serem lançados. Versões de pré-lançamento podem estar inacabadas.
 
-1. Abra **Configurações → Avançado → Atualizações** e encontre **Canal de versões**.
-2. Escolha um canal. A linha abaixo dele diz o que é esse canal.
-3. Clique em **Trocar de canal** e depois em **Aceitar** na pergunta do aplicativo.
-4. Clique em **Reiniciar agora**, ou em **Mais tarde** para mudar na próxima vez que você abrir o aplicativo.
+1. Abra **Settings → Advanced → Server & updates** (Configurações → Avançado → Servidor e atualizações) e encontre **Release channel** (canal de versão).
+2. Escolha um canal. A linha abaixo diz o que é esse canal.
+3. Clique em **Switch channel** (trocar de canal) e depois em **Accept** (aceitar) na pergunta do aplicativo.
+4. Clique em **Restart now** (reiniciar agora), ou em **Later** (mais tarde) para trocar na próxima vez que você iniciar o aplicativo.
 
-A primeira inicialização em um canal novo leva dez minutos ou mais. O aplicativo baixa a branch do GitHub, confere cada arquivo e depois a instala e compila em uma janela que mostra o progresso. Depois disso, Marinara inicia nesse canal, e o menu do ícone da bandeja mostra **Canal:** seguido do nome dele.
+O primeiro início em um canal novo leva dez minutos ou mais. O aplicativo baixa o branch do GitHub, confere cada arquivo e depois o instala e compila em uma janela que mostra o progresso. Depois disso, o Marinara inicia nesse canal, e o menu do ícone da bandeja mostra **Channel:** (canal) seguido do nome dele.
 
-Quando um canal salva os seus dados em um formato de armazenamento mais novo que o atual, o aplicativo primeiro copia os dados para a pasta `storage-backups` dentro da sua pasta de dados e informa o local. Versões mais antigas não conseguem abrir dados em um formato mais novo, então guarde essa cópia até ter certeza de que quer ficar.
+Quando um canal salva seus dados em um formato de armazenamento mais novo do que o dos seus dados, o aplicativo primeiro copia seus dados para a pasta `storage-backups` dentro da sua pasta de dados e diz onde ela está. Versões mais antigas não conseguem abrir dados em um formato mais novo, então guarde essa cópia até ter certeza de que quer ficar.
+
+<a id="update-a-pre-release-channel"></a>
 
 ### Atualizar um canal de pré-lançamento
 
-Cada vez que inicia, o aplicativo verifica se a branch do canal tem uma versão mais nova e pergunta antes de atualizar. Ele só verifica o canal quando o próprio aplicativo está atualizado. Clique em **Atualizar** para compilar a nova versão enquanto Marinara continua rodando. Marinara reinicia quando ela estiver compilada. Com **Mais tarde**, o aplicativo pergunta de novo na próxima versão mais nova, ou quando você escolhe **Verificar atualizações agora** no menu do ícone da bandeja.
+Sempre que inicia, o aplicativo verifica se o branch do canal tem uma versão mais nova e pergunta antes de atualizar. Ele só verifica o canal quando o próprio aplicativo está atualizado. Clique em **Update** (atualizar) para compilar a versão nova enquanto o Marinara continua rodando. O Marinara reinicia quando a compilação termina. Com **Later**, o aplicativo pergunta de novo na próxima versão mais nova, ou quando você escolhe **Check for updates now** no menu do ícone da bandeja.
 
-### Voltar para Latest Stable
+<a id="go-back-to-latest-stable"></a>
 
-Escolha **Latest Stable** em **Canal de versões**, clique em **Trocar de canal** e reinicie o aplicativo. O aplicativo exclui os arquivos do canal na próxima inicialização.
+### Voltar para o Latest stable
 
-Se o canal já salvou os seus dados em um formato de armazenamento mais novo, o aplicativo se recusa a voltar, porque Latest Stable não consegue abrir esses dados. Fique no canal até Latest Stable alcançá-lo, ou restaure a cópia de `storage-backups`.
+Escolha **Latest stable** em **Release channel**, clique em **Switch channel** e reinicie o aplicativo. O aplicativo apaga os arquivos do canal no próximo início.
 
-Se a compilação de um canal falhar ou ele não iniciar, Marinara roda Latest Stable naquela vez, explica o motivo e tenta de novo na próxima inicialização. O canal e o [modo de código-fonte](#let-professor-mari-change-marinaras-own-code) não podem ficar ativados ao mesmo tempo: mudar para um canal desativa o modo de código-fonte.
+Se o canal já salvou seus dados em um formato de armazenamento mais novo, o aplicativo se recusa a voltar, porque o Latest stable não consegue abrir esses dados. Fique no canal até o Latest stable alcançá-lo, ou restaure a cópia de `storage-backups`.
+
+Se a compilação de um canal falhar ou não iniciar, o Marinara roda o Latest stable nesse início, diz o motivo e tenta de novo na próxima vez que iniciar. O canal e o [modo de código-fonte](#let-professor-mari-change-marinaras-own-code) não podem ficar ativos ao mesmo tempo: trocar para um canal desativa o modo de código-fonte.
 
 <a id="find-your-data-and-settings"></a>
 
@@ -201,9 +205,9 @@ Você pode mover os seus dados, por exemplo para uma segunda unidade.
 1. Escolha **Move data folder…** no menu do ícone da bandeja.
 2. Escolha uma pasta vazia, ou então uma unidade ou uma pasta que já tenha outros arquivos. No segundo caso, o aplicativo oferece criar ali uma pasta nova chamada `Marinara Engine Data`. Clique em **Make the folder** (criar a pasta).
 3. Confira as duas pastas e clique em **Move** (mover). Marinara para, o que interrompe qualquer resposta que ele esteja escrevendo. O aplicativo copia os seus dados, confere a cópia e inicia de novo com a pasta nova.
-4. O aplicativo pergunta **Do you want to remove the old folder?** (Quer remover a pasta antiga?) Clique em **No** (não) para mantê-la. Você pode excluí-la por conta própria mais tarde.
+4. O aplicativo pergunta **Do you want to remove the old folder?** (Quer remover a pasta antiga?) Clique em **Keep old folder** (manter a pasta antiga) para mantê-la. Você pode excluí-la por conta própria mais tarde.
 
-> **Aviso:** **Yes** (sim) exclui a pasta antiga e tudo o que há nela.
+> **Aviso:** **Remove old folder** (remover a pasta antiga) exclui essa pasta e tudo o que há nela.
 
 Se não der para mover os dados, ou se você cancelar, o aplicativo continua usando a pasta antiga.
 
@@ -224,7 +228,7 @@ O aplicativo para computador só responde ao próprio computador, a menos que a 
    HOST=0.0.0.0
    ```
 
-3. No Marinara, clique em **Reiniciar o servidor** em **Configurações → Avançado → Servidor**.
+3. No Marinara, clique em **Restart server** (reiniciar o servidor) em **Settings → Advanced → Server & updates** (Configurações → Avançado → Servidor e atualizações).
 4. Defina um login. Veja [Acesso remoto](../REMOTE_ACCESS.md#option-1-login-recommended).
 
 Depois disso, **Settings → Advanced → Access** (Configurações → Avançado → Acesso) mostra o endereço para o celular e um QR code dele. Para os próximos passos, veja [Acesso pelo celular ou tablet](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet).
@@ -236,6 +240,8 @@ Depois disso, **Settings → Advanced → Access** (Configurações → Avançad
 O modo de código-fonte é para quem quer que a [Professor Mari](../home/professor-mari.md) mude como o próprio Marinara funciona. O aplicativo passa a rodar o Marinara a partir de uma cópia do código-fonte, os arquivos com que o programa é compilado, e ela pode editar essa cópia. Você não precisa dele para mais nada. Ele fica desativado até você ativar.
 
 Antes de começar, confira se o disco onde está `desktop-settings.json` tem 4 GB livres (veja [Encontrar os seus dados e configurações](#find-your-data-and-settings)). Cerca de 2,5 GB continuam ocupados depois.
+
+<a id="turn-on-source-mode"></a>
 
 ### Ativar o modo de código-fonte
 
@@ -308,11 +314,11 @@ A cópia fica no disco com as mudanças feitas nela, e o aplicativo a usa de nov
 - **Professor Mari** não pode ler nem alterar arquivos do programa, executar comandos de shell ou instalar bibliotecas. O aplicativo não tem arquivos do programa que ela possa alterar até você ativar o [modo de código-fonte](#let-professor-mari-change-marinaras-own-code). Ela continua criando e editando personagens, personas, lorebooks e presets.
 - **Claude (Subscription)** tem um botão **Sign in** (entrar) enquanto o Claude Code, o programa por trás dele, não tem uma sessão iniciada. O botão só aparece na janela do próprio aplicativo, não em um navegador.
 - **Claude Code** não faz parte do aplicativo. Marinara usa o do seu computador quando ele é novo o bastante. Caso contrário, baixa a própria cópia na primeira vez que você testar ou usar a conta. Veja [Quando Marinara baixa o Claude Code](../connections/subscription-clis.md#when-marinara-downloads-claude-code).
-- **Em um Mac com processador Intel**, os modelos locais pequenos do Memory Recall (que traz de volta mensagens antigas), da conversão de fala em texto, das vozes e do leitor de humor dos avatares não rodam. Para os três primeiros, você pode usar a conta de um serviço.
+- **Em um Mac com processador Intel**, os modelos locais pequenos do Memory recall (que traz de volta mensagens antigas), da conversão de fala em texto, das vozes e do leitor de humor dos avatares não rodam. Para os três primeiros, você pode usar a conta de um serviço.
 - **Speech-to-text** (fala para texto), o botão de microfone nos campos de texto do chat, não funciona na janela do aplicativo. Escolha **Open in browser** no menu do ícone da bandeja e dite ali, em um navegador com suporte a isso, como o Chrome ou o Safari. Em um Mac, o aplicativo não consegue usar o microfone de jeito nenhum.
 - **O corretor ortográfico** segue o idioma do seu sistema no Windows e no Linux e funciona sem conexão com a internet em inglês, francês, alemão, hindi, coreano, polonês, português, russo e espanhol. Para qualquer outro idioma, não há corretor ortográfico no Linux, e o Windows usa o dele se tiver esse idioma instalado. O macOS usa o próprio corretor ortográfico.
 - **Clique com o botão direito** em uma palavra sublinhada para escolher uma sugestão ou **Add to dictionary** (adicionar ao dicionário). No macOS e no Windows, **Add to dictionary** também coloca a palavra no dicionário do sistema, que outros programas usam. Em qualquer campo de texto, o clique com o botão direito oferece **Cut** (recortar), **Copy** e **Paste** (colar).
-- **As atualizações** vêm do próprio aplicativo. **Configurações** tem **Canal de versões**, mas não **Aplicar a atualização**. Veja [Mudar para um canal de pré-lançamento](#switch-to-a-pre-release-channel).
+- **As atualizações** vêm do próprio aplicativo. **Settings** tem **Release channel** (canal de versão), mas não tem **Apply update** (aplicar a atualização). Veja [Trocar para um canal de pré-lançamento](#switch-to-a-pre-release-channel).
 
 ## Desinstalar o aplicativo
 
@@ -334,6 +340,6 @@ Veja [Problemas no aplicativo para computador](../TROUBLESHOOTING.md#desktop-app
 ## Guias relacionados
 
 - [Instalação do Marinara Engine](../INSTALLATION.md)
-- [Atualizando o Marinara Engine](../UPGRADING.md)
+- [Atualizando Marinara Engine](../UPGRADING.md)
 - [Acesso remoto: login e lista de IPs permitidos](../REMOTE_ACCESS.md)
 - [Onde o Marinara guarda os seus dados](../data/where-data-is-stored.md)

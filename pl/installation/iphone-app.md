@@ -31,7 +31,7 @@ W niektórych miejscach iOS prosi zamiast tego o udostępnienie aplikacji twojeg
 
 Gdy następnym razem otworzysz aplikację, Marinara uruchomi się sama.
 
-Czaty i postacie zostają na iPhonie. Tę aplikację Marinara otworzysz tylko w tej aplikacji. Nie otworzy jej Safari, inna aplikacja ani inne urządzenie.
+Czaty i postacie są zapisywane na iPhonie. Tę aplikację Marinara otworzysz tylko w tej aplikacji. Nie otworzy jej Safari, inna aplikacja ani inne urządzenie.
 
 Jeśli to nie zadziałało:
 
@@ -66,7 +66,7 @@ Jeśli to nie zadziałało:
 
 ### Przełączanie między iPhone'em a innym urządzeniem
 
-Aplikacja otwiera ostatnio używaną Marinarę. Żeby to zmienić, przejdź do **Ustawienia → Zaawansowane → Engine w tej aplikacji**. Dotknij **Connect to another device** (połączenie z innym urządzeniem), gdy Marinara działa na iPhonie, albo **Switch Engine** (zmiana urządzenia), gdy działa na innym urządzeniu. Możesz też przytrzymać ikonę aplikacji i dotknąć **Change server** (zmiana serwera).
+Aplikacja otwiera ostatnio używaną aplikację Marinara: tę na iPhonie albo tę na innym urządzeniu. Żeby się przełączyć, przejdź do **Settings → Advanced → Engine in this app** (ustawienia, zaawansowane, Marinara Engine w tej aplikacji). Dotknij **Connect to another device** (połączenie z innym urządzeniem), gdy Marinara działa na iPhonie, albo **Switch Engine** (zmiana urządzenia), gdy działa na innym urządzeniu. Możesz też przytrzymać ikonę aplikacji i dotknąć **Change server** (zmiana serwera).
 
 Czaty z iPhone'a zostają na nim, gdy korzystasz z innego urządzenia. Te dwa miejsca nie mają wspólnych czatów.
 
@@ -78,7 +78,7 @@ Gdy Marinara działa na samym iPhonie, niektóre rzeczy są niedostępne.
 | --- | --- |
 | Built-in model (model wbudowany), lokalna zamiana mowy na tekst i wbudowane głosy | Użyj konta w usłudze. |
 | Subskrypcje Claude, ChatGPT i Grok | Użyj klucza API. Subskrypcje potrzebują programu na komputerze. |
-| Agenci bez wersji na telefon, na przykład Calls, Noodle i Slurp | Zajrzyj do **Biblioteka → Agenci**. Tacy agenci mają tam oznaczenie **No phone version yet** (jeszcze bez wersji na telefon). |
+| Agenci bez wersji na telefon, na przykład Calls, Noodle i Slurp | Zajrzyj do sekcji **Agent organizer** (organizowanie agentów). Tacy agenci mają tam oznaczenie **No phone version yet** (jeszcze bez wersji na telefon). |
 | Pobieranie kart postaci i lorebooków w aplikacji Marinara | Pobierz plik w przeglądarce Safari, a potem [go zaimportuj](../characters/import-export.md#importing-a-character). |
 | Tworzenie sprite'ów, usuwanie tła i edycja obrazów | Zrób to na komputerze. |
 | Import całego folderu SillyTavern | Importuj postacie, czaty, presety i lorebooki pojedynczo. |
@@ -90,9 +90,9 @@ Własne narzędzia, które uruchamiają skrypt, działają na iPhonie, ale na po
 
 Gdy aplikacja jest połączona z innym urządzeniem, pracę wykonuje tamto urządzenie. Brakuje wtedy tylko osobnych okien.
 
-Gdy Marinara działa na samym iPhonie, możesz wyłączyć dwa pobierania w tle w **Ustawienia → Zaawansowane → Żądania w tle**. **Marinara notices** (powiadomienia Marinara) to pobieranie co godzinę [ostrzeżeń od opiekunów projektu](../CONFIGURATION.md#marinara-notices), na przykład o problemie z bezpieczeństwem. **Background model list refresh** (odświeżanie list modeli w tle) to pobieranie raz dziennie [list modeli z twoich usług online](../CONFIGURATION.md#background-model-list-refresh). Po włączeniu lub wyłączeniu tego drugiego zamknij aplikację i otwórz ją ponownie.
+Gdy Marinara działa na samym iPhonie, w **Settings → Advanced → Background requests** (ustawienia, zaawansowane, żądania w tle) możesz wyłączyć dwa rodzaje pobierania w tle. **Marinara notices** (powiadomienia Marinara) to pobieranie co godzinę [ostrzeżeń od opiekunów projektu](../CONFIGURATION.md#marinara-notices), na przykład o problemie z bezpieczeństwem. **Background model list refresh** (odświeżanie list modeli w tle) to pobieranie raz dziennie [list modeli z twoich usług online](../CONFIGURATION.md#background-model-list-refresh). Po włączeniu lub wyłączeniu tego drugiego zamknij aplikację i otwórz ją ponownie.
 
-Gdy Marinara działa na samym iPhonie, pyta raz o każdą usługę AI, zanim twoje czaty tam trafią. Pytanie brzmi **Send your chats to …?** (wysłać twoje czaty do …?) z nazwą usługi. Dotknij **Zezwól**, żeby się zgodzić. Jeśli dotkniesz **Not now** (nie teraz), nic nie zostanie tam wysłane. Aby zmienić odpowiedź, otwórz **Connections** (Połączenia), dotknij **⋯** przy koncie, wybierz **Edit account** (edycja konta) i zajrzyj do sekcji **What this phone sends** (co wysyła ten telefon). Pytanie nie pojawia się przy modelu w sieci domowej. To samo pytanie pojawia się, gdy pierwszy raz tłumaczysz wiadomość przez Google Translate lub DeepL. Tę odpowiedź zmienisz w **Ustawienia czatu**, w sekcji **Tłumaczenie**.
+Gdy Marinara działa na samym iPhonie, pyta raz o każdą usługę AI, zanim twoje czaty tam trafią. Pytanie brzmi na przykład **Send your chats to …?** (wysłać twoje czaty do …?) z nazwą usługi. Dotknij **Allow** (zezwól), jeśli się zgadzasz. Jeśli dotkniesz **Not now** (nie teraz), nic nie zostanie tam wysłane. Aby zmienić odpowiedź, otwórz **Connections** (Połączenia), dotknij **⋯** przy koncie, wybierz **Edit account** (edycja konta) i zajrzyj do sekcji **What this phone sends** (co wysyła ten telefon). Pytanie nie pojawia się przy modelu w sieci domowej. To samo pytanie pojawia się, gdy pierwszy raz tłumaczysz wiadomość przez Google Translate lub DeepL. Tę odpowiedź zmienisz w **Chat settings** (ustawienia czatu), w sekcji **Translation** (tłumaczenie). Inne usługi, które konfigurujesz samodzielnie, takie jak [kopiowanie wiadomości na Discord](../integrations/discord-mirror.md) albo webhook własnego narzędzia, nie wywołują pytania.
 
 ### Odtwarzanie muzyki z YouTube
 
@@ -102,7 +102,7 @@ Pliki cookie YouTube nie są zapisywane na iPhonie. Znikają, gdy zatrzymasz muz
 
 ### Zmiana ikony aplikacji
 
-To ustawienie wymaga systemu iOS 16.4 lub iPadOS 16.4 albo nowszego. Otwórz **Ustawienia → Wygląd → Motyw** i wybierz ikonę w sekcji **Ikona aplikacji**. Ekran początkowy pokaże ją od razu, a iOS poinformuje o zmianie w komunikacie. Zobacz [App icon](../appearance/appearance-settings.md#app-icon).
+To ustawienie wymaga systemu iOS 16.4 lub iPadOS 16.4 albo nowszego. Otwórz **Settings → Appearance → App style** i wybierz ikonę w części **App icon** (ikona aplikacji). Ekran początkowy pokaże ją od razu, a iOS poinformuje o zmianie w komunikacie. Zobacz [App icon](../appearance/appearance-settings.md#app-icon).
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -118,7 +118,7 @@ Jeśli zatrzyma to iOS albo ty, odpowiedź też się zatrzyma. To, co zostało j
 Aby dostać powiadomienie, gdy odpowiedź jest gotowa:
 
 1. Otwórz **Settings → General → Notifications**.
-2. W sekcji **System notifications** włącz **Generation completions** w kolumnie **Ta aplikacja**. iOS zapyta, czy aplikacja może wysyłać ci powiadomienia.
+2. W sekcji **System notifications** (powiadomienia systemowe) włącz **Generation completions** (zakończenie generowania) w kolumnie **This app** (ta aplikacja). iOS zapyta, czy aplikacja może wysyłać ci powiadomienia.
 3. Dotknij **Allow** (zezwól).
 
 Powiadomienie podaje, kto napisał wiadomość, i zawiera tekst "Open Marinara to read it." Dotknij go, aby otworzyć aplikację. Jeśli powiadomienia nie są dozwolone, możesz nadal zezwolić na nie dla aplikacji Marinara Engine w ustawieniach iPhone'a, w sekcji **Notifications** (Powiadomienia).
@@ -135,6 +135,25 @@ Aplikacja nie szuka nowych wersji sama. Gdy będzie w App Store, aktualizacje b�
 
 Jeśli aplikacja jest połączona z innym urządzeniem, zaktualizuj aplikację Marinara także na nim. Zobacz [Aktualizacja aplikacji Marinara Engine](../UPGRADING.md).
 
+<a id="try-a-pre-release-version"></a>
+
+## Wypróbowanie wersji przedpremierowej
+
+Kanał wydań to wersja Marinara, którą uruchamia aplikacja. Aplikacja z App Store, gdy Apple ją zatwierdzi, podąża za **Latest Stable**. Na iPhonie pozostałe kanały są dostępne jako buildy TestFlight, ponieważ aplikacja z App Store nie może pobrać nowej wersji samej siebie. TestFlight to aplikacja Apple do testowania aplikacji, zanim trafią do App Store.
+
+| Kanał | Co to jest | Dołącz |
+| --- | --- | --- |
+| **Staging/UAT** | Następne wydanie w trakcie testów | [Staging/UAT w TestFlight](https://testflight.apple.com/join/j5NWcw7e) |
+| **ui/kolacheee** | Wersja z innym układem i wyglądem. Codziennie dostaje zmiany ze **Staging/UAT** i ma też własne zmiany. | [ui/kolacheee w TestFlight](https://testflight.apple.com/join/dQFpkG5g) |
+
+1. Zainstaluj **TestFlight** z App Store.
+2. Otwórz na iPhonie link wybranego kanału i stuknij **Accept** (Akceptuj).
+3. Stuknij **Install** (Zainstaluj) w TestFlight. Build TestFlight zastępuje aplikację, którą masz, a twoje dane zostają.
+
+Dołącz tylko do jednego kanału. Przy dwóch TestFlight instaluje najnowszy build. Aby sprawdzić, którego kanału używasz, otwórz **Settings → Advanced → App Version** (Ustawienia → Zaawansowane → Serwer i aktualizacje) i znajdź **Release Channel** (kanał wydań). Aby wrócić do **Latest Stable**, zainstaluj Marinara Engine z App Store, gdy już tam będzie.
+
+> **Ostrzeżenie:** Kanał może zapisać twoje dane w nowszym formacie przechowywania, którego wersja z App Store nie potrafi otworzyć. [Zachowaj kopię swoich danych](#keep-a-copy-of-your-data), zanim dołączysz.
+
 <a id="keep-a-copy-of-your-data"></a>
 
 ## Kopia twoich danych
@@ -143,7 +162,7 @@ Dane są we własnej pamięci aplikacji. Aplikacja Pliki ich nie pokazuje, a iOS
 
 Własna kopia zapasowa iPhone'a, w iCloud lub na komputerze, obejmuje twoje dane. Żeby mieć kopię, którą możesz samodzielnie otworzyć i przenieść:
 
-1. Otwórz **Ustawienia → Dane → Kopie zapasowe i przywracanie**.
+1. Otwórz **Settings → Data → Backup & restore** (ustawienia, dane, kopia zapasowa i przywracanie).
 2. Dotknij **Download backup** (pobranie kopii zapasowej). Gdy plik ZIP jest gotowy, iOS pyta, gdzie go zapisać.
 3. Wybierz folder w aplikacji Pliki, na przykład w iCloud Drive, i zapisz plik. Jeśli anulujesz, nic nie zostanie zapisane.
 
@@ -153,10 +172,10 @@ Kopia zapasowa zawiera też klucze API, ale zaszyfrowane i bez klucza, który je
 
 ### Przejście na nowego iPhone'a
 
-Twoje dane przenosi też przesyłanie z iPhone'a na iPhone'a oraz kopia zapasowa całego iPhone'a. Najpierw zrób kopię zapasową przez **Pobierz kopię zapasową** i zachowaj starego iPhone'a, dopóki nie zobaczysz swoich czatów na nowym. Na nowym iPhonie dwie rzeczy mogą wymagać twojego działania:
+Twoje dane przenosi też przesyłanie z iPhone'a na iPhone'a oraz kopia zapasowa całego iPhone'a. Najpierw zrób kopię zapasową przez **Download backup**, a starego iPhone'a zachowaj, dopóki nie zobaczysz swoich czatów na nowym. Na nowym iPhonie dwie rzeczy mogą wymagać twojego działania:
 
 - **Klucze API.** Przechodzą przy przesyłaniu z iPhone'a na iPhone'a oraz z zaszyfrowaną kopią zapasową na komputerze. Kopia zapasowa w iCloud przywraca je tylko na iPhonie, na którym powstała. Na innym Marinara pokazuje **Some API keys are needed again** (Niektóre klucze API są znowu potrzebne) z nazwami kont.
-- **Agenci.** **Biblioteka → Agenci** pokazuje "Not downloaded on this device. Get it again to use it." Pobierz ich ponownie. Ich dane nadal tam są.
+- **Agenci.** **Agent organizer** (organizowanie agentów) pokazuje "Not downloaded on this device. Get it again to use it." (nie pobrano na to urządzenie). Pobierz ich ponownie. Ich dane nadal tam są.
 
 <a id="move-your-data-over-from-another-marinara"></a>
 
@@ -168,9 +187,9 @@ Jeśli chcesz dalej korzystać z aplikacji Marinara na komputerze lub domowym se
 
 Zanim zaczniesz, zwolnij trochę miejsca na iPhonie. Import potrzebuje więcej miejsca niż sam plik kopii zapasowej.
 
-1. Na urządzeniu, na którym działa Marinara, poczekaj, aż skończy odpowiedzi i obrazy. Potem otwórz **Ustawienia → Dane → Kopie zapasowe i przywracanie** i kliknij **Pobierz kopię zapasową**. Dostaniesz plik o nazwie `marinara-backup-` z datą. Na każdym innym urządzeniu Marinara najpierw prosi o sekret administratora. Zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](../data/backup-and-restore.md).
+1. Na urządzeniu, na którym działa Marinara, poczekaj, aż skończy odpowiedzi i obrazy. Potem otwórz **Settings → Data → Backup & restore** i kliknij **Download backup**. Dostaniesz plik o nazwie `marinara-backup-` z datą. Na każdym innym urządzeniu Marinara najpierw prosi o sekret administratora. Zobacz [Kopia zapasowa i przywracanie danych](../data/backup-and-restore.md).
 2. Umieść plik tam, gdzie pokaże go aplikacja Pliki na iPhonie, na przykład w iCloud Drive.
-3. Otwórz aplikację i dotknij **Start Marinara Engine**. Przejdź do **Settings → Data → Backup & restore**, dotknij **Import profile (JSON/ZIP)** (import profilu JSON/ZIP) i wybierz plik. Aplikacja pokaże listę tego, co znalazła. Dotknij **Import** (import) i poczekaj na komunikat **Profile import complete with warnings** (Import profilu zakończony z ostrzeżeniami). Ostrzeżenia wymieniają to, co zostało zaimportowane, ale jest wyłączone.
+3. Otwórz aplikację i dotknij **Start Marinara Engine**. Przejdź do **Settings → Data → Backup & restore**, dotknij **Import profile (JSON/ZIP)** (import profilu JSON/ZIP) i wybierz plik. Aplikacja pokaże listę tego, co znalazła. Dotknij **Dane** (import) i poczekaj na komunikat **Profile import complete with warnings** (Import profilu zakończony z ostrzeżeniami). Ostrzeżenia wymieniają to, co zostało zaimportowane, ale jest wyłączone.
 4. Wpisz ponownie klucze API, włącz to, czego chcesz używać, i zainstaluj ponownie swoich agentów.
 5. Zanim usuniesz drugą aplikację Marinara, sprawdź, czy wszystko zostało zaimportowane. Przejrzyj czaty i obrazy. Potem otwórz plik kopii zapasowej na komputerze i przeczytaj w nim `RESTORE.txt`. Jeśli Marinara nie mogła odczytać jakiegoś pliku lub folderu, notatka kończy się ostrzeżeniem z jego nazwą, a ta część nie została zaimportowana. Gdy niczego nie brakuje, usuń plik kopii zapasowej albo przenieś go w bezpieczne miejsce. Może zawierać zapisane klucze API i plik, który je odblokowuje.
 
@@ -178,7 +197,7 @@ Jeśli to nie zadziałało:
 
 - **Aplikacja informuje, że w pliku ZIP brakuje pliku zasobu.** Dotknij **Cancel** (anulowanie) i utwórz nową kopię zapasową. Jeśli aplikacja znowu wymienia ten sam plik, druga aplikacja Marinara nie potrafi go odczytać. Zaimportuj mimo to. Cała reszta zostanie zaimportowana.
 - **`Import failed: ENOSPC: no space left on device`.** iPhone jest pełny. Zwolnij trochę miejsca, a potem zaimportuj ponownie.
-- **Plik JSON jest za duży.** Wybrany plik pochodzi z **Eksportuj profil**. Użyj zamiast niego **Download backup**.
+- **Plik JSON jest za duży.** To plik z funkcji **Export profile** (eksport profilu). Użyj zamiast niej **Download backup**.
 
 ### Co jest importowane
 

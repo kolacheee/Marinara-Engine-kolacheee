@@ -1,31 +1,31 @@
 # 群聊与 Conversation 模式群聊
 
-群聊就是有两个或更多角色的 Conversation(对话模式) 或 Roleplay(角色扮演) 聊天。Game Mode(游戏模式) 则使用自己的队伍系统。
+群聊就是有两个或更多角色的 Conversation(对话模式) 或 Roleplay(角色扮演) 聊天。Game mode(游戏模式) 则使用自己的队伍系统。
 
-界面上没有单独的“群聊”按钮。聊天加进第二个角色，就成了群聊。群聊既不是 **Folder**(文件夹，保存下来、可以反复使用的角色名单)，也不是 **Chat Branch**(聊天分支，同一个聊天的另一个版本)。
+界面上没有单独的“群聊”按钮。聊天加进第二个角色，就成了群聊。群聊既不是 **Folder**(文件夹，保存下来、可以反复使用的角色名单)，也不是 **Chat branch**(聊天分支，同一个聊天的另一个版本)。
 
 ## 创建群聊
 
-1. 在想用的模式中新建聊天：点击主页上的 **Conversation** 或 **Roleplay**，或 **Chats**(聊天) 列表中的 **新建**。
-2. 设置页面会打开。在 **登场角色** 下打开角色字段（Conversation 中为 **聊天对象**，Roleplay 中为 **角色**），搜索并点击角色把它加进来。
-3. 用同样的方式加入第二个角色，然后点击 **完成**。
-4. 点击 **开始**，聊天就会打开。
+1. 在 **Chats**(聊天) 面板里，打开对应模式的选项卡，点击 **Add**(添加)（**+** 按钮）。
+2. 设置向导会打开。在 **Persona & characters**(用户角色与角色) 这一步，点击角色字段。带有搜索和 Folder 列表的选择窗口会打开。
+3. 点击两个或更多角色，把它们加进来。
+4. 完成向导，聊天就会打开。
 
-在 Conversation 中，字段上方的标签显示 **Who do you want to message?**(你想给谁发消息？)，选中第二个角色后则显示 **Group Chat · N members**(群聊 · N 位成员)。不给聊天改名的话，Marinara 会用角色名给它命名，比如“Alice, Bob, Carol”。
+在 Conversation 中，字段上方的标签显示 **Who do you want to message?**(你想给谁发消息？)，选中第二个角色后则显示 **Group chat · N members**(群聊 · N 位成员)。不给聊天改名的话，Marinara 会用角色名给它命名，比如“Alice, Bob, Carol”。
 
 角色数量没有固定上限。但角色越多，提示词越长，每条回复的成本也越高，所以只加场景用得上的角色。
 
-要一次加入整个 Folder，点击选择器里文件夹那一行的 **Add all**(全部添加)。已经在聊天里的角色会被跳过。见[整理角色库](../characters/library-organization.md)。**添加随机角色** 一行会随机添加一个尚未加入聊天的角色。
+要一次加入整个 Folder，点击选择器里文件夹那一行的 **Add all**(全部添加)。已经在聊天里的角色会被跳过。见[整理角色库](../characters/library-organization.md)。**Random**(随机) 那一行（标注为 **Dice pick**(掷骰选取)）会随机加入一个还不在聊天里的角色。
 
 ## 管理成员
 
-打开 **Chat settings**(聊天设置)，找到 **Characters** 区域。Game Mode 里没有这一节。每一行成员都带头像、名字、拖动手柄、眼睛图标和垃圾桶图标。
+打开 **Chat settings**(聊天设置)，找到 **Characters** 区域。Game mode 里没有这一节。每一行成员都带头像、名字、拖动手柄、眼睛图标和垃圾桶图标。
 
 | 想要 | 操作 |
-| --- | --- |
-| 添加角色 | 点击 **添加角色** 然后搜索。 |
-| 添加 Folder | 点击 **添加角色**，再点文件夹那一行的 **Add all**(全部添加)。 |
-| 一次修改多个 | 点击 **添加角色**。聊天里已有的成员都处于勾选状态。点击名字即可添加或移除。 |
+|---|---|
+| 添加角色 | 点击 **Add character**(添加角色) 然后搜索。 |
+| 添加 Folder | 点击 **Add character**，再点文件夹那一行的 **Add all**(全部添加)。 |
+| 一次修改多个 | 点击 **Add character**。聊天里已有的成员都处于勾选状态。点击名字即可添加或移除。 |
 | 打开成员的完整角色卡 | 点击该成员的名字（**Open character card**(打开角色卡)）。**Chat settings** 随即关闭，角色卡打开。 |
 | 移除角色 | 点击垃圾桶图标（**Remove from chat**(从聊天中移除)）。 |
 | 调整顺序 | 拖动手柄（**Drag to reorder**(拖动调整顺序)）。在 **Sequential**(依次轮流) 顺序下，角色按这里的排列回复。 |
@@ -34,39 +34,37 @@
 禁用的角色仍留在列表里，但不会出现在任何回复中。它的角色卡不会发给模型，它也不能被选来发言。如果把所有角色都禁用了，Marinara 会把他们全部当作启用状态，免得回复为空。这个设置按聊天保存，不会影响其他聊天。在 Merged 模式的 Roleplay 群聊里，可以由[自动管理活跃角色](#automate-active-characters-merged-only)替你设置。
 
 <a id="choose-who-speaks"></a>
-
 ## 选择谁来发言
 
-打开 **聊天设置 → 群聊**。只有聊天里有两个或更多角色时，这个区域才会出现。两种模式使用同一个 **Mode**(模式) 开关。
+打开 **Chat settings → Group chat**(聊天设置 → 群聊)。只有聊天里有两个或更多角色时，这个区域才会出现。两种模式使用同一个 **Mode**(模式) 开关。
 
-- 一条回复演绎所有角色。在 Roleplay 中叫 **Merged (Narrator)**(合并叙述)，在 Conversation 中叫 **Grouped**(合并)。这是默认值。在 Roleplay 中，旁白是描述场景的声音，也包含在同一条回复里。
+- 一条回复演绎所有角色。在 Roleplay 中叫 **Merged (narrator)**(合并叙述)，在 Conversation 中叫 **Grouped**(合并)。这是默认值。在 Roleplay 中，旁白是描述场景的声音，也包含在同一条回复里。
 - **Individual**(各自独立) 让每个角色各自回复一条。
 
-切换模式只影响之后生成的回复。以 **旁白** 身份写出的回复会保留这个标签和头像，单个角色写出的回复则保留该角色的名字。把角色加入一对一聊天时也是如此：之前的回复保留原角色的名字，通过 **选择开场白** 添加的开场白也显示为该角色发出。2.5.2 版本之前的合并回复没有记录是旁白在说话，所以 **Individual** 会把它们显示在第一个角色的名下。要纠正单条回复，使用 [Change speaker](messages.md#change-who-said-a-message)(更改发言者)。
+切换模式绝不会改动已保存回复的文字。在 Roleplay 中，切换到 **Individual** 之后，**Merged (narrator)** 的回复仍然属于旁白：聊天里、导出文件里，以及模型读到的内容里都是如此。2.5.2 版本之前的合并回复没有记录是旁白在说话，所以 **Individual** 会把它们显示在第一个角色的名下。聊天处于 **Merged (narrator)** 时，所有回复都显示为旁白的回复，包括角色在 **Individual** 下写的回复。要纠正单条回复，使用 [Change speaker](messages.md#change-who-said-a-message)(更改发言者)。
 
-在 Conversation 中切换到 **Individual** 时，会显示一条警告：**Individual replies can use many tokens**。每个回复的角色都会单独发起一次模型请求，开启了自主消息发送的大群会很快消耗 Token。
+在 Conversation 中切换到 **Individual** 时，会显示一条警告：**Individual replies can use many tokens**。每个回复的角色都会单独发起一次模型请求，开启了 Autonomous messaging(自主消息) 的大群会很快消耗 Token。
 
-### 对话着色（Roleplay，仅 Merged 模式）
+### Color dialogues(Roleplay，仅 Merged 模式)
 
-**对话着色** 默认关闭。开启后，每个角色的台词会使用 Character Editor(角色编辑器) 的 **Colors**(颜色) 区域里该角色自己的配色。在 Conversation 群聊中，台词会自动按发言人上色，没有这个开关。
+**Color dialogues**(对白配色) 默认关闭。开启后，每个角色的台词会使用 Character editor(角色编辑器) 的 **Colors**(颜色) 区域里该角色自己的配色。在 Conversation 群聊中，台词会自动按发言人上色，没有这个开关。
 
 <a id="response-order-individual-only"></a>
+### Response order(仅 Individual 模式)
 
-### 回复顺序（仅 Individual 模式）
-
-**Mode** 为 **Individual** 时，会出现 **回复顺序**。默认是 **Sequential**。
+**Mode** 为 **Individual** 时，会出现 **Response order**(回复顺序)。默认是 **Sequential**。
 
 | 顺序 | 会发生什么 |
-| --- | --- |
+|---|---|
 | **Sequential** | 角色按 **Characters** 列表里的顺序轮流回复。在 Conversation 中，离线的角色会被跳过。 |
 | **Smart**(智能挑选) | 一次简短的隐藏模型调用会挑出下一个回复的人，通常只有一个角色。你在消息里写 `@Alice` 这样的提及，会覆盖它的选择。在 Conversation 中，它会参考对话内容、日程状态和话多程度。 |
-| **Manual**(手动) | 没有人会主动回复。在 Roleplay 中，使用 **Trigger Response**(触发回复) 选择器。在 Conversation 中，用 `@mention` 提及一个或多个角色，或者使用选择器。 |
+| **Manual**(手动) | 没有人会主动回复。在 Roleplay 中，使用 **Trigger response**(触发回复) 选择器。在 Conversation 中，用 `@mention` 提及一个或多个角色，或者使用选择器。 |
 
-用 **Smart** 顺序时，模型可能一次排出多个角色，但只有第一个会立刻回复。用 **Trigger Response** 选择器，或者发一条空消息，就能让队列里的下一个角色生成回复。
+用 **Smart** 顺序时，模型可能一次排出多个角色，但只有第一个会立刻回复。用 **Trigger response** 选择器，或者发一条空消息，就能让队列里的下一个角色生成回复。
 
-如果你选择了 [Decision 模型](../connections/decision-models.md)，可以开启它下方的 **Also use it to pick who speaks in Smart response order**(也用于 Smart 回复顺序的发言者选择)。之后 Smart 顺序会为每位候选人请求一个是/否评分。
+如果你选择了 [Decision 模型](../connections/decision-models.md)，可以开启它下方的 **Also use it to pick who speaks when Response order is Smart**(也用于 Smart 回复顺序的发言者选择)。之后 Smart 顺序会为每位候选人请求一个是/否评分。
 
-- 这些问题共享最近 5 条消息，以及一份名单，列出每位候选人的名字、状态、活动、话多程度和简短的性格摘录。托管服务也会收到这份名单。见[模型能看到什么](../connections/decision-models.md#what-the-model-sees)。
+- 这些问题共享最近 5 条消息，以及一份名单，列出每位候选人的名字、状态、活动、话多程度和性格。托管服务也会收到这份名单。见[模型能看到什么](../connections/decision-models.md#what-the-model-sees)。
 - 速度和成本取决于模型和候选人数。
 - 在 Roleplay 中，Marinara 选出最可能的发言者。在 Conversation 中，有理由回复的人都会回复，可能性最高的排在前面。如果其他人有理由回答，刚刚发言的角色会等待。
 - 如果 Decision 模型没有给出答案，Smart 顺序会改用平常的模型调用。
@@ -75,56 +73,58 @@
 
 ### 手动触发回复
 
-用 **Trigger Response** 选择器指定发言人。无论在电脑上还是手机上，它都是 **Send**(发送) 旁边的一个按钮，标签为 **Trigger character response**(触发角色回复)。想在消息里点名发言人，输入 `@` 再跟上角色名，会弹出自动补全列表。
+用 **Trigger response** 选择器指定发言人。无论在电脑上还是手机上，它都是 **Send**(发送) 旁边的一个按钮，标签为 **Trigger character response**(触发角色回复)。想在消息里点名发言人，输入 `@` 再跟上角色名，会弹出自动补全列表。
 
 <a id="more-individual-settings"></a>
-
 ### 更多 Individual 设置
 
-- **将回合加入提示词** 默认开启。它会加一句简短的指令，点明这一轮该由哪个角色回复。
-- **带名称前缀的历史记录**（仅 Roleplay）默认关闭。它会改变历史消息标注发言人名字的方式。除非某个角色总是搞混谁说了什么，否则保持关闭。
-- **其他角色的公开摘要**（仅 Roleplay）默认关闭。这个选项仅适用于 Roleplay，默认关闭。开启后，每个角色的回合都会加入其他活跃角色的 **公开摘要** 文本：场景里任何人都可能知道的信息，不包含秘密。公开摘要为空的角色和未激活的角色都不会加入。Marinara 会把这些文字加在第一条系统消息之后。如果预设里有 **其他角色的公开摘要** 标记，就加在标记所在的位置。填写方法见 [Card 选项卡](../characters/creating-and-editing-characters.md#card)。标记的用法见[提示词预设](../prompts/presets.md)。
+- **Add turn to prompt**(把当前回合写进提示词) 默认开启。它会加一句简短的指令，点明这一轮该由哪个角色回复。
+- **Name prefix history**(历史消息加姓名前缀，仅 Roleplay) 默认关闭。它会改变历史消息标注发言人名字的方式。除非某个角色总是搞混谁说了什么，否则保持关闭。
+- **Others' public faces**(其他角色的公开形象)：这个选项仅适用于 Roleplay，默认关闭。每个角色只收到自己的角色卡，只能从聊天中发生的事情了解其他角色。开启后，每个角色的回合会加入其他活跃角色的 **Public face** 内容，也就是场景里任何人都可能知道的信息，不含秘密。未启用的角色或 Public face 为空的角色都会被略过。Marinara 会把这些文字加在第一条系统消息之后。如果预设里有 **Others' public faces** 标记，就加在标记所在的位置。填写方法见[性格与故事](../characters/creating-and-editing-characters.md#personality--story)。标记的用法见[预设](../prompts/presets.md)。
 
-在 Roleplay 的 Individual 模式中，每个角色的回合只发送自己的角色卡，包括示例对白、深度提示词和历史记录后指令。适用于该角色的世界书条目、作者注释和预设区块都会完整保留，即使其中描述了其他角色；因此，所有角色都应该知道的内容可以放在这些地方。要让角色收到另一个成员的角色卡，可以把该成员的角色卡 ID 宏放进预设区块。这需要聊天使用提示词预设。见[通过 ID 引用另一张卡片](../prompts/macros.md#reference-another-card-by-its-id)。
+在 Roleplay 的 Individual 模式下，每个角色的回合只发送它自己的角色卡，以及它的 Example dialogue、Depth prompt 和 Post-history instructions。适用于该角色的世界书条目、Author's Note(作者注释) 和预设小节会完整保留，即使其中描述的是其他角色，所以每个角色都该知道的内容就放在这些地方。想让角色们获得另一位成员的角色卡，就把该成员的卡片 ID 宏放进某个预设小节。这需要聊天使用提示词预设。见[通过 ID 引用其他卡片](../prompts/macros.md#reference-another-card-by-its-id)。
 
-在 Conversation 的 Individual 模式中，每个回合还会排除标为属于其他角色的文本，比如用 `<Bob>` 标签包住的世界书条目，以及其他角色卡片文本的副本。
+在 Conversation 的 Individual 模式下，每个回合还会略去标为其他角色所有的文字，例如用 `<Bob>` 标签包起来的世界书条目，以及其他角色卡片文字的副本。
 
-### 场景覆盖设置（Roleplay）
+<a id="chat-scenario-override-roleplay"></a>
 
-**场景覆盖设置** 给整个群组一个共用的场景。输入框里的文字会取代提示词中每个角色各自的场景。留空则各角色的场景保持原样。这里没有开关。想在更大的窗口里编辑，点击展开图标（**Expand editor**(展开编辑器)，窗口标题为 **群组场景覆盖设置**）。这段文本只用于当前聊天，不会保存到聊天方案里。
+### Chat scenario override(Roleplay)
 
-### 角色互动轮次（Conversation）
+**Chat scenario override**(聊天场景覆盖设置) 给整个群组一个共用的场景。输入框里的文字会取代提示词中每个角色各自的场景。留空则各角色的场景保持原样。这里没有开关。想在更大的窗口里编辑，点击展开图标（**Expand editor**(展开编辑器)，窗口标题为 **Chat scenario override**）。这段文字只属于一个聊天，不会存进设置方案。
+
+只有一个角色的 Roleplay 聊天在 **Chat settings → Chat scenario override** 里也有同样的输入框。想让同一个角色处在另一种情境、又不想改角色卡时，就用它。
+
+### Character exchanges(Conversation)
 
 在 Conversation 群聊中，**Character exchanges**(角色互聊)（**Chat settings → Autonomous messaging**(聊天设置 → 自主消息)）让角色不只和你说话，彼此之间也会聊天。它默认关闭。见[让群聊角色互相交谈](../conversation/schedules.md#let-group-characters-talk-to-each-other)。
 
 ## 设置项与默认值
 
 | 设置项 | 位置 | 默认值 |
-| --- | --- | --- |
-| **Mode** | 群聊区域 | Roleplay 中为 **Merged (Narrator)**，Conversation 中为 **Grouped** |
-| **对话着色** | Roleplay，Merged | 关闭 |
+|---|---|---|
+| **Mode** | Group chat 区域 | Roleplay 中为 **Merged (narrator)**，Conversation 中为 **Grouped** |
+| **Color dialogues** | Roleplay，Merged | 关闭 |
 | **Automate active characters**(自动管理活跃角色) | Roleplay，Merged | 关闭 |
-| **回复顺序** | Individual | Sequential |
-| **将回合加入提示词** | Individual | 开启 |
-| **带名称前缀的历史记录** | Roleplay，Individual | 关闭 |
-| **其他角色的公开摘要** | Roleplay，Individual | 关闭 |
-| **场景覆盖设置** | Roleplay | 空 |
-| **角色互动轮次** | Conversation，自主消息发送 | 关闭 |
+| **Response order** | Individual | Sequential |
+| **Add turn to prompt** | Individual | 开启 |
+| **Name prefix history** | Roleplay，Individual | 关闭 |
+| **Others' public faces** | Roleplay, Individual | 关闭 |
+| **Chat scenario override** | Roleplay | 空 |
+| **Character exchanges** | Conversation，Autonomous messaging | 关闭 |
 
-聊天方案会保存这些设置，**场景覆盖设置** 和自动化的固定除外。见[聊天方案](settings-profiles.md)。
+设置方案会保存这些设置，**Chat scenario override** 和自动化的固定除外。见[设置方案](settings-profiles.md)。
 
 ## 参考
 
 <a id="automate-active-characters-roleplay-merged-only"></a>
 
 <a id="automate-active-characters-merged-only"></a>
-
 ### Automate active characters(仅 Merged 模式)
 
 在 Merged 模式下，每个活跃角色的卡片在每次回复时都会进入提示词。在 Roleplay 中，**Automate active characters** 可以替你开关这些卡片，免得角色一多就撑满上下文。它有三个选项，默认是 **Off**(关闭)。
 
 | 选项 | 作用 |
-| --- | --- |
+|---|---|
 | **Off** | 由你用眼睛开关选择谁活跃。 |
 | **Decision model**(判定模型) | 每次回复前，你的 [Decision 模型](../connections/decision-models.md)会为每个角色回答一个是/否问题：这个角色是否在本次回复所延续的场景中，或正要进入场景？只是被提到或被回忆起的角色保持关闭。 |
 | **Character Tracker** | 由 [Character Tracker](../agents/built-in-agents.md#character-tracker) 在上一条回复中记录的在场角色决定谁活跃。它不需要额外的模型调用，但会晚一轮生效：现在才进场的角色，要到下一条回复才会开启。 |
@@ -135,13 +135,13 @@
 - **旁白保持活跃。** 被指定的 Narrator(旁白) 永远不会被关闭。
 - **没有答案就保留列表。** 在 **Decision model** 模式下，如果模型没有给出答案，就改用 Character Tracker 的最近一个场景（如果有的话）。这也适用于先思考的模型，除非开启了 **Also gate agents that run before the reply**(也判定回复前运行的智能体)；角色阵容大到塞不进 Decision 模型输入时也一样。如果两者都没有答案，列表保持原样。
 - **至少有一个角色保持活跃。** 会让所有角色都关闭的结果不会被采用。
-- **Character Activity 智能体优先。** 如果聊天里有自定义智能体使用 **Character activity** 结果类型，就由该智能体决定谁活跃。
+- **Character activity 智能体优先。** 如果聊天里有自定义智能体使用 **Character activity** 结果类型，就由该智能体决定谁活跃。
 
-Character Tracker 会按自己的叫法为每个角色写名字。Marinara 会依次按卡片 ID、名字，以及卡片 **详情** 分区里的 **其他名称** 来匹配卡片。如果追踪器的列表里没有聊天中任何一个角色的名字，就保留当前列表。自动化在每次回复、备选回复和重新生成之前运行，并跳过 **Continue** 和代写。这项设置会保存在聊天方案里。固定只对当前聊天生效。
+Character Tracker 会按自己的叫法为每个角色写名字。Marinara 先按卡片 id 把它匹配到卡片，再按名字，最后按 卡片 **Basics**(基本信息) 区域中的 **Other names**(其他名字)。如果追踪器的列表里没有聊天中任何一个角色的名字，就保留当前列表。自动化在每次回复、备选回复和重新生成之前运行，并跳过 **Continue** 和代写。这个设置会存进设置方案；固定只对当前聊天生效。
 
 ## 相关指南
 
 - [Conversation 模式：入门](../conversation/getting-started.md)：自主消息和日程。
 - [整理角色库](../characters/library-organization.md)：创建用来添加角色的 Folder。
-- [聊天设置总览](chat-settings.md)：**角色** 和 **群聊** 分区。
+- [聊天设置总览](chat-settings.md)：**Characters** 和 **Group chat** 区域。
 - [Decision 模型](../connections/decision-models.md)：**Automate active characters** 背后的模型。

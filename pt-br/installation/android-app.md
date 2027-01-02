@@ -33,7 +33,7 @@ O aplicativo pergunta a sua idade uma vez. Se os termos mudarem depois, ele pode
 
 Na próxima vez que você abrir o aplicativo, ele inicia Marinara sozinho.
 
-Os seus chats e personagens ficam no celular. Só o aplicativo pode abrir esse Marinara. Um navegador ou outro dispositivo não consegue.
+Os seus chats e personagens são salvos no celular. Só o aplicativo pode abrir esse Marinara. Um navegador ou outro dispositivo não consegue.
 
 Se não funcionou:
 
@@ -72,12 +72,13 @@ Algumas coisas não funcionam quando Marinara roda no próprio celular.
 | --- | --- |
 | O Built-in model (modelo embutido), a conversão local de fala em texto e as vozes embutidas | Use a conta de um serviço. |
 | As assinaturas do Claude, do ChatGPT e do Grok | Use uma chave de API. As assinaturas precisam de um programa em um computador. |
-| Agentes sem versão para celular, como Calls, Noodle e Slurp | Procure em **Biblioteca → Agentes**. Ele mostra **No phone version yet** (ainda sem versão para celular) neles. |
+| Agentes sem versão para celular, como Calls, Noodle e Slurp | Veja em **Agent organizer** (organizador de agentes). Ele mostra **No phone version yet** (ainda sem versão para celular) neles. |
+| Baixar cards de personagem e lorebooks dentro do Marinara | Baixe o arquivo no seu navegador e depois [importe-o](../characters/import-export.md#importing-a-character). |
 | Criar sprites (imagens do personagem), remover planos de fundo e editar imagens | Faça isso em um computador. |
 | Importar uma pasta inteira do SillyTavern | Importe os personagens, chats, presets (configurações salvas) e lorebooks (conjuntos de fatos do mundo) um por um. |
 | O trabalho da Professor Mari com arquivos do programa | Não há substituto. Ela continua criando e editando personagens, personas, lorebooks e presets. |
 | Extensões de outras pessoas | Use um Marinara em um computador. As que a Professor Mari escreve para você no celular rodam. |
-| O multijogador, as janelas separadas e o arquivo `.env` com as configurações do servidor | Use um Marinara em um computador. |
+| O multijogador, a busca de GIFs, as janelas separadas e o arquivo `.env` com as configurações do servidor | Use um Marinara em um computador. |
 
 As ferramentas personalizadas que executam um script funcionam no celular, mas vêm desativadas. Ative **Run custom script tools** (executar ferramentas de script personalizadas) em **Settings → Advanced → Custom script tools** (Configurações → Avançado → Ferramentas de script personalizadas).
 
@@ -85,11 +86,11 @@ Quando o aplicativo mostra um Marinara de outro dispositivo, é esse dispositivo
 
 Quando Marinara roda no próprio celular, você pode desativar dois downloads em segundo plano em **Settings → Advanced → Background requests** (Configurações → Avançado → Requisições em segundo plano). **Marinara notices** (avisos do Marinara) é o download, a cada hora, de [alertas dos mantenedores](../CONFIGURATION.md#marinara-notices), por exemplo sobre um problema de segurança. **Background model list refresh** (atualização das listas de modelos em segundo plano) é o download diário das [listas de modelos dos seus serviços online](../CONFIGURATION.md#background-model-list-refresh). Depois de ativar ou desativar o segundo, feche o aplicativo e abra de novo.
 
-Quando Marinara roda no próprio celular, ele pergunta uma vez para cada serviço de IA antes de os seus chats irem para lá. A pergunta é **Send your chats to …?** (enviar os seus chats para …?) com o nome do serviço. Toque em **Allow** (permitir) para concordar. Se você tocar em **Not now** (agora não), nada é enviado para lá. Para mudar a sua resposta, abra **Connections** (Conexões), toque em **⋯** na conta, escolha **Edit account** (editar conta) e veja em **What this phone sends** (o que este celular envia). Não há pergunta para um modelo no seu celular ou na sua rede doméstica. A mesma pergunta aparece quando você traduz uma mensagem com o Google Translate ou o DeepL pela primeira vez. Essa resposta se muda em **Chat Settings** (configurações do chat), em **Translation** (tradução).
+Quando Marinara roda no próprio celular, ele pergunta uma vez para cada serviço de IA antes de os seus chats irem para lá. A pergunta é, por exemplo, **Send your chats to …?** (enviar os seus chats para …?) com o nome do serviço. Toque em **Allow** (permitir) para concordar. Se você tocar em **Not now** (agora não), nada é enviado para lá. Para mudar a sua resposta, abra **Connections** (Conexões), toque em **⋯** na conta, escolha **Edit account** (editar conta) e veja em **What this phone sends** (o que este celular envia). Não há pergunta para um modelo no seu celular ou na sua rede doméstica. A mesma pergunta aparece quando você traduz uma mensagem com o Google Translate ou o DeepL pela primeira vez. Essa resposta se muda em **Chat settings** (configurações do chat), em **Translation** (tradução). Outros serviços que você mesmo configura, como o [espelhamento no Discord](../integrations/discord-mirror.md) ou o webhook de uma ferramenta personalizada, não geram pergunta.
 
 ### Mudar o ícone do aplicativo
 
-Abra **Configurações → Aparência → Tema** e escolha um em **Ícone do aplicativo**. A tela inicial mostra o novo ícone alguns segundos depois que você sai do aplicativo. A troca fecha o aplicativo, então ele começa do início na próxima vez que você o abrir. Veja [App icon](../appearance/appearance-settings.md#app-icon).
+Abra **Settings → Appearance → App style** e escolha um em **App icon** (ícone do aplicativo). A tela inicial mostra o novo ícone alguns segundos depois que você sai do aplicativo. A troca fecha o aplicativo, então ele começa do início na próxima vez que você o abrir. Veja [App icon](../appearance/appearance-settings.md#app-icon).
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -100,7 +101,7 @@ Você pode usar outro aplicativo ou bloquear o celular enquanto Marinara escreve
 Para receber uma notificação quando a resposta estiver pronta:
 
 1. Abra **Settings → General → Notifications**.
-2. Em **System Notifications** (notificações do sistema), ative **Generation completions** (conclusões de geração). O Android pergunta se o aplicativo pode enviar notificações para você.
+2. Em **System notifications** (notificações do sistema), ative **Generation completions** (conclusões de geração). O Android pergunta se o aplicativo pode enviar notificações para você.
 3. Toque em **Allow** (permitir).
 
 A notificação diz quem escreveu e "Open Marinara to read it." Toque nela para abrir o aplicativo. Se você não permitiu as notificações, ainda pode permitir para o Marinara Engine nas configurações do Android.
@@ -108,6 +109,8 @@ A notificação diz quem escreveu e "Open Marinara to read it." Toque nela para 
 Quando o aplicativo mostra um Marinara de outro dispositivo, você só recebe essa notificação se a resposta ficar pronta nos primeiros segundos depois de você sair do aplicativo. Para respostas mais longas, use as [notificações push](../settings/settings-overview.md#get-notifications-on-your-phone-while-marinara-is-closed).
 
 Não deslize o aplicativo para fora da lista de aplicativos recentes e não toque em **Stop** (parar) na lista de aplicativos ativos do Android. A resposta inacabada se perderia. Uma resposta também pode ser cortada quando o uso da bateria do aplicativo está definido como **Restricted** (restrito) nas configurações do Android.
+
+<a id="update-the-app"></a>
 
 ## Atualizar o aplicativo
 
@@ -124,11 +127,44 @@ Os seus chats e configurações continuam lá.
 
 Se o aplicativo mostra um Marinara de outro dispositivo, atualize Marinara lá também. Veja [Atualizando Marinara Engine](../UPGRADING.md).
 
+<a id="switch-to-a-pre-release-channel"></a>
+
+## Trocar para um canal de pré-lançamento
+
+Um canal de versão é a versão do Marinara que o app executa. A **Latest Stable** vem com o app. Os outros canais, como o **Staging/UAT**, são versões ainda em teste: recebem as novidades primeiro e podem ter bugs.
+
+Os canais de versão só existem no app do GitHub. Uma cópia do Google Play recebe as versões pelo Google Play e não tem **Release Channel**.
+
+1. Abra **Settings → Advanced → App Version** (Configurações → Avançado → Servidor e atualizações) e encontre **Release Channel** (canal de versão).
+2. Escolha um canal. A linha abaixo dele diz o que é esse canal.
+3. Toque em **Switch channel** (Trocar de canal). O app baixa o canal e mostra o progresso.
+4. Toque em **Restart now** (Reiniciar agora). O Marinara reinicia no novo canal.
+
+O download precisa de conexão com a internet e de algum armazenamento livre. O app verifica cada download antes de usá-lo. Se um canal parar duas vezes ao iniciar, o app volta para a **Latest Stable** e explica o motivo em **Release Channel**. Se seus dados já estiverem em um formato que a **Latest Stable** não consegue abrir, o app continua no canal.
+
+Quando um canal salva seus dados em um formato de armazenamento mais novo que o dos seus dados, o app primeiro copia seus dados para um backup no armazenamento privado dele. A **Latest Stable** do seu app pode não abrir dados no formato mais novo. Para ter uma cópia que você possa restaurar em qualquer lugar, [baixe um backup](#keep-a-copy-of-your-data) antes de trocar.
+
+<a id="update-a-pre-release-channel"></a>
+
+### Atualizar um canal de pré-lançamento
+
+Quando o canal tem uma versão mais nova, o Marinara pergunta ao iniciar. Toque em **Download update** (Baixar atualização) e depois em **Restart now** quando ela estiver pronta. Com **Later** (Mais tarde), o Marinara pergunta de novo na próxima vez.
+
+Algumas versões de um canal precisam de uma versão mais nova do próprio app. Nesse caso, **Release Channel** diz para atualizar o app primeiro: veja [Atualizar o app](#update-the-app).
+
+<a id="go-back-to-latest-stable"></a>
+
+### Voltar para a Latest Stable
+
+Escolha **Latest Stable** em **Release Channel**, toque em **Switch channel** e depois em **Restart now**. Se seus dados estiverem em um formato de armazenamento mais novo do que a **Latest Stable** do app consegue abrir, o app não deixa voltar. Fique no canal até uma atualização do app trazer uma **Latest Stable** que o abra, ou restaure um backup de antes da troca.
+
+<a id="keep-a-copy-of-your-data"></a>
+
 ## Guardar uma cópia dos seus dados
 
 Os seus dados ficam no armazenamento privado do aplicativo, que nenhum outro aplicativo consegue ler. O Android os exclui quando você remove o aplicativo ou usa **Clear storage** (limpar armazenamento). Os backups automáticos ficam no mesmo armazenamento, então são excluídos junto.
 
-1. Abra **Configurações → Dados → Backup e restauração**.
+1. Abra **Settings → Data → Backup & restore** (Configurações → Dados → Backup e restauração).
 2. Toque em **Download backup** (baixar o backup). O aplicativo salva um arquivo ZIP na pasta Downloads.
 3. Copie o arquivo para outro dispositivo.
 
@@ -151,7 +187,7 @@ Antes de começar, [instale o aplicativo](#install-the-app). Libere um pouco de 
 1. Inicie Marinara no Termux e abra `http://127.0.0.1:7860` no Chrome, no mesmo celular. Se você mudou `PORT` ou `HOST` ou configurou um certificado (`SSL_CERT`), abra o endereço que o Termux mostra depois de `Local browser URL`. Se essa linha não aparecer, abra o que vem depois de `Starting Marinara Engine on`.
    Se você usa o APK para Termux, toque em **Open in browser** (abrir no navegador) no inicializador dele e depois em **Retry connection** (tentar conectar novamente). Não use a janela do próprio APK, porque ela não consegue salvar o backup.
 2. Espere até Marinara terminar as respostas e imagens dele. Depois abra **Settings → Data → Backup & restore** e toque em **Download backup**. O Chrome salva na pasta Downloads um arquivo chamado `marinara-backup-` mais a data.
-3. Abra o aplicativo Android e toque em **Start Marinara Engine**. Vá a **Configurações → Dados → Backup e restauração**, toque em **Importar perfil (JSON/ZIP)** e escolha o arquivo. O aplicativo lista o que encontrou. Toque em **Importar** e espere aparecer **Importação do perfil concluída com avisos**. Os avisos listam o que foi importado, mas está desligado.
+3. Abra o aplicativo Android e toque em **Start Marinara Engine**. Vá em **Settings → Data → Backup & restore**, toque em **Import profile (JSON/ZIP)** (importar perfil: JSON/ZIP) e escolha o arquivo. O aplicativo lista o que encontrou. Toque em **Import** (importar) e espere aparecer **Profile import complete with warnings** (importação do perfil concluída com avisos). Os avisos listam o que foi importado, mas está desligado.
 4. Informe as suas chaves de API de novo, ligue o que você quer usar e instale os seus agentes de novo.
 5. Antes de remover o Termux, confira se tudo foi importado, porque remover o Termux exclui os dados dele. Olhe os seus chats e imagens. Depois abra o arquivo de backup em um aplicativo de arquivos e leia o `RESTORE.txt` que está dentro dele. Se Marinara não conseguiu ler um arquivo ou uma pasta, a nota termina com um aviso que cita o nome, e essa parte não foi importada. Quando não faltar nada, exclua o arquivo de backup da pasta Downloads ou mova-o para um lugar seguro. Ele contém todos os seus chats e as suas chaves de API salvas.
 
@@ -159,7 +195,7 @@ Se não funcionou:
 
 - **O aplicativo diz que falta um arquivo de recurso no ZIP.** Toque em **Cancel** (cancelar) e faça um backup novo. Se o aplicativo citar o mesmo arquivo de novo, Marinara no Termux não consegue ler esse arquivo. Importe mesmo assim. Todo o resto é importado.
 - **`Import failed: ENOSPC: no space left on device`.** O celular está cheio. Os seus dados no aplicativo continuam como antes. Libere espaço e importe de novo.
-- **O arquivo JSON é grande demais.** Você escolheu um arquivo de **Export Profile** (exportar perfil). Use **Download backup** no lugar dele.
+- **O arquivo JSON é grande demais.** Você escolheu um arquivo de **Export profile** (exportar perfil). Use **Download backup** no lugar dele.
 
 ### O que é importado
 
@@ -207,6 +243,6 @@ Como em qualquer site que você abre, a solicitação também mostra o seu ender
 ## Guias relacionados
 
 - [Instalação do Marinara Engine](../INSTALLATION.md)
-- [Atualizando o Marinara Engine](../UPGRADING.md)
+- [Atualizando Marinara Engine](../UPGRADING.md)
 - [Fazer backup e restaurar o Marinara](../data/backup-and-restore.md)
 - [Acesso remoto: login e lista de IPs permitidos](../REMOTE_ACCESS.md)

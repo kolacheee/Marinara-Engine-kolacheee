@@ -1,36 +1,36 @@
-# Card Browser: wyszukiwanie i importowanie postaci
+# Card browser: wyszukiwanie i importowanie postaci
 
-Panel **Card browser**, czyli strona **Przeglądaj online** w bibliotece, wyszukuje karty postaci na publicznych stronach i importuje je do biblioteki bez wychodzenia z aplikacji Marinara Engine, więc nie trzeba ręcznie pobierać i wgrywać plików. W starszych wersjach nosił nazwę **Bot Browser** lub **Browser**.
+Panel **Card browser** (przeglądarka kart) wyszukuje karty postaci na publicznych stronach i importuje je do biblioteki bez wychodzenia z aplikacji Marinara Engine, więc nie trzeba ręcznie pobierać i wgrywać plików.
 
 Karta postaci to plik z imieniem jednej postaci, jej osobowością, powitaniem i innymi szczegółami. Przy ustawieniach domyślnych przeglądanie i importowanie nie wymaga konta ani klucza API.
 
-Gdy Marinara działa w aplikacji mobilnej na samym telefonie, aplikacja nie ma panelu Card Browser. Przyciski **Download** są wyszarzone, a po stuknięciu aplikacja o tym informuje. Nadal możesz [zaimportować plik karty](import-export.md#importing-a-character).
+Gdy Marinara działa w aplikacji mobilnej na samym telefonie, aplikacja nie ma panelu Card browser. Przyciski **Download** są wyszarzone, a po stuknięciu aplikacja o tym informuje. Nadal możesz [zaimportować plik karty](import-export.md#importing-a-character).
 
-## Otwieranie panelu Card Browser
+## Otwieranie panelu Card browser
 
-1. Otwórz **Biblioteka**, a potem **Postacie**.
-2. Kliknij **Przeglądaj online** (globus) u góry.
+1. Kliknij **Characters** (postacie) albo **Personas** (persony) na górnym pasku nawigacji. Jeśli tych pozycji nie widzisz, najpierw otwórz **More** (więcej).
+2. Kliknij przycisk **Download** (pobranie) u góry. Jego podpowiedź brzmi **Download character cards** (pobieranie kart postaci).
 
-Panel Card Browser otwiera się jako strona **Przeglądaj online**, ze źródłem obok tytułu, na przykład **Przeglądanie: ChubAI**. Ścieżka u góry to **Biblioteka › Postacie › Przeglądaj online**; kliknij **Postacie**, żeby wrócić.
+Panel Card browser wypełnia cały obszar treści i ma tytuł **Browse character cards online** (przeglądanie kart postaci online). Aby wyjść, kliknij strzałkę wstecz w lewym górnym rogu.
 
-**Przeglądaj online** na stronie **Lorebooki** otwiera tę samą przeglądarkę, ale z lorebookami do pobrania. Zobacz [Pobieranie lorebooka z Chub](../lorebooks/import-export.md#download-a-lorebook-from-chub).
+Przycisk **Download** w panelu **Lorebooks** (lorebooki) otwiera tę samą przeglądarkę z lorebookami do pobrania. Zobacz [Pobieranie lorebooka z serwisu Chub](../lorebooks/import-export.md#download-a-lorebook-from-chub).
 
 Po zamknięciu i ponownym otwarciu ostatnie wyszukiwanie, filtry i wybrana postać nadal tam są. Przeładowanie aplikacji je resetuje.
 
 ## Wybór źródła
 
-Kliknij przycisk źródła w prawym górnym rogu (pokazuje bieżące źródło, na przykład **ChubAI**). Menu wymienia po kolei: **ChubAI**, **JannyAI (karty JanitorAI)**, **CharacterTavern**, **Pygmalion**, **Wyvern**, **DataCat**, **PlotLight** i **PlotLight Personas**. Za pierwszym razem wybrane jest źródło **ChubAI**. Zmiana źródła czyści wpisany tekst wyszukiwania, tagi i filtry. Każde źródło pamięta własne ustawienie treści dla dorosłych i własne logowanie.
+Kliknij przycisk źródła w nagłówku. Menu wymienia po kolei: **ChubAI**, **JannyAI**, **CharacterTavern**, **Pygmalion**, **Wyvern**, **DataCat**, **PlotLight** i **PlotLight personas**. Za pierwszym razem wybrane jest źródło **ChubAI**. Zmiana źródła czyści wpisany tekst wyszukiwania, tagi i filtry. Każde źródło pamięta własne ustawienie treści dla dorosłych i własne logowanie.
 
 | Źródło | Treści dla dorosłych (NSFW) |
 | --- | --- |
-| **ChubAI** | Przełącznik **NSFW** działa. Domyślnie wyłączony. |
-| **JannyAI** | Przełącznik **NSFW** działa. Domyślnie wyłączony. |
+| **ChubAI** | Pole wyboru **NSFW** działa. Domyślnie wyłączone. |
+| **JannyAI** | Pole wyboru **NSFW** działa. Domyślnie wyłączone. |
 | **Pygmalion** | Wyszarzone, dopóki się nie [zalogujesz](#log-in-to-pygmalion). Potem aplikacja stosuje ustawienia twojego konta w serwisie Pygmalion. |
 | **Wyvern** | Zawsze wyszarzone. Zamiast tego wybierz sortowanie **🔞 Popular NSFW**. |
-| **DataCat** | Każda karta ma tag treści dla dorosłych, więc przełącznik jest zablokowany we włączonej pozycji. |
-| **PlotLight** i **PlotLight Personas** | Zawsze wyszarzone. Serwis PlotLight stosuje własne zasady. Wyniki z tagiem treści dla dorosłych dostają plakietkę **NSFW**. |
+| **DataCat** | Każda karta ma tag treści dla dorosłych, więc pole wyboru jest zablokowane we włączonej pozycji. |
+| **PlotLight** i **PlotLight personas** | Zawsze wyszarzone. Serwis PlotLight stosuje własne zasady. Wyniki z tagiem treści dla dorosłych dostają plakietkę **NSFW**. |
 
-**JannyAI** wyświetla postacie z serwisu JanitorAI, więc tutaj znajdziesz karty JanitorAI. Nie wiesz, od czego zacząć? Użyj pierwszego źródła, **ChubAI**. Każde źródło startuje z własną kolejnością sortowania, którą można zmienić na liście rozwijanej sortowania.
+Nie wiesz, od czego zacząć? Użyj pierwszego źródła, **ChubAI**. Każde źródło startuje z własną kolejnością sortowania, którą można zmienić na liście rozwijanej sortowania.
 
 Karty dla dorosłych mają małą czerwoną plakietkę **NSFW** na miniaturze. Menu wymienia **ChubAI**, ale link zewnętrzny karty nosi nazwę **View on Chub** (wyświetlenie w serwisie Chub), bo tak nazywa siebie sama strona.
 
@@ -50,7 +50,7 @@ Postacie zaimportowane wcześniej z tego serwisu zostają w bibliotece.
 
 ### PlotLight
 
-Serwis PlotLight udostępnia publiczne postacie i persony. Źródło **PlotLight** pokazuje listę kart postaci. Źródło **PlotLight Personas** (persony z serwisu PlotLight) pokazuje listę person, czyli postaci, które reprezentują ciebie w czatach. Konto w serwisie PlotLight nie jest potrzebne. Widok szczegółów ma link **View on PlotLight** (wyświetlenie w serwisie PlotLight) do oryginalnej strony.
+Serwis PlotLight udostępnia publiczne postacie i persony. Źródło **PlotLight** pokazuje listę kart postaci. Źródło **PlotLight personas** (persony z serwisu PlotLight) pokazuje listę person, czyli postaci, które reprezentują ciebie w czatach. Konto w serwisie PlotLight nie jest potrzebne. Widok szczegółów ma link **View on PlotLight** (wyświetlenie w serwisie PlotLight) do oryginalnej strony.
 
 Marinara pobiera plik, który udostępnia serwis PlotLight. Karta postaci przychodzi zwykle jako plik PNG z portretem i lorebookiem, jeśli autor pozwala go dołączyć. Persona przychodzi jako plik tekstowy, a Marinara kopiuje jej obraz osobno. Każdy z tych rodzajów da się zaimportować jako postać albo jako personę.
 
@@ -60,15 +60,9 @@ Niektórych kart nie da się pobrać, na przykład wtedy, gdy autor na to nie po
 
 ## Wyszukiwanie, sortowanie i strony
 
-Wpisz tekst w polu wyszukiwania. Nie trzeba naciskać <kbd>Enter</kbd>. Marinara wyszukuje chwilę po tym, jak przestaniesz pisać, i ponownie, gdy wyczyścisz pole albo zmienisz filtr. Każde źródło ma własną listę rozwijaną sortowania. Kliknij przycisk **Odśwież** (okrągła strzałka), żeby uruchomić wyszukiwanie ponownie.
+Wpisz tekst w polu **Search characters** (wyszukiwanie postaci). Nie trzeba naciskać <kbd>Enter</kbd>. Marinara wyszukuje chwilę po tym, jak przestaniesz pisać, i ponownie, gdy wyczyścisz pole albo zmienisz filtr. Każde źródło ma własną listę rozwijaną sortowania. Kliknij przycisk **Refresh** (odświeżenie, okrągła strzałka), żeby uruchomić wyszukiwanie ponownie.
 
 Pod wynikami są przyciski **Previous** (poprzednia) i **Next** (następna) z etykietą w rodzaju **Page 2**. Kiedy źródło nie potrafi podać sumy, widać tylko bieżącą stronę. Źródło **PlotLight** nigdy nie podaje sumy, więc nagłówek pokazuje napis **Browsing PlotLight** (przeglądanie serwisu PlotLight). Strona z serwisu PlotLight może pokazywać tylko kilka kart albo żadnej, a mimo to mieć po sobie kolejne strony. Przycisk **Next** pozostaje włączony, więc możesz przeglądać dalej.
-
-<a id="open-a-card-from-a-link"></a>
-
-### Otwieranie karty z linku
-
-W źródle **ChubAI** albo **JannyAI** wklej link do strony postaci w polu wyszukiwania (**Wyszukaj lub wklej link z Chub lub JannyAI**), na przykład `chub.ai/characters/…` albo `jannyai.com/characters/…`. Karta otwiera się w widoku szczegółów, gdzie przycisk **Importuj** ją dodaje. Pole **Link** w oknie **Importuj postać** działa tak samo. Jeśli link nie prowadzi do strony postaci, pojawia się odpowiedni komunikat.
 
 ## Filtrowanie po tagach
 
@@ -83,18 +77,18 @@ W większości źródeł lista powstaje na podstawie postaci z ostatnich wyszuki
 
 Większość źródeł dokłada przycisk **Filters** (filtry) z plakietką, która liczy aktywne filtry. Nie pojawia się dla źródeł **DataCat** ani **PlotLight**. Panel może zawierać:
 
-- Pola wyboru treści, na przykład **Lorebook** lub **Alt Greetings**, które zostawiają tylko postacie z daną cechą. Lorebook to dodatkowe informacje tła, które są dołączone do postaci.
-- **Sort Direction** (kierunek sortowania) z wartościami **Descending** albo **Ascending**, w źródłach **ChubAI** i **Pygmalion**.
-- Pola **Min Tokens** i **Max Output Tokens**, które ograniczają wyniki według rozmiaru. Zostaw je puste, żeby użyć wartości domyślnej źródła.
-- Przełącznik **Show Low Quality** (pokazywanie niskiej jakości) w źródle **JannyAI**. Jest wyłączony, co ukrywa karty oznaczone przez JannyAI jako niskiej jakości.
+- Pola wyboru treści, na przykład **Lorebook** lub **Alt greetings**, które zostawiają tylko postacie z daną cechą. Lorebook to dodatkowe informacje tła, które są dołączone do postaci.
+- **Sort direction** (kierunek sortowania) z wartościami **Descending** albo **Ascending**, w źródłach **ChubAI** i **Pygmalion**.
+- Pola **Min tokens** i **Max output tokens**, które ograniczają wyniki według rozmiaru. Zostaw je puste, żeby użyć wartości domyślnej źródła.
+- Przełącznik **Show low quality** (pokazywanie niskiej jakości) w źródle **JannyAI**. Jest wyłączony, co ukrywa karty oznaczone przez JannyAI jako niskiej jakości.
 
-W źródle **Wyvern** pola wyboru **Lorebook** i **Alt Greetings** oraz pola tokenów są widoczne, ale nie zmieniają wyników. Zamiast nich używaj listy rozwijanej sortowania i tagów.
+W źródle **Wyvern** pola wyboru **Lorebook** i **Alt greetings** oraz pola tokenów są widoczne, ale nie zmieniają wyników. Zamiast nich używaj listy rozwijanej sortowania i tagów.
 
 ## Przeglądanie postaci
 
 Kliknij wynik, żeby otworzyć widok szczegółów. **Back to results** (powrót do wyników) wraca na listę.
 
-Widok szczegółów pokazuje awatar, imię, autora, krótkie hasło, do dwudziestu kafelków z tagami i link **View on** do oryginalnej strony. Poniżej są pełne szczegóły, gdy źródło je udostępnia, pod nagłówkami takimi jak **Creator's Notes**, **Personality**, **Scenario**, **First Message** i **Alternatywne powitania**. Bursztynowa plakietka **Has embedded lorebook** (zawiera wbudowany lorebook) pojawia się, gdy karta niesie ze sobą lorebook. Jeśli źródło nie zwraca szczegółów, widok informuje, że nadal można zaimportować postać z podstawowymi danymi.
+Widok szczegółów pokazuje awatar, imię, autora, krótkie hasło, do dwudziestu kafelków z tagami i link **View on** do oryginalnej strony. Poniżej są pełne szczegóły, gdy źródło je udostępnia, pod nagłówkami takimi jak **Creator's notes**, **Personality**, **Scenario**, **First message** i **Alternate greetings**. Bursztynowa plakietka **Has embedded lorebook** (zawiera wbudowany lorebook) pojawia się, gdy karta niesie ze sobą lorebook. Jeśli źródło nie zwraca szczegółów, widok informuje, że nadal można zaimportować postać z podstawowymi danymi.
 
 ## Importowanie postaci
 
@@ -102,9 +96,9 @@ Zanim zaczniesz: do czatu z postacią potrzebne będzie działające połączeni
 
 1. Otwórz widok szczegółów postaci.
 2. Wybierz opcję **Imported tags** (importowane tagi) obok awatara. Domyślnie to **All tags** (wszystkie tagi). Zobacz [Opcje importu](import-export.md#import-options).
-3. Kliknij **Import**. Otwiera się okno **Import Card** (import karty) z pytaniem **Where should this card live?** (gdzie ma się znaleźć ta karta).
+3. Kliknij **Import**. Otwiera się okno **Import card** (import karty) z pytaniem **Where should this card live?** (gdzie ma się znaleźć ta karta).
 4. Opcjonalnie zaznacz **Split description into fields** (podział opisu na pola). Zobacz [Opcje importu](import-export.md#import-options).
-5. Kliknij **Import as Character** (import jako postać), żeby dodać ją do panelu **Characters**, albo **Import as Persona** (import jako persona), żeby dodać ją do panelu **Personas**.
+5. Kliknij **Import as character** (import jako postać), żeby dodać ją do panelu **Characters**, albo **Import as persona** (import jako persona), żeby dodać ją do panelu **Personas**.
 6. Jeśli karta ma wbudowany lorebook, panel **Embedded lorebook found** (znaleziono wbudowany lorebook) pokazuje, ile ma wpisów. Kliknij **Importuj lorebook**, żeby utworzyć też osobny lorebook, albo **Skip lorebook** (pomiń lorebook), żeby zostawić go tylko w karcie. Zobacz [Karty z wbudowanym lorebookiem](import-export.md#cards-with-a-built-in-lorebook). **Back** (wstecz) wraca do kroku 5.
 7. Czekaj, dopóki przycisk pokazuje napis **Importing...**. Pojawia się komunikat `Imported "Name" successfully!`
 8. Otwórz **Characters** (albo **Personas**), żeby ją znaleźć.
@@ -138,19 +132,19 @@ Kliknij **Download as PNG** (pobranie jako PNG) w widoku szczegółów, żeby za
 
 Serwis Pygmalion ukrywa treści dla dorosłych za logowaniem. Publiczne postacie nie wymagają logowania. Marinara nigdy nie prosi o hasło. Wklejasz wartość skopiowaną z własnego konta.
 
-1. Kliknij **Log In** (zalogowanie) na pasku narzędzi. Otwiera się okno **Pygmalion Authentication** (uwierzytelnianie w serwisie Pygmalion).
+1. Kliknij **Log in** (zalogowanie) na pasku narzędzi. Otwiera się okno **Pygmalion authentication** (uwierzytelnianie w serwisie Pygmalion).
 2. Wejdź w przeglądarce na pygmalion.chat i zaloguj się.
 3. Otwórz narzędzia deweloperskie przeglądarki, czyli wbudowany panel dla zaawansowanych użytkowników. W większości przeglądarek na komputerze naciśnij <kbd>F12</kbd>. Przeglądarki na telefonie zwykle go nie mają, więc ten krok wykonaj na komputerze.
 4. Otwórz zakładkę **Application**, a potem **Local Storage**.
 5. Znajdź wpis o nazwie `authn` i skopiuj jego wartość.
-6. Wklej ją w pole **Auth Token** w aplikacji Marinara Engine. Pole ukrywa wklejoną wartość.
-7. Kliknij **Save & Connect** (zapisanie i połączenie). Komunikat informuje o włączeniu treści NSFW.
+6. Wklej ją w pole **Auth token** w aplikacji Marinara Engine. Pole ukrywa wklejoną wartość.
+7. Kliknij **Save & connect** (zapisanie i połączenie). Komunikat informuje o włączeniu treści NSFW.
 
 Okno ma sekcję pomocy, która powtarza te kroki, oraz link **Website** (strona internetowa) do pygmalion.chat.
 
 Marinara najpierw sprawdza token w serwisie Pygmalion. Jeśli serwis Pygmalion go odrzuci, nic nie zostaje zapisane, a komunikat wyjaśnia powód. Jeśli serwis Pygmalion później przestanie go przyjmować, Marinara wylogowuje cię i prosi o ponowne zalogowanie.
 
-Dane logowania serwer trzyma tylko w pamięci. Nigdy nie trafiają do pliku, więc restart serwera Marinara cię wyloguje. Aby wylogować się samodzielnie, otwórz okno ponownie i kliknij **Log Out** (wylogowanie). Aby wylogować się całkowicie, wyloguj się też na stronie pygmalion.chat.
+Dane logowania serwer trzyma tylko w pamięci. Nigdy nie trafiają do pliku, więc restart serwera Marinara cię wyloguje. Aby wylogować się samodzielnie, otwórz okno ponownie i kliknij **Log out** (wylogowanie). Aby wylogować się całkowicie, wyloguj się też na stronie pygmalion.chat.
 
 ## Powiązane przewodniki
 

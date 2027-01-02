@@ -14,10 +14,10 @@ Tu peux utiliser un élément qui n'a pas de prose. L'IA lit sa description à l
 La **Garde-robe** se trouve sous le champ **Apparence**, dans la section **Apparence** de l'éditeur de personnage ou de persona. Voir [Créer et modifier des personnages](creating-and-editing-characters.md).
 
 1. Clique sur **Ajouter une tenue** ou **Ajouter une transformation**.
-2. Facultatif : clique sur son titre, par exemple **Tenue 1**, et saisis un nom comme `Pyjamas`. Un nom compte au plus 60 caractères.
-3. Facultatif : saisis une **Description** d'une ligne, par exemple `white terry bathrobe`, de 120 caractères au plus. Elle s'affiche sous le menu de l'élément dans **Réglages du chat → Garde-robe**, et Character Tracker la lit pour choisir l'élément. Le narrateur la voit dans le court rappel `<current_wardrobe>` pendant que l'élément est porté, ou quand un [tag mot-clé](#bring-up-an-item-with-keyword-tags) le fait apparaître.
+2. Facultatif : clique sur son titre, comme **Tenue 1**, et saisis un nom comme `Pyjamas`. Les noms peuvent compter jusqu'à 60 caractères.
+3. Facultatif : saisis une **Description** d'une ligne, comme `white terry bathrobe`, de 120 caractères au plus. Elle s'affiche sous le menu de l'élément dans **Réglages du chat → Garde-robe**, et Character Tracker la lit pour choisir l'élément. Le narrateur la voit dans le court rappel `<current_wardrobe>` pendant que l'élément est porté, ou quand un [tag mot-clé](#bring-up-an-item-with-keyword-tags) le fait apparaître.
 4. Décris son apparence dans l'onglet **Prose**, ou tape quelques mots et laisse la baguette terminer. Voir [Terminer un élément avec la baguette](#finish-an-item-with-the-wand). Passe à tout moment de **Tenue** à **Transformation** ; le **?** à côté du sélecteur explique les deux.
-5. Facultatif : ouvre **Tags d'image** et ajoute des tags et des **Tags négatifs** pour les prompts d'image, comme dans Apparence.
+5. Facultatif : ouvre **Tags d'image** et ajoute des tags et des **Negative tags** (tags négatifs) pour les prompts d'image, comme pour Apparence.
 6. Facultatif : choisis un dossier de sprites sous **Sprites**, comme un dossier `Pyjamas`. Le menu liste les dossiers d'expressions et de sprites en pied ; un dossier de visages et un dossier de sprites en pied de même nom constituent un seul choix, et un dossier qui n'a qu'un type l'indique, comme `Beach (full-body only)`. Crée les dossiers dans la section **Images**, sous **Sprites**. Voir [Sprites de personnage](sprites.md#folders-and-selection).
 7. Facultatif : ouvre **Images** et clique sur **Ajouter une image** pour ajouter jusqu'à quatre images de l'apparence, chacune avec une légende, ou sur **Générer avec l'IA** pour en dessiner une. Voir [Générer une image d'un élément](#generate-a-picture-of-an-item).
 8. Facultatif : sous **Tags**, saisis des étiquettes comme `date, sportswear` et appuie sur <kbd>Enter</kbd> ou clique sur **Ajouter**. La liste sous le champ suggère les tags des autres éléments de la fiche. Clique sur un tag pour en faire un mot-clé : il brille et affiche une clé. Voir [Faire apparaître un élément avec des tags mots-clés](#bring-up-an-item-with-keyword-tags).
@@ -71,16 +71,16 @@ Une tenue par défaut fonctionne comme une tenue choisie : l'IA la lit après Ap
 
 La baguette au bout de la rangée **Prose** et **Tags d'image** d'un élément ouvert réécrit cet élément. Elle n'en crée jamais un nouveau. Crée un élément, note quelques détails, par exemple le nom `outfit a for beach` et une ligne de prose, puis clique sur la baguette.
 
-- Sur **Prose**, elle écrit le nom, la **Description** et la prose à partir du contenu actuel de l'élément, avec la **Description** et l'**Apparence** de la fiche comme références. Pour une tenue, la baguette décrit seulement ce qui est porté et transporté. Pour une transformation, elle décrit toute l'apparence modifiée. Elle garde un nom qui semble terminé, comme `Beach bikini set`, et remplace un nom provisoire.
+- Sur **Prose**, elle écrit le nom, la **Description** et la prose à partir du contenu actuel de l'élément, avec la fiche comme référence. Elle lit aussi les noms et les descriptions de tes autres éléments, pour n'en répéter aucun. Pour une tenue, la baguette décrit seulement ce qui est porté et transporté. Pour une transformation, elle décrit toute l'apparence modifiée. Elle garde un nom qui semble terminé, comme `Beach bikini set`, et remplace un nom provisoire.
 - Sur **Tags d'image**, elle écrit les tags de l'élément : des tags de vêtements pour une tenue, puisque les tags de la fiche couvrent déjà le corps, et toute l'apparence pour une transformation, dont les tags remplacent ceux de la fiche. Les tags existants qui ne viennent pas du texte de l'élément, comme un déclencheur de LoRA, sont gardés au début, et les **Negative tags** ne sont pas touchés.
 
-Elle utilise la même connexion que la baguette de la fiche (voir [Écrire un champ de fiche avec la baguette](creating-and-editing-characters.md#write-a-card-field-with-the-wand)) et ne change que ton brouillon non enregistré. Si tu modifies ces champs pendant son exécution, ou changes de fiche, le résultat tardif n'écrase pas ton travail.
+Elle utilise la même connexion que la baguette de la fiche (voir [Écrire un champ de fiche avec la baguette](creating-and-editing-characters.md#write-a-card-field-with-the-wand)) et ne change que ton brouillon non enregistré. Pour retrouver l'élément tel qu'il était, clique sur **Undo** (annuler) dans le message qui s'affiche quand elle a terminé. Si tu modifies ces champs pendant son exécution, ou changes de fiche, le résultat tardif n'écrase pas ton travail.
 
 <a id="generate-a-picture-of-an-item"></a>
 
 ## Générer une image d'un élément
 
-Dans les **Images** d'un élément, clique sur **Générer avec l'IA**. Le générateur d'avatar s'ouvre, réglé pour dessiner le personnage de la tête aux pieds, afin que toute la tenue soit visible. Son prompt est rempli comme l'enverrait un chat qui ne porte que cet élément : l'**Apparence** suivie de la tenue, ou seulement la transformation, sous forme de tags d'image quand la fiche en utilise, avec leurs tags négatifs. L'avatar et la [fiche de personnage](sprites.md#character-sheet) de la carte sont proposés comme référence de ressemblance. Clique sur **Ajouter aux images** pour ajouter le résultat aux images de l'élément, où tu peux lui donner une légende ou cocher **Avatar quand cet élément est porté**.
+Dans les **Images** d'un élément, clique sur **Générer avec l'IA**. Le générateur d'avatar s'ouvre, réglé pour dessiner le personnage de la tête aux pieds, afin que toute la tenue soit visible. Son prompt est rempli comme un chat ne portant que cet élément l'enverrait : **Apparence** suivie de la tenue, ou seulement la transformation, sous forme de tags d'image si la fiche les utilise, avec leurs tags négatifs. L'avatar et la [fiche de personnage](sprites.md#character-sheet) sont proposés comme référence de ressemblance. Clique sur **Add to pictures** (ajouter aux images) pour ajouter le résultat aux images de l'élément, où tu peux lui donner une légende ou cocher **Avatar while worn** (avatar quand l'élément est porté).
 
 ## Utiliser une image comme avatar pendant le port
 
@@ -108,10 +108,10 @@ Les tags qui ne sont pas des mots-clés ne servent qu'à étiqueter les élémen
 
 ## Importer ou exporter une garde-robe
 
-Ouvre le menu **⋯** à côté du titre **Garde-robe**.
+Clique sur **Import / Export** (importer / exporter) dans la **Garde-robe** pour ouvrir **Import / Export wardrobe** (importer / exporter la garde-robe).
 
-- **Export JSON** (exporter en JSON) télécharge les tenues et les transformations de la fiche dans un seul fichier JSON. **Exporter le JSON avec N images** (N est le nombre d'images) place aussi les images de référence et d'avatar dans le fichier, ce qui l'alourdit.
-- **Importer un fichier JSON…** charge des éléments depuis un export de garde-robe Marinara, une garde-robe Slurp, un JSON de fiche de personnage ou une liste de tenues. **Coller du JSON…** prend le même texte dans ton presse-papiers. Dans les deux cas, une liste s'ouvre directement dans la section **Garde-robe** : coche les éléments voulus et ajoute-les.
+- **Export JSON** (exporter en JSON) télécharge les tenues et les transformations de la fiche dans un seul fichier JSON. Coche **Include N pictures** (inclure N images) (N est le nombre d'images) pour mettre les images de référence et d'avatar dans le fichier, ce qui le rend plus volumineux.
+- **Import JSON** (importer du JSON) charge des éléments depuis un export de garde-robe Marinara, une garde-robe Slurp, un JSON de fiche de personnage ou une liste de tenues. Dépose les fichiers sur la zone, ou colle du JSON, puis clique sur **Preview items** (aperçu des éléments). Coche les éléments voulus et clique sur **Import N items** (importer N éléments). Active **Replace current wardrobe** (remplacer la garde-robe actuelle) pour remplacer tes éléments au lieu d'ajouter à leur suite.
 
 Les éléments qui dépassent la limite de 100 sont écartés. Clique sur **Enregistrer** pour conserver les éléments importés.
 
@@ -123,11 +123,11 @@ Cette section décrit ce que chaque partie de Marinara fait d'un élément port�
 
 Dans un chat où quelque chose est porté, le prompt se termine par une courte note `<current_wardrobe>` après l'historique du chat. Elle donne chaque transformation et tenue portée sur une courte ligne, avec sa description, ou le début de sa prose s'il n'a pas de description (comme `Raven has taken the "Possessed" form: white hair, red glowing eyes, horns, dark aura.`), pour les personnages et le persona, et indique qu'une forme change l'apparence du personnage et qu'une tenue remplace les vêtements qu'elle contient. La description complète reste dans Apparence. Les éléments évoqués par les tags mots-clés sont listés ensuite. Un chat où rien n'est porté et où aucun mot-clé ne correspond ne reçoit pas la note.
 
-Pour placer la note ailleurs en Roleplay, ajoute un marqueur **Current Wardrobe** (garde-robe actuelle) à ton [preset](../prompts/presets.md) et fais-le glisser à cet endroit ; masque le marqueur pour omettre la note. Les presets peuvent aussi placer la tenue seule avec `{{outfit}}` et `{{personaOutfit}}`. Ces macros sont vides quand rien n'est porté. Apparence inclut déjà la tenue : la plupart des presets n'ont donc besoin d'aucune des deux.
+Pour placer la note ailleurs en Roleplay, ajoute un marqueur **Current wardrobe** (garde-robe actuelle) à ton [preset](../prompts/presets.md) et fais-le glisser à cet endroit ; masque le marqueur pour omettre la note. Les presets peuvent aussi placer la tenue seule avec `{{outfit}}` et `{{personaOutfit}}`. Ces macros sont vides quand rien n'est porté. Apparence inclut déjà la tenue : la plupart des presets n'ont donc besoin d'aucune des deux.
 
 ### Prompts d'image
 
-- Si la fiche utilise **Tags d'image**, les tags cochés d'une tenue sont ajoutés après eux. Sans tags cochés, sa prose est ajoutée à la place. Ses **Tags négatifs** s'ajoutent à ceux de la fiche.
+- Quand la fiche utilise **Tags d'image**, les tags cochés d'une tenue viennent après eux. Sans tags cochés, sa prose est ajoutée à la place. Ses **Negative tags** sont ajoutés à ceux de la fiche.
 - Les tags cochés et les tags négatifs d'une transformation remplacent ceux de la fiche. Sans eux, les prompts d'image utilisent la prose de la transformation, jamais les tags de la fiche. Une transformation sans prose ni tags cochés conserve les tags de la fiche.
 - La description de la scène, y compris la ligne de tenue de Character Tracker, garde la priorité sur la garde-robe.
 
@@ -152,13 +152,13 @@ Avec **Envoyer l'avatar en référence** activé, Illustrator, les selfies et le
 
 - Pour Illustrator, elles suivent **Envoyer les images de référence à**, pour que son rédacteur de prompts puisse aussi les voir. Voir [Illustrator](../media/illustrator-agent.md). Les selfies les envoient toujours au modèle d'image, comme l'avatar.
 - L'image propre à chaque personnage passe en premier ; les images de tenue remplissent les places restantes.
-- Un service d'images qui part de sa première référence pour créer l'image, comme Stability AI, ne reçoit que la première image de référence d'une transformation.
+- Un service d'images qui part de sa première référence pour créer l'image, comme Arli AI, ne reçoit que la première image de référence d'une transformation.
 - Un clip dont la première image est l'avatar n'envoie aucune image de garde-robe : il part de l'avatar, ou d'un sprite en l'absence d'avatar.
 - Régénérer une image renvoie les mêmes images, dans la mesure où la connexion utilisée les accepte : une connexion qui part de sa première référence ne reçoit que les images de transformation.
 - Les fiches exportées emportent les images.
 - Sur NovelAI V5, coche **Uniquement la tenue** sous une image de tenue quand quelqu'un d'autre y porte les vêtements : NovelAI reprend alors les vêtements, pas le visage de cette personne. Voir [Fournisseurs d'images](../media/image-providers.md).
 
-Quand **Envoyer l'avatar en référence** est désactivé, aucune image de la garde-robe n'est envoyée. Une fiche de personnage avec **Use as reference for illustrations** (utiliser comme référence pour les illustrations) activé part toujours avec les illustrations et les selfies, sauf tant qu'une transformation avec une image de référence est portée, car la fiche montrerait la mauvaise apparence.
+Avec **Envoyer l'avatar en référence** désactivé, aucune image de la garde-robe n'est envoyée. Une fiche de personnage avec **Use as reference for illustrations** (utiliser comme référence pour les illustrations) activé part toujours avec les illustrations et les selfies, sauf tant qu'une transformation avec une image de référence est portée, car la fiche montrerait la mauvaise apparence.
 
 ## Guides associés
 

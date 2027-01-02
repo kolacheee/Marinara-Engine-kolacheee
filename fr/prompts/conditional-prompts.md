@@ -140,9 +140,9 @@ Before replying, write your plan inside <plan></plan> tags.
 
 Une condition peut demander à ton modèle de décision ce qui se passe dans le chat. Le modèle de décision est un petit modèle qui lit les derniers messages et un énoncé que tu écris, puis indique si l'énoncé est vrai. Il n'écrit jamais dans le chat. Un preset, une fiche, une entrée de lorebook ou un prompt d'agent peut ainsi envoyer une instruction uniquement aux tours où elle s'applique.
 
-Avant de commencer : choisis un modèle de décision sous **Decision model** (modèle de décision) dans le panneau **Connections** (Connexions). [Modèles de décision](../connections/decision-models.md) explique ce que c'est et comment en choisir un. Pour décider si une entrée de lorebook entière s'active, utilise plutôt son champ [Decision](../lorebooks/entries.md#decision-activation).
+Avant de commencer : clique sur **Decision** (décision) dans l'onglet **Jobs** (tâches) du panneau **Connections** (Connexions), puis choisis un modèle. [Modèles de décision](../connections/decision-models.md) explique ce que c'est et comment en choisir un. Pour décider si une entrée de lorebook entière s'active, utilise plutôt son champ [Decision](../lorebooks/entries.md#decision-activation).
 
-Il peut répondre par oui ou non (`decision:`) ou choisir une réponse parmi plusieurs (`decision_choice:`), et un modèle intégré capable de lire les images peut aussi examiner les images et les clips du chat. Pour les types de réponses et d'autres exemples, voir [Ce à quoi un modèle de décision peut répondre](../connections/decision-models.md#what-a-decision-model-can-answer).
+Il peut répondre par oui ou par non (`decision:`) ou choisir une réponse parmi plusieurs (`decision_choice:`), et un modèle intégré qui lit les images peut aussi examiner les images et les clips du chat. Pour les types de réponses et d'autres exemples, voir [Ce qu'un modèle de décision peut répondre](../connections/decision-models.md#what-a-decision-model-can-answer).
 
 Quelques idées : décrire un nouveau lieu seulement si la scène a changé d'endroit, charger les règles de rythme du combat uniquement pendant un combat, empêcher un preset à progression lente de faire monter l'intensité trop vite, ou, dans un bloc de groupe, faire répondre directement le seul personnage interpellé.
 
@@ -174,6 +174,8 @@ Le modèle choisit entre "angry", "sad" et "none of these". Écris l'énoncé co
 
 Pour dire ce qu'une option signifie dans ton histoire, ajoute des critères après elle, séparés par deux-points, avec le même type de guillemets sur les deux parties : `== "angry":"Kaelen raises his voice, makes threats or breaks something"`. Le modèle répond toujours "angry". Si une option reçoit des critères différents à plusieurs endroits, ce sont les premiers qui sont utilisés.
 
+<a id="sticky-and-cooldown"></a>
+
 ### Sticky et cooldown
 
 Ajoute `sticky:` et `cooldown:` après un énoncé pour garder sa réponse pendant quelques tours au lieu de l'évaluer à chaque tour.
@@ -190,9 +192,11 @@ Keep combat pacing rules in effect.
 - Tant que sticky ou cooldown s'applique, l'énoncé n'est pas évalué et ne compte pas dans **Decision statements per turn** (énoncés de décision par tour).
 - Pour `decision_choice:`, sticky conserve l'option choisie, et pendant cooldown, chaque comparaison est fausse.
 - Un énoncé écrit à plusieurs endroits utilise les sticky et cooldown les plus longs.
-- Peek Prompt montre la réponse enregistrée et ne fait jamais avancer un minuteur.
+- Peek prompt montre la réponse enregistrée et ne fait jamais avancer un minuteur.
 
 Pour une entrée de lorebook activée par son champ **Decision**, utilise plutôt les réglages **Sticky** et **Cooldown** propres à l'entrée.
+
+<a id="until-and-while"></a>
 
 ### Until et while
 
@@ -220,6 +224,8 @@ Avec **sticky**, ajoute `:and` (aussi écrit `:restrict`) ou `:or` (aussi écrit
 | `while:"..." sticky:5` ou `while:"...":or sticky:5` | Pendant au moins 5 tours supplémentaires, puis tant que l'énoncé while est vrai. |
 | `while:"...":and sticky:5` | Pendant 5 tours supplémentaires au maximum, et se désactive plus tôt si l'énoncé while est faux. |
 
+<a id="checking-every-few-turns"></a>
+
 ### Vérifier tous les quelques tours
 
 Ajoute `every:N` pour n'évaluer un énoncé que tous les N tours.
@@ -235,6 +241,8 @@ Describe the new weather in a sentence.
 - Sticky et cooldown s'appliquent toujours. `every:` décide seulement quand évaluer un énoncé auquel sticky ou cooldown ne fournit pas déjà de réponse.
 - Un énoncé écrit à plusieurs endroits utilise le plus petit `every:`.
 
+<a id="priority"></a>
+
 ### Priorité
 
 Quand un plan de prompt contient plus d'énoncés que le budget **Decision statements per turn**, `priority:high` ou `priority:low` décide lesquels sont évalués. Sans priorité, elle est moyenne.
@@ -245,7 +253,7 @@ Quand un plan de prompt contient plus d'énoncés que le budget **Decision state
 ```
 
 - Les énoncés de priorité haute sont évalués en premier, ceux de priorité basse en dernier. À priorité égale, l'ordre dans le prompt décide.
-- Les énoncés au-delà de la limite valent non, en commençant par la priorité la plus basse, et Peek Prompt les liste.
+- Les énoncés au-delà de la limite valent non, en commençant par la priorité la plus basse, et Peek prompt les liste.
 - Un énoncé écrit à plusieurs endroits utilise la priorité la plus haute.
 - Les énoncés propres au prompt (preset, fiches, persona, notes d'auteur) sont planifiés en premier. Les énoncés de lorebook utilisent les places restantes, quelle que soit leur priorité.
 
@@ -260,10 +268,10 @@ Un modèle de décision intégré qui lit les images (Liquid d1, Valen, Winnow) 
 {{#if decision:"The clip ends somewhere new" clips:1 media_within:2}}...{{/if}}
 ```
 
-- Les images sont les fichiers téléversés, les selfies de la galerie et les illustrations ; les clips sont les vidéos de scène générées. Leur taille est d'abord réduite.
+- Les images sont les images téléversées, les selfies de la galerie et les illustrations ; les clips sont les vidéos de scène générées. Chaque image ou clip est d'abord réduit.
 - Chaque image ou clip ralentit le traitement de l'énoncé. Après l'exécution du modèle sur ton ordinateur, ses détails indiquent le temps nécessaire pour y traiter une image ou un clip.
 - `media_within:N` ne soumet l'énoncé que si l'un des N derniers messages contient une image (ou un clip, avec `clips:`). Aux autres tours, il vaut non et le modèle n'est pas interrogé.
-- Les énoncés qui demandent les mêmes images partagent une seule requête. Un modèle qui ne lit que le texte, ou une connexion Decision hébergéee, n'en reçoit jamais.
+- Les énoncés qui demandent les mêmes images partagent une requête. Un modèle qui lit uniquement le texte, ou une connexion Decision hébergée, n'en reçoit jamais.
 
 Tu peux combiner tous les modificateurs dans n'importe quel ordre : `decision:"..." priority:high sticky:3 cooldown:5 every:2`.
 
@@ -288,18 +296,20 @@ N'importe quel modèle peut se tromper. Pour la suite de ces conseils, voir [Pr�
 
 Pour tester ta formulation :
 
-1. Sélectionne un modèle sous **Decision model**, puis clique sur **Test** (tester). Cela vérifie la connexion avec un exemple fixe. Cela ne teste pas ton énoncé.
+1. Dans l'onglet **Jobs** du panneau **Connections**, clique sur l'icône de curseurs à côté de **Decision**, puis sur **Test** (tester). Pour un modèle qui vient d'un compte, ouvre plutôt **Edit model** (modifier le modèle) sur ce modèle et clique sur **Test provider** (tester le fournisseur). Cela vérifie la connexion avec un exemple fixe. Cela ne teste pas ton énoncé.
 2. Ajoute l'énoncé à ton prompt, puis envoie des messages où il devrait être vrai et d'autres où il devrait être faux.
 3. Utilise **Peek prompt** pour voir quelle branche a été envoyée. Ouvre **Decision diagnostics** (diagnostic des décisions), puis choisis **Test decisions** (tester les décisions) pour obtenir de nouvelles réponses sans lancer de génération. Les tests hébergés peuvent être payants. Voir [Tester les énoncés de décision](../chats/peek-prompt.md#testing-decision-statements).
-4. Ajuste la formulation et teste de nouveau. Pour voir les réponses des générations réelles, active Debug Mode ou les [logs de débogage](../CONFIGURATION.md#logging-levels) du serveur.
+4. Ajuste la formulation et teste de nouveau. Pour voir les réponses des générations réelles, active Debug mode ou les [logs de débogage](../CONFIGURATION.md#logging-levels) du serveur.
 
 <a id="limits-and-cost"></a>
 
 ### Limites et coût
 
+<a id="statement-allowance"></a>
+
 #### Budget d'énoncés
 
-**Decision statements per turn**, sous **Decision model**, vaut 32 par défaut. Ce n'est pas un plafond unique sur toutes les requêtes Decision ni sur les dépenses. Marinara l'applique par étapes.
+**Decision statements per turn**, dans **Decision settings** (réglages de décision, l'icône de curseurs à côté de **Decision**), vaut 32 par défaut. Ce n'est pas un plafond unique sur toutes les requêtes Decision ni sur les dépenses. Marinara l'applique par étapes.
 
 1. Les énoncés du prompt principal du chat sont planifiés dans le budget. Les décisions de lorebook utilisent ce qui reste.
 2. Les agents exécutés avant ou pendant la réponse reçoivent un plan combiné avec le prompt principal, qui utilise de nouveau le budget. Cette étape ne soustrait pas ce qu'a utilisé le lorebook : le total peut donc dépasser le réglage.
@@ -311,9 +321,7 @@ Seuls les énoncés qu'une étape peut utiliser entrent dans son plan : sections
 
 #### Requêtes et durée
 
-Sur une connexion Decision hébergée, un tour peut produire plusieurs requêtes facturées. Les énoncés peuvent être regroupés, mais l'activation des lorebooks, le contenu des entrées nouvellement activées, les correspondances récursives et les phases des agents peuvent nécessiter d'autres lots. Un modèle de chat local ajoute du temps de calcul plutôt que des frais, et répond à un `decision_choice:` par une question oui/non par option.
-
-Chaque requête a un délai : 1,5 seconde par défaut pour une connexion Decision hébergée, ou 4 secondes pour une connexion de modèle de chat compatible OpenAI ou pour un modèle local. Voir [Délais](../connections/decision-models.md#time-limits). Un modèle local de raisonnement s'abstient avant la réponse, sauf si tu actives **Also gate agents that run before the reply** (évaluer aussi les agents exécutés avant la réponse).
+Sur un compte Decision hébergé, un tour peut produire plusieurs requêtes facturées. Les énoncés peuvent être regroupés, mais l'activation des lorebooks, le contenu des entrées nouvellement activées, les correspondances récursives et les phases des agents peuvent nécessiter d'autres lots. Un modèle de chat local ajoute du temps de calcul plutôt que des frais, et répond à un `decision_choice:` par une question oui/non par option. Chaque énoncé a une limite de temps qui dépend du modèle de décision. Voir [Limites de temps](../connections/decision-models.md#time-limits).
 
 <a id="answer-reuse"></a>
 
@@ -336,12 +344,12 @@ Le cache de prompt du fournisseur, qui réutilise un début de prompt inchangé,
 Causes probables, dans l'ordre :
 
 1. Aucun modèle de décision n'est défini. Toutes les conditions de décision sont fausses. L'éditeur affiche un avertissement sous chaque champ qui en utilise une.
-2. Le modèle de décision ne répond pas : clé incorrecte, plus de crédits ou limite de requêtes sur une connexion hébergée, modèle local arrêté ou trop lent, ou modèle de décision installé qui n'a pas démarré. Voir le [dépannage des modèles de décision](../connections/decision-models.md#troubleshooting).
+2. Le modèle de décision ne répond pas : clé incorrecte, plus de crédits ou limite de requêtes sur un compte hébergé, modèle local arrêté ou trop lent, ou modèle de décision installé qui n'a pas démarré. Voir le [dépannage des modèles de décision](../connections/decision-models.md#troubleshooting).
 3. C'est un modèle de raisonnement qui, par défaut, ne répond pas aux vérifications effectuées avant la réponse.
 4. Trop d'énoncés à l'étape de planification, au-delà du budget.
 5. Il répond, mais sous son seuil. C'est généralement une question de formulation.
 
-Regarde ce qu'indique **Test**, et utilise **Peek prompt** pour voir les branches envoyées. Il liste les énoncés encore sans réponse, qui valent non. Avec le niveau de log sur debug, chaque énoncé, sa réponse et le fait qu'il soit compté ou non comme un oui sont enregistrés dans le log. Consulte [Niveaux de log](../CONFIGURATION.md#logging-levels). La structure du preset est rarement en cause. Le problème vient généralement de la formulation de l'énoncé, ou d'une branche qui contient du texte dont le prompt a besoin à chaque fois.
+Regarde ce qu'indique **Test** ou **Test provider**, et utilise **Peek prompt** pour voir les branches envoyées. Il liste les énoncés encore sans réponse, qui valent non. Avec le niveau de log sur debug, chaque énoncé, sa réponse et le fait qu'il soit compté ou non comme un oui sont enregistrés dans le log. Voir [Niveaux de log](../CONFIGURATION.md#logging-levels). La structure du preset est rarement en cause. Le problème vient généralement de la formulation de l'énoncé, ou d'une branche qui contient du texte dont le prompt a besoin à chaque fois.
 
 ## Guides associés
 

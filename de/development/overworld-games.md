@@ -15,7 +15,7 @@ Der Modus bleibt gesperrt, solange der Server dieses Flag nicht setzt. Dokumenti
 Ein neues Spiel läuft in einem von zwei Game-Modi. Du wählst ihn im ersten Schritt; er gilt für alle Sitzungen des Spiels:
 
 - **Overworld** ist eine für dein Setting gemachte Welt, die du auf einer Oberweltkarte durchwanderst, mit Städten, Orten zum Erkunden und Dungeons. Dafür braucht es ein Setting-Kit und eine Welt. Solange du kein Kit wählst, wird das für dein erstes Genre genommen (High Fantasy, wenn das Genre keines hat), und dafür wird eine Welt ausgewürfelt.
-- **Visual Novel** (VN) ist Game Mode, wie er immer war, erzählt wie eine Visual Novel: Szene für Szene, mit der Szenenkarte und Kämpfen und ohne Setting-Kit, Welt, Oberwelt, Städte oder Dungeon-Karten.
+- **VN** ist Game mode, wie er immer war, erzählt wie eine Visual novel: Szene für Szene, mit der Szenenkarte und Kämpfen und ohne Setting-Kit, Welt, Oberwelt, Städte oder Dungeon-Karten.
 
 Overworld ist gesperrt, solange der Server-Betreiber nicht `MARINARA_OVERWORLD_GAMES` setzt. Solange es gesperrt ist, ist seine Karte ausgegraut, mit dem Hinweis „Overworld-Spiele mit Setting-Kit und generierter Welt sind noch nicht bereit. Neue Spiele beginnen als VN-Spiele.“ Jedes neue Spiel ist dann ein VN-Spiel, und die Auswahl für Setting-Kit und Welt erscheint nicht. Ein Spiel, das angelegt wurde, bevor es diese Wahl gab, läuft weiter wie bisher: mit einer Welt als Overworld-Spiel, ohne als VN-Spiel.
 
@@ -57,7 +57,7 @@ Eine Welt entsteht aus einem **Welt-Seed**. Derselbe Seed, dasselbe Kit und dies
 
 **Weltdateien.** **Diese Welt herunterladen** (unter **Deine Welt**) speichert die Welt, die du gerade erstellst, und **Welt herunterladen** auf dem Tab Welt eines Spiels speichert dessen Welt samt Änderungen von Hand als `.world.json`-Datei. **Weltdatei importieren** (neben dem Setting-Kit) liest eine in die Einrichtung eines neuen Spiels ein: Es wählt das Kit der Datei und erstellt ihre Welt. **Deine Welten** macht dasselbe mit einer Welt aus deiner Bibliothek. Eine Datei kann auch die Story der Welt mitbringen: Ereignisse und Szenen, die ihr Ersteller geschrieben hat. Die Szenen einer Story erscheinen in der Erzählung vor der Antwort des GM, genau so, wie sie geschrieben sind, und ihre Questziele stehen unter **Geschichte** auf dem Tab Welt des Journals. Wie du eine schreibst, steht unter [Game-Mode-Story-Skripte schreiben](writing-story-scripts.md). Änderungen von Hand und die Story gehören zu diesem Seed und dieser Vorgabe, sie fallen also weg, wenn du eines davon änderst. Eine Datei, die sich nicht lesen lässt, wird abgelehnt, und der Assistent sagt, warum. Passt der Inhalt einer Datei nicht zum Kit, wird er teilweise weggelassen, und der Assistent sagt, was.
 
-**Später und gespeichert.** Ein Spiel, das ohne Welt angelegt wurde, kann später über den Tab **Welt** des Journals mit **Eine Welt für dieses Spiel generieren** eine bekommen. Die Welt beginnt mit dem nächsten Zug; die bisherigen Züge, die Karte und die Bewohner bleiben. Solange Overworld RPG gesperrt ist, ist die Schaltfläche ausgegraut. Ein Spiel behält seine Welt so, wie sie erstellt wurde, sodass eine neue Sitzung, eine Verzweigung und ein exportierter Chat dieselbe Welt behalten. Eine Welt, die eine frühere Version des Generators erstellt hat, lässt sich weiterhin spielen, aber nicht mehr bearbeiten.
+**Später und gespeichert.** Ein Spiel, das ohne Welt angelegt wurde, kann später über den Tab **Welt** des Journals mit **Eine Welt für dieses Spiel generieren** eine bekommen. Die Welt beginnt mit dem nächsten Zug; die bisherigen Züge, die Karte und die Bewohner bleiben. Solange Overworld gesperrt ist, ist die Schaltfläche ausgegraut. Ein Spiel behält seine Welt so, wie sie erstellt wurde, sodass eine neue Sitzung, eine Verzweigung und ein exportierter Chat dieselbe Welt behalten. Eine Welt, die eine frühere Version des Generators erstellt hat, lässt sich weiterhin spielen, aber nicht mehr bearbeiten.
 
 Ein Spiel mit Welt öffnet sich auf der **Oberwelt**, einer Pixelkarte, auf der du die Party zwischen Siedlungen wandern lässt und Städte betrittst. Siehe [Die Oberwelt](#the-overworld).
 
@@ -83,7 +83,7 @@ Zum Wechseln zwischen den Ansichten nutzt du **Szene anzeigen** und **Oberwelt a
 
 ### Tile-Packs
 
-Tile-Packs enthalten die Farbpalette und jedes Tile als Reihen von Pixeln: jede Bodenart, die Siedlungen nach Größe, die Party sowie die Straßen, Dächer und Bewohner einer Stadt. Jede Stilfamilie hat ein eingebautes Pack. Öffne **Bibliothek → Agenten** und such **Kachelpakete**. Dort kannst du:
+Tile-Packs enthalten die Farbpalette und jedes Tile als Reihen von Pixeln oder, in einem Bildpaket, als PNG-Bögen: jede Bodenart, die Siedlungen nach Größe, die Party sowie die Straßen, Dächer und Bewohner einer Stadt. Jede Stilfamilie hat ein eingebautes Pack. Öffne das Panel **Agenten** und such **Kachelpakete**. Dort kannst du:
 
 - festlegen, mit welchem Pack jedes Setting gezeichnet wird; **Eingebaut** ist sein eigenes,
 - mit **Kachelpaket importieren** ein Pack aus einer `.tilepack.json`-Datei importieren,
@@ -91,19 +91,19 @@ Tile-Packs enthalten die Farbpalette und jedes Tile als Reihen von Pixeln: jede 
 
 Ein Pack braucht nur die Tiles, die es ändert, und alles, was es weglässt, wird mit schlichten Tiles dargestellt. Nennt ein Pack ein Tile, das Marinara nicht zeichnet, importiert Marinara den Rest und listet auf, was übersprungen wurde.
 
-### Inventarsymbole wählen
+### Inventarsymbole auswählen
 
-Symbolpakete ändern die Bilder in Game Mode. Deine Gegenstände und Regeln bleiben gleich.
+Mit einem Symbolpaket änderst du die Bilder im Game mode. Deine Gegenstände und die Spielregeln bleiben gleich.
 
-1. Öffne **Agenten → Icon packs** und klick auf **Import an icon pack**.
-2. Wähle eine Board-Pack-JSON-Datei mit `"environment": "icons"`. Prüfe Bilder, Version und Symbolanzahl in der Vorschau.
-3. Klick auf **Import pack**. Das Paket erscheint in der Liste.
-4. Wähle unter **Default for all campaigns** ein Paket. **Automatic** wählt das alphabetisch erste Paket.
-5. Um ein einzelnes Spiel zu ändern, öffne darin **Chat-Einstellungen → Icon packs**. Wähle ein Paket, **Use default** oder **No icon pack**.
+1. Öffne **Agents → Icon packs** (Agenten → Symbolpakete) und klicke auf **Import an icon pack** (Symbolpaket importieren).
+2. Wähle die JSON-Datei eines Spielfeldpakets mit `"environment": "icons"`. Prüfe in der Vorschau die Bilder, die Version und die Anzahl der Symbole.
+3. Klicke auf **Import pack** (Paket importieren). Das Paket erscheint in der Liste.
+4. Wähle unter **Default for all campaigns** (Standard für alle Kampagnen) ein Paket. Mit **Automatic** (Automatisch) verwendest du das alphabetisch erste Paket.
+5. Um nur eine Kampagne zu ändern, öffne darin **Chat settings → Icon packs** (Chat-Einstellungen → Symbolpakete). Wähle ein Paket, **Use default** (Standard verwenden) oder **No icon pack** (Kein Symbolpaket).
 
-Klick unter **Agenten → Icon packs** auf den Namen eines Pakets, um es erneut anzusehen, mit **Exportieren** zu exportieren oder mit **Entfernen** alle seine Versionen zu entfernen.
+Klicke unter **Agents → Icon packs** auf den Namen eines Pakets, um die Vorschau erneut zu öffnen. Mit **Export** (Exportieren) kannst du das Paket exportieren, mit **Remove** (Entfernen) alle Versionen löschen.
 
-Ein Gegenstand ohne passendes Bild zeigt seinen Anfangsbuchstaben. Siehst du **Missing pack**, importiere das Paket erneut oder wähle ein anderes. Gibt es eine Version bereits mit anderen Bildern, gib der neuen Datei eine höhere Versionsnummer.
+Fehlt für einen Gegenstand das passende Bild, siehst du den Anfangsbuchstaben seines Namens. Wenn du **Missing pack** siehst, importiere das fehlende Paket erneut oder wähle ein anderes. Ist dieselbe Version schon mit anderen Bildern installiert, gib der neuen Datei eine höhere Versionsnummer.
 
 <a id="the-town"></a>
 
@@ -145,21 +145,6 @@ In einem Spiel mit Welt vergeht die Zeit außerdem von selbst:
 - Ein Weg auf der Oberwelt lässt die Tage vergehen, die seine Route dauert.
 - Sagt der Game Master (GM), dass Tage vergehen (eine Reise, eine lange Rast, eine Wartezeit), rückt die Uhr um diese Tage vor. Eine neu generierte Antwort stellt sie nicht noch einmal vor. Setz den Tag von Hand, wenn die neue Erzählung eine andere Dauer hat.
 
-## Wetter
-
-In einem Spiel mit generierter Welt richtet sich das Wetter nach dem Klima dort, wo die Party auf der Karte steht:
-
-- **Das Land um die Party.** Wüsten sind trocken, und es regnet selten. Dschungel sind feucht und warm, Schneefelder kalt und Gebirge kälter und nebliger als die Täler darunter.
-- **Breitengrad und Meer.** Auf einer Karte der ganzen Welt liegen der obere und untere Rand nahe den Polen und die Mitte nahe dem Äquator. Auch die Entfernung zum Meer zählt: Küsten haben milde Winter, weit im Landesinneren sind die Sommer heiß und die Winter bitterkalt.
-- **Die Jahreszeit vor Ort.** Südlich des Äquators fällt der Sommer in den Winter des Kalenders. Nahe dem Äquator gibt es statt eines Winters eine Regenzeit und eine Trockenzeit.
-- **Wetter, das weiterzieht.** Wettersysteme ziehen über Stunden und Tage über die Karte. So wechselt der Himmel nicht auf einen Schlag von einer Hitzewelle zu Nebel, und nahe gelegene Orte teilen sich ihr Wetter. In warmen Klimazonen bilden sich Schauer und Gewitter am Nachmittag.
-
-Verlangt die Geschichte oder der GM nach einem Wetter, das am Ort gerade nicht möglich ist, etwa Schnee in einer heißen Wüste im Sommer, nutzt das Spiel stattdessen das nächstliegende passende Wetter (in diesem Fall einen kalten, scharfen Wind). Der GM erfährt, welches Klima herrscht und was dort nicht möglich ist.
-
-Ein Spiel ohne generierte Welt schätzt das Klima anhand des Ortsnamens ein, etwa „Wüste“, „Hafen“ oder „Gebirge“.
-
-Eine Welt kann bereits mit Bindungen beginnen, die die natürliche Entwicklung an einem Ort festhalten. Wenn du eine Welt aus deinen Lorebooks erstellst, gilt die Bindung für jeden laut Lore betroffenen Ort vom ersten Tag an, etwa „Im Sallow Vale ist immer Herbst“ oder „Gotham sieht nie die Sonne“. Dasselbe gilt für eine Bindung, die der Schauplatz beschreibt. Der GM erfährt von diesen Orten und kann eine Bindung weiterhin in der Geschichte aufheben.
-
 ## Kampf
 
 ### Elemente
@@ -167,7 +152,7 @@ Eine Welt kann bereits mit Bindungen beginnen, die die natürliche Entwicklung a
 Welche Elemente es gibt, hängt vom Setting ab:
 
 - Kein Setting-Kit oder ein Kit, das keine nennt: die klassischen sechs (Feuer, Eis, Blitz, Gift, Heiliges, Schatten).
-- Wuxia: die fünf Wandlungsphasen (Holz, Feuer, Erde, Metall, Wasser), von denen jede gegen die nächste stark ist.
+- Wuxia: die fünf Wandlungsphasen (Holz, Feuer, Erde, Metall, Wasser), von denen jede gegen die übernächste stark ist.
 - Cyberpunk und Space Opera: kinetisch, thermisch, EM sowie chemisch oder Plasma.
 - Gegenwart und 1920er-Jahre: keine.
 
@@ -175,7 +160,7 @@ Regen und Sturm auf offenem Gelände dämpfen feuerartige Elemente und stärken 
 
 ### Beute
 
-Welche Beute du erhältst, hängt von deinem Setting ab. In einem Spiel mit Setting-Kit stammt die Beute aus dem Kit (in der Gegenwart etwa eine Geschenkkarte oder ein Erste-Hilfe-Set, nie ein verzaubertes Schwert). Diese Begriffe kannst du unter **Begriffe ändern** ändern. Ohne Kit gibt es die für das Genre übliche Beute. Bei einem Genre ohne Starter-Kit, etwa Steampunk, gibt es einfache Gegenstände, die keinem bestimmten Setting zugeordnet sind. Hat der Regelsatz des Spiels eigene Beutetabellen, hinterlassen Gegner stattdessen dessen Gegenstände. Schaltet der Regelsatz die eigenen Gegenstände von Game Mode ab, gibt es nur seine Beute.
+Welche Beute du erhältst, hängt von deinem Setting ab. In einem Spiel mit Setting-Kit stammt die Beute aus dem Kit (in der Gegenwart etwa eine Geschenkkarte oder ein Erste-Hilfe-Set, nie ein verzaubertes Schwert). Diese Begriffe kannst du unter **Begriffe ändern** ändern. Ohne Kit gibt es die für das Genre übliche Beute. Bei einem Genre ohne Starter-Kit, etwa Steampunk, gibt es einfache Gegenstände, die keinem bestimmten Setting zugeordnet sind. Hat der Regelsatz des Spiels eigene Beutetabellen, hinterlassen Gegner stattdessen dessen Gegenstände. Schaltet der Regelsatz die eigenen Gegenstände von Game mode ab, gibt es nur seine Beute.
 
 ### Handgemachte Schlachtfelder
 
@@ -209,7 +194,7 @@ Ein Spiel, das mit einem Setting-Kit gestartet wurde, hat eine Stilfamilie für 
 - **Hintergründe**: `backgrounds/<family>`. Hintergründe, die in einem Spiel mit Setting-Kit generiert werden, landen ebenfalls dort.
 - **Kampfgeräusche**: Ein Geräusch in `sfx/combat/<family>`, das genauso heißt wie ein mitgeliefertes, etwa `sword-swing`, ersetzt dieses in Spielen dieser Familie. Die mitgelieferten Kampfgeräusche sind Fantasy, die Kämpfe anderer Familien bleiben also still, bis du eigene Geräusche für sie hinzufügst.
 
-Die mitgelieferten Starter-Hintergründe gelten als gemeinsam, außer den Fantasy-Hintergründen (`ancient_library`, `castle_cliff`, `enchanted_forest`) und dem modernen `city_night`. Ein Setting-Kit, das gespeichert wurde, bevor es Stilfamilien gab, funktioniert weiter: Eines, das aus einem Starter-Kit entstanden ist, nutzt dessen Familie, und jedes andere nutzt jeden Ordner, bis du unter **Grafik und Musik** eine Familie auswählst. Die Auswahlleiste oben nennt die Familie des geöffneten Spiels.
+Die mitgelieferten Starter-Hintergründe gelten als gemeinsam, außer den Fantasy-Hintergründen (`ancient_library`, `castle_cliff`, `enchanted_forest`) und dem modernen `city_night`. Ein Setting-Kit, das gespeichert wurde, bevor es Stilfamilien gab, funktioniert weiter: Eines, das aus einem Starter-Kit entstanden ist, nutzt dessen Familie, und jedes andere nutzt jeden Ordner, bis du unter **Grafik und Musik** eine Familie auswählst. Die Auswahlleiste in **Spielressourcen** nennt die Familie des geöffneten Spiels.
 
 ## World Maps: Aus der Welt
 

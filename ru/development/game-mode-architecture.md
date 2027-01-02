@@ -1,6 +1,6 @@
-# Архитектура Game Mode: наборы правил, проверки и бой
+# Архитектура Game mode: наборы правил, проверки и бой
 
-Это карта для тех, кто собирается менять код правил Game Mode: где читается набор правил, как разрешаются проверка и бой, где хранится состояние и что нужно для нового ключа набора правил. Документация для игроков находится в `docs/game/`, руководство для авторов наборов правил начинается с [`docs/extending/writing-rulesets.md`](../extending/writing-rulesets.md), а боевому ИИ посвящена отдельная страница [ИИ боя Game Mode](game-combat-ai.md).
+Это карта для тех, кто собирается менять код правил Game mode: где читается набор правил, как разрешаются проверка и бой, где хранится состояние и что нужно для нового ключа набора правил. Документация для игроков находится в `docs/game/`, руководство для авторов наборов правил начинается с [`docs/extending/writing-rulesets.md`](../extending/writing-rulesets.md), а боевому ИИ посвящена отдельная страница [ИИ боя Game mode](game-combat-ai.md).
 
 ## Где что находится
 
@@ -11,7 +11,7 @@
 | Расчеты листа персонажа и текущее состояние | `packages/shared/src/features/rulesets/`: `sheet-math.ts`, `live-state.ts` (операции `[sheet:]`), `sheet-commands.ts`, `sheet-builder.ts`, `layers.ts`, `item-*.ts`, `loot.ts`, `market.ts`, `combat-bridge.ts` (блок `battle`). |
 | Бои по наборам правил | `packages/shared/src/features/ruleset-combat/`: `resolve.ts`, `options.ts` (варианты, предлагаемые в меню боя), `grid.ts`, `sight.ts`, `zones.ts`, `creatures.ts`, `pool.ts`, `symbols.ts`, `dice.ts`. Все функции чистые, работают с `(definition, state)`. |
 | Собственный бой Marinara | `packages/shared/src/features/tactical-combat/` (движок Tactical, создание сетки, ИИ), `combat-director.ts`, `combat-conditions.ts`. |
-| Боевой ИИ | `packages/shared/src/features/combat-ai.ts`, `combat-minds.ts`; см. [ИИ боя Game Mode](game-combat-ai.md). |
+| Боевой ИИ | `packages/shared/src/features/combat-ai.ts`, `combat-minds.ts`; см. [ИИ боя Game mode](game-combat-ai.md). |
 | Сервер: наборы правил | `packages/server/src/services/game/ruleset-registry.service.ts` (читает установленные и импортированные наборы правил, разрешает закрепление игры), `ruleset-catalog.service.ts`, `ruleset-sheet-turn.service.ts` (применяет команды `[sheet:]` за ход), `game-ruleset-version.service.ts`, `routes/game-rulesets.routes.ts`. |
 | Сервер: проверки и кости | `skill-check-resolution.service.ts`, `skill-check.service.ts`, `dice.service.ts`, `dice-pool.service.ts`, `one-request-dice.ts`, `dice-rng.ts`. |
 | Сервер: бои | `combat-director.service.ts` (Classic и Tactical), `combat.service.ts` (расчеты раунда Classic, `resolveCombatRound`), `ruleset-combat-director.service.ts` (бой, который разрешает набор правил), `combat-ai.service.ts`, `combat-boss.service.ts`, `tactical-battlefield.service.ts`, `made-battlefield.service.ts`. Маршруты: `routes/combat-director.routes.ts` (запуск, состояние и команда режиссера), `routes/encounter.routes.ts`, а также более старые `POST /game/combat/round`, `/game/combat/tactical/start` и `/game/combat/tactical/action` в `routes/game.routes.ts`. |
@@ -30,7 +30,7 @@
 | Часть | Содержимое | Где | Откатывается со свайпами |
 | --- | --- | --- | --- |
 | Начальная сборка персонажа | Лист персонажа, который игрок заполняет в карточке или персоне | В карточке `data.extensions.rulesetSheets[rulesetId]`, в персоне `personaStats.rulesetSheets[rulesetId]` | Неприменимо |
-| Сборка персонажа в игре | Копия, сделанная при настройке, изменяемая через **Edit sheet** (изменить лист) и при повышении уровня | `chat.metadata.gameCharacterCards[].rulesetSheet` | Нет |
+| Сборка персонажа в игре | Копия, сделанная при настройке, изменяемая через **Edit ruleset sheet** (изменить лист набора правил) и при повышении уровня | `chat.metadata.gameCharacterCards[].rulesetSheet` | Нет |
 | Текущее состояние | Запасы, шкалы, состояния, статусы, заметки | `game_state_snapshots.ruleset_live` | Да |
 | Бой | Столкновение, его начальное значение генератора и курсор костей, чей сейчас ход | Строка хранилища боевого режиссера, по одной на чат | Восстанавливается вместе с ходом, который его начал |
 
@@ -45,19 +45,23 @@
 
 ## Команды листа персонажа
 
-Game Master изменяет лист персонажа с помощью `[sheet: who="Name" op="…"]`. Тег может задавать операции `spend`, `restore` (псевдоним `heal`), `damage`, `temp`, `track`, `condition`, `state`, `note`, `rest`, `use` (псевдоним `cast`), `pass`, `advance`, `dismiss`, `prepare` и `unprepare` (`RULESET_SHEET_OP_NAMES` и `RulesetSheetOp` в `live-state.ts`). `ruleset-sheet-turn.service.ts` проверяет каждую операцию по текущему листу персонажа; невозможная операция, например применение заклинания без оставшейся ячейки, отклоняется, записывается в журнал и показывается один раз за ход, при этом ничто не применяется частично. `sheet` – зарезервированный тег GM.
+Game Master изменяет лист персонажа с помощью `[sheet: who="Name" op="…"]`. Тег может задавать операции `spend`, `restore` (псевдоним `heal`), `damage`, `temp`, `track`, `practice`, `condition`, `state`, `note`, `rest`, `use` (псевдоним `cast`), `pass`, `advance`, `dismiss`, `prepare` и `unprepare` (`RULESET_SHEET_OP_NAMES` и `RulesetSheetOp` в `live-state.ts`). `ruleset-sheet-turn.service.ts` проверяет каждую операцию по текущему листу персонажа; невозможная операция, например применение заклинания без оставшейся ячейки, отклоняется, записывается в журнал и показывается один раз за ход, при этом ничто не применяется частично. `sheet` – зарезервированный тег GM.
 
 ## Бой от начала до конца
 
-Бой в игре проходит в одном из трех стилей, выбранном набором правил и настройкой игры **Combat Preference** (предпочтение боя):
+Если **Combat preference** (предпочтение боя) стоит на **Narrated** (в повествовании), Game Master рассказывает бой в истории, и описанный ниже код не работает. Любой другой бой проходит в одном из перечисленных ниже стилей, выбранном набором правил и настройкой игры **Combat preference**:
 
 | Набор правил | Стиль | Сервер |
 | --- | --- | --- |
+| Отсутствует, игра на классах MRPG, **Предпочтение боя** – **Choose Your Action** | Пошаговый бой без поля, с расчетами MRPG | `cya-session.service.ts` с `cya-marinara.service.ts` |
+| Блок `cya`, **Предпочтение боя** – **Choose Your Action** | Собственный бой набора правил без поля: действие, ответ и кубики набора правил | `cya-session.service.ts` с `cya-ruleset.service.ts` |
 | Отсутствует или нет блока `battle`/`combat` | Бой Classic или Tactical приложения Marinara | `combat-director.service.ts` |
 | Блок `battle` | Бой Marinara с запасами, ячейками и навыками из каталога листа персонажа; здоровье преобразуется в долю максимума и записывается обратно | `combat-director.service.ts` с `combat-bridge.ts` |
 | Блок `combat` | Собственный бой набора правил, на поле боя, если `combat` задает расстояние клетки, а игра идет в Tactical | `ruleset-combat-director.service.ts` |
 
-Все три используют общий журнал режиссера: одна строка хранилища на чат, одна ревизия, защита по идентификатору запроса и очередь для каждого чата. Журнал охватывает только бои, работающие через режиссера. Более старые маршруты в `game.routes.ts`, `POST /game/combat/round` (который вызывает `resolveCombatRound` для переданных ему участников боя), `/game/combat/tactical/start` и `/game/combat/tactical/action`, не ведут журнал: клиент хранит состояние боя и отправляет его обратно с каждым вызовом. В бою по набору правил меню (`options.ts`) определяет, какие варианты допустимы, обработчик разрешения применяет выбор (`resolve.ts`), кости зависят от начального значения генератора боя и курсора, а все, что член отряда тратит или теряет, записывается по собственным правилам листа персонажа, поэтому при закрытии вкладки посреди боя ничего не теряется. Противники, для которых не заданы характеристики, создаются по бестиарию и бюджету столкновения набора правил; Game Master может играть за именованных противников и боссов, выбирая из ранжированных предложений Engine.
+Бой Choose Your Action не работает через режиссера. `/api/game/cya` хранит его как единое состояние JSON под сообщением, которое его начало, с собственной ревизией, а общий цикл в `features/cya-combat` выполняется через провайдер (`features/cya-marinara` или `features/cya-ruleset`), так что сам цикл ничего не знает о правилах. При игре с набором правил изменения, которые бой вносит в лист, записываются в состояние игры после каждого шага.
+
+Остальные три используют общий журнал режиссера: одна строка хранилища на чат, одна ревизия, защита по идентификатору запроса и очередь для каждого чата. Журнал охватывает только бои, работающие через режиссера. Более старые маршруты в `game.routes.ts`, `POST /game/combat/round` (который вызывает `resolveCombatRound` для переданных ему участников боя), `/game/combat/tactical/start` и `/game/combat/tactical/action`, не ведут журнал: клиент хранит состояние боя и отправляет его обратно с каждым вызовом. В бою по набору правил меню (`options.ts`) определяет, какие варианты допустимы, обработчик разрешения применяет выбор (`resolve.ts`), кости зависят от начального значения генератора боя и курсора, а все, что член отряда тратит или теряет, записывается по собственным правилам листа персонажа, поэтому при закрытии вкладки посреди боя ничего не теряется. Противники, для которых не заданы характеристики, создаются по бестиарию и бюджету столкновения набора правил; Game Master может играть за именованных противников и боссов, выбирая из ранжированных предложений Engine.
 
 ## Добавление ключа набора правил
 
@@ -66,13 +70,12 @@ Game Master изменяет лист персонажа с помощью `[she
 3. Сначала реализуйте его в чистом общем коде, затем подключите сервер, затем клиент.
 4. Выполните `pnpm ruleset:schema`, чтобы заново создать `docs/extending/ruleset.schema.json`.
 5. Опишите его на соответствующей странице руководства для авторов (`docs/extending/ruleset-*.md`), а также в документации для игроков, если игроки его увидят.
-6. Добавьте `scripts/regressions/*.regression.ts`, проверяющий его через чистый код, в том числе на отклоняемых входных данных.
-7. Сразу откройте pull request в `docs-i18n` с переводом измененных английских страниц. Если вы не можете перевести их, перечислите их в задаче `[docs-i18n]` и объясните почему.
+6. Добавьте в `scripts/regressions/game-ruleset/` регрессионный тест, проверяющий его через чистый код, в том числе на отклоняемых входных данных.
+7. Сразу откройте пул-реквест в `docs-i18n` с переводом измененных английских страниц. Если вы не можете переводить, перечислите их в задаче `[docs-i18n]` и объясните причину.
 
 `docs/development/ruleset-5e-2014.example.json` – сокращенный черновик 5e, который сотни регрессионных и сквозных тестов читают как тестовые данные. Это не поставляемый пакет SRD, который находится в Marinara-Agents в `packages/ruleset-5e-2014/`.
 
 ## Незавершенная работа
 
-- Полет над препятствиями на поле боя набора правил: летающее существо перемещается так же, как все остальные.
-- Призыв в собственных боях Classic и Tactical приложения Marinara (в боях по наборам правил призыв уже есть). Проект описан в разделе [ИИ боя Game Mode](game-combat-ai.md#summoning-design-extension).
-- Агент Battlefield Scout Agent, который готовит описание местности для боя и описан в разделе [ИИ боя Game Mode](game-combat-ai.md#encounter-environment-agent-handoff).
+- Призыв в собственных боях Classic и Tactical приложения Marinara (в боях по наборам правил призыв уже есть). Проект описан в разделе [ИИ боя Game mode](game-combat-ai.md#summoning-design-extension).
+- Агент Battlefield Scout Agent, который готовит описание местности для боя и описан в разделе [ИИ боя Game mode](game-combat-ai.md#encounter-environment-agent-handoff).

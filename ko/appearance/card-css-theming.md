@@ -37,7 +37,7 @@ Card CSS는 캐릭터 카드나 페르소나 카드에 채팅 안에서 보이�
 
 먼저 카드에 CSS를 넣고, 그다음 채팅에서 켭니다.
 
-1. Character Editor(캐릭터 편집기)에서 캐릭터를 열고 **Creator notes**를 찾으세요. 페르소나는 Persona Editor(페르소나 편집기)에 같은 필드가 있습니다.
+1. Character editor(캐릭터 편집기)에서 캐릭터를 열고 **Creator notes**를 찾으세요. 페르소나는 Persona editor(페르소나 편집기)에 같은 필드가 있습니다.
 2. **Creator notes**에 시작용 블록을 붙여넣고 카드를 저장하세요.
 3. 그 캐릭터와의 채팅을 여세요.
 4. **Chat settings**를 연 다음 **Characters**로 이동하세요(Game에서는 **Party**).
@@ -45,7 +45,7 @@ Card CSS는 캐릭터 카드나 페르소나 카드에 채팅 안에서 보이�
 
 캐릭터의 메시지가 곧바로 바뀝니다.
 
-작동하지 않는 경우: **Disabled**, **Exclusive**, **Chat** 버튼은 채팅에 참여 중인 캐릭터의 **Creator notes**에 CSS가 있을 때만 나타납니다. 페르소나의 CSS만으로는 버튼이 나타나지 않으므로, 페르소나의 테마를 쓰려면 채팅에 `<style>` 블록이 있는 캐릭터도 하나 있어야 합니다. `<style>` 블록이 저장됐는지 확인하세요. Roleplay(롤플레이) 채팅에서 **Color character names in text**(본문의 캐릭터 이름에 색상 적용)는 **Characters**의 **Add character**(캐릭터 추가) 아래에 있습니다.
+작동하지 않는 경우: **Disabled**, **Exclusive**, **Chat** 버튼은 채팅에 참여 중인 캐릭터의 **Creator notes**에 CSS가 있을 때만 나타납니다. 페르소나의 CSS만으로는 버튼이 나타나지 않으므로, 페르소나의 테마를 쓰려면 채팅에 `<style>` 블록이 있는 캐릭터도 하나 있어야 합니다. `<style>` 블록이 저장됐는지 확인하세요.
 
 어느 레이아웃에서든 이름이 분홍빛으로 빛나고 본문이 연분홍이 됩니다. 말풍선 규칙은 보라색 그라데이션과 분홍 테두리를 더합니다. `.mari-message-bubble`은 **Bubbles** 레이아웃과 롤플레이에만 있으므로, 기본 Conversation 레이아웃인 **Linear**에서는 말풍선 규칙이 아무 효과도 내지 않습니다.
 
@@ -140,7 +140,7 @@ Roleplay와 Conversation은 같은 구조를 씁니다. 아래의 `mari-*` 클�
 | `[data-card-css] p`, `[data-card-css] span` | 본문 안의 문단과 인라인 span. |
 | `[data-grouped]` | 같은 캐릭터가 이어서 보낸 메시지. Conversation 전용입니다. 묶음의 첫 메시지에는 `[data-card-css]:not([data-grouped])`를 쓰세요. |
 
-레이아웃을 바꾸려면 **Settings → Conversation → Conversation layout → Chat layout**(설정 → 대화 → 대화 레이아웃 → 채팅 레이아웃)을 여세요. **Linear**에는 말풍선이 없으므로 `.mari-message-content`(본문)와 `[data-card-css]`(행)에 스타일을 주세요.
+레이아웃을 바꾸려면 **Settings → Appearance → Conversation presentation → Chat layout**(설정 → 모양 → 대화 표시 → 채팅 레이아웃)을 여세요. **Linear**에는 말풍선이 없으므로 `.mari-message-content`(본문)와 `[data-card-css]`(행)에 스타일을 주세요.
 
 말풍선을 꾸민 예입니다.
 
@@ -162,7 +162,7 @@ Roleplay와 Conversation은 같은 구조를 씁니다. 아래의 `mari-*` 클�
 
 ### 입력 중 표시
 
-Conversation의 **Linear** 레이아웃에서는 캐릭터가 글을 쓰는 동안 "(name) is typing..." 행이 표시됩니다.
+Conversation의 **Linear** 레이아웃에서는 캐릭터가 글을 쓰는 동안 "(name) is typing…" 행이 표시됩니다.
 
 | 선택자 | 대상 |
 | --- | --- |
@@ -196,7 +196,7 @@ Conversation의 **Linear** 레이아웃에서는 캐릭터가 글을 쓰는 동�
 }
 ```
 
-### About Me 프로필 팝아웃(Conversation 전용)
+### About me 프로필 팝아웃(Conversation 전용)
 
 Conversation 모드에서 아바타를 클릭하면 "about me"가 담긴 프로필 팝아웃이 열립니다. 캐릭터 카드와 페르소나 모두 자기 팝아웃에 테마를 입힐 수 있습니다. 이 팝아웃은 롤플레이와 게임에는 없으므로, 다른 모드용 CSS도 함께 넣는다면 이 규칙들을 `@chat-mode conversation`으로 감싸세요.
 
@@ -209,9 +209,9 @@ Conversation 모드에서 아바타를 클릭하면 "about me"가 담긴 프로�
 | `[data-card-css] .mari-about-me-avatar` | 확대된 아바타를 감싸는 요소. 원형에는 `... > div`를 쓰세요. |
 | `[data-card-css] .mari-about-me-status` | 접속 상태 점(캐릭터 전용). |
 | `[data-card-css] .mari-about-me-name` | 표시 이름 제목. |
-| `[data-card-css] .mari-about-me-handle` | Conversation 표시 이름이 다를 때 표시되는 보조 @name 줄입니다. |
+| `[data-card-css] .mari-about-me-handle` | 보조 @이름 줄. Convo 표시 이름이 다를 때 나타납니다. |
 | `[data-card-css] .mari-about-me-presence` | 상태나 활동 줄(캐릭터 전용). |
-| `[data-card-css] .mari-about-me-box` | About Me 내용 상자. |
+| `[data-card-css] .mari-about-me-box` | About me 내용 상자. |
 | `[data-card-css] .mari-about-me-label` | "ABOUT ME" 문구. |
 | `[data-card-css] .mari-about-me-badge` | Default 또는 Chat-specific 알약 모양 표시. |
 | `[data-card-css] .mari-about-me-text` | about me 본문. |
@@ -246,7 +246,7 @@ Conversation 모드에서 아바타를 클릭하면 "about me"가 담긴 프로�
 | `:has()` 선택자 | 채팅 바깥의 요소를 확인할 수 있기 때문입니다. |
 | 중첩 규칙, 규칙 안의 `@scope`, `@scope` 바로 안에 쓴 선언, `~` 또는 `+`로 시작하는 선택자 | 카드 CSS가 범위 밖에 닿지 못하도록 버려집니다. 일반 선택자로 작성하세요. |
 | `@media`, `@supports`, `@container`의 조건에서 따옴표 밖에 있는 대괄호, 중괄호, 세미콜론 | 블록 전체가 버려집니다. `@supports selector([data-grouped])`가 그런 예입니다. 소괄호는 쓸 수 있습니다. |
-| `content:` 안의 HTML | 장식용 텍스트는 쓸 수 있지만 `<`와 `>`는 제거되고 길이는 200자로 제한됩니다. `attr()`과 `counter()`는 허용됩니다. |
+| `content:` 안의 HTML | 장식용 텍스트는 쓸 수 있지만 `<`는 제거되고 길이는 200자로 제한됩니다. `attr()`과 `counter()`는 허용됩니다. |
 | `position: fixed` 또는 값을 직접 쓰지 않은 `position` | `fixed`는 `absolute`로 바뀌므로 전체 화면을 덮을 수 없습니다. 변수, 함수, `inherit` 같은 키워드는 `static`으로 바뀝니다. `static`, `relative`, `absolute`, `sticky` 중 하나로 작성하세요. |
 | `!important` | 제거됩니다. 카드 CSS가 앱 스타일을 강제로 덮어쓸 수 없습니다. |
 | 앱 테마 토큰 | `--primary`, `--background` 같은 토큰은 제거됩니다. 카드 CSS로 앱 UI의 색을 바꿀 수 없습니다. |
@@ -426,5 +426,5 @@ Output a single <style> block I can paste into Creator Notes.
 ## 관련 가이드
 
 - [모양 설정](appearance-settings.md)
-- [사용자 지정 CSS 테마](custom-css-themes.md)
+- [사용자 지정 CSS 테마(Theme library)](custom-css-themes.md)
 - [캐릭터 만들기와 편집](../characters/creating-and-editing-characters.md)

@@ -33,7 +33,7 @@
 
 다음부터는 앱을 열면 Marinara가 저절로 시작됩니다.
 
-채팅과 캐릭터는 휴대폰에 남습니다. 이 Marinara는 앱에서만 열 수 있으며, 브라우저나 다른 기기에서는 열 수 없습니다.
+채팅과 캐릭터는 휴대폰에 저장됩니다. 이 Marinara는 앱에서만 열 수 있으며, 브라우저나 다른 기기에서는 열 수 없습니다.
 
 작동하지 않는 경우:
 
@@ -72,12 +72,13 @@ Marinara를 휴대폰 자체에서 실행하면 일부 기능은 작동하지 �
 | --- | --- |
 | **Built-in model**(내장 모델), 로컬 음성 인식, 내장 음성 | 서비스 계정을 쓰세요. |
 | Claude, ChatGPT, Grok 구독 | API 키를 쓰세요. 구독을 쓰려면 컴퓨터에서 실행되는 프로그램이 필요합니다. |
-| Calls, Noodle, Slurp처럼 휴대폰 버전이 없는 에이전트 | **Library → Agents**(라이브러리 → 에이전트)를 살펴보세요. 이런 에이전트에는 **No phone version yet**이 표시됩니다. |
+| Calls, Noodle, Slurp처럼 휴대폰 버전이 없는 에이전트 | **Agent organizer**에서 확인하세요. 이런 에이전트에는 **No phone version yet**이 표시됩니다. |
+| Marinara 안에서 캐릭터 카드와 로어북 다운로드 | 브라우저에서 파일을 다운로드한 다음 [가져오세요](../characters/import-export.md#importing-a-character). |
 | 스프라이트 만들기, 배경 제거, 그림 편집 | 컴퓨터에서 하세요. |
 | SillyTavern 폴더 전체 가져오기 | 캐릭터, 채팅, 프리셋, 로어북을 하나씩 가져오세요. |
 | Professor Mari의 프로그램 파일 작업 | 대신할 방법이 없습니다. 캐릭터, 페르소나, 로어북, 프리셋은 똑같이 만들고 편집할 수 있습니다. |
 | 다른 사람이 만든 확장 | 컴퓨터에서 실행하는 Marinara를 쓰세요. 휴대폰에서 Professor Mari가 작성해 준 확장은 실행됩니다. |
-| 멀티플레이어, 별도 창, 서버 설정이 담긴 `.env` 파일 | 컴퓨터에서 실행하는 Marinara를 쓰세요. |
+| 멀티플레이어, GIF 검색, 별도 창, 서버 설정이 담긴 `.env` 파일 | 컴퓨터에서 실행하는 Marinara를 쓰세요. |
 
 스크립트를 실행하는 사용자 지정 도구는 휴대폰에서도 작동하지만 처음에는 꺼져 있습니다. **Settings → Advanced → Custom script tools**(설정 → 고급 → 사용자 지정 스크립트 도구)에서 **Run custom script tools**(사용자 지정 스크립트 도구 실행)을 켜세요.
 
@@ -85,11 +86,11 @@ Marinara를 휴대폰 자체에서 실행하면 일부 기능은 작동하지 �
 
 Marinara를 휴대폰 자체에서 실행할 때는 **Settings → Advanced → Background requests**(설정 → 고급 → 백그라운드 요청)에서 백그라운드 다운로드 두 가지를 끌 수 있습니다. **Marinara notices**(Marinara 공지)는 보안 문제 등을 알리는 [메인테이너의 경고](../CONFIGURATION.md#marinara-notices)를 매시간 다운로드합니다. **Background model list refresh**(백그라운드 모델 목록 새로고침)는 [온라인 서비스의 모델 목록](../CONFIGURATION.md#background-model-list-refresh)을 하루에 한 번 다운로드합니다. 두 번째 항목을 켜거나 끈 다음에는 앱을 닫았다가 다시 여세요.
 
-Marinara를 휴대폰 자체에서 실행할 때는 채팅을 AI 서비스로 보내기 전에 서비스마다 한 번씩 묻습니다. 질문은 서비스 이름이 들어간 **Send your chats to …?**(채팅을 …(으)로 보낼까요?)입니다. 동의하면 **Allow**(허용)를 누르세요. **Not now**(나중에)를 누르면 그 서비스로 아무것도 보내지 않습니다. 답을 바꾸려면 **Connections**(연결)를 열고 계정의 **⋯** 을 누른 다음 **Edit account**(계정 편집)를 고르고 **What this phone sends**(이 휴대폰이 보내는 것) 아래를 보세요. 휴대폰이나 집 네트워크에 있는 모델에 대해서는 묻지 않습니다. Google Translate나 DeepL로 메시지를 처음 번역할 때도 같은 질문이 나옵니다. 그 답은 **Chat Settings**(채팅 설정)의 **Translation**(번역)에서 바꿀 수 있습니다.
+Marinara를 휴대폰 자체에서 실행할 때는 채팅을 AI 서비스로 보내기 전에 서비스마다 한 번씩 묻습니다. 질문은 예를 들어 서비스 이름이 들어간 **Send your chats to …?**(채팅을 …(으)로 보낼까요?)입니다. 동의하면 **Allow**(허용)를 누르세요. **Not now**(나중에)를 누르면 그 서비스로 아무것도 보내지 않습니다. 답을 바꾸려면 **Connections**(연결)를 열고 계정의 **⋯**을 누른 다음 **Edit account**(계정 편집)를 고르고 **What this phone sends**(이 휴대폰이 보내는 것) 아래를 보세요. 휴대폰이나 집 네트워크에 있는 모델에 대해서는 묻지 않습니다. Google Translate나 DeepL로 메시지를 처음 번역할 때도 같은 질문이 나옵니다. 그 답은 **Chat settings**(채팅 설정)의 **Translation**(번역)에서 바꿀 수 있습니다. [Discord 미러](../integrations/discord-mirror.md)나 사용자 지정 도구의 웹훅처럼 직접 설정한 다른 서비스에는 질문이 나오지 않습니다.
 
 ### 앱 아이콘 바꾸기
 
-**Settings → Appearance → Theme**(설정 → 모양 → 테마)를 열고 **App icon**(앱 아이콘)에서 하나를 고르세요. 앱에서 나가고 몇 초 뒤에 홈 화면에 표시됩니다. 이때 앱이 닫히므로 다음에 열면 새로 시작합니다. [App icon](../appearance/appearance-settings.md#app-icon)을 참고하세요.
+**Settings → Appearance → App style**을 열고 **App icon**(앱 아이콘)에서 하나를 고르세요. 앱에서 나가고 몇 초 뒤에 홈 화면에 표시됩니다. 이때 앱이 닫히므로 다음에 열면 새로 시작합니다. [App icon](../appearance/appearance-settings.md#app-icon)을 참고하세요.
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -99,8 +100,8 @@ Marinara가 답변을 쓰는 동안 다른 앱을 쓰거나 휴대폰을 잠가�
 
 답변이 준비되었을 때 알림을 받으려면 다음과 같이 하세요.
 
-1. **Settings** → **General** → **Notifications**를 여세요.
-2. **System Notifications**(시스템 알림)에서 **Generation completions**(생성 완료)를 켜세요. 앱이 알림을 보내도 되는지 Android가 묻습니다.
+1. **Settings → General → Notifications**를 여세요.
+2. **System notifications**(시스템 알림)에서 **Generation completions**(생성 완료)를 켜세요. 앱이 알림을 보내도 되는지 Android가 묻습니다.
 3. **Allow**(허용)를 누르세요.
 
 알림에는 누가 썼는지와 "Open Marinara to read it." 문구가 표시됩니다. 알림을 누르면 앱이 열립니다. 알림을 허용하지 않았더라도 Android 설정에서 Marinara Engine의 알림을 나중에 허용할 수 있습니다.
@@ -108,6 +109,8 @@ Marinara가 답변을 쓰는 동안 다른 앱을 쓰거나 휴대폰을 잠가�
 앱에서 다른 기기의 Marinara를 열었다면 앱을 떠난 뒤 몇 초 안에 답변이 준비된 경우에만 이 알림이 옵니다. 더 긴 답변에는 [푸시 알림](../settings/settings-overview.md#get-notifications-on-your-phone-while-marinara-is-closed)을 사용하세요.
 
 최근 앱 목록에서 앱을 밀어서 닫지 말고, Android의 활성 앱 목록에서 **Stop**(중지)을 누르지 마세요. 끝나지 않은 답변이 사라집니다. Android 설정에서 앱의 배터리 사용이 **Restricted**(제한됨)로 되어 있을 때도 답변이 끊길 수 있습니다.
+
+<a id="update-the-app"></a>
 
 ## 앱 업데이트하기
 
@@ -124,11 +127,44 @@ Google Play에서 앱을 설치했다면 Google Play가 앱을 업데이트합�
 
 앱에서 다른 기기의 Marinara를 열어 쓴다면 그 기기의 Marinara도 업데이트하세요. [Marinara Engine 업데이트](../UPGRADING.md)를 참고하세요.
 
+<a id="switch-to-a-pre-release-channel"></a>
+
+## 사전 출시 채널로 전환하기
+
+릴리스 채널은 앱이 실행하는 Marinara의 버전입니다. **Latest Stable**은 앱에 포함되어 있습니다. **Staging/UAT** 같은 다른 채널은 아직 테스트 중인 버전입니다. 새 기능을 먼저 받지만 버그가 있을 수 있습니다.
+
+릴리스 채널은 GitHub에서 받은 앱에만 있습니다. Google Play에서 설치한 앱은 Google Play에서 버전을 받으며 **Release Channel**이 없습니다.
+
+1. **Settings → Advanced → App Version**(설정 → 고급 → 서버 및 업데이트)를 열고 **Release Channel**(릴리스 채널)을 찾습니다.
+2. 채널을 선택합니다. 아래 줄에 어떤 채널인지 표시됩니다.
+3. **Switch channel**(채널 전환)을 탭합니다. 앱이 채널을 다운로드하고 진행 상황을 보여줍니다.
+4. **Restart now**(지금 다시 시작)를 탭합니다. Marinara가 새 채널로 다시 시작됩니다.
+
+다운로드에는 인터넷 연결과 여유 저장 공간이 필요합니다. 앱은 다운로드한 것을 사용하기 전에 매번 확인합니다. 채널이 시작 중에 두 번 멈추면 앱은 **Latest Stable**로 돌아가고 **Release Channel**에 이유를 표시합니다. 데이터가 이미 **Latest Stable**이 열 수 없는 형식이라면 앱은 채널에 그대로 남습니다.
+
+채널이 데이터를 현재보다 새로운 저장 형식으로 저장하는 경우, 앱은 먼저 데이터를 앱 전용 저장 공간에 백업합니다. 앱의 **Latest Stable**은 새로운 형식의 데이터를 열지 못할 수 있습니다. 어디서든 복원할 수 있는 사본을 남기려면 전환하기 전에 [백업을 다운로드](#keep-a-copy-of-your-data)하세요.
+
+<a id="update-a-pre-release-channel"></a>
+
+### 사전 출시 채널 업데이트하기
+
+채널에 새 버전이 있으면 Marinara가 시작할 때 물어봅니다. **Download update**(업데이트 다운로드)를 탭하고, 준비되면 **Restart now**를 탭합니다. **Later**(나중에)를 선택하면 다음에 다시 물어봅니다.
+
+채널의 일부 버전은 더 새로운 버전의 앱 자체가 필요합니다. 그러면 **Release Channel**에 먼저 앱을 업데이트하라고 표시됩니다. [앱 업데이트하기](#update-the-app)를 참고하세요.
+
+<a id="go-back-to-latest-stable"></a>
+
+### Latest Stable로 돌아가기
+
+**Release Channel**에서 **Latest Stable**을 선택하고 **Switch channel**, 이어서 **Restart now**를 탭합니다. 데이터의 저장 형식이 앱의 **Latest Stable**이 열 수 있는 형식보다 새롭다면 앱은 되돌리기를 거부합니다. 그 형식을 여는 **Latest Stable**이 앱 업데이트로 나올 때까지 채널에 머무르거나, 전환하기 전의 백업을 복원하세요.
+
+<a id="keep-a-copy-of-your-data"></a>
+
 ## 데이터 사본 보관하기
 
 데이터는 다른 앱이 읽을 수 없는 앱 전용 저장 공간에 있습니다. 앱을 제거하거나 **Clear storage**(저장 공간 비우기)를 쓰면 Android가 이 데이터를 삭제합니다. 자동 백업도 같은 저장 공간에 있으므로 함께 삭제됩니다.
 
-1. **Settings → Data → Backup & restore**를 여세요.
+1. **Settings → Data → Backup & restore**(설정 → 데이터 → 백업 및 복원)를 여세요.
 2. **Download backup**(백업 다운로드)을 누르세요. 앱이 다운로드 폴더에 ZIP 파일을 저장합니다.
 3. 그 파일을 다른 기기로 복사하세요.
 
@@ -150,7 +186,7 @@ Termux에 있는 데이터는 백업 파일로 앱에 옮깁니다. 두 앱을 �
 
 1. Termux에서 Marinara를 시작하고, 같은 휴대폰의 Chrome에서 `http://127.0.0.1:7860`을 여세요. `PORT`나 `HOST`를 바꿨거나 인증서(`SSL_CERT`)를 설정했다면, 대신 Termux가 `Local browser URL` 뒤에 출력하는 주소를 여세요. 그 줄이 없으면 `Starting Marinara Engine on` 뒤의 주소를 여세요.
    Termux APK를 쓴다면 APK의 런처에서 **Open in browser**(브라우저에서 열기)를 누른 다음 **Retry connection**(연결 다시 시도)을 누르세요. APK 자체 창에서는 백업을 저장할 수 없으므로 그 창은 쓰지 마세요.
-2. Marinara가 답변과 그림을 모두 끝낼 때까지 기다리세요. 그런 다음 **Settings → Data → Backup & restore**(설정 → 데이터 → 백업 및 복원)을 열고 **Download backup**(백업 다운로드)를 탭하세요. 파일 이름은 `marinara-backup-` 뒤에 날짜가 붙은 형태입니다.
+2. Marinara가 답변과 그림을 모두 끝낼 때까지 기다리세요. 그런 다음 **Settings → Data → Backup & restore**를 열고 **Download backup**을 누르세요. Chrome이 다운로드 폴더에 파일을 저장합니다. 파일 이름은 `marinara-backup-` 뒤에 날짜가 붙은 형태입니다.
 3. Android 앱을 열고 **Start Marinara Engine**을 누르세요. **Settings → Data → Backup & restore**로 이동해 **Import profile (JSON/ZIP)**(프로필 가져오기 (JSON/ZIP))을 누르고 그 파일을 고르세요. 앱이 찾은 내용을 보여 줍니다. **Import**(가져오기)를 누르고 **Profile import complete with warnings**(경고가 있는 상태로 프로필 가져오기 완료) 메시지가 나올 때까지 기다리세요. 경고에는 꺼진 상태로 옮겨진 항목이 표시됩니다.
 4. API 키를 다시 입력하고, 쓰고 싶은 항목을 켜고, 에이전트를 다시 설치하세요.
 5. Termux를 제거하면 그 안의 데이터도 사라지므로, 제거하기 전에 모두 옮겨졌는지 확인하세요. 먼저 채팅과 그림을 살펴보세요. 그런 다음 파일 관리 앱에서 백업 파일을 열고 그 안의 `RESTORE.txt`를 읽으세요. Marinara가 읽지 못한 파일이나 폴더가 있으면 이 메모의 끝에 그 이름이 적힌 경고가 있으며, 그 부분은 옮겨지지 않은 것입니다. 빠진 것이 없으면 다운로드 폴더에서 백업 파일을 삭제하거나 안전한 곳으로 옮기세요. 이 파일에는 모든 채팅과 저장된 API 키가 들어 있습니다.
@@ -159,7 +195,7 @@ Termux에 있는 데이터는 백업 파일로 앱에 옮깁니다. 두 앱을 �
 
 - **앱이 ZIP에 에셋 파일이 빠져 있다고 합니다.** **Cancel**(취소)을 누르고 백업을 새로 만드세요. 앱이 같은 파일을 다시 알리면 Termux의 Marinara가 그 파일을 읽지 못하는 것입니다. 이때는 그대로 가져오세요. 나머지는 옮겨집니다.
 - **`Import failed: ENOSPC: no space left on device`.** 휴대폰의 저장 공간이 가득 찼습니다. 앱에 있는 데이터는 전과 같습니다. 공간을 확보한 다음 다시 가져오세요.
-- **JSON 파일이 너무 큽니다.** **Export Profile**(프로필 내보내기)로 만든 파일을 고른 것입니다. 대신 **Download backup**을 쓰세요.
+- **JSON 파일이 너무 큽니다.** **Export profile**(프로필 내보내기)로 만든 파일을 고른 것입니다. 대신 **Download backup**을 쓰세요.
 
 ### 옮겨지는 것
 

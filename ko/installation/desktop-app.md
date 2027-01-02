@@ -121,13 +121,13 @@ AppImage는 앱 전체가 들어 있는 파일 하나입니다. 시스템에는 
 | **Move data folder…**(데이터 폴더 이동…) | 데이터를 다른 폴더나 드라이브로 옮깁니다. |
 | **Quit Marinara Engine** | Marinara를 멈춥니다. |
 
-이 컴퓨터에서 모델을 실행한다면 **Hardware acceleration**을 꺼서 그래픽 카드의 메모리를 모델에 남겨 두세요. 그러면 프로세서가 창을 그리므로, 앱이 [**주변 효과 줄이기**](../appearance/appearance-settings.md#effects)도 켭니다. 이 Marinara를 여는 다른 기기도 이 설정을 함께 씁니다.
+이 컴퓨터에서 모델을 실행한다면 **Hardware acceleration**을 꺼서 그래픽 카드의 메모리를 모델에 남겨 두세요. 그러면 프로세서가 창을 그리므로, 앱이 [**Reduce motion and effects**](../appearance/appearance-settings.md#other-app-style-controls)(앰비언트 애니메이션 및 효과 줄이기)도 켭니다. 이 Marinara를 여는 다른 기기도 이 설정을 함께 씁니다.
 
-효과를 유지하려면 **Settings → Appearance → Effects**(설정 → 모양 → 효과)에서 **Reduce ambient effects**(주변 효과 줄이기)를 끄세요. 앱은 다음에 **Hardware acceleration**을 끌 때만 이 설정을 다시 켭니다. **Hardware acceleration**을 다시 켜면 효과도 돌아옵니다. 단, 설정을 직접 바꾼 경우에는 그대로 둡니다.
+효과를 유지하려면 **Settings → Appearance → App style**(설정 → 모양 → 앱 스타일)에서 **Reduce motion and effects**를 끄세요. 앱은 다음에 **Hardware acceleration**을 끌 때만 이 설정을 다시 켭니다. **Hardware acceleration**을 다시 켜면 효과도 돌아옵니다. 단, 설정을 직접 바꾼 경우에는 그대로 둡니다.
 
 Linux 데스크톱에 아이콘이 보이지 않는다면 앱을 한 번 더 시작하세요. 그러면 창이 다시 나타납니다. 종료하려면 <kbd>Ctrl</kbd>+<kbd>Q</kbd>를 누르세요.
 
-앱 아이콘을 바꾸려면 **Settings → Appearance → Theme**(설정 → 모양 → 테마)의 [**App icon**(앱 아이콘)](../appearance/appearance-settings.md#app-icon)을 사용하세요. macOS 메뉴 막대의 아이콘은 바뀌지 않습니다.
+앱 아이콘을 바꾸려면 **Settings → Appearance → App style**의 [**App icon**](../appearance/appearance-settings.md#app-icon)(앱 아이콘)을 쓰세요. macOS 메뉴 막대의 아이콘은 바뀌지 않습니다.
 
 메뉴와 앱 자체 메시지는 **Settings → General → App behavior → Language**(설정 → 일반 → 앱 동작 → 언어)에서 고른 언어로 표시됩니다.
 
@@ -146,30 +146,34 @@ Linux 데스크톱에 아이콘이 보이지 않는다면 앱을 한 번 더 시
 
 <a id="switch-to-a-pre-release-channel"></a>
 
-## 사전 출시 채널로 전환하기
+## 프리릴리스 채널로 바꾸기
 
-앱은 최신 릴리스인 **Latest Stable**로 제공됩니다. **Staging/UAT**나 **ui/kolacheee** 같은 사전 출시 브랜치로 전환하면 새 기능을 출시 전에 사용해 볼 수 있습니다. 사전 출시 빌드는 미완성일 수 있습니다.
+앱에는 최신 릴리스인 **Latest stable**이 들어 있습니다. **Staging/UAT** 같은 프리릴리스 브랜치로 바꾸면 새 기능을 출시 전에 써 볼 수 있습니다. 프리릴리스 빌드는 완성되지 않았을 수 있습니다.
 
-1. **Settings → Advanced → Updates**(설정 → 고급 → 업데이트)를 열고 **Release channel**(릴리스 채널)을 찾으세요.
-2. 채널을 고르세요. 그 아래 줄에 어떤 채널인지 설명이 나옵니다.
-3. **Switch channel**(채널 전환)을 클릭한 다음, 앱이 물으면 **Accept**(수락)을 클릭하세요.
-4. **Restart now**(지금 재시작)을 클릭하거나, 다음에 앱을 시작할 때 전환하려면 **Later**(나중에)를 클릭하세요.
+1. **Settings → Advanced → Server & updates**(설정 → 고급 → 서버 및 업데이트)를 열고 **Release channel**(릴리스 채널)을 찾습니다.
+2. 채널을 고릅니다. 아래 줄에 그 채널이 무엇인지 나옵니다.
+3. **Switch channel**(채널 바꾸기)을 클릭한 다음, 앱의 질문에서 **Accept**(수락)를 클릭합니다.
+4. **Restart now**(지금 다시 시작)를 클릭합니다. 다음에 앱을 시작할 때 바꾸려면 **Later**(나중에)를 클릭합니다.
 
-새 채널에서 처음 시작할 때는 10분 이상 걸립니다. 앱은 GitHub에서 브랜치를 다운로드하고 모든 파일을 검사한 다음, 진행 상황을 보여 주는 창에서 설치하고 빌드합니다. 그 뒤 Marinara가 그 채널로 시작하며, 트레이 아이콘 메뉴에 **채널:** 과 채널 이름이 표시됩니다.
+새 채널로 처음 시작할 때는 10분 이상 걸립니다. 앱이 GitHub에서 브랜치를 내려받고 모든 파일을 확인한 다음, 진행 상황을 보여 주는 창에서 설치하고 빌드합니다. 그 뒤 Marinara가 그 채널로 시작하고, 트레이 아이콘 메뉴에 **Channel:**(채널)과 채널 이름이 표시됩니다.
 
-채널이 현재보다 새로운 저장 형식으로 데이터를 저장하는 경우, 앱이 먼저 데이터 폴더 안의 `storage-backups` 폴더에 데이터를 복사하고 위치를 알려 줍니다. 이전 버전은 새 형식의 데이터를 열 수 없으므로, 계속 쓰기로 확실히 정할 때까지 이 사본을 보관하세요.
+채널이 지금 데이터보다 새로운 저장 형식으로 데이터를 저장하면, 앱은 먼저 데이터 폴더 안의 `storage-backups` 폴더에 데이터를 복사하고 위치를 알려 줍니다. 이전 버전은 새 형식의 데이터를 열 수 없으므로, 그 채널을 계속 쓰기로 확실히 정할 때까지 이 사본을 보관하세요.
 
-### 사전 출시 채널 업데이트하기
+<a id="update-a-pre-release-channel"></a>
 
-앱은 시작할 때마다 채널 브랜치에 새 버전이 있는지 확인하고, 업데이트하기 전에 물어봅니다. 앱 자체가 최신일 때만 채널을 확인합니다. **Update**(업데이트)를 클릭하면 Marinara가 계속 실행되는 동안 새 버전을 빌드합니다. 빌드가 끝나면 Marinara가 다시 시작됩니다. **Later**(나중에)를 고르면 다음 새 버전이 나왔을 때, 또는 트레이 아이콘 메뉴에서 **Check for updates now**(지금 업데이트 확인)을 골랐을 때 다시 물어봅니다.
+### 프리릴리스 채널 업데이트하기
 
-### Latest Stable로 돌아가기
+앱은 시작할 때마다 채널의 브랜치에 새 버전이 있는지 확인하고, 업데이트하기 전에 묻습니다. 채널 확인은 앱 자체가 최신 상태일 때만 합니다. **Update**(업데이트)를 클릭하면 Marinara가 계속 실행되는 동안 새 버전을 빌드합니다. 빌드가 끝나면 Marinara가 다시 시작됩니다. **Later**를 고르면 다음 새 버전이 나왔을 때, 또는 트레이 아이콘 메뉴에서 **Check for updates now**를 골랐을 때 다시 묻습니다.
 
-**Release channel**(릴리스 채널)에서 **Latest Stable**을 고르고 **Switch channel**(채널 전환)을 클릭한 다음 앱을 다시 시작하세요. 다음에 시작할 때 앱이 채널의 파일을 삭제합니다.
+<a id="go-back-to-latest-stable"></a>
 
-채널이 이미 새 저장 형식으로 데이터를 저장했다면 Latest Stable이 그 데이터를 열 수 없으므로 앱이 되돌리기를 거부합니다. Latest Stable이 따라잡을 때까지 채널에 머물거나 `storage-backups`의 사본을 복원하세요.
+### Latest stable로 돌아가기
 
-채널 빌드가 실패하거나 시작되지 않으면, Marinara는 그번에는 Latest Stable로 실행하고 이유를 알려 준 다음 다음번 시작 때 다시 시도합니다. 채널과 [소스 모드](#let-professor-mari-change-marinaras-own-code)는 동시에 켤 수 없습니다. 채널로 전환하면 소스 모드가 꺼집니다.
+**Release channel**에서 **Latest stable**을 고르고 **Switch channel**을 클릭한 다음 앱을 다시 시작합니다. 다음에 시작할 때 앱이 채널의 파일을 지웁니다.
+
+채널이 이미 데이터를 새로운 저장 형식으로 저장했다면, Latest stable은 그 데이터를 열 수 없으므로 앱이 되돌아가기를 거부합니다. Latest stable이 따라잡을 때까지 그 채널에 머물거나, `storage-backups`의 사본을 복원하세요.
+
+채널의 빌드가 실패하거나 시작되지 않으면, Marinara는 그번 시작에는 Latest stable로 실행하고 이유를 알려 준 다음 다음 시작 때 다시 시도합니다. 채널과 [소스 모드](#let-professor-mari-change-marinaras-own-code)는 동시에 켤 수 없습니다. 채널로 바꾸면 소스 모드가 꺼집니다.
 
 <a id="find-your-data-and-settings"></a>
 
@@ -201,9 +205,9 @@ Linux 데스크톱에 아이콘이 보이지 않는다면 앱을 한 번 더 시
 1. 트레이 아이콘 메뉴에서 **Move data folder…** 항목을 고르세요.
 2. 빈 폴더를 고르세요. 드라이브나 다른 파일이 들어 있는 폴더를 골라도 됩니다. 그러면 앱이 그 안에 `Marinara Engine Data`라는 새 폴더를 만들겠다고 제안합니다. **Make the folder**(폴더 만들기)를 클릭하세요.
 3. 두 폴더를 확인한 다음 **Move**(이동)를 클릭하세요. Marinara가 멈추며, 작성 중이던 답변은 중간에 끊깁니다. 앱이 데이터를 복사하고, 사본에 문제가 없는지 확인한 뒤 새 폴더로 다시 시작합니다.
-4. 앱이 **Do you want to remove the old folder?**(이전 폴더를 제거할까요?)라고 묻습니다. 남겨 두려면 **No**(아니요)를 클릭하세요. 나중에 직접 지울 수 있습니다.
+4. 앱이 **Do you want to remove the old folder?**(이전 폴더를 제거할까요?)라고 묻습니다. 남겨 두려면 **Keep old folder**(이전 폴더 유지)를 클릭하세요. 나중에 직접 지울 수 있습니다.
 
-> **경고:** **Yes**(예)를 클릭하면 이전 폴더와 그 안에 있는 모든 것이 삭제됩니다.
+> **경고:** **Remove old folder**(이전 폴더 제거)를 클릭하면 그 폴더와 그 안에 있는 모든 것이 삭제됩니다.
 
 옮기지 못했거나 도중에 취소하면 앱은 이전 폴더를 계속 씁니다.
 
@@ -224,7 +228,7 @@ Windows에서는 두 번째 드라이브에 만든 새 폴더가 그 위치의 �
    HOST=0.0.0.0
    ```
 
-3. Marinara에서 **Settings → Advanced → Server**(설정 → 고급 → 서버)의 **Restart server**(서버 재시작)을 클릭하세요.
+3. Marinara의 **Settings → Advanced → Server & updates**(설정 → 고급 → 서버 및 업데이트)에서 **Restart server**(서버 재시작)를 클릭하세요.
 4. 로그인을 설정하세요. [원격 접근](../REMOTE_ACCESS.md#option-1-login-recommended)을 참고하세요.
 
 그러면 **Settings → Advanced → Access**(설정 → 고급 → 접근)에 휴대폰에서 열 주소와 그 주소의 QR 코드가 표시됩니다. 나머지 단계는 [휴대폰이나 태블릿에서 접속하기](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet)를 참고하세요.
@@ -236,6 +240,8 @@ Windows에서는 두 번째 드라이브에 만든 새 폴더가 그 위치의 �
 소스 모드는 Marinara 자체의 동작을 [Professor Mari](../home/professor-mari.md)가 바꿔 주기를 원하는 사람을 위한 기능입니다. 소스 모드를 켜면 앱은 프로그램을 만드는 바탕이 되는 파일인 소스 코드의 사본에서 Marinara를 실행하고, Professor Mari는 그 사본을 편집할 수 있습니다. 다른 용도로는 필요하지 않습니다. 직접 켜기 전에는 꺼져 있습니다.
 
 시작하기 전에 `desktop-settings.json`이 있는 디스크에 여유 공간이 4 GB 있는지 확인하세요([데이터와 설정 찾기](#find-your-data-and-settings) 참고). 그중 약 2.5 GB는 계속 사용됩니다.
+
+<a id="turn-on-source-mode"></a>
 
 ### 소스 모드 켜기
 
@@ -308,11 +314,11 @@ Professor Mari에게 Marinara 자체 코드의 변경을 부탁하세요. 버튼
 - **Professor Mari**는 프로그램 파일을 읽거나 바꿀 수 없고, 셸 명령을 실행하거나 라이브러리를 설치할 수도 없습니다. [소스 모드](#let-professor-mari-change-marinaras-own-code)를 켜기 전에는 앱에 Professor Mari가 바꿀 수 있는 프로그램 파일이 없습니다. 캐릭터, 페르소나, 로어북, 프리셋은 똑같이 만들고 편집할 수 있습니다.
 - **Claude (Subscription)** 계정에는 바탕이 되는 프로그램인 Claude Code에 로그인되어 있지 않은 동안 **Sign in**(로그인) 버튼이 있습니다. 이 버튼은 앱 자체 창에만 표시되고 브라우저에는 표시되지 않습니다.
 - **Claude Code**는 앱에 들어 있지 않습니다. 컴퓨터에 있는 Claude Code가 충분히 새로우면 Marinara는 그것을 씁니다. 그렇지 않으면 계정을 처음 테스트하거나 사용할 때 자체 사본을 다운로드합니다. [Marinara의 Claude Code 다운로드](../connections/subscription-clis.md#when-marinara-downloads-claude-code)를 참고하세요.
-- **Intel 프로세서를 쓰는 Mac에서는** Memory Recall(기억 회상), 음성 인식, 음성 합성, 아바타의 감정 판독기에 쓰는 작은 로컬 모델이 실행되지 않습니다. 앞의 세 가지는 대신 서비스 계정을 쓸 수 있습니다.
+- **Intel 프로세서를 쓰는 Mac에서는** Memory recall(기억 회상), 음성 인식, 음성 합성, 아바타의 감정 판독기에 쓰는 작은 로컬 모델이 실행되지 않습니다. 앞의 세 가지는 대신 서비스 계정을 쓸 수 있습니다.
 - **Speech-to-text**(음성-텍스트 변환), 즉 채팅 입력란의 마이크 버튼은 앱 창에서 작동하지 않습니다. 트레이 아이콘 메뉴에서 **Open in browser**를 고른 다음, Chrome이나 Safari처럼 이 기능을 지원하는 브라우저에서 음성으로 입력하세요. Mac에서는 앱이 마이크를 전혀 쓸 수 없습니다.
 - **맞춤법 검사**는 Windows와 Linux에서 시스템 언어를 따르며, 영어, 프랑스어, 독일어, 힌디어, 한국어, 폴란드어, 포르투갈어, 러시아어, 스페인어에서는 인터넷 연결 없이 작동합니다. 그 밖의 언어는 Linux에서 맞춤법 검사를 쓸 수 없고, Windows에서는 해당 언어가 설치되어 있으면 Windows의 자체 맞춤법 검사를 씁니다. macOS는 자체 맞춤법 검사를 씁니다.
 - **마우스 오른쪽 버튼**으로 밑줄이 그어진 단어를 클릭하면 제안된 단어나 **Add to dictionary**(사전에 추가)를 고를 수 있습니다. macOS와 Windows에서는 **Add to dictionary**가 다른 프로그램이 사용하는 시스템 사전에도 단어를 추가합니다. 어느 텍스트 입력란에서든 마우스 오른쪽 버튼으로 클릭하면 **Cut**(잘라내기), **Copy**, **Paste**(붙여넣기)가 나옵니다.
-- **업데이트**는 앱이 직접 합니다. **Settings**(설정)에 **Release channel**(릴리스 채널)은 있지만 **Apply update**(업데이트 적용)은 없습니다. [사전 출시 채널로 전환하기](#switch-to-a-pre-release-channel)를 참고하세요.
+- **업데이트**는 앱이 직접 합니다. **Settings**에는 **Release channel**(릴리스 채널)은 있지만 **Apply update**(업데이트 적용)는 없습니다. [프리릴리스 채널로 바꾸기](#switch-to-a-pre-release-channel)를 참고하세요.
 
 ## 앱 제거하기
 

@@ -31,7 +31,7 @@ Dans certains pays ou régions, c'est iOS qui te demande de partager ta tranche 
 
 La prochaine fois que tu ouvriras l'application, elle démarrera Marinara toute seule.
 
-Tes chats et tes personnages restent sur l'iPhone. Seule l'application peut ouvrir ce Marinara. Safari, une autre application ou un autre appareil ne le peuvent pas.
+Tes chats et tes personnages sont enregistrés sur l'iPhone. Seule l'application peut ouvrir ce Marinara. Safari, une autre application ou un autre appareil ne le peuvent pas.
 
 Si ça n'a pas marché :
 
@@ -78,7 +78,7 @@ Certaines choses ne fonctionnent pas quand Marinara tourne sur l'iPhone lui-mêm
 | --- | --- |
 | Le modèle intégré, la reconnaissance vocale locale et les voix intégrées | Utilise un compte auprès d'un service. |
 | Les abonnements Claude, ChatGPT et Grok | Utilise une clé API. Les abonnements ont besoin d'un programme sur un ordinateur. |
-| Les agents sans version pour téléphone, comme Calls, Noodle et Slurp | Regarde dans **Bibliothèque → Agents**. Il affiche **No phone version yet** pour ces agents. |
+| Les agents sans version pour téléphone, comme Calls, Noodle et Slurp | Regarde dans **Agent organizer** (organisateur d'agents). Il affiche **No phone version yet** pour ces agents. |
 | Télécharger des cartes de personnage et des lorebooks dans Marinara | Télécharge le fichier dans Safari, puis [importe-le](../characters/import-export.md#importing-a-character). |
 | Créer des sprites, supprimer des arrière-plans et retoucher des images | Fais-le sur un ordinateur. |
 | Importer un dossier SillyTavern entier | Importe les personnages, les chats, les presets et les lorebooks un par un. |
@@ -90,9 +90,9 @@ Les outils personnalisés qui exécutent un script fonctionnent sur l'iPhone, ma
 
 Quand l'application affiche un Marinara qui tourne sur un autre appareil, c'est cet appareil qui fait le travail. Seules les fenêtres séparées manquent alors.
 
-Quand Marinara tourne sur l'iPhone lui-même, tu peux désactiver deux téléchargements en arrière-plan dans **Paramètres → Avancé → Requêtes en arrière-plan**. **Marinara notices** (avis de Marinara) est le téléchargement, toutes les heures, des [avertissements des mainteneurs](../CONFIGURATION.md#marinara-notices), par exemple sur un problème de sécurité. **Background model list refresh** (actualisation des listes de modèles en arrière-plan) est le téléchargement quotidien des [listes de modèles de tes services en ligne](../CONFIGURATION.md#background-model-list-refresh). Après avoir activé ou désactivé le second, ferme l'application et rouvre-la.
+Quand Marinara tourne sur l'iPhone lui-même, tu peux désactiver deux téléchargements en arrière-plan dans **Settings → Advanced → Background requests** (Paramètres → Avancé → Requêtes en arrière-plan). **Marinara notices** (avis de Marinara) est le téléchargement, toutes les heures, des [avertissements des mainteneurs](../CONFIGURATION.md#marinara-notices), par exemple sur un problème de sécurité. **Background model list refresh** (actualisation des listes de modèles en arrière-plan) est le téléchargement quotidien des [listes de modèles de tes services en ligne](../CONFIGURATION.md#background-model-list-refresh). Après avoir activé ou désactivé le second, ferme l'application et rouvre-la.
 
-Quand Marinara tourne sur l'iPhone lui-même, il pose une question une seule fois par service d'IA avant que tes chats y partent. La question est **Send your chats to …?** (envoyer tes chats à … ?) avec le nom du service. Touche **Allow** (autoriser) pour accepter. Si tu touches **Pas maintenant**, rien n'y est envoyé. Pour changer ta réponse, ouvre **Connexions**, touche **⋯** sur le compte, choisis **Edit account** et regarde sous **Ce que ce téléphone envoie**. Il n'y a pas de question pour un modèle sur ton réseau domestique. La même question apparaît quand tu traduis un message pour la première fois avec Google Translate ou DeepL. Cette réponse se change dans **Réglages du chat**, sous **Traduction**.
+Quand Marinara tourne sur l'iPhone lui-même, il pose une question une seule fois par service d'IA avant que tes chats y partent. La question est par exemple **Send your chats to …?** (envoyer tes chats à … ?) avec le nom du service. Touche **Allow** (autoriser) pour accepter. Si tu touches **Not now** (pas maintenant), rien n'y est envoyé. Pour changer ta réponse, ouvre **Connections** (Connexions), touche **⋯** sur le compte, choisis **Edit account** (modifier le compte) et regarde sous **What this phone sends** (ce que ce téléphone envoie). Il n'y a pas de question pour un modèle sur ton réseau domestique. La même question apparaît quand tu traduis un message pour la première fois avec Google Translate ou DeepL. Cette réponse se change dans **Chat settings** (réglages du chat), sous **Translation** (traduction). Pour les autres services que tu configures toi-même, comme le [miroir Discord](../integrations/discord-mirror.md) ou le webhook d'un outil personnalisé, il n'y a pas de question.
 
 ### Écouter de la musique avec YouTube
 
@@ -102,7 +102,7 @@ Les cookies de YouTube ne sont pas enregistrés sur l'iPhone. Ils disparaissent 
 
 ### Changer l'icône de l'application
 
-Ce réglage nécessite iOS 16.4 ou iPadOS 16.4, ou une version plus récente. Ouvre **Paramètres → Apparence → Thème** et choisis-en une sous **Icône de l'application**. L'écran d'accueil l'affiche aussitôt, et iOS te signale le changement par un message. Voir [App icon](../appearance/appearance-settings.md#app-icon).
+Ce réglage nécessite iOS 16.4 ou iPadOS 16.4, ou une version plus récente. Ouvre **Settings → Appearance → App style** et choisis-en une sous **App icon** (icône de l'application). L'écran d'accueil l'affiche aussitôt, et iOS te signale le changement par un message. Voir [App icon](../appearance/appearance-settings.md#app-icon).
 
 <a id="leave-the-app-during-a-reply"></a>
 
@@ -118,7 +118,7 @@ Si iOS ou toi l'arrêtez, la réponse s'arrête aussi. Ce qui était déjà enre
 Pour recevoir une notification quand la réponse est prête :
 
 1. Ouvre **Settings → General → Notifications**.
-2. Sous **System notifications**, active **Generation completions** dans la colonne **Cette app**. iOS demande si l'application peut t'envoyer des notifications.
+2. Sous **System notifications** (notifications du système), active **Generation completions** (générations terminées) dans la colonne **This app** (cette application). iOS demande si l'application peut t'envoyer des notifications.
 3. Touche **Allow** (autoriser).
 
 La notification indique qui a écrit et affiche "Open Marinara to read it.", une invitation à ouvrir Marinara pour lire le message. Touche-la pour ouvrir l'application. Si tu n'as pas autorisé les notifications, tu peux encore le faire pour Marinara Engine dans les réglages de l'iPhone, sous **Notifications**.
@@ -135,6 +135,25 @@ L'application ne cherche pas les nouvelles versions toute seule. Une fois qu'ell
 
 Si l'application affiche un Marinara qui tourne sur un autre appareil, mets aussi Marinara à jour là-bas. Voir [Mettre à jour Marinara Engine](../UPGRADING.md).
 
+<a id="try-a-pre-release-version"></a>
+
+## Essayer une préversion
+
+Un canal de publication est la version de Marinara que l'app fait tourner. L'app de l'App Store, une fois approuvée par Apple, suit **Latest Stable**. Sur iPhone, les autres canaux arrivent sous forme de builds TestFlight, car une app de l'App Store ne peut pas télécharger une nouvelle version d'elle-même. TestFlight est l'app d'Apple pour tester des apps avant leur arrivée sur l'App Store.
+
+| Canal | Ce que c'est | Rejoindre |
+| --- | --- | --- |
+| **Staging/UAT** | La prochaine version, pendant ses tests | [Staging/UAT sur TestFlight](https://testflight.apple.com/join/j5NWcw7e) |
+| **ui/kolacheee** | Une version avec une autre mise en page et un autre design. Elle reçoit chaque jour les changements de **Staging/UAT**, plus ses propres changements. | [ui/kolacheee sur TestFlight](https://testflight.apple.com/join/dQFpkG5g) |
+
+1. Installe **TestFlight** depuis l'App Store.
+2. Ouvre sur ton iPhone le lien du canal voulu et touche **Accept** (accepter).
+3. Touche **Install** (installer) dans TestFlight. Le build TestFlight remplace l'app que tu as, et tes données restent.
+
+Rejoins un seul canal. Avec deux, TestFlight installe le build le plus récent. Pour voir quel canal tu utilises, ouvre **Settings → Advanced → App Version** (paramètres → avancé → serveur et mises à jour) et trouve **Release Channel** (canal de publication). Pour revenir à **Latest Stable**, installe Marinara Engine depuis l'App Store quand il y sera.
+
+> **Avertissement :** Un canal peut enregistrer tes données dans un format de stockage plus récent, que la version de l'App Store ne peut pas ouvrir. [Garde une copie de tes données](#keep-a-copy-of-your-data) avant de rejoindre un canal.
+
 <a id="keep-a-copy-of-your-data"></a>
 
 ## Garder une copie de tes données
@@ -143,7 +162,7 @@ Tes données sont dans le stockage propre à l'application. L'application Fichie
 
 La sauvegarde de l'iPhone lui-même, dans iCloud ou sur un ordinateur, contient tes données. Pour garder une copie que tu peux ouvrir et déplacer toi-même :
 
-1. Ouvre **Paramètres → Données → Sauvegarde et restauration**.
+1. Ouvre **Settings → Data → Backup & restore** (Paramètres → Données → Sauvegarde et restauration).
 2. Touche **Download backup** (télécharger la sauvegarde). Quand le fichier ZIP est prêt, iOS demande où l'enregistrer.
 3. Choisis un dossier dans Fichiers, par exemple dans iCloud Drive, et enregistre le fichier. Si tu annules, rien n'est enregistré.
 
@@ -153,10 +172,10 @@ La sauvegarde contient aussi tes clés API, mais chiffrées et sans la clé qui 
 
 ### Passer à un nouvel iPhone
 
-Le transfert d'un iPhone à l'autre et une sauvegarde de l'iPhone entier transfèrent aussi tes données. Fais d'abord une sauvegarde avec **Télécharger la sauvegarde**, et garde l'ancien iPhone jusqu'à ce que tu voies tes chats sur le nouveau. Sur le nouvel iPhone, tu auras peut-être à t'occuper de deux choses :
+Le transfert d'un iPhone à l'autre et une sauvegarde de l'iPhone entier transfèrent aussi tes données. Fais d'abord une sauvegarde avec **Download backup**, et garde l'ancien iPhone jusqu'à ce que tu voies tes chats sur le nouveau. Sur le nouvel iPhone, tu auras peut-être à t'occuper de deux choses :
 
 - **Les clés API.** Elles suivent avec le transfert d'un iPhone à l'autre et avec une sauvegarde chiffrée sur un ordinateur. Une sauvegarde iCloud ne les remet que sur l'iPhone où elle a été faite. Sur un autre, Marinara affiche **Some API keys are needed again** (certaines clés API sont à nouveau nécessaires) avec les noms des comptes.
-- **Agents.** **Bibliothèque → Agents** affiche "Not downloaded on this device. Get it again to use it." Télécharge-les à nouveau. Leurs données sont toujours là.
+- **Les agents.** **Agent organizer** (organisateur d'agents) affiche "Not downloaded on this device. Get it again to use it." (pas téléchargé sur cet appareil, à télécharger à nouveau pour l'utiliser). Télécharge-les à nouveau. Leurs données sont toujours là.
 
 <a id="move-your-data-over-from-another-marinara"></a>
 
@@ -168,9 +187,9 @@ Si tu veux continuer à utiliser le Marinara de ton ordinateur ou de ton serveur
 
 Avant de commencer, libère de la place sur l'iPhone. L'import a besoin de plus de place que le fichier de sauvegarde lui-même.
 
-1. Sur l'appareil qui fait tourner Marinara, attends qu'il ait terminé ses réponses et ses images. Ouvre ensuite **Paramètres → Données → Sauvegarde et restauration** et clique sur **Télécharger la sauvegarde**. Tu obtiens un fichier dont le nom est `marinara-backup-` suivi de la date. Sur tout autre appareil, Marinara demande d'abord le secret admin. Voir [Sauvegarder et restaurer Marinara](../data/backup-and-restore.md).
+1. Sur l'appareil qui fait tourner Marinara, attends qu'il ait terminé ses réponses et ses images. Ouvre ensuite **Settings → Data → Backup & restore** et clique sur **Download backup**. Tu obtiens un fichier dont le nom est `marinara-backup-` suivi de la date. Sur tout autre appareil, Marinara demande d'abord le secret admin. Voir [Sauvegarder et restaurer Marinara](../data/backup-and-restore.md).
 2. Mets le fichier à un endroit que l'application Fichiers de ton iPhone affiche, par exemple dans iCloud Drive.
-3. Ouvre l'application et touche **Start Marinara Engine**. Va dans **Paramètres → Données → Sauvegarde et restauration**, touche **Importer un profil (JSON/ZIP)** et choisis le fichier. L'application liste ce qu'elle a trouvé. Touche **Importer** et attends **Import du profil terminé avec des avertissements**. Les avertissements indiquent les éléments importés qui sont désactivés.
+3. Ouvre l'application et touche **Start Marinara Engine**. Va dans **Settings → Data → Backup & restore**, touche **Import profile (JSON/ZIP)** (importer un profil) et choisis le fichier. L'application liste ce qu'elle a trouvé. Touche **Import** (importer) et attends **Profile import complete with warnings** (import du profil terminé avec des avertissements). Les avertissements indiquent les éléments importés qui sont désactivés.
 4. Saisis à nouveau tes clés API, active ce que tu veux utiliser et réinstalle tes agents.
 5. Avant de supprimer l'autre Marinara, vérifie que tout a été importé. Regarde tes chats et tes images. Ouvre ensuite le fichier de sauvegarde sur l'ordinateur et lis le `RESTORE.txt` qu'il contient. Si Marinara n'a pas pu lire un fichier ou un dossier, la note se termine par un avertissement qui le nomme, et cette partie n'a pas été importée. Quand rien ne manque, supprime le fichier de sauvegarde ou déplace-le en lieu sûr. Il peut contenir tes clés API enregistrées et le fichier qui les déverrouille.
 
@@ -178,7 +197,7 @@ Si ça n'a pas marché :
 
 - **L'application dit qu'il manque un fichier de ressource dans le ZIP.** Touche **Cancel** (annuler) et fais une nouvelle sauvegarde. Si l'application nomme à nouveau le même fichier, l'autre Marinara n'arrive pas à le lire. Importe quand même. Tout le reste est importé.
 - **`Import failed: ENOSPC: no space left on device`.** L'iPhone est plein. Libère de la place, puis relance l'import.
-- **Le fichier JSON est trop volumineux.** Tu as choisi un fichier venant de **Exporter le profil**. Utilise plutôt **Download backup**.
+- **Le fichier JSON est trop volumineux.** Tu as choisi un fichier créé avec **Export profile** (exporter le profil). Utilise plutôt **Download backup**.
 
 ### Ce qui est importé
 

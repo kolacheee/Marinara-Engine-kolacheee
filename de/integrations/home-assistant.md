@@ -6,7 +6,7 @@ Mit dieser Integration steuern deine KI-Charaktere echte Smart-Home-Geräte dire
 
 Die Integration ist ein kleines Programm, das in Home Assistant installiert wird und es mit deinem Marinara-Server verbindet. Beim ersten Einrichten legt sie Folgendes für dich an. Tool-Adressen musst du nie kopieren und Tools nie von Hand einrichten.
 
-- Smart-Home-Tools unter deinen eigenen Tools (die Liste **Funktionen** unter **Chat-Einstellungen → Funktionsaufrufe** eines Chats). Siehe [Eigene Tools](../extending/custom-tools.md).
+- Smart-Home-Tools im Tab **Tools** (Werkzeuge) des Presets-Panels. Siehe [Eigene Tools](../extending/custom-tools.md).
 - Einen Agenten namens **Home Assistant**, einen KI-Helfer, der neben deinem Chat mitläuft. Siehe [Agenten im Überblick](../agents/agents-overview.md).
 - Home-Assistant-Entitäten (Geräte, Sensoren und Bedienelemente), mit denen du Marinara von Home Assistant aus beobachten und steuern kannst.
 
@@ -29,6 +29,7 @@ Die Integration verbindet sich ohne Benutzernamen und Passwort, und im Einrichtu
 
 - Derselbe Rechner: Die Verbindung klappt sofort.
 - Anderes Gerät: Marinara blockiert die Verbindung standardmäßig. Trag die IP-Adresse dieses Geräts (seine Nummernadresse in deinem Netzwerk) in `IP_ALLOWLIST` in `.env` ein. In einem vollständig vertrauenswürdigen Heimnetzwerk kannst du stattdessen `ALLOW_UNAUTHENTICATED_PRIVATE_NETWORK=true` setzen.
+- Anderes Gerät: Zum Anlegen und Ändern der Tools braucht es außerdem das Admin-Secret von Marinara, ein zweites Passwort für heikle Aktionen. [Erstell das Admin-Secret](../REMOTE_ACCESS.md#admin-access-and-privileged-actions) und trag es bei der Einrichtung der Integration unter **Admin secret** ein.
 - Nutzt Marinara `BASIC_AUTH_USER` und `BASIC_AUTH_PASS` (die Anmeldung), kann sich die Integration nicht anmelden. Sie funktioniert dann nur vom selben Rechner aus oder von einem Gerät in `IP_ALLOWLIST`.
 
 Welche Option die richtige ist, steht unter [Fernzugriff](../REMOTE_ACCESS.md).
@@ -48,18 +49,18 @@ Welche Option die richtige ist, steht unter [Fernzugriff](../REMOTE_ACCESS.md).
 
 1. Geh zu **Settings → Devices & Services** (Einstellungen → Geräte und Dienste) und klick auf **Add Integration** (Integration hinzufügen).
 2. Such nach **Marinara Engine**.
-3. Trag unter **Host** und **Port** ein, wo Marinara läuft. Die Standardwerte sind `localhost` und `7860`.
+3. Trag unter **Host** und **Port** ein, wo Marinara läuft. Die Standardwerte sind `localhost` und `7860`. Läuft Home Assistant auf einem anderen Gerät, trag auch das **Admin secret** ein.
 4. Klick auf **Submit** (Absenden).
 
 Falls es nicht geklappt hat: Home Assistant zeigt einen Fehler, wenn es Marinara nicht erreicht. Siehe [Fehlerbehebung](#troubleshooting).
 
-Klappt die Einrichtung, registriert die Integration einen privaten Webhook in Home Assistant, legt auf der Seite **Library → Custom tools** (Bibliothek → eigene Tools) in Marinara die Tools an, die auf diesen Webhook zeigen, legt den Agenten **Home Assistant** mit allen aktivierten Tools an und erstellt die unten beschriebenen Entitäten.
+Klappt die Einrichtung, registriert die Integration einen privaten Webhook in Home Assistant, legt im Tab **Tools** von Marinara die Tools an, die auf diesen Webhook zeigen, legt den Agenten **Home Assistant** mit allen aktivierten Tools an und erstellt die unten beschriebenen Entitäten.
 
 ## Den Agenten zu einem Chat hinzufügen
 
 Dass der Agent angelegt ist, heißt nicht, dass er in jedem Chat mitläuft. Füg ihn jedem Chat hinzu, in dem du die Smart-Home-Steuerung nutzen willst.
 
-1. Öffne den Chat und klick auf **Chat-Einstellungen**.
+1. Öffne den Chat und klick auf **Chat settings** (Chat-Einstellungen).
 2. Öffne den Bereich **Agents** (Agenten).
 3. Füg den Agenten **Home Assistant** hinzu.
 
@@ -74,25 +75,26 @@ Passiert nichts, prüf, ob `WEBHOOK_LOCAL_URLS_ENABLED=true` gesetzt ist, und si
 
 ## Festlegen, welche Tools die KI nutzen darf
 
-Die Tools sind in acht Kategorien sortiert. Um festzulegen, welche davon Marinara nutzen darf, öffne **Settings → Devices & Services**, klick auf **Marinara Engine** und dann auf **Configure** (Konfigurieren). Dort gibt es zwei Optionen:
+Die Tools sind in acht Kategorien sortiert. Um festzulegen, welche davon Marinara nutzen darf, öffne **Settings → Devices & Services**, klick auf **Marinara Engine** und dann auf **Configure** (Konfigurieren). Dort gibt es drei Optionen:
 
-- **Primary Chat** (Haupt-Chat): der Standard-Chat, auf den die Home-Assistant-Dienste wirken.
-- **Exposed Tool Categories** (freigegebene Tool-Kategorien): die Kategorien, die Marinara nutzen darf.
+- **Primary chat** (Haupt-Chat): der Standard-Chat, auf den die Home-Assistant-Dienste wirken.
+- **Exposed tool categories** (freigegebene Tool-Kategorien): die Kategorien, die Marinara nutzen darf.
+- **Admin secret** (Admin-Secret): das Admin-Secret von Marinara. Du brauchst es nur, wenn Home Assistant auf einem anderen Gerät läuft. Leere das Feld, um es zu entfernen.
 
 | Kategorie | Standard | Tools |
 | --- | --- | --- |
-| Lights & Switches | An | ha_turn_on, ha_turn_off, ha_toggle, ha_set_brightness, ha_set_color, ha_set_color_temp |
+| Lights & switches | An | ha_turn_on, ha_turn_off, ha_toggle, ha_set_brightness, ha_set_color, ha_set_color_temp |
 | Climate | An | ha_set_temperature, ha_set_hvac_mode |
-| Covers (Blinds & Garage) | An | ha_open_cover, ha_close_cover, ha_set_cover_position |
+| Covers (blinds & garage) | An | ha_open_cover, ha_close_cover, ha_set_cover_position |
 | Locks | Aus | ha_lock, ha_unlock |
-| Media Players | An | ha_media_play, ha_media_pause, ha_set_volume |
-| Scenes & Scripts | An | ha_activate_scene, ha_run_script |
+| Media players | An | ha_media_play, ha_media_pause, ha_set_volume |
+| Scenes & scripts | An | ha_activate_scene, ha_run_script |
 | Query | An | ha_get_state, ha_list_areas, ha_list_entities, ha_notify |
-| Generic Service Calls (Advanced) | Aus | ha_call_service |
+| Generic service calls (advanced) | Aus | ha_call_service |
 
-> **Warnung:** Mit **Generic Service Calls (Advanced)** kann die KI jeden beliebigen Home-Assistant-Dienst aufrufen. Mit **Locks** kann sie Türen ab- und aufschließen. Beides ist standardmäßig aus. Schalte es nur ein, wenn du es wirklich willst.
+> **Warnung:** Mit **Generic service calls (advanced)** kann die KI jeden beliebigen Home-Assistant-Dienst aufrufen. Mit **Locks** kann sie Türen ab- und aufschließen. Beides ist standardmäßig aus. Schalte es nur ein, wenn du es wirklich willst.
 
-Die meisten Tools akzeptieren ein einzelnes Gerät oder einen Raumnamen. Bei einem Raumnamen wirkt das Tool auf alle passenden Geräte in diesem Raum. Änderungen an den Kategorien greifen, sobald du **Marinara Sync HA Tools** drückst oder Home Assistant neu startest.
+Die meisten Tools akzeptieren ein einzelnes Gerät oder einen Raumnamen. Bei einem Raumnamen wirkt das Tool auf alle passenden Geräte in diesem Raum. Änderungen an den Kategorien oder am Admin-Secret greifen, sobald du **Marinara sync HA tools** drückst oder Home Assistant neu startest.
 
 ## Entitäten in Home Assistant
 
@@ -100,27 +102,27 @@ Die Integration legt diese Entitäten unter einem Gerät namens **Marinara Engin
 
 | Entität | Typ | Funktion |
 | --- | --- | --- |
-| Marinara Chat Count | Sensor | Gesamtzahl der Marinara-Chats |
-| Marinara Active Agent Count | Sensor | Wie viele Marinara-Agenten aktiviert sind |
-| Marinara Active Chat | Select | Legt fest, auf welchen Chat die Dienste wirken |
-| Marinara Agent: (Name) | Switch | Schaltet einen Agenten ein oder aus, ein Schalter pro Agent |
-| Marinara Abort Generation | Button | Bricht jede gerade laufende KI-Antwort ab |
-| Marinara Sync HA Tools | Button | Schickt alle Tools erneut und baut den Home-Assistant-Agenten neu auf |
+| Marinara chat count | Sensor | Gesamtzahl der Marinara-Chats |
+| Marinara active agent count | Sensor | Wie viele Marinara-Agenten aktiviert sind |
+| Marinara active chat | Select | Legt fest, auf welchen Chat die Dienste wirken |
+| Marinara agent: (Name) | Switch | Schaltet einen Agenten ein oder aus, ein Schalter pro Agent |
+| Marinara abort generation | Button | Bricht jede gerade laufende KI-Antwort ab |
+| Marinara sync HA tools | Button | Schickt alle Tools erneut und baut den Home-Assistant-Agenten neu auf |
 
 Die Integration fragt alle 30 Sekunden bei Marinara nach neuen Chats und Agenten. Was du gerade angelegt hast, kann also bis zu 30 Sekunden brauchen, bis es hier erscheint.
 
 ### Nach Einstellungsänderungen synchronisieren
 
-Drück auf der Geräteseite von **Marinara Engine** auf **Marinara Sync HA Tools**. Das aktualisiert bestehende Tools an Ort und Stelle, baut den Agenten **Home Assistant** neu auf, falls du ihn gelöscht hast, und deaktiviert Tools aus Kategorien, die du abgeschaltet hast (gelöscht werden sie nicht). Bearbeite die Home-Assistant-Tools in Marinara nicht von Hand. Die nächste Synchronisierung überschreibt deine Änderungen und schaltet die Tools wieder ein.
+Drück auf der Geräteseite von **Marinara Engine** auf **Marinara sync HA tools**. Das aktualisiert bestehende Tools an Ort und Stelle, baut den Agenten **Home Assistant** neu auf, falls du ihn gelöscht hast, und deaktiviert Tools aus Kategorien, die du abgeschaltet hast (gelöscht werden sie nicht). Bearbeite die Home-Assistant-Tools in Marinara nicht von Hand. Die nächste Synchronisierung überschreibt deine Änderungen und schaltet die Tools wieder ein.
 
 ## Marinara aus Automationen steuern
 
-Die Integration ergänzt zwei Home-Assistant-Dienste für Automationen. Sie laufen in Home Assistant, nicht in Marinara. Beide wirken standardmäßig auf deinen **Primary Chat**.
+Die Integration ergänzt zwei Home-Assistant-Dienste für Automationen. Sie laufen in Home Assistant, nicht in Marinara. Beide wirken standardmäßig auf deinen **Primary chat**.
 
 ### Send Message (marinara_engine.send_message)
 
 - `message`: der Nachrichtentext. Pflichtangabe.
-- `chat_id`: an welchen Chat gesendet wird. Bleibt das Feld leer, wird der Primary Chat verwendet.
+- `chat_id`: an welchen Chat gesendet wird. Bleibt das Feld leer, wird der Primary chat verwendet.
 - `role`: `user`, `assistant`, `system` oder `narrator`. Standard ist `user`.
 - `trigger_generation`: bei true antwortet die KI zusätzlich. Standard ist false.
 
@@ -143,11 +145,10 @@ automation:
 
 Damit startest du eine KI-Antwort ohne sichtbare Nachricht.
 
-- `chat_id`: welcher Chat. Bleibt das Feld leer, wird der Primary Chat verwendet.
+- `chat_id`: welcher Chat. Bleibt das Feld leer, wird der Primary chat verwendet.
 - `user_message`: eine optionale Nachricht, die dem Antwortzug beiliegt.
 
 <a id="troubleshooting"></a>
-
 ## Fehlerbehebung
 
 ### Das Einrichtungsformular meldet, dass keine Verbindung möglich ist
@@ -158,13 +159,15 @@ Prüf, ob Marinara läuft und ob **Host** und **Port** zu der Adresse passen, au
 
 Wahrscheinlich wird der Webhook-Aufruf blockiert. Trag `WEBHOOK_LOCAL_URLS_ENABLED=true` in `.env` ein und speicher die Datei. Ohne diese Einstellung können Tool-Aufrufe mit einer Meldung scheitern, dass `http` nicht erlaubt ist oder eine private Adresse abgelehnt wurde. Laufen Marinara und Home Assistant auf demselben Rechner, nutzt die Integration automatisch die interne Adresse. Läuft Marinara auf einem anderen Gerät, achte darauf, dass die lokale Adresse von Home Assistant von dort aus erreichbar ist.
 
-### Die Tools erscheinen nicht unter Functions
+### Die Tools erscheinen nicht unter Tools
 
-Drück auf **Marinara Sync HA Tools** oder starte Home Assistant neu. Sieh dann in einem Chat unter **Chat-Einstellungen → Funktionsaufrufe → Funktionen hinzufügen** nach.
+Drück auf **Marinara sync HA tools** oder starte Home Assistant neu. Sieh dann im Tab **Tools** des Presets-Panels nach.
+
+Läuft Home Assistant auf einem anderen Gerät, lehnt Marinara die Tools ohne das richtige Admin-Secret ab. Unter **Settings → System → Repairs** in Home Assistant steht dann die Antwort von Marinara. Klick bei der Integration auf **Configure**, trag das Secret unter **Admin secret** ein und drück noch einmal auf **Marinara sync HA tools**.
 
 ### Der Home-Assistant-Agent fehlt in meinem Chat
 
-Prüf, ob es den Agenten in Marinara unter Agents gibt. Falls nicht, drück auf **Marinara Sync HA Tools**, um ihn neu aufzubauen. Füg ihn dann unter **Chat-Einstellungen → Agenten** hinzu.
+Prüf, ob es den Agenten in Marinara unter Agents gibt. Falls nicht, drück auf **Marinara sync HA tools**, um ihn neu aufzubauen. Füg ihn dann unter **Chat settings → Agents** hinzu.
 
 ### Die Webhook-Adresse von Hand finden
 
@@ -176,11 +179,11 @@ http://<homeassistant-ip>:8123/api/webhook/<webhook-id>
 
 ## Deinstallieren
 
-Lösch die Integration in Home Assistant unter **Settings → Devices & Services → Marinara Engine**. Damit verschwinden die Entitäten. Die Tools auf der Seite **Library → Custom tools** in Marinara und der Agent **Home Assistant** bleiben erhalten. Lösch sie von Hand in Marinara, wenn du sie nicht mehr brauchst.
+Lösch die Integration in Home Assistant unter **Settings → Devices & Services → Marinara Engine**. Damit verschwinden die Entitäten. Die Tools im Tab **Tools** von Marinara und der Agent **Home Assistant** bleiben erhalten. Lösch sie von Hand in Marinara, wenn du sie nicht mehr brauchst.
 
 ## Verwandte Anleitungen
 
 - [Eigene Tools](../extending/custom-tools.md)
-- [Agenten: KI-Helfer für deine Chats](../agents/agents-overview.md)
+- [Agenten im Überblick](../agents/agents-overview.md)
 - [Server-Konfiguration](../CONFIGURATION.md)
 - [Fernzugriff](../REMOTE_ACCESS.md)

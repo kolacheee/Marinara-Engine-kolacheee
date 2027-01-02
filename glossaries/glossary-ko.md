@@ -799,3 +799,580 @@ Precedents from the #8999 sync of `roleplay/rulesets.md` (new), `game/rulesets.m
 ## Roleplay message box opacity (2026-11-11, #9063)
 
 Precedents from the #9063 sync of `characters/colors-and-stats.md`, "세 가지 색상", against Engine `ced9558565` (merge of #9091): the old sentence saying the slider *replaces* saved transparency is gone. The construction is multiplication, **슬라이더 값을 곱합니다**, and a color's own alpha follows the same verb (**그 알파 값에 슬라이더의 값을 곱한 만큼의 투명도**). *Alpha* is **알파 값**. *Fill* is **채우기** (the noun the pack uses for a filled area), after **Background Color**(배경 색상)는 … 채웁니다 in `appearance/custom-css-themes.md`; *chat widget* is **채팅 위젯**, matching **Chat widget style**(채팅 위젯 스타일). The new paragraph reuses **Apply preset colors**(프리셋 색상 적용) with half-width, tightly attached parentheses and runs the label bare afterwards.
+
+## ntfy push notifications (2026-11-24, #9755)
+
+`ui/ko.json` has no `settings.notifications.push.*` value yet, so the new `settings/settings-overview.md` glosses are coined (recheck when they ship). An ntfy **topic** is **주제** and subscribing is **구독**, the words the ntfy Android app's Korean strings use; ntfy stays Latin and takes 를/는 (vowel-final reading). The server-sent "Marinara test notification" and "Open Marinara to read it." are English-only, so they stay unglossed (§5 rule 7) with a carrier noun (알림, 문구).
+
+**Jobs summary and page (2026-11-24, #9760).** The Jobs box is now **Jobs**(작업) 요약 at the top of the panel and **Jobs** 페이지, opened with **All jobs**(모든 작업); rows are named by the job alone (**Voice** 옆의 톱니바퀴, **Jobs** 페이지에서 **Decision**을 클릭). Coined until `ui/ko.json` ships the keys: **Own model**(자체 모델), **Follow Agents**(에이전트 따르기), **Low balance**(잔액 부족), **No credit left**(크레딧 없음), **Browse all N models**(모델 N개 모두 찾아보기) and **Sort: Custom**(정렬: 사용자 지정) with the shipped option values; **Pick**(선택), **Saved**(저장됨), **All**(전체) and the page section **Off**(꺼짐) come from sibling keys.
+
+**NovelAI V5 references and automatic defaults (2026-11-25, #9772, `media/image-providers.md`):** **Steps**(단계) and **Prompt guidance**(프롬프트 가이던스) are the shipped `ui/ko.json` strings, and **Automatic**(자동) repeats the file's gloss on the English label (§5) for the empty fields' placeholder *Automatic (23)*, which `ui/ko.json` renders *자동(23)*; the defaults-table cell is 자동. Prose uses 스텝 수 and 가이던스. The pack has no 자동 값 or 자동값, so the old values now use 자동으로 정해지는 값. **Style fidelity (V4.5 only)** takes the carrier noun 설정, which keeps a particle off the closing parenthesis, and runs bare because the sentence names 스타일 충실도 (`ui/ko.json`). `nai-diffusion-5-full`이나 follows the ㄹ-final reading; NovelAI's currency **Anlas** stays Latin and takes 가 (안라스, vowel-final).
+
+## v2.5.3 catch-up (2026-11-28, Engine `f9fdcdb48d`)
+
+- **Otome Hearth** (`agents/built-in-agents.md`): *love interest* is **공략 대상**, the Korean otome community's word; *otome game* is 오토메 게임. Package-only labels with no `ui/ko.json` key (**Starlight**, **Lines & Veils**, **Remind Me**, and Saucelings' **Nook**, **Journal**, **Album**, **Menagerie**) run bare (§5 rule 6). *Caretaker* is 돌보미.
+- **Edit ruleset sheet** keeps the byte-exact `game.ruleset.sheet.edit` gloss (시트 편집) in `appearance/custom-css-themes.md`, as `game/rulesets.md` does. `roleplay/rulesets.md` still says (규칙 집합 시트 편집) from the #8999 cycle; align it in a consistency pass.
+- Labels added in this cycle with no `ui/ko.json` value run bare: **View source**, **Show older versions**, **Show fewer versions**, **Float Prof. Mari**, **Dock Prof. Mari back**, **Revert to card portrait**, **Rewrite portrait prompts with AI**, **Show ranks on the sheet as** and its five options. Re-check them once the keys ship.
+- Rank display (`extending/ruleset-sheets.md`, `appearance/custom-css-themes.md`): *check value* is 판정 값, *proficiency tier* 숙련 단계, *trained* 훈련된, *roll-under* 목표 이하 굴림 (as `development/ruleset-creators-guide.md`). A numeric range in prose uses `~` (`1,000~16,000`), not an en dash.
+- New headings that other pages link to get the English slug as an anchor above them: `<a id="storage"></a>` (CONFIGURATION.md) and `<a id="cannot-access-a-network-or-external-folder"></a>` (TROUBLESHOOTING.md).
+
+## v2.5.3 security guides (2026-11-28, #9918, #9920, #9924)
+
+- `REMOTE_ACCESS.md` gains `### 전달 헤더 추가하기` under `<a id="add-a-forwarding-header"></a>`. English now links three older headings by fragment, so `<a id="option-2-ip-allowlist"></a>`, `<a id="private-network-bypass-reference"></a>` and `<a id="set-the-admin-secret-in-env"></a>` sit above them. *Forwarding header* stays 전달 헤더, *single-label name* is 점이 없는 이름 (after the existing 점이 없는 LAN 이름), *this computer's own name* is 이 컴퓨터 자신의 이름.
+- `ui/ko.json` glosses: **These can open Marinara without a password:**(다음 대상은 비밀번호 없이 Marinara를 열 수 있습니다:) and **Permissions mode**(권한 모드). **Too many wrong admin secrets.** is a server error string and stays English, like **Too many wrong passwords.**
+- Professor Mari's limits (`home/professor-mari.md`): *dependency patches* 의존성 패치, *background jobs* 백그라운드 작업, *symbolic links* 심볼릭 링크 (new to the pack).
+
+## Card ID macro selectors and Individual turns (2026-11-28, #9931)
+
+- `prompts/macros.md` gains `### ID로 다른 카드 참조하기` under `<a id="reference-another-card-by-its-id"></a>`, because the macro table and `chats/group-chats.md` link that fragment.
+- *Reference* is 참조 / 참조하다, as in the file's earlier paragraph. The suffixes after the ID are 단어, a *field word* is 필드 단어, and the *card added* column is 추가되는 카드 with 없음. Particles follow the Korean reading of the suffix: `.name`과, `.all`은.
+- **ID Macro Cards**(ID 매크로 카드) 마커 and **Author's Notes**(작가노트) take the `ui/ko.json` strings, glossed once in `prompts/macros.md`. The unbolded *Author's Note* in `chats/group-chats.md` is Author's Note(작가노트). *Tracker defaults* is 트래커 기본값 and *RPG attributes* RPG 속성, as in `chats/guided-and-impersonate.md`.
+- Group modes run bare in prose: Merged 그룹, Individual 그룹, Roleplay의 Individual 모드. A character's *turn* is 턴, a group *member* 멤버, an *impersonated reply* Impersonate로 쓴 답장, and *knowledge range* 지식 범위 (`agents/memory.md`).
+
+These are translation choices, not a new native-reader review.
+
+## World Maps 1.8.1 travel, Chat Settings search and the narrator source (2026-11-30, #9971, #9958, #9957, #9973, #9975)
+
+- `agents/hierarchical-maps.md` gains `### 모델이 읽는 장소 텍스트` under `<a id="which-location-text-the-model-reads"></a>` and `### 목적지와 이동 방식 고르기` under `<a id="choose-a-destination-and-how-to-travel"></a>`, because the file links both fragments. The renamed troubleshooting headings (`### 예약된 이동이 Needs review로 표시됩니다`, `### 한 단계씩 가는 이동이 진행되지 않습니다`, `### 장소에 No available route from here가 표시됩니다`) and `chats/chat-settings.md`'s `## 설정 찾기` and `## Quick Access에 섹션 고정하기` take no anchor; nothing links them. `development/frontend.md` already had `<a id="panel-system-componentspanels"></a>`.
+- Labels with no `ui/ko.json` value run bare (§5 rule 6), as in the 2026-11-28 catch-up: the World Maps package labels **Step by step**, **Travel now**, **Shortest route**, **No available route from here**, **Next stop**, **Replace move**, **Leave**, **Enter**, **Nearby**, **Explore inside**, **Show in bar** and its four options; the field names **Public description**, **Private model memory** and **Awareness summary**; and **Search settings…**, **Pin Translation to Quick Access** and **Quick Access**. The old **Set destination**(목적지 설정) gloss left with its label.
+- **Story location**(스토리 위치), the `ui/ko.json` string, moved its gloss to the new first mention in 목적지와 이동 방식 고르기. **Set current story location**(현재 이야기 위치 설정) and **Hierarchical world map**(계층형 세계 지도) keep theirs. **Talk to Party**(파티에게 말하기) and **Talk to GM**(GM에게 말하기) reuse `game/getting-started.md`. **Edit**(편집) and **Done**(완료) take the sibling-key strings, as in the 2026-11-01 section.
+- *Stop* is 경유지, *step-by-step travel* 한 단계씩 가는 이동, *queued travel* 예약된 이동, *one move away* 한 번에 갈 수 있는 곳. The location bar is **Story location** 막대, replacing 컨트롤, like the existing 상단 막대; the phone's map pin and the section pin are 핀. *Awareness summary* in prose is 인지 요약.
+- `development/frontend.md` (#9957): *upright phone* is 세로 화면의 휴대전화, the *Home browser tab strip* Home 브라우저의 탭 줄, the *pasta logo* 파스타 로고; *every device* is 모든 기기.
+- `media/tts-setup.md`: **Narrator source** and **Same as character voices** run bare (no `tts.narratorSource.*` value). Shipped glosses: **This device**(이 기기), the same wording as **On this device**(이 기기), and **Local PocketTTS**(로컬 PocketTTS). **Built-in model (TTS)**(내장 모델, TTS) takes the comma form of the 2026-10-03 (TTS) rule; `ui/ko.json` says 내장 모델(TTS). **Default voice** and **Voice settings** stay bare, as elsewhere in the file. *Source* is 소스, *main voice model* 주 음성 모델, *auto-play* 자동 재생.
+- **Roleplay speaker extractor**(롤플레이 화자 추출기) moved its gloss from the emotion-indicators paragraph to the new first mention in 내레이터 목소리, following the 2026-10-31 rule (a new earlier mention takes the gloss from the later one), not the 2026-10-11 note that left such mentions bare.
+- §A-2 applies to the new labels: **Edit**(편집)를 (에디트), **Done**(완료)을 (던), **Replace move**로 (무브), **No available route from here**가 (히어), **Narrator source**는 (소스), **Same as character voices**로 (보이시스), **This device**(이 기기)로 (디바이스), **Built-in model (TTS)**(내장 모델, TTS)가 (티티에스), **Roleplay speaker extractor**(롤플레이 화자 추출기)가 (익스트랙터).
+- Residual: the new fallback paragraph says 내레이터 목소리, the pack's prose spelling (60 uses); 나레이터 survives only in the `ui/ko.json` strings **Narrator voice**(나레이터 음성) and **Use separate narrator voice**(별도 나레이터 음성 사용), and in **Merged (Narrator)**(병합, 나레이터).
+
+These are translation choices, not a new native-reader review.
+
+## Floating panels (2026-12-01, #10041)
+
+- The `omnibar.float.*` keys have shipped, so the 2026-11-28 "run bare" note for **Float Prof. Mari** and **Dock Prof. Mari back** is reversed: they take the byte-exact `ui/ko.json` glosses (Mari 교수님을 떠 있는 창으로 열기), (Mari 교수님을 원래 위치로 돌려놓기), as **Ask Professor Mari**(Mari 교수님에게 묻기) and the Search and Professor Mari settings gloss already do. 화면 속 화면 버튼 describes the picture-in-picture icon and stays as the separate parenthesis after the label.
+- The #10041 panels follow that pattern, coined: **Float Settings**(Settings를 떠 있는 창으로 열기), and likewise for Characters, Personas, Lorebooks and Presets; **Dock Settings back into the sidebar**(Settings를 사이드바로 되돌리기). *Float* is 띄우다 / 떠 있는 창, *dock* 고정, *reduced motion* 모션 줄이기 (as in `appearance/appearance-settings.md`).
+
+## Weighted Shuffle (2026-12-03, #10150)
+
+- *weight* is **가중치** (가중치를 주다, 가중치가 높은); the input is **입력란**. A *share* is **비율**, the figure **백분율**.
+- **Weighted Shuffle** is glossed(가중치 셔플) and takes 을 by its reading (셔플, ㄹ); **Skipped** takes 가 / 에 (스킵트). The switch heading is `### 가중치 셔플` and the guide heading `### 일부 모델을 더 자주 고르기`.
+- **Skipped** is a status string: bold English, no gloss.
+- *Waiting for review* is **검토를 기다리는**; *untick* is **체크를 해제하다**; *the nearest limit* is **가장 가까운 한계값**. Ranges up to 1000 keep the English `1000` (§4: a thousands comma only where the English has one).
+- `ui/ko.json` has no `settings.features.weightedShuffle.*` or `connections.switcher.shuffle*` value yet, so the **Weighted Shuffle** gloss is coined; recheck it when the UI pack ships those keys.
+- Both new headings carry English anchors: `<a id="weighted-shuffle"></a>` in `configuration/features.md` and `<a id="pick-some-models-more-often"></a>` in `connections/organizing-connections.md`, which `features.md` links.
+
+These are translation choices, checked by one review agent per script family, not a new native-reader review.
+
+## Music & Sound Effects accounts and Own speech server (2026-12-03, #10198, #10205, #10204)
+
+- `ui/ko.json` has no `connections.add.speechServer` or `connections.add.musicServer` value yet, so **Own speech server**(자체 음성 서버) and **Own music server**(자체 음악 서버) are coined after the pack's **Own decision server**(자체 판단 서버). Recheck them when the UI pack ships those keys.
+- The three new headings carry English anchors: `<a id="adding-a-music--sound-effects-account"></a>` in `connections/connecting-to-a-provider.md`, `<a id="your-own-speech-server"></a>` in `media/tts-setup.md` and `<a id="generate-music-and-sound-effects"></a>` in `media/music.md`.
+
+These are translation choices, checked by one review agent per language, not a new native-reader review.
+
+## Floating Windows step, Drag and drop it, whole-chat memory (2026-12-03, #10234, #10235, #10236)
+
+- `ui/ko.json` has no `ui.layout.panelFloat.*` or `onboarding.floatPanels.*` value yet. **Float Chats**(Chats를 떠 있는 창으로 열기) follows **Float Settings**; **Drag and drop it**(끌어다 놓으세요) and the card title **Floating Windows**(떠 있는 창) are coined. Recheck them when the UI pack ships those keys.
+- `chats/export-import.md`: *search vectors* are 검색 벡터; a *range export* is 범위 지정 내보내기, after **Export a range**(범위 지정 내보내기); *this install* is 이 설치, as in `chats/settings-profiles.md`.
+
+These are translation choices, not a new native-reader review.
+
+## World State hover, deleting messages in memory, Character fields, API 1.847 (2026-12-06, #10300, #10301, #10304, #10311)
+
+- `ui/ko.json` has no `ui.agents.agenteditor.characterFields` or `ui.agents.agenteditor.defaultCustomFields` value yet. **Character fields**(캐릭터 필드) and **Default custom fields**(기본 사용자 지정 필드) are coined; recheck them when the UI pack ships those keys.
+- New headings carry English anchors: `<a id="deleting-messages"></a>` in `agents/memory.md` and `<a id="capability-api-1847-switched-off-lorebook-folders"></a>` in `development/optional-agent-packages.md`.
+
+These are translation choices, not a new native-reader review.
+
+## Capability API 1.848–1.851 (2026-12-06, #10311)
+
+- `development/optional-agent-packages.md` gains four Capability API headings, each preceded by its English anchor: `<a id="capability-api-1851-help-icon"></a>`, `<a id="capability-api-1850-runtime-lorebook-placement-and-grouping"></a>`, `<a id="capability-api-1849-lorebook-management-for-packages"></a>`, and `<a id="capability-api-1848-host-pickers-floating-window-and-editor-deep-links"></a>`.
+- *Lorebook claim* is coined as **점유** (`점유하다`, `점유된 로어북`, `점유 목록`). *Picker* keeps **선택기**, *floating window* keeps **떠 있는 창**, *lorebook provider* uses **로어북 제공자** (never 프로바이더), *dry run* keeps **드라이런**, and *breadcrumb* keeps **브레드크럼**. Quoted UI text `"Handled by <package name>"` stays byte-exact in straight ASCII quotes.
+
+These are translation choices, not a new native-reader review.
+
+## Nested folders (2026-12-07, #10403, #10404)
+
+Precedents from the #10404 sync of `characters/library-organization.md` and the seven guides that link its new section, against Engine `3ed8ddba25` (manifest source commit stays `beee9caf28`):
+
+- `ui/ko.json` has no `ui.folders.*` value yet, so these glosses are coined after shipped strings for the same words (recheck when the UI pack ships those keys): **New subfolder**(새 하위 폴더), after **New Folder**(새 폴더) and **Create subfolder**(하위 폴더 만들기) in `game/game-assets.md`; **Move folder**(폴더 이동), after `ui.panels.backgroundpicker.moveToFolder` (폴더로 이동); **Top level**(최상위), after **No folder (top level)**(폴더 없음, 최상위). **Delete folder**(폴더 삭제) is the shipped `connections.folders.delete` string, the gloss `lorebooks/entries.md` uses and the one `chats/managing-chats.md` already had for **Delete Folder**.
+- Heading `### 폴더 안의 폴더`, a noun phrase like the English, under `<a id="folders-inside-folders"></a>`. The linking guides reuse it as link text: `[폴더 안의 폴더](…)를 참고하세요`.
+- *subfolder* is 하위 폴더, *nest* 중첩되다, *level* 단계 (6단계까지, as 계층 20단계 in `agents/hierarchical-maps.md`), *the folder above it* 바로 위 폴더. *Picker* is 선택기 (2026-11-01). The drop position *above or below a folder* is 폴더의 위쪽이나 아래쪽, kept apart from 이름 위로 끌어다 놓다 (onto it).
+
+§A-2 applies to the new labels: **New subfolder**(새 하위 폴더)를 / 와 (서브폴더), **Move folder**(폴더 이동)가 / 를 (폴더), **Top level**(최상위)을 (레벨). These are translation choices, not a new native-reader review.
+
+## Panels, wardrobe, shared cards and device-local avatars (2026-12-09, #10070, #10079, #10086, #10191, #10284, #10410)
+
+- **Shipped wardrobe glosses:** **Wardrobe**(옷장), **Outfit**(의상), **Transformation**(변신), **Form**(모습), **Only the outfit**(의상만), **Wardrobe instruction**(옷장 지시사항), and **Change outfits and forms from the story**(이야기에 따라 의상과 모습 변경). See `characters/creating-and-editing-characters.md`, `chats/chat-settings.md` and `agents/built-in-agents.md`; these match the corresponding `ui.cards.wardrobe.*`, `ui.chatSettings.wardrobe.*` and `ui.agents.agenteditor.*` values in `ui/ko.json`. The tracker field **Outfit** still uses its separate 복장 string.
+- **Other shipped glosses:** **Reference pictures per image**(이미지당 참조 이미지 수), **Character references without their art style**(그림체를 제외한 캐릭터 참조), **Edit in card**(카드에서 편집), **Move to Characters**(캐릭터로 이동), **Move to Personas**(페르소나로 이동), and **Undo**(되돌리기). Evidence: `media/image-providers.md`, `chats/chat-settings.md` and `characters/personas.md`, matching the NovelAI, wardrobe and card-move keys in `ui/ko.json`.
+- **Browse agents** keeps (에이전트 둘러보기), matching `home/welcome.md` and `home.discovery.browse`. **Expression Avatars** keeps (감정 아바타), as in `characters/sprites.md`; **Use expression sprites for tracker portraits** uses the shipped (트래커 초상화에 얼굴 표정 스프라이트 사용). Connection-dialog labels in `connections/organizing-connections.md` use **Keep editing**(계속 편집), **Discard**(변경 취소), **Save & close**(저장 & 닫기). Earlier glossary notes about absent UI keys are historical; the labels listed here have shipped Korean values in this cycle.
+- **Current Wardrobe**(현재 옷장) is a documentation marker gloss in `prompts/presets.md` and `characters/creating-and-editing-characters.md`, coined after **Current Scene Summary**(현재 장면 요약) and **Wardrobe**(옷장). `ui.presets.sectionstab.currentWardrobe` has no Korean value yet; recheck when it ships. **Keyword tags**(키워드 태그) is a section-reference gloss, not a claimed shipped control label; the UI's keyword hints use 키워드. Gloss each once per file, then use bare English.
+- **Default (name)**(기본값, name) expands shipped `ui.chatSettings.wardrobe.defaultOutfit` (`기본값({{name}})`) using §5 rule 8's comma form, like **Built-in model (TTS)**. **Outfit 1**(의상 1), **Outfit · White Raven**(의상 · White Raven), and **Show White Raven in Sprites**(스프라이트에서 White Raven 표시) expand `defaultOutfitName`, `sprites.library.wardrobeBadge` and `spritesShowFolder`, preserving the example name. Evidence: `characters/creating-and-editing-characters.md` and `chats/chat-settings.md`.
+- **Avatar while worn**, **Reference for image generation** and **Prefer same outfit** remain bare. The wardrobe `imageAsAvatar` and `imageAsReference` keys have no Korean values yet; the NovelAI option has no shipped Korean label. **Float Chats**(Chats를 떠 있는 창으로 열기) and **Drag and drop it**(끌어다 놓으세요) retain the earlier coined precedents in `home/tutorial.md` and `settings/settings-overview.md`.
+- Prose terms: timing 타이밍, regeneration 재생성, swipe 스와이프, outfit 의상, transformation 변신 or 모습 by context, keyword tag 키워드 태그, reminder 상기 문구, card library 카드 라이브러리, queue 대기열. A Promise that resolves stored tags is described as `저장된 태그를 반환합니다`, not `태그로 이행됩니다` (`development/optional-agent-packages.md`). Negative wardrobe tags join the card's 네거티브 태그, not its general tags. Keyword caps are 턴당, not 답변당.
+- §A-2 continues to follow the English label's reading: **Character references without their art style**(그림체를 제외한 캐릭터 참조)은 (스타일, ㄹ), and **Message avatar scale**은 (스케일, ㄹ). **Roleplay Avatars**(롤플레이 아바타) and **Message avatar scale**(메시지 아바타 크기) reuse shipped field glosses in `appearance/appearance-settings.md` and `settings/settings-overview.md`; this device-local update introduces no replacement terminology.
+- New linked sections keep `dress-a-character-with-the-wardrobe` and `move-a-card-between-characters-and-personas` as English anchors. A new earlier occurrence of Chat Settings, Original or Delete takes the file's existing gloss, and later occurrences remain bare, following the 2026-10-31 placement rule.
+
+These are translation choices checked by an independent AI-assisted reviewer, not a native-human review.
+
+## End Scene window, Content Security Policy and cleanSpeechText (2026-12-15, #10837, #10859, #10860, #10839)
+
+- `roleplay/scenes.md` (#10859): the **End Scene** window reads new `chat.sceneSummary.*` keys that have no `ui/ko.json` value, so a Korean UI shows them in English and they run bare (§5 rule 6): **Scene Summary Prompt**, **Save as template**, **Maximum words**, **Delete template**, **Restore defaults**. The last two stay bare although other controls ship 템플릿 삭제 and 기본값 복원 (`chats/guided-and-impersonate.md`, `prompts/presets.md`): unlike the 2026-11-01 sibling-key glosses, the gloss follows the control's own key. **Built-in default** takes (내장된 기본값 사용), the `ui.chat.summarypopover.builtInDefault` string the window reuses, not the impersonate (내장된 기본값). Recheck when the keys ship.
+- `development/optional-agent-packages.md` (#10860): Content Security Policy(콘텐츠 보안 정책), unbolded like `Text to Speech(음성 합성)` in prose, then 이 정책; WebAssembly stays Latin, as in `TROUBLESHOOTING.md`. "older Engines refuse it" is read as refusing WebAssembly: 이전 엔진은 WebAssembly를 거부하기 때문입니다.
+- Capability API 1.858 (#10839): *clean* (speech text) is 정리하다, Speak's *cleanup* 정리 과정 and a package's own 자체 정리 방식; the heading's *speech text* is 음성 텍스트. Speak stays unbolded and unglossed, as in the English.
+
+§A-2 applies to the new labels: **Scene Summary Prompt**를 (프롬프트), **Save as template**을 and **Delete template**은 (템플릿), **Restore defaults**는 (디폴츠), **Built-in default**(내장된 기본값 사용)를 (디폴트). These are translation choices, not a new native-reader review.
+
+## Game Mode NPC looks, voices and card sprites (2026-12-16, #10911, #10914, #10918)
+
+- `ui/ko.json` has no `ui.game.npcsview.*` image-appearance or `ui.game.npcvoicepicker.*` value yet, so under §5 rule 6 (as the 2026-12-15 **End Scene** labels) **Edit image appearance**, **Image appearance**, **Voice:**, **Automatic**, **Use automatic voice** and the status line run bare; recheck them when the UI pack ships those keys. **Preview**(미리 듣기) is the shipped `settings.notifications.customSound.actions.preview` string the voice picker reuses, and **Random NPC voices**(랜덤 NPC 음성) the shipped `ui.panels.ttsconfigcard.randomNpcVoices`. **Save** runs bare after the file's earlier gloss.
+- The portrait stays 초상화; *scene illustrations* are 장면 그림 (`game/getting-started.md`), an NPC's *look* 외모, *voice* 목소리 in prose, a *voice model* 음성 모델, *narration* 서술, *lines* 대사.
+- §A-2 applies to the new labels: **Voice:**와 / 를 (보이스), **Automatic**은 (매틱, ㄱ), **Use automatic voice**를 (보이스), **Preview**(미리 듣기)를 (프리뷰), and the status line takes 라는 (플레이즈).
+- New anchors, because the new links point at translated headings: `<a id="npc-voices"></a>` and `<a id="recruit-and-remove-party-members"></a>` in `game/party-and-npcs.md`, `<a id="random-npc-voices-game-mode-only"></a>` in `media/tts-setup.md`. The new image-appearance heading takes none; nothing links it.
+
+These are translation choices, not a new native-reader review.
+
+## Texts that join the story (#11157)
+
+Terms in `chats/connected-chats.md`:
+
+- A *round* of texts (your message and the replies to it) is **라운드**.
+- Two chats *tied together* for a while are **하나로 묶여 있는**, never the word for *linked*: the link stays, the tie ends after at most 8 rounds.
+- Card titles (**Texts with Raven**, **Private texts with Raven**, **Texts in**, **Private text from Raven**) stay unglossed, like **Text from Raven**.
+
+These are translation choices, not a new native-reader review.
+
+## Styling menus and the renamed switches (#11166)
+
+Terms in `appearance/custom-css-themes.md` and `appearance/appearance-settings.md`:
+
+- **Pulse accent colors**(강조 효과) keeps the shipped gloss (`settings.controls.accentPulse.label`, §5 rule 1). The **Use widget font / shape / colors in chat** glosses (채팅에서 위젯 폰트 / 모양 / 색상 사용) are coined, because `ui/ko.json` still translates the old names (프리셋 … 적용); **Tint menus with the accent color**(강조 색상으로 메뉴 색 입히기) has no value there yet. Recheck them when the UI pack is updated.
+- A *wash* of color is **얇고 반투명한 막**; a phone *sheet* is **화면 아래에서 올라오는 시트**, as in `chats/sending-and-streaming.md`. The *answer buttons* of an incoming call are both buttons: **받기 버튼과 거절 버튼**.
+
+## Claude Code download (#11285)
+
+Terms in `connections/subscription-clis.md` and `CONFIGURATION.md`:
+
+- The *desktop app* (Marinara's packaged app) is **데스크톱 앱**; the *npm registry* is **npm 레지스트리**.
+- Glosses: **Provider tests** (연결 테스트), which follows the shipped UI pack string, and **Try again** (다시 시도).
+- `CONFIGURATION.md` has `<a id="integrations-and-extras"></a>` above the translated heading, so the guide's link to `#integrations-and-extras` lands there.
+
+These are translation choices, not a new native-reader review.
+
+## Narrated battle system (2026-12-25, #11591)
+
+- The battle system name **Narrated** stays English beside **Turn-Based** and **Tactical**, glossed (서술) at first use. The section in `game/combat.md` is **Narrated 전투**, under `<a id="narrated-battles"></a>`.
+- Gloss for the setting **Battle narration**: (전투 서술).
+
+These are translation choices, not a new native-reader review.
+
+## Desktop app and Android app guides (2026-12-25, #11588)
+
+Precedents from the two new guides (`installation/desktop-app.md`, `installation/android-app.md`) and the nine guides changed with them. The manifest source commit stays as it was.
+
+- **The desktop app's own text is translated.** `ui/ko.json` ships the `desktop.*` keys, so the tray menu, the dialogs and the messages can show in Korean. These labels, dialog questions and message titles therefore take the shipped string as their gloss, also in `TROUBLESHOOTING.md`, as an exception to §5 rule 7. The connect screen of the Android app is English only: its buttons are glossed, its error messages stay bare and the fix column explains them.
+- Shipped glosses, byte-exact: **Start fresh**(새로 시작), **Bring my data**(내 데이터 가져오기), **Your data is in the app**(데이터를 앱으로 가져왔습니다), **Install and restart**(설치하고 재시작), **Later**(나중에), **Open the download page**(다운로드 페이지 열기), **Check for updates now**(지금 업데이트 확인), **Check for updates automatically**(업데이트 자동 확인), **Keep running when the window is closed**(창을 닫아도 계속 실행), **Hardware acceleration**(하드웨어 가속), **Move data folder…**(데이터 폴더 이동…, with the label's U+2026), **Make the folder**(폴더 만들기), **Choose where it is now**(지금 위치 선택), **Use the default folder**(기본 폴더 사용), **Open Marinara Engine**(Marinara Engine 열기), **Quit Marinara Engine**(Marinara Engine 종료), **Restart Server**(서버 재시작). **Update to Marinara Engine**(Marinara Engine 업데이트) shortens the shipped string, which holds the version number.
+- **Speech-to-text** keeps the pack's gloss (음성-텍스트 변환), as in `settings/settings-overview.md`; the shipped key adds 마이크. In prose, dictating is 음성으로 입력하다, the local model's *speech to text* 음성 인식, *voices* 음성 합성, and the *mood reader* 감정 판독기, as in `agents/avatars.md`.
+
+| English | Translation |
+| --- | --- |
+| desktop app / Android app | 데스크톱 앱 / Android 앱. The H1s are 데스크톱 앱 설치 가이드 and Android 앱 설치 가이드 |
+| Termux APK | Termux APK, Latin, particles 는/를 (에이피케이). Since #11588 "the Android app" is `marinara-engine-android-app.apk`; the Termux shell is never called Android 앱 in new text |
+| tray icon / notification area / menu bar / system tray | 트레이 아이콘 / 알림 영역 / 메뉴 막대 / 시스템 트레이 |
+| earlier install / existing install | 이전 설치 (the shipped word for *old install*) / 기존 설치 |
+| earlier ways to install / other installs | 이전 설치 방법 / 다른 방식으로 설치했다면 |
+| a later release removes it | 이후 릴리스에서 제거됩니다 |
+| to bring data / to move data into an app | 데이터 가져오기 / 앱으로 옮기기, 옮겨 오기 |
+| let other devices connect (heading) | 다른 기기의 접속 허용하기 |
+| Applications folder (macOS) | 응용 프로그램 폴더 |
+| separate windows | 별도 창 |
+| comes over switched off | 꺼진 상태로 옮겨지다 |
+| **Server & Updates** | (서버 및 업데이트), as in `settings/settings-overview.md`. `settings.sections.updates.title` still ships 업데이트 for the older label; recheck |
+| **Settings → Data → Backup & Restore** | (설정 → 데이터 → 백업 및 복원), as in `settings/settings-overview.md`. `ui/ko.json` still ships the older 가져오기 and 백업 및 내보내기 for these keys |
+
+Coined, because `ui/ko.json` has no value or the text is not in a catalog (recheck when it ships): **Start Marinara Engine**(Marinara Engine 시작), **Click here to connect to it**(여기를 눌러 연결), **Connect to your Engine**(내 Engine에 연결), **Scan**(스캔), **Change server**(서버 변경), **Open the app's settings**(앱 설정 열기), **Engine in This App**(이 앱의 Engine), **Connect to another device**(다른 기기에 연결), **Switch Engine**(Engine 전환), **App Version**(앱 버전), **Finishing your reply**(답변을 마무리하는 중). **No phone version yet** is a status and stays bare. System labels are glossed with the words of the Korean system: **Nearby devices**(근처 기기), **Restricted**(제한됨), **Clear storage**(저장 공간 비우기), **Stop**(중지), **Installed apps**(설치된 앱).
+
+- §A-2 applies to the new labels: **Bring my data**를 (데이터), **Start fresh**를 (프레시), **Install and restart**를 (리스타트), **Move**(이동)를 (무브), **Scan**(스캔)을 (스캔), **Click here to connect to it**을 (잇), **Engine in This App**으로 (앱), **App Version**을 (버전), **Restricted**로 (리스트릭티드), **No phone version yet**이 (옛). A label that ends in a mark takes a carrier noun, so that the bold also renders on GitHub: **Move data folder…** 항목을, **Claude (Subscription)** 계정에는.
+- `TROUBLESHOOTING.md` glosses **Open in browser** twice: in the new desktop table and in the older Termux paragraph, which the English change does not touch.
+- New anchors, because the new links point at translated headings: `find-the-data-folder` and `copy-your-data-from-android` in `data/where-data-is-stored.md`, `manual-setup-without-the-launcher` in `installation/windows.md` and `installation/macos-linux.md`, `when-marinara-downloads-claude-code` in `connections/subscription-clis.md`, `android-problems` in `TROUBLESHOOTING.md`, and one on each new heading that a link targets.
+- *Spell-check* (`installation/desktop-app.md`, #11624) is **맞춤법 검사**, always spaced that way.
+- The right-click menu (`installation/desktop-app.md`, #11633, #11636): *Right-click* is **마우스 오른쪽 버튼으로 클릭**, and an *underlined word* is **밑줄이 그어진 단어**. Glosses: **Add to dictionary**(사전에 추가), **Cut**(잘라내기), **Paste**(붙여넣기). **Copy** stays bare there, because the guide glosses it earlier.
+
+These are translation choices, not a new native-reader review.
+
+## Termux APK wording and missing anchors (2026-12-25, #11610, #11611)
+
+- Two headings now name the Termux APK: "Termux APK로 설치하기" (`installation/android-termux.md`) and "Termux APK가 Connecting이나 Waiting for Server에서 멈출 때" (`TROUBLESHOOTING.md`). Each keeps its old English slug and its old translated slug as `<a id>` anchors on one line above it, so links to either still land there. Do the same when an English heading is renamed.
+- The old **Settings → Advanced → Backup & Export** and **Settings → Imports** are gone from the guides. Glosses: **Data**(데이터), **Backup & Restore**(백업 및 복원).
+- "There is no replacement" was already "대신할 방법이 없습니다." (`installation/android-app.md`, Professor Mari's work on program files).
+- 21 English anchors were added above translated headings that English links by fragment, plus `<a id="timeouts"></a>` in `CONFIGURATION.md`. `validate-pack.mjs` now fails on a link whose `#fragment` has no heading or anchor in the pack.
+
+These are translation choices, not a new native-reader review.
+
+## The phone apps' two switches (2026-12-25, #11607, #11620)
+
+- `CONFIGURATION.md` names a new section, **Settings → Advanced → Background Requests**(백그라운드 요청), with the switches **Marinara notices**(Marinara 공지) and **Background model list refresh**(백그라운드 모델 목록 새로고침). The glosses follow the pack's headings for the same two features.
+- "The phone app" is "휴대폰 앱" in both sentences.
+
+These are translation choices, not a new native-reader review.
+
+## Source mode of the desktop app (2026-12-26, #11632)
+
+- *Source mode* is **소스 모드** in prose, and the bold **Source mode** takes the gloss (소스 모드). *The source* is **소스 코드**, *the built-in version* is **내장 버전**, *to build* and *a build* are **빌드하다, 빌드**, and *the npm registry* is **npm 레지스트리**.
+- **Build again** is glossed (다시 빌드).
+- `installation/desktop-app.md` has `<a id="let-professor-mari-change-marinaras-own-code"></a>` above the new section, because its own list and `home/professor-mari.md` link there.
+
+These are translation choices, not a new native-reader review.
+
+## Source mode after an update of the app (2026-12-26, #11632)
+
+- *The changes come along* is **새 버전으로 옮겨지다**, *a change fits* is **새 버전에 맞다**, and *the old copy* is **이전 사본**.
+- `installation/desktop-app.md` has `<a id="if-a-build-fails"></a>` above "빌드가 실패할 때", because the new section "If a change does not fit the new version" links there.
+
+These are translation choices, not a new native-reader review.
+
+## What a tracker agent may return (2026-12-26, #11694)
+
+- `agents/custom-agents.md`: a *tracker agent* is **트래커 에이전트**, *the short form* of a reply is **짧은 형식**, *a whole list* is **목록 전체**, and a JSON *key* is **키**.
+- **Tracker data**(트래커 데이터), **All**(전체) and **Custom fields**(사용자 정의 필드) under **Context Sources** take their glosses from the UI pack.
+- `agents/custom-agents.md` has `<a id="what-a-tracker-agent-may-return"></a>` above the new section, because its own list and `roleplay/hud-and-trackers.md` link there.
+
+These are translation choices, not a new native-reader review.
+
+## Read what an agent thought (2026-12-26, #11685)
+
+- `agents/agents-overview.md`: **Agent thoughts**(에이전트의 생각) is the heading in the app's **Injections** tab. The UI pack has no value for it yet. An agent's *thoughts* are **생각**, and one *call* of an agent to its model is **호출**.
+- `UPGRADING.md`, `INSTALLATION.md` and the Windows and macOS / Linux guides: *running Marinara headless* is **창 없이(헤드리스)**. A *headless server* in `REMOTE_ACCESS.md` stays **헤드리스 서버**.
+
+These are translation choices, not a new native-reader review.
+
+## Changing a speaker, whispers read aloud and long tracker texts (2026-12-28)
+
+- `chats/messages.md` and `chats/group-chats.md`: **Change speaker**(발언자 변경) has no value in the UI pack yet. A *speaker* in a group chat is **발언자**.
+- `media/tts-setup.md`: **Voice script & takes**(음성 대본 및 테이크) takes its gloss from the UI pack. A *whisper* that is read aloud is **귓속말**, as in `roleplay/commands.md`.
+- `roleplay/hud-and-trackers.md`: **Expand editor**(편집기 펼치기), as in `prompts/macros.md`.
+- `chats/sending-and-streaming.md`: **Rate limited. Retrying in 12s (3/6)…** and **Pacing requests. Continuing in 4s…** are status strings and take no gloss.
+- `<a id="change-who-said-a-message"></a>` and `<a id="whispers-to-your-persona"></a>` stand above the new sections, because other guides link there.
+
+These are translation choices, not a new native-reader review.
+
+## Options and ranges of a persona's status bars (2026-12-28, #11937)
+
+- `characters/colors-and-stats.md`: a *range* of a status bar is **구간**, its *effect* **영향** and its *label* **라벨**. **More options** (추가 옵션), **Bad end** (나쁜 쪽) and **Tracking note** (추적 메모) have no value in the UI pack yet.
+- `<a id="say-what-a-status-bar-means"></a>` stands above the new section, because its own guide, `roleplay/hud-and-trackers.md` and the JSON section link there.
+
+These are translation choices, not a new native-reader review.
+
+## The mask command (2026-12-28, #11981)
+
+- `roleplay/commands.md`: a *mask* is **가면**, the *phrase* it shows is **문구**, and the *truth* behind it is **진실**. **Masks**, **Masked phrases**, **Hidden**, **Spoiler**, **Truth** and **Who else knows the truth** have no value in the UI pack yet.
+
+These are translation choices, not a new native-reader review.
+
+## Interface texts for 3.0.0 (2026-12-29)
+
+Terms chosen for the interface texts that had no translation yet:
+
+- Server & Updates = 서버 및 업데이트
+- Data = 데이터
+- Backup & Restore = 백업 및 복원
+- Debug & Support = 디버그 및 지원
+- Image/Video prompt templates = 이미지/동영상 프롬프트 템플릿
+- Reduce motion and effects = 동작 및 효과 줄이기
+- Marinara's host device = Marinara를 실행하는 기기
+- Professor Mari presets = Mari 교수님 프리셋
+- Classic / Golden Chad / After-Party / Party / Feral Raccoon / Safari / Office Mari = 클래식 / 골든 채드 / 파티 다음 날 / 파티 / 야생 너구리 / 사파리 / 오피스 Mari
+- Backfill = 백필
+- Scene Summary = 장면 요약
+- Masks = 가면
+- masked phrase = 가려진 문구
+- truth (behind a mask) = 진실
+- Change speaker = 발언자 변경
+- Agent thoughts = 에이전트의 생각
+- reasoning = 추론
+- Reply Checkup = 응답 점검
+- Impersonate = 유저 사칭
+- Text (to a character) = 문자
+- private chat / private text = 개인 채팅 / 개인 문자
+- Private notes = 비공개 메모
+- Guide reply = 방향 지시
+- Reminder = 미리 알림
+- critical success / critical failure = 대성공 / 대실패
+- recovery check = 회복 판정
+- Influence = 영향
+- Story phone = 이야기 속 휴대폰
+- Shared time = 함께하는 시간
+- Follows / Leads / Together = 맞추기 / 이끌기 / 함께
+- Out of date = 오래된 상태
+- Redraft = 다시 짜기
+- Icon pack = 아이콘 팩
+- Party minigames = 파티 미니게임
+- Shared scene = 공유 장면
+- Offer (gear) = 건네기
+- Bind / Unbind = 귀속 / 귀속 해제
+- Equip / Unequip = 장착 / 장착 해제
+- Terms of use = 이용 약관
+- Report a problem = 문제 신고
+- Background Requests = 백그라운드 요청
+- Marinara notices = Marinara 공지
+- Custom Script Tools = 사용자 지정 스크립트 도구
+- Engine in This App = 이 앱의 엔진
+- Switch Engine = 엔진 전환
+- Source mode = 소스 모드
+- Beetroot / Carbonara / Midnight / Pesto / Squid Ink = 비트 / 카르보나라 / 미드나이트 / 페스토 / 오징어 먹물
+- Re-summarize = 다시 요약
+- Messages changed = 메시지 변경됨
+- Keep as is = 그대로 두기
+- Summary headers & present range = 요약 머리글 및 현재 범위
+- Timeframe = 시간대
+- New take = 새 테이크
+- Image appearance (NPC) = 이미지용 외모
+- Tracking note = 추적 메모
+- Ranges = 구간
+- Bad end = 나쁜 쪽
+- Older Summaries = 이전 요약
+- Get reply now = 지금 답장 받기
+- automatic reply = 자동 답장
+- right-click context menus = 오른쪽 클릭 메뉴
+- Float X = X 떠 있는 창으로 열기
+- Narrated (combat) = 서술
+- GM voice = GM 음성
+
+Places that a native reader should look at first:
+
+- ruleset: 룰셋 in some areas and 규칙 집합 in others of the existing interface (the glossary says 규칙 집합); new texts follow their neighbours.
+- Mari 교수님 / 롤플레이 / 대화 / 게임 모드: the interface uses these, the docs glossary keeps the Latin names. I followed the interface.
+- editor.tabs.appearance: the existing tab says 모양 (look of a thing); for a character it should be 외모. Not in the changed list, so texts follow it.
+- editor.tabs.conversation: the existing tab is still the English word Conversation.
+- ui.panels.trackerpanelappearancedrawer.thoughtDisplayMode: existing 추론 표시 모드 means model reasoning, but the setting is about characters' thoughts (생각).
+- Agent Organizer: two existing places still call it 에이전트 다운로드 (old name); new texts follow the button.
+- settings.controls.accentPulse.label: left as 강조 효과, a loose name for 'Pulse accent colors'.
+- game.combat.ruleset.screen.stepHint: existing text spells the keys 엔터/이스케이프 while other texts say Enter/Esc.
+- Impersonate = 유저 사칭: existing term, sounds negative (like fraud) in Korean.
+- mari.appearancePacks.*: 골든 채드 Mari and the seasonal lines (raccoon, hungover) need a native ear.
+- 자동 답장 (automatic reply) and 자율 메시지 (autonomous messages): two names for closely related things, as in English.
+- Narration: 나레이션 in the Game and voice areas, 내레이션 in Settings, and narrator is 나레이터/내레이터/서술자 in the existing interface. I kept each area's spelling; 내레이션 is the standard one.
+- Schedule: 일정 in the schedule manager window, 스케줄 elsewhere (both existing).
+- multiplayer.guest.fight* short labels (먼 쪽 / 가까운 쪽 / 고리 모양 / 제외 / 효과를 강화할 대상 / {{name}} 불러오기 for Channel / {{name}} 끊기 for Cut): written from very short English, should be seen on the combat screen.
+- schedule.links.kind.*: 맞추기 / 이끌기 / 함께, check that the three read well side by side.
+- multiplayer.persona.disclosureGame: 'Classic choices' was guessed as 클래식 선택 사항.
+- Pass: 패스 for multiplayer rounds, 넘기기 in combat.
+- desktop.channel.*: existing texts say 복사본 and 업데이트 where new texts use 사본 and 서버 및 업데이트.
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, second round (2026-12-29)
+
+Buttons, messages and option names that were written in the code until now, and older translations that still used an English or a former name for them. Where this list differs from an earlier section, this list counts.
+
+Chosen terms:
+
+- Trigger Cadence = 트리거 빈도
+- Retry Failed Agents = 실패한 에이전트 재시도
+- backfill batch = 배치
+- encounter = 인카운터
+- Keep scene / Discard scene = 장면 유지 / 장면 삭제
+- session conclusion = 결론
+- plot arc = 플롯 아크
+- segment = 구간
+- Skill Check = 스킬 판정
+- Game badges Direction / State / Status / Element / modifier = 연출 / 상황 / 상태 변화 / 속성 / 수정치
+- concurrency limit = 동시 요청 한도
+- rate limit = 요청 한도
+- advanced parameters = 고급 매개변수
+- Pre-Generation / Parallel / Post-Processing = 생성 전 / 병렬 / 후처리
+- writer agents = 작가 에이전트
+- Talkativeness Rare / Quiet / Balanced / Social / Very frequent = 드묾 / 조용함 / 균형 / 사교적 / 매우 잦음
+- Cross-Post = 크로스포스트
+- Chess / Poker / 8-Ball Pool / Tic-Tac-Toe / Rock-Paper-Scissors = 체스 / 포커 / 에이트볼 / 틱택토 / 가위바위보 (Last Card stays)
+- Image Appearance Override = 이미지용 외모 재정의
+- Latest Stable = 최신 안정 버전
+- Glued Side Panel = 고정형 사이드 패널
+- History Above Dialogue Box = 대화 상자 위에 기록
+- Classic Dialogue Box = 클래식 대화 상자
+- Active & Hovered = 활성 및 가리킨 채팅
+- Docked / Floating = 고정 / 플로팅
+- Compact / Standard / Expanded = 컴팩트 / 표준 / 확장
+- Bubbles / Linear = 말풍선 / 직선형
+- Straight / Typographic (quotes) = 직선형 / 둥근형
+- AND All / AND Any / NOT All / NOT Any = AND 모두 / AND 하나라도 / NOT 모두 / NOT 하나라도
+- Chat Summary / Recent History / Memory Recall (markers) = 채팅 요약 / 최근 기록 / 기억 회상
+- Popular NSFW = 인기 NSFW
+- Lore + AI / Strict lore = 로어 + AI / 로어에 충실
+- Casual / Normal / Hard / Brutal = 캐주얼 / 일반 / 어려움 / 가혹함
+- Surface / Material / Glow / Contrast / Accent / Display = 표면 / 재질 / 광채 / 대비 / 강조 / 표시
+- Finish = 마감
+- Ambient / Haze / Plain / Spotlight = 앰비언트 / 안개 / 단순 / 스포트라이트
+- Wand / Erase / Clean / Blur = 마술봉 / 지우기 / 정리 / 흐림
+- Allied / Devoted / Enemy / Friendly / Hostile / Neutral / Unfriendly = 동맹 / 헌신적 / 적 / 우호적 / 적대적 / 중립 / 비우호적
+- Archer / Fighter / Healer / Knight / Mage / Rogue = 궁수 / 전사 / 치유사 / 기사 / 마법사 / 도적
+- Agent Organizer = Agent Organizer (stays English, as the window title does)
+- Built-in model = 내장 모델
+- Decision model (built-in) = 내장 결정 모델
+- card Appearance = 외모 (Settings > Appearance stays 모양)
+- Thought display mode = 생각 표시 모드
+- chat branch = 분기
+
+Places that a native reader should look at first:
+
+- Agent names are mixed in the older texts (일러스트레이터, 음악 DJ, 로어북 키퍼, 에코 챔버 beside Illustrator, Music DJ and so on); the new texts use the English names
+- Result-type labels (캐릭터 트래커, 페르소나 스탯) stand beside English agent names
+- Catalog headings say 추적 에이전트 / 작성 에이전트, while other texts say 트래커 / 작가 에이전트
+- Decision model: 결정 모델 and 판단 모델 (17 older uses) both occur
+- Lorebook drawer labels say 주요 키워드 / 보조 키워드, other places 기본 키 / 보조 키
+- World: 월드 and 세계 are mixed in the older texts
+- ui.chat.compactmarimessage.you, ui.game.gameinventory.you, ui.chat.partycard.you, ui.chat.conversationquicksetup.yourPersona: still use 당신, the new texts use 나 / 내
+- ui.game.gamesurfacecomponent.interruptChoices: quotes the present buttons 강제 개입 and 중단 시도, which use two different words for interrupt; a native speaker may want one word for both buttons
+- ui.ui.trackercardcolorcontrols.*: 표면 / 재질 / 광채 / 안개 and Finish 마감 need to be seen on the screen
+- Genre tones: Campy = 과장된 유머 and Gritty = 거칠고 현실적 are descriptions
+- Constant = 항상 포함 in the conversation profile, 상시 in lorebooks
+- Cross-Post = 크로스포스트 and its description (함께 있는 다른 채팅으로 돌려 보낼 수 있게): check that this is what the command does
+- ui.game.gamesurfacecomponent.openLocalAiModel: names the window by its new title 내장 모델, although the English still says Local AI Model
+- ui.chat.homefaq.*: one older text still says 로컬 사이드카, left as it is
+- ui.presets.overviewtab.controlsHowPromptSectionsAreFormattedWhenSentTo: keeps None in English, because the button shows raw NONE
+- Experiences: 경험 and 익스피리언스 both occur in the older texts
+
+These are translation choices, not a native-reader review.
+
+## ElevenLabs voice IDs (2026-12-29, #12042)
+
+- `media/tts-setup.md`: a *voice ID* is **음성 ID** and ElevenLabs' *Default voices* are **기본 목소리**, with the English name once in brackets. **Add voice ID**(음성 ID 추가) follows the app's own label.
+- **My Voices**(내 음성) and **Copy voice ID**(음성 ID 복사) are labels on the ElevenLabs website. The link text **What are Default voices?** is the title of an English page and stays English.
+- `<a id="one-voice-for-all"></a>` stands above its section, because the troubleshooting list links there.
+
+These are translation choices, not a new native-reader review.
+
+## Interface texts for 3.0.0, third round (2026-12-29)
+
+The FAQ on Home, renamed buttons and the ElevenLabs voice IDs. Chosen terms:
+
+- Model override = 모델 재정의 (both labels still said 연결 재정의)
+- Image model override = 이미지 모델 재정의
+- Game Master model = 게임 마스터 모델
+- Hidden from AI (mark on a message) = AI에게서 숨김 (was the same as the button AI에게서 숨기기)
+- Embedding model = 임베딩 모델
+- ElevenLabs voice ID = ElevenLabs 음성 ID
+- Voice settings (Jobs tab) = 음성(음성 합성) 설정 (built from the job's label on screen)
+- Decision settings (Jobs tab) = 판단 설정 (same reason)
+- Top issue (FAQ category) = 흔한 문제
+- Setup (FAQ category) = 설치 (its entries are about installing and updating)
+- Game Mode (FAQ category and mentions) = 게임 모드
+- World map source = 세계 지도 생성 기준 (keeps the older wording)
+- fire / ice / lightning / poison / holy / shadow = 화염 / 냉기 / 번개 / 독 / 신성 / 암흑
+- Markdown / None (wrap format) = 마크다운 / 없음
+- antivirus = 백신
+- false positive = 오탐지
+- private window = 시크릿 창
+- instruct and context templates = 인스트럭트 및 컨텍스트 템플릿
+- message box = 메시지 입력란
+- art style = 그림체
+- attribution of a message = 발언자
+- fast mode = 빠른 모드
+
+Places that a native reader should look at first:
+
+- connections.star.stays: the old sentence joined a full sentence with '때문에', which is not grammatical. I rewrote it so that the four reasons fit; check it with each reason.
+- Decision: the job row says 판단 and the setting 턴당 판단문 수, while the model is called 결정 모델 and the statements 결정문. The texts quote each label as shown, so both words meet in one sentence (ui.chat.peekpromptmodal.decisions*, ui.lib.decisionimportnotice.*, ui.lorebooks.expandeddrawer.decisionModelMissing).
+- 'counted as no': 아니오 and 아니요 are both in the older interface. I kept the spelling of the neighbouring texts, so both remain.
+- reply: 답변 in the new texts, 응답 in ui.agents.contextinjectionpanel.injectionsHelp and in the presets help, as in the older texts there.
+- ui.lorebooks.expandeddrawer.secondaryKeysHelp: says 주요 키워드 / 보조 키워드 like the labels in that drawer; other places say 기본 키 / 보조 키.
+- ui.agents.agenteditor.holdMessageUntilRewrite and ui.chat.agentaddsetupfields.holdMessageUntilRewrite have two Korean names (재작성 완료까지 / 리라이트까지 메시지 보류). The FAQ quotes the one in the agent editor.
+- ui.panels.functionssection.functions: the English tab is now 'Tools', the Korean tab says 기능. The texts quote 기능 and call the content 도구.
+- ui.panels.agentspanel.rulesetMixedSkipped_*: 규칙 집합 as in the older text there; 룰셋 is used in other areas and in ui.faq.attributes.game.
+- connections.defaults.role.voice: 음성(음성 합성) repeats the word 음성, and the FAQ has to repeat it too.
+- ui.game.gamesurfacecomponent.elements.*: game words (암흑, 냉기) instead of the literal 그림자 and 얼음; see them in '{{element}} 타격'.
+- ui.faq.gameSetup.repair, ui.faq.audioCalls.turnOn, ui.faq.audioCalls.input, ui.faq.pictureModes.default: names stay in English because the app shows them in English.
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, older texts read again and number forms (2026-12-29)
+
+About 1,450 older translations were compared with the present English, and about 80 messages with a number became whole sentences with real number forms. Where an older section names something differently, this one counts.
+
+One name per thing:
+
+- Tools (Presets tab) = 도구 (was 함수, 기능)
+- provider = 제공자 (was 연결, also 프로바이더, 공급자, 제공업체); account = 계정 (was 연결)
+- Decision model = 결정 모델 (was also 판단 모델, Decision 모델); built-in decision model = 내장 결정 모델
+- Decision (job) = 판단, Decision settings = 판단 설정, Decision provider / source = 판단 제공자 / 판단 소스 (was also 결정 제공자 / 결정 소스)
+- Built-in model = 내장 모델 (was also 내장 로컬 모델)
+- Voice (job) = 음성 (was 음성(음성 합성)); Voice settings = 음성 설정
+- Dictation = 받아쓰기 (was 받아쓰기(음성을 텍스트로))
+- Image reading = 이미지 읽기 (was also 이미지 판독)
+- Provider tests = 제공자 테스트 (was 연결 테스트)
+- Image / Video / Selfie / Captioning / Generation / Audio / Scene effects model = 이미지 / 동영상 / 셀카 / 캡션 / 생성 / 오디오 / 장면 효과 모델 (was …연결)
+- Main = 메인, Follow Main = 메인 따르기 (was also Main, Main 따르기)
+- Mode names = 대화, 롤플레이, 게임 (was also Conversation, Roleplay, Game)
+- Professor Mari = Mari 교수님 (was also Professor Mari in 26 texts)
+- Impersonate = 유저 사칭 (was also Impersonate)
+- Function calling (Chat Settings) = 기능 호출 (was also 함수 호출)
+- Parameters = 매개변수 (was also 파라미터)
+- Constant = 상시 (was also 상수); Pre-Generation = 생성 전 (was also 사전 생성)
+- Classic (Professor Mari's runtime) = 클래식 (was also Classic); top bar = 상단 바 (was also 상단 막대)
+- Combat Preference = 전투 방식 설정 (was also 전투 선호도, 전투 설정)
+- Already the same everywhere: Model override = 모델 재정의, Game Master model = 게임 마스터 모델, Embedding model = 임베딩 모델, Agent Organizer = Agent Organizer (not translated)
+
+Messages with a number, and the last new texts:
+
+- Counters: 개 for almost everything, 명 for characters whose schedules are meant, 대 for haptic devices, 줄 for lines, 회 for calls
+- Characters in the library = 캐릭터 {{count}}개, as in the current library texts
+- Short toasts without a full stop keep the old short style (내보냄 / 삭제됨 / 삭제 실패); texts with a full stop are whole sentences (내보냈습니다 / 가져오지 못했습니다)
+- days scheduled = {{count}}일 계획됨 (the old 예정됨 could be read as 'planned for the Nth')
+- inventory item = 아이템 (the old piece said 항목)
+- X proposed N changes = X의 변경 제안 N개, which avoids 이(가)
+- entries in the summaries editor = 요약 {{count}}개
+- agent jobs = 한 번에 에이전트 작업 {{count}}개, right for 1 and for more
+- ~N tokens = 약 N 토큰
+- Shuffle = 'Shuffle' and Shuffle 풀, Follow Main = '메인 따르기', exactly as the labels
+- Tools = 도구 (the present name of the tab)
+- field = 입력란
+
+Places that a native reader should look at first:
+
+- connections.defaults.feature.impersonateConnectionId and the other Impersonate texts: 유저 사칭 follows the glossary but sounds like fraud; a native speaker should decide
+- ui.chat.chatarea.chooseASceneVideoConnectionInChatSettingsFirst: 비디오 and 동영상 are mixed in the app. I used 동영상 모델 for Video model and kept 장면 비디오 for the Scene Video setting
+- game.style.overworld.title: Overworld here, but 월드 맵 on game.overworld.region, which is also World map
+- game.combat.ruleset.* and game.ruleset.*: 룰셋 (about 105 texts) and 규칙 집합 (about 48) are mixed. Left
+- ui.chat.chatsettingsdrawer.youtubeModeUsesTheMusicDjAgentSYoutube: 'YouTube 제공자' sounds odd, follows English
+- ui.chatSettings.functioncallingsection.*: the section is called 기능 호출 but its texts say 함수; English still says functions there, so I left them
+- ui.modals.whatsnewmodal.release254.intro keeps 'Professor Mari입니다', because she speaks about herself and 교수님 would be wrong there
+- ui.chat.chatgallery.baseIllustrator and others: agent names are half English, half Korean (Illustrator / 일러스트레이터); known in the glossary, left
+- ui.panels.backgroundpicker.addValue1ToFavorites and a few more: I corrected particles only where I came across them; ui.modals.import.zipError.* still uses 이 and 은 after a file name
+- All *_one keys: Korean has only the category 'other', so the app always shows the _other form, also for 1. The _one texts are written, but should never be seen.
+- ui.panels.characterspanel.*: 캐릭터 N개 in the library, while chats and schedules count characters with 명. Both are in the present interface; a native speaker may want one counter.
+- ui.chat.chatsettingsdrawer.daysScheduled: {{count}}일 계획됨 is very short; check it on the character's row.
+- ui.chat.memoryrecallmemoriesmodal.chunksHeading: 메모리 청크 as in the current count text, while the rest of that window says 기억.
+- ui.tokens.estimate: 약 N 토큰 with a space; the present interface writes it with and without the space about equally often.
+- ui.agents.customagentrepositoriesmodal.contentChangesToReview: 콘텐츠 변경 사항 kept from the old text; 내용 변경 would be more Korean.
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, numbers and forgotten English words (2026-12-29)
+
+About 200 messages with a number got a form for each number, and words that were still English in the middle of a translation were translated. Where an older section names something differently, this one counts.
+
+Names that were settled:
+
+- Shuffle pool = Shuffle 풀; Decision model 결정 모델; account 계정; provider 제공자
+- Archetypes: Blade 검사, Channeler 원소술사, Guard 수호자, Herald 전령, Hexer 주술사, Marksman 명사수 (as in game.combat.ai.role.marksman), Mender 치유사, Scout 정찰병
+- Stats, same word for the long and the short form: 힘, 마법, 기량, 속도, 방어, 저항, 행운; Stamina 스태미나; Pure 순수
+- Turn-Based 턴제, Overworld (game style) 월드 맵, Omnibar 옴니바 (since 2026-12-30), Echo Chamber (panel title) 에코 챔버, Lorebook Assistant 로어북 어시스턴트
+- Counters: 개 as the default, 명 for persons and combat targets, 회 for charges, uses and requests, 칸 for squares, 자 for text characters, 곡 for tracks
+- critical success is 대성공 in game.ruleset.rules.highestCritical, like the texts around it (the old one said 치명적 성공)
+- 'All N' is written as 모든 …({{count}}개), which also reads right for 1
+
+Places that a native reader should look at first:
+
+- game.combat.marinara.archetype.blade: 검사 (swordsman) can also mean 'inspection'; the context of a class tree should make it clear
+- game.combat.marinara.archetype.*: the class names in the engine data stay English and stand beside the Korean tree names
+- game.combat.marinara.card.statName.magic: 마법 and not 마력, because game.combat.director.mpCost calls MP 마력; ui.game.gamecombatui calls it 마나, so MP itself has two names
+- game.style.overworld.title: 월드 맵 is also the name of World map
+- ui.lorebooks.contextfilters.triggerLorebookAssistant: 로어북 어시스턴트, while Marinara's helpers are sometimes 도우미
+- connections.defaults.featureOption.random (무작위 선택) and settings.features.weightedShuffle.label (가중치 셔플) still differ from the button Shuffle
+- 규칙 집합 and 룰셋 are both used for ruleset in older texts; I followed the wording of each place
+- Token spacing ({{tokens}}토큰 and {{tokens}} 토큰) is mixed in the older texts; I followed each old piece
+
+These are translation choices, not a native-reader review.
+
+## The omnibar by name (2026-12-30)
+
+- The app's search has a name of its own now: **옴니바**, as `development/localization.md` already had it, in the interface texts and the guides (`onboarding.omnibar.*`, `home.browser.omnibar*`, `home/tutorial.md`, `home/welcome.md`). The first mention explains it: Marinara의 검색창, or 검색 기능 on phones and tablets, where there is no bar to click. The welcome guide adds the Latin word once: 옴니바(omnibar). The region of the UI Editor (`settings.appearance.uiStyles.regions.omnibar`) uses it too, instead of 검색창.
+- *Pull down from the top bar* = 상단 바에서 아래로 당기다; *drag down from an empty spot on the bar* = 상단 바의 빈 곳에서 아래로 드래그하다 in the interface.

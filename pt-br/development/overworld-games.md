@@ -15,7 +15,7 @@ O modo fica bloqueado a menos que o servidor defina esta opção. Não a documen
 Uma partida nova é jogada em um de dois modos de jogo. Você escolhe o modo na primeira etapa, e a partida o mantém em todas as sessões:
 
 - **Overworld** é um mundo feito para o seu cenário, percorrido em um mapa de overworld, com cidades, lugares para explorar e masmorras. Ele precisa de um kit de cenário e de um mundo. Até você escolher um kit, o do seu primeiro gênero é usado (High fantasy se o gênero não tiver um), e um mundo é sorteado para ele.
-- **Visual novel** (VN) é o Game Mode como sempre foi, contado como uma visual novel: cena a cena, com o mapa de cena e as batalhas, e sem kit de cenário, mundo, overworld, cidades ou mapas de masmorra.
+- **VN** é o Game mode como sempre foi, contado como uma visual novel: cena a cena, com o mapa de cena e as batalhas, e sem kit de cenário, mundo, overworld, cidades ou mapas de masmorra.
 
 Overworld fica travado, a menos que o dono do servidor defina `MARINARA_OVERWORLD_GAMES`. Enquanto estiver travado, o cartão aparece esmaecido com o aviso "Os jogos Overworld, com kit de cenário e mundo gerado, ainda não estão prontos. Os novos jogos começam como jogos VN." Toda partida nova é então uma partida VN, e as opções de kit de cenário e de mundo não aparecem. Uma partida criada antes de essa escolha existir continua jogando como antes: com um mundo, é uma partida Overworld; sem mundo, é uma partida VN.
 
@@ -53,11 +53,11 @@ Um mundo vem de uma **Semente do mundo**. A mesma semente, o mesmo kit e o mesmo
 
 **O mundo muda com o tempo.** Quando o GM diz que o tempo passa, o mundo avança uma semana de cada vez, só nos tipos de mudança que o kit tem. Catástrofes nunca acontecem sozinhas: só o GM pode narrar uma, e ela é recusada se o tipo dela estiver desligado. A simulação não decide nada no local atual da equipe. As notícias levam tempo para viajar: o GM fica sabendo de uma mudança distante depois de passarem dias suficientes para a notícia chegar pelas estradas. As ações da equipe têm mais efeito à medida que ela fica mais conhecida.
 
-**Edições manuais.** Em um editor de mundo, você pode renomear ou mover lugares, pintar o terreno, acrescentar lugares e pessoas, pintar o campo de batalha tático de um lugar (veja [Game Mode: combate](../game/combat.md#tactical-battles-and-terrain)) e dispor uma cidade (veja [A cidade](#the-town)). Todas as partes do jogo veem as edições na hora. Um lugar renomeado ainda responde pelo nome antigo. As edições mudam o mundo daqui em diante, nunca o passado dele. Uma cidade mantém a disposição dela, então os lugares e as pessoas que você acrescenta vão para os próximos lotes e casas livres.
+**Edições manuais.** Em um editor de mundo, você pode renomear ou mover lugares, pintar o terreno, acrescentar lugares e pessoas, pintar o campo de batalha tático de um lugar (veja [Game mode: combate](../game/combat.md#tactical-battles-and-terrain)) e dispor uma cidade (veja [A cidade](#the-town)). Todas as partes do jogo veem as edições na hora. Um lugar renomeado ainda responde pelo nome antigo. As edições mudam o mundo daqui em diante, nunca o passado dele. Uma cidade mantém a disposição dela, então os lugares e as pessoas que você acrescenta vão para os próximos lotes e casas livres.
 
-**Arquivos de mundo.** **Baixar este mundo**, em **O seu mundo**, salva o mundo que você está criando, e **Baixar o mundo**, na aba World de uma partida, salva o mundo dessa partida, com as edições manuais, como um arquivo `.world.json`. **Importar um arquivo de mundo**, ao lado do kit de cenário, lê um arquivo na configuração de uma partida nova: ele escolhe o kit do arquivo e cria o mundo dele. **Os seus mundos** faz o mesmo com um mundo da sua biblioteca. Um arquivo também pode trazer a história do mundo: os eventos e as cenas que o criador dele escreveu. As cenas de uma história aparecem na narração antes da resposta do GM, exatamente como foram escritas, e os objetivos de missão dela ficam listados em **História**, na aba World do diário. Para escrever uma, veja [Escrever roteiros de história de Game Mode](writing-story-scripts.md). As edições manuais e a história pertencem àquela semente e àquele resumo, então ficam de fora se você mudar qualquer um dos dois. Um arquivo que não pode ser lido é recusado, e o assistente diz por quê. Um arquivo cujo conteúdo não combina com o kit fica em parte de fora, e o assistente diz o quê.
+**Arquivos de mundo.** **Baixar este mundo**, em **O seu mundo**, salva o mundo que você está criando, e **Baixar o mundo**, na aba World de uma partida, salva o mundo dessa partida, com as edições manuais, como um arquivo `.world.json`. **Importar um arquivo de mundo**, ao lado do kit de cenário, lê um arquivo na configuração de uma partida nova: ele escolhe o kit do arquivo e cria o mundo dele. **Os seus mundos** faz o mesmo com um mundo da sua biblioteca. Um arquivo também pode trazer a história do mundo: os eventos e as cenas que o criador dele escreveu. As cenas de uma história aparecem na narração antes da resposta do GM, exatamente como foram escritas, e os objetivos de missão dela ficam listados em **História**, na aba World do diário. Para escrever uma, veja [Escrever roteiros de história de Game mode](writing-story-scripts.md). As edições manuais e a história pertencem àquela semente e àquele resumo, então ficam de fora se você mudar qualquer um dos dois. Um arquivo que não pode ser lido é recusado, e o assistente diz por quê. Um arquivo cujo conteúdo não combina com o kit fica em parte de fora, e o assistente diz o quê.
 
-**Mais tarde e salvo.** Uma partida criada sem mundo pode ganhar um depois, pela aba **Mundo** do diário, com **Gerar um mundo para esta partida**. O mundo começa no turno seguinte, e os turnos passados, o mapa e as pessoas continuam como estão. O botão fica esmaecido enquanto o Overworld RPG estiver travado. Uma partida mantém o mundo como foi feito, então uma sessão nova, uma ramificação e um chat exportado mantêm o mesmo mundo. Um mundo feito por uma versão anterior do gerador continua jogável, mas não pode mais ser editado.
+**Mais tarde e salvo.** Uma partida criada sem mundo pode ganhar um depois, pela aba **Mundo** do diário, com **Gerar um mundo para esta partida**. O mundo começa no turno seguinte, e os turnos passados, o mapa e as pessoas continuam como estão. O botão fica esmaecido enquanto o Overworld estiver travado. Uma partida mantém o mundo como foi feito, então uma sessão nova, uma ramificação e um chat exportado mantêm o mesmo mundo. Um mundo feito por uma versão anterior do gerador continua jogável, mas não pode mais ser editado.
 
 Uma partida com mundo abre no **overworld**, um mapa de pixels onde você leva a equipe de assentamento em assentamento e entra nas cidades. Veja [O overworld](#the-overworld).
 
@@ -83,7 +83,7 @@ Para alternar entre as visualizações, use **Mostrar a cena** e **Mostrar o map
 
 ### Pacotes de tiles
 
-Os pacotes de tiles guardam a paleta e cada tile (cada tipo de terreno, os assentamentos por tamanho, a equipe e as ruas, os telhados e os moradores de uma cidade) como linhas de pixels. Cada família de cenário tem um pacote embutido. Abra **Biblioteca → Agentes** e encontre **Pacotes de tiles** para:
+Os pacotes de tiles guardam a paleta e cada tile (cada tipo de terreno, os assentamentos por tamanho, a equipe e as ruas, os telhados e os moradores de uma cidade) como linhas de pixels ou, em um pacote de imagens, como folhas PNG. Cada família de cenário tem um pacote embutido. Abra o painel **Agentes** e encontre **Pacotes de tiles** para:
 
 - escolher com qual pacote cada cenário é desenhado (**Embutido** é o pacote do próprio cenário),
 - **Importar um pacote de tiles** de um arquivo `.tilepack.json`,
@@ -91,19 +91,19 @@ Os pacotes de tiles guardam a paleta e cada tile (cada tipo de terreno, os assen
 
 Um pacote só precisa dos tiles que ele muda, e o que ficar de fora é desenhado com tiles simples. Se um pacote cita um tile que Marinara não desenha, Marinara importa o resto e lista o que ignorou.
 
-### Escolher ícones do inventário
+### Escolher os ícones do inventário
 
-Pacotes de ícones mudam as imagens no Game Mode. Os itens e as regras continuam iguais.
+Os pacotes de ícones mudam as imagens no Game mode. Seus itens e as regras continuam os mesmos.
 
-1. Abra **Agentes → Pacotes de ícones** e clique em **Importar um pacote de ícones**.
-2. Escolha um arquivo JSON de pacote de tabuleiro com `"environment": "icons"`. Confira as imagens, a versão e a quantidade de ícones na prévia.
-3. Clique em **Importar pacote**. O pacote aparece na lista.
-4. Escolha um pacote em **Padrão para todas as campanhas**. **Automático** escolhe o primeiro pacote por nome.
-5. Para mudar um jogo, abra **Configurações do chat → Pacotes de ícones** nesse jogo. Escolha um pacote, **Usar padrão** ou **Sem pacote de ícones**.
+1. Abra **Agents → Icon packs** (Agentes → Pacotes de ícones) e clique em **Import an icon pack** (importar um pacote de ícones).
+2. Escolha um arquivo JSON de um pacote de tabuleiro que contenha `"environment": "icons"`. Confira as imagens, a versão e a quantidade de ícones na prévia.
+3. Clique em **Import pack** (importar pacote). O pacote aparece na lista.
+4. Escolha um pacote em **Default for all campaigns** (padrão para todas as campanhas). A opção **Automatic** (automático) seleciona o primeiro pacote em ordem alfabética.
+5. Para mudar os ícones de uma única partida, abra **Chat settings → Icon packs** (Configurações do chat → Pacotes de ícones) nessa partida. Escolha um pacote, **Use default** (usar o padrão) ou **No icon pack** (sem pacote de ícones).
 
-Clique no nome de um pacote em **Agentes → Pacotes de ícones** para ver a prévia de novo, **Exportar** o pacote ou **Remover** todas as versões dele.
+Em **Agents → Icon packs**, clique no nome do pacote para abrir a prévia outra vez. Clique em **Export** (exportar) para exportar o pacote ou em **Remove** (remover) para remover todas as versões dele.
 
-Um item sem imagem correspondente mostra a primeira letra. Se aparecer **Pacote ausente**, importe o pacote de novo ou escolha outro. Se uma versão já existir com imagens diferentes, dê ao novo arquivo um número de versão maior.
+Quando não há uma imagem correspondente a um item, você vê a primeira letra do nome dele. Se aparecer **Missing pack**, importe novamente o pacote que falta ou escolha outro. Se a mesma versão já existe com imagens diferentes, dê ao novo arquivo um número de versão maior.
 
 <a id="the-town"></a>
 
@@ -145,21 +145,6 @@ Em um jogo com mundo, o tempo também passa sozinho:
 - Uma caminhada no overworld faz passar os dias que a rota leva.
 - Quando o Game Master (GM) diz que dias se passam (uma jornada, um descanso longo, uma espera), o relógio avança esses dias. Uma resposta regenerada não o move de novo. Defina o dia manualmente se a nova resposta descrever uma duração diferente.
 
-## Clima
-
-Em um jogo com um mundo gerado, o clima vem das condições climáticas do lugar onde a equipe está no mapa:
-
-- **O terreno ao redor da equipe.** Desertos são secos e raramente têm chuva, selvas são úmidas e quentes, campos de neve são frios e montanhas são mais frias e têm mais neblina que os vales abaixo delas.
-- **A latitude e o mar.** Em um mapa de um mundo inteiro, o topo e a base ficam perto dos polos, e o meio fica perto do equador. A distância do mar também conta: os litorais têm invernos amenos, e lugares bem no interior têm verões quentes e invernos rigorosos.
-- **A estação local.** Ao sul do equador, o verão chega no inverno do calendário. Perto do equador, o ano tem uma estação chuvosa e uma seca em vez de inverno.
-- **O clima em movimento.** Sistemas meteorológicos se deslocam pelo mapa ao longo de horas e dias, então o céu não passa de uma onda de calor para neblina de uma vez, e lugares próximos compartilham o clima. Pancadas de chuva e tempestades com trovões em climas quentes se formam à tarde.
-
-Quando a história ou o GM pede um clima que o lugar não pode ter naquele momento, como neve em um deserto quente no verão, o jogo usa o clima mais próximo que se encaixa (nesse caso, um vento frio e forte). O GM é informado das condições climáticas e do que não pode acontecer ali.
-
-Um jogo sem um mundo gerado estima o clima pelo nome do local, como "deserto", "porto" ou "montanha".
-
-Um mundo pode começar com condições fixas já estabelecidas. Quando você cria um mundo a partir dos seus lorebooks, qualquer lugar que o lore descreva como fora das leis da natureza, como "o Sallow Vale está sempre no outono" ou "Gotham nunca vê o sol", tem essa condição fixada desde o primeiro dia. O mesmo vale para uma condição fixa descrita no cenário. O GM é informado desses lugares e ainda pode remover a condição fixa na história.
-
 ## Combate
 
 ### Elementos
@@ -167,7 +152,7 @@ Um mundo pode começar com condições fixas já estabelecidas. Quando você cri
 Quais elementos existem depende do cenário:
 
 - Sem kit de cenário, ou com um kit que não nomeia nenhum: os seis clássicos (fogo, gelo, raio, veneno, sagrado, sombra).
-- Wuxia: as cinco fases (madeira, fogo, terra, metal, água), cada uma forte contra a seguinte.
+- Wuxia: as cinco fases (madeira, fogo, terra, metal, água), cada uma forte contra a segunda depois dela.
 - Cyberpunk e space opera: cinético, térmico, EM e químico ou plasma.
 - Dias atuais e anos 1920: nenhum.
 
@@ -175,7 +160,7 @@ Chuva e tempestades em terreno aberto enfraquecem os elementos parecidos com fog
 
 ### Loot
 
-O loot depende do seu cenário. Uma partida com kit de cenário deixa o loot do próprio kit (uma partida de dias atuais deixa um vale-presente ou um kit de primeiros socorros, nunca uma espada encantada), e você pode mudar os nomes desses itens em **Editar os termos**. Uma partida sem kit deixa o que o gênero dela costuma ter. Um gênero sem kit inicial, como Steampunk, deixa itens genéricos. Em uma partida cujo conjunto de regras tem tabelas de loot próprias, os inimigos deixam os itens do conjunto, e um conjunto de regras que desativa os itens próprios do Game Mode deixa só os dele.
+O loot depende do seu cenário. Uma partida com kit de cenário deixa o loot do próprio kit (uma partida de dias atuais deixa um vale-presente ou um kit de primeiros socorros, nunca uma espada encantada), e você pode mudar os nomes desses itens em **Editar os termos**. Uma partida sem kit deixa o que o gênero dela costuma ter. Um gênero sem kit inicial, como Steampunk, deixa itens genéricos. Em uma partida cujo conjunto de regras tem tabelas de loot próprias, os inimigos deixam os itens do conjunto, e um conjunto de regras que desativa os itens próprios do Game mode deixa só os dele.
 
 ### Campos de batalha feitos à mão
 
@@ -209,7 +194,7 @@ Um jogo iniciado com um kit de cenário tem uma família de arte, mostrada em **
 - **Planos de fundo**: `backgrounds/<family>`. Os planos de fundo gerados em um jogo com kit de cenário também são salvos ali.
 - **Sons de combate**: um som em `sfx/combat/<family>` com o mesmo nome de um som incluído, como `sword-swing`, substitui esse som nos jogos daquela família. Os sons de combate incluídos são de fantasia, então as lutas das outras famílias ficam silenciosas até você adicionar os sons delas.
 
-Os planos de fundo iniciais incluídos contam como compartilhados, exceto os de fantasia (`ancient_library`, `castle_cliff`, `enchanted_forest`) e o moderno `city_night`. Um kit de cenário salvo antes de existirem as famílias de arte continua funcionando: um kit feito a partir de um kit inicial usa a família desse kit inicial, e qualquer outro usa todas as pastas até você escolher uma família em **Arte e música**. A barra de seleção acima mostra o nome da família do jogo aberto.
+Os planos de fundo iniciais incluídos contam como compartilhados, exceto os de fantasia (`ancient_library`, `castle_cliff`, `enchanted_forest`) e o moderno `city_night`. Um kit de cenário salvo antes de existirem as famílias de arte continua funcionando: um kit feito a partir de um kit inicial usa a família desse kit inicial, e qualquer outro usa todas as pastas até você escolher uma família em **Arte e música**. A barra de seleção em **Recursos do jogo** mostra o nome da família do jogo aberto.
 
 ## World Maps: A partir do mundo
 
@@ -217,4 +202,4 @@ Os planos de fundo iniciais incluídos contam como compartilhados, exceto os de 
 
 ## Roteiros de história
 
-Os mundos podem conter roteiros de história. Veja [Como escrever roteiros de história do Game Mode](writing-story-scripts.md).
+Os mundos podem conter roteiros de história. Veja [Como escrever roteiros de história do Game mode](writing-story-scripts.md).

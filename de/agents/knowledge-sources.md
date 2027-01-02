@@ -24,15 +24,14 @@ Du kannst beide einem Chat hinzufügen, aber sie überschneiden sich und treiben
 
 ## Einen Wissens-Agenten zu einem Chat hinzufügen
 
-Bevor du anfängst: Installiere den Agenten unter **Library → Agents** (Bibliothek → Agenten). Siehe [Agenten im Überblick](agents-overview.md).
+Bevor du anfängst: Installiere den Agenten über den **Agent organizer** (Agentenverwaltung). Siehe [Agenten im Überblick](agents-overview.md).
 
-1. Öffne in einem Roleplay-Chat **Chat-Einstellungen**.
-2. Such den Bereich **Agents** und schalte **Agenten aktivieren** ein.
-3. Klick auf **Agent hinzufügen**.
-4. Öffne die Gruppe **Erinnerungen & Weltwissen** und wähle **Knowledge Retrieval** oder **Knowledge Router**.
-5. Wähle im Einrichtungsfenster deine Quellen (siehe unten).
+1. Öffne in einem Roleplay-Chat **Chat settings** (Chat-Einstellungen).
+2. Such den Bereich **Agents** und schalte **Enable agents** (Agenten aktivieren) ein.
+3. Öffne die Gruppe **Writer agents** und klick auf **Knowledge Retrieval** oder **Knowledge Router**.
+4. Wähle im Einrichtungsfenster deine Quellen (siehe unten) und klick dann auf **Agent hinzufügen**.
 
-Danach erscheint die Einstellungskarte des Agenten unter **Agents**, und er läuft bei jedem neuen Zug mit. Während Knowledge Retrieval arbeitet, kann die Fortschrittsanzeige **Retrieving knowledge...** zeigen.
+Danach erscheint die Einstellungskarte des Agenten unter **Agents**, und er läuft bei jedem neuen Zug mit. Während Knowledge Retrieval arbeitet, kann die Fortschrittsanzeige **Retrieving knowledge…** zeigen.
 
 > **Hinweis:** Diese Agenten laufen nur bei neuen Zügen. Wenn du eine Antwort neu generierst, laufen sie nicht noch einmal.
 
@@ -43,7 +42,7 @@ Danach erscheint die Einstellungskarte des Agenten unter **Agents**, und er läu
 Beide Agenten teilen sich dieselben Quellen-Einstellungen.
 
 - **Use chat-active lorebooks** (aktive Lorebooks des Chats verwenden) ist standardmäßig an. Im Agent-Editor heißt derselbe Schalter **Use this chat's active lorebooks**. Solange er an ist und du keine festen Lorebooks wählst, liest der Agent die Lorebooks, die im aktuellen Chat aktiv sind.
-- **Fixed source override** (feste Quellenvorgabe) – im Einrichtungsfenster **Fixed Source Lorebooks** – bindet den Agenten fest an die Lorebooks, die du auswählst. Eine feste Auswahl hat immer Vorrang vor den aktiven Lorebooks des Chats, und zwar in jedem Chat, der diesen Agenten nutzt.
+- **Fixed source override** (feste Quellenvorgabe) – im Einrichtungsfenster **Fixed source lorebooks** – bindet den Agenten fest an die Lorebooks, die du auswählst. Eine feste Auswahl hat immer Vorrang vor den aktiven Lorebooks des Chats, und zwar in jedem Chat, der diesen Agenten nutzt.
 
 Nimm feste Quellen, wenn ein Agent immer dasselbe Referenz-Lorebook lesen soll. Lass den Schalter ohne feste Auswahl an, damit der Agent dem folgt, was der Chat gerade nutzt.
 
@@ -54,24 +53,24 @@ Klick in den Einstellungen von **Knowledge Retrieval** auf **Upload file** (Date
 Unterstützt werden `.txt`, `.md`, `.csv`, `.json`, `.xml`, `.html`, `.htm`, `.log`, `.yaml`, `.yml`, `.tsv` und `.pdf`. Andere Typen lässt die Dateiauswahl nicht zu. Jede Datei zeigt ihren Namen und ihre Größe, dazu eine Schaltfläche zum Löschen.
 
 - Außer PDFs wird jede Datei als reiner Text gelesen. Eine Datei, die kein Text ist, etwa ein in `.txt` umbenanntes Bild, lässt sich hochladen, liefert aber unlesbaren Inhalt.
-- Ein gescanntes PDF oder ein reines Bild-PDF hat keine Textebene. Der Agent setzt dann statt des Inhalts einen Platzhalter ein. Nimm ein PDF mit markierbarem Text oder schalte **Dateien seitenweise durchsuchen** mit einem Embedding-Modell ein, das Bilder lesen kann (siehe unten).
+- Ein gescanntes PDF oder ein reines Bild-PDF hat keine Textebene. Der Agent setzt dann statt des Inhalts einen Platzhalter ein. Nimm ein PDF mit markierbarem Text, oder schalte **Dateien seitenweise durchsuchen** mit einem Embedding-Modell ein, das Bilder liest (siehe unten).
 
 <a id="search-files-by-page"></a>
 
 ## Dateien seitenweise durchsuchen
 
-Standardmäßig sendet Knowledge Retrieval alle ausgewählten Dateien bei jedem Zug vollständig. Eine lange Datei füllt dann den Kontext des Agenten und erhöht die Kosten. **Dateien seitenweise durchsuchen** sendet nur die Seiten, die zu den neuesten Nachrichten passen: bis zu 6 Seiten oder Abschnitte, nach Bedeutung ausgewählt.
+Standardmäßig sendet Knowledge Retrieval in jedem Zug jede ausgewählte Datei vollständig. Eine lange Datei füllt dann den Kontext des Agenten und verursacht höhere Kosten. **Dateien seitenweise durchsuchen** sendet nur die Seiten, die zu den neuesten Nachrichten passen: bis zu 6 Seiten oder Abschnitte, nach Bedeutung ausgewählt.
 
-Bevor du anfängst: Wähle unter **Verbindungen** ein Modell für die Aufgabe **Embeddings** oder bleib bei **Keine (eingebautes lokales Modell)**. Siehe [Embeddings](../connections/providers-reference.md#embeddings).
+Bevor du anfängst: Wähl in **Verbindungen** ein Modell für die Aufgabe **Embeddings**, oder behalte **Marinara's own search**. Siehe [Embeddings](../connections/providers-reference.md#embeddings).
 
-1. Markiere in den Einstellungen von **Knowledge Retrieval** im Chat die Dateien unter **Hochgeladene Dateien**.
+1. Hake in den **Knowledge Retrieval**-Einstellungen des Chats die Dateien unter **Hochgeladene Dateien** an.
 2. Schalte **Dateien seitenweise durchsuchen** ein.
 
-Jede Datei zeigt dann ihren Status, zum Beispiel **Seiten werden vorbereitet: 2 von 10** und danach **10 Seiten bereit**. Ein PDF wird nach Seiten aufgeteilt. Andere Dateien werden in Abschnitte aus wenigen Absätzen aufgeteilt. Eine noch nicht fertig vorbereitete Datei wird in diesem Zug vollständig gesendet.
+Jede Datei zeigt dann ihren Status, zum Beispiel **Seiten werden vorbereitet: 2 von 10**, dann **10 Seiten bereit**. Ein PDF wird nach Seiten aufgeteilt. Andere Dateien werden in Abschnitte aus jeweils einigen Absätzen aufgeteilt. Eine noch nicht fertige Datei wird für diesen Zug vollständig gesendet.
 
-Mit einem Embedding-Modell, das Bilder lesen kann, etwa dem integrierten Nemotron-3.5-Embed-1B, wird jede PDF-Seite auch anhand ihres Bildinhalts gefunden. Bei der Datei steht dann **Seiten bereit, mit Bildern**. Eine Seite mit wenig oder gar keinem Text, etwa eine Karte oder eine gescannte Seite, erreicht den Agenten als Bild. Verwende deshalb für den Agenten ein Chat-Modell, das Bilder sehen kann. Bilder vorzubereiten dauert länger: etwa 10 bis 15 Sekunden pro Seite auf einem Prozessor.
+Mit einem Embedding-Modell, das Bilder liest, etwa dem integrierten Nemotron-3.5-Embed-1B, wird jede PDF-Seite auch anhand ihres Bildinhalts gefunden, und bei der Datei steht **Seiten bereit, mit Bildern**. Eine Seite mit wenig oder gar keinem Text, etwa eine Karte oder eine gescannte Seite, erreicht den Agenten als Bild. Nutze deshalb für den Agenten ein Chat-Modell, das Bilder sehen kann. Bilder brauchen länger für die Vorbereitung: etwa 10 bis 15 Sekunden pro Seite auf einem Prozessor.
 
-Im Agent-Editor gibt es denselben Schalter als Standard für neue Chats. Marinara bereitet die Seiten erneut vor, wenn du eine neue Version einer Datei hochlädst oder das Modell für **Embeddings** änderst.
+Im Agent-Editor gibt es denselben Schalter als Standard für neue Chats. Marinara bereitet die Seiten erneut vor, wenn du eine neue Version einer Datei hochlädst oder das **Embeddings**-Modell wechselst.
 
 ## Gute Eintragsbeschreibungen schreiben
 
@@ -89,8 +88,8 @@ Wählst du Quell-Lorebooks für den Router, erscheint neben **Fixed source overr
 Knowledge Router kann infrage kommende Einträge auch nach Bedeutung finden, nicht nur nach Schlüsselwort. Dafür nutzt er einen Embedder, ein kleines Modell, das Text in Zahlen umwandelt, damit Marinara Bedeutungen vergleichen kann. Der Router funktioniert auch ohne ihn.
 
 1. Öffne den Lorebook-Editor und such **Semantic search (embeddings)** (semantische Suche).
-2. Wähl eine Verbindung mit einem Embedding-Modell. Hast du auf dem Tab **Jobs** (Aufgaben) von **Connections** (Verbindungen) die Aufgabe **Embeddings** festgelegt, ist sie bereits ausgewählt, sofern du nicht vorher eine andere Quelle gewählt hast.
-3. Nutze dieselbe Embedding-Quelle wie deine Chat-Verbindung. Vektoren mit einer anderen Größe werden übersprungen.
+2. Wähl ein Konto mit einem Embedding-Modell. Hast du auf dem Tab **Jobs** (Aufgaben) von **Connections** (Verbindungen) die Aufgabe **Embeddings** festgelegt, ist sie bereits ausgewählt, sofern du nicht vorher eine andere Quelle gewählt hast.
+3. Nutze dieselbe Embedding-Quelle wie dein Chat-Konto. Vektoren mit einer anderen Größe werden übersprungen.
 4. Klick auf die Schaltfläche zum Vektorisieren. Sie zeigt, wie vielen Einträgen noch Vektoren fehlen. **Re-vectorize all** (alle neu vektorisieren) berechnet jeden Eintrag neu.
 
 Hat ein Lorebook keine Vektoren oder ist kein Embedder verfügbar, stellt der Router seine Kandidatenliste allein aus Schlüsselwörtern zusammen. Kaputt geht dabei nichts. Siehe [Semantische Suche für Lorebooks](../lorebooks/semantic-search.md).

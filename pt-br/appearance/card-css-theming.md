@@ -8,9 +8,9 @@ Termos usados neste guia:
 
 - **CSS** controla cores, fontes, bordas e espaçamentos.
 - **Card CSS** é o CSS colocado dentro de um card. Ele define o tema das mensagens daquele card.
-- **Tema do card** é o controle, por chat, que liga o Card CSS. Ele fica em **Configurações do chat → Characters** (configurações do chat → personagens), ou em **Party** (equipe) no Game.
+- **Card theming** (tema do card) é o controle, por chat, que liga o Card CSS. Ele fica em **Chat settings → Characters** (configurações do chat → personagens), ou em **Party** (equipe) no Game.
 - Um **seletor** é a parte de uma regra de CSS que escolhe quais elementos serão estilizados. Um espaço entre dois seletores significa "dentro de", então `.a .b` corresponde a um `.b` que está dentro de um `.a`.
-- Um **Layout** é a forma como as mensagens ficam dispostas. O Conversation tem o layout de linhas **Linear** e o layout **Bubbles**.
+- Um **layout** é a forma como as mensagens ficam dispostas. O Conversation tem o layout de linhas **Linear** e o layout **Bubbles**.
 
 ## Início rápido
 
@@ -37,15 +37,15 @@ Veja um bloco inicial para colar no passo 2:
 
 Você acrescenta o CSS ao card e depois liga o recurso no chat.
 
-1. Abra o personagem no Character Editor e localize o campo **Creator notes**. As personas têm o mesmo campo no Persona Editor.
+1. Abra o personagem no Character editor e localize o campo **Creator notes**. As personas têm o mesmo campo no Persona editor.
 2. Cole o bloco inicial no campo **Creator notes** e salve o card.
 3. Abra um chat com esse personagem.
-4. Abra **Configurações do chat** e depois **Characters** (ou **Party** no Game).
-5. Escolha **Exclusive** ou **Chat** em **Tema do card**. O modo começa em **Disabled**.
+4. Abra **Chat settings** e depois **Characters** (ou **Party** no Game).
+5. Escolha **Exclusive** ou **Chat** em **Card theming**. O modo começa em **Disabled**.
 
 As mensagens do personagem mudam na hora.
 
-Se não funcionou: os botões **Disabled**, **Exclusive** e **Chat** só aparecem quando um personagem ativo no chat tem CSS no campo **Creator notes**. O CSS de persona sozinho não faz os botões aparecerem, então o tema de uma persona também precisa de um personagem no chat com um bloco `<style>`. Verifique se o seu bloco `<style>` foi salvo. Nos chats de Roleplay, **Colorir os nomes dos personagens no texto** fica em **Characters**, logo abaixo de **Adicionar personagem**.
+Se não funcionou: os botões **Disabled**, **Exclusive** e **Chat** só aparecem quando um personagem ativo no chat tem CSS no campo **Creator notes**. O CSS de persona sozinho não faz os botões aparecerem, então o tema de uma persona também precisa de um personagem no chat com um bloco `<style>`. Verifique se o seu bloco `<style>` foi salvo.
 
 O nome ganha um brilho rosa e o texto fica rosa-claro em todos os layouts. A regra da bolha acrescenta um degradê roxo com borda rosa. `.mari-message-bubble` só existe no layout **Bubbles** e no roleplay, então no layout padrão de Conversation, o **Linear**, a regra da bolha não faz nada.
 
@@ -57,11 +57,11 @@ Para um teste bem visível, use esta regra. Ela atinge o texto da mensagem, que 
 }
 ```
 
-## Como funciona o Tema do card
+## Como funciona o Card theming
 
 Quando um personagem com CSS no campo **Creator notes** está ativo, Marinara lê todos os blocos `<style>`, remove tudo o que for perigoso (veja [O que você não pode estilizar](#what-you-cannot-style)), delimita o escopo do CSS para que ele alcance apenas o chat e o insere de modo que os seletores dele tenham prioridade sobre a estilização de mensagens do próprio aplicativo.
 
-A forma de aplicação é escolhida por chat em **Configurações do chat → Characters** (ou **Party** no Game).
+A forma de aplicação é escolhida por chat em **Chat settings → Characters** (ou **Party** no Game).
 
 | Modo | O que faz |
 | --- | --- |
@@ -120,7 +120,7 @@ Coloque as regras dentro de `@chat-mode roleplay`, `@chat-mode conversation` ou 
 </style>
 ```
 
-O Game Mode tem suporte básico. No modo **Chat**, o Card CSS alcança toda a superfície do jogo, então `[data-card-css]` dá tema à área do jogo. O Game tem um layout próprio e não tem bolhas de mensagem, então estilize partes amplas, como o plano de fundo da área. A estilização por personagem (**Exclusive**) da narração do jogo ainda não está disponível.
+O Game mode tem suporte básico. No modo **Chat**, o Card CSS alcança toda a superfície do jogo, então `[data-card-css]` dá tema à área do jogo. O Game tem um layout próprio e não tem bolhas de mensagem, então estilize partes amplas, como o plano de fundo da área. A estilização por personagem (**Exclusive**) da narração do jogo ainda não está disponível.
 
 ## O que você pode estilizar
 
@@ -140,7 +140,7 @@ Roleplay e Conversation têm a mesma estrutura. Fique com as classes `mari-*` e 
 | `[data-card-css] p`, `[data-card-css] span` | Parágrafos e trechos em linha dentro do texto. |
 | `[data-grouped]` | Mensagens seguidas do mesmo personagem. Só no Conversation. Use `[data-card-css]:not([data-grouped])` para a primeira mensagem de um conjunto. |
 
-Para mudar o layout, abra **Configurações → Conversation → Layout do Conversation → Layout do chat**. No **Linear**, estilize `.mari-message-content` (o texto) e `[data-card-css]` (a linha), já que não há bolha.
+Para mudar o layout, abra **Settings → Appearance → Conversation presentation → Chat layout** (Configurações → Aparência → Apresentação do Conversation → Layout do chat). No **Linear**, estilize `.mari-message-content` (o texto) e `[data-card-css]` (a linha), já que não há bolha.
 
 Uma bolha estilizada:
 
@@ -162,7 +162,7 @@ Uma bolha estilizada:
 
 ### Indicador de digitação
 
-No layout **Linear** de Conversation, uma linha "(name) is typing..." aparece enquanto um personagem escreve.
+No layout **Linear** de Conversation, uma linha "(name) is typing…" aparece enquanto um personagem escreve.
 
 | Seletor | O que atinge |
 | --- | --- |
@@ -196,9 +196,9 @@ Por padrão, o avatar é um círculo. O exemplo mira no botão de avatar clicáv
 }
 ```
 
-### Janelinha de perfil About Me (só em Conversation)
+### Janelinha de perfil About me (só em Conversation)
 
-No Conversation Mode, clicar em um avatar abre uma janelinha de perfil com o "about me". Os cards de personagem e as personas podem dar tema à própria janelinha. Ela não existe em roleplay nem em game, então coloque essas regras dentro de `@chat-mode conversation` se o card também trouxer CSS para outros modos.
+No Conversation mode, clicar em um avatar abre uma janelinha de perfil com o "about me". Os cards de personagem e as personas podem dar tema à própria janelinha. Ela não existe em roleplay nem em game, então coloque essas regras dentro de `@chat-mode conversation` se o card também trouxer CSS para outros modos.
 
 O cartão da janelinha é o elemento de escopo. Mire nele com `[data-card-css].mari-about-me-popout` (sem espaço, mesmo elemento) e nos filhos dele como descendentes. No modo **Chat**, você pode usar `.mari-about-me-name` direto.
 
@@ -209,9 +209,9 @@ O cartão da janelinha é o elemento de escopo. Mire nele com `[data-card-css].m
 | `[data-card-css] .mari-about-me-avatar` | O invólucro do avatar ampliado. Use `... > div` para o círculo. |
 | `[data-card-css] .mari-about-me-status` | O pontinho de status de presença (só personagens). |
 | `[data-card-css] .mari-about-me-name` | O título com o nome de exibição. |
-| `[data-card-css] .mari-about-me-handle` | A linha secundária com @nome, que aparece quando o nome de exibição no Conversation é diferente. |
+| `[data-card-css] .mari-about-me-handle` | A linha secundária com @nome, que aparece quando o nome de exibição no Convo é diferente. |
 | `[data-card-css] .mari-about-me-presence` | A linha de status ou de atividade (só personagens). |
-| `[data-card-css] .mari-about-me-box` | A caixa que contém o About Me. |
+| `[data-card-css] .mari-about-me-box` | A caixa que contém o About me. |
 | `[data-card-css] .mari-about-me-label` | A legenda "ABOUT ME". |
 | `[data-card-css] .mari-about-me-badge` | A pílula Default ou Chat-specific. |
 | `[data-card-css] .mari-about-me-text` | O corpo do texto de about me. |
@@ -246,7 +246,7 @@ O sanitizador remove estes itens por segurança.
 | Seletores `:has()` | Poderiam verificar elementos fora do chat. |
 | Regras aninhadas, `@scope` dentro de uma regra, declarações escritas diretamente em `@scope` e seletores que começam com `~` ou `+` | Descartados, para que o Card CSS não alcance nada fora do próprio escopo. Escreva seletores comuns. |
 | Colchetes, chaves ou ponto e vírgula na condição de `@media`, `@supports` ou `@container`, fora de aspas | O bloco inteiro é descartado, como em `@supports selector([data-grouped])`. Parênteses são permitidos. |
-| HTML em `content:` | Texto decorativo é permitido, mas `<` e `>` são removidos e o texto fica limitado a 200 caracteres. `attr()` e `counter()` são permitidos. |
+| HTML em `content:` | Texto decorativo é permitido, mas `<` é removido e o texto fica limitado a 200 caracteres. `attr()` e `counter()` são permitidos. |
 | `position: fixed`, ou um `position` que não é um valor simples | `fixed` vira `absolute`, então não há sobreposições em tela cheia. Uma variável, uma função ou uma palavra-chave como `inherit` vira `static`. Escreva `static`, `relative`, `absolute` ou `sticky`. |
 | `!important` | Removido, para que o Card CSS não force a sobreposição dos estilos do aplicativo. |
 | Tokens de tema do aplicativo | Tokens como `--primary` e `--background` são removidos, então o Card CSS não pode mudar as cores da interface do aplicativo. |
@@ -272,7 +272,7 @@ Para uma fonte personalizada, embuta-a com um URI `data:` em base64 ou use uma p
 
 ## Vitrine: Eldritch Grimoire
 
-Este exemplo usa os principais ganchos em todos os modos: nomes brilhantes, texto serifado com tema, um avatar com anel, uma bolha de roleplay animada com runa no canto, uma bolha de Conversation, um indicador de digitação sinistro e a superfície do jogo. Cole-o no campo **Creator notes** e escolha um modo de Tema do card em **Configurações do chat → Characters** (ou **Party** no Game). Defina **Chat** para a superfície do jogo. Troque as cores, o glifo de `content` e as fontes para deixar tudo com a sua cara.
+Este exemplo usa os principais ganchos em todos os modos: nomes brilhantes, texto serifado com tema, um avatar com anel, uma bolha de roleplay animada com runa no canto, uma bolha de Conversation, um indicador de digitação sinistro e a superfície do jogo. Cole-o no campo **Creator notes** e escolha um modo de Card theming em **Chat settings → Characters** (ou **Party** no Game). Defina **Chat** para a superfície do jogo. Troque as cores, o glifo de `content` e as fontes para deixar tudo com a sua cara.
 
 ```html
 <style>
@@ -426,5 +426,5 @@ Output a single <style> block I can paste into Creator Notes.
 ## Guias relacionados
 
 - [Configurações de aparência](appearance-settings.md)
-- [Temas de CSS personalizados](custom-css-themes.md)
+- [Temas de CSS personalizados (Theme library)](custom-css-themes.md)
 - [Criando e editando personagens](../characters/creating-and-editing-characters.md)

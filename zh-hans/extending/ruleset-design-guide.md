@@ -2,7 +2,7 @@
 
 <a id="ruleset-creators-guide"></a>
 
-在打开参考文档之前，用这一页规划适合自己桌面系统的 Game Mode(游戏模式) 规则集。这里说明规则集的各部分如何配合、哪些选择最重要，以及我们转换 16 种差异很大的系统时积累的经验。要开始编写、试用和分享规则集文件，以及按阅读顺序查看参考文档，见[编写 Game Mode 规则集](writing-rulesets.md)。下面每一节都链接了它所概述的文档。
+在打开参考文档之前，用这一页规划适合自己桌面系统的 Game mode(游戏模式) 规则集。这里说明规则集的各部分如何配合、哪些选择最重要，以及我们转换 16 种差异很大的系统时积累的经验。要开始编写、试用和分享规则集文件，以及按阅读顺序查看参考文档，见[编写 Game mode 规则集](writing-rulesets.md)。下面每一节都链接了它所概述的文档。
 
 Engine 会为每次检定掷骰、应用每次人物卡变更，还能按你的规则运行整场战斗。设计时，填入 Engine 已经支持的机制即可。如果你的系统需要 Engine 尚未支持的功能，可以在 Engine 仓库[提交 issue](https://github.com/Pasta-Devs/Marinara-Engine/issues/new?template=feature_request.md)，说明规则需要什么。
 
@@ -10,12 +10,12 @@ Engine 会为每次检定掷骰、应用每次人物卡变更，还能按你的�
 
 有两个概念容易混淆：
 
-- **Turn-Based** 和 **Tactical** 是_战斗样式_：前者是分前后排的菜单战斗，后者是在棋盘上的战斗。无论是否使用规则集，每场游戏都会采用其中一种。在规则集文件中，Turn-Based 样式的 ID 是 `classic`。第三种样式 **Narrated** 没有战斗界面：游戏主持人讲述战斗，不由任何规则结算。
+- **Turn-based**、**Tactical**、**Choose Your Action** 和 **Narrated** 是_战斗类型_（在规则集文件中用 `combat.styles` 表示，其中 Turn-based 的 ID 是 `classic`）。战斗类型决定怎么玩一场战斗：从菜单选择、在棋盘上行动、做几次重大选择，或在故事中展开。Choose Your Action 需要包含 `cya` 块的规则集，或 Marinara 自己的 MRPG 职业。[为规则集选择战斗类型](#choose-the-combat-types-for-your-ruleset)介绍了全部四种类型。
 - **Marinara 自身的规则**是没有规则集时游戏采用的规则。规则集会替换这些规则。
 
 ## 规则集的组成
 
-规则集是一个 JSON 文件，导入时会整体验证。较大的规则集会把目录和翻译拆分到资源包文件中。[编写 Game Mode 规则集](writing-rulesets.md)提供了入门所需的内容：
+规则集是一个 JSON 文件，导入时会整体验证。较大的规则集会把目录和翻译拆分到资源包文件中。[编写 Game mode 规则集](writing-rulesets.md)提供了入门所需的内容：
 
 - 可供复制的[示例文件](writing-rulesets.md#start-a-ruleset)，以及让编辑器提供自动补全和拼写检查的 `$schema` 行
 - [文件的组成部分](writing-rulesets.md#parts-of-the-file)：所有顶层键、大小限制和 ID 规则
@@ -44,7 +44,7 @@ Engine 会为每次检定掷骰、应用每次人物卡变更，还能按你的�
 - **消耗资源来改变掷骰**（`resolution.spend`）以及免费重掷（`resolution.reroll`）：消耗意志力换取成功、幸运、英雄点。`perCheck` 限制一次掷骰能换取多少收益，避免资源池满时能直接买到必然成功。
 - **改变掷骰的护符**：在角色选取的目录条目上添加 `mechanics.check`，按该条目自身的费用支付。
 
-**检定尚不能做什么。** 对抗骰池（比较双方掷骰结果），以及 OpenD6 那样带狂野骰的求和骰池。如何请求新增结算类型，见[规则集能做什么、不能做什么](writing-rulesets.md#what-a-ruleset-can-and-cannot-do)。
+**检定尚不能做什么。**对抗骰池（比较双方掷骰结果），以及 OpenD6 那样带狂野骰的求和骰池。如何请求新增结算类型，见[规则集能做什么、不能做什么](writing-rulesets.md#what-a-ruleset-can-and-cannot-do)。
 
 **人物卡**（[规则集人物卡](ruleset-sheets.md)）包含属性、技能、字段、列表和派生值，以及 Engine 在游玩中会改变的实时状态：
 
@@ -64,25 +64,84 @@ GM 通过 Engine 自动教给它的人物卡命令来修改人物卡，使用的
 
 ## 战斗
 
-规则集可以在三个深度上参与战斗。可以先浅后深，逐步完善。选择哪种深度，取决于战斗规则在多大程度上体现了系统的特色。
+先做两个决定：规则集提供哪些战斗类型，以及规则要多深入地参与战斗。
+
+<a id="choose-the-combat-types-for-your-ruleset"></a>
+### 为规则集选择战斗类型
+
+使用规则集的游戏会采用四种战斗类型之一。玩家在创建游戏时选择类型，而你决定提供哪些选项。编写 `combat.styles` 前先读这一节，也可以把它交给帮你编写规则集的智能体。
+
+| 战斗类型 | 玩家做什么 | 谁执行你的规则 | 需要的块 | ID |
+| --- | --- | --- | --- | --- |
+| **Turn-based** | 按行动顺序从菜单中选择行动，没有棋盘 | Engine，根据你的 `combat` 块 | `combat` | `classic` |
+| **Tactical** | 在方格或六边形棋盘上移动参战者，并选择行动 | Engine，根据你的 `combat` 块 | 带 `distance` 的 `combat`，以及人物卡或生物上的移动能力 | `tactical` |
+| **Choose Your Action** | 选择一个会带来实质后果的行动，目标可以应对 | Engine，根据你的 `cya` 块 | `cya` | `cya` |
+| **Narrated** | 在普通聊天中写出角色的行动 | Game Master，借助人物卡、你的检定和 Engine 的骰子 | 无 | `narrated` |
+
+**Turn-based** 用你的数值结算每次攻击、豁免、消耗和状态，但不追踪任何人的站位。
+
+- **适合选择的情况：** 战斗分回合或轮次，攻击和防御需要掷骰，角色消耗资源来做更多事，距离只是“近”或“远”之类的粗略概念。它也适合所有人先声明行动再执行的规则，以及用命名距离段而非实际测量距离的规则。
+- **不适合的情况：** 重要能力依赖精确位置。没有棋盘时，范围、触及、夹击和移动都不起作用。
+
+**Tactical** 在同一套规则上加入棋盘。Engine 会测量移动、距离、掩护、范围，以及谁与谁相邻。
+
+- **适合选择的情况：** 规则用英尺、米、方格或六边形格测量距离，且许多能力涉及推移、包围、阻挡、寻找掩体或范围攻击。
+- **不适合的情况：** 规则从未说明角色能移动多远，或战斗本应在几次掷骰内结束。棋盘会拖长短战斗，而不涉及位置的能力也无法让玩家在棋盘上做出有意义的选择。
+
+**Choose Your Action** 把战斗视为一连串简短的重要决定。玩家选择行动和目标，看到成功几率与代价，目标则可以闪避、反击或寻找掩体。一次掷骰可以决定很多事，也可能让获胜者付出代价。
+
+- **适合选择的情况：** 一次掷骰就能决定整个交锋；受伤主要表现为标记、后果或状态，而不是很长的生命条；玩家可以认输、冒险一搏或付出代价改变结果；敌人是要克服的危险，甚至可能没有生命值。它适合恐怖、调查和戏剧性故事。
+- **不适合的情况：** 战斗围绕大量攻击、法术和每回合资源展开。Turn-based 更能呈现这些内容。
+
+**Narrated** 没有战斗界面。玩家写出行动，Game Master 在故事中讲述战斗。如果规则集包含 `combat` 块和生物图鉴，Engine 仍会根据队伍的人物卡为攻击掷骰、选择每个敌人的行动、把伤势和消耗写入人物卡，并记录敌人的生命值。
+
+- **适合选择的情况：** 战斗少见、短促，或只是场景的一部分，角色每轮只做一两件明确的事。它也适合没有自有战斗规则的规则集。还可以把它与其他类型一起提供，因为有些玩家只想体验故事，不想使用战斗界面。
+- **不适合的情况：** 一回合由多个小行动组成，角色经常在自己的回合之外作出反应，一次掷骰经常只是为别人的下一次掷骰换取一点加值或减值，或者距离决定哪些行动可行。Game Master 每次回复讲述一个场景，因此细小步骤、反应和短暂加值容易被忽略，也没有棋盘可供测量距离。
+
+**快速判断。** 按顺序回答这些问题。第一个回答“是”的问题决定主要战斗类型：
+
+1. 没有地图时，大多数能力是否就失去了意义？使用 Tactical。
+2. 一个回合是否有多种可消耗的额度，比如行动、点数或法术？使用 Turn-based；如果规则还要测量距离，再加上 Tactical。
+3. 一次掷骰是否就决定了整个交锋，并带来代价或后果？使用 Choose Your Action。
+4. 规则集是否没有战斗规则？使用 Narrated。
+
+接着加入所有能如实执行规则的其他类型。只有在其他类型会破坏或掩盖规则时，才把规则集限制为一种类型，因为每排除一种，玩家就少一种使用规则集的方式。
+
+**写下限制。** 把 ID 作为 `styles` 加入已有的 `combat` 块。这个块仍需要其他键，比如 `kind`、`health` 和 `defense`。例如，不使用棋盘的战斗规则集可以加入：
+
+```json
+"styles": ["classic", "narrated"]
+```
+
+- 不写 `styles` 时，包含 `combat` 块的规则集提供 Turn-based、Tactical 和 Narrated；如果还包含 `cya` 块，也提供 Choose Your Action。如果 `combat` 没有 `distance`，Tactical 游戏就没有棋盘。
+- 包含 `cya` 块而没有 `combat` 块的规则集提供 Choose Your Action 和 Narrated，无需列出列表。
+- 同时包含两个块的规则集始终提供 Choose Your Action，即使 `styles` 没有列出它。要去掉该选项，就移除 `cya` 块。
+
+[游戏可以使用哪些样式](ruleset-combat.md#positions-a-fight-on-a-board)说明了具体规则，比如已保存的游戏采用了未列出的类型时会怎样。`cya` 块的键列在 [Capability API 1.882](../development/optional-agent-packages.md#capability-api-1882-a-rulesets-choose-your-action-fights) 下。要验证选择是否合适，用列出的每种类型玩同一场战斗。如果玩家经常没有有用的选项可选，或 Game Master 不得不纠正结果，就去掉该类型。
+
+<a id="choose-how-deep-your-rules-go"></a>
+### 选择规则参与的深度
+
+规则集可以在四个深度上参与战斗。可以先浅后深，逐步完善。选择哪种深度，取决于战斗规则在多大程度上体现了系统的特色。
 
 | 深度 | 编写什么 | 战斗中会发生什么 | 适合的系统 |
 | --- | --- | --- | --- |
-| 不参与 | 不写 `battle` 或 `combat` 块。 | Marinara 自身的 Turn-Based 或 Tactical 战斗自行构建参战者。人物卡不变。 | 战斗依靠叙事的系统（Fate、Blades、Trophy） |
+| 不参与 | 不写 `battle`、`combat` 或 `cya` 块。 | Marinara 自身的 Turn-based 或 Tactical 战斗自行构建参战者。人物卡不变。 | 战斗依靠叙事的系统 |
 | 借出人物卡 | 一个 `battle` 块：生命池、可选的能量池、法术位，最多 8 个技能列表。 | 使用 Marinara 的计算和骰子，但初始生命条比例与人物卡相同，结果会写回人物卡。 | 希望战斗后果能保留下来的轻量系统 |
 | 使用自己的规则 | 一个 `combat` 块。 | 每次攻击、豁免和对抗都用你的骰子结算。对手来自生物图鉴或威胁尺度，每笔消耗都会即时写入人物卡。 | 规则细致的战术系统（5e、Pathfinder、Storyteller、Genesys） |
+| 少量关键掷骰 | 一个 `cya` 块。 | 每次一个行动，由目标应对，再由你的骰子决定结果。伤害可以是生命值、格子、后果或克服危险的步骤。 | 恐怖、调查和戏剧性故事 |
 
-**`combat` 块**为 Engine 内置的三种类型之一提供参数：`attack-vs-defense`（掷骰对抗防御数值）、`dice-pool`（使用你的骰池，统计成功数）或 `symbol-pool`（带资源消费的叙事骰，1.382）。基本内容是 `health`（递减的资源池、标记伤势的轨道，或不断填满的普通轨道，1.383）、`defense`、`initiative`、`attackRoll`（仅适用于 `attack-vs-defense`；`dice-pool` 不接受它）、行动 `economy`，以及用作 `attacks` 和 `abilities` 的列表。一个小型块可以只有约 25 行；[规则集战斗](ruleset-combat.md#combat-a-fight-your-own-rules-resolve)中精简后的 Ember Roads 块就是很好的模板。
+**`combat` 块**为 Engine 内置的三种类型之一提供参数：`attack-vs-defense`（掷骰对抗防御数值）、`dice-pool`（使用你的骰池，统计成功数）或 `symbol-pool`（带资源消费的叙事骰，1.382）。基本内容是 `health`（递减的资源池、标记伤势的轨道，或不断填满的普通轨道，1.383）、`defense`、`initiative`、`attackRoll`（仅适用于 `attack-vs-defense`；另外两种不接受它）、行动 `economy`，以及用作 `attacks` 和 `abilities` 的列表。一个小型块可以只有约 25 行；[规则集战斗](ruleset-combat.md#combat-a-fight-your-own-rules-resolve)中精简后的 Ember Roads 块就是很好的模板。
 
 在基本内容之外，再添加系统需要的部分：
 
-- **状态**，效果从固定列表中选择（防御、攻击掷骰、豁免、对抗、速度、最大生命值、造成和受到的伤害）。
-- **豁免**、专注、濒死规则，以及在**窗口**中触发的反应（条目可以等待 `used`、`aimed`、`hit`、`harmed`、`falls` 或 `turn-start`）。
+- **状态**，效果从固定列表中选择，例如改变防御、攻击掷骰、豁免、对抗、速度、最大生命值，以及造成和受到的伤害。
+- **豁免**、专注、濒死规则，以及在**窗口**中触发的反应（条目可以等待 `used`、`aimed`、`attacked`、`hit`、`harmed`、`caught`、`falls` 或 `turn-start`）。
 - **对抗**，用于擒抱、推撞和挣脱。
 - **生物**：战斗会读取的生物图鉴目录，包含属性块、行动、感官和施法。**威胁尺度**让 GM 为单场战斗临时创造对手，`combat.threat.budget`(1.803) 则按每种难度的经验预算构建遭遇。
 - 目录条目上的**条目机制**：范围形状、持续区域、墙、召唤物、治愈和感官。见[规则集条目机制](ruleset-mechanics.md)。
 
-**Turn-Based 或 Tactical。** 只有 `combat` 声明了 `distance`（`label`、`perCell`），且人物卡或生物提供了移动能力，按你自己的规则运行的战斗才会有棋盘。缺少这些内容时，即使选择 Tactical，游戏仍会按你的规则战斗，只是没有棋盘，需在想象中进行。如果规则依赖站位（范围、触及、夹击），就设置 `"styles": ["tactical"]`(1.379)，让使用该规则集的每场游戏都有棋盘。
+**Turn-based 或 Tactical。**只有 `combat` 声明了 `distance`（`label`、`perCell`），且人物卡或生物提供了移动能力，按你自己的规则运行的战斗才会有棋盘。缺少这些内容时，即使选择 Tactical，游戏仍会按你的规则战斗，只是没有棋盘，需在想象中进行。如果规则依赖站位（范围、触及、夹击），就设置 `"styles": ["tactical"]`(1.379)，让使用该规则集的每场游戏都有棋盘。
 
 **生物美术资源**与规则分开：[生物包](writing-creature-packs.md)（`.creatures.json`，用 Pixelforge 制作最方便）通过匹配生物 ID，在 Tactical 棋盘上绘制生物图鉴中的生物。没有美术资源的生物仍以标记表示。
 
@@ -90,7 +149,7 @@ GM 通过 Engine 自动教给它的人物卡命令来修改人物卡，使用的
 
 ## 战斗 AI：心智、性格与由谁操控对手
 
-Engine 操控所有无人控制的对手和 AI 同伴，每回合无需调用模型。它不依赖特定规则集：除了 5e，我们也在 Storyteller、Exalted、老派系统、Call of Cthulhu、GURPS 和 Genesys 的转换版本上做过测试。即使没有下列任何键，它也能工作；这些键让生物的战斗方式更符合自身特点。所有键都在[规则集条目机制](ruleset-mechanics.md)中，设计说明见 [Game Mode 战斗 AI](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md)。
+Engine 操控所有无人控制的对手和 AI 同伴，每回合无需调用模型。它不依赖特定规则集：除了 5e，我们也在 Storyteller、Exalted、老派系统、Call of Cthulhu、GURPS 和 Genesys 的转换版本上做过测试。即使没有下列任何键，它也能工作；这些键让生物的战斗方式更符合自身特点。所有键都在[规则集条目机制](ruleset-mechanics.md)中，设计说明见 [Game mode 战斗 AI](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md)。
 
 | 键 | 控制什么 | API |
 | --- | --- | --- |
@@ -107,26 +166,25 @@ Engine 操控所有无人控制的对手和 AI 同伴，每回合无需调用模
 
 **棋盘战斗中的 AI 需要** `combat.distance`、移动能力（`combat.economy.movement` 或生物的 `speed`）、远程攻击和武器条目上的 `range`，以及任何范围效果上的 `area`。没有射程，手枪就只能在近身距离使用。没有范围，AI 就永远不会分散站位。
 
-**叙事系统。** 默认由 Engine 操控普通敌人，GM 操控首领。对于通过叙事而非伤害来处理对抗的系统（Fate、Blades、Trophy、Lasers & Feelings），`gm.opposition: "game-master"` 让模型按每个对手的角色特点来操控它。只有玩家在设置时开启了“GM directs bosses”(GM 指挥首领) 才会生效，因为这代表玩家同意在战斗中调用模型。
+**叙事系统。**默认由 Engine 操控普通敌人，GM 操控首领。对于通过叙事而非伤害来处理对抗的系统（Fate、Blades、Trophy、Lasers & Feelings），`gm.opposition: "game-master"` 让模型按每个对手的角色特点来操控它。只有在设置时开启了 **GM directs bosses**(由 GM 指挥首领) 的游戏中才会生效（默认开启），因为这代表玩家同意在战斗中调用模型。
 
-**没有战斗块时**，Turn-Based 和 Tactical 战斗中仍然有士气：每个非首领、非无心智的敌人都会按心智和性格获得一个 2 到 12 的分值，能够思考的敌人可能投降。遭遇的编写者可以标记一方的 `leader`。
+**没有战斗块时**，Turn-based 和 Tactical 战斗中仍然有士气：每个非首领、非无心智的敌人都会按心智和性格获得一个 2 到 12 的分值，能够思考的敌人可能投降。遭遇的编写者可以标记一方的 `leader`。
 
-**队伍性格。** 游戏开始时，每个队员都会根据其 Description(描述) 获得一种性格，之后只会在会话结束回顾时因故事原因而改变。AI 同伴按此性格战斗。规则集不设置性格，但 GM 文本可以参考它。
+**队伍性格。**游戏开始时，每个队员都会根据其 Description(描述) 获得一种性格，之后只会在会话结束回顾时因故事原因而改变。AI 同伴按此性格战斗。规则集不设置性格，但 GM 文本可以参考它。
 
 <a id="layers-overlays-and-migrations"></a>
-
 ## 层、叠加层与迁移
 
 有三种机制可以在不另建分支的情况下修改规则集。玩家选择的变体使用层，属于某次冒险的内容使用叠加层，改变人物卡结构时使用迁移。
 
-**层**（`layers`，最多 12 个）是 New Game(新游戏) 设置向导中的开关，在该局游戏的整个生命周期内固定不变。层只能缩小范围或添加文本，不能添加规则：
+**层**（`layers`，最多 12 个）是 New game(新游戏) 设置向导中的开关，在该局游戏的整个生命周期内固定不变。层只能缩小或替换规则集已有的内容，或添加文本，不能添加规则：
 
 - 追加 GM 指引（`gm.guidance`、`gm.worldGuidance`；每层 4,000 个字符）；
 - 从枚举字段中移除值、替换难度阶梯，或通过声明的过滤器隐藏目录条目；
 - 移除货币（1.64）、移除市场卖家、把物品标为不出售，或替换战利品表（1.813）；
 - 用 `conflicts` 声明与其他层的冲突。
 
-层不能添加字段、值、技能、资源池、休息、卖家或战利品表，不能改变结算类型，也不能修改战斗数值。角色会保留层所移除的任何东西。SRD 的 **Low magic**(低魔) 层就是很好的范例：法术最高 5 级、高于非普通稀有度的物品更罕见且通常不出售、高魔生物不会进入随机遭遇，世界指引则要求 GM 解释魔法为何罕见。其他作者可以复制它。目前尚不支持为别人的规则集编写层。
+层不能添加字段、值、技能、资源池、休息、卖家或战利品表，不能改变结算类型，也不能修改战斗数值。角色会保留层所移除的任何东西。SRD 的 **Low magic**(低魔) 层就是很好的范例：法术最高 5 级、魔法物品很少能找到且从不在商店出售、高魔生物不会进入随机遭遇，世界指引则要求 GM 解释魔法为何罕见。其他作者可以复制它。目前尚不支持为别人的规则集编写层。
 
 **叠加层**(1.355) 让 Experience 的地图包在该 Experience 启用期间，为规则集添加生物、状态、人物卡状态、物品和轨道（1.367）。把冒险专用的怪物和战利品放在叠加层中，不要放进基础规则集。若叠加层复用了已有 ID，或与规则集不兼容，整个叠加层都会被忽略，这也是保持 ID 稳定的另一个原因。参考：[规则集叠加层](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/optional-agent-packages.md#capability-api-1355-ruleset-overlays)。
 
@@ -184,33 +242,32 @@ Marinara-Agents 中的 [ruleset-5e-2014 包](https://github.com/Pasta-Devs/Marin
 
 **这些转换带来的实用建议：**
 
-1. **先从骰子开始，再做人物卡，最后写 GM 文本。** 先让一次检定正确掷出，再添加目录或战斗。
-2. **系统哪里有结果档，就在哪里使用。** 每档的 `text` 告诉模型实际游玩中会发生什么，这对叙事系统尤其重要。
-3. **没有战斗块，也好过只有一半正确的战斗块。** 叙事系统使用 Marinara 自身的战斗（或由 GM 操控对手），会比用只实现了一半规则的战斗块玩得更好。
+1. **先从骰子开始，再做人物卡，最后写 GM 文本。**先让一次检定正确掷出，再添加目录或战斗。
+2. **系统哪里有结果档，就在哪里使用。**每档的 `text` 告诉模型实际游玩中会发生什么，这对叙事系统尤其重要。
+3. **没有战斗块，也好过只有一半正确的战斗块。**叙事系统使用 Marinara 自身的战斗（或由 GM 操控对手），会比用只实现了一半规则的战斗块玩得更好。
 4. **如果编写战斗块，就补齐棋盘基础内容**：`distance`、移动能力、远程武器的射程，以及至少一种范围攻击。我们用 AI 测试的每个转换版本都缺少其中一些内容，导致战斗停滞，或始终不利用站位。
-5. **按距离比例检查移动能力。** 每格 2 米时，速度为 2 的生物爬不上山坡，战斗因而停滞。
-6. **记下来源。** 为每个规则集保留一份笔记文件，列出每条原规则及其转换方式，尤其是对相互冲突的解读所作的取舍。这是审核者首先会要的东西。
+5. **按距离比例检查移动能力。**每格 2 米时，速度为 2 的生物爬不上山坡，战斗因而停滞。
+6. **记下来源。**为每个规则集保留一份笔记文件，列出每条原规则及其转换方式，尤其是对相互冲突的解读所作的取舍。这是审核者首先会要的东西。
 7. **Engine 确实缺少某种机制时**，在 `gmReference` 中把它交给 GM，并附上演算完整的例子提交功能请求。本页许多功能（结果档、`dice-highest`、`roll-against`、符号骰战斗、时钟、队伍人物卡）都是因为转换时提出了需求才有的。
 
 <a id="versioning-testing-and-publishing"></a>
-
 ## 版本管理、测试与发布
 
-**有两个重要的版本号。** 规则集的 `version` 是整数，每次发布修改都要提高。已安装的版本永远不会被重写，每场游戏都始终绑定创建时的确切版本，因此进行中的战役不会改变计算方式。**Capability API** 版本说明文件需要哪些 Engine 功能。包的清单声明 `schemaVersion: 2` 和 `capabilityApi: { "major": 1, "minor": N }`，其中 N 是所用键中最高的次版本，因此旧版 Engine 永远不会收到你的规则集。官方目录中的规则集至少需要 1.374。直接导入的普通文件无需声明，因为读取它的 Engine 会校验它。
+**有两个重要的版本号。**规则集的 `version` 是整数，每次发布修改都要提高。已安装的版本永远不会被重写。使用导入规则集的游戏会一直使用自己的版本，直到玩家在 Journal 中选择 **Update this game**(更新此游戏)，因此导入不会改变进行中战役的计算方式。使用官方目录规则集的游戏始终采用已安装的最新版本。**Capability API** 版本说明文件需要哪些 Engine 功能。包的清单声明 `schemaVersion: 2` 和 `capabilityApi: { "major": 1, "minor": N }`，其中 N 是所用键中最高的次版本，因此旧版 Engine 永远不会收到你的规则集。官方目录中的规则集至少需要 1.374。直接导入的普通文件无需声明，因为读取它的 Engine 会校验它。
 
 **起草循环**（编辑、提高 `version`、导入、开始新游戏）见[修改已经导入的规则集](writing-rulesets.md#change-a-ruleset-you-already-imported)。人物卡结构改变时提高 `sheet.version`，值需要转移时编写迁移。
 
 **测试。**
 
 - 使用 `$schema` 行，让编辑器在编写时发现拼写和类型错误。
-- 导入它（见[试用你的规则集](writing-rulesets.md#try-your-ruleset)）。保存之前，审查会列出每个问题及其路径，包括没有指向任何内容的名称。
+- 导入它（见[试用你的规则集](writing-rulesets.md#try-your-ruleset)）。保存之前，导入会指出前三个问题及其路径，包括没有指向任何内容的名称。
 - 对声明的每种检定都在游戏中尝试几次，包括覆盖规则、资源消费和每个结果档。日志会显示实际计算过程。
 - 如果有 `combat` 块，就测试它允许的每种战斗样式（见 `combat.styles`），带上 AI 同伴，对抗各种心智类型的生物。留意战斗卡住（谁也够不到谁）、范围效果误伤友军，以及敌人从不用最好的动作等问题。
 - 逐一开启和关闭各个层；如果提供译文，也要切换 Engine 的语言。
 - 如果有 Experience 为规则集添加叠加层，`POST /api/game/experience/check` 会报告不兼容的内容。
 - 找一位不了解该系统的试玩者，用构建器创建角色。
 
-**发布。** 可以发送文件、发送 `.ruleset.json` 资源包文件、从公开的 GitHub 仓库发布，或提议将规则集加入官方目录。[分享你的规则集](writing-rulesets.md#sharing-your-ruleset)列出了各途径的步骤和限制，[许可](writing-rulesets.md#licensing)说明哪些规则文本可以发布。要为规则集添加冒险内容而不修改它，可以发布一个通过地图包覆盖它的 Experience（见[分层、覆盖层与迁移](#layers-overlays-and-migrations)）。
+**发布。**可以发送文件、发送 `.ruleset.json` 资源包文件、从公开的 GitHub 仓库发布，或提议将规则集加入官方目录。[分享你的规则集](writing-rulesets.md#sharing-your-ruleset)列出了各途径的步骤和限制，[许可](writing-rulesets.md#licensing)说明哪些规则文本可以发布。要为规则集添加冒险内容而不修改它，可以发布一个通过地图包覆盖它的 Experience（见[分层、覆盖层与迁移](#layers-overlays-and-migrations)）。
 
 ### 分享之前
 
@@ -225,7 +282,7 @@ Marinara-Agents 中的 [ruleset-5e-2014 包](https://github.com/Pasta-Devs/Marin
 
 ## 相关指南
 
-- [编写 Game Mode 规则集](writing-rulesets.md)
-- [Game Mode 架构](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-mode-architecture.md)，用于修改 Engine 的规则代码
-- [Game Mode 战斗 AI](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md)
+- [编写 Game mode 规则集](writing-rulesets.md)
+- [Game mode 架构](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-mode-architecture.md)，用于修改 Engine 的规则代码
+- [Game mode 战斗 AI](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md)
 - [使用规则集游玩](../game/rulesets.md)

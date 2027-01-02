@@ -2,6 +2,8 @@
 
 Diese Seite erklärt, wie du Server-Logs von Marinara Engine liest und hilfreiche Log-Zeilen schreibst. Sie ergänzt den [Logging-Abschnitt in CONTRIBUTING.md](../../CONTRIBUTING.md#logging), ersetzt ihn aber nicht. Der gemeinsame Pino-Logger, Aufrufe mit Fehlerobjekt zuerst, Formatplatzhalter und die Tabelle mit vier Log-Stufen gelten weiterhin.
 
+<a id="what-every-line-carries"></a>
+
 ## Was jede Zeile enthält
 
 Alle Serverzeilen stammen von einer Pino-Instanz: `logger` in `packages/server/src/lib/logger.ts`. Fastify nutzt sie über `loggerInstance`; `req.log`, `reply.log` und `app.log` sind daher ihre Kinder. Sie verwenden dieselben Serializer und übernehmen `LOG_LEVEL`-Hot-Reloads des Umgebungs-Watchers.
@@ -13,6 +15,8 @@ Alle Serverzeilen stammen von einer Pino-Instanz: `logger` in `packages/server/s
 | `bootId` | jeder Zeile | 8 Hexzeichen, bei jedem Prozessstart neu. Unterscheidet zwei Läufe in derselben Log-Datei. |
 | `requestId` | jeder durch eine Anfrage ausgelösten Zeile | Identisch mit dem Antwortheader `x-request-id`. Steht sowohl auf `req.log`-Zeilen als auch auf Zeilen des gemeinsamen `logger` in Diensten. |
 | `route` | Zeilen nach dem Body-Parsing | Passendes Routenmuster, etwa `/api/chats/:id`. Enthält nie die rohe URL. |
+
+<a id="request-ids"></a>
 
 ### Anfrage-IDs
 
@@ -26,6 +30,8 @@ Die ID liegt in einem `AsyncLocalStorage`-Kontext (`lib/log-context.ts`). Ein Pi
 
 Der Kontext folgt allem, was innerhalb der Anfrage startet, auch Timern, Listenern und Kindprozessen. Beginnt Arbeit, die die Anfrage überlebt, etwa ein Timer, Poller oder Kindprozess, wird dieser Start in `runWithRootLogContext({}, fn)` eingeschlossen. Spätere Zeilen tragen dann nicht die ID der auslösenden Anfrage. Der lokale Sidecar macht dies für seine llama-server- und MLX-Prozesse; Decision- und Utility-Sidecar starten ebenso, damit ein später gemeinsam genutzter Prozess nicht die ID des ersten Aufrufers behält. Andere langlebige Arbeit aus einem Routenhandler behält dessen `requestId`, bis ihr Start ebenfalls so eingeschlossen wird.
 
+<a id="request-lines"></a>
+
 ### Anfragezeilen
 
 `RequestLogController` ist Fastifys standardmäßiger `LogController` mit folgenden Änderungen:
@@ -37,6 +43,8 @@ Der Kontext folgt allem, was innerhalb der Anfrage startet, auch Timern, Listene
 `LOG_DISABLE_REQUEST_LOGGING` funktioniert wie bisher und deaktiviert auch die Abbruchzeile.
 
 Ein Terminal erhält pino-pretty-Zeilen: bei `pnpm dev` und bei einem Produktionsserver, dessen stdout ein Terminal ist (die Launcher). Produktionsausgaben an andere Ziele sind JSON, ein Objekt pro Zeile. `LOG_FORMAT=pretty|json` überschreibt diese Wahl. Der Termux-Launcher setzt `pretty`, weil seine Ausgabe über `tee` ins Terminal gelangt. pino-pretty blendet `hostname` (seinen Standard) und `bootId` aus; die JSON-Ausgabe behält beide.
+
+<a id="startup-timeline"></a>
 
 ## Startzeitablauf
 
@@ -53,15 +61,19 @@ const db = await startup.phase("storage.open", () => getDB());
 
 Phasen fügen dem Log-Kontext kein `stage` hinzu. Während einer Phase gestartete Dienste behalten Timer; diese würden die Phase sonst über die gesamte Prozesslaufzeit tragen.
 
-## Zeitmessung beim Laden und Speichern
+<a id="storage-timing"></a>
 
-Der dateibasierte Store schreibt jedes Mal eine Zeile, wenn er die Dateien eines Chats in den Arbeitsspeicher lädt oder einen Shard speichert (`logStorageStep` in `db/file-table-store.ts`):
+## Dauer von Speichervorgängen
 
-- `event: "storage.load"` enthält die Chat-ID als `key`, `elapsedMs`, `rows` (einschließlich falsch abgelegter Zeilen, die aus den Dateien anderer Chats gelesen wurden) und `bytes` (die Größe der bekannten Shard-Dateien dieses Chats auf der Festplatte; eine Datei, deren Größe sich nicht lesen lässt, zählt als 0). Laden und Parsen laufen synchron, deshalb warten alle anderen Anfragen darauf. Ab 500 ms wird auf Stufe warn protokolliert, die die Standardeinstellung `LOG_LEVEL=warn` anzeigt.
-- `event: "storage.save"` enthält `table/key`, `elapsedMs` und `chars` (die Länge des serialisierten JSON). Ist `STORAGE_SKIP_UNCHANGED_WRITES` eingeschaltet, wird ein Shard mit unverändertem Inhalt nicht erneut geschrieben; seine Zeile erscheint trotzdem. Solange `STORAGE_YIELDING_SERIALIZE` eingeschaltet ist – die Standardeinstellung –, gibt das Speichern zwischen Abschnitten die Ausführung frei. Eine lange Speicherdauer besteht daher hauptsächlich aus verstrichener Echtzeit. Das Serialisieren einer einzelnen sehr großen Zeile und das Zusammenfügen des fertigen Texts blockieren andere Anfragen weiterhin, bei einem Chat mit 16.000 Nachrichten etwa 100 ms lang. Ab 500 ms wird auf Stufe info protokolliert.
-- Unter 500 ms sind beide Debug-Zeilen. Darüber wird jeder Schlüssel höchstens einmal pro Minute protokolliert (`takeRateLimitedSlot`); gezählt wird nur, wenn die Stufe die Zeile auch anzeigt.
+Der dateinative Speicher schreibt mit `logStorageStep` (in `db/file-table-store.ts`) jeweils eine Zeile, wenn er die Dateien eines Chats in den Arbeitsspeicher lädt oder einen Shard speichert:
 
-Wer Verzögerungen bei langen Chats meldet, kann die warn-Zeilen von `storage.load` unverändert schicken. Für Speichervorgänge bitte um `LOG_LEVEL=info`.
+- `event: "storage.load"` enthält die Chat-ID als `key`, `elapsedMs`, `rows` (einschließlich falsch abgelegter Zeilen aus Dateien anderer Chats) und `bytes` (die Größe der dem Speicher bekannten Shard-Dateien des Chats auf der Festplatte; Dateien mit nicht lesbarer Größe zählen als 0). Das Laden liest und parst die Daten synchron. Alle anderen Anfragen warten darauf. Ab 500 ms schreibt der Vorgang auf Stufe warn. Die Standardeinstellung `LOG_LEVEL=warn` zeigt diese Zeilen.
+- `event: "storage.save"` enthält `table/key`, `elapsedMs` und `chars` (die Länge des serialisierten JSON). Ist `STORAGE_SKIP_UNCHANGED_WRITES` an, wird ein unveränderter Shard nicht erneut geschrieben. Seine Zeile erscheint trotzdem. Mit der standardmäßig aktiven Einstellung `STORAGE_YIELDING_SERIALIZE` gibt das Speichern zwischen Abschnitten die Ereignisschleife frei. Bei langen Speichervorgängen vergeht daher vor allem Zeit, ohne andere Anfragen zu blockieren. Das Serialisieren einer einzelnen sehr großen Zeile und das Zusammenfügen des fertigen Texts blockieren andere Anfragen weiterhin, bei einem Chat mit 16.000 Nachrichten etwa 100 ms. Ab 500 ms schreibt der Vorgang auf Stufe info.
+- Unter 500 ms erscheinen beide Zeilen auf Stufe debug. Ab dieser Schwelle erscheint pro Schlüssel höchstens eine Zeile pro Minute (`takeRateLimitedSlot`). Gezählt werden nur Zeilen, die auf der eingestellten Stufe auch erscheinen.
+
+Wer bei langen Chats Verzögerungen meldet, kann die warn-Zeilen zu `storage.load` direkt schicken. Bitte für Speichervorgänge um `LOG_LEVEL=info`.
+
+<a id="one-line-per-failure"></a>
 
 ## Eine Zeile pro Fehler
 
@@ -81,6 +93,8 @@ Ein Fehler soll genau eine Zeile erzeugen, geschrieben von dem Code, der über d
 
 - **Ursache erhalten.** Umschließe mit `new Error("Could not save chat", { cause: err })`. Die Serializer für `err` und `error` ergänzen Meldung und Stack der Ursache (`caused by: ...`). Auch ein als `{ error }` protokollierter Error wird serialisiert und nicht mehr als `{}` ausgegeben.
 
+<a id="repeating-failures"></a>
+
 ## Wiederkehrende Fehler
 
 Poller, Zustandsprüfungen und Hooks pro Zug können alle paar Sekunden gleich scheitern. Nutze `logRateLimited` aus `lib/log-rate-limit.ts`:
@@ -90,6 +104,8 @@ logRateLimited("warn", "autonomous-scheduler:poll", err, "[autonomous-scheduler]
 ```
 
 Das erste Auftreten eines Schlüssels wird protokolliert. Weitere im Zeitfenster (standardmäßig 60 s) werden gezählt; die nächste Zeile enthält `suppressedRepeats`. Nimm die fehlschlagende Einheit, etwa Paket- oder Chat-ID, in den Schlüssel auf, damit ein defekter Eintrag keinen anderen verdeckt.
+
+<a id="prompt-and-model-text"></a>
 
 ## Prompt- und Modelltext
 
@@ -107,20 +123,22 @@ Der Debug-Schalter der Oberfläche funktioniert weiter über `logDebugOverride`.
 
 Gib Prompt-Text mit `%s` unverändert aus. Übergib bei einem strukturierten Wert (einem Nachrichtenarray, einem Anfragebody an einen Anbieter, einer geparsten Antwort) `debugJson(value)` an `%s`, nicht `%j` oder `JSON.stringify(value)`. Es gibt eingerücktes JSON aus, dessen Zeilenumbrüche innerhalb von Strings echte Zeilenumbrüche sind. So bleibt ein mehrzeiliger Prompt lesbar, und gerendert wird erst, wenn die Zeile ausgegeben wird. Ein Replacer zum Schwärzen kommt wie bei `JSON.stringify` ins zweite Argument. Eine Debug-Ansicht in der App gibt denselben Text mit `readableJson` aus `@marinara-engine/shared` aus. Der Regressionstest `debug-log-line-breaks` deckt das und die Formatwahl ab.
 
-Inline-Medien landen nie vollständig im Log. `debugJson` ersetzt jede Base64-Nutzlast durch eine Markierung wie `[image/png base64, ~1.2 MB: iVBORw0KGgoAAAA...ElFTkSuQmCC]`: Typ, Größe sowie die ersten und letzten 16 Zeichen. Das erfasst `data:`-URLs (als ganze Strings oder innerhalb von Text) und die reinen `data`-Felder in Medienteilen von Anthropic und Google, auch bei Base64 über mehrere Zeilen. Der Serializer `msg` macht dasselbe für `data:`-URLs in einfachen `%s`- und `%j`-Zeilen; ein reines `data`-Feld wird nur durch `debugJson` gekürzt. Nur die ausgegebene Kopie ändert sich, der übergebene Wert bleibt immer unverändert. `LOG_INLINE_MEDIA=full` in `.env` gibt die Nutzlasten wieder vollständig aus. Der Regressionstest `log-inline-media` deckt das ab.
+Standardmäßig landen eingebettete Medien nur gekürzt im Log. `debugJson` ersetzt jede Base64-Nutzlast durch eine Kurzangabe wie `[image/png base64, ~1.2 MB: iVBORw0KGgoAAAA...ElFTkSuQmCC]`. Sie enthält Typ, Größe sowie die ersten und letzten 16 Zeichen. Das gilt für `data:`-URLs, einzeln oder in einem Text, und für reine `data`-Felder in Medienelementen von Anthropic und Google. Auch Base64 über mehrere Zeilen wird gekürzt. Der `msg`-Serializer kürzt `data:`-URLs auch in einfachen `%s`- und `%j`-Zeilen. Ein reines `data`-Feld kürzt nur `debugJson`. Die Kürzung betrifft nur die Ausgabe. Der übergebene Wert bleibt unverändert. Mit `LOG_INLINE_MEDIA=full` in `.env` erscheinen die Nutzlasten wieder vollständig. Der Regressionstest `log-inline-media` prüft das.
+
+<a id="checks"></a>
 
 ## Konsole in der App
 
-Einstellungen → Erweitert → **Konsole öffnen** zeigt die letzten Serverzeilen in der App, für Installationen, deren Terminal nicht erreichbar ist (NAS, VPS, Docker, Termux).
+Unter **Settings → Advanced → Open console** (Einstellungen → Erweitert → Konsole öffnen) siehst du aktuelle Serverzeilen in der App. Das hilft bei Installationen, deren Terminal du nicht direkt erreichst (NAS, VPS, Docker, Termux).
 
-- `lib/log-buffer.ts` hält die letzten 1.500 Zeilen im Arbeitsspeicher, höchstens etwa 4 Millionen Zeichen. Jede Nachricht und jeder Feldblock wird bei 16.000 Zeichen gekürzt. Nichts wird auf die Festplatte geschrieben, und ein Neustart leert den Puffer.
-- `logger.ts` kopiert jede serialisierte Zeile über Pinos `hooks.streamWrite` hinein. Der Puffer enthält damit, was das Terminal oder die Log-Datei bekommen hat, mit demselben `LOG_LEVEL`. Zeilen, die Pino umgehen, etwa dotenv mit `injected env` oder die Rohausgabe eines Kindprozesses, fehlen darin.
-- `GET /api/admin/logs?afterId=` liefert die Zeilen nach `afterId` sowie `latestId`, `truncated` (vor diesem Lesen wurden Zeilen verworfen) und den `logLevel` des Servers. Der Endpunkt liegt hinter `requirePrivilegedAccess` und ist `no-store`. Seine Route läuft mit `logLevel: "silent"`, damit die eigenen Abfragen der Konsole nie darin auftauchen.
-- Die Regeln dieser Seite gelten auch hier: Alles, was du auf warn oder error protokollierst, liest ein entfernter Admin in der App. Lass Prompts und Anbieter-Bodys deshalb auf debug.
+- `lib/log-buffer.ts` hält die letzten 1.500 Zeilen im Arbeitsspeicher, höchstens etwa 4 Millionen Zeichen. Jede Meldung und jeder Feldblock wird bei 16.000 Zeichen gekürzt. Der Puffer schreibt nichts auf die Festplatte und wird beim Neustart geleert.
+- `logger.ts` kopiert jede serialisierte Zeile über Pinos `hooks.streamWrite` in den Puffer. Der Puffer enthält damit dieselben Zeilen wie das Terminal oder die Logdatei beim selben `LOG_LEVEL`. Zeilen, die Pino umgehen, etwa die Zeile `injected env` von dotenv oder die Rohausgabe eines Kindprozesses, fehlen.
+- `GET /api/admin/logs?afterId=` liefert die Zeilen nach `afterId` sowie `latestId`, `truncated` (vor dieser Abfrage sind Zeilen entfallen) und den `logLevel` des Servers. Die Route ist durch `requirePrivilegedAccess` geschützt und verwendet `no-store`. Sie läuft mit `logLevel: "silent"`, damit die Abfragen der Konsole selbst nicht im Puffer auftauchen.
+- Die Regeln auf dieser Seite gelten auch hier. Alles, was du auf warn oder error protokollierst, kann ein Admin aus der Ferne in der App lesen. Belasse Prompts und Anbieter-Payloads deshalb auf debug.
 
 ## Prüfungen
 
-Die Regressionen `logging-request-trail`, `logging-failure-lines` und `logging-startup-timeline` decken diese Seite ab, und `server-console-logs` deckt die Konsole in der App ab:
+Die Regressionen `logging-request-trail`, `logging-failure-lines` und `logging-startup-timeline` decken diese Seite ab. `server-console-logs` deckt die Konsole in der App ab:
 
 ```sh
 node scripts/run-regressions.mjs --filter logging-

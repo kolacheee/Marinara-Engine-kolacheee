@@ -2,14 +2,14 @@
 
 用 Docker 或 Podman 在容器里运行 Marinara Engine。容器是一个装好了应用本身和它所需一切的软件包，所以不用安装 Node.js。想用最少的设置把 Marinara 跑起来，就从这里开始。
 
-## 开始之前
+## 准备工作
 
 在准备运行 Marinara 的电脑上装好下面其中一个：
 
 - Docker Desktop(Windows 或 macOS) 或 Docker Engine(Linux)。
 - Podman，一个可以替代 Docker 的工具，不需要后台服务，也不需要 root 权限就能用。
 
-下面会用到几个术语：
+下面会用到几个词：
 
 - **镜像：** 一份可下载的只读 Marinara 副本。运行镜像就会创建出一个容器。
 - **卷：** 由容器工具管理的存储。删掉容器再重建时，数据仍保留在卷里。
@@ -74,7 +74,7 @@ docker volume inspect PROJECT_marinara-data
 
 <a id="open-marinara-from-another-device"></a>
 
-## 从其他设备打开 Marinara
+## 从另一台设备打开 Marinara
 
 默认情况下，Compose 只允许这台电脑访问 Marinara。想在手机或另一台电脑上打开它，要把端口发布到所有接口上，并且先设置登录。绝对不要在没有登录的情况下把 Marinara 暴露到网络上。
 
@@ -128,7 +128,7 @@ docker logs <container> 2>&1 | grep "setup code"
 docker compose pull && docker compose up -d
 ```
 
-用 Podman 时改用 `podman compose`。在应用里，**Settings → Advanced → Updates → Check for updates**(设置 → 高级 → 更新 → 检查更新) 会显示镜像标签和这条命令。对于容器，应用没法自己应用更新。
+用 Podman 时改用 `podman compose`。在应用里，**Settings → Advanced → Server & updates → Check for updates**(设置 → 高级 → 服务器与更新 → 检查更新) 会显示镜像标签和这条命令。对于容器，应用没法自己应用更新。
 
 要回到较早的发布版本，在 `docker-compose.yml` 的 `image:` 一行写上它的标签，然后运行 `docker compose up -d`。在这之前先读[回到旧版本](../UPGRADING.md#downgrading-to-an-older-version)。旧构建打不开新构建保存的数据。
 
@@ -157,13 +157,14 @@ lite 镜像的下载体积更小，它基于 Wolfi 构建，那是一个为容�
 
 | lite 中已移除 | 失去什么 |
 | --- | --- |
-| Sidecar(内置模型) | Marinara 无法运行自带的小型 AI 模型来处理辅助任务。 |
+| 内置模型 | 无法在自己的硬件上运行 AI 模型。 |
 | 本地嵌入模型 | 没有本地的文本嵌入。 |
-| Memory Recall(记忆功能，即语义搜索) | 它依赖本地嵌入模型。 |
-| 本地 Whisper 语音输入 | Conversation 通话没有语音转文字。 |
+| Memory recall(记忆功能，即语义搜索) | 它依赖本地嵌入模型。 |
+| 本地 Whisper 语音输入 | 没有本地语音转文字。你可以使用自己的语音识别服务器。 |
+| 内置语音 | 朗读需要语音服务或自有语音服务器。 |
 | 虚拟形象情绪识别 | 2D 和 3D 虚拟形象改为根据词表挑选表情，而不是使用小型本地情绪模型。 |
 
-其余功能都照常可用：聊天、角色扮演、Game Mode、智能体、世界书、角色和远程 AI 服务。想使用 AI 功能，必须为外部服务添加一个连接。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
+其余功能都照常可用：聊天、角色扮演、Game mode、智能体、世界书、角色和远程 AI 服务。想使用 AI 功能，必须为外部服务添加一个账号。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
 
 ```bash
 docker run -d --name marinara-lite \
@@ -172,7 +173,7 @@ docker run -d --name marinara-lite \
   ghcr.io/pasta-devs/marinara-engine:lite
 ```
 
-一些较早的 lite 镜像在 Raspberry Pi 4 及类似的 ARM 电脑上，会在向外发起 AI 请求时因 `SIGILL` 错误（非法指令错误）而崩溃。在这些设备上，请改用常规的 `latest` 镜像。最新情况见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
+lite 镜像在 Raspberry Pi 4 及类似的 ARM 电脑上，会在向外发起 AI 请求时因 `SIGILL` 错误（非法指令错误）而崩溃。在这些设备上，请改用常规的 `latest` 镜像。最新情况见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
 
 ## Podman
 
@@ -226,7 +227,7 @@ docker build -f Dockerfile.lite -t marinara-engine:lite .
 
 **lite 镜像在 Raspberry Pi 4 上崩溃。** 改用常规的 `latest` 镜像。
 
-需要更多帮助，见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
+需要更多帮助，读 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
 
 ## 相关指南
 

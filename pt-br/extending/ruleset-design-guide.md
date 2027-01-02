@@ -2,7 +2,7 @@
 
 <a id="ruleset-creators-guide"></a>
 
-Use esta página para planejar um conjunto de regras de Game Mode para o seu próprio sistema de mesa antes de abrir as páginas de referência. Ela explica como as partes de um conjunto de regras se encaixam, quais escolhas mais importam e o que aprendemos ao converter 16 sistemas muito diferentes. Para começar, experimentar e compartilhar um arquivo de conjunto de regras, e para ver as páginas de referência na ordem de leitura, veja [Escrever conjuntos de regras de Game Mode](writing-rulesets.md). Cada seção abaixo traz um link para a página que resume.
+Use esta página para planejar um conjunto de regras de Game mode para o seu próprio sistema de mesa antes de abrir as páginas de referência. Ela explica como as partes de um conjunto de regras se encaixam, quais escolhas mais importam e o que aprendemos ao converter 16 sistemas muito diferentes. Para começar, experimentar e compartilhar um arquivo de conjunto de regras, e para ver as páginas de referência na ordem de leitura, veja [Escrever conjuntos de regras de Game mode](writing-rulesets.md). Cada seção abaixo traz um link para a página que resume.
 
 O Engine rola cada teste, aplica cada mudança na ficha e pode conduzir lutas inteiras pelas suas regras. Você cria o sistema preenchendo mecânicas que o Engine já conhece. Se o seu sistema precisa de algo que falta no Engine, [abra uma issue](https://github.com/Pasta-Devs/Marinara-Engine/issues/new?template=feature_request.md) no repositório do Engine e diga do que as suas regras precisam.
 
@@ -10,12 +10,12 @@ Um número entre parênteses após uma chave, como (1.135), indica a versão sec
 
 É fácil confundir dois termos:
 
-- **Turn-Based** e **Tactical** são _estilos de combate_: uma batalha por menus com fileiras de frente e de trás, ou uma batalha num tabuleiro. Toda partida, com ou sem conjunto de regras, usa um deles. Em um arquivo de conjunto de regras, o ID do estilo Turn-Based é `classic`. O terceiro estilo, **Narrated**, não tem tela de batalha: o Game Master narra a luta, e nenhuma regra a resolve.
+- **Turn-based**, **Tactical**, **Choose Your Action** e **Narrated** são _tipos de combate_ (`combat.styles` em um arquivo de conjunto de regras, em que Turn-based tem o ID `classic`). Um tipo de combate decide como uma luta é jogada: por um menu, num tabuleiro, como algumas escolhas importantes ou na história. Choose Your Action precisa de um conjunto de regras com um bloco `cya`, ou das classes MRPG do próprio Marinara. [Escolher os tipos de combate para o seu conjunto de regras](#choose-the-combat-types-for-your-ruleset) explica os quatro.
 - **As regras próprias do Marinara** são o que uma partida usa quando não tem conjunto de regras. Um conjunto de regras as substitui.
 
 ## Anatomia de um conjunto de regras
 
-Um conjunto de regras é um arquivo JSON, validado por inteiro na importação. Conjuntos de regras maiores dividem os catálogos e as traduções em um arquivo de pacote. [Escrever conjuntos de regras de Game Mode](writing-rulesets.md) tem o que você precisa para começar:
+Um conjunto de regras é um arquivo JSON, validado por inteiro na importação. Conjuntos de regras maiores dividem os catálogos e as traduções em um arquivo de pacote. [Escrever conjuntos de regras de Game mode](writing-rulesets.md) tem o que você precisa para começar:
 
 - os [arquivos de exemplo](writing-rulesets.md#start-a-ruleset) para copiar e a linha `$schema`, que oferece preenchimento automático e verificação de erros de digitação no editor
 - [Partes do arquivo](writing-rulesets.md#parts-of-the-file): cada chave de nível superior, o limite de tamanho e as regras de IDs
@@ -64,25 +64,84 @@ O Game Master altera a ficha por meio de comandos de ficha que o Engine ensina a
 
 ## Combate
 
-Um conjunto de regras participa das lutas em um de três níveis de profundidade. Você pode começar de forma simples e aprofundar depois. Escolha conforme a importância das lutas para a identidade do seu sistema.
+Duas decisões vêm primeiro: quais tipos de combate o seu conjunto de regras oferece e até onde as regras dele entram em uma luta.
+
+<a id="choose-the-combat-types-for-your-ruleset"></a>
+### Escolher os tipos de combate para o seu conjunto de regras
+
+Uma partida com o seu conjunto de regras usa um de quatro tipos de combate. O jogador escolhe um ao criar a partida, e você decide quais opções ele terá. Leia esta seção antes de escrever `combat.styles`, ou passe-a ao agente que escreve o conjunto de regras para você.
+
+| Tipo de combate | O que o jogador faz | Quem aplica as suas regras | Bloco necessário | ID |
+| --- | --- | --- | --- | --- |
+| **Turn-based** | Escolhe ações de um menu, na ordem dos turnos, sem tabuleiro | O Engine, a partir do seu bloco `combat` | `combat` | `classic` |
+| **Tactical** | Move combatentes num tabuleiro de quadrados ou hexágonos e escolhe ações | O Engine, a partir do seu bloco `combat` | `combat` com `distance`, e movimento na ficha ou nas criaturas | `tactical` |
+| **Choose Your Action** | Escolhe uma ação com consequências reais, e o alvo pode responder | O Engine, a partir do seu bloco `cya` | `cya` | `cya` |
+| **Narrated** | Escreve o que o personagem faz no chat normal | O Game Master, com a ajuda da ficha, dos seus testes e dos dados do Engine | Nenhum | `narrated` |
+
+**Turn-based** resolve cada ataque, teste de resistência, custo e condição com os seus números, mas não acompanha onde cada um está.
+
+- **Escolha quando** as lutas tiverem turnos ou rodadas, ataques e defesas forem rolados, personagens gastarem recursos para fazer mais e a distância for uma ideia aproximada, como "perto" ou "longe". Também combina com regras em que todos declaram uma ação antes de alguém agir e com regras que usam distâncias nomeadas em vez de medidas.
+- **Deixe de fora quando** habilidades importantes dependerem de posições exatas. Áreas, alcance, flanqueamento e movimento não têm efeito sem um tabuleiro.
+
+**Tactical** acrescenta um tabuleiro às mesmas regras. O Engine mede movimento, alcance, cobertura, áreas e quem está ao lado de quem.
+
+- **Escolha quando** as suas regras medirem distâncias em pés, metros, quadrados ou hexágonos, e muitas habilidades servirem para empurrar, cercar, bloquear, buscar cobertura ou atingir uma área.
+- **Deixe de fora quando** as suas regras nunca disserem até onde alguém pode se mover, ou uma luta tiver que terminar em poucas rolagens. Um tabuleiro torna uma luta curta demorada, e uma habilidade que não usa posição não dá ao jogador nada para fazer nele.
+
+**Choose Your Action** trata uma luta como uma sequência curta de decisões importantes. O jogador escolhe uma ação e um alvo, vê as chances e o custo, e o alvo pode se esquivar, contra-atacar ou buscar cobertura. Uma rolagem pode resolver muita coisa e também pode custar algo a quem vence.
+
+- **Escolha quando** uma rolagem cobrir uma troca inteira de ações, sofrer dano significar marcas, consequências ou condições mais do que uma barra de saúde longa, os jogadores puderem conceder a luta, arriscar mais ou pagar para mudar um resultado, ou os inimigos forem perigos a superar e puderem nem ter saúde. Combina com terror, investigação e drama.
+- **Deixe de fora quando** as suas lutas se basearem em listas longas de ataques, magias e recursos por turno. Turn-based apresenta isso melhor.
+
+**Narrated** não tem tela de batalha. O jogador escreve, e o Game Master conta a luta na história. Se o seu conjunto de regras tiver um bloco `combat` e um bestiário, o Engine ainda rola os ataques da equipe a partir das fichas, escolhe o que cada inimigo faz, registra os ferimentos e custos nas fichas e acompanha a saúde dos inimigos.
+
+- **Escolha quando** as lutas forem raras, rápidas ou parte da cena, e um personagem fizer uma ou duas coisas claras em uma rodada. Também combina com um conjunto de regras sem regras próprias de combate. Ofereça esse tipo ao lado de outro também, porque alguns jogadores querem a história sem uma tela de batalha.
+- **Deixe de fora quando** um turno for composto de várias ações pequenas, personagens reagirem com frequência fora do próprio turno, uma rolagem comprar com frequência um pequeno bônus ou penalidade para a próxima rolagem de outra pessoa, ou a distância decidir o que é possível. O Game Master conta uma cena em cada resposta, então passos pequenos, reações e bônus de curta duração se perdem, e não há tabuleiro para medir distâncias.
+
+**Teste rápido.** Percorra estas perguntas em ordem. O primeiro "sim" indica o seu tipo principal de combate:
+
+1. A maioria das habilidades deixa de fazer sentido sem um mapa? Use Tactical.
+2. Um turno tem várias partes para gastar, como ações, pontos ou magias? Use Turn-based e acrescente Tactical se as suas regras também medirem distância.
+3. Uma rolagem decide uma troca inteira de ações, com um custo ou consequência? Use Choose Your Action.
+4. O seu conjunto de regras não tem regras de combate? Use Narrated.
+
+Depois acrescente todos os outros tipos que as suas regras conseguem usar de forma fiel. Limite o conjunto de regras a um só tipo apenas quando os outros quebrarem ou esconderem as regras, porque cada tipo deixado de fora é uma forma a menos de os jogadores usarem o seu conjunto de regras.
+
+**Escreva o limite.** Acrescente os IDs como `styles` ao bloco `combat` que você já tem. O bloco ainda precisa das outras chaves, como `kind`, `health` e `defense`. Por exemplo, um conjunto de regras para lutas sem tabuleiro acrescenta:
+
+```json
+"styles": ["classic", "narrated"]
+```
+
+- Sem `styles`, um conjunto de regras com um bloco `combat` oferece Turn-based, Tactical e Narrated, além de Choose Your Action se também tiver um bloco `cya`. Uma partida Tactical não tem tabuleiro se `combat` não tiver `distance`.
+- Um conjunto de regras com um bloco `cya` e sem bloco `combat` oferece Choose Your Action e Narrated. Não precisa de lista.
+- Um conjunto de regras com os dois blocos sempre oferece Choose Your Action, mesmo que `styles` o deixe de fora. Para deixá-lo de fora, remova o bloco `cya`.
+
+[Quais estilos uma partida pode usar](ruleset-combat.md#positions-a-fight-on-a-board) traz as regras exatas, como o que acontece com partidas salvas em um tipo que você deixa de fora. As chaves de um bloco `cya` estão listadas em [Capability API 1.882](../development/optional-agent-packages.md#capability-api-1882-a-rulesets-choose-your-action-fights). Para conferir a sua escolha, jogue a mesma luta em cada tipo que listar. Se o jogador ficar com frequência sem nada útil para escolher, ou o Game Master tiver que corrigir o resultado, deixe esse tipo de fora.
+
+<a id="choose-how-deep-your-rules-go"></a>
+### Escolher até onde as suas regras vão
+
+Um conjunto de regras participa das lutas em um de quatro níveis de profundidade. Você pode começar de forma simples e aprofundar depois. Escolha conforme a importância das lutas para a identidade do seu sistema.
 
 | Profundidade | O que você escreve | O que acontece numa luta | Indicado para |
 | --- | --- | --- | --- |
-| Nenhuma | Nenhum bloco `battle` ou `combat` | O combate Turn-Based ou Tactical do próprio Marinara monta os combatentes por conta própria. A ficha não é alterada | Sistemas narrativos em que as lutas são ficção (Fate, Blades, Trophy) |
+| Nenhuma | Nenhum bloco `battle`, `combat` ou `cya` | O combate Turn-based ou Tactical do próprio Marinara monta os combatentes por conta própria. A ficha não é alterada | Sistemas narrativos em que as lutas são ficção |
 | Emprestar a ficha | Um bloco `battle`: reserva de saúde, reserva de energia opcional, espaços de magia, até 8 listas de perícias | Os cálculos e dados são os do Marinara, mas cada barra de saúde começa tão cheia quanto a saúde na ficha, e o resultado é escrito de volta | Sistemas leves que querem consequências duradouras |
 | Suas próprias regras | Um bloco `combat` | Seus dados resolvem cada ataque, salvaguarda e disputa. Os oponentes vêm do bestiário ou da escala de ameaça, e cada custo é escrito na ficha assim que ocorre | Sistemas táticos com regras detalhadas (5e, Pathfinder, Storyteller, Genesys) |
+| Poucas rolagens decisivas | Um bloco `cya` | Uma ação por vez, uma resposta do alvo, e os seus dados decidem. O dano pode ser saúde, caixas, consequências ou etapas de um perigo | Terror, investigação e drama |
 
-**O bloco `combat`** configura um dos três tipos integrados ao Engine: `attack-vs-defense` (dados contra um número de defesa), `dice-pool` (suas reservas, contando sucessos) ou `symbol-pool` (dados narrativos com gastos, 1.382). O essencial é `health` (uma reserva que diminui, uma trilha de ferimentos marcada ou uma trilha comum que se enche, 1.383), `defense`, `initiative`, `attackRoll` (só para `attack-vs-defense`; `dice-pool` o recusa), uma `economy` de ações e as listas que se tornam `attacks` e `abilities`. Um bloco pequeno pode ter cerca de 25 linhas; o bloco reduzido de Ember Roads em [Combate de conjuntos de regras](ruleset-combat.md#combat-a-fight-your-own-rules-resolve) é um bom modelo.
+**O bloco `combat`** configura um dos três tipos integrados ao Engine: `attack-vs-defense` (dados contra um número de defesa), `dice-pool` (suas reservas, contando sucessos) ou `symbol-pool` (dados narrativos com gastos, 1.382). O essencial é `health` (uma reserva que diminui, uma trilha de ferimentos marcada ou uma trilha comum que se enche, 1.383), `defense`, `initiative`, `attackRoll` (só para `attack-vs-defense`; os outros dois o recusam), uma `economy` de ações e as listas que se tornam `attacks` e `abilities`. Um bloco pequeno pode ter cerca de 25 linhas; o bloco reduzido de Ember Roads em [Combate de conjuntos de regras](ruleset-combat.md#combat-a-fight-your-own-rules-resolve) é um bom modelo.
 
 Além do essencial, adicione o que o seu sistema precisa:
 
-- **Condições**, com efeitos de uma lista fechada (defesa, rolagens de ataque, salvaguardas, disputas, velocidade, saúde máxima, dano causado e recebido).
-- **Salvaguardas**, concentração, regras para personagens morrendo e reações que são acionadas em **janelas** (uma entrada pode esperar por `used`, `aimed`, `hit`, `harmed`, `falls` ou `turn-start`).
+- **Condições**, com efeitos de uma lista fechada, como mudanças em defesa, rolagens de ataque, salvaguardas, disputas, velocidade, saúde máxima e dano causado e recebido.
+- **Salvaguardas**, concentração, regras para personagens morrendo e reações que são acionadas em **janelas** (uma entrada pode esperar por `used`, `aimed`, `attacked`, `hit`, `harmed`, `caught`, `falls` ou `turn-start`).
 - **Disputas** para agarrar, empurrar e se soltar.
 - **Criaturas**: um catálogo de bestiário que a luta lê, com blocos de estatísticas, ações, sentidos e conjuração. Uma **escala de ameaça** permite ao Game Master inventar um oponente para uma luta, e `combat.threat.budget` (1.803) monta encontros com um orçamento de experiência por dificuldade.
 - **Mecânicas de entradas** nas entradas de catálogo: formatos de área, zonas duradouras, paredes, invocações, curas e sentidos. Veja [Mecânicas de entradas de conjuntos de regras](ruleset-mechanics.md).
 
-**Turn-Based ou Tactical.** Suas próprias lutas só recebem um tabuleiro se `combat` declarar `distance` (`label`, `perCell`) e a ficha ou as criaturas fornecerem movimento. Sem isso, uma partida Tactical ainda usa as suas regras sem tabuleiro (teatro da mente). Se as suas regras dependem de posição (áreas, alcance, flanqueamento), defina `"styles": ["tactical"]` (1.379) para que toda partida com o seu conjunto de regras tenha um tabuleiro.
+**Turn-based ou Tactical.** Suas próprias lutas só recebem um tabuleiro se `combat` declarar `distance` (`label`, `perCell`) e a ficha ou as criaturas fornecerem movimento. Sem isso, uma partida Tactical ainda usa as suas regras sem tabuleiro (teatro da mente). Se as suas regras dependem de posição (áreas, alcance, flanqueamento), defina `"styles": ["tactical"]` (1.379) para que toda partida com o seu conjunto de regras tenha um tabuleiro.
 
 **A arte das criaturas** é separada das regras: um [pacote de criaturas](writing-creature-packs.md) (`.creatures.json`, mais fácil de criar no Pixelforge) desenha o bestiário no tabuleiro Tactical pela correspondência de IDs de criaturas. Tudo que não tem arte mantém um token.
 
@@ -90,7 +149,7 @@ Além do essencial, adicione o que o seu sistema precisa:
 
 ## A IA das lutas: mentes, temperamentos e quem joga com os oponentes
 
-O Engine joga com cada oponente e companheiro de IA que ninguém mais controla, sem chamar o modelo a cada turno. Ele é independente do conjunto de regras: ele foi testado em conversões de Storyteller, Exalted, jogos da velha escola, Call of Cthulhu, GURPS e Genesys, além de 5e. Funciona sem nenhuma das chaves abaixo; elas fazem suas criaturas lutarem de acordo com suas características. Todas estão em [Mecânicas de entradas de conjuntos de regras](ruleset-mechanics.md), e o design está em [IA de combate de Game Mode](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md).
+O Engine joga com cada oponente e companheiro de IA que ninguém mais controla, sem chamar o modelo a cada turno. Ele é independente do conjunto de regras: ele foi testado em conversões de Storyteller, Exalted, jogos da velha escola, Call of Cthulhu, GURPS e Genesys, além de 5e. Funciona sem nenhuma das chaves abaixo; elas fazem suas criaturas lutarem de acordo com suas características. Todas estão em [Mecânicas de entradas de conjuntos de regras](ruleset-mechanics.md), e o design está em [IA de combate de Game mode](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md).
 
 | Chave | O que controla | API |
 | --- | --- | --- |
@@ -107,9 +166,9 @@ O Engine joga com cada oponente e companheiro de IA que ninguém mais controla, 
 
 **Para lutas no tabuleiro, a IA precisa de** `combat.distance`, movimento (`combat.economy.movement` ou um `speed` de criatura), um `range` em ataques à distância e linhas de armas e uma `area` em tudo que atinge uma zona. Sem alcance, uma pistola só funciona à distância de um braço. Sem áreas, a IA nunca se espalha.
 
-**Sistemas narrativos.** Por padrão, o Engine joga com inimigos comuns e o Game Master joga com chefes. Para um sistema cuja oposição é ficção em vez de dano (Fate, Blades, Trophy, Lasers & Feelings), `gm.opposition: "game-master"` permite ao modelo jogar com cada oponente sem sair do personagem. Isso só tem efeito quando o jogador ativou "GM directs bosses" na configuração, porque essa é a autorização dele para chamadas ao modelo durante as lutas.
+**Sistemas narrativos.** Por padrão, o Engine joga com inimigos comuns e o Game Master joga com chefes. Para um sistema cuja oposição é ficção em vez de dano (Fate, Blades, Trophy, Lasers & Feelings), `gm.opposition: "game-master"` permite ao modelo jogar com cada oponente sem sair do personagem. Isso só tem efeito numa partida configurada com **GM directs bosses** (o GM dirige os chefes) ativado, que é o padrão, porque essa é a autorização do jogador para chamadas ao modelo durante as lutas.
 
-**Sem um bloco de combate**, suas partidas ainda têm moral nas lutas Turn-Based e Tactical: cada inimigo que não é chefe e que raciocina recebe uma pontuação de 2 a 12 a partir da mente e do temperamento, e inimigos inteligentes podem se render. Quem escreve o encontro pode marcar o `leader` de um lado.
+**Sem um bloco de combate**, suas partidas ainda têm moral nas lutas Turn-based e Tactical: cada inimigo que não é chefe e que raciocina recebe uma pontuação de 2 a 12 a partir da mente e do temperamento, e inimigos inteligentes podem se render. Quem escreve o encontro pode marcar o `leader` de um lado.
 
 **Temperamento do grupo.** Cada membro do grupo recebe um temperamento a partir de sua Description (descrição) quando uma partida começa, e ele muda apenas por motivos da história na revisão de fim de sessão. Companheiros de IA lutam de acordo com ele. Um conjunto de regras não o define, mas o texto do Game Master pode se referir a ele.
 
@@ -119,14 +178,14 @@ O Engine joga com cada oponente e companheiro de IA que ninguém mais controla, 
 
 Três mecanismos alteram um conjunto de regras sem criar uma cópia independente dele. Use uma camada para uma variante que o jogador escolhe, uma sobreposição para conteúdo que pertence a uma aventura e uma migração quando você muda a estrutura da ficha.
 
-**Camadas** (`layers`, até 12) são botões liga/desliga no assistente de configuração de New Game (nova partida), fixos por toda a duração da partida. Uma camada só pode restringir ou adicionar texto, nunca adicionar regras:
+**Camadas** (`layers`, até 12) são botões liga/desliga no assistente de configuração de New game (nova partida), fixos por toda a duração da partida. Uma camada só pode restringir ou substituir o que o seu conjunto de regras tem, ou adicionar texto, nunca adicionar regras:
 
 - acrescentar orientações do Game Master (`gm.guidance`, `gm.worldGuidance`; 4,000 caracteres por camada);
 - remover valores de um campo enumerado, substituir a escala de dificuldade ou ocultar entradas de catálogo por um filtro declarado;
 - remover moedas (1.64), remover vendedores do mercado, marcar itens como não vendidos ou trocar tabelas de saque (1.813);
 - declarar `conflicts` com outras camadas.
 
-Uma camada não pode adicionar campo, valor, perícia, reserva, descanso, vendedor ou tabela de saque, mudar o tipo de resolução nem alterar números de combate. Os personagens mantêm tudo que uma camada remove. A camada **Low magic** do SRD é um bom modelo: magias limitadas ao nível 5, itens acima de incomum mais raros e normalmente indisponíveis para venda, criaturas de alta magia fora de encontros aleatórios e orientações de mundo que pedem ao Game Master para explicar por que a magia é rara. Outros autores podem copiá-la. Ainda não há suporte a camadas escritas para o conjunto de regras de outra pessoa.
+Uma camada não pode adicionar campo, valor, perícia, reserva, descanso, vendedor ou tabela de saque, mudar o tipo de resolução nem alterar números de combate. Os personagens mantêm tudo que uma camada remove. A camada **Low magic** do SRD é um bom modelo: magias limitadas ao nível 5, itens mágicos raramente encontrados e nunca vendidos em lojas, criaturas de alta magia fora de encontros aleatórios e orientações de mundo que pedem ao Game Master para explicar por que a magia é rara. Outros autores podem copiá-la. Ainda não há suporte a camadas escritas para o conjunto de regras de outra pessoa.
 
 **Sobreposições** (1.355) permitem ao pacote de mapas de uma Experience adicionar criaturas, condições, condições de ficha, itens e trilhas (1.367) ao seu conjunto de regras enquanto essa Experience está ativa. Mantenha monstros e saques específicos da aventura numa sobreposição, em vez de colocá-los no conjunto de regras base. Uma sobreposição que reutiliza um dos seus IDs, ou que não se encaixa, é descartada por inteiro, mais um motivo para manter os IDs estáveis. Referência: [sobreposições de conjuntos de regras](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/optional-agent-packages.md#capability-api-1355-ruleset-overlays).
 
@@ -196,14 +255,14 @@ Convertemos 16 sistemas de uma coleção da comunidade para este formato, de jog
 
 ## Versionamento, testes e publicação
 
-**Dois números de versão importam.** A `version` do conjunto de regras é um número inteiro que você aumenta a cada mudança publicada. Uma versão instalada nunca é reescrita, e toda partida fica vinculada à versão exata em que foi criada, então uma campanha em andamento nunca muda os cálculos. A versão da **Capability API** diz de quais recursos do Engine o arquivo precisa. O manifesto de um pacote declara `schemaVersion: 2` e `capabilityApi: { "major": 1, "minor": N }`, onde N é a maior versão secundária de qualquer chave que você usa, para que um Engine mais antigo nunca receba a oferta do seu conjunto de regras. Conjuntos de regras do catálogo oficial precisam de pelo menos 1.374. Um arquivo simples que você importa não precisa de nada, porque o Engine que o lê o valida.
+**Dois números de versão importam.** A `version` do conjunto de regras é um número inteiro que você aumenta a cada mudança publicada. Uma versão instalada nunca é reescrita. Uma partida com um conjunto de regras importado continua na versão dela até o jogador escolher **Update this game** (atualizar este jogo) no Journal, então uma importação nunca muda os cálculos de uma campanha em andamento. Uma partida com um conjunto de regras do catálogo oficial sempre usa a versão instalada mais recente. A versão da **Capability API** diz de quais recursos do Engine o arquivo precisa. O manifesto de um pacote declara `schemaVersion: 2` e `capabilityApi: { "major": 1, "minor": N }`, onde N é a maior versão secundária de qualquer chave que você usa, para que um Engine mais antigo nunca receba a oferta do seu conjunto de regras. Conjuntos de regras do catálogo oficial precisam de pelo menos 1.374. Um arquivo simples que você importa não precisa de nada, porque o Engine que o lê o valida.
 
 **O ciclo de rascunho** (editar, aumentar `version`, importar, iniciar uma partida nova) está em [Alterar um conjunto de regras já importado](writing-rulesets.md#change-a-ruleset-you-already-imported). Aumente `sheet.version` quando a estrutura da ficha mudar e escreva uma migração quando os valores mudarem de lugar.
 
 **Testes.**
 
 - Use a linha `$schema` para que o editor detecte erros de digitação e tipos errados enquanto você escreve.
-- Importe (veja [Experimente seu conjunto de regras](writing-rulesets.md#try-your-ruleset)). A revisão lista cada problema com seu caminho antes de salvar qualquer coisa, incluindo nomes que não correspondem a nada.
+- Importe (veja [Experimente seu conjunto de regras](writing-rulesets.md#try-your-ruleset)). Antes de salvar qualquer coisa, a importação informa os três primeiros problemas com seus caminhos, incluindo nomes que não correspondem a nada.
 - Jogue alguns testes de cada tipo que declarou, incluindo substituições, gastos e cada faixa de resultado. O registro mostra os cálculos reais.
 - Se você tem um bloco `combat`, lute em cada estilo permitido (veja `combat.styles`), com companheiros de IA, contra criaturas de cada mente. Fique atento a impasses (ninguém consegue alcançar ninguém), fogo amigo de áreas e inimigos que nunca usam suas melhores ações.
 - Ative e desative cada camada e mude o idioma do Engine se você distribui traduções.
@@ -225,7 +284,7 @@ Convertemos 16 sistemas de uma coleção da comunidade para este formato, de jog
 
 ## Guias relacionados
 
-- [Escrever conjuntos de regras de Game Mode](writing-rulesets.md)
-- [Arquitetura de Game Mode](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-mode-architecture.md), para alterar o código de regras do Engine
-- [IA de combate de Game Mode](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md)
+- [Escrever conjuntos de regras de Game mode](writing-rulesets.md)
+- [Arquitetura de Game mode](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-mode-architecture.md), para alterar o código de regras do Engine
+- [IA de combate de Game mode](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md)
 - [Jogar com um conjunto de regras](../game/rulesets.md)

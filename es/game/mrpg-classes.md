@@ -1,4 +1,4 @@
-# Game Mode: clases MRPG
+# Game mode: clases MRPG
 
 Todas las partidas nuevas usan clases **MRPG** (Marinara RPG), incluidas las creadas a partir de una Experience. Cada miembro del grupo tiene una clase, sube de nivel con las peleas que gana el grupo y desbloquea clases nuevas a medida que crece. Esta página es la guía del jugador: cómo elegir una clase, qué significan las estadísticas, cómo funcionan los niveles y los ascensos, y la ficha de personaje.
 
@@ -9,6 +9,8 @@ Dos tipos de partida no usan clases MRPG:
 
 Para saber cómo se desarrolla una pelea con clases MRPG, consulta [Batallas en una partida MRPG](combat.md#battles-in-an-mrpg-game).
 
+<a id="how-it-works"></a>
+
 ## Cómo funciona
 
 - Cada personaje se entrena en dos de los ocho **árboles**: un **árbol principal** que eliges y un **árbol hermano** que abre su temperamento.
@@ -16,6 +18,8 @@ Para saber cómo se desarrolla una pelea con clases MRPG, consulta [Batallas en 
 - Ganar peleas da experiencia. Las estadísticas de un personaje proceden de su **clase activa** y aumentan a medida que esa clase gana niveles.
 - En el nivel de clase 10, una clase puede ascender a una clase avanzada, y en el nivel de clase 20, a una clase maestra. Los niveles terminan en el 30.
 - Fuera de las batallas, un personaje puede cambiar a cualquier clase que haya desbloqueado y llevar hasta cuatro habilidades de otras clases en las que se haya entrenado.
+
+<a id="the-eight-trees"></a>
 
 ## Los ocho árboles
 
@@ -31,6 +35,8 @@ Para saber cómo se desarrolla una pelea con clases MRPG, consulta [Batallas en 
 | **Herald** | Trasera | Líderes de batalla que dan órdenes y cantan canciones que fortalecen al grupo. | Coordinated, Disciplined |
 
 Un grupo con una mezcla de árboles obtiene mejores resultados. Los golpes cuerpo a cuerpo contra la fila trasera causan la mitad de daño, por lo que los árboles de la fila trasera dependen de los personajes de la fila delantera para que los protejan (consulta [Filas](combat.md#rows)).
+
+<a id="classes-in-each-tree"></a>
 
 ### Clases de cada árbol
 
@@ -53,7 +59,7 @@ La pestaña **Classes** (Clases) de la ficha de personaje describe cada clase y 
 
 ## Elegir los árboles de un personaje
 
-**Árbol principal.** Elígelo antes de la partida, en la sección **Game Mode** de la pestaña **Stats** (Estadísticas) de un personaje o una persona de la biblioteca (consulta [Elecciones MRPG en una tarjeta](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Si lo dejas en **Auto**, Marinara elige el árbol a partir de la descripción del personaje y, dentro de una partida, también de su clase y sus habilidades. Un personaje cuya tarjeta no nombre ningún árbol empieza como Blade. Hasta que un personaje gane su primera experiencia, también puedes cambiarlo dentro de la partida, en la pestaña **Classes** de su ficha, bajo **Main tree** (Árbol principal).
+**Árbol principal.** Elígelo antes de la partida, en el bloque **MRPG** de la sección **Game stats** (Estadísticas de juego) de un personaje o una persona de la biblioteca (consulta [Elecciones MRPG en una tarjeta](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Si lo dejas en **Auto**, Marinara elige el árbol a partir de la descripción del personaje y, dentro de una partida, también de su clase y sus habilidades. Un personaje cuya tarjeta no nombre ningún árbol empieza como Blade. Hasta que un personaje gane su primera experiencia, también puedes cambiarlo dentro de la partida, en la pestaña **Classes** de su ficha, bajo **Main tree** (Árbol principal).
 
 **Estadísticas fuertes y débiles.** La misma sección de la tarjeta permite elegir hasta dos estadísticas en las que el personaje es **Strong in** (Fuerte en) y una en la que es **Weak in** (Débil en). Cada partida vuelve a generar al azar las tasas de crecimiento ocultas de cada personaje, y estas elecciones hacen que el resultado favorezca o desfavorezca esas estadísticas. No fijan los valores de ninguna estadística.
 
@@ -89,7 +95,7 @@ Las mismas estadísticas se usan para las pruebas de habilidad fuera de las bata
 
 **Experiencia.** Cuando el grupo gana una pelea, recibe experiencia por cada enemigo que derrotó, incluidos los que se rindieron o huyeron. La mitad se reparte por igual entre todos los que combatieron, y la otra mitad según lo que hizo cada uno: daño, sanación y apoyo. Los enemigos por debajo del nivel de un personaje dan menos experiencia y los que están por encima dan más. Un personaje por debajo del nivel medio del grupo gana un 50% más. No recibes experiencia de una pelea que pierdes o de la que huyes, ni de una [batalla Narrated](combat.md#narrated-battles).
 
-**Nivel de personaje.** Cada 100 puntos de experiencia se gana un nivel, hasta el 30. El panel final de la pantalla de batalla, **What the party gained** (Lo que ganó el grupo), muestra la experiencia, cada nivel ganado y las estadísticas que aumentaron.
+**Nivel de personaje.** Cada 100 puntos de experiencia se gana un nivel, hasta el 30. El panel final de la pantalla de batalla muestra la experiencia, cada nivel ganado y las estadísticas que aumentaron.
 
 **Nivel de clase.** La clase activa gana la misma experiencia para su propio nivel de clase. Una clase entrenada por debajo de la mitad del nivel del personaje gana el doble, por lo que una clase que se empieza tarde se pone al día. Las estadísticas de un personaje proceden de su clase activa en el nivel de esa clase: cada nivel de clase genera una subida para cada estadística según el crecimiento de la clase y las aptitudes ocultas del personaje, y al menos dos estadísticas aumentan cada vez.
 
@@ -98,6 +104,8 @@ Esto significa que un personaje que cambia a una clase nueva tiene las estadíst
 **Ascenso.** Cuando una clase llega al nivel de clase 10, se abren sus clases avanzadas; en el nivel de clase 20, se abre su clase maestra. El panel final dice **A promotion is open** (Hay un ascenso disponible). Asciende desde la pestaña **Classes** con **Promote to** (Ascender a) y el nombre de la clase. La clase ascendida empieza en el nivel de clase de su clase madre, añade un bono de estadísticas una sola vez y llena cualquier espacio libre para llevar habilidades con las habilidades activas de las clases de las que procede.
 
 Las tasas de crecimiento están ocultas. Con **Debug** (Depuración) activado, la pestaña **Status** (Estado) muestra la probabilidad exacta de que aumente cada estadística.
+
+<a id="switch-classes-and-carry-skills"></a>
 
 ## Cambiar de clase y llevar habilidades
 
@@ -109,18 +117,18 @@ Un personaje solo usa las habilidades de su clase activa, además de hasta cuatr
 
 ## La ficha de personaje
 
-Abre la ficha de un miembro del grupo desde **Character Profiles**. Tiene cuatro pestañas:
+Abre la ficha de un miembro del grupo desde **Character profiles**. Tiene cuatro pestañas:
 
-- **Status**: el nivel, la experiencia, la clase activa, las estadísticas con los bonos del equipo incluidos y el HP, el MP y la Stamina con los que empieza una pelea. **Row** (Fila) determina si está en la fila delantera o trasera en las batallas Turn-Based; cada clase tiene una fila predeterminada.
+- **Status**: el nivel, la experiencia, la clase activa, las estadísticas con los bonos del equipo incluidos y el HP, el MP y la Stamina con los que empieza una pelea. **Row** (Fila) determina si está en la fila delantera o trasera en las batallas Turn-based; cada clase tiene una fila predeterminada.
 - **Classes**: los dos árboles y todas sus clases, con lo que está abierto, lo que requiere cada clase y los ascensos.
 - **Skills**: las habilidades de la clase activa y las que se llevan de otras clases, con sus costos.
-- **Gear** (Equipo): un espacio para **Weapon** (Arma), uno para **Armour** (Armadura) y dos para **Accessory** (Accesorio), que se llenan con lo que lleva el grupo y puede usar la clase. Cada pieza muestra sus estadísticas antes de que la equipes. Un personaje con un espacio de arma o armadura vacío combate con el objeto estándar de su clase para su nivel.
+- **Gear** (Equipo): un espacio para **Weapon** (Arma), uno para **Armour** (Armadura) y dos para **Accessory** (Accesorio), que se llenan con lo que lleva el grupo y puede usar la clase. Cada pieza muestra sus estadísticas antes de que la equipes. Un personaje con un espacio de arma o armadura vacío combate con el objeto estándar de su clase para su nivel. Cuando la historia le da al grupo un arma, una armadura o un accesorio cuyo nombre dice lo que es (por ejemplo, "Rusty Longsword" o "Ring of Strength"), se convierte en la pieza MRPG correspondiente al nivel del grupo y conserva su nombre de la historia. Para que otro objeto de la historia se pueda equipar, añade la pieza MRPG con su nombre exacto en **Inventory** (Inventario) y cámbiale el nombre. En la lista de espacios, una pieza renombrada muestra su nombre MRPG con el nuevo nombre entre paréntesis. Cada ambientación da nombres diferentes a las mismas piezas (el "Hare Charm" de fantasía es el "Hare Mod" de ciencia ficción), y una pieza añadida con el nombre de otra ambientación se guarda con el nombre que tiene en esta partida.
 
 El arma decide qué estadísticas usa un ataque: un bastón, una varita o un foco ataca con Magic contra Resistance, y cualquier otra arma, con Strength contra Defense.
 
 **Compañeros domesticados.** Un Tracker puede domesticar a una bestia salvaje debilitada durante una pelea. Se une a sus compañeros, que se muestran en la pestaña **Status**, hasta un máximo de ocho. Mientras esté activa una clase Tracker o Huntsmaster, el compañero activo aumenta la estadística del personaje que corresponde a la estadística más fuerte del compañero. Las bestias de nivel superior y de élite la aumentan más. Si ya tienes ocho compañeros, libera a uno para quedarte con uno nuevo. Puedes cambiar al compañero activo fuera de las batallas.
 
-**Muerte permanente.** Con **Muerte permanente** activado (una opción en **Mundo** de la página de configuración, desactivada de forma predeterminada), un miembro del grupo que cae en una pelea y no se salva antes de que termine muere para siempre. Si está desactivado, quienes cayeron vuelven a levantarse después de la pelea.
+**Muerte permanente.** Con **Permadeath** (Muerte permanente) activado —una opción de configuración del paso **World** (Mundo) del asistente, desactivada de forma predeterminada—, un miembro del grupo que cae en una pelea y no se salva antes de que termine la pelea muere de forma permanente. Si está desactivado, quienes cayeron vuelven a levantarse después de la pelea.
 
 <a id="skill-checks"></a>
 
@@ -128,11 +136,13 @@ El arma decide qué estadísticas usa un ataque: un bastón, una varita o un foc
 
 Las pruebas fuera de las batallas usan las estadísticas MRPG del personaje, las que le da su clase activa. Cada habilidad se basa en una estadística. Por ejemplo, Stealth usa Speed y Persuasion usa Luck. Consulta [Dados y pruebas de habilidad](dice-and-skill-checks.md#how-the-result-is-decided) para ver la lista completa y el bono que da cada estadística.
 
+<a id="new-party-members-and-shared-games"></a>
+
 ## Miembros nuevos del grupo y partidas compartidas
 
 **Alguien que se une a una partida ya empezada.** Un compañero que se une después de que haya empezado la partida entra con el nivel que le da el Game Master. La mayoría empieza con un nivel bajo, y un luchador experimentado puede empezar cerca del nivel del grupo. El Game Master también puede dar a un recién llegado con talento un crecimiento más rápido en algunas estadísticas para que se ponga al día, o mejores estadísticas desde el principio si ya es competente. Si el Game Master no fija un nivel, el recién llegado empieza en el nivel 1.
 
-**Invitados en una partida compartida.** Las partidas compartidas están desactivadas salvo que quien administra el servidor active el modo multijugador. Consulta [Multijugador](../settings/multiplayer.md). Cada invitado crea su propio personaje cuando se une a la sala: un nombre, una descripción, un **concepto de personaje** para el Game Master y las mismas elecciones de **Game Mode** que tiene una tarjeta (árbol inicial, estadísticas fuertes y estadística débil). Elegir una de tus personas rellena estos campos con sus datos. Usa el concepto para decirle al Game Master quién es tu personaje y cómo te gustaría que entrara en la historia. El Game Master integra al personaje en la historia y elige su árbol hermano.
+**Invitados en una partida compartida.** Las partidas compartidas están desactivadas salvo que quien administra el servidor active el modo multijugador. Consulta [Multijugador](../settings/multiplayer.md). Cada invitado crea su propio personaje cuando se une a la sala: un nombre, una descripción, un **concepto de personaje** para el Game Master y las mismas elecciones de **Game mode** que tiene una tarjeta (árbol inicial, estadísticas fuertes y estadística débil). Elegir una de tus personas rellena estos campos con sus datos. Usa el concepto para decirle al Game Master quién es tu personaje y cómo te gustaría que entrara en la historia. El Game Master integra al personaje en la historia y elige su árbol hermano.
 
 - **Una partida nueva.** Todos, tanto el anfitrión como los invitados, empiezan en el nivel 1.
 - **Una partida ya empezada.** El Game Master también decide el nivel inicial, el crecimiento y las estadísticas del invitado, como con cualquier recién llegado.
@@ -162,9 +172,11 @@ Cuando confirmas con **Upgrade the party** (Actualizar el grupo):
 
 La actualización no se ofrece durante una pelea. Termina primero la pelea. Una partida que usa un conjunto de reglas no se puede actualizar: conserva las fichas de su conjunto de reglas.
 
+<a id="related-guides"></a>
+
 ## Guías relacionadas
 
-- [Game Mode: combate](combat.md)
-- [Game Mode: grupo y NPC](party-and-npcs.md)
-- [Game Mode: dados y pruebas de habilidad](dice-and-skill-checks.md)
+- [Game mode: combate](combat.md)
+- [Game mode: grupo y NPC](party-and-npcs.md)
+- [Game mode: dados y pruebas de habilidad](dice-and-skill-checks.md)
 - [Colores del personaje y Estadísticas de Roleplay](../characters/colors-and-stats.md)

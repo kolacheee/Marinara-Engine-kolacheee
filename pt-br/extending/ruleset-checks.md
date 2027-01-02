@@ -1,18 +1,18 @@
 # Testes de conjuntos de regras
 
-Use esta página para definir como o seu conjunto de regras rola um teste ou uma salvaguarda: os cinco tipos de resolução, faixas de resultado, testes que rolam do próprio jeito e gastos ou amuletos que mudam uma rolagem. Ela é para autores de conjuntos de regras. Antes de começar, leia [Escrever conjuntos de regras de Game Mode](writing-rulesets.md).
+Use esta página para definir como o seu conjunto de regras rola um teste ou uma salvaguarda: os cinco tipos de resolução, faixas de resultado, testes que rolam do próprio jeito e gastos ou amuletos que mudam uma rolagem. Ela é para autores de conjuntos de regras. Antes de começar, leia [Escrever conjuntos de regras de Game mode](writing-rulesets.md).
 
 <a id="resolution-kinds"></a>
 
 ## Tipos de resolução
 
-`resolution.kind` escolhe como rolar um teste. Todos os tipos leem a mesma ficha e compartilham três chaves; as partes do arquivo depois de `resolution` não mudam ao alternar:
+`resolution.kind` escolhe como rolar um teste. Todos os tipos leem a mesma ficha e compartilham as três chaves que leem os números dela; as partes do arquivo depois de `resolution` não mudam ao alternar:
 
 - `abilityModifier`: como uma pontuação da ficha vira um número. `identity` usa a própria pontuação; `floorHalfMinusTen` é a regra de 5e; `stepTable` permite definir seus limiares como `[[score, number], ...]`.
 - `proficiencyTiers`: níveis de treinamento de uma perícia ou salvaguarda. O primeiro vale para uma perícia não listada. Um nível adiciona `flat`, ou `multiplier` vezes um bônus de proficiência, ou ambos. Se o sistema tem esse bônus, indique a origem com `"proficiency": { "bonus": { "derived": "proficiency_bonus" } }`.
 - `proficiency`: opcional, necessário apenas para um nível que multiplica.
 
-O significado do número depende do tipo: `dice-sum` o soma à rolagem; `dice-pool` e `dice-highest` rolam essa quantidade de dados. `symbol-pool` mantém atributo e treinamento separados para montar e aprimorar dados narrativos.
+O significado do número depende do tipo: `dice-sum` o soma à rolagem; `dice-pool` e `dice-highest` rolam essa quantidade de dados; `roll-against` rola contra ele. `symbol-pool` mantém atributo e treinamento separados para montar e aprimorar dados narrativos.
 
 ### `dice-sum`: somar os dados
 
@@ -41,7 +41,7 @@ O significado do número depende do tipo: `dice-sum` o soma à rolagem; `dice-po
 - `unmodified`: faces de um dado único que o registro marca quando o primeiro dado as mostra (1.136), para que tabelas que tratam à parte "um 66 não modificado" possam ser aplicadas: `[66, 100]`. O registro diz `unmodified="66"`, o cartão também, e o Game Master é instruído a aplicar o que as regras dizem sobre isso.
 - `difficultyLadder`: dificuldades entre as quais o GM deve escolher. `dc` é o número que o total precisa alcançar. O GM pode nomear um patamar em vez de escrever seu número, como `difficulty="Hard"`, e o Engine lê o número desse patamar.
 
-#### Dois dados com nome
+#### Dois dados nomeados
 
 Um teste somado pode rolar dois dados com nomes próprios, e o que acontece na história depende de qual deles mostra o maior valor (Capability API 1.821). Um conjunto comunitário não precisa declarar nada. Um conjunto empacotado declara 1.821.
 
@@ -54,17 +54,17 @@ Um teste somado pode rolar dois dados com nomes próprios, e o que acontece na h
 }
 ```
 
-- `dice`: os dois nomes, na ordem em que os dados são rolados. O primeiro dado em `rolls` é o primeiro nomeado.
-- `tieIsCritical`: opcional, `true` se você não disser o contrário. Nesse caso, um empate é um sucesso crítico, qualquer que seja o total.
-- `text`: opcional. Uma linha dizendo ao Game Master o que cada dado significa na mesa.
+- `dice`: Os dois nomes, na ordem da rolagem. O primeiro dado em `rolls` é o primeiro da lista.
+- `tieIsCritical`: Opcional. O padrão é `true`. Nesse caso, um empate é um sucesso crítico, qualquer que seja o total.
+- `text`: Opcional. Uma linha que explica ao Game Master o significado de cada dado na mesa.
 
 O total continua sendo a soma dos dois dados e do modificador, comparada à dificuldade como de costume. O registro indica qual dado mostrou o valor maior, como `duality="Hope"`, ou registra o empate como `duality="tie"`. O cartão de dados também mostra isso, e o Game Master recebe a instrução de narrar o teste conforme o dado indicado.
 
-`duality` exige `dice.count` 2, faces comuns (sem `faces`), nenhum `openEnded` e `advantage` false, e os dois IDs precisam ser diferentes. Os dois rótulos também precisam ser diferentes, e nenhum pode ser `tie`, porque o registro identifica o dado maior pelo rótulo. Uma substituição pode definir ou remover isso para alguns testes.
+`duality` exige `dice.count` igual a 2, faces comuns (sem `faces`), ausência de `openEnded` e `advantage` falso. Os dois identificadores precisam ser diferentes. Os rótulos também precisam ser diferentes, e nenhum pode ser `tie`, pois o registro identifica o dado vencedor pelo rótulo. Uma substituição pode ativar ou remover a opção em alguns testes.
 
 #### Um dado de trama
 
-Um teste de soma pode rolar mais um dado cujas faces têm símbolos em vez de números (Capability API 1.822). Um conjunto de regras da comunidade não precisa declarar nada; um empacotado declara 1.822.
+Um teste somado pode rolar mais um dado cujas faces trazem símbolos, não números (Capability API 1.822). Um conjunto comunitário não precisa de nada; um empacotado declara 1.822.
 
 ```json
 "plotDie": {
@@ -83,15 +83,15 @@ Um teste de soma pode rolar mais um dado cujas faces têm símbolos em vez de n�
 - `label`: como o dado é chamado no cartão e para o Game Master.
 - `sides`: de 2 a 20.
 - `faces`: as faces que têm um efeito. Cada uma tem um `symbol`, `"complication"`, `"opportunity"` ou `null`, e um `bonus` opcional (de -20 a 20) somado ao total. Uma face que você não lista fica em branco.
-- `text`: opcional. Uma linha dizendo ao Game Master o que os símbolos significam na mesa.
+- `text`: opcional. Uma linha que diz ao Game Master o que os símbolos significam na mesa.
 
-O dado só é rolado quando o Game Master pede, adicionando `plot="true"` ao teste. Ele é rolado depois dos dados do próprio teste e não faz parte de `rolls`. O registro diz `plotFace="2" plotSymbol="complication" plotBonus="4" plotLabel="Plot die"`. O bônus fica dentro de `modifier`, então os dados e o modificador ainda somam o total. O cartão de dados informa o que o dado mostrou.
+O dado só é rolado quando o Game Master pede, acrescentando `plot="true"` ao teste. Ele é rolado depois dos dados do próprio teste e não faz parte de `rolls`. O registro diz `plotFace="2" plotSymbol="complication" plotBonus="4" plotLabel="Plot die"`. O bônus está dentro de `modifier`, então os dados e o modificador continuam somando o total. O cartão de dados diz o que o dado mostrou.
 
 Cada face listada precisa existir no dado e aparecer uma única vez.
 
 #### Um total natural e uma faixa deslocada
 
-Duas chaves opcionais atendem a sistemas de soma que leem níveis a partir de mais de um dado (Capability API 1.823). Um conjunto de regras da comunidade não precisa declarar nada; um empacotado declara 1.823.
+Duas chaves opcionais cobrem sistemas somados que leem as faixas a partir de mais de um dado (Capability API 1.823). Um conjunto comunitário não precisa de nada; um empacotado declara 1.823.
 
 ```json
 "dice": { "count": 2, "sides": 10 },
@@ -100,15 +100,15 @@ Duas chaves opcionais atendem a sistemas de soma que leem níveis a partir de ma
 ```
 
 - `naturalTotal`: o total dos próprios dados, antes de qualquer acréscimo, que é um crítico. `atLeast` é um sucesso crítico e `atMost`, uma falha crítica; informe um ou os dois. Funciona com qualquer quantidade de dados, enquanto `naturals` exige um único dado. Um crítico cai na faixa cujo `on` corresponde a ele ou, se não houver, na melhor ou na pior faixa.
-- `tierShift`: permite ao Game Master deslocar a faixa de resultado de um teste com `shift="+1"` ou `shift="-1"`, até `max` faixas (1 a 3) e nunca além dos extremos. Exige `outcomes`. O registro diz `shift="+1"` quando a faixa mudou, e o cartão de dados também informa isso. `text` é uma linha opcional dizendo ao Game Master quando usar esse recurso.
+- `tierShift`: permite que o Game Master mova a faixa de resultado de um teste com `shift="+1"` ou `shift="-1"`, até `max` faixas (de 1 a 3) e nunca além das pontas. Exige `outcomes`. O registro diz `shift="+1"` quando a faixa se moveu, e o cartão de dados também. `text` é uma linha opcional que diz ao Game Master quando usá-lo.
 
 Um bônus fixo, como o +2 de um único edge, é um número, então some-o com o modificador de uma condição. `tierShift` serve para regras que movem uma faixa inteira.
 
-Cada limite de `naturalTotal` precisa ser um total que os dados podem mostrar (2d10 mostra de 2 a 20, interpretado por `dice.faces` quando o conjunto as fornece), e `atMost` precisa ser menor que `atLeast`.
+Cada limite de `naturalTotal` precisa ser um total que os dados podem mostrar (2d10 mostra de 2 a 20; quando o conjunto define `dice.faces`, os totais são lidos a partir delas), e `atMost` precisa ficar abaixo de `atLeast`.
 
 #### Um teste sem dados
 
-Alguns sistemas não rolam nada: em Amber e Nobilis, um teste compara uma pontuação com uma dificuldade, e o maior vence (Capability API 1.825). Um conjunto de regras da comunidade não precisa declarar nada; um empacotado declara 1.825.
+Alguns sistemas não rolam nada: em Amber e Nobilis, um teste é uma pontuação comparada a uma dificuldade, e a maior vence (Capability API 1.825). Um conjunto comunitário não precisa de nada; um empacotado declara 1.825.
 
 ```json
 "kind": "dice-sum",
@@ -116,9 +116,9 @@ Alguns sistemas não rolam nada: em Amber e Nobilis, um teste compara uma pontua
 "abilityModifier": { "op": "identity" }
 ```
 
-O total é o próprio número da ficha de personagem, comparado à dificuldade exatamente como em um teste de soma: o mesmo atributo, proficiência, `adjust` e penalidade por ferimentos, as mesmas faixas de resultado, escalas e substituições. O registro diz `dice="0d6" rolls=""` com o modificador e o total, o cartão de dados mostra a comparação ("Warfare 4 vs 3") em vez de um dado, e o Game Master é informado de que o motor compara em vez de rolar.
+O total é o próprio número da ficha, comparado à dificuldade exatamente como num teste somado: o mesmo atributo, a mesma proficiência, o mesmo `adjust` e a mesma penalidade de ferimentos, as mesmas faixas de resultado, escalas e substituições. O registro diz `dice="0d6" rolls=""` com o modificador e o total, o cartão de dados mostra a comparação ("Warfare 4 vs 3") em vez de um dado, e o Game Master é informado de que o Engine compara em vez de rolar.
 
-Tudo que lê um dado é recusado aqui, para que um teste sem dados não ignore silenciosamente uma chave que exige um: `advantage`, `openEnded`, `unmodified`, `dice.faces`, `duality`, `plotDie`, `naturalTotal` e uma política de `naturals`. Uma substituição ainda pode dar dados próprios a testes específicos.
+Tudo o que lê um dado é recusado aqui, para que um teste sem dados não possa ignorar em silêncio uma chave que precisa de um: `advantage`, `openEnded`, `unmodified`, `dice.faces`, `duality`, `plotDie`, `naturalTotal` e uma política de `naturals`. Uma substituição ainda pode dar a certos testes seus próprios dados.
 
 ### `dice-pool`: rolar os dados e contá-los
 
@@ -182,11 +182,11 @@ Um conjunto empacotado que usa reservas exige Capability API 1.24; um `min` em `
 [skill_check: skill="Ward" dc="2" reroll="careful"]
 ```
 
-- `dc` é a quantidade de **sucessos** necessária, não o alvo por dado. Vai de 1 ao máximo que uma rolagem poderia contar: máximo da reserva, dobrado se os dados explodem e dobrado novamente se as faces contam duas vezes.
+- `dc` é a quantidade de **sucessos** necessária, não o alvo por dado. Vai de 1 ao máximo que uma rolagem poderia contar: máximo da reserva, dobrado se os dados explodem e dobrado novamente se as faces contam duas vezes (com `pairs`, metade desses dados vezes o `successes` dele).
 - `threshold=` ajusta o alvo por dado e só é oferecido quando `target.min` é menor que `target.max`.
 - `bonus=` adiciona ou retira dados e só é oferecido se `situationalDice` estiver declarado.
-- `with=` rola uma perícia ou salvaguarda com outro atributo. Funciona nos dois tipos; 5e obtém "Strength (Intimidation)" pelo mesmo atributo. Num teste de atributo, ele adiciona um segundo atributo, quando `pool.abilityPlusAbility` está ativado.
-- `difficulty=` nomeia um patamar da escala no lugar de `dc=`, nos dois tipos: seus sucessos (ou sua dificuldade numa soma) e, numa reserva, seu alvo. Um `dc=` escrito ao lado ainda prevalece para o número, e `threshold=` para o alvo. Um nome ao qual nenhum patamar responde, ou que dois patamares compartilham, é ignorado.
+- `with=` rola uma perícia ou salvaguarda com outro atributo. Funciona em todos os tipos; 5e obtém "Strength (Intimidation)" pelo mesmo atributo. Num teste de atributo, ele adiciona um segundo atributo, quando `pool.abilityPlusAbility` está ativado.
+- `difficulty=` nomeia um patamar da escala no lugar de `dc=`, em todos os tipos: numa reserva, seus sucessos e seu alvo; nos outros, sua dificuldade. Um `dc=` escrito ao lado ainda prevalece para o número, e `threshold=` para o alvo. Um nome ao qual nenhum patamar responde, ou que dois patamares compartilham, é ignorado.
 - `explode=` e `double=` movem as faces dessas regras neste teste e só são oferecidos quando a regra tem um `min`.
 - `reroll=` nomeia uma das suas entradas `reroll` para este teste e só é oferecido quando você declarou alguma. Um nome ao qual nenhuma delas responde é ignorado.
 
@@ -361,7 +361,7 @@ Uma reserva lida com `by: "total"` é como um sistema de dificuldade fixa expres
 
 O registro nomeia a faixa com `outcome="Critical success"`, o cartão de dados a mostra no lugar da palavra simples, e o Game Master aprende as faixas e seu `text` e é instruído a narrar a faixa. Um conjunto empacotado que declara faixas exige Capability API 1.135.
 
-Um combate pode usar os mesmos graus nos ataques e nas salvaguardas, com `combat.attackRoll.outcomes: "resolution"` e `onSuccess: "basic"` em uma salvaguarda. Veja [Quatro graus de sucesso](ruleset-combat.md#four-degrees-of-success).
+Uma luta pode ler as mesmas faixas nos seus ataques e salvaguardas, com `combat.attackRoll.outcomes: "resolution"` e `onSuccess: "basic"` numa salvaguarda. Veja [Quatro graus de sucesso](ruleset-combat.md#four-degrees-of-success).
 
 ## Testes que rolam do próprio jeito
 
@@ -399,6 +399,47 @@ Alguns sistemas permitem pagar por uma rolagem prestes a acontecer: um ponto de 
 
 **O gasto vai no próprio teste.** O GM escreve `[skill_check: skill="Nerve" dc="2" spend="resolve:1"]`, não um comando `[sheet:]` separado: os dados são rolados antes de aplicar comandos de ficha e não restaria nada para mudar. Uma única resolução rola os dados e paga pelo que os modificou.
 
+<a id="checks-that-move-the-sheet"></a>
+## Testes que alteram a ficha
+
+Alguns sistemas fazem os próprios dados terem um custo: Estresse por uma consequência resistida, Sanidade pelo que foi visto, Ruína quando o dado sombrio mostra o maior valor. Outros deixam o jogador pagar por uma rolagem depois que ela falha. `resolution.marks` e `resolution.buys` definem isso, e o Engine altera os contadores por conta própria, sem depender de o Game Master se lembrar. Capability API 1.880.
+
+```json
+"marks": [
+  { "on": ["success", "failure"], "saves": ["sanity"], "track": "sanity", "goes": "down", "amount": "stakes" },
+  { "on": ["dark-highest"], "track": "ruin", "over": "ruin" }
+],
+"buys": [
+  { "id": "push", "label": "Push yourself", "track": "stress", "goes": "up", "cost": 2, "dice": 1 },
+  { "id": "luck", "label": "Luck", "track": "luck", "cost": 1, "bonus": 1, "most": 99 },
+  { "id": "hero", "label": "Hero Point", "track": "hero_points", "cost": 1, "reroll": true }
+]
+```
+
+Cada marca:
+
+- `on`: o resultado da rolagem: `always`, `success`, `failure`, `critical-success`, `critical-failure`, `complication`, `dark-highest` ou `exact` (uma vez para cada dado que mostrou exatamente o alvo). `bands` restringe a marca a algumas faixas de resultado, pelo ID.
+- `skills`, `saves`, `abilities`: os testes aos quais ela se aplica. Sem nenhuma dessas chaves, ela se aplica a todo teste.
+- `track` ou `pool`: o contador que ela altera, `goes` `up` (o padrão) ou `down`.
+- `amount`: um número (1 por padrão), dados (`{ "count": 1, "sides": 6, "flat": 0 }`), `{ "lessHighest": 6 }` (esse número menos o maior dado) ou `"stakes"`: o que o Game Master escreveu no teste, como `stakes="1/1d6"`, em caso de sucesso e de falha.
+- `over` e `under`: só quando o maior dado é maior ou menor que o valor atual dessa trilha.
+
+Cada compra:
+
+- `id` e `label`: o que o Game Master escreve (`buy="luck"`, letras minúsculas, dígitos e sublinhados) e o que o jogador lê. `text` é uma linha opcional sobre quando ela pode ser usada.
+- `track` ou `pool`, `goes` e `cost`: o custo de cada compra. Uma compra que não pode ser paga não é feita.
+- Exatamente uma entre `dice` (mais dados antes da rolagem, em `dice-pool`, `dice-highest` e `symbol-pool`), `bonus` (adicionado a uma rolagem que falhou, apenas tantas vezes quanto necessário para fazê-la passar, em `dice-sum` e `roll-against`; nada é pago quando isso não seria possível) e `reroll` (`true`: uma rolagem que falhou é feita de novo, e o novo resultado vale). `most` é quantas vezes ela pode ser comprada em um teste.
+- `skills`, `saves`, `abilities`: os testes em que ela pode ser comprada.
+- `asked`: um estado da ficha, `{ "state": "luck_next", "is": "ready" }`, que também solicita a compra. O jogador o define na ficha, e ele volta ao padrão depois que a compra é feita. Mais `dice` são comprados no próximo teste ao qual se aplicam; um `bonus` ou um `reroll` espera um teste que falhe.
+
+Um `bonus` ou um `reroll` também pode ser pago depois que a falha foi narrada. Game mode o oferece como mais uma escolha abaixo daquela resposta, e o Engine paga pela rolagem que já foi feita em vez de fazer uma nova.
+
+O registro do teste então diz `bought="Luck, 7 times (Luck 38)"` e `marked="Stress 5"`, e o cartão de dados mostra os dois. O Game Master é informado sobre quais contadores o Engine altera e não escreve comandos de ficha para eles.
+
+O que acontece quando um contador fica cheio ou vazio é definido na própria trilha, com [`atMax` e `atMin`](ruleset-sheets.md#a-track-that-does-something-at-its-end).
+
+<a id="a-charm-that-changes-a-roll"></a>
+
 ## Um amuleto que muda uma rolagem
 
 `resolution.spend` é uma regra do sistema. Uma entrada que o personagem ESCOLHEU também pode mudar um teste, com `mechanics.check` na entrada de catálogo:
@@ -416,7 +457,7 @@ Alguns sistemas permitem pagar por uma rolagem prestes a acontecer: um ponto de 
 - `dice` adiciona dados antes da rolagem; `successes` adiciona sucessos depois da contagem; `threshold` fixa o alvo por dado para aquela rolagem, dentro da faixa permitida por `target`.
 - `explode` e `double` movem as faces dessas regras para aquela rolagem, e só quando sua regra tem um `min` e dentro dele: `"check": { "explode": 8 }` é uma entrada que faz os oitos rolarem de novo. Eles prevalecem sobre o que o GM escreveu na tag, como `threshold`. Capability API 1.37.
 - É necessário pelo menos um destes; caso contrário, a entrada não faz nada e é recusada.
-- Só `dice-pool` pode aplicar isso; um conjunto `dice-sum` com `mechanics.check` é recusado na importação.
+- Só `dice-pool` pode aplicar isso; um conjunto de qualquer outro tipo com `mechanics.check` é recusado na importação.
 
 **O custo é o `cost` da entrada**, pago pelo mesmo mecanismo de qualquer outro uso: a reserva e um uso de cada contador que essa entrada escreveu. `perCostStep` indica que a entrada ESCALA. Uma entrada que o declara é comprada uma vez para cada pagamento do preço. Uma entrada sem ele é comprada só uma vez, independentemente do valor oferecido.
 

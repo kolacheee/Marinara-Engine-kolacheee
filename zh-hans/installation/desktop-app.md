@@ -121,13 +121,13 @@ AppImage 是一个装着整个应用的文件，不需要安装。
 | **Move data folder…**(移动数据文件夹…) | 把你的数据移到另一个文件夹或驱动器。 |
 | **Quit Marinara Engine** | 停止 Marinara。 |
 
-如果你在这台电脑上运行模型，就关闭 **Hardware acceleration**，让模型能使用显存。这时窗口由处理器绘制，所以应用还会开启 [**减少环境效果**](../appearance/appearance-settings.md#effects)。打开这个 Marinara 的其他设备也共用这项设置。
+如果你在这台电脑上运行模型，就关闭 **Hardware acceleration**，让模型能使用显存。这时窗口由处理器绘制，所以应用还会开启 [**Reduce motion and effects**](../appearance/appearance-settings.md#other-app-style-controls)(减少环境动画和特效)。打开这个 Marinara 的其他设备也共用这项设置。
 
-想保留特效，请在 **设置 → 外观 → 效果** 里关闭 **减少环境效果**。只有你下次再关闭 **Hardware acceleration** 时，应用才会重新开启它。重新开启 **Hardware acceleration** 后，特效也会恢复，除非你自己改过这项设置。
+想保留特效，就在 **Settings → Appearance → App style**(设置 → 外观 → 应用样式) 里关闭 **Reduce motion and effects**。只有你下次再关闭 **Hardware acceleration** 时，应用才会重新开启它。重新开启 **Hardware acceleration** 后，特效也会恢复，除非你自己改过这项设置。
 
 如果你的 Linux 桌面不显示图标，再启动一次应用，窗口就会重新出现。要退出，按 <kbd>Ctrl</kbd>+<kbd>Q</kbd>。
 
-要给应用换图标，请使用 **设置 → 外观 → 主题** 中的 [**应用图标**](../appearance/appearance-settings.md#app-icon)。macOS 菜单栏里的图标不会变。
+想给应用换个图标，就使用 **Settings → Appearance → App style** 里的 [**App icon**](../appearance/appearance-settings.md#app-icon)(应用图标)。macOS 菜单栏里的图标不会变。
 
 这个菜单和应用自己的消息，使用你在 **Settings → General → App behavior → Language**(设置 → 常规 → 应用行为 → 语言) 里选择的语言。
 
@@ -148,28 +148,32 @@ AppImage 是一个装着整个应用的文件，不需要安装。
 
 ## 切换到预发布通道
 
-应用自带的是 **Latest Stable**，也就是最新的正式版本。你可以把它切换到预发布分支，例如 **Staging/UAT** 或 **ui/kolacheee**，在新功能发布前先行试用。预发布版本可能尚未完成。
+应用自带 **Latest stable**，也就是最新的正式发布版本。你可以把它切换到 **Staging/UAT** 这样的预发布分支，在新功能发布前先试用。预发布版本可能还没做完。
 
-1. 打开 **设置 → 高级 → 更新**，找到 **发行通道**。
-2. 选择一个通道。下面一行会说明该通道是什么。
-3. 点击 **切换通道**，再在应用的询问里点击 **接受**。
-4. 点击 **立即重启**，或点击 **稍后**，在下次启动应用时再切换。
+1. 打开 **Settings → Advanced → Server & updates**(设置 → 高级 → 服务器与更新)，找到 **Release channel**(发布通道)。
+2. 选一个通道。下面那行会说明这个通道是什么。
+3. 点击 **Switch channel**(切换通道)，然后在应用的询问里点击 **Accept**(接受)。
+4. 点击 **Restart now**(立即重启)；如果想在下次启动应用时再切换，点击 **Later**(稍后)。
 
-在新通道上第一次启动需要十分钟或更久。应用会从 GitHub 下载分支，检查每个文件，然后在显示进度的窗口里安装并构建。之后，Marinara 会在该通道上启动，托盘图标的菜单会显示 **通道：** 和通道名称。
+在新通道上第一次启动需要十分钟或更久。应用会从 GitHub 下载这个分支，检查每个文件，然后在一个显示进度的窗口里安装并构建它。之后 Marinara 会在这个通道上启动，托盘图标的菜单里会显示 **Channel:**(通道) 和它的名字。
 
-如果通道保存数据所用的存储格式比你现有数据的更新，应用会先把数据复制到数据文件夹里的 `storage-backups` 文件夹，并告诉你位置。旧版本打不开新格式的数据，所以在确定要留在该通道之前，请保留这份副本。
+如果某个通道用比你现有数据更新的存储格式保存数据，应用会先把你的数据复制到数据文件夹里的 `storage-backups` 文件夹，并告诉你位置。旧版本打不开新格式的数据，所以在确定要留在这个通道之前，请保留这份副本。
+
+<a id="update-a-pre-release-channel"></a>
 
 ### 更新预发布通道
 
-应用每次启动时都会检查通道的分支有没有新版本，并在更新前询问你。只有应用本身已是最新版本时，才会检查通道。点击 **更新**，可以在 Marinara 继续运行的同时构建新版本。构建完成后，Marinara 会重新启动。选择 **稍后** 后，应用会在出现下一个新版本时，或在你从托盘图标的菜单里选择 **立即检查更新** 时再次询问。
+应用每次启动时都会检查通道的分支有没有更新的版本，更新前会先问你。只有应用本身已是最新版本时，才会检查通道。点击 **Update**(更新)，应用会在 Marinara 继续运行的同时构建新版本。构建完成后 Marinara 会重启。选 **Later** 的话，应用会在下一个更新的版本出现时再问，或者在你从托盘图标的菜单里选 **Check for updates now** 时再问。
 
-### 回到 Latest Stable
+<a id="go-back-to-latest-stable"></a>
 
-在 **发行通道** 下选择 **Latest Stable**，点击 **切换通道**，然后重启应用。应用会在下次启动时删除该通道的文件。
+### 回到 Latest stable
 
-如果通道已经用更新的存储格式保存了你的数据，应用会拒绝切换回去，因为 Latest Stable 打不开这些数据。请留在该通道，直到 Latest Stable 跟上，或者恢复 `storage-backups` 里的副本。
+在 **Release channel** 里选 **Latest stable**，点击 **Switch channel**，然后重启应用。下次启动时，应用会删除这个通道的文件。
 
-如果通道构建失败或无法启动，Marinara 这一次会运行 Latest Stable，告诉你原因，并在下次启动时重试。通道和[源代码模式](#let-professor-mari-change-marinaras-own-code)不能同时开启：切换到通道会关闭源代码模式。
+如果这个通道已经用更新的存储格式保存了你的数据，应用会拒绝切换回去，因为 Latest stable 打不开这些数据。请留在这个通道上，等 Latest stable 跟上，或者恢复 `storage-backups` 里的副本。
+
+如果某个通道构建失败或无法启动，Marinara 这一次会运行 Latest stable，告诉你原因，并在下次启动时再试。通道和[源码模式](#let-professor-mari-change-marinaras-own-code)不能同时开启：切换到通道会关闭源码模式。
 
 <a id="find-your-data-and-settings"></a>
 
@@ -201,9 +205,9 @@ AppImage 是一个装着整个应用的文件，不需要安装。
 1. 在托盘图标的菜单里选择 **Move data folder…**。
 2. 选择一个空文件夹，也可以选择一个驱动器，或者一个里面已有其他文件的文件夹。后两种情况下，应用会提出在那里新建一个名为 `Marinara Engine Data` 的文件夹。点击 **Make the folder**(创建文件夹)。
 3. 核对两个文件夹，然后点击 **Move**(移动)。Marinara 会停止，正在写的回复会因此中断。应用会复制你的数据，检查副本，然后用新文件夹重新启动。
-4. 应用会问 **Do you want to remove the old folder?**(要移除旧文件夹吗？) 点击 **No**(否) 可以保留它，以后你可以自己删除。
+4. 应用会问 **Do you want to remove the old folder?**(要移除旧文件夹吗？) 点击 **Keep old folder**(保留旧文件夹) 可以保留它，以后你可以自己删除。
 
-> **警告：** **Yes**(是) 会删除旧文件夹和里面的所有内容。
+> **警告：** **Remove old folder**(移除旧文件夹) 会删除该文件夹和里面的所有内容。
 
 如果移动失败，或者你取消了移动，应用会继续使用旧文件夹。
 
@@ -224,7 +228,7 @@ AppImage 是一个装着整个应用的文件，不需要安装。
    HOST=0.0.0.0
    ```
 
-3. 在 Marinara 里，点击 **设置 → 高级 → 服务器** 中的 **重启服务器**。
+3. 在 Marinara 里，点击 **Settings → Advanced → Server & updates**(设置 → 高级 → 服务器与更新) 里的 **Restart server**(重启服务器)。
 4. 设置登录。见[远程访问](../REMOTE_ACCESS.md#option-1-login-recommended)。
 
 之后，**Settings → Advanced → Access**(设置 → 高级 → 访问) 里会显示供手机使用的地址和它的二维码。后续步骤见[从手机或平板访问](../REMOTE_ACCESS.md#access-from-a-phone-or-tablet)。
@@ -236,6 +240,8 @@ AppImage 是一个装着整个应用的文件，不需要安装。
 源码模式适合想让 [Professor Mari](../home/professor-mari.md) 改变 Marinara 本身工作方式的人。开启后，应用会从一份源码副本运行 Marinara，源码就是用来构建这个程序的文件，而她可以编辑这份副本。除此之外你都用不到它。在你开启之前，它一直是关闭的。
 
 开始之前，请检查 `desktop-settings.json` 所在的磁盘是否有 4 GB 可用空间（见[找到你的数据和设置](#find-your-data-and-settings)）。其中约 2.5 GB 会一直占用。
+
+<a id="turn-on-source-mode"></a>
 
 ### 开启源码模式
 
@@ -308,11 +314,11 @@ AppImage 是一个装着整个应用的文件，不需要安装。
 - **Professor Mari** 不能读取或更改程序文件、运行 shell 命令或安装库。在你开启[源码模式](#let-professor-mari-change-marinaras-own-code)之前，应用里没有可以让她更改的程序文件。她仍然可以创建和编辑角色、用户角色、世界书和预设。
 - **Claude (Subscription)** 背后的程序是 Claude Code。Claude Code 还没有登录时，会显示一个 **Sign in**(登录) 按钮。这个按钮只出现在应用自己的窗口里，浏览器里没有。
 - **Claude Code** 不包含在应用里。如果你电脑上的 Claude Code 版本足够新，Marinara 就使用它。否则，在你第一次测试或使用这个账号时，Marinara 会下载自己的那份。见 [Marinara 何时下载 Claude Code](../connections/subscription-clis.md#when-marinara-downloads-claude-code)。
-- **在使用 Intel 处理器的 Mac 上**，用于 Memory Recall(记忆功能)、语音转文字、语音合成和虚拟形象情绪识别的小型本地模型无法运行。前三项可以改用在线服务的账号。
+- **在使用 Intel 处理器的 Mac 上**，用于 Memory recall(记忆功能)、语音转文字、语音合成和虚拟形象情绪识别的小型本地模型无法运行。前三项可以改用在线服务的账号。
 - **Speech-to-text**(语音转文字)，也就是聊天输入框里的麦克风按钮，在应用的窗口里不能用。在托盘图标的菜单里选择 **Open in browser**，然后在支持它的浏览器里听写，例如 Chrome 或 Safari。在 Mac 上，应用完全无法使用麦克风。
 - **拼写检查**在 Windows 和 Linux 上跟随你的系统语言，在英语、法语、德语、印地语、韩语、波兰语、葡萄牙语、俄语和西班牙语中无需联网即可使用。对于其他语言，Linux 上没有拼写检查，而 Windows 如果安装了该语言，就会使用自带的拼写检查。macOS 使用自带的拼写检查。
 - **右键点击**带下划线的单词，可以选择一个建议，或选择 **Add to dictionary**(添加到词典)。在 macOS 和 Windows 上，**Add to dictionary** 还会把单词加入系统词典，其他程序也使用这个词典。在任何文本框中点击右键，都会出现 **Cut**(剪切)、**Copy** 和 **Paste**(粘贴)。
-- **更新** 来自应用本身。**设置** 里有 **发行通道**，但没有 **应用更新**。见[切换到预发布通道](#switch-to-a-pre-release-channel)。
+- **更新**由应用自己提供。**Settings** 里有 **Release channel**(发布通道)，但没有 **Apply update**(应用更新)。参见[切换到预发布通道](#switch-to-a-pre-release-channel)。
 
 ## 卸载应用
 

@@ -4,7 +4,7 @@ In dieser Anleitung erfährst du, wie die Garderobe Looks speichert, die du in e
 
 Es gibt zwei Arten von Einträgen:
 
-- Ein **Outfit** ergänzt das Aussehen. In Chats, die es verwenden, liest die KI das Aussehen, gefolgt von `Outfit (name): …`.
+- Ein **Outfit** ergänzt das Aussehen. In Chats, die es tragen, liest die KI das Aussehen, gefolgt von `Outfit (name): …`.
 - Eine **Verwandlung** ersetzt das Aussehen, etwa durch eine Werwolfgestalt, eine verstärkte Form oder eine Verkleidung. Die KI liest `Form (name): …` statt des Aussehens, und auch das Standard-Outfit wird entfernt. Ein Outfit, das du im Chat wählst, kann weiterhin zusammen mit der Verwandlung getragen werden.
 
 Du kannst auch einen Eintrag ohne Prosa verwenden. Die KI liest stattdessen seine Kurzbeschreibung oder, falls diese fehlt, seine angekreuzten Bild-Tags, etwa `Outfit (Pyjamas): striped flannel pyjamas`, oder `Current outfit: name`, wenn er nichts davon hat. Eine Verwandlung ohne Prosa ersetzt das Aussehen nicht: Das Aussehen der Karte und das Standard-Outfit bleiben, gefolgt von der Zeile zur Verwandlung. Ein Eintrag, der nur einen Namen und einen Sprite-Ordner hat, funktioniert trotzdem.
@@ -15,9 +15,9 @@ Die **Garderobe** befindet sich unter dem Feld **Aussehen** im Abschnitt **Ausse
 
 1. Klick auf **Outfit hinzufügen** oder **Verwandlung hinzufügen**.
 2. Optional: Klick auf den Titel, etwa **Outfit 1**, und gib einen Namen wie `Pyjamas` ein. Namen dürfen bis zu 60 Zeichen lang sein.
-3. Optional: Gib eine einzeilige **Beschreibung** ein, etwa `white terry bathrobe`, mit bis zu 120 Zeichen. Sie erscheint unter dem Menü des Eintrags in **Chat-Einstellungen → Garderobe**, und der Character Tracker liest sie, um den Eintrag auszuwählen. Der Erzähler sieht sie im kurzen Hinweis `<current_wardrobe>`, solange der Eintrag getragen wird oder wenn ein [Schlüsselwort-Tag](#bring-up-an-item-with-keyword-tags) ihn ins Spiel bringt.
+3. Optional: Gib eine einzeilige **Beschreibung** wie `white terry bathrobe` mit bis zu 120 Zeichen ein. Sie erscheint unter dem Menü des Eintrags in **Chat-Einstellungen → Garderobe**, und der Character Tracker liest sie, um den Eintrag auszuwählen. Der Erzähler sieht sie im kurzen Hinweis `<current_wardrobe>`, solange der Eintrag getragen wird oder wenn ein [Schlüsselwort-Tag](#bring-up-an-item-with-keyword-tags) ihn ins Spiel bringt.
 4. Beschreibe im Tab **Prosa**, wie der Eintrag aussieht, oder tippe ein paar Wörter ein und lass den Zauberstab den Rest schreiben. Siehe [Einen Eintrag mit dem Zauberstab fertigstellen](#finish-an-item-with-the-wand). Du kannst jederzeit zwischen **Outfit** und **Verwandlung** wechseln; das **?** neben dem Schalter erklärt beide.
-5. Optional: Öffne **Bild-Tags** und füge wie beim Aussehen Tags und **Negative Tags** für Bild-Prompts hinzu.
+5. Optional: Öffne **Bild-Tags** und ergänze Tags und **Negative tags** (negative Tags) für Bild-Prompts, wie beim Aussehen.
 6. Optional: Wähle unter **Sprites** einen Sprite-Ordner, etwa `Pyjamas`. Das Menü listet Ordner für Gesichtsausdrücke und Ganzkörper-Sprites auf; ein Gesichts- und ein Ganzkörper-Ordner mit demselben Namen bilden eine Auswahl. Hat ein Ordner nur eine Art, steht das dabei, etwa `Beach (full-body only)`. Erstelle Ordner im Abschnitt **Bilder** unter **Sprites**. Siehe [Charakter-Sprites](sprites.md#folders-and-selection).
 7. Optional: Öffne **Bilder** und klick auf **Bild hinzufügen**, um bis zu vier Bilder des Looks mit je einer Bildunterschrift hinzuzufügen, oder auf **Mit KI generieren**, um eines zeichnen zu lassen. Siehe [Ein Bild eines Eintrags generieren](#generate-a-picture-of-an-item).
 8. Optional: Gib unter **Tags** Bezeichnungen wie `date, sportswear` ein und drücke <kbd>Enter</kbd> oder klick auf **Hinzufügen**. Die Liste unter dem Feld schlägt Tags von anderen Einträgen der Karte vor. Klick auf ein Tag, um es als Schlüsselwort zu verwenden: Es leuchtet und zeigt einen Schlüssel. Siehe [Einen Eintrag durch Schlüsselwort-Tags ins Spiel bringen](#bring-up-an-item-with-keyword-tags).
@@ -71,16 +71,16 @@ Ein Standard-Outfit funktioniert wie ein gewähltes Outfit: Die KI liest es nach
 
 Der Zauberstab am Ende der Zeile mit **Prosa** und **Bild-Tags** eines geöffneten Eintrags schreibt diesen Eintrag um; er erstellt nie einen neuen. Lege einen Eintrag an, tippe ein paar Notizen ein, etwa den Namen `outfit a for beach` und eine Zeile Prosa, und klick dann auf den Zauberstab.
 
-- Unter **Prosa** schreibt er Name, **Beschreibung** und Prosa aus dem bisher Vorhandenen, mit **Beschreibung** und **Aussehen** der Karte als Referenz. Bei einem Outfit beschreibt der Zauberstab nur, was getragen und mitgeführt wird. Bei einer Verwandlung beschreibt er das gesamte veränderte Aussehen. Einen Namen, der fertig wirkt, wie `Beach bikini set`, behält er, einen vorläufigen ersetzt er.
+- Unter **Prosa** schreibt er Name, **Beschreibung** und Prosa aus dem bisher Vorhandenen, mit der Karte als Referenz. Er liest auch die Namen und Beschreibungen deiner anderen Einträge, damit er keinen davon wiederholt. Bei einem Outfit beschreibt der Zauberstab nur, was getragen und mitgeführt wird. Bei einer Verwandlung beschreibt er das gesamte veränderte Aussehen. Einen Namen, der fertig wirkt, wie `Beach bikini set`, behält er, einen vorläufigen ersetzt er.
 - Unter **Bild-Tags** schreibt er die Tags des Eintrags: Kleidungstags für ein Outfit, weil die Tags der Karte den Körper bereits abdecken, und den ganzen Look für eine Verwandlung, deren Tags die der Karte ersetzen. Vorhandene Tags, die nicht aus dem Text des Eintrags stammen, etwa ein LoRA-Auslöser, bleiben am Anfang. **Negative tags** bleiben unverändert.
 
-Er nutzt dieselbe Verbindung wie der Zauberstab der Karte (siehe [Ein Kartenfeld mit dem Zauberstab schreiben](creating-and-editing-characters.md#write-a-card-field-with-the-wand)) und ändert nur deine ungespeicherte Arbeitskopie. Wenn du während des Durchlaufs diese Felder bearbeitest oder die Karte wechselst, überschreibt das verspätete Ergebnis deine Arbeit nicht.
+Er nutzt dieselbe Verbindung wie der Zauberstab der Karte (siehe [Ein Kartenfeld mit dem Zauberstab schreiben](creating-and-editing-characters.md#write-a-card-field-with-the-wand)) und ändert nur deine ungespeicherte Arbeitskopie. Willst du den früheren Stand des Eintrags zurück, klick auf **Undo** (Rückgängig) in der Meldung, die erscheint, wenn er fertig ist. Wenn du während des Durchlaufs diese Felder bearbeitest oder die Karte wechselst, überschreibt das verspätete Ergebnis deine Arbeit nicht.
 
 <a id="generate-a-picture-of-an-item"></a>
 
 ## Ein Bild eines Eintrags generieren
 
-Klick unter **Bilder** eines Eintrags auf **Mit KI generieren**. Der Avatar-Generator öffnet sich und ist darauf eingestellt, den Charakter von Kopf bis Fuß zu zeichnen, damit das ganze Outfit zu sehen ist. Sein Prompt wird so ausgefüllt, wie ihn ein Chat mit nur diesem Eintrag senden würde: **Aussehen** mit dem Outfit dahinter oder nur die Verwandlung; als Bild-Tags mit ihren negativen Tags, wenn die Karte sie verwendet. Der Avatar und der [Charakterbogen](sprites.md#character-sheet) der Karte werden als Referenz für die Ähnlichkeit angeboten. Klick auf **Add to Pictures**, um das Ergebnis zu den Bildern des Eintrags hinzuzufügen. Dort kannst du eine Bildunterschrift ergänzen oder **Avatar beim Tragen** ankreuzen.
+Klick unter **Bilder** eines Eintrags auf **Mit KI generieren**. Der Avatar-Generator öffnet sich und ist darauf eingestellt, den Charakter von Kopf bis Fuß zu zeichnen, damit das ganze Outfit zu sehen ist. Sein Prompt wird so ausgefüllt, wie ihn ein Chat senden würde, der nur diesen Eintrag trägt: **Aussehen** mit dem Outfit danach oder nur die Verwandlung, als Bild-Tags, wenn die Karte sie verwendet, samt negativen Tags. Der Avatar und der [Charakterbogen](sprites.md#character-sheet) der Karte werden als Referenz für die Ähnlichkeit angeboten. Klick auf **Add to pictures** (zu den Bildern hinzufügen), um das Ergebnis zu den Bildern des Eintrags hinzuzufügen. Dort kannst du eine Bildunterschrift ergänzen oder **Avatar while worn** (Avatar beim Tragen) ankreuzen.
 
 ## Ein Bild beim Tragen als Avatar verwenden
 
@@ -108,10 +108,10 @@ Tags, die keine Schlüsselwörter sind, kennzeichnen Einträge nur für dich und
 
 ## Eine Garderobe importieren oder exportieren
 
-Öffne das Menü **⋯** neben der Überschrift **Garderobe**.
+Klick in der **Garderobe** auf **Import / Export** (Importieren / Exportieren), um **Import / Export wardrobe** (Garderobe importieren / exportieren) zu öffnen.
 
-- **JSON exportieren** lädt die Outfits und Verwandlungen der Karte als eine JSON-Datei herunter. **JSON mit N Bildern exportieren** (N ist die Anzahl der Bilder) legt auch die Referenz- und Avatarbilder in die Datei, was sie größer macht.
-- **JSON-Datei importieren…** lädt Einträge aus einem Marinara-Garderobenexport, einer Slurp-Garderobe, einer Charakterkarten-JSON-Datei oder einer Liste von Outfits. **JSON einfügen…** übernimmt denselben Text aus deiner Zwischenablage. In beiden Fällen öffnet sich direkt im Abschnitt **Garderobe** eine Liste: Hak die gewünschten Einträge an und füg sie hinzu.
+- **Export JSON** (JSON exportieren) lädt die Outfits und Verwandlungen der Karte als eine JSON-Datei herunter. Kreuze **Include N pictures** (N Bilder einschließen) an (N steht für die Anzahl der Bilder), um die Referenz- und Avatarbilder in die Datei aufzunehmen. Dadurch wird sie größer.
+- **Import JSON** (JSON importieren) lädt Einträge aus einem Marinara-Garderobenexport, einer Slurp-Garderobe, einer Charakterkarten-JSON-Datei oder einer Liste von Outfits. Zieh Dateien auf das Feld oder füge JSON ein und klick dann auf **Preview items** (Einträge in der Vorschau ansehen). Kreuze die gewünschten Einträge an und klick auf **Import N items** (N Einträge importieren). Schalte **Replace current wardrobe** (aktuelle Garderobe ersetzen) ein, um deine Einträge zu ersetzen, statt die neuen dahinter anzufügen.
 
 Einträge über der Grenze von 100 werden ausgelassen. Klick auf **Speichern**, um die importierten Einträge zu behalten.
 
@@ -123,12 +123,12 @@ Dieser Abschnitt erklärt, wie die einzelnen Teile von Marinara einen getragenen
 
 In einem Chat, in dem etwas getragen wird, endet der Prompt nach dem Chatverlauf mit einem kurzen Hinweis `<current_wardrobe>`. Er nennt für die Charaktere und die Persona jede getragene Verwandlung und jedes Outfit in einer kurzen Zeile mit der Kurzbeschreibung oder, falls keine vorhanden ist, dem Anfang der Prosa (etwa `Raven has taken the "Possessed" form: white hair, red glowing eyes, horns, dark aura.`). Er erklärt, dass eine Gestalt das Aussehen des Charakters ändert und ein Outfit die darin beschriebene Kleidung ersetzt. Die vollständige Beschreibung bleibt im Aussehen. Als Nächstes folgen die durch Schlüsselwort-Tags erwähnten Einträge. Ein Chat, in dem nichts getragen wird und kein Schlüsselwort passt, erhält den Hinweis nicht.
 
-Um den Hinweis in Roleplay an eine andere Stelle zu setzen, füge deinem [Preset](../prompts/presets.md) einen Marker **Current Wardrobe** (aktuelle Garderobe) hinzu und zieh ihn dorthin. Blende den Marker aus, um den Hinweis wegzulassen. Presets können das Outfit mit `{{outfit}}` und `{{personaOutfit}}` auch einzeln platzieren. Sie sind leer, wenn nichts getragen wird. Das Aussehen enthält das Outfit bereits, daher brauchen die meisten Presets beide nicht.
+Um den Hinweis in Roleplay an eine andere Stelle zu setzen, füge deinem [Preset](../prompts/presets.md) einen Marker **Current wardrobe** (aktuelle Garderobe) hinzu und zieh ihn dorthin. Blende den Marker aus, um den Hinweis wegzulassen. Presets können das Outfit mit `{{outfit}}` und `{{personaOutfit}}` auch einzeln platzieren. Sie sind leer, wenn nichts getragen wird. Das Aussehen enthält das Outfit bereits, daher brauchen die meisten Presets beide nicht.
 
 ### Bild-Prompts
 
-- Nutzt die Karte **Bild-Tags**, folgen die angehakten Tags eines Outfits darauf. Ohne angehakte Tags wird stattdessen seine Prosa ergänzt. Die Einträge unter **Negative Tags** werden denen der Karte hinzugefügt.
-- Die angehakten Tags und negativen Tags einer Verwandlung ersetzen die der Karte. Ohne sie verwenden Bild-Prompts die Prosa der Verwandlung, nie die Tags der Karte. Eine Verwandlung ohne Prosa und ohne angehakte Tags behält die Tags der Karte bei.
+- Verwendet die Karte **Bild-Tags**, folgen die angekreuzten Tags eines Outfits danach. Ohne angekreuzte Tags wird stattdessen seine Prosa ergänzt. Seine **Negative tags** werden denen der Karte hinzugefügt.
+- Die angekreuzten Tags und negativen Tags einer Verwandlung ersetzen die der Karte. Ohne sie verwenden Bild-Prompts die Prosa der Verwandlung, nie die Tags der Karte. Eine Verwandlung ohne Prosa und ohne angekreuzte Tags behält die Tags der Karte bei.
 - Die Szenenbeschreibung, einschließlich der Outfit-Zeile des Character Trackers, hat weiterhin Vorrang vor der Garderobe.
 
 ### Sprites
@@ -152,17 +152,17 @@ Bei eingeschaltetem **Avatar-Referenzen senden** senden Illustrator, Selfies und
 
 - Für Illustrator richten sie sich nach **Referenzbilder senden an**, damit auch sein Prompt-Schreiber sie sehen kann. Siehe [Illustrator](../media/illustrator-agent.md). Selfies senden sie immer wie den Avatar an das Bildmodell.
 - Das eigene Bild jedes Charakters wird zuerst gesendet. Outfit-Bilder nutzen die verbleibenden Referenzplätze.
-- Ein Bilddienst, der das Bild aus seiner ersten Referenz erstellt, etwa Stability AI, bekommt nur das erste Referenzbild einer Verwandlung.
+- Ein Bilddienst, der das Bild aus seiner ersten Referenz erstellt, etwa Arli AI, bekommt nur das erste Referenzbild einer Verwandlung.
 - Ein Clip, dessen erstes Bild der Avatar ist, sendet keine Garderobenbilder: Er beginnt mit dem Avatar oder, falls keiner vorhanden ist, mit einem Sprite.
 - Beim Neugenerieren eines Bildes werden dieselben Bilder erneut gesendet, sofern die dabei verwendete Verbindung sie annimmt. Eine Verbindung, die mit ihrer ersten Referenz beginnt, erhält nur die Verwandlungsbilder.
 - Exportierte Karten enthalten die Bilder.
 - Kreuze bei NovelAI V5 unter einem Outfit-Bild **Nur das Outfit** an, wenn jemand anderes die Kleidung darauf trägt: NovelAI übernimmt dann die Kleidung, nicht das Gesicht dieser Person. Siehe [Bildanbieter](../media/image-providers.md).
 
-Ist **Avatar-Referenzen senden** aus, werden keine Garderobenbilder gesendet. Ein Charakterbogen mit eingeschaltetem **Use as reference for illustrations** (als Referenz für Illustrationen verwenden) geht weiterhin an Illustrationen und Selfies, außer solange eine Verwandlung mit Referenzbild getragen wird, denn der Bogen würde das falsche Aussehen zeigen.
+Bei ausgeschaltetem **Avatar-Referenzen senden** werden keine Garderobenbilder gesendet. Ein Charakterbogen mit eingeschaltetem **Use as reference for illustrations** (als Referenz für Illustrationen verwenden) geht weiterhin an Illustrationen und Selfies, außer solange eine Verwandlung mit Referenzbild getragen wird, denn der Bogen würde das falsche Aussehen zeigen.
 
 ## Verwandte Anleitungen
 
-- [Charaktere anlegen und bearbeiten](creating-and-editing-characters.md)
+- [Charaktere erstellen und bearbeiten](creating-and-editing-characters.md)
 - [Personas](personas.md)
 - [Charakter-Sprites](sprites.md)
 - [Chat-Einstellungen](../chats/chat-settings.md)

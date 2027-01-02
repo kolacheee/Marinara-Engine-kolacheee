@@ -8,7 +8,7 @@
 
 - **CSS**は、色、フォント、枠線、余白を制御します。
 - **カードCSS**は、カードに埋め込むCSSです。そのカードのメッセージにテーマを適用します。
-- **カードのテーマ**は、カードCSSをオンにするチャットごとのコントロールです。**Chat settings → Characters**(チャット設定 → キャラクター)にあります(Gameでは**Party**(パーティー))。
+- **Card theming**(カードテーマ)は、カードCSSをオンにするチャットごとのコントロールです。**Chat settings → Characters**(チャット設定 → キャラクター)にあります(Gameでは**Party**(パーティー))。
 - **セレクター**は、CSSルールのうち、どの要素にスタイルを当てるかを選ぶ部分です。2つのセレクターの間の空白は「内側にある」ことを表すので、`.a .b`は`.a`の内側にある`.b`に一致します。
 - **レイアウト**は、メッセージの並べ方です。Conversationには、行形式の**Linear**と**Bubbles**があります。
 
@@ -37,15 +37,15 @@
 
 まずカードにCSSを追加し、次にチャットでオンにします。
 
-1. Character Editor(キャラクターエディター)でキャラクターを開き、**Creator notes**を探します。ペルソナにも、Persona Editor(ペルソナエディター)に同じ欄があります。
+1. Character editor(キャラクターエディター)でキャラクターを開き、**Creator notes**を探します。ペルソナにも、Persona editor(ペルソナエディター)に同じ欄があります。
 2. 出発点のブロックを**Creator notes**に貼り付け、カードを保存します。
 3. そのキャラクターとのチャットを開きます。
 4. **Chat settings**(チャット設定)を開き、**Characters**を開きます(Gameでは**Party**)。
-5. **カードのテーマ**の下で**Exclusive**か**Chat**を選びます。初期状態は**Disabled**です。
+5. **Card theming**の下で**Exclusive**か**Chat**を選びます。初期状態は**Disabled**です。
 
 キャラクターのメッセージがすぐに変わります。
 
-うまくいかなかった場合:**Disabled**、**Exclusive**、**Chat**のボタンが現れるのは、チャットで有効なキャラクターの**Creator notes**にCSSが入っているときだけです。ペルソナのCSSだけではボタンは現れません。ペルソナのCSSだけでは表示されないため、ペルソナのテーマにも、`<style>`ブロックを持つキャラクターがチャットに1人必要です。`<style>`ブロックが保存されているか確かめてください。Roleplayチャットでは、**本文中のキャラクター名に色を付ける**は**キャラクター**の**キャラクターを追加**の下にあります。
+うまくいかなかった場合: **Disabled**、**Exclusive**、**Chat**のボタンが現れるのは、チャットで有効なキャラクターの**Creator notes**にCSSが入っているときだけです。ペルソナのCSSだけではボタンは現れません。そのため、ペルソナのテーマを効かせるにも、チャット内の1人のキャラクターが`<style>`ブロックを持っている必要があります。`<style>`ブロックが保存されているか確かめてください。
 
 どのレイアウトでも、名前がピンクに光り、本文が淡いピンクになります。バブルのルールは、紫のグラデーションとピンクの枠線を加えます。`.mari-message-bubble`は**Bubbles**レイアウトとroleplayにしか存在しないため、Conversationのデフォルトの**Linear**レイアウトでは、バブルのルールは何も起こしません。
 
@@ -57,7 +57,7 @@
 }
 ```
 
-## カードのテーマの仕組み
+## Card themingの仕組み
 
 **Creator notes**にCSSを持つキャラクターが有効なとき、Marinaraはすべての`<style>`ブロックを読み込み、危険な記述を取り除き([スタイルを当てられないもの](#what-you-cannot-style)を参照)、CSSがチャットにしか届かないようにスコープを付け、そのセレクターがアプリ自身のメッセージスタイルを上書きするように挿入します。
 
@@ -120,7 +120,7 @@ MarinaraはCSSを書き換えて、チャットにしか届かないようにし
 </style>
 ```
 
-Game Modeは基本的な対応にとどまります。**Chat**モードでは、カードCSSがゲーム画面全体に届くので、`[data-card-css]`でゲーム領域にテーマを適用できます。Gameは独自のレイアウトを使い、メッセージバブルがないため、領域の背景など、広い範囲を対象にしてください。ゲームのナレーションをキャラクターごとに(**Exclusive**で)装飾する機能は、まだありません。
+Game modeは基本的な対応にとどまります。**Chat**モードでは、カードCSSがゲーム画面全体に届くので、`[data-card-css]`でゲーム領域にテーマを適用できます。Gameは独自のレイアウトを使い、メッセージバブルがないため、領域の背景など、広い範囲を対象にしてください。ゲームのナレーションをキャラクターごとに(**Exclusive**で)装飾する機能は、まだありません。
 
 ## スタイルを当てられるもの
 
@@ -140,7 +140,7 @@ RoleplayとConversationは同じ構造を共有しています。下に挙げる
 | `[data-card-css] p`, `[data-card-css] span` | 本文の中の段落と、インラインのspan。 |
 | `[data-grouped]` | 同じキャラクターからの続きのメッセージ。Conversationのみ。グループの最初のメッセージには`[data-card-css]:not([data-grouped])`を使います。 |
 
-レイアウトを変えるには、**設定 → Conversation → 会話のレイアウト → チャットのレイアウト**を開きます。**Linear**には吹き出しがないため、`.mari-message-content`(文章)と`[data-card-css]`(行)にスタイルを付けます。
+レイアウトを変えるには、**Settings → Appearance → Conversation presentation → Chat layout**(設定 → 外観 → Conversationの表示 → チャットのレイアウト)を開きます。**Linear**にはバブルがないため、`.mari-message-content`(本文)と`[data-card-css]`(行)にスタイルを当てます。
 
 バブルにスタイルを当てた例です。
 
@@ -162,7 +162,7 @@ RoleplayとConversationは同じ構造を共有しています。下に挙げる
 
 ### 入力中インジケーター
 
-Conversationの**Linear**レイアウトでは、キャラクターが書いている間、「(name) is typing...」の行が表示されます。
+Conversationの**Linear**レイアウトでは、キャラクターが書いている間、「(name) is typing…」の行が表示されます。
 
 | セレクター | 対象 |
 | --- | --- |
@@ -196,7 +196,7 @@ Conversationの**Linear**レイアウトでは、キャラクターが書いて�
 }
 ```
 
-### About Meプロフィールポップアウト(Conversationのみ)
+### About meプロフィールポップアウト(Conversationのみ)
 
 Conversationモードでアバターをクリックすると、「about me」を載せたプロフィールのポップアウトが開きます。キャラクターカードもペルソナも、自分のポップアウトにテーマを適用できます。このポップアウトはroleplayやgameには存在しないため、ほかのモード向けのCSSも一緒に配布する場合は、これらのルールを`@chat-mode conversation`で囲んでください。
 
@@ -209,9 +209,9 @@ Conversationモードでアバターをクリックすると、「about me」を
 | `[data-card-css] .mari-about-me-avatar` | 拡大表示したアバターのラッパー。円形の部分には`... > div`を使います。 |
 | `[data-card-css] .mari-about-me-status` | 在席状態を示す点(キャラクターのみ)。 |
 | `[data-card-css] .mari-about-me-name` | 表示名の見出し。 |
-| `[data-card-css] .mari-about-me-handle` | 補助的な@nameの行。Conversationの表示名が異なるときに表示されます。 |
+| `[data-card-css] .mari-about-me-handle` | 補助的な@nameの行。Convoの表示名が異なるときに表示されます。 |
 | `[data-card-css] .mari-about-me-presence` | 状態やアクティビティーの行(キャラクターのみ)。 |
-| `[data-card-css] .mari-about-me-box` | About Meを囲むボックス。 |
+| `[data-card-css] .mari-about-me-box` | About meを囲むボックス。 |
 | `[data-card-css] .mari-about-me-label` | 「ABOUT ME」のキャプション。 |
 | `[data-card-css] .mari-about-me-badge` | DefaultまたはChat-specificのピル。 |
 | `[data-card-css] .mari-about-me-text` | about meの本文。 |
@@ -246,7 +246,7 @@ Conversationモードでアバターをクリックすると、「about me」を
 | `:has()`セレクター | チャットの外側にある要素を調べられるためです。 |
 | 入れ子のルール、ルールの中の`@scope`、`@scope`の直下に書いた宣言、`~`や`+`で始まるセレクター | 取り除かれるので、カードCSSがスコープの外に届くことはありません。通常のセレクターで書いてください。 |
 | `@media`、`@supports`、`@container`の条件で、引用符の外にある角括弧、波括弧、セミコロン | ブロック全体が取り除かれます。たとえば`@supports selector([data-grouped])`がそうです。丸括弧は使えます。 |
-| `content:`の中のHTML | 装飾的な文字は使えますが、`<`と`>`は取り除かれ、文字数は200文字までに制限されます。`attr()`と`counter()`は使えます。 |
+| `content:`の中のHTML | 装飾的な文字は使えますが、`<`は取り除かれ、文字数は200文字までに制限されます。`attr()`と`counter()`は使えます。 |
 | `position: fixed`と、値を直接書いていない`position` | `fixed`は`absolute`に書き換えられるので、全画面のオーバーレイは作れません。変数、関数、`inherit`のようなキーワードは`static`に書き換えられます。`static`、`relative`、`absolute`、`sticky`のいずれかを書いてください。 |
 | `!important` | 取り除かれるので、カードCSSでアプリのスタイルを強制的に上書きすることはできません。 |
 | アプリのテーマトークン | `--primary`や`--background`などのトークンは取り除かれるので、カードCSSでアプリのUIの色を変更することはできません。 |
@@ -266,13 +266,13 @@ Conversationモードでアバターをクリックすると、「about me」を
 
 1. バブルには`[data-card-css]`ではなく`.mari-message-bubble`でスタイルを当てます。行は横幅いっぱいなので、行に背景を付けてもほとんど見えません。
 2. 色は`rgba()`で指定すると、明るいテーマでも暗いテーマでもなじみます。
-3. アニメーションは控えめにします。性能の低いデバイスでは、重い`animation`より`transition`を選びます。`box-shadow`は毎フレーム再描画されるので、アニメーションさせるのは`box-shadow`ではなく`opacity`にします。
+3. アニメーションは控えめにします。性能の低いデバイスでは、重い`animation`より`transition`を選びます。`box-shadow`は毎フレーム再描画されるので、代わりに`opacity`をアニメーションさせます。
 4. スマートフォン向けには`@media (max-width: 768px)`を使います。
 5. ユーティリティークラスに頼らないでください。安定しているのは、ドキュメントに載っている`mari-*`のフックだけです。
 
 ## 実例: Eldritch Grimoire
 
-この例は、すべてのモードで主なフックを一通り使っています。光る名前、テーマに合わせたセリフ体の文章、輪で囲んだアバター、隅にルーンがある動くロールプレイの吹き出し、Conversationの吹き出し、不気味な入力中の表示、ゲーム画面。それを**作成者のメモ**に貼り付け、**チャット設定 → キャラクター**(Gameでは**パーティー**)でカードのテーマのモードを選びます。ゲーム画面には**Chat**を設定します。色、`content`の文字、フォントを差し替えれば、自分だけのカードになります。
+この例は、すべてのモードで主なフックを一通り使っています。光る名前、テーマに合わせたセリフ体の本文、リングを付けたアバター、角にルーンを配したアニメーション付きのroleplayバブル、Conversationのバブル、不気味な入力中インジケーター、ゲーム画面です。**Creator notes**に貼り付けてから、**Chat settings → Characters**(チャット設定 → キャラクター)でCard themingのモードを選びます(Gameでは**Party**)。ゲーム画面には**Chat**を設定します。色、`content`の文字、フォントを差し替えれば、自分だけのカードになります。
 
 ```html
 <style>
@@ -426,5 +426,5 @@ Output a single <style> block I can paste into Creator Notes.
 ## 関連ガイド
 
 - [外観の設定](appearance-settings.md)
-- [カスタムCSSテーマ](custom-css-themes.md)
+- [カスタムCSSテーマ(Theme library)](custom-css-themes.md)
 - [キャラクターの作成と編集](../characters/creating-and-editing-characters.md)

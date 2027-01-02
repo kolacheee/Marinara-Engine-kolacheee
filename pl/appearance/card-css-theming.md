@@ -8,7 +8,7 @@ Pojęcia używane w tym przewodniku:
 
 - **CSS** decyduje o kolorach, krojach pisma, obramowaniach i odstępach.
 - **CSS karty** to kod CSS wpisany w kartę. Nadaje styl wiadomościom tej karty.
-- **Motywy kart** to ustawienie czatu, które włącza CSS karty. Znajdziesz je w **Ustawienia czatu → Characters** (ustawienia czatu, postacie), a w trybie Game w **Party** (drużyna).
+- **Card theming** (stylowanie kart) to ustawienie czatu, które włącza CSS karty. Znajdziesz je w **Chat settings → Characters** (ustawienia czatu, postacie), a w trybie Game w **Party** (drużyna).
 - **Selektor** to ta część reguły CSS, która wybiera elementy do ostylowania. Spacja między dwoma selektorami oznacza "wewnątrz", więc `.a .b` pasuje do elementu `.b` wewnątrz `.a`.
 - **Układ** to sposób rozmieszczenia wiadomości. Tryb Conversation ma układ wierszowy **Linear** oraz układ **Bubbles**.
 
@@ -37,15 +37,15 @@ Oto blok na początek, do wklejenia w kroku 2:
 
 Najpierw dodajesz CSS do karty, a potem włączasz go na czacie.
 
-1. Otwórz postać w edytorze postaci (Character Editor) i znajdź pole **Creator notes**. Persony mają to samo pole w edytorze persony (Persona Editor).
+1. Otwórz postać w edytorze postaci (Character editor) i znajdź pole **Creator notes**. Persony mają to samo pole w edytorze persony (Persona editor).
 2. Wklej blok startowy w pole **Creator notes** i zapisz kartę.
 3. Otwórz czat z tą postacią.
-4. Otwórz **Ustawienia czatu**, a potem **Characters** (w trybie Game **Party**).
-5. W sekcji **Motywy kart** wybierz **Exclusive** albo **Chat**. Na starcie ustawienie to **Disabled** (wyłączone).
+4. Otwórz **Chat settings**, a potem **Characters** (w trybie Game **Party**).
+5. W sekcji **Card theming** wybierz **Exclusive** albo **Chat**. Na starcie ustawienie to **Disabled** (wyłączone).
 
 Wiadomości postaci od razu zmieniają wygląd.
 
-Jeśli to nie zadziałało: przyciski **Disabled**, **Exclusive** i **Chat** pojawiają się tylko wtedy, gdy aktywna postać w czacie ma kod CSS w polu **Creator notes**. Sam CSS persony ich nie wywoła, więc motyw persony też wymaga w czacie jednej postaci z blokiem `<style>`. Sprawdź, czy twój blok `<style>` się zapisał. W czatach Roleplay przełącznik **Koloruj imiona postaci w tekście** znajduje się w **Characters**, pod **Dodaj postać**.
+Jeśli to nie zadziałało: przyciski **Disabled**, **Exclusive** i **Chat** pojawiają się tylko wtedy, gdy aktywna postać w czacie ma kod CSS w polu **Creator notes**. Sam CSS persony ich nie wywoła, więc motyw persony też wymaga w czacie jednej postaci z blokiem `<style>`. Sprawdź, czy twój blok `<style>` się zapisał.
 
 Nazwa świeci na różowo, a tekst robi się delikatnie różowy w każdym układzie. Reguła dla dymka dodaje fioletowy gradient z różowym obramowaniem. `.mari-message-bubble` istnieje tylko w układzie **Bubbles** i w trybie Roleplay, więc w domyślnym układzie **Linear** trybu Conversation reguła dla dymka nic nie zmienia.
 
@@ -57,11 +57,11 @@ Do testu, którego nie da się przeoczyć, użyj tej reguły. Obejmuje tekst wia
 }
 ```
 
-## Jak działa ustawienie Motywy kart
+## Jak działa Card theming
 
 Gdy aktywna jest postać z kodem CSS w polu **Creator notes**, Marinara odczytuje każdy blok `<style>`, usuwa wszystko, co niebezpieczne (zobacz [Czego nie da się ostylować](#what-you-cannot-style)), ogranicza zakres CSS tak, żeby sięgał tylko do czatu, i wstawia go tak, żeby jego selektory miały pierwszeństwo przed własnymi stylami wiadomości w aplikacji.
 
-Sposób zastosowania wybierasz osobno dla każdego czatu w **Ustawienia czatu → Characters** (w trybie Game **Party**).
+Sposób zastosowania wybierasz osobno dla każdego czatu w **Chat settings → Characters** (w trybie Game **Party**).
 
 | Tryb | Co robi |
 | --- | --- |
@@ -120,7 +120,7 @@ Zamknij reguły w `@chat-mode roleplay`, `@chat-mode conversation` albo `@chat-m
 </style>
 ```
 
-Tryb Game Mode ma wsparcie podstawowe. W trybie **Chat** CSS karty sięga całej powierzchni gry, więc `[data-card-css]` nadaje styl obszarowi gry. Gra ma własny układ i nie ma dymków wiadomości, więc stylizuj duże obszary, na przykład tło gry. Stylowanie narracji w grze osobno dla każdej postaci (tryb **Exclusive**) nie jest jeszcze dostępne.
+Tryb Game mode ma wsparcie podstawowe. W trybie **Chat** CSS karty sięga całej powierzchni gry, więc `[data-card-css]` nadaje styl obszarowi gry. Gra ma własny układ i nie ma dymków wiadomości, więc stylizuj duże obszary, na przykład tło gry. Stylowanie narracji w grze osobno dla każdej postaci (tryb **Exclusive**) nie jest jeszcze dostępne.
 
 ## Co da się ostylować
 
@@ -140,7 +140,7 @@ Tryby Roleplay i Conversation mają tę samą strukturę. Trzymaj się klas `mar
 | `[data-card-css] p`, `[data-card-css] span` | Akapity i elementy span w tekście. |
 | `[data-grouped]` | Kolejne wiadomości tej samej postaci. Tylko w trybie Conversation. Do pierwszej wiadomości w grupie użyj `[data-card-css]:not([data-grouped])`. |
 
-Żeby zmienić układ, otwórz **Ustawienia → Conversation → Układ Conversation → Układ czatu**. W układzie **Linear** styluj `.mari-message-content` (tekst) i `[data-card-css]` (wiersz), bo nie ma dymka.
+Żeby zmienić układ, otwórz **Settings → Appearance → Conversation presentation → Chat layout** (ustawienia, wygląd, prezentacja trybu Conversation, układ czatu). W układzie **Linear** styluj `.mari-message-content` (tekst) i `[data-card-css]` (wiersz), bo nie ma tam dymka.
 
 Ostylowany dymek:
 
@@ -162,7 +162,7 @@ Ostylowany dymek:
 
 ### Wskaźnik pisania
 
-W układzie **Linear** trybu Conversation wiersz "(name) is typing..." jest widoczny, gdy postać pisze.
+W układzie **Linear** trybu Conversation wiersz "(name) is typing…" jest widoczny, gdy postać pisze.
 
 | Selektor | Co obejmuje |
 | --- | --- |
@@ -196,7 +196,7 @@ Awatar jest domyślnie kółkiem. Przykład obejmuje klikalny przycisk awatara. 
 }
 ```
 
-### Panel profilu About Me (tylko tryb Conversation)
+### Panel profilu About me (tylko tryb Conversation)
 
 W trybie Conversation kliknięcie awatara otwiera panel podręczny profilu z sekcją "about me". Karty postaci i persony mogą ostylować własny panel. Nie istnieje on w trybach Roleplay ani Game, więc zamknij te reguły w `@chat-mode conversation`, jeśli karta obsługuje też inne tryby.
 
@@ -209,9 +209,9 @@ Karta panelu jest elementem wyznaczającym zakres. Obejmij ją zapisem `[data-ca
 | `[data-card-css] .mari-about-me-avatar` | Element obejmujący powiększony awatar. Do kółka użyj `... > div`. |
 | `[data-card-css] .mari-about-me-status` | Kropka statusu obecności (tylko postacie). |
 | `[data-card-css] .mari-about-me-name` | Nagłówek z wyświetlaną nazwą. |
-| `[data-card-css] .mari-about-me-handle` | Dodatkowa linia z @nazwą, widoczna, gdy nazwa wyświetlana w trybie Conversation jest inna. |
+| `[data-card-css] .mari-about-me-handle` | Dodatkowa linia z @nazwą, widoczna, gdy nazwa wyświetlana w trybie Convo jest inna. |
 | `[data-card-css] .mari-about-me-presence` | Linia statusu lub aktywności (tylko postacie). |
-| `[data-card-css] .mari-about-me-box` | Ramka z treścią About Me. |
+| `[data-card-css] .mari-about-me-box` | Ramka z treścią About me. |
 | `[data-card-css] .mari-about-me-label` | Podpis "ABOUT ME". |
 | `[data-card-css] .mari-about-me-badge` | Plakietka Default lub Chat-specific. |
 | `[data-card-css] .mari-about-me-text` | Treść sekcji about me. |
@@ -246,7 +246,7 @@ Filtr oczyszczający usuwa te rzeczy ze względów bezpieczeństwa.
 | selektory `:has()` | Mogłyby sprawdzać elementy spoza czatu. |
 | Zagnieżdżone reguły, `@scope` wewnątrz reguły, deklaracje umieszczone bezpośrednio w `@scope` oraz selektory zaczynające się od `~` lub `+` | Usuwane, żeby CSS karty nie mógł sięgnąć poza swój zakres. Pisz zwykłe selektory. |
 | Nawiasy kwadratowe, nawiasy klamrowe lub średnik w warunku `@media`, `@supports` lub `@container`, poza cudzysłowem | Usuwany jest cały blok, na przykład przy `@supports selector([data-grouped])`. Nawiasy okrągłe są dozwolone. |
-| HTML w `content:` | Tekst ozdobny jest dozwolony, ale znaki `<` i `>` są usuwane, a długość tekstu ograniczona do 200 znaków. Zapisy `attr()` i `counter()` są dozwolone. |
+| HTML w `content:` | Tekst ozdobny jest dozwolony, ale znak `<` jest usuwany, a długość tekstu ograniczona do 200 znaków. Zapisy `attr()` i `counter()` są dozwolone. |
 | `position: fixed` lub `position` z wartością, która nie jest podana wprost | Wartość `fixed` jest zamieniana na `absolute`, więc nie da się przykryć całego ekranu. Zmienne, funkcje i słowa kluczowe, takie jak `inherit`, są zamieniane na `static`. Wpisz `static`, `relative`, `absolute` lub `sticky`. |
 | `!important` | Usuwane, więc CSS karty nie może na siłę nadpisać stylów aplikacji. |
 | Tokeny motywu aplikacji | Tokeny takie jak `--primary` czy `--background` są usuwane, więc CSS karty nie może zmienić kolorów interfejsu aplikacji. |
@@ -272,7 +272,7 @@ Własny krój pisma osadź jako identyfikator `data:` w kodowaniu base64 albo u�
 
 ## Przykład popisowy: Eldritch Grimoire
 
-Ten przykład sięga po główne punkty zaczepienia w każdym trybie: świecące nazwy, klimatyczny tekst szeryfowy, awatar z obwódką, animowany dymek w trybie Roleplay z runą w rogu, dymek w trybie Conversation, niepokojący wskaźnik pisania i powierzchnię gry. Wklej go w pole **Creator notes**, a potem wybierz tryb Motywy kart w **Ustawienia czatu → Characters** (w trybie Game **Party**). Dla powierzchni gry ustaw **Chat**. Podmień kolory, znak w `content` i kroje pisma, żeby karta stała się twoja.
+Ten przykład sięga po główne punkty zaczepienia w każdym trybie: świecące nazwy, klimatyczny tekst szeryfowy, awatar z obwódką, animowany dymek w trybie Roleplay z runą w rogu, dymek w trybie Conversation, niepokojący wskaźnik pisania i powierzchnię gry. Wklej go w pole **Creator notes**, a potem wybierz tryb Card theming w **Chat settings → Characters** (w trybie Game **Party**). Dla powierzchni gry ustaw **Chat**. Podmień kolory, znak w `content` i kroje pisma, żeby karta stała się twoja.
 
 ```html
 <style>
@@ -426,5 +426,5 @@ Output a single <style> block I can paste into Creator Notes.
 ## Powiązane przewodniki
 
 - [Ustawienia wyglądu](appearance-settings.md)
-- [Własne motywy CSS](custom-css-themes.md)
+- [Własne motywy CSS (Theme library)](custom-css-themes.md)
 - [Tworzenie i edycja postaci](../characters/creating-and-editing-characters.md)

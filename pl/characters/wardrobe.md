@@ -4,7 +4,7 @@ Garderoba przechowuje warianty wyglądu, które możesz zastosować w czacie do 
 
 Są dwa rodzaje elementów:
 
-- **Strój** uzupełnia pole Wygląd. W czatach, w których postać go nosi, AI czyta Wygląd, a po nim `Outfit (name): …`.
+- **Strój** uzupełnia Wygląd. W czatach, w których jest noszony, AI czyta Wygląd, a po nim `Outfit (name): …`.
 - **Przemiana** zastępuje Wygląd, na przykład formą wilkołaka, wzmocnioną postacią lub przebraniem. AI czyta `Form (name): …` zamiast Wyglądu, a domyślny strój również zostaje zdjęty. Strój wybrany w czacie nadal można nosić razem z przemianą.
 
 Możesz używać elementu, który nie ma tekstu. AI czyta zamiast niego opis, a jeśli go nie ma – zaznaczone tagi obrazów, na przykład `Outfit (Pyjamas): striped flannel pyjamas`, lub `Current outfit: name`, gdy nie ma żadnego z nich. Przemiana bez tekstu nie zastępuje Wyglądu: Wygląd karty i domyślny strój pozostają, a za nimi pojawia się wiersz przemiany. Element, który ma tylko nazwę i folder sprite'ów, nadal działa.
@@ -13,11 +13,11 @@ Możesz używać elementu, który nie ma tekstu. AI czyta zamiast niego opis, a 
 
 **Garderoba** znajduje się pod polem **Wygląd**, w sekcji **Wygląd** edytora postaci lub persony. Zobacz [Tworzenie i edycja postaci](creating-and-editing-characters.md).
 
-1. Kliknij **Dodaj strój** albo **Dodaj przemianę**.
-2. Opcjonalnie: kliknij tytuł, na przykład **Strój 1**, i wpisz nazwę, taką jak `Pyjamas`. Nazwy mogą mieć najwyżej 60 znaków.
-3. Opcjonalnie: wpisz jednowierszowy **Opis**, na przykład `white terry bathrobe`, o długości do 120 znaków. Pojawia się pod menu elementu w sekcji **Ustawienia czatu → Garderoba**, a Character Tracker odczytuje go przy wyborze elementu. Narrator widzi go w krótkim przypomnieniu `<current_wardrobe>`, gdy element jest noszony lub gdy przywoła go [tag ze słowem kluczowym](#bring-up-an-item-with-keyword-tags).
+1. Kliknij **Dodaj strój** lub **Dodaj przemianę**.
+2. Opcjonalnie: kliknij tytuł, na przykład **Strój 1**, i wpisz nazwę, taką jak `Pyjamas`. Nazwa może mieć do 60 znaków.
+3. Opcjonalnie: wpisz jednoliniowy **Opis**, na przykład `white terry bathrobe`, do 120 znaków. Pojawia się pod menu elementu w sekcji **Ustawienia czatu → Garderoba**, a Character Tracker odczytuje go przy wyborze elementu. Narrator widzi go w krótkim przypomnieniu `<current_wardrobe>`, gdy element jest noszony lub gdy przywoła go [tag ze słowem kluczowym](#bring-up-an-item-with-keyword-tags).
 4. Opisz wygląd na zakładce **Proza** lub wpisz kilka słów i pozwól różdżce dokończyć. Zobacz [Dokończenie elementu różdżką](#finish-an-item-with-the-wand). W każdej chwili możesz przełączyć między **Strój** a **Przemiana**; **?** obok przełącznika wyjaśnia obie opcje.
-5. Opcjonalnie: otwórz **Tagi obrazów** i dodaj tagi oraz **Tagi negatywne** do promptów obrazów, tak jak w polu Wygląd.
+5. Opcjonalnie: otwórz **Tagi obrazów** i dodaj tagi oraz **Negative tags** (tagi negatywne) do promptów obrazów, tak jak w polu Wygląd.
 6. Opcjonalnie: wybierz folder sprite'ów w sekcji **Sprite'y**, na przykład folder `Pyjamas`. Menu wymienia foldery mimiki i całych postaci; folder twarzy i folder całych postaci o tej samej nazwie to jeden wybór, a folder zawierający tylko jeden rodzaj ma odpowiednie oznaczenie, na przykład `Beach (full-body only)`. Foldery tworzysz w sekcji **Obrazy**, pod **Sprite'y**. Zobacz [Sprite'y postaci](sprites.md#folders-and-selection).
 7. Opcjonalnie: otwórz **Obrazy** i kliknij **Dodaj obraz**, żeby dodać do czterech obrazów wyglądu, każdy z podpisem, lub **Wygeneruj z AI**, żeby narysować nowy. Zobacz [Generowanie obrazu elementu](#generate-a-picture-of-an-item).
 8. Opcjonalnie: w polu **Tagi** wpisz etykiety, takie jak `date, sportswear`, i naciśnij <kbd>Enter</kbd> lub kliknij **Dodaj**. Lista pod polem podpowiada tagi z innych elementów karty. Kliknij tag, żeby stał się słowem kluczowym: podświetli się i pokaże klucz. Zobacz [Przywoływanie elementu tagami ze słowami kluczowymi](#bring-up-an-item-with-keyword-tags).
@@ -71,16 +71,16 @@ Domyślny strój działa jak wybrany strój: AI czyta go po Wyglądzie, a jego t
 
 Różdżka na końcu wiersza **Proza** i **Tagi obrazów** otwartego elementu przepisuje ten element. Nigdy nie tworzy nowego. Utwórz element, wpisz kilka notatek, na przykład nazwę `outfit a for beach` i wiersz tekstu, a następnie kliknij różdżkę.
 
-- Na zakładce **Proza** pisze nazwę, **Opis** i tekst na podstawie dotychczasowej zawartości elementu, używając pól **Opis** i **Wygląd** karty jako odniesienia. Dla stroju różdżka opisuje tylko to, co postać nosi na sobie i przy sobie. Dla przemiany opisuje cały zmieniony wygląd. Nazwę, która wygląda na gotową, na przykład `Beach bikini set`, zostawia, a roboczą zastępuje.
+- Na zakładce **Proza** pisze nazwę, **Opis** i tekst na podstawie dotychczasowej zawartości elementu, używając karty jako odniesienia. Czyta też nazwy i opisy pozostałych elementów, żeby żadnego nie powtórzyć. Dla stroju różdżka opisuje tylko to, co postać nosi na sobie i przy sobie. Dla przemiany opisuje cały zmieniony wygląd. Nazwę, która wygląda na gotową, na przykład `Beach bikini set`, zostawia, a roboczą zastępuje.
 - Na zakładce **Tagi obrazów** pisze tagi elementu: tagi ubrań dla stroju, bo własne tagi karty już opisują ciało, i cały wygląd dla przemiany, której tagi zastępują tagi karty. Istniejące tagi, które nie wynikają z tekstu elementu, na przykład wyzwalacz LoRA, pozostają na początku, a **Negative tags** nie są zmieniane.
 
-Używa tego samego połączenia co różdżka karty (zobacz [Pisanie pola karty różdżką](creating-and-editing-characters.md#write-a-card-field-with-the-wand)) i zmienia tylko niezapisaną kopię roboczą. Jeśli podczas jej działania zmienisz te pola lub przełączysz kartę, spóźniony wynik nie nadpisze twojej pracy.
+Używa tego samego połączenia co różdżka karty (zobacz [Pisanie pola karty różdżką](creating-and-editing-characters.md#write-a-card-field-with-the-wand)) i zmienia tylko niezapisaną kopię roboczą. Aby przywrócić wcześniejszą wersję elementu, kliknij **Undo** (cofnięcie) w komunikacie, który pojawia się, gdy różdżka skończy. Jeśli podczas jej działania zmienisz te pola lub przełączysz kartę, spóźniony wynik nie nadpisze twojej pracy.
 
 <a id="generate-a-picture-of-an-item"></a>
 
 ## Generowanie obrazu elementu
 
-W sekcji **Obrazy** elementu kliknij **Wygeneruj z AI**. Otwiera się generator awatara ustawiony na rysowanie postaci od stóp do głów, więc widać cały strój. Prompt jest wypełniany tak, jak wysłałby go czat używający tylko tego elementu: **Wygląd**, a po nim strój, albo sama przemiana, w postaci tagów obrazów, jeśli karta ich używa, wraz z tagami negatywnymi. Awatar i [arkusz postaci](sprites.md#character-sheet) z karty są proponowane jako odniesienie dla podobieństwa. Kliknij **Add to Pictures** (dodaj do obrazów), żeby dodać wynik do obrazów elementu, gdzie możesz dodać podpis albo zaznaczyć **Awatar podczas noszenia**.
+W sekcji **Obrazy** elementu kliknij **Wygeneruj z AI**. Otwiera się generator awatara ustawiony na rysowanie postaci od stóp do głów, więc widać cały strój. Prompt wypełnia się tak, jak wysłałby go czat używający tylko tego elementu: **Wygląd**, a po nim strój, lub sama przemiana, w postaci tagów obrazów, gdy karta ich używa, wraz z tagami negatywnymi. Awatar i [arkusz postaci](sprites.md#character-sheet) z karty są proponowane jako odniesienie dla podobieństwa. Kliknij **Add to pictures** (dodanie do obrazów), żeby dodać wynik do obrazów elementu, gdzie możesz nadać mu podpis lub zaznaczyć **Avatar while worn** (awatar podczas noszenia).
 
 ## Używanie obrazu jako awatara podczas noszenia
 
@@ -108,10 +108,10 @@ Tagi, które nie są słowami kluczowymi, tylko oznaczają elementy dla ciebie i
 
 ## Importowanie lub eksportowanie garderoby
 
-Otwórz menu **⋯** obok nagłówka **Garderoba**.
+Kliknij **Import / Export** (import i eksport) w sekcji **Garderoba**, żeby otworzyć **Import / Export wardrobe** (import i eksport garderoby).
 
-- **Export JSON** (eksport JSON) pobiera stroje i przemiany karty jako jeden plik JSON. **Eksportuj JSON z N obrazami** (N to liczba obrazów) umieszcza w pliku także obrazy referencyjne i awatary, przez co plik jest większy.
-- **Importuj plik JSON...** wczytuje elementy z eksportu garderoby aplikacji Marinara, garderoby Slurp, pliku JSON karty postaci albo listy strojów. **Wklej JSON...** pobiera ten sam tekst ze schowka. W obu przypadkach lista otwiera się od razu w sekcji **Garderoba**: zaznacz wybrane elementy i je dodaj.
+- **Export JSON** (eksport JSON) pobiera stroje i przemiany karty jako jeden plik JSON. Zaznacz **Include N pictures** (dołączenie N obrazów) (N to liczba obrazów), żeby umieścić w pliku obrazy referencyjne i awatary, co zwiększa jego rozmiar.
+- **Import JSON** (import JSON) wczytuje elementy z eksportu garderoby aplikacji Marinara Engine, garderoby Slurp, pliku JSON karty postaci lub listy strojów. Upuść pliki na pole lub wklej JSON, a następnie kliknij **Preview items** (podgląd elementów). Zaznacz wybrane elementy i kliknij **Import N items** (import N elementów). Włącz **Replace current wardrobe** (zastąpienie bieżącej garderoby), żeby zastąpić elementy zamiast dodawać nowe za nimi.
 
 Elementy przekraczające limit 100 są pomijane. Kliknij **Zapisz**, żeby zachować zaimportowane elementy.
 
@@ -123,12 +123,12 @@ Ta sekcja opisuje, co każda część aplikacji Marinara Engine robi z noszonym 
 
 W czacie, w którym coś jest noszone, prompt kończy się krótką notatką `<current_wardrobe>` po historii czatu. Podaje ona każdą używaną przemianę i strój w jednym krótkim wierszu, z opisem lub początkiem tekstu (na przykład `Raven has taken the "Possessed" form: white hair, red glowing eyes, horns, dark aura.`), dla postaci i persony, oraz wyjaśnia, że forma zmienia wygląd postaci, a strój zastępuje opisane w nim ubranie. Pełny opis pozostaje w polu Wygląd. Dalej są elementy przywołane tagami ze słowami kluczowymi. Czat, w którym nic nie jest noszone i nie pasuje żadne słowo kluczowe, nie otrzymuje notatki.
 
-Żeby umieścić notatkę gdzie indziej w trybie Roleplay, dodaj znacznik **Current Wardrobe** (bieżąca garderoba) do [presetu](../prompts/presets.md) i przeciągnij go w wybrane miejsce. Ukryj znacznik, żeby pominąć notatkę. Presety mogą też umieszczać sam strój przez `{{outfit}}` i `{{personaOutfit}}`. Gdy nic nie jest noszone, są puste. Wygląd zawiera już strój, więc większość presetów nie potrzebuje żadnego z nich.
+Żeby umieścić notatkę gdzie indziej w trybie Roleplay, dodaj znacznik **Current wardrobe** (bieżąca garderoba) do [presetu](../prompts/presets.md) i przeciągnij go w wybrane miejsce. Ukryj znacznik, żeby pominąć notatkę. Presety mogą też umieszczać sam strój przez `{{outfit}}` i `{{personaOutfit}}`. Gdy nic nie jest noszone, są puste. Wygląd zawiera już strój, więc większość presetów nie potrzebuje żadnego z nich.
 
 ### Prompty obrazów
 
-- Gdy karta używa pola **Tagi obrazów**, zaznaczone tagi stroju trafiają po nich. Bez zaznaczonych tagów dodawana jest zamiast nich proza stroju. Jego **Tagi negatywne** są dodawane do tagów karty.
-- Zaznaczone tagi przemiany i jej tagi negatywne zastępują tagi karty. Bez nich prompty obrazów używają prozy przemiany, nigdy tagów karty. Przemiana bez prozy i zaznaczonych tagów zachowuje tagi karty.
+- Gdy karta używa opcji **Tagi obrazów**, zaznaczone tagi stroju trafiają za nimi. Bez zaznaczonych tagów dodawany jest jego tekst. Jego **Negative tags** są dodawane do tagów karty.
+- Zaznaczone tagi i tagi negatywne przemiany zastępują tagi karty. Bez nich prompty obrazów używają tekstu przemiany, nigdy tagów karty. Przemiana bez tekstu i zaznaczonych tagów zachowuje tagi karty.
 - Opis sceny, w tym wiersz stroju agenta Character Tracker, nadal ma pierwszeństwo przed garderobą.
 
 ### Sprite'y
@@ -152,13 +152,13 @@ Przy włączonej opcji **Wysyłaj referencje awatarów** agent Illustrator, self
 
 - Dla agenta Illustrator obowiązuje ustawienie **Obrazy referencyjne trafiają do**, więc jego autor promptów też może je widzieć. Zobacz [Illustrator](../media/illustrator-agent.md). Selfie zawsze wysyłają je do modelu obrazów, tak jak awatar.
 - Własny obraz każdej postaci jest wysyłany jako pierwszy. Obrazy strojów zajmują pozostałe miejsca na referencje.
-- Usługa obrazów, która zaczyna obraz od pierwszej referencji, na przykład Stability AI, otrzymuje tylko pierwszy obraz referencyjny przemiany.
+- Usługa obrazów, która zaczyna obraz od pierwszej referencji, na przykład Arli AI, otrzymuje tylko pierwszy obraz referencyjny przemiany.
 - Klip, którego pierwszą klatką jest awatar, nie wysyła obrazów garderoby: zaczyna od awatara, a gdy go nie ma – od sprite'a.
 - Ponowne generowanie obrazu wysyła te same obrazy jeszcze raz, jeśli przyjmuje je połączenie użyte do ponownego generowania. Połączenie zaczynające od pierwszej referencji otrzymuje tylko obrazy przemiany.
 - Eksportowane karty zawierają obrazy.
 - W NovelAI V5 zaznacz **Tylko strój** pod obrazem stroju, gdy ubrania nosi na nim ktoś inny: NovelAI bierze wtedy ubrania, a nie twarz tej osoby. Zobacz [Dostawcy obrazów](../media/image-providers.md).
 
-Gdy opcja **Wysyłaj referencje awatarów** jest wyłączona, nie są wysyłane żadne obrazy z garderoby. Arkusz postaci z włączoną opcją **Use as reference for illustrations** (użycie jako referencji do ilustracji) nadal trafia do ilustracji i selfie, z wyjątkiem czasu, gdy używana jest przemiana z obrazem referencyjnym, bo arkusz pokazywałby niewłaściwy wygląd.
+Przy wyłączonej opcji **Wysyłaj referencje awatarów** nie są wysyłane żadne obrazy z garderoby. Arkusz postaci z włączoną opcją **Use as reference for illustrations** (użycie jako referencji do ilustracji) nadal trafia do ilustracji i selfie, z wyjątkiem czasu, gdy używana jest przemiana z obrazem referencyjnym, bo arkusz pokazywałby niewłaściwy wygląd.
 
 ## Powiązane przewodniki
 

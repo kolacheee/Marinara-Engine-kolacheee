@@ -1,22 +1,22 @@
-# Game Mode: Kämpfe mit einem Regelsatz
+# Game mode: Kämpfe mit einem Regelsatz
 
-Manche Regelsätze, etwa 5e (SRD 5.1), tragen einen ganzen Kampf nach ihren eigenen Regeln aus, statt Marinaras Kampfsystem nur ein paar Zahlen beizusteuern. Diese Anleitung zeigt, wie ein solcher Kampf aussieht und wie du deinen Zug machst. Für Spiele mit Marinaras eigenen Regeln siehe [Game Mode: Kampf](combat.md). Wie du einen Regelsatz auswählst, erfährst du unter [Mit einem Regelsatz spielen](rulesets.md).
+Manche Regelsätze, etwa 5e (SRD 5.1), tragen einen ganzen Kampf nach ihren eigenen Regeln aus, statt Marinaras Kampfsystem nur ein paar Zahlen beizusteuern. Diese Anleitung zeigt, wie ein solcher Kampf aussieht und wie du deinen Zug machst. Für Spiele mit Marinaras eigenen Regeln siehe [Game mode: Kampf](combat.md). Wie du einen Regelsatz auswählst, erfährst du unter [Mit einem Regelsatz spielen](rulesets.md).
 
 Diese Kämpfe startest du nicht selbst. Der Game Master (GM) startet einen, wenn die Geschichte es verlangt, wie in jedem Spiel. Marinara baut ihn aus den Bögen der Party und den Kreaturen des Regelsatzes oder aus Gegnern, die der GM mit den Begriffen des Regelsatzes beschreibt.
 
-> **Hinweis:** Steht **Kampfpräferenz** auf **Narrated** (erzählt), beginnt kein Regelsatz-Kampf. Der GM erzählt den Kampf stattdessen in der Geschichte. Siehe [Narrated-Kämpfe](combat.md#narrated-battles).
+> **Hinweis:** Steht **Kampfpräferenz** auf **Narrated** (erzählt), beginnt kein Regelsatz-Kampf. Der GM erzählt den Kampf stattdessen in der Geschichte, und Marinara würfelt die Angriffe anhand der Charakterbögen aus. Siehe [Narrated-Kämpfe](combat.md#narrated-battles).
 
 ## Der Kampfbildschirm
 
 Der Bildschirm gehört dem Regelsatz:
 
 - **Das Menü** listet die Angriffe und Fähigkeiten deines Charakters. Bei jedem steht, was es aus dem Aktionsbudget des Regelsatzes (was du pro Zug tun kannst) und seinen Pools (Vorräte wie Zauberplätze) verbraucht.
-- **Das Panel darunter** zeigt die Zugreihenfolge, die Runde, die Zustände aller Beteiligten unter den Namen des Regelsatzes und den Rest jedes Budgets.
+- **Das Panel darunter** (auf einem Schlachtfeld neben dem Spielfeld, am Handy dort in den Tabs **Aktionen** und **Zugreihenfolge**) zeigt die Zugreihenfolge, die Runde, die Zustände aller Beteiligten unter den Namen des Regelsatzes und den Rest jedes Budgets.
 - **Das Protokoll** zeigt die echte Rechnung, etwa „Juno greift Rust jackal mit Road axe an: 8 (5 + 3) + 3 = 11 gegen Guard 6, ein Treffer.“
 
 Marinara speichert jede Aktion im Charakterbogen, sobald sie stattfindet. Schließt du den Tab mitten im Kampf, geht nichts verloren, und der GM erfährt danach, dass die Zahlen feststehen.
 
-Um eine Aktion ohne Ausführen zu prüfen, bewege den Mauszeiger darüber oder fokussiere sie mit <kbd>Tab</kbd>. Tippe auf dem Handy daneben auf **Inspect action**. Die Details zeigen die Beschreibung und möglichen Wirkungen, die der Regelsatz bereitstellt. Drück <kbd>Esc</kbd> oder tippe außerhalb, um die Details zu schließen.
+Um eine Aktion anzusehen, ohne sie auszuführen, beweg den Mauszeiger darüber oder setz den Fokus mit <kbd>Tab</kbd> darauf. Auf dem Handy tippst du daneben auf **Inspect action** (Aktion ansehen). Die Details zeigen die Beschreibung und die möglichen Effekte aus dem Regelsatz. Drück <kbd>Esc</kbd> oder tipp außerhalb der Details, um sie zu schließen.
 
 ## Deinen Zug machen
 
@@ -24,7 +24,7 @@ Um eine Aktion ohne Ausführen zu prüfen, bewege den Mauszeiger darüber oder f
 2. Wähl im Menü einen Angriff oder eine Fähigkeit.
 3. Braucht die Aktion ein Ziel, wähl eines in der Liste aus. Auf einem Schlachtfeld kannst du es auch auf dem Spielfeld anklicken.
 4. Lies die Zeile im Protokoll, um zu sehen, was passiert ist.
-5. Wenn nichts mehr zu tun ist oder du aussetzen willst, wähl **Pass** (passen).
+5. Wenn nichts mehr zu tun ist oder du aussetzen willst, wähl **Zug beenden**.
 
 Kannst du nicht handeln, fehlt eine Aktion vielleicht absichtlich im Menü. Prüf Folgendes:
 
@@ -93,10 +93,10 @@ Ein Regelsatz, der narrative Symbolwürfel verwendet, etwa ein System im Stil vo
 
 ## Vergleichende Proben
 
-Ein Regelsatz kann jedem im Kampf eine vergleichende Probe erlauben: einen Wurf gegen einen Gegner. Du kannst jemanden packen, ihn umstoßen oder zurückstoßen oder dich aus einem Griff losreißen. Bei den meisten vergleichenden Proben würfeln beide Seiten und addieren ihren eigenen Wert; die höhere Summe gewinnt. Bei anderen würfelst nur du, gegen einen festen Wert oder einen Wert aus dem Rettungswurf oder der Fertigkeit deines Gegners. Das Menü zeigt deine Gewinnchance, bevor du wählst.
+Ein Regelsatz kann jedem im Kampf eine vergleichende Probe erlauben: einen Wurf gegen einen Gegner. Du kannst jemanden packen, ihn umstoßen oder zurückstoßen oder dich aus einem Griff losreißen. In den meisten vergleichenden Proben würfeln beide Seiten und addieren ihren eigenen Wert, und die höhere Summe gewinnt. In anderen würfelst nur du, gegen eine feste Zahl oder eine, die dem eigenen Rettungswurf oder der eigenen Fertigkeit deines Gegners entnommen wird. Das Menü zeigt deine Gewinnchance, bevor du wählst.
 
-- Gewinnst du beim Packen, hältst du deinen Gegner fest, bis er sich losreißt oder du ausfällst. Verlierst du, passiert normalerweise nichts.
-- In einem Regelsatz mit kritischen Erfolgen und Fehlschlägen kann eine vergleichende Probe bei einem kritischen Erfolg mehr bewirken. Ein kritischer Fehlschlag kann auch dir schaden, etwa indem du zu Boden gehst.
+- Gewinnst du beim Packen, hältst du deinen Gegner fest, bis er sich losreißt oder du ausfällst. Verlierst du, passiert meist nichts.
+- In einem Regelsatz mit kritischen Erfolgen und Fehlschlägen kann eine vergleichende Probe bei einem kritischen Erfolg mehr bewirken. Ein kritischer Fehlschlag kann dich auch etwas kosten, zum Beispiel indem er dich zu Boden wirft.
 - Losreißen steht nur im Menü, solange dich etwas festhält, und nur gegen den, der dich festhält.
 - Ein Stoß bewegt das Ziel nur auf einem Schlachtfeld. Das Ziel hält an Wänden und an jedem, der im Weg steht, an.
 
@@ -117,7 +117,7 @@ Auch Gegner können reagieren, zum Beispiel mit einer Parade. Ein Konter kann di
 
 ## Auf einem Schlachtfeld
 
-Ein Regelsatz kann festlegen, welcher Entfernung ein Feld auf dem Schlachtfeld entspricht, in Fuß, Schritten oder seiner eigenen Einheit. Tut er das und ist die **Kampfpräferenz** deines Spiels **Taktisch**, wird der Kampf auf einem Schlachtfeld ausgetragen: mit denselben generierten Spielfeldern, demselben Gelände und derselben Aufstellung wie bei Marinaras eigenen [Tactical-Kämpfen](combat.md#tactical-battles-and-terrain). Ein Regelsatz ohne Entfernung oder ein auf **Turn-Based** eingestelltes Spiel kämpft ohne Positionen, und jeder kann jeden als Ziel wählen.
+Ein Regelsatz kann festlegen, welcher Entfernung ein Feld auf dem Schlachtfeld entspricht, in Fuß, Schritten oder seiner eigenen Einheit. Tut er das und ist die **Kampfpräferenz** deines Spiels **Taktisch**, wird der Kampf auf einem Schlachtfeld ausgetragen: mit denselben generierten Spielfeldern, demselben Gelände und derselben Aufstellung wie bei Marinaras eigenen [Tactical-Kämpfen](combat.md#tactical-battles-and-terrain). Ein Regelsatz ohne Entfernung oder ein auf **Turn-based** eingestelltes Spiel kämpft ohne Positionen, und jeder kann jeden als Ziel wählen.
 
 Auf dem Schlachtfeld entscheiden die eigenen Werte des Regelsatzes über alles:
 
@@ -140,11 +140,11 @@ Du kannst Bewegung vor und nach einer Aktion ausgeben. Das Menü kehrt mit dem R
 
 Manche Regelsätze berechnen für Gehen eine Aktion. Dein Zug beginnt dann ohne Bewegung, und jedes Feld nennt seine Kosten, etwa „1 Aktion“. Ein **Move** kann deine volle Bewegungsweite mehrfach kaufen, und das Protokoll sagt, wie viele Aktionen er verbraucht hat. Gekaufte Strecke, die du nicht genutzt hast, geht verloren, wenn du etwas anderes tust, das eine dieser Aktionen kostet. Nutze gekaufte Strecke also, bevor du angreifst, oder geh zuletzt.
 
-Ein Regelsatz kann mehr vom Schlachtfeld nutzen: Deckung in Abstufungen bis zur Dreivierteldeckung, höheres Gelände, das Angriffe und Stürze verändert, Kreaturen, die fliegen, schwimmen, klettern oder graben, **Hide** (verstecken) und **Search** (suchen) im Menü und eine Pause, die einen Gegner fragt, ob er zuschlagen will, wenn sich jemand von ihm löst. Welche davon ein Kampf nutzt, hängt vom Regelsatz ab. Ein Regelsatz kann einer Kreatur auch erlauben, sich durch einen kleineren Raum zu zwängen, auf einem Reittier zu reiten oder jemanden mitzuschleifen, den sie festhält. Fliegen über Hindernisse ist noch nicht umgesetzt: Eine fliegende Kreatur bewegt sich wie jede andere.
+Ein Regelsatz kann mehr vom Schlachtfeld nutzen: Deckung in Abstufungen bis zur Dreivierteldeckung, höheres Gelände, das Angriffe und Stürze verändert, Kreaturen, die fliegen, schwimmen, klettern oder graben, **Hide** (verstecken) und **Search** (suchen) im Menü und eine Pause, die einen Gegner fragt, ob er zuschlagen will, wenn sich jemand von ihm löst. Welche davon ein Kampf nutzt, hängt vom Regelsatz ab. Ein Regelsatz kann einer Kreatur auch erlauben, sich durch einen kleineren Raum zu zwängen, auf einem Reittier zu reiten oder jemanden mitzuschleifen, den sie festhält. Eine fliegende Kreatur überquert Wasser und Stufen jeder Höhe, aber keine Wand.
 
 ## Verwandte Anleitungen
 
-- [Game Mode: Mit einem Regelsatz spielen](rulesets.md)
-- [Game Mode: Kampf](combat.md)
-- [Game Mode: Würfel und Fertigkeitsproben](dice-and-skill-checks.md)
-- [Regelsätze für Game Mode schreiben](../extending/writing-rulesets.md)
+- [Game mode: Mit einem Regelsatz spielen](rulesets.md)
+- [Game mode: Kampf](combat.md)
+- [Game mode: Würfel und Fertigkeitsproben](dice-and-skill-checks.md)
+- [Regelsätze für Game mode schreiben](../extending/writing-rulesets.md)

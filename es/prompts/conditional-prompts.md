@@ -140,9 +140,9 @@ Before replying, write your plan inside <plan></plan> tags.
 
 Una condición puede preguntar a tu Decision model qué ocurre en el chat. El Decision model es un modelo pequeño que lee los últimos mensajes y una declaración que escribes, y dice si la declaración es verdadera. Nunca escribe nada en el chat. Así un preset, una tarjeta, una entrada de lorebook o un prompt de agente puede enviar una instrucción solo en los turnos en que corresponde.
 
-Antes de empezar: elige un Decision model en **Decision model** (modelo de decisión) del panel **Connections** (Conexiones). Consulta [Modelos de decisión](../connections/decision-models.md) para saber qué es y cómo elegir uno. Para decidir si se activa una entrada de lorebook completa, usa en su lugar el campo [Decision](../lorebooks/entries.md#decision-activation) de la entrada.
+Antes de empezar: haz clic en **Decision** (Decisión) en la pestaña **Jobs** (Tareas) del panel **Connections** (Conexiones) y elige un modelo. Consulta [Modelos de decisión](../connections/decision-models.md) para saber qué es y cómo elegir uno. Para decidir si se activa una entrada de lorebook completa, usa en su lugar el campo [Decision](../lorebooks/entries.md#decision-activation) de la entrada.
 
-Puede responder sí o no (`decision:`) o elegir una de varias respuestas (`decision_choice:`), y un modelo integrado que lea imágenes también puede examinar las imágenes y los clips del chat. Para conocer los tipos de respuestas con más ejemplos, consulta [Qué puede responder un modelo de decisión](../connections/decision-models.md#what-a-decision-model-can-answer).
+Puede responder sí o no (`decision:`) o elegir una de varias respuestas (`decision_choice:`), y un modelo integrado que lee imágenes también puede examinar las imágenes y los clips del chat. Para conocer los tipos de respuestas con más ejemplos, consulta [Qué puede responder un modelo de decisión](../connections/decision-models.md#what-a-decision-model-can-answer).
 
 Algunas ideas: describir un lugar nuevo solo cuando la escena cambió de sitio, cargar reglas de ritmo de combate solo durante una pelea, evitar que un preset de desarrollo lento se intensifique demasiado rápido o hacer que, en un bloque de grupo, solo el personaje al que se habla responda directamente.
 
@@ -174,6 +174,8 @@ El modelo elige entre "angry", "sad" y "none of these". Escribe la declaración 
 
 Para decir qué significa una opción en tu historia, añade criterios después de ella, separados por dos puntos, con el mismo tipo de comillas en las dos partes: `== "angry":"Kaelen raises his voice, makes threats or breaks something"`. El modelo sigue respondiendo "angry". Si una opción tiene criterios distintos en varios lugares, se usan los primeros.
 
+<a id="sticky-and-cooldown"></a>
+
 ### Sticky y cooldown
 
 Añade `sticky:` y `cooldown:` después de una declaración para conservar su respuesta unos turnos en vez de preguntarla cada turno.
@@ -190,9 +192,11 @@ Keep combat pacing rules in effect.
 - Mientras se aplica sticky o cooldown, la declaración no se pregunta ni cuenta para **Decision statements per turn** (declaraciones de decisión por turno).
 - Para `decision_choice:`, sticky conserva la opción elegida y durante cooldown toda comparación es falsa.
 - Una declaración escrita en varios lugares usa los valores de sticky y cooldown más largos.
-- Peek Prompt muestra la respuesta guardada y no hace avanzar ningún temporizador.
+- Peek prompt muestra la respuesta guardada y no hace avanzar ningún temporizador.
 
 Para una entrada de lorebook activada por su campo **Decision**, usa en su lugar los propios **Sticky** y **Cooldown** de la entrada.
+
+<a id="until-and-while"></a>
 
 ### Until y while
 
@@ -220,6 +224,8 @@ Con **sticky**, añade `:and` (también `:restrict`) o `:or` (también `:extend`
 | `while:"..." sticky:5` o `while:"...":or sticky:5` | Al menos 5 turnos más, y después mientras la declaración while sea verdadera. |
 | `while:"...":and sticky:5` | Hasta 5 turnos más, y se desactiva antes si la declaración while es falsa. |
 
+<a id="checking-every-few-turns"></a>
+
 ### Comprobar cada varios turnos
 
 Añade `every:N` para preguntar una declaración solo cada N turnos.
@@ -235,6 +241,8 @@ Describe the new weather in a sentence.
 - Sticky y cooldown siguen aplicándose. `every:` solo decide cuándo preguntar una declaración que sticky o cooldown no estén respondiendo ya.
 - Una declaración escrita en varios lugares usa el `every:` más pequeño.
 
+<a id="priority"></a>
+
 ### Prioridad
 
 Cuando un plan de prompt tiene más declaraciones que el presupuesto de **Decision statements per turn**, `priority:high` o `priority:low` decide cuáles se preguntan. Sin prioridad, es media.
@@ -245,7 +253,7 @@ Cuando un plan de prompt tiene más declaraciones que el presupuesto de **Decisi
 ```
 
 - Las declaraciones de prioridad alta se preguntan primero y las de prioridad baja al final. Dentro de una misma prioridad, decide el orden en el prompt.
-- Las declaraciones que superan el límite cuentan como no, empezando por las de menor prioridad, y Peek Prompt las enumera.
+- Las declaraciones que superan el límite cuentan como no, empezando por las de menor prioridad, y Peek prompt las enumera.
 - Una declaración escrita en varios lugares usa la prioridad más alta.
 - Las declaraciones del propio prompt (preset, tarjetas, persona, notas de autor) se planifican primero. Las declaraciones de lorebook usan los lugares que quedan, sea cual sea su prioridad.
 
@@ -288,18 +296,20 @@ Cualquier modelo puede equivocarse. Para el resto de estos consejos, consulta [P
 
 Para probar la redacción:
 
-1. Selecciona un modelo en **Decision model** y haz clic en **Test** (probar). Esto comprueba la conexión con una muestra fija. No prueba tu declaración.
+1. En la pestaña **Jobs** del panel **Connections**, haz clic en el icono de controles deslizantes junto a **Decision** y luego en **Test** (probar). Para un modelo de una cuenta, abre en su lugar **Edit model** (editar modelo) y haz clic en **Test provider** (probar proveedor). Esto comprueba la conexión con una muestra fija. No prueba tu declaración.
 2. Añade la declaración al prompt y envía mensajes en los que deba ser verdadera y mensajes en los que deba ser falsa.
 3. Usa **Peek prompt** para ver qué rama se envió. Abre **Decision diagnostics** (diagnóstico de decisiones) y luego elige **Test decisions** (probar decisiones) para obtener respuestas nuevas sin generar una respuesta de chat. Las pruebas alojadas pueden costar dinero. Consulta [Probar declaraciones de decisión](../chats/peek-prompt.md#testing-decision-statements).
-4. Ajusta la redacción y vuelve a probar. Para ver las respuestas de las generaciones en curso, activa Debug Mode o el [registro de depuración](../CONFIGURATION.md#logging-levels).
+4. Ajusta la redacción y vuelve a probar. Para ver las respuestas de las generaciones en curso, activa Debug mode o el [registro de depuración](../CONFIGURATION.md#logging-levels).
 
 <a id="limits-and-cost"></a>
 
 ### Límites y costo
 
+<a id="statement-allowance"></a>
+
 #### Presupuesto de declaraciones
 
-**Decision statements per turn**, en **Decision model**, tiene un valor predeterminado de 32. No es un límite único para todas las solicitudes Decision ni para el gasto. Marinara lo aplica por etapas.
+**Decision statements per turn**, en **Decision settings** (ajustes de decisión, el icono de controles deslizantes junto a **Decision**), tiene un valor predeterminado de 32. No es un límite único para todas las solicitudes Decision ni para el gasto. Marinara lo aplica por etapas.
 
 1. Las declaraciones del prompt principal del chat se planifican dentro del presupuesto. Las decisiones de lorebook usan lo que queda.
 2. Los agentes que se ejecutan antes o durante la respuesta reciben un plan combinado con el prompt principal, que vuelve a usar el presupuesto. Esta etapa no descuenta el uso del lorebook, así que el total puede superar el ajuste.
@@ -311,9 +321,7 @@ Solo entran en el plan de una etapa las declaraciones que esa etapa puede usar: 
 
 #### Solicitudes y tiempo
 
-En una conexión Decision alojada, un turno puede hacer varias solicitudes facturadas. Las declaraciones pueden agruparse, pero la activación de lorebooks, el contenido de entradas recién activadas, las coincidencias recursivas y las fases de agentes pueden necesitar más lotes. Un modelo de chat local añade tiempo de procesamiento en lugar de cargos, y responde a un `decision_choice:` con una pregunta de sí/no por opción.
-
-Cada solicitud tiene un límite de tiempo: 1,5 segundos de forma predeterminada para una conexión Decision alojada, o 4 segundos para una conexión de modelo de chat compatible con OpenAI o un modelo local. Consulta [Límites de tiempo](../connections/decision-models.md#time-limits). Un modelo local de razonamiento se abstiene antes de la respuesta salvo que actives **Also gate agents that run before the reply** (evaluar también los agentes que se ejecutan antes de la respuesta).
+En una cuenta Decision alojada, un turno puede hacer varias solicitudes facturadas. Las declaraciones pueden agruparse, pero la activación de lorebooks, el contenido de entradas recién activadas, las coincidencias recursivas y las fases de agentes pueden necesitar más lotes. Un modelo de chat local añade tiempo de procesamiento en lugar de cargos, y responde a un `decision_choice:` con una pregunta de sí/no por opción. Cada declaración tiene un límite de tiempo que depende del modelo de decisión. Consulta [Límites de tiempo](../connections/decision-models.md#time-limits).
 
 <a id="answer-reuse"></a>
 
@@ -336,12 +344,12 @@ La caché de prompts del proveedor, que reutiliza un inicio sin cambios del prom
 Causas probables, en orden:
 
 1. No hay Decision model configurado. Toda condición de decisión es falsa. El editor muestra una advertencia debajo de cualquier campo que use una.
-2. El Decision model no responde: una clave incorrecta, sin créditos o un límite de solicitudes en una conexión alojada, un modelo local detenido o demasiado lento, o un modelo de decisión instalado que no arrancó. Consulta la [solución de problemas de los modelos de decisión](../connections/decision-models.md#troubleshooting).
+2. El Decision model no responde: una clave incorrecta, sin créditos o un límite de solicitudes en una cuenta alojada, un modelo local detenido o demasiado lento, o un modelo de decisión instalado que no arrancó. Consulta la [solución de problemas de los modelos de decisión](../connections/decision-models.md#troubleshooting).
 3. Es un modelo de razonamiento que, de forma predeterminada, no responde a las comprobaciones que se ejecutan antes de la respuesta.
 4. Hay demasiadas declaraciones en la etapa de planificación, por encima del presupuesto.
 5. Responde, pero por debajo de su umbral. Suele deberse a la redacción.
 
-Comprueba qué informa **Test** y usa **Peek prompt** para ver las ramas que se enviaron. Enumera las declaraciones que aún no tienen respuesta, que cuentan como no. Con el nivel de registro en debug, se registran cada declaración, su respuesta y si contó como sí. Consulta [Niveles de registro](../CONFIGURATION.md#logging-levels). La estructura del preset rara vez es el problema. La causa habitual es la redacción de la declaración o una rama que contiene texto que el prompt necesita siempre.
+Comprueba qué informa **Test** o **Test provider** y usa **Peek prompt** para ver las ramas que se enviaron. Enumera las declaraciones que aún no tienen respuesta, que cuentan como no. Con el nivel de registro en debug, se registran cada declaración, su respuesta y si contó como sí. Consulta [Niveles de registro](../CONFIGURATION.md#logging-levels). La estructura del preset rara vez es el problema. La causa habitual es la redacción de la declaración o una rama que contiene texto que el prompt necesita siempre.
 
 ## Guías relacionadas
 

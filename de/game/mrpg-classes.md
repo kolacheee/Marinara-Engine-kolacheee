@@ -1,4 +1,4 @@
-# Game Mode: MRPG-Klassen
+# Game mode: MRPG-Klassen
 
 Jedes neue Spiel nutzt **MRPG**-Klassen (Marinara RPG), auch Spiele aus einer Experience. Jedes Partymitglied hat eine Klasse, steigt durch gewonnene Kämpfe auf und schaltet im Lauf seiner Entwicklung neue Klassen frei. Diese Seite ist die Anleitung für Spieler: wie du eine Klasse wählst, was die Werte bedeuten, wie Stufen und Beförderungen funktionieren und wie der Charakterbogen aufgebaut ist.
 
@@ -9,6 +9,8 @@ Zwei Arten von Spielen nutzen keine MRPG-Klassen:
 
 Wie ein Kampf mit MRPG-Klassen abläuft, steht unter [Kämpfe in einem MRPG-Spiel](combat.md#battles-in-an-mrpg-game).
 
+<a id="how-it-works"></a>
+
 ## So funktioniert es
 
 - Jeder Charakter trainiert in zwei von acht **Bäumen**: einem von dir gewählten **Hauptbaum** und einem **Schwesterbaum**, den sein Temperament freischaltet.
@@ -16,6 +18,8 @@ Wie ein Kampf mit MRPG-Klassen abläuft, steht unter [Kämpfe in einem MRPG-Spie
 - Gewonnene Kämpfe bringen Erfahrung. Die Werte eines Charakters stammen aus seiner **aktiven Klasse** und steigen, wenn diese Klasse Stufen gewinnt.
 - Auf Klassenstufe 10 kann eine Klasse zu einer fortgeschrittenen Klasse befördert werden, auf Klassenstufe 20 zu einer Meisterklasse. Bei Stufe 30 ist Schluss.
 - Außerhalb eines Kampfes kann ein Charakter in jede freigeschaltete Klasse wechseln und bis zu vier Fertigkeiten aus anderen Klassen mitführen, in denen er trainiert hat.
+
+<a id="the-eight-trees"></a>
 
 ## Die acht Bäume
 
@@ -31,6 +35,8 @@ Wie ein Kampf mit MRPG-Klassen abläuft, steht unter [Kämpfe in einem MRPG-Spie
 | **Herald** | Hinten | Schlachtenführer, die Befehle geben und mit Liedern die Party stärken. | Coordinated, Disciplined |
 
 Eine Party mit einer Mischung verschiedener Bäume ist am stärksten. Nahkampftreffer gegen die hintere Reihe verursachen halben Schaden. Deshalb sind die Bäume der hinteren Reihe darauf angewiesen, dass die Charaktere der vorderen Reihe sie schützen (siehe [Reihen](combat.md#rows)).
+
+<a id="classes-in-each-tree"></a>
 
 ### Klassen in jedem Baum
 
@@ -53,7 +59,7 @@ Der Tab **Classes** des Charakterbogens beschreibt jede Klasse und führt ihre F
 
 ## Die Bäume eines Charakters wählen
 
-**Hauptbaum.** Wähle ihn vor dem Spiel im Abschnitt **Game Mode** des Tabs **Stats** einer Karte für einen Bibliothekscharakter oder eine Persona aus (siehe [MRPG-Auswahl auf einer Karte](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Lässt du ihn auf **Auto**, wählt Marinara den Baum anhand der Beschreibung des Charakters, im Spiel zusätzlich anhand seiner Klasse und seiner Fähigkeiten. Nennt die Karte keinen Baum, beginnt der Charakter als Blade. Solange ein Charakter noch keine Erfahrung erhalten hat, kannst du ihn auch im Spiel ändern: im Tab **Classes** seines Bogens unter **Main tree** (Hauptbaum).
+**Hauptbaum.** Wähle ihn vor dem Spiel im Block **MRPG** des Abschnitts **Game stats** einer Karte für einen Bibliothekscharakter oder eine Persona aus (siehe [MRPG-Auswahl auf einer Karte](../characters/colors-and-stats.md#mrpg-picks-on-a-card)). Lässt du ihn auf **Auto**, wählt Marinara den Baum anhand der Beschreibung des Charakters, im Spiel zusätzlich anhand seiner Klasse und seiner Fähigkeiten. Nennt die Karte keinen Baum, beginnt der Charakter als Blade. Solange ein Charakter noch keine Erfahrung erhalten hat, kannst du ihn auch im Spiel ändern: im Tab **Klassen** seines Bogens unter **Hauptbaum**.
 
 **Starke und schwache Werte.** Im selben Kartenabschnitt kannst du unter **Stark in** bis zu zwei Werte und unter **Schwach in** einen Wert für den Charakter auswählen. Jedes Spiel würfelt die verborgenen Wachstumsraten jedes Charakters neu aus. Deine Auswahl sorgt dafür, dass der Wurf diese Werte begünstigt oder benachteiligt. Sie legt keine konkreten Werte fest.
 
@@ -89,7 +95,7 @@ Dieselben Werte werden für Fertigkeitsproben außerhalb eines Kampfes verwendet
 
 **Erfahrung.** Gewinnt die Party einen Kampf, erhält sie Erfahrung für jeden besiegten Gegner, auch für Gegner, die sich ergeben haben oder geflohen sind. Die Hälfte wird gleichmäßig unter allen verteilt, die gekämpft haben, die andere Hälfte nach ihrem Beitrag: Schaden, Heilung und Unterstützung. Gegner unter der Stufe eines Charakters bringen weniger, Gegner darüber mehr. Ein Charakter unter der durchschnittlichen Stufe der Party erhält 50 % mehr Erfahrung. Du erhältst keine Erfahrung für einen Kampf, den du verlierst oder aus dem du fliehst, und auch nicht für einen [Narrated-Kampf](combat.md#narrated-battles).
 
-**Charakterstufe.** Ein Charakter steigt pro 100 Erfahrung um eine Stufe auf, bis höchstens Stufe 30. Das Abschlusspanel des Kampfbildschirms, **What the party gained** (Was die Party erhalten hat), zeigt die Erfahrung, jede gewonnene Stufe und die gestiegenen Werte.
+**Charakterstufe.** Ein Charakter steigt pro 100 Erfahrung um eine Stufe auf, bis höchstens Stufe 30. Das Abschlusspanel des Kampfbildschirms zeigt die Erfahrung, jede gewonnene Stufe und die gestiegenen Werte.
 
 **Klassenstufe.** Die aktive Klasse erhält dieselbe Erfahrung für ihre eigene Klassenstufe. Eine Klasse, die unter der Hälfte der Charakterstufe trainiert wird, erhält die doppelte Erfahrung, damit eine spät begonnene Klasse aufholen kann. Die Werte eines Charakters stammen aus seiner aktiven Klasse auf deren Klassenstufe: Auf jeder Klassenstufe wird für jeden Wert anhand des Wachstums der Klasse und der verborgenen Begabungen des Charakters eine Steigerung ausgewürfelt, wobei jedes Mal mindestens zwei Werte steigen.
 
@@ -98,6 +104,8 @@ Das bedeutet: Wechselt ein Charakter in eine neue Klasse, hat er die Werte eines
 **Beförderung.** Erreicht eine Klasse Klassenstufe 10, werden ihre fortgeschrittenen Klassen freigeschaltet, auf Klassenstufe 20 ihre Meisterklasse. Das Abschlusspanel meldet **A promotion is open**. Befördere den Charakter im Tab **Classes** mit **Promote to** (Befördern zu) und dem Namen der Klasse. Die beförderte Klasse beginnt auf der Klassenstufe ihrer Elternklasse, erhält einmalig einen Wertebonus und füllt freie Plätze zum Mitführen mit den aktiven Fertigkeiten der Klassen, aus denen sie hervorgegangen ist.
 
 Wachstumsraten sind verborgen. Ist **Debug** eingeschaltet, zeigt der Tab **Status** die genaue Chance jedes Werts zu steigen.
+
+<a id="switch-classes-and-carry-skills"></a>
 
 ## Klassen wechseln und Fertigkeiten mitführen
 
@@ -109,18 +117,18 @@ Ein Charakter nutzt nur die Fertigkeiten seiner aktiven Klasse sowie bis zu vier
 
 ## Der Charakterbogen
 
-Öffne den Bogen eines Partymitglieds über **Character Profiles** (Charakterprofile). Er hat vier Tabs:
+Öffne den Bogen eines Partymitglieds über **Character profiles** (Charakterprofile). Er hat vier Tabs:
 
-- **Status**: Stufe, Erfahrung, die aktive Klasse, die Werte einschließlich der Ausrüstungsboni und HP, MP und Stamina zu Kampfbeginn. **Reihe** legt fest, ob der Charakter in Turn-Based-Kämpfen in der vorderen oder hinteren Reihe steht; jede Klasse hat eine Standardreihe.
+- **Status**: Stufe, Erfahrung, die aktive Klasse, die Werte einschließlich der Ausrüstungsboni und HP, MP und Stamina zu Kampfbeginn. **Reihe** legt fest, ob der Charakter in Turn-based-Kämpfen in der vorderen oder hinteren Reihe steht; jede Klasse hat eine Standardreihe.
 - **Classes**: die beiden Bäume und alle Klassen darin, einschließlich ihrer Freischaltung, Voraussetzungen und Beförderungen.
 - **Skills**: die Fertigkeiten der aktiven Klasse und die mitgeführten Fertigkeiten mit ihren Kosten.
-- **Ausrüstung**: ein Platz für **Waffe**, einer für **Rüstung** und zwei für **Zubehör**. Sie werden mit Gegenständen gefüllt, welche die Party trägt und die Klasse nutzen kann. Jedes Stück zeigt vor dem Anlegen seine Werte. Ist der Waffen- oder Rüstungsplatz leer, kämpft der Charakter mit der Standardausrüstung seiner Klasse für seine Stufe.
+- **Ausrüstung**: ein Platz für **Waffe**, einer für **Rüstung** und zwei für **Zubehör**. Sie werden mit Gegenständen gefüllt, welche die Party trägt und die Klasse nutzen kann. Jedes Stück zeigt vor dem Anlegen seine Werte. Ist der Waffen- oder Rüstungsplatz leer, kämpft der Charakter mit der Standardausrüstung seiner Klasse für seine Stufe. Gibt die Geschichte der Party eine Waffe, ein Rüstungsteil oder ein Zubehör, dessen Name sagt, was es ist (zum Beispiel „Rusty Longsword“ oder „Ring of Strength“), wird es zum passenden MRPG-Stück für die Stufe der Party und behält seinen Namen aus der Geschichte. Um einen anderen Gegenstand aus der Geschichte tragbar zu machen, füge im **Inventar** das MRPG-Stück mit seinem genauen Namen hinzu und benenne es um. In der Liste der Ausrüstungsplätze zeigt ein umbenanntes Stück seinen MRPG-Namen mit dem neuen Namen in Klammern. Jedes Setting nennt dieselben Stücke anders (der „Hare Charm“ im Fantasy-Setting heißt im Science-Fiction-Setting „Hare Mod“). Fügst du ein Stück unter dem Namen aus einem anderen Setting hinzu, wird es unter dem Namen gespeichert, den es in diesem Spiel hat.
 
 Die Waffe entscheidet, welche Werte ein Angriff nutzt: Ein Stab, Zauberstab oder Fokus greift mit Magic gegen Resistance an, jede andere Waffe mit Strength gegen Defense.
 
 **Gezähmte Gefährten.** Ein Tracker kann im Kampf ein geschwächtes wildes Tier zähmen. Es wird zu einem seiner Gefährten, die im Tab **Status** angezeigt werden, höchstens acht. Solange eine Tracker- oder Huntsmaster-Klasse aktiv ist, erhöht der aktive Gefährte den Wert des Charakters, der dem stärksten Wert des Gefährten entspricht. Höherstufige und Elite-Tiere erhöhen ihn stärker. Hast du schon acht Gefährten, lass einen frei, um einen neuen zu behalten. Den aktiven Gefährten kannst du außerhalb eines Kampfes wechseln.
 
-**Dauerhafter Tod.** Ist **Dauerhafter Tod** eingeschaltet (eine Option unter **Welt** auf der Einrichtungsseite, standardmäßig aus), ist ein Partymitglied für immer verloren, wenn es in einem Kampf fällt und nicht vor dessen Ende gerettet wird. Ist die Option ausgeschaltet, stehen gefallene Partymitglieder nach dem Kampf wieder auf.
+**Permadeath.** Ist **Permadeath** (dauerhafter Tod) eingeschaltet – eine bei der Einrichtung im Schritt **World** (Welt) des Assistenten standardmäßig ausgeschaltete Option –, ist ein Partymitglied dauerhaft tot, wenn es in einem Kampf zu Boden geht und nicht vor Kampfende gerettet wird. Ist die Option ausgeschaltet, stehen gefallene Partymitglieder nach dem Kampf wieder auf.
 
 <a id="skill-checks"></a>
 
@@ -128,11 +136,13 @@ Die Waffe entscheidet, welche Werte ein Angriff nutzt: Ein Stab, Zauberstab oder
 
 Proben außerhalb eines Kampfes nutzen die MRPG-Werte des Charakters, die ihm seine aktive Klasse gibt. Jede Fertigkeit beruht auf einem Wert. Stealth nutzt zum Beispiel Speed und Persuasion nutzt Luck. Unter [Würfel und Fertigkeitsproben](dice-and-skill-checks.md#how-the-result-is-decided) stehen die vollständige Liste und der Bonus, den jeder Wert bringt.
 
+<a id="new-party-members-and-shared-games"></a>
+
 ## Neue Partymitglieder und geteilte Spiele
 
 **Wer zu einem laufenden Spiel stößt.** Ein Gefährte, der nach Spielbeginn zur Party stößt, beginnt auf der Stufe, die der Game Master vorgibt. Die meisten starten auf einer niedrigen Stufe, ein erfahrener Kämpfer vielleicht nahe an der Stufe der Party. Der Game Master kann einem talentierten Neuzugang außerdem bei manchen Werten schnelleres Wachstum geben, damit er aufholt, oder einem bereits fähigen Neuzugang von Anfang an bessere Werte. Legt der Game Master keine Stufe fest, beginnt der Neuzugang auf Stufe 1.
 
-**Gäste in einem geteilten Spiel.** Geteilte Spiele sind ausgeschaltet, solange der Serverbesitzer Multiplayer nicht einschaltet. Siehe [Multiplayer](../settings/multiplayer.md). Jeder Gast erstellt beim Beitritt zum Raum seinen eigenen Charakter: einen Namen, eine Beschreibung, ein **Charakterkonzept** für den Game Master und dieselbe Auswahl unter **Game Mode** wie auf einer Karte (Startbaum, starke Werte und schwacher Wert). Wenn du eine deiner Personas auswählst, werden diese Angaben daraus übernommen. Im Konzept erklärst du dem Game Master, wer dein Charakter ist und wie du möchtest, dass er in die Geschichte kommt. Der Game Master fügt den Charakter in die Geschichte ein und wählt seinen Schwesterbaum.
+**Gäste in einem geteilten Spiel.** Geteilte Spiele sind ausgeschaltet, solange der Serverbesitzer Multiplayer nicht einschaltet. Siehe [Multiplayer](../settings/multiplayer.md). Jeder Gast erstellt beim Beitritt zum Raum seinen eigenen Charakter: einen Namen, eine Beschreibung, ein **Charakterkonzept** für den Game Master und dieselbe Auswahl unter **Game mode** wie auf einer Karte (Startbaum, starke Werte und schwacher Wert). Wenn du eine deiner Personas auswählst, werden diese Angaben daraus übernommen. Im Konzept erklärst du dem Game Master, wer dein Charakter ist und wie du möchtest, dass er in die Geschichte kommt. Der Game Master fügt den Charakter in die Geschichte ein und wählt seinen Schwesterbaum.
 
 - **Ein neues Spiel.** Alle, Gastgeber und Gäste, beginnen auf Stufe 1.
 - **Ein laufendes Spiel.** Der Game Master bestimmt außerdem Startstufe, Wachstum und Werte des Gasts wie bei jedem anderen Neuzugang.
@@ -162,9 +172,11 @@ Wenn du mit **Upgrade the party** (Upgrade für die Party durchführen) bestäti
 
 Während eines Kampfes wird das Upgrade nicht angeboten. Beende zuerst den Kampf. Ein Spiel mit einem Regelsatz kann nicht umgestellt werden; es behält die Bögen seines Regelsatzes.
 
+<a id="related-guides"></a>
+
 ## Verwandte Anleitungen
 
-- [Game Mode: Kampf](combat.md)
-- [Game Mode: Party und NPCs](party-and-npcs.md)
-- [Game Mode: Würfel und Fertigkeitsproben](dice-and-skill-checks.md)
+- [Game mode: Kampf](combat.md)
+- [Game mode: Party und NPCs](party-and-npcs.md)
+- [Game mode: Würfel und Fertigkeitsproben](dice-and-skill-checks.md)
 - [Charakterfarben und Roleplay-Werte](../characters/colors-and-stats.md)

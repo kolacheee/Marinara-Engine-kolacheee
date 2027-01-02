@@ -140,9 +140,9 @@ Before replying, write your plan inside <plan></plan> tags.
 
 Warunek może zapytać model decyzyjny o to, co dzieje się na czacie. Model decyzyjny to mały model, który czyta kilka ostatnich wiadomości i napisane przez ciebie stwierdzenie, po czym ocenia, czy to stwierdzenie jest prawdziwe. Nigdy nie pisze niczego na czacie. Dzięki temu preset, karta, wpis lorebooka lub prompt agenta wysyła instrukcję tylko w tych turach, w których ma ona zastosowanie.
 
-Zanim zaczniesz: wybierz model decyzyjny w **Decision model** (model decyzyjny) w panelu **Connections** (Połączenia). Czym on jest i jak go wybrać, wyjaśnia przewodnik [Modele decyzyjne](../connections/decision-models.md). Aby zdecydować, czy aktywuje się cały wpis lorebooka, użyj zamiast tego pola [Decision](../lorebooks/entries.md#decision-activation) wpisu.
+Zanim zaczniesz: kliknij **Decision** (Decyzja) na zakładce **Jobs** (Zadania) w panelu **Connections** (Połączenia) i wybierz model. Czym on jest i jak go wybrać, wyjaśnia przewodnik [Modele decyzyjne](../connections/decision-models.md). Aby zdecydować, czy aktywuje się cały wpis lorebooka, użyj zamiast tego pola [Decision](../lorebooks/entries.md#decision-activation) wpisu.
 
-Może odpowiadać tak lub nie (`decision:`) albo wybierać jedną z kilku odpowiedzi (`decision_choice:`), a wbudowany model odczytujący obrazy może też oglądać obrazy i klipy z czatu. Rodzaje odpowiedzi i więcej przykładów znajdziesz w sekcji [Na co może odpowiedzieć model decyzyjny](../connections/decision-models.md#what-a-decision-model-can-answer).
+Może odpowiadać tak lub nie (`decision:`) albo wybierać jedną z kilku odpowiedzi (`decision_choice:`), a model wbudowany odczytujący obrazy może też oglądać obrazy i klipy z czatu. Rodzaje odpowiedzi i więcej przykładów znajdziesz w sekcji [Na co może odpowiedzieć model decyzyjny](../connections/decision-models.md#what-a-decision-model-can-answer).
 
 Pomysły: opisz nowe miejsce tylko wtedy, gdy scena się przeniosła, dołączaj zasady tempa walki tylko podczas walki, zapobiegaj zbyt szybkiej eskalacji w presecie powolnego rozwoju relacji albo w bloku grupowym każ odpowiadać bezpośrednio tylko tej postaci, do której ktoś się zwrócił.
 
@@ -174,6 +174,8 @@ Model wybiera między "angry", "sad" i "none of these". Napisz stwierdzenie jako
 
 Żeby powiedzieć, co dana opcja oznacza w twojej historii, dopisz po niej kryteria, oddzielone dwukropkiem, z tym samym rodzajem cudzysłowu w obu częściach: `== "angry":"Kaelen raises his voice, makes threats or breaks something"`. Model nadal odpowiada "angry". Jeśli jedna opcja ma w kilku miejscach różne kryteria, używane są pierwsze.
 
+<a id="sticky-and-cooldown"></a>
+
 ### Sticky i cooldown
 
 Dopisz `sticky:` i `cooldown:` po stwierdzeniu, żeby zachować jego odpowiedź przez kilka tur, zamiast pytać w każdej turze.
@@ -190,9 +192,11 @@ Keep combat pacing rules in effect.
 - Gdy obowiązuje sticky lub cooldown, stwierdzenie nie jest zadawane i nie liczy się do **Stwierdzenia decyzyjne na turę**.
 - Dla `decision_choice:` sticky zachowuje wybraną opcję, a podczas cooldown każde porównanie jest fałszywe.
 - Stwierdzenie zapisane w kilku miejscach używa najdłuższego sticky i cooldown.
-- Peek Prompt pokazuje zachowaną odpowiedź i nigdy nie przesuwa licznika.
+- Peek prompt pokazuje zachowaną odpowiedź i nigdy nie przesuwa licznika.
 
 Dla wpisu lorebooka aktywowanego przez jego pole **Decision** (decyzja) użyj zamiast tego własnych ustawień **Sticky** (utrzymanie aktywności) i **Cooldown** (przerwa) wpisu.
+
+<a id="until-and-while"></a>
 
 ### Until i while
 
@@ -220,6 +224,8 @@ Przy **sticky** dopisz `:and` (także `:restrict`) lub `:or` (także `:extend`) 
 | `while:"..." sticky:5` lub `while:"...":or sticky:5` | Przez co najmniej 5 następnych tur, a potem dopóki stwierdzenie while jest prawdziwe. |
 | `while:"...":and sticky:5` | Przez najwyżej 5 następnych tur i wyłącza się wcześniej, jeśli stwierdzenie while jest fałszywe. |
 
+<a id="checking-every-few-turns"></a>
+
 ### Sprawdzanie co kilka tur
 
 Dopisz `every:N`, żeby zadawać stwierdzenie tylko co N tur.
@@ -235,6 +241,8 @@ Describe the new weather in a sentence.
 - Sticky i cooldown nadal obowiązują. `every:` decyduje tylko o tym, kiedy zadawać stwierdzenie, na które sticky ani cooldown nie dostarczają już odpowiedzi.
 - Stwierdzenie zapisane w kilku miejscach używa najmniejszego `every:`.
 
+<a id="priority"></a>
+
 ### Priorytet
 
 Gdy plan promptu zawiera więcej stwierdzeń, niż pozwala limit **Decision statements per turn**, `priority:high` lub `priority:low` decyduje, które zostaną zadane. Brak priorytetu oznacza poziom średni.
@@ -245,7 +253,7 @@ Gdy plan promptu zawiera więcej stwierdzeń, niż pozwala limit **Decision stat
 ```
 
 - Stwierdzenia o wysokim priorytecie są zadawane pierwsze, a o niskim ostatnie. Przy jednakowym priorytecie decyduje kolejność w prompcie.
-- Stwierdzenia ponad limit są traktowane jako nie, począwszy od najniższego priorytetu, a Peek Prompt je wymienia.
+- Stwierdzenia ponad limit są traktowane jako nie, począwszy od najniższego priorytetu, a Peek prompt je wymienia.
 - Stwierdzenie zapisane w kilku miejscach używa najwyższego priorytetu.
 - Najpierw planowane są własne stwierdzenia promptu (preset, karty, persona, notatki autora). Stwierdzenia lorebooków wykorzystują miejsca, które zostały, niezależnie od priorytetu.
 
@@ -260,10 +268,10 @@ Wbudowany model decyzyjny odczytujący obrazy (Liquid d1, Valen, Winnow) może t
 {{#if decision:"The clip ends somewhere new" clips:1 media_within:2}}...{{/if}}
 ```
 
-- Obrazy to przesłane pliki, selfie z galerii i ilustracje; klipy to wygenerowane filmy ze scen. Każdy z nich jest najpierw pomniejszany.
+- Obrazy to przesłane pliki, selfie z galerii i ilustracje; klipy to wygenerowane wideo scen. Każdy obraz i klip jest najpierw pomniejszany.
 - Każdy obraz lub klip spowalnia ocenę stwierdzenia. Po pierwszym uruchomieniu modelu na twoim komputerze jego szczegóły pokazują, ile czasu zajmuje przetworzenie jednego obrazu lub klipu.
 - `media_within:N` zadaje stwierdzenie tylko wtedy, gdy w jednej z N najnowszych wiadomości jest obraz (albo klip, przy `clips:`). W pozostałych turach jest ono traktowane jako nie i nie jest zadawane.
-- Stwierdzenia żądające tych samych obrazów dzielą jedno żądanie. Model odczytujący tylko tekst ani hostowane połączenie Decision nigdy nie otrzymują obrazów.
+- Stwierdzenia proszące o te same obrazy współdzielą jedno żądanie. Model odczytujący tylko tekst ani hostowane połączenie decyzyjne nigdy nie otrzymują obrazów.
 
 Wszystkie modyfikatory można łączyć w dowolnej kolejności: `decision:"..." priority:high sticky:3 cooldown:5 every:2`.
 
@@ -288,18 +296,20 @@ Każdy model może odpowiedzieć błędnie. Dalsze wskazówki znajdziesz w sekcj
 
 Jak sprawdzić sformułowanie:
 
-1. Wybierz model w **Decision model** i kliknij **Test** (test). To sprawdza połączenie na stałym przykładzie. Nie testuje twojego stwierdzenia.
+1. Na zakładce **Jobs** w panelu **Connections** kliknij ikonę suwaków obok **Decision**, a potem **Test** (test). Przy modelu z konta otwórz zamiast tego jego okno **Edit model** (edycja modelu) i kliknij **Test provider** (test dostawcy). To sprawdza połączenie na stałym przykładzie. Nie testuje twojego stwierdzenia.
 2. Dodaj stwierdzenie do promptu i wyślij wiadomości, dla których powinno być prawdziwe, oraz takie, dla których powinno być fałszywe.
-3. Użyj **Peek prompt**, żeby zobaczyć, która gałąź została wysłana. Otwórz **Decision diagnostics** (diagnostyka decyzji), a potem wybierz **Testuj decyzje**, żeby otrzymać świeże odpowiedzi bez generowania odpowiedzi na czacie. Testy hostowane mogą kosztować. Zobacz [Testowanie stwierdzeń decyzyjnych](../chats/peek-prompt.md#testing-decision-statements).
-4. Popraw sformułowanie i sprawdź ponownie. Żeby zobaczyć odpowiedzi z bieżących generowań, włącz Debug Mode albo [logowanie debug](../CONFIGURATION.md#logging-levels).
+3. Użyj **Peek prompt**, żeby zobaczyć, która gałąź została wysłana. Otwórz **Decision diagnostics** (diagnostyka decyzji), a potem wybierz **Test decisions** (testowanie decyzji), żeby otrzymać świeże odpowiedzi bez generowania odpowiedzi na czacie. Testy hostowane mogą kosztować. Zobacz [Testowanie stwierdzeń decyzyjnych](../chats/peek-prompt.md#testing-decision-statements).
+4. Popraw sformułowanie i sprawdź ponownie. Żeby zobaczyć odpowiedzi z bieżących generowań, włącz Debug mode albo [logowanie debug](../CONFIGURATION.md#logging-levels).
 
 <a id="limits-and-cost"></a>
 
 ### Limity i koszty
 
+<a id="statement-allowance"></a>
+
 #### Limit stwierdzeń
 
-**Decision statements per turn** w **Decision model** ma domyślną wartość 32. Nie jest to jeden limit wszystkich żądań Decision ani wydatków. Marinara stosuje go etapami.
+**Decision statements per turn** w **Decision settings** (ustawienia decyzji, ikona suwaków obok **Decision**) ma domyślną wartość 32. Nie jest to jeden limit wszystkich żądań Decision ani wydatków. Marinara stosuje go etapami.
 
 1. Stwierdzenia głównego promptu czatu są planowane w ramach limitu. Decyzje lorebooka wykorzystują to, co zostanie.
 2. Agenci działający przed odpowiedzią lub obok niej dostają wspólny plan z głównym promptem, znów w ramach limitu. Ten etap nie odejmuje tego, co wykorzystał lorebook, więc suma może przekroczyć ustawienie.
@@ -311,9 +321,7 @@ Do planu danego etapu wchodzą tylko stwierdzenia, których ten etap może uży�
 
 #### Żądania i czas
 
-Przy hostowanym połączeniu Decision jedna tura może wysłać kilka płatnych żądań. Stwierdzenia można grupować, ale aktywacja lorebooka, treść nowo aktywowanych wpisów, dopasowania rekurencyjne i fazy agentów mogą wymagać kolejnych grup. Lokalny model czatu zamiast opłat dodaje czas przetwarzania i odpowiada na `decision_choice:` osobnym pytaniem tak/nie dla każdej opcji.
-
-Każde żądanie ma limit czasu: domyślnie 1,5 sekundy dla hostowanego połączenia Decision albo 4 sekundy dla połączenia z modelem czatu zgodnym z OpenAI lub dla modelu lokalnego. Zobacz [Limity czasu](../connections/decision-models.md#time-limits). Lokalny model rozumujący wstrzymuje się przed odpowiedzią, chyba że włączysz **Also gate agents that run before the reply** (sprawdzaj także agentów działających przed odpowiedzią).
+Przy hostowanym koncie Decision jedna tura może wysłać kilka płatnych żądań. Stwierdzenia można grupować, ale aktywacja lorebooka, treść nowo aktywowanych wpisów, dopasowania rekurencyjne i fazy agentów mogą wymagać kolejnych grup. Lokalny model czatu zamiast opłat dodaje czas przetwarzania i odpowiada na `decision_choice:` osobnym pytaniem tak/nie dla każdej opcji. Każde stwierdzenie ma limit czasu zależny od modelu decyzyjnego. Zobacz [Limity czasu](../connections/decision-models.md#time-limits).
 
 <a id="answer-reuse"></a>
 
@@ -336,12 +344,12 @@ Pamięć podręczna promptów u dostawcy, która ponownie wykorzystuje niezmieni
 Najbardziej prawdopodobne przyczyny, w kolejności:
 
 1. Nie wybrano modelu decyzyjnego. Każdy warunek decyzyjny jest fałszywy. Edytor pokazuje ostrzeżenie pod każdym polem, które go używa.
-2. Model decyzyjny nie odpowiada: błędny klucz, brak środków lub limit żądań na połączeniu hostowanym, model lokalny zatrzymany lub zbyt wolny albo zainstalowany model decyzyjny, który nie wystartował. Zobacz [Rozwiązywanie problemów z modelami decyzyjnymi](../connections/decision-models.md#troubleshooting).
+2. Model decyzyjny nie odpowiada: błędny klucz, brak środków lub limit żądań na koncie hostowanym, model lokalny zatrzymany lub zbyt wolny albo zainstalowany model decyzyjny, który nie wystartował. Zobacz [Rozwiązywanie problemów z modelami decyzyjnymi](../connections/decision-models.md#troubleshooting).
 3. To model rozumujący, który domyślnie nie odpowiada na sprawdzenia wykonywane przed odpowiedzią na czacie.
 4. Zbyt wiele stwierdzeń na etapie planowania, ponad limit.
 5. Odpowiada, ale poniżej swojego progu. Zwykle chodzi o sformułowanie.
 
-Sprawdź, co zgłasza **Test**, i użyj **Peek prompt**, żeby zobaczyć wysłane gałęzie. Peek Prompt wymienia stwierdzenia, które nie mają jeszcze odpowiedzi i są traktowane jako nie. Przy poziomie logowania debug każde stwierdzenie, jego odpowiedź i to, czy potraktowano ją jako tak, trafiają do logów. Zobacz [Poziomy logowania](../CONFIGURATION.md#logging-levels). Problem rzadko leży w strukturze presetu. Przyczyną zwykle jest sformułowanie stwierdzenia albo gałąź zawierająca tekst, którego prompt potrzebuje za każdym razem.
+Sprawdź, co zgłasza **Test** albo **Test provider**, i użyj **Peek prompt**, żeby zobaczyć wysłane gałęzie. Peek prompt wymienia stwierdzenia, które nie mają jeszcze odpowiedzi i są traktowane jako nie. Przy poziomie logowania debug każde stwierdzenie, jego odpowiedź i to, czy potraktowano ją jako tak, trafiają do logów. Zobacz [Poziomy logowania](../CONFIGURATION.md#logging-levels). Problem rzadko leży w strukturze presetu. Przyczyną zwykle jest sformułowanie stwierdzenia albo gałąź zawierająca tekst, którego prompt potrzebuje za każdym razem.
 
 ## Powiązane przewodniki
 

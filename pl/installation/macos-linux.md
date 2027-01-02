@@ -85,15 +85,15 @@ Jeśli to nie zadziałało:
 - `permission denied`: uruchom `chmod +x start.sh`, a potem jeszcze raz `./start.sh`.
 - `[ERROR] Node.js 24 LTS or newer is required`: twoja wersja Node.js jest za stara. Zainstaluj nowszą wersję, a potem jeszcze raz uruchom `./start.sh`.
 
-## Uruchamianie i zatrzymywanie aplikacji Marinara Engine
+## Uruchamianie i zatrzymywanie aplikacji Marinara
 
 - **Ponowne uruchomienie:** uruchom `./start.sh` z folderu aplikacji Marinara. Jeśli aplikacja Marinara już działa, program uruchamiający ponownie otwiera ją w przeglądarce.
 - **Zatrzymanie:** naciśnij <kbd>Ctrl</kbd>+<kbd>C</kbd> w terminalu.
 
 Przy każdym uruchomieniu `./start.sh` z kopii pobranej przez Git program uruchamiający:
 
-1. Sprawdza, czy jest nowsza wersja, i aktualizuje aplikację, jeśli ją znajdzie.
-2. Sprawdza Node.js i właściwą wersję pnpm.
+1. Sprawdza Node.js i właściwą wersję pnpm.
+2. Sprawdza, czy jest nowsza wersja, i aktualizuje aplikację, jeśli ją znajdzie.
 3. Instaluje brakujące części i przebudowuje aplikację, jeśli zmienił się kod.
 4. Uruchamia serwer i otwiera przeglądarkę.
 
@@ -107,9 +107,9 @@ AUTO_OPEN_BROWSER=false
 
 `PORT` ustawia port, czyli liczbę po dwukropku w adresie (domyślnie 7860). Program uruchamiający pozwala innym urządzeniom w sieci lokalnej dotrzeć do aplikacji Marinara, ale blokuje je, dopóki nie ustawisz logowania. Zobacz [Dostęp zdalny](../REMOTE_ACCESS.md).
 
-## Aktualizowanie aplikacji Marinara Engine
+## Aktualizacja aplikacji Marinara
 
-Uruchomienie `./start.sh` najpierw aktualizuje aplikację Marinara. Czaty, postacie i ustawienia zostają na miejscu. Jeśli w kodzie są twoje własne zmiany, program uruchamiający odkłada je na bok i po aktualizacji przywraca na miejsce. Pomijanie aktualizacji, przycisk **Wgraj aktualizację** w aplikacji i polecenia ręczne opisuje przewodnik [Aktualizacja aplikacji Marinara Engine](../UPGRADING.md#macos-and-linux).
+Uruchomienie `./start.sh` najpierw aktualizuje aplikację Marinara. Czaty, postacie i ustawienia zostają na miejscu. Jeśli w kodzie są twoje własne zmiany, program uruchamiający odkłada je na bok i po aktualizacji przywraca na miejsce. Pomijanie aktualizacji, przycisk **Apply update** (wgranie aktualizacji) w aplikacji i polecenia ręczne opisuje przewodnik [Aktualizacja aplikacji Marinara Engine](../UPGRADING.md#macos-and-linux).
 
 <a id="manual-setup-without-the-launcher"></a>
 
@@ -185,7 +185,7 @@ rm -rf node_modules .pnpm .pnpm-store
 ./start.sh
 ```
 
-Więcej sposobów naprawy znajdziesz w przewodniku [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
+Więcej rozwiązań znajdziesz w przewodniku [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
 
 ## Powiązane przewodniki
 

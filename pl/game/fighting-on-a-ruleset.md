@@ -1,22 +1,22 @@
-# Game Mode: walki z zestawem zasad
+# Game mode: walki z zestawem zasad
 
-Niektóre zestawy zasad, na przykład 5e (SRD 5.1), rozstrzygają całą bitwę według własnych zasad, zamiast udostępniać systemowi walki aplikacji Marinara Engine kilka liczb. Ten przewodnik pokazuje, jak wygląda taka walka i jak rozegrać swoją turę. Jeśli grasz według własnych zasad aplikacji Marinara Engine, zobacz [Game Mode: walka](combat.md). Wybór zestawu zasad opisuje przewodnik [Gra z zestawem zasad](rulesets.md).
+Niektóre zestawy zasad, na przykład 5e (SRD 5.1), rozstrzygają całą bitwę według własnych zasad, zamiast udostępniać systemowi walki aplikacji Marinara Engine kilka liczb. Ten przewodnik pokazuje, jak wygląda taka walka i jak rozegrać swoją turę. Jeśli grasz według własnych zasad aplikacji Marinara Engine, zobacz [Game mode: walka](combat.md). Wybór zestawu zasad opisuje przewodnik [Gra z zestawem zasad](rulesets.md).
 
 Tych walk nie rozpoczynasz. Game Master (GM, mistrz gry) rozpoczyna walkę, gdy wymaga tego fabuła, jak w każdej grze. Marinara buduje ją na podstawie arkuszy postaci z drużyny i stworzeń z zestawu zasad albo z przeciwników, których GM opisuje w terminach zestawu zasad.
 
-> **Uwaga:** Gdy **Combat Preference** (preferowany rodzaj walki) to **Narrated** (walka opowiadana), walka według zestawu zasad się nie zaczyna. Mistrz gry opisuje wtedy przebieg walki w fabule. Zobacz [Walki Narrated](combat.md#narrated-battles).
+> **Uwaga:** Gdy **Combat preference** (preferowany rodzaj walki) to **Narrated** (walka opowiadana), walka według zestawu zasad się nie zaczyna. Mistrz gry opisuje wtedy przebieg walki w fabule, a Marinara wykonuje rzuty ataków na podstawie arkuszy postaci. Zobacz [Walki Narrated](combat.md#narrated-battles).
 
 ## Ekran walki
 
 Ekran należy do zestawu zasad:
 
 - **Menu** wymienia ataki i zdolności twojej postaci. Przy każdej widać, co zużywa z ekonomii akcji zestawu (tego, co możesz zrobić w każdej turze) i z jego pul (zasobów takich jak komórki zaklęć).
-- **Panel poniżej** pokazuje kolejność tur, rundę, stany wszystkich uczestników pod nazwami z zestawu i to, co zostało z każdego budżetu.
+- **Panel poniżej** (na polu bitwy obok planszy, a na telefonie w zakładkach **Akcje** i **Kolejność tur**) pokazuje kolejność tur, rundę, stany wszystkich uczestników pod nazwami z zestawu i to, co zostało z każdego budżetu.
 - **Dziennik** wypisuje rzeczywiste obliczenia, na przykład "Juno attacks Rust jackal with Road axe: 8 (5 + 3) + 3 = 11 against Guard 6, a hit."
 
 Marinara zapisuje każde działanie w arkuszu postaci od razu, gdy zostanie wykonane. Niczego nie tracisz po zamknięciu karty przeglądarki w trakcie walki, a po walce GM otrzymuje informację, że wartości są ostateczne.
 
-Żeby sprawdzić akcję bez jej używania, najedź na nią kursorem lub naciśnij <kbd>Tab</kbd>, żeby ją zaznaczyć. Na telefonie stuknij obok niej **Inspect action**. Szczegóły pokazują opis i możliwe efekty podane przez zestaw zasad. Naciśnij <kbd>Esc</kbd> lub stuknij poza szczegółami, żeby je zamknąć.
+Aby sprawdzić działanie akcji bez jej wykonywania, najedź na nią kursorem lub przejdź do niej klawiszem <kbd>Tab</kbd>. Na telefonie stuknij **Inspect action** (szczegóły akcji) obok jej nazwy. Zobaczysz opis i możliwe efekty podane w zestawie zasad. Aby zamknąć szczegóły, naciśnij <kbd>Esc</kbd> lub stuknij poza okienkiem.
 
 ## Rozgrywanie tury
 
@@ -24,7 +24,7 @@ Marinara zapisuje każde działanie w arkuszu postaci od razu, gdy zostanie wyko
 2. Wybierz atak albo zdolność z menu.
 3. Jeśli wymaga celu, wybierz go z listy. Na polu bitwy możesz też kliknąć cel na planszy.
 4. Przeczytaj wiersz dziennika, żeby zobaczyć, co się stało.
-5. Gdy nie zostało nic do zrobienia albo chcesz pominąć turę, wybierz **Pass** (pominięcie).
+5. Gdy nie zostało nic do zrobienia albo chcesz pominąć turę, wybierz **Zakończ turę**.
 
 Jeśli nie możesz działać, akcji może celowo brakować w menu. Sprawdź te możliwości:
 
@@ -59,7 +59,7 @@ Zestaw zasad określa, co możesz zrobić w jednej turze.
 
 Stan to trwały efekt nałożony na uczestnika walki. Zależnie od zestawu zasad może utrudniać lub ułatwiać twoje rzuty obronne (rzuty na oparcie się efektowi), zmniejszać o połowę wszystkie rodzaje obrażeń, nie pozwalać ci atakować tego, kto go nałożył, ani się do niego zbliżać. Niektóre stany kończą się, gdy ten uczestnik walki zostanie powalony. Może też zmieniać liczbę: dodawać do obrony, dodawać albo odejmować kości w atakach, rzutach obronnych i testach przeciwstawnych albo cię spowalniać. Dziennik pokazuje każdy taki stan obok rzutu, który zmienił, a szanse w menu go uwzględniają. Niektóre stany trwają do początku twojej następnej tury albo tylko do najbliższego ataku lub rzutu obronnego, którego dotyczą. Zestaw zasad może też liczyć coś takiego jak wyczerpanie na torze w twoim arkuszu. Każdy poziom dodaje kolejną karę na czas swojego trwania.
 
-## Gdy postać pada
+## Gdy postać upada
 
 Niektóre zestawy zasad liczą umieranie jako jedną liczbę, która rośnie i maleje, zamiast liczyć osobno sukcesy i porażki. Karta stanu pokazuje etykietę licznika i rząd kropek, po jednej na każdy krok do śmierci, wypełnionych do bieżącej wartości postaci. W kolejności tur wiersz postaci też pokazuje tę wartość, a kropki pojawiają się po otwarciu wiersza. Czytnik ekranu mówi "Dying 2 of 4", a dziennik używa tego samego brzmienia. Nazwy należą do zestawu zasad, tak samo jak etykiety postaci, która została wcześniej zraniona (zranienie), i postaci, nad którą ciąży wyrok (zagłada). Każda z tych wartości wyświetla się tylko wtedy, gdy jest większa od 0.
 
@@ -68,7 +68,7 @@ Niektóre zestawy zasad liczą umieranie jako jedną liczbę, która rośnie i m
 - **Obrażenia w czasie powalenia.** Każdy cios podnosi licznik o tyle, ile mówi zestaw zasad, a trafienie krytyczne może podnieść go bardziej.
 - **Dojście do 0.** Jeśli licznik spadnie do 0, postać przestaje umierać, a zranienie rośnie o 1, ale postać zostaje powalona przy 0 punktach życia i nie wykonuje już testów. Sojusznik nadal może ją uleczyć, a kolejne trafienie sprawia, że znów zaczyna umierać.
 - **Leczenie.** Leczenie powyżej 0 punktów życia budzi postać, która działa w następnej turze. Jeśli jeszcze umierała, umieranie się kończy, a zranienie rośnie o 1, chyba że zestaw zasad mówi, że takie leczenie go nie podnosi. Postać, która była już ustabilizowana, zachowuje zranienie, które dostała, gdy licznik doszedł do 0.
-- **Śmierć.** Gdy licznik osiąga limit zestawu zasad, postać umiera. Zguba obniża ten limit.
+- **Śmierć.** Gdy licznik osiągnie próg zestawu zasad, postać nie żyje. Zagłada ten próg obniża.
 - **Oszukanie śmierci.** Zestaw zasad może pozwolić, by postać uratowały punkty, na przykład punkty bohatera. Marinara automatycznie wydaje wtedy wszystkie punkty w chwili, gdy postać miałaby umrzeć, bez wcześniejszego pytania o zgodę. Postać przestaje umierać i leży ustabilizowana na 0 punktów życia, a zranienie nie rośnie. Dziennik mówi, co wydano. Gdy punktów nie ma, postać umiera. Punkty nie pomagają, gdy zagłada obniża próg do bieżącej wartości licznika postaci, ani przy efekcie zabijającym od razu.
 - **Pierwsza pomoc.** Zestaw zasad może oferować akcję pierwszej pomocy komuś, kto stoi przy umierającej postaci. Im bliżej śmierci jest ta postać, tym wyższą liczbę trzeba osiągnąć. Sukces stabilizuje umierającą postać, a krytyczna porażka może przybliżyć ją o krok do śmierci.
 - **Nikt nie stoi.** Walka jest przegrana, gdy nikt w twojej drużynie nie stoi, nawet jeśli ktoś nadal umiera. Trwa dalej tylko wtedy, gdy umierająca postać regeneruje zdrowie i może to ją postawić na nogi.
@@ -93,16 +93,16 @@ Zestaw zasad, który rzuca kośćmi narracyjnymi z symbolami, na przykład syste
 
 ## Testy przeciwstawne
 
-Zestaw zasad może pozwolić każdemu uczestnikowi walki rozpocząć test przeciwstawny: rzut przeciw przeciwnikowi. Możesz chwycić kogoś, przewrócić go albo odepchnąć lub wyrwać się z chwytu. W większości testów obie strony rzucają i dodają własną wartość, a wygrywa wyższa suma. W innych rzucasz tylko ty, przeciw stałej liczbie albo wartości z rzutu obronnego lub umiejętności przeciwnika. Menu przed wyborem pokazuje twoją szansę na wygraną.
+Zestaw zasad może pozwolić każdemu uczestnikowi walki rozpocząć test przeciwstawny: rzut przeciw przeciwnikowi. Możesz chwycić kogoś, przewrócić go albo odepchnąć lub wyrwać się z chwytu. W większości testów przeciwstawnych obie strony rzucają i dodają własną wartość, a wygrywa wyższa suma. W innych rzucasz tylko ty, przeciw stałej liczbie albo liczbie wziętej z rzutu obronnego lub umiejętności przeciwnika. Menu przed wyborem pokazuje twoją szansę na wygraną.
 
 - Wygrany chwyt unieruchamia przeciwnika, dopóki się nie wyrwie albo ty nie padniesz. Przegrany zwykle nic nie zmienia.
-- W zestawie zasad z krytycznymi sukcesami i porażkami test przeciwstawny może dać więcej przy krytycznym sukcesie. Krytyczna porażka może też zaszkodzić tobie, na przykład cię przewrócić.
+- W zestawie zasad z krytycznymi sukcesami i porażkami test przeciwstawny może zrobić więcej przy krytycznym sukcesie. Krytyczna porażka może też cię kosztować, na przykład przewracając cię.
 - Wyrwanie się jest w menu tylko wtedy, gdy coś cię trzyma, i tylko wobec tego, kto cię trzyma.
 - Odepchnięcie przesuwa cel tylko na polu bitwy. Cel zatrzymuje się na ścianach i na każdym, kto stoi na drodze.
 
 ## Odpowiadanie na cudzy ruch
 
-Niektóre zdolności to reakcje: używasz ich w odpowiedzi na ruch innego uczestnika walki, zamiast we własnej turze. Walka zatrzymuje się, a menu oferuje twoją odpowiedź obok **Pass**, gdy:
+Niektóre zdolności to reakcje: używasz ich w odpowiedzi na ruch innego uczestnika walki, zamiast we własnej turze. Walka zatrzymuje się, a menu oferuje twoją odpowiedź obok **Nie reaguj**, gdy:
 
 - przeciwnik zamierza czegoś użyć,
 - coś jest wymierzone w ciebie,
@@ -117,7 +117,7 @@ Przeciwnicy też mogą odpowiadać, na przykład własną paradą. Kontra może 
 
 ## Na polu bitwy
 
-Zestaw zasad może określać odległość odpowiadającą jednemu polu planszy, w stopach, krokach albo własnej jednostce. Jeżeli tak jest, a **Combat Preference** (preferowany rodzaj walki) twojej gry to **Tactical**, walka odbywa się na polu bitwy: z tymi samymi wygenerowanymi planszami, terenem i rozstawieniem co własna [walka taktyczna](combat.md#tactical-battles-and-terrain) aplikacji Marinara Engine. Zestaw zasad bez odległości albo gra ustawiona na **Turn-Based** prowadzi walkę bez pozycji, a każdy może wskazać jako cel każdego.
+Zestaw zasad może określać odległość odpowiadającą jednemu polu planszy, w stopach, krokach albo własnej jednostce. Jeżeli tak jest, a **Combat preference** (preferowany rodzaj walki) twojej gry to **Tactical**, walka odbywa się na polu bitwy: z tymi samymi wygenerowanymi planszami, terenem i rozstawieniem co własna [walka taktyczna](combat.md#tactical-battles-and-terrain) aplikacji Marinara Engine. Zestaw zasad bez odległości albo gra ustawiona na **Turn-based** prowadzi walkę bez pozycji, a każdy może wskazać jako cel każdego.
 
 Na polu bitwy o wszystkim decydują liczby zestawu zasad:
 
@@ -140,11 +140,11 @@ Ruch możesz wydawać przed akcją i po niej. Menu wraca z tym, co zostało, a p
 
 Niektóre zestawy zasad wymagają wydania akcji na ruch. Twoja tura zaczyna się wtedy bez ruchu, a każde pole podaje swój koszt, na przykład "1 action". Jedno **Move** może kupić całą twoją szybkość kilka razy, a dziennik mówi, ile akcji wydało. Kupiona i niewykorzystana odległość przepada, gdy zrobisz coś innego, co kosztuje jedną z tych akcji, więc wykorzystaj kupioną odległość przed uderzeniem albo idź na końcu.
 
-Zestaw zasad może korzystać z większej części pola bitwy: stopniowanej osłony aż do osłony w trzech czwartych, wyższego terenu, który zmienia ataki i upadki, stworzeń, które latają, pływają, wspinają się albo ryją w ziemi, akcji **Hide** (ukrycie) i **Search** (szukanie) w menu oraz pauzy, w której przeciwnik decyduje, czy uderzyć, gdy ktoś się od niego odrywa. To, z których z tych możliwości korzysta walka, zależy od zestawu. Zestaw zasad może też pozwalać stworzeniu przeciskać się przez mniejszą przestrzeń, dosiadać wierzchowca albo ciągnąć postać, którą trzyma. Przelatywanie nad przeszkodami nie jest jeszcze zaimplementowane: latające stworzenie porusza się jak każde inne.
+Zestaw zasad może korzystać z większej części pola bitwy: stopniowanej osłony aż do osłony w trzech czwartych, wyższego terenu, który zmienia ataki i upadki, stworzeń, które latają, pływają, wspinają się albo ryją w ziemi, akcji **Hide** (ukrycie) i **Search** (szukanie) w menu oraz pauzy, w której przeciwnik decyduje, czy uderzyć, gdy ktoś się od niego odrywa. To, z których z tych możliwości korzysta walka, zależy od zestawu. Zestaw zasad może też pozwalać stworzeniu przeciskać się przez mniejszą przestrzeń, dosiadać wierzchowca albo ciągnąć postać, którą trzyma. Latające stworzenie pokonuje wodę i różnice wysokości dowolnej wielkości, ale nie ścianę.
 
 ## Powiązane przewodniki
 
-- [Game Mode: gra z zestawem zasad](rulesets.md)
-- [Game Mode: walka](combat.md)
-- [Game Mode: rzuty kośćmi i testy umiejętności](dice-and-skill-checks.md)
-- [Pisanie zestawów zasad Game Mode](../extending/writing-rulesets.md)
+- [Game mode: gra z zestawem zasad](rulesets.md)
+- [Game mode: walka](combat.md)
+- [Game mode: rzuty kośćmi i testy umiejętności](dice-and-skill-checks.md)
+- [Pisanie zestawów zasad Game mode](../extending/writing-rulesets.md)

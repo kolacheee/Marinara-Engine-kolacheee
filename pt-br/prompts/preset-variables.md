@@ -12,20 +12,21 @@ Uma variável com várias opções é, por padrão, uma escolha única. O usuár
 
 | Tipo | Como obter | Comportamento |
 | --- | --- | --- |
-| **Botão liga/desliga** | Dê à variável exatamente uma opção. | Um botão liga/desliga. Ligado, insere o valor da opção. Desligado, não insere nada. |
-| **Multi-Select** (seleção múltipla) | Ative **Multi-Select**. | O usuário escolhe várias opções. Os valores são unidos por um separador, `, ` por padrão. Romance, Fantasy e Action viram "Romance, Fantasy, Action". |
-| **Escolha aleatória** | Ative **Escolha aleatória**. | Em uma variável de seleção única, Marinara pré-seleciona uma opção aleatória para cada chat novo, e a escolha fica fixa até você mudá-la. Com **Multi-Select** ativado, o usuário escolhe um conjunto e cada resposta sorteia uma opção dele. |
+| **Boolean toggle** | Dê à variável exatamente uma opção. | Um botão liga/desliga. Ligado, insere o valor da opção. Desligado, não insere nada. |
+| **Multi-select** (seleção múltipla) | Ative **Multi-select**. | O usuário escolhe várias opções. Os valores são unidos por um separador, `, ` por padrão. Romance, Fantasy e Action viram "Romance, Fantasy, Action". |
+| **Random pick** (escolha aleatória) | Ative **Random pick**. | Em uma variável de seleção única, Marinara pré-seleciona uma opção aleatória para cada chat novo, e a escolha fica fixa até você mudá-la. Com **Multi-select** ativado, o usuário escolhe um conjunto e cada resposta sorteia uma opção dele. |
 
 ## Como adicionar uma variável de preset
 
-1. Abra **Biblioteca → Presets** e clique em um preset para abrir o **Editor de presets**.
-2. Clique em **Variáveis** na coluna esquerda do editor. No layout clássico, vá para a aba **Seções** e role até o painel **Variáveis de preset**, lá embaixo.
-3. Clique em **Adicionar variável**. Um novo cartão de variável aparece. Clique nele para expandi-lo.
-4. Defina o **Nome da variável**. O campo aceita só letras, números e sublinhados. É esse o nome que você digita entre chaves.
+1. Abra o painel **Presets** e clique em um preset para abrir o **Preset editor** (editor de presets).
+2. Vá para a aba **Sections** e role até o painel **Preset variables**, lá embaixo.
+3. Clique em **Add variable** (adicionar variável). Um novo cartão de variável aparece. Clique nele para expandi-lo.
+4. Defina o **Variable name** (nome da variável). O campo aceita só letras, números e sublinhados. É esse o nome que você digita entre chaves.
 5. Preencha **Question (shown to user)** (a pergunta mostrada ao usuário). O usuário lê esse texto na hora de escolher.
 6. Edite a lista **Options** (opções). Cada opção tem um **Label**, que o usuário vê, e um **Value**, o texto inserido no prompt. Um valor em branco não insere nada.
 7. Em **Presentation**, escolha **Auto**, um estilo de botões (**Radios** ou **Checkboxes**) ou um estilo compacto (**Dropdown** ou **Listbox**). Ative **Alphabetical option display** (exibição das opções em ordem alfabética) para ordenar as opções pelo rótulo.
-8. Pressione <kbd>Escape</kbd> ou clique em **Done** (concluir). As alterações são salvas sozinhas, e o rodapé diz "Changes auto-save. Press Escape to close."
+
+As alterações são salvas sozinhas. Para um valor longo, **Expand value editor** (expandir o editor de valores) abre uma janela maior. Pressione <kbd>Escape</kbd> ou clique em **Done** (concluir) para fechá-la.
 
 Agora digite o nome entre chaves em uma seção de prompt. Por exemplo, coloque `{{tone}}` em uma seção e crie uma variável chamada `tone` com uma opção **Gentle** e outra **Harsh**. Quando o usuário escolhe **Harsh**, a seção recebe o valor dela.
 
@@ -33,27 +34,27 @@ Uma variável sempre mantém pelo menos uma opção. Se você tentar excluir a �
 
 ## Como responder às variáveis
 
-Quando você atribui a um chat um preset que tem variáveis, a janela **Configurar as variáveis do preset** se abre. Ela diz: "This preset has configurable variables. Select option(s) for each to customize your experience."
+Quando você atribui a um chat um preset que tem variáveis, a janela **Configure preset variables** (configurar as variáveis do preset) se abre. Ela diz: "This preset has configurable variables. Select option(s) for each to customize your experience."
 
-Cada variável mostra a pergunta, o token dela, como `{{tone}}`, e um selo (**Boolean toggle**, **Multi-select** ou **Random pick**) quando se aplica. No computador, a janela abre com largura suficiente para duas colunas de variáveis quando o preset tem mais de uma. Arraste uma borda ou um canto para redimensioná-la; ela mantém esse tamanho na próxima vez.
+Cada variável mostra a pergunta, o token dela, como `{{tone}}`, e um selo (**Boolean toggle**, **Multi-select** ou **Random pick**) quando se aplica. No computador, a janela abre larga o bastante para duas colunas de variáveis quando o preset tem mais de uma. Arraste uma borda ou um canto para mudar o tamanho; da próxima vez, ela mantém esse tamanho.
 
 1. Escolha um valor para cada variável.
-2. Clique em **Confirmar as escolhas**.
+2. Clique em **Confirm choices** (confirmar as escolhas).
 
-Os outros botões:
+Os outros controles:
 
-- **Save as default** (salvar como padrão) guarda as suas escolhas no preset, para elas já virem preenchidas na próxima vez.
+- **Save as default** (salvar como padrão) é um botão de ligar e desligar. Ligue-o antes de clicar em **Confirm choices** (confirmar escolhas) para guardar as suas escolhas no preset, para elas já virem preenchidas na próxima vez.
 - **Skip** (pular) fecha a janela sem salvar.
 
 **Confirm choices** fica desativado até toda variável de escolha única ter um valor. As variáveis **Boolean toggle** e **Multi-select** não exigem uma escolha. Ao trocar para outro preset, as suas escolhas para o anterior são descartadas.
 
 ## Como mudar as respostas depois
 
-Em **Configurações do chat**, a seção **Preset de prompt** mostra um botão de lápis, **Edit preset variables** (editar as variáveis do preset), quando o preset selecionado tem variáveis. Clique nele para reabrir a janela com as suas escolhas atuais.
+Em **Chat settings** (configurações do chat), a seção **Prompt preset** mostra um botão de lápis, **Edit preset variables** (editar as variáveis do preset), quando o preset selecionado tem variáveis. Clique nele para reabrir a janela com as suas escolhas atuais.
 
 ## Nomes que não são variáveis
 
-Marinara resolve primeiro as macros nativas, como `{{user}}` e `{{char}}`. Depois compara qualquer outro `{{NAME}}` (letras, números e sublinhados) com as suas variáveis de preset. Se nenhuma corresponder, tenta as variáveis do próprio chat, da seção **Variáveis do chat** de **Configurações do chat**. A variável de preset tem prioridade quando as duas têm o mesmo nome. Se nenhuma tiver o nome, o texto fica exatamente como foi digitado, sem erro. Veja [Macros de prompt](macros.md).
+Marinara resolve primeiro as macros nativas, como `{{user}}` e `{{char}}`. Depois compara qualquer outro `{{NAME}}` (letras, números e sublinhados) com as suas variáveis de preset. Se nenhuma corresponder, tenta as variáveis do próprio chat, da seção **Chat variables** (variáveis do chat) de **Chat settings**. A variável de preset tem prioridade quando as duas têm o mesmo nome. Se nenhuma tiver o nome, o texto fica exatamente como foi digitado, sem erro. Veja [Macros de prompt](macros.md).
 
 ## Blocos de decisão nas opções
 

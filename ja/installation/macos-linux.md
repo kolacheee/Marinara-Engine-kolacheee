@@ -92,8 +92,8 @@ git --version
 
 Gitでダウンロードしたコピーで`./start.sh`を実行するたびに、ランチャーは次の処理を行います。
 
-1. 新しいバージョンがないか確認し、見つかればアップデートします。
-2. Node.jsと適切なバージョンのpnpmを確認します。
+1. Node.jsと適切なバージョンのpnpmを確認します。
+2. 新しいバージョンがないか確認し、見つかればアップデートします。
 3. 足りない部品をインストールし、コードが変わっていればアプリをビルドし直します。
 4. サーバーを起動し、ブラウザーを開きます。
 
@@ -107,9 +107,9 @@ AUTO_OPEN_BROWSER=false
 
 `PORT`はポート(アドレスのコロンのあとの番号。デフォルトは7860)を設定します。ランチャーでは、ローカルネットワーク上のほかのデバイスからMarinaraに届くようになります。ただし、ログインを設定するまで、Marinaraはそれらのデバイスからの接続をブロックします。[リモートアクセス](../REMOTE_ACCESS.md)を参照してください。
 
-## Marinaraのアップデート
+## Marinaraをアップデートする
 
-`./start.sh`を実行すると、最初にMarinaraがアップデートされます。チャット、キャラクター、設定はそのまま残ります。自分でコードを変更していた場合、ランチャーはその変更をいったん退避し、アップデート後に元に戻します。アップデートを飛ばす方法、アプリ内の**アップデートを適用**ボタン、手動のコマンドについては、[Marinara Engineのアップデート](../UPGRADING.md#macos-and-linux)を参照してください。
+`./start.sh`を実行すると、最初にMarinaraがアップデートされます。チャット、キャラクター、設定はそのまま残ります。自分でコードを変更していた場合、ランチャーはその変更をいったん退避し、アップデート後に元に戻します。アップデートを飛ばす方法、アプリ内の**Apply update**(アップデートの適用)ボタン、手動のコマンドについては、[Marinara Engineのアップデート](../UPGRADING.md#macos-and-linux)を参照してください。
 
 <a id="manual-setup-without-the-launcher"></a>
 
@@ -164,7 +164,7 @@ Marinaraは、生成するスプライト(キャラクターの画像)に透過�
    brew install python@3.11
    ```
 
-2. Marinaraのフォルダーで、次を実行します。
+2. Marinaraのフォルダーで次のコマンドを実行します。
 
    ```bash
    pnpm backgroundremover:install
@@ -185,7 +185,7 @@ rm -rf node_modules .pnpm .pnpm-store
 ./start.sh
 ```
 
-ほかの対処法については、[Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)を参照してください。
+ほかの対処法は、[Marinara Engineのトラブルシューティング](../TROUBLESHOOTING.md)を参照してください。
 
 ## 関連ガイド
 

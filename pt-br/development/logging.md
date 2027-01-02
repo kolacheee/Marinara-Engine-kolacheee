@@ -2,6 +2,8 @@
 
 Esta página explica como ler logs do servidor Marinara Engine e escrever linhas úteis. Complementa a [seção Logging do CONTRIBUTING.md](../../CONTRIBUTING.md#logging), sem substituí-la. Continuam valendo o logger Pino compartilhado, objeto de erro primeiro, especificadores de formato e tabela de quatro níveis.
 
+<a id="what-every-line-carries"></a>
+
 ## O que cada linha contém
 
 Todas as linhas do servidor vêm de uma instância Pino: `logger` em `packages/server/src/lib/logger.ts`. Fastify usa a mesma instância por `loggerInstance`, então `req.log`, `reply.log` e `app.log` são filhos dela. Compartilham serializadores e acompanham a recarga de `LOG_LEVEL` pelo observador de ambiente.
@@ -13,6 +15,8 @@ Todas as linhas do servidor vêm de uma instância Pino: `logger` em `packages/s
 | `bootId` | toda linha | 8 caracteres hexadecimais novos a cada início. Separam execuções no mesmo arquivo de log. |
 | `requestId` | toda linha causada por uma solicitação | Mesmo valor do cabeçalho de resposta `x-request-id`. Aparece nas linhas de `req.log` e do `logger` compartilhado nos serviços. |
 | `route` | linhas após analisar o corpo | Padrão de rota correspondente, como `/api/chats/:id`. Nunca guarda a URL bruta. |
+
+<a id="request-ids"></a>
 
 ### IDs de solicitação
 
@@ -26,6 +30,8 @@ O ID fica em um contexto `AsyncLocalStorage` (`lib/log-context.ts`). Um mixin Pi
 
 O contexto acompanha tudo iniciado na solicitação, incluindo temporizadores, listeners e processos filhos. Para trabalho que sobrevive à solicitação, envolva seu início em `runWithRootLogContext({}, fn)`, evitando que linhas futuras carreguem o ID original. O sidecar local faz isso com llama-server e MLX, e os sidecars Decision e Utility também iniciam assim, para um processo compartilhado por solicitações futuras não manter o primeiro ID. Outros trabalhos duradouros iniciados numa rota ainda carregam seu `requestId` até receberem o mesmo tratamento.
 
+<a id="request-lines"></a>
+
 ### Linhas de solicitação
 
 `RequestLogController` é o `LogController` padrão do Fastify com estas mudanças:
@@ -37,6 +43,8 @@ O contexto acompanha tudo iniciado na solicitação, incluindo temporizadores, l
 `LOG_DISABLE_REQUEST_LOGGING` funciona como antes e desliga também a linha de cancelamento.
 
 Um terminal recebe linhas do pino-pretty: `pnpm dev` e um servidor de produção cujo stdout é um terminal (os inicializadores). A saída de produção enviada para outro destino é JSON, um objeto por linha. `LOG_FORMAT=pretty|json` substitui essa escolha, e o inicializador do Termux define `pretty` porque a saída chega ao terminal por `tee`. pino-pretty oculta `hostname` (seu padrão) e `bootId`; a saída JSON mantém ambos.
+
+<a id="startup-timeline"></a>
 
 ## Linha do tempo de inicialização
 
@@ -53,15 +61,19 @@ const db = await startup.phase("storage.open", () => getDB());
 
 Fases não acrescentam `stage` ao contexto de log. Serviços iniciados numa fase mantêm temporizadores, que do contrário carregariam essa etapa por toda a vida do processo.
 
+<a id="storage-timing"></a>
+
 ## Tempos de armazenamento
 
-O armazenamento nativo em arquivos escreve uma linha sempre que carrega os arquivos de um chat na memória e sempre que salva um fragmento (`logStorageStep` em `db/file-table-store.ts`):
+O armazenamento nativo em arquivos registra uma linha a cada carregamento dos arquivos de um chat na memória e a cada gravação de um fragmento (`logStorageStep` em `db/file-table-store.ts`):
 
-- `event: "storage.load"` contém o ID do chat como `key`, `elapsedMs`, `rows` (incluindo linhas arquivadas por engano nos arquivos de outros chats) e `bytes` (o tamanho em disco dos arquivos de fragmentos do chat conhecidos pelo armazenamento; um arquivo cujo tamanho não pode ser lido conta como 0). O carregamento lê e analisa de forma síncrona, então todas as outras requisições esperam por ele. A partir de 500 ms, registra no nível warn, exibido pelo padrão `LOG_LEVEL=warn`.
-- `event: "storage.save"` contém `table/key`, `elapsedMs` e `chars` (o comprimento do JSON serializado). Com `STORAGE_SKIP_UNCHANGED_WRITES` ativada, um fragmento cujo conteúdo não mudou não é reescrito, e sua linha continua aparecendo. As gravações cedem a execução entre fatias enquanto `STORAGE_YIELDING_SERIALIZE` está ativada, que é o padrão, então uma gravação longa representa principalmente o tempo total decorrido. Serializar uma linha muito grande e juntar o texto pronto ainda bloqueia outras requisições, por cerca de 100 ms em um chat com 16.000 mensagens. A partir de 500 ms, registra no nível info.
-- Abaixo de 500 ms, ambas são linhas de debug. Acima disso, cada chave registra no máximo uma vez por minuto (`takeRateLimitedSlot`), contando apenas quando o nível exibe a linha.
+- `event: "storage.load"` inclui o ID do chat como `key`, `elapsedMs`, `rows` (inclusive linhas guardadas no arquivo errado e lidas de arquivos de outros chats) e `bytes` (o tamanho em disco dos arquivos de fragmento do chat conhecidos pelo armazenamento. Um arquivo de tamanho ilegível conta como 0). A leitura e a análise são síncronas, então todas as outras requisições esperam. A partir de 500 ms, a linha fica no nível warn, visível com o padrão `LOG_LEVEL=warn`.
+- `event: "storage.save"` inclui `table/key`, `elapsedMs` e `chars` (o comprimento do JSON serializado). Com `STORAGE_SKIP_UNCHANGED_WRITES` ligada, um fragmento sem mudanças não é regravado, mas a linha ainda aparece. Com `STORAGE_YIELDING_SERIALIZE` ligada, como vem por padrão, a gravação devolve o controle ao loop de eventos entre fatias. Por isso, um salvamento longo mede sobretudo o tempo corrido. Serializar uma linha muito grande e juntar o texto final ainda bloqueiam outras requisições, por cerca de 100 ms em um chat de 16.000 mensagens. A partir de 500 ms, a linha fica no nível info.
+- Abaixo de 500 ms, os dois tipos de registro ficam no nível debug. A partir de 500 ms, cada chave gera no máximo um registro por minuto (`takeRateLimitedSlot`). Só conta quando o nível atual permite exibir a linha.
 
-Um usuário que relata lentidão em chats longos pode enviar as linhas warn de `storage.load` como estão. Para gravações, peça `LOG_LEVEL=info`.
+Se alguém relatar lentidão em chats longos, pode enviar as linhas warn de `storage.load` como estão. Para diagnosticar salvamentos, peça que defina `LOG_LEVEL=info`.
+
+<a id="one-line-per-failure"></a>
 
 ## Uma linha por falha
 
@@ -81,6 +93,8 @@ Uma falha deve produzir exatamente uma linha, escrita pelo código que decide o 
 
 - **Preserve a causa.** Envolva com `new Error("Could not save chat", { cause: err })`. Serializadores `err` e `error` acrescentam mensagem e pilha da causa (`caused by: ...`). Um Error registrado como `{ error }` também é serializado e não aparece mais como `{}`.
 
+<a id="repeating-failures"></a>
+
 ## Falhas repetidas
 
 Consultas periódicas, verificações de saúde e hooks por turno podem falhar da mesma forma a cada poucos segundos. Use `logRateLimited` de `lib/log-rate-limit.ts`:
@@ -90,6 +104,8 @@ logRateLimited("warn", "autonomous-scheduler:poll", err, "[autonomous-scheduler]
 ```
 
 A primeira ocorrência da chave é escrita. As seguintes dentro da janela (60 s por padrão) são contadas, e a próxima linha contém `suppressedRepeats`. Inclua na chave o item que falha, como ID de pacote ou chat, para que um item problemático não esconda outro.
+
+<a id="prompt-and-model-text"></a>
 
 ## Texto de prompts e modelos
 
@@ -107,20 +123,22 @@ O ajuste de debug da interface continua funcionando por `logDebugOverride`. Esse
 
 Imprima o texto do prompt como está, com `%s`. Para um valor estruturado (um array de mensagens, um corpo de requisição de provedor, uma resposta analisada), passe `debugJson(value)` para `%s`, não `%j` nem `JSON.stringify(value)`. Ele imprime JSON indentado cujas quebras de linha dentro de strings são quebras reais, para que um prompt com várias linhas continue legível, e só renderiza quando a linha é impressa. Uma função replacer que oculta dados vai no segundo argumento, como em `JSON.stringify`. Uma visualização de debug dentro do aplicativo imprime o mesmo texto com `readableJson` de `@marinara-engine/shared`. A regressão `debug-log-line-breaks` cobre isso e a escolha do formato.
 
-Mídia embutida nunca chega inteira ao log. `debugJson` substitui cada conteúdo em base64 por um marcador como `[image/png base64, ~1.2 MB: iVBORw0KGgoAAAA...ElFTkSuQmCC]`: o tipo, o tamanho e os primeiros e últimos 16 caracteres. Isso cobre URLs `data:` (strings inteiras ou dentro de texto) e os campos `data` isolados das partes de mídia da Anthropic e do Google, inclusive quando o base64 está dividido em várias linhas. O serializador `msg` faz o mesmo para URLs `data:` em linhas simples de `%s` e `%j`; um campo `data` isolado só é abreviado por `debugJson`. Só a cópia impressa muda; o valor recebido nunca é editado. `LOG_INLINE_MEDIA=full` no `.env` volta a imprimir o conteúdo inteiro. A regressão `log-inline-media` cobre isso.
+A mídia embutida aparece de forma abreviada no log. `debugJson` troca cada conteúdo base64 por um marcador como `[image/png base64, ~1.2 MB: iVBORw0KGgoAAAA...ElFTkSuQmCC]`, com o tipo, o tamanho e os primeiros e últimos 16 caracteres. Isso inclui URLs `data:` (a string inteira ou dentro de um texto) e campos `data` sem prefixo nas partes de mídia da Anthropic e do Google, mesmo se o base64 ocupar várias linhas. O serializador `msg` faz o mesmo com URLs `data:` em linhas comuns com `%s` e `%j`. Só `debugJson` abrevia um campo `data` sem prefixo. A mudança só afeta a cópia impressa. O valor recebido permanece intacto. Defina `LOG_INLINE_MEDIA=full` no `.env` para voltar a imprimir o conteúdo inteiro. O teste de regressão `log-inline-media` cobre esse comportamento.
 
-## Console dentro do aplicativo
+<a id="checks"></a>
 
-Settings → Advanced → **Open Console** (abrir console) mostra linhas recentes do servidor no aplicativo, para instalações cujo terminal está fora de alcance (um NAS, um VPS, Docker, Termux).
+## Console no aplicativo
 
-- `lib/log-buffer.ts` mantém as últimas 1.500 linhas em memória, no máximo cerca de 4 milhões de caracteres, com cada mensagem e cada bloco de campos cortado em 16 mil caracteres. Nada é escrito em disco, e reiniciar esvazia o buffer.
-- `logger.ts` copia cada linha serializada para ele por `hooks.streamWrite` do Pino, então o buffer contém o que o terminal ou arquivo de log recebeu, no mesmo `LOG_LEVEL`. Linhas que não passam pelo Pino, como a linha `injected env` do dotenv ou a saída bruta de um processo filho, não estão nele.
-- `GET /api/admin/logs?afterId=` retorna as linhas depois de `afterId`, mais `latestId`, `truncated` (linhas foram descartadas antes desta leitura) e o `logLevel` do servidor. Fica atrás de `requirePrivilegedAccess` e é `no-store`. Roda com `logLevel: "silent"` na rota, então as consultas periódicas do próprio console nunca aparecem nele.
-- As regras desta página também importam aqui: tudo que você registra em warn ou error é o que um administrador remoto lê no aplicativo, então mantenha prompts e corpos de provedor em debug.
+Abra **Settings → Advanced → Open console** (Configurações → Avançado → abrir console) para ver no aplicativo as linhas recentes do servidor quando você não tem acesso ao terminal (NAS, VPS, Docker, Termux).
+
+- `lib/log-buffer.ts` mantém as últimas 1.500 linhas na memória, até cerca de 4 milhões de caracteres. Cada mensagem e cada bloco de campos são cortados em 16 mil caracteres. Nada é gravado em disco, e reiniciar esvazia o buffer.
+- `logger.ts` copia cada linha serializada pelo `hooks.streamWrite` do Pino. O buffer guarda o que chegou ao terminal ou ao arquivo de log, no mesmo `LOG_LEVEL`. As linhas que passam fora do Pino, como a linha `injected env` do dotenv ou a saída bruta de um processo filho, ficam fora do buffer.
+- `GET /api/admin/logs?afterId=` retorna as linhas após `afterId`, além de `latestId`, `truncated` (linhas foram descartadas antes da leitura) e o `logLevel` do servidor. A rota exige `requirePrivilegedAccess` e usa `no-store`. Ela roda com `logLevel: "silent"`, então as consultas periódicas do console não aparecem no próprio log.
+- As regras de registro desta página também valem aqui. Um administrador remoto lê no aplicativo tudo que você registra em warn ou error, portanto mantenha prompts e corpos das solicitações e respostas dos provedores em debug.
 
 ## Verificações
 
-As regressões `logging-request-trail`, `logging-failure-lines` e `logging-startup-timeline` cobrem esta página, e `server-console-logs` cobre o console dentro do aplicativo:
+As regressões `logging-request-trail`, `logging-failure-lines` e `logging-startup-timeline` cobrem esta página, e `server-console-logs` cobre o console no aplicativo:
 
 ```sh
 node scripts/run-regressions.mjs --filter logging-

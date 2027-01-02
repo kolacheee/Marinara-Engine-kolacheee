@@ -739,3 +739,578 @@ Precedents from the #8999 sync of `roleplay/rulesets.md` (new), `game/rulesets.m
 ## Roleplay message box opacity (2026-11-11, #9063)
 
 Precedents from the #9063 sync of `characters/colors-and-stats.md`、「3つの色」: the old sentence saying the slider *replaces* saved transparency is gone. The construction is 掛ける: 「このスライダーは、…透明度に、スライダーの値を掛けます」, and the color's own アルファ値 is likewise 掛けた. *Alpha* is **アルファ値**, per the pack's アルファ word in the LaTeX note; it needs no gloss. *Fill* is **塗り** (「吹き出しの塗りを決め」), after **Background Color**(背景色)が…塗りつぶします in `appearance/custom-css-themes.md`; *chat widget* is **チャットウィジェット**, matching **Chat widget style**(チャットウィジェットのスタイル). The new paragraph reuses **Apply preset colors**(プリセットの色を適用) with the pack's half-width, tightly attached parentheses and runs the label bare afterwards.
+
+## Connections jobs and Public Face (2026-11-19)
+
+- **Voice settings**(音声の設定) and **Who speaks**(話者) are used in `conversation/calls.md` and `media/tts-setup.md`. The audio action **Preview** keeps **(試聴)** from the Character Voice tab ruling.
+- **Public Face**(周囲に知られている情報) follows the card field in `characters/creating-and-editing-characters.md`. Keep **Others' Public Faces**(ほかのキャラクターの公開情報) and **Send Public Faces**(公開情報を送信) distinct. The former applies to other characters in Individual Roleplay, and the latter to Impersonate.
+- #9760 (2026-11-24): the Jobs box became **Jobs**(役割)ページ and the panel's **Jobs**(役割)の概要. Coined (no `connections.jobs.*` in `ui/ja.json`): **All jobs**(すべての役割), **Own model**(独自のモデル), **Follow Agents**(エージェントに従う), **Saved**(保存済み), **Browse all N models**(N個のモデルをすべて参照), **Sort: Custom**(並べ替え: カスタム); **Pick**(選択) is shipped; **Low balance** and **No credit left** stay unglossed; a model family is モデルファミリー.
+
+## ntfy push notifications (2026-11-24, #9756)
+
+Push notification is プッシュ通知, an ntfy topic is トピック and subscribing is 購読 (`settings/settings-overview.md`); ntfy stays lowercase Latin. `ui/ja.json` has no ntfy keys, so these glosses are coined here (recheck when they ship): **Push notifications (ntfy)**(ntfyによるプッシュ通知), **Send push notifications**(プッシュ通知を送信), **Topic**(トピック), **Open in ntfy**(ntfyで開く), **Send test notification**(テスト通知を送信), **Show a message preview**(メッセージのプレビューを表示), **Address to open**(チャットを開くアドレス), **New topic**(新しいトピック), **ntfy server**(ntfyサーバー); **Copy**(コピー) is shipped.
+
+## NovelAI V5 references and automatic defaults (2026-11-25, #9772)
+
+Precedents from the #9772 sync of `media/image-providers.md`: the empty **Steps** and **Prompt guidance** fields show the placeholder *Automatic (23)*, which `ui/ja.json` renders *自動(23)*; the new paragraph keeps the English label (§5) and writes **Automatic**(自動), as the file's transparent-background display strings do; the defaults-table cell is 自動, as in `CONFIGURATION.md`. The field labels run unglossed like the file's other field labels; prose uses ステップ数 and ガイダンス, and 5.5 keeps the ASCII point. **Style fidelity (V4.5 only)** runs bare because the sentence names スタイルの忠実度 (`ui/ja.json`). NovelAI's currency **Anlas** stays Latin, spaced from the digit and tight to kana (5 Anlasがかかります).
+
+## v2.5.3 catch-up (2026-11-28, Engine `f9fdcdb48d`)
+
+Precedents from the catch-up of 13 guides against Engine `f9fdcdb48d` (source `3e8a0f5687`). The other 18 listed guides were already current.
+
+- **Network shares** (`CONFIGURATION.md`, `TROUBLESHOOTING.md`): *network share* is ネットワーク共有, *the share* 共有, *another drive* 別のドライブ. The new `TROUBLESHOOTING.md` heading is the plain-form symptom clause `### ネットワーク上や外部のフォルダーにアクセスできない` under `<a id="cannot-access-a-network-or-external-folder"></a>`, and `## ストレージ` in `CONFIGURATION.md` gains `<a id="storage"></a>`, because each page now links to the other. **Browse**(参照) and **SillyTavern folder path**(SillyTavernのフォルダーのパス) are the shipped `ui.modals.stbulkimportmodal.*` strings; **Not found** and **Marinara can only read folders inside your home folder** are status strings and stay unglossed.
+- **Otome Hearth and Saucelings** (`agents/built-in-agents.md`): *otome game* is 乙女ゲーム, *love interest* 攻略対象のキャラクター, *caretaker* 世話係, *virtual pet* バーチャルペット, *character bible* キャラクターバイブル. **Starlight** stays Latin, unbolded as in EN. Coined: **Lines & Veils**(扱わない内容とぼかす内容), **Remind Me**(リマインダー). Saucelings' page names **Nook**, **Journal**, **Album**, **Menagerie** and **Settings** run bare as package-page names. *Requests access to …* is …へのアクセスを要求します.
+- **Agent guides** (`agents/agents-overview.md`): **Read how this agent works**(このエージェントの仕組みを読む) and **Version history**(バージョン履歴) are shipped; **What's new** keeps the file's (新着情報). Coined until `ui/ja.json` ships them: **View source**(元のガイドを表示), **Show older versions**(古いバージョンを表示), **Show fewer versions**(表示するバージョンを減らす). The documentation window is ドキュメントのウィンドウ; the developer guide says ドキュメントのモーダル.
+- **Floating Professor Mari** (`home/professor-mari.md`): heading `### 作業画面の横に浮かべる(コンピューター)`; *float* is フローティング表示, *dock* ドッキング, *editor companion* エディターの補助役. Shipped since (`omnibar.float.*`): **Float Prof. Mari**(Prof. Mariをフローティング表示), **Dock Prof. Mari back**(Prof. Mariを元の位置に戻す; replaces the coined 元に戻す, which collided with **Undo**(元に戻す), 2026-12-01). The #10041 panels follow the pattern: **Float Settings**(Settingsをフローティング表示) and likewise for Characters, Personas, Lorebooks and Presets, **Dock Settings back into the sidebar**(Settingsをサイドバーに戻す), all coined; *reduced motion* is 動きを減らす設定, as in `agents/avatars.md`; **Back to Search**(検索に戻る) is shipped (`commandCenter.backToFind`). *Workspace mode* is Workspaceモード, and *Workspace Mari* stays Latin.
+- **Rank display** (`extending/ruleset-sheets.md`, `roleplay/rulesets.md`, `appearance/custom-css-themes.md`): *check value* 判定値, *proficiency tier* 習熟の段階, *trained* 習熟した, *untrained* 未習熟, *save* セーヴ, *practice* 練習, *roll-under* シートの数値以下を振る方式 (after the `roll-against` heading in `extending/ruleset-checks.md`). Coined: **Show ranks on the sheet as**(シートでのランクの表示) with **Check value (+2)**(判定値), **Rank name**(ランク名, after the shipped `rulesetBuilder.rankName`), **Dots (●●○)**(ドット), **Roman numerals (II)**(ローマ数字), **Rank number (2)**(ランクの番号); the gloss drops the label's own parenthesized example to avoid nested parentheses. The CSS section heading is `## キャラクターシートの外観`, like the file's other 〜の外観 headings. A prose range of large numbers keeps the half-width hyphen (§4): `1,000-16,000`.
+- **Image edits** (`media/image-providers.md`, `media/scene-backgrounds.md`): heading `## 既存の画像を編集する`. Shipped glosses: **Regenerate image**(画像を再生成), **Edit avatar**(アバターを編集), **Edit image**(画像を編集), **Strength**(強度), **Apply edit**(編集を適用), **Inpaint image**(画像をインペイント), **Noise**(ノイズ), **Reuse original seed**(元のシードを再使用), **Use as avatar**(アバターとして使用), **Automatically save generated images to character galleries**(生成した画像をキャラクターのギャラリーに自動保存). *Painted mask* is 描いたマスク, as already in `media/scene-backgrounds.md`; *native NovelAI* (the service) is NovelAI独自のサービス, as in the file's transparent-background section. `media/illustrator-agent.md` still glosses the auto-save label (生成画像をキャラクターギャラリーに自動保存); align it in a consistency pass.
+- **Tracker portraits** (`roleplay/hud-and-trackers.md`): **Use expression sprites for tracker portraits**(トラッカーのポートレートに表情スプライトを使う) is shipped; coined: **Revert to card portrait**(カードのポートレートに戻す), **Rewrite portrait prompts with AI**(AIでポートレートのプロンプトを書き直す). A per-scene portrait is シーンごとのポートレート.
+
+These are translation choices, not a new native-reader review.
+
+## Security follow-ups (2026-11-28, #9918, #9920, #9924)
+
+Precedents from the sync of `REMOTE_ACCESS.md`, `CONFIGURATION.md`, `TROUBLESHOOTING.md`, `data/backup-and-restore.md`, `extending/custom-tools.md` and `home/professor-mari.md` against Engine `4aee33b507` (manifest source commit stays `f9fdcdb48d`):
+
+- The new heading is `### 転送用のヘッダーを付け加える`, a plain-form verb like `### .envで管理者用シークレットを設定する`, under `<a id="add-a-forwarding-header"></a>`; 転送用のヘッダー is the file's existing term. The English now links three translated headings by fragment, so `<a id="option-2-ip-allowlist"></a>`, `<a id="private-network-bypass-reference"></a>` and `<a id="set-the-admin-secret-in-env"></a>` were added above them.
+- *This computer's own name* is このコンピューター自身の名前; *single-label names* follow each file (ドットを含まない名前 in `REMOTE_ACCESS.md`, ラベルが1つだけの名前 in `CONFIGURATION.md` and `TROUBLESHOOTING.md`); *the address bar* is アドレスバー. EN's "tells its visitors from you" avoids a pronoun (§1): プロキシ経由の訪問者をこのコンピューター上の利用と区別します. The new `TROUBLESHOOTING.md` causes are plain-form symptom clauses: **ローカルの名前で開くとサインインを求められる。** and **管理者用シークレットを何度も間違えた。**. **These can open Marinara without a password:** and **429 Too Many Requests** stay unglossed.
+- Install-only settings reuse the shipped glosses; **Permissions mode** is (権限モード). The list items are fragments, so they drop EN's semicolons (§4 list mechanics).
+- *Dependency patches* are 依存関係のパッチ; *symbolic links* シンボリックリンク; *background jobs* バックグラウンドで動かしたままにしたジョブ; *stickers* スタンプ, as in `conversation/emoji-stickers-gifs.md`; a masked field shows ドット.
+
+These are translation choices, not a new native-reader review.
+
+## Card ID macro selectors and Individual turns (2026-11-28, #9931)
+
+Precedents from the sync of `prompts/macros.md` and `chats/group-chats.md` against Engine `ef8c52e6bd` (manifest source commit stays `f9fdcdb48d`):
+
+- The new heading is `### IDでほかのカードを参照する`, a plain-form verb, under `<a id="reference-another-card-by-its-id"></a>`; the macro table and `chats/group-chats.md` link it with that text. *To reference* stays the file's 参照する.
+- A *field word* is 欄を表す単語 (欄 as in the file's card fields); the *card ID macro* is カードIDマクロ. A *turn* in an Individual group is ターン; *knowledge range* is 知識範囲 (`agents/memory.md`). *RPG attributes* are RPGの能力値 (`characters/personas.md`) and *tracker defaults* トラッカーのデフォルト値. The macro table's second column reuses the file's 展開結果 header.
+- About Me, Convo Behavior, Creator, Version and Tags stay English, like the file's other card field names.
+
+These are translation choices, not a new native-reader review.
+
+## World Maps 1.8.1 travel, Chat Settings search and the narrator source (2026-11-30, #9971, #9958, #9957, #9973, #9975)
+
+Precedents from the sync of `agents/hierarchical-maps.md`, `chats/chat-settings.md` and `development/frontend.md` against Engine `4fde7f0e34` (docs-i18n #9981), and of `media/tts-setup.md` against Engine `3b0b4a2342`:
+
+- `agents/hierarchical-maps.md` gains `### モデルが読む場所の文章` under `<a id="which-location-text-the-model-reads"></a>` and `### 行き先と移動のしかたを選ぶ` under `<a id="choose-a-destination-and-how-to-travel"></a>`, because the file links both fragments. The renamed troubleshooting headings (`### 予約した移動がNeeds reviewと表示される`, `### 1か所ずつの移動が進まない`, `### 場所にNo available route from hereと表示される`) and the new `## 設定を探す` and `## セクションをQuick Accessに置いておく` take no anchor; nothing links them. `development/frontend.md` gains the missing `<a id="panel-system-componentspanels"></a>` above its panel-system heading, so the existing `[パネルの仕組み](#panel-system-componentspanels)` link resolves.
+- World Maps package labels have no `ui/ja.json` key and run bare, as the file already leaves **Story map**, **Explore inside** and **Set current story location** bare: **Step by step**, **Travel now**, **Shortest route**, **No available route from here**, **Next stop**, **Replace move**, **Leave**, **Enter**, **Nearby**, and **Show in bar** with **As much as fits**, **Current place only**, **Current and two above** and **Full path**. **Needs review** stays a bare status string.
+- *Stop* (a point on a route) is 経由地, or 1か所 when counting; *step-by-step travel* is 1か所ずつ進む移動; *queued travel* is 予約中の移動 / 予約した移動, after the file's 予約; *one move away* is 1回の移動で行ける場所. The location bar is **Story location**のバー, replacing の操作. The phone's map pin and the section pin are both ピン.
+- The new field table glosses the description fields with the file's prose terms: **Public description**(公開用の説明文), **Private model memory**(モデル向けの非公開メモ), **Awareness summary**(認識用の要約); prose keeps 認識用の要約. **Talk to Party**(パーティーに話す) and **Talk to GM**(GMに話す) reuse `game/getting-started.md`.
+- `chats/chat-settings.md`: `chat.settings.find.*` and `chat.settings.quickAccess.*` have no `ui/ja.json` value, so these glosses are coined from shipped strings for the same words (recheck when they ship): **Search settings…**(設定を検索…), which keeps the ellipsis (`settings.common.search` is 設定を検索), **Pin Translation to Quick Access**(TranslationをQuick Accessにピン留め), **Edit**(編集), **Done**(完了). Quick Access stays Latin in the heading, prose and gloss; `settings.common.quickAccess`'s クイックアクセス is not used.
+- `development/frontend.md` (#9957): *upright phone* is 縦向きのスマートフォン, the *Home browser tab strip* ホームのブラウザーのタブ列, the *pasta logo* パスタのロゴ; *every device* is どのデバイスでも. **More**(その他) is unchanged.
+- `media/tts-setup.md`: `tts.narratorSource.*` has no `ui/ja.json` value, so **Narrator source**(語り手の音声ソース) and **Same as character voices**(キャラクターの声と同じ) are coined (recheck when they ship). Shipped glosses: **This device**(この端末), as in `media/music.md` (other files keep **On this device**(このデバイス上)), **Local PocketTTS**(ローカルPocketTTS) and **Default voice**(デフォルトの声). **Built-in model (TTS)** takes the pack's **Built-in model** gloss (内蔵モデル) without "(TTS)", to avoid nested parentheses. *Source* is ソース, *main voice model* メインの音声モデル, *auto-play* 自動再生.
+- **Roleplay speaker extractor**(Roleplayの話者抽出) follows the once-per-section rule: the new mentions in 語り手の声 and メッセージを1つ読み上げる are glossed, and the emotion-indicators mention keeps its own, so the file has three glosses. **Voice settings**(音声の設定) is glossed again in 語り手の声 for the same reason.
+- Residual: **Talk to Party** and **Talk to GM** keep the `game/getting-started.md` wording, while `ui/ja.json` says パーティーに話しかける / GMに話しかける. **Built-in model (TTS)**(内蔵モデル) drops the UI's 内蔵モデル(TTS); (TTS用の内蔵モデル), after **Built-in model (utility)**(補助用の内蔵モデル), is the alternative for a consistency pass.
+
+These are translation choices, not a new native-reader review.
+
+## Weighted Shuffle (2026-12-03, #10150)
+
+- *weight* is **重み** (重みを付ける, 重みが大きい); the input is **入力欄**. A *share* is **割合**, the figure **パーセンテージ**.
+- **Weighted Shuffle** is glossed(重み付きシャッフル), after **Shuffle**(シャッフル); the switch heading is `### 重み付きシャッフル` and the guide heading `### 一部のモデルを選ばれやすくする`. The new `###` glosses **Model for this chat** and **Shuffle** again, per the once-per-section rule.
+- **Skipped** is a status string: bold English, no gloss.
+- *Waiting for review* is **確認待ち** (`ui/ja.json` renders review as 確認); *untick* is **チェックを外す**; an out-of-range value moves to **範囲内で最も近い値**. Ranges up to 1000 keep the English `1000`, with no comma.
+- `ui/ja.json` has no `settings.features.weightedShuffle.*` or `connections.switcher.shuffle*` value yet, so the **Weighted Shuffle** gloss is coined; recheck it when the UI pack ships those keys.
+- Both new headings carry English anchors: `<a id="weighted-shuffle"></a>` in `configuration/features.md` and `<a id="pick-some-models-more-often"></a>` in `connections/organizing-connections.md`, which `features.md` links.
+
+These are translation choices, checked by one review agent per script family, not a new native-reader review.
+
+## Music & Sound Effects accounts and Own speech server (2026-12-03, #10198, #10205, #10204)
+
+- `ui/ja.json` has no `connections.add.speechServer` or `connections.add.musicServer` value yet, so **Own speech server**(自分の音声サーバー) and **Own music server**(自分の音楽サーバー) are coined after the pack's **Own decision server**(自分の判定サーバー). Recheck them when the UI pack ships those keys.
+- The three new headings carry English anchors: `<a id="adding-a-music--sound-effects-account"></a>` in `connections/connecting-to-a-provider.md`, `<a id="your-own-speech-server"></a>` in `media/tts-setup.md` and `<a id="generate-music-and-sound-effects"></a>` in `media/music.md`.
+
+These are translation choices, checked by one review agent per language, not a new native-reader review.
+
+## Floating Windows step, Drag and drop it, whole-chat memory (2026-12-03, #10234, #10235, #10236)
+
+- `ui/ja.json` has no `ui.layout.panelFloat.*` or `onboarding.floatPanels.*` value yet. **Float Chats**(チャットをフローティング表示) follows **Float Settings**; **Drag and drop it**(ドラッグ&ドロップしてください) and the card title **Floating Windows**(フローティングウィンドウ) are coined. Recheck them when the UI pack ships those keys.
+- `chats/export-import.md`: *search vectors* are 検索用のベクトル; a *range export* is 範囲を指定したエクスポート, after **Export a range**(範囲をエクスポート); *this install* is このインストール環境, as in `chats/settings-profiles.md`.
+
+These are translation choices, not a new native-reader review.
+
+## World State hover, deleting messages in memory, Character fields, API 1.847 (2026-12-06, #10300, #10301, #10304, #10311)
+
+- `ui/ja.json` has no `ui.agents.agenteditor.characterFields` or `ui.agents.agenteditor.defaultCustomFields` value yet. **Character fields**(キャラクターフィールド) and **Default custom fields**(デフォルトのカスタムフィールド) are coined; recheck them when the UI pack ships those keys.
+- New headings carry English anchors: `<a id="deleting-messages"></a>` in `agents/memory.md` and `<a id="capability-api-1847-switched-off-lorebook-folders"></a>` in `development/optional-agent-packages.md`.
+
+These are translation choices, not a new native-reader review.
+
+## Capability API 1.848–1.851 (2026-12-06, #10311)
+
+- `development/optional-agent-packages.md` gains four Capability API headings, each preceded by its English anchor: `<a id="capability-api-1851-help-icon"></a>`, `<a id="capability-api-1850-runtime-lorebook-placement-and-grouping"></a>`, `<a id="capability-api-1849-lorebook-management-for-packages"></a>`, and `<a id="capability-api-1848-host-pickers-floating-window-and-editor-deep-links"></a>`.
+- *Lorebook claim* is coined as **担当宣言** (`担当宣言する`, `担当宣言されたロアブック`), avoiding katakana クレーム ("complaint"). *Prompt-context contributor* keeps the file's **提供元**; *dry run* keeps **ドライラン** and *breadcrumb* keeps **パンくずリスト** (`development/hierarchical-locations-prd-v3.md`). Quoted UI text 「Handled by <package name>」 stays byte-exact in 「」.
+
+These are translation choices, not a new native-reader review.
+
+## Nested folders (2026-12-07, #10403, #10404)
+
+Precedents from the #10404 sync of `characters/library-organization.md` and the seven guides that link its new section, against Engine `3ed8ddba25` (manifest source commit stays `beee9caf28`):
+
+- `ui/ja.json` has no `ui.folders.*` value yet, so these glosses are coined from shipped strings and pack glosses for the same words (recheck when the UI pack ships those keys): **New subfolder**(新しいサブフォルダー), after **New Folder**(新しいフォルダー) and **Create subfolder**(サブフォルダーを作成) in `game/game-assets.md`; **Move folder**(フォルダーを移動), after `connections.folders.moveSelected` (フォルダーに移動); **Top level**(最上位), after **No folder (top level)**(フォルダーなし、最上位). **Delete folder**(フォルダーを削除) reuses `lorebooks/entries.md` and the shipped `ui.lorebooks.lorebookfolderrow.deleteFolder`; it replaces (フォルダーの削除) in `chats/managing-chats.md`, where the dialog title changed from **Delete Folder**.
+- The heading is `### フォルダーの中のフォルダー`, a noun phrase like the English, under `<a id="folders-inside-folders"></a>`. The linking guides use it as link text.
+- *subfolder* is サブフォルダー, *nest* 入れ子にする (as in `lorebooks/entries.md`), *level* 階層 (6階層まで, as 3階層 in `game/game-assets.md`), *the folder above it* 1つ上のフォルダー, and a picker's *their folder* 親フォルダー (`ui.lorebooks.lorebookfolderrow.parentFolder`). *Picker* stays ピッカー. The drop position *above or below a folder* is フォルダーの上下の位置, kept apart from 名前の上にドラッグ (onto it).
+
+These are translation choices, not a new native-reader review.
+
+## Floating panels, wardrobe, card libraries and device-local avatars (2026-12-09)
+
+Precedents from the six-issue catchup (#10070, #10079, #10086, #10191, #10284 and #10410). These are translation choices checked by AI-assisted independent review, not a new native-human review.
+
+- **Current shipped UI:** `ui/ja.json` now contains the wardrobe and card-move strings below. Earlier glossary statements about low Japanese UI coverage or missing keys describe their dated snapshots, not current coverage. Established documentation glosses still take priority where this pack already has a precedent.
+- Wardrobe is **ワードローブ**, an outfit **衣装**, a transformation **変身**, and the **Form** menu **姿**. Evidence: `characters/creating-and-editing-characters.md`, `chats/chat-settings.md`; shipped `ui.cards.wardrobe.*` and `ui.chatSettings.wardrobe.form`. Keep the older tracker **Outfit** prose term 服装 and **Include the outfit in portraits**(ポートレートに服装を含める), despite current UI 衣装.
+
+| English label | Accepted gloss | Evidence/status |
+| --- | --- | --- |
+| **Add outfit** | 衣装を追加 | `characters/creating-and-editing-characters.md`; shipped `ui.cards.wardrobe.addOutfit` |
+| **Add transformation** | 変身を追加 | Same guide; shipped `ui.cards.wardrobe.addTransformation` |
+| **Change outfits and forms from the story** | 物語に合わせて衣装や姿を変更 | Same guide and `agents/built-in-agents.md`; shipped `ui.agents.agenteditor.changeOutfitsFromStory` |
+| **Wardrobe instruction** | ワードローブへの指示 | `agents/built-in-agents.md`; shipped `ui.agents.agenteditor.wardrobeInstruction` |
+| **Only the outfit** | 衣装のみ | `characters/creating-and-editing-characters.md`, `media/image-providers.md`; shipped `ui.cards.wardrobe.imageOutfitOnly` |
+| **Reference pictures per image** | 画像1枚あたりの参照画像数 | `media/image-providers.md`; shipped `ui.connections.imagegenerationdefaultspanel.novelaiReferenceBudget` |
+| **Character references without their art style** | 画風を含めずにキャラクターを参照 | Same guide; shipped `ui.connections.imagegenerationdefaultspanel.novelaiCharacterReferenceWithoutStyle` |
+| **Edit in card** | カードで編集 | `chats/chat-settings.md`; shipped `ui.chatSettings.wardrobe.editInCard` |
+| **Original** | 元の姿 | `characters/creating-and-editing-characters.md`; shipped `ui.chatSettings.wardrobe.original` |
+| **Move to Characters** | キャラクターに移動 | `characters/personas.md`; shipped `ui.cards.move.toCharacters` |
+| **Move to Personas** | ペルソナに移動 | `characters/personas.md`, `characters/creating-and-editing-characters.md`; shipped `ui.cards.move.toPersonas` |
+| **Browse agents** | エージェントを閲覧 | `agents/agents-overview.md`, `settings/settings-overview.md`; shipped `home.discovery.browse` |
+| **Avatar while worn** | 着用中のアバターにする | `characters/creating-and-editing-characters.md`; coined, `ui.cards.wardrobe.imageAsAvatar` absent from current Japanese UI |
+| **Reference for image generation** | 画像生成の参照にする | Same guide; coined, `ui.cards.wardrobe.imageAsReference` absent from current Japanese UI |
+| **Current Wardrobe** | 現在のワードローブ | Same guide and `prompts/presets.md`; coined after **Current Scene Summary**(現在のシーンの要約), `ui.presets.sectionstab.currentWardrobe` absent from current Japanese UI |
+| **Keyword tags** | キーワードタグ | `characters/creating-and-editing-characters.md`; composed from shipped タグ/キーワード vocabulary; no separate heading-label key |
+| **Prefer same outfit** | 同じ衣装を優先 | `media/image-providers.md`; coined for NovelAI's reference-role label, no corresponding shipped Marinara UI value |
+
+- Composed examples follow shipped patterns: **Outfit 1**(衣装1), **Outfit · White Raven**(衣装 · White Raven), **Show White Raven in Sprites**(スプライトでWhite Ravenを表示), all in `characters/creating-and-editing-characters.md`. **Default (name)** takes (デフォルト), omitting the example parenthesis as in the rank-display precedent. Whole navigation chains retain their source separator: **Chat Settings › Wardrobe**(チャット設定 › ワードローブ), **Images › Sprites**(画像 › スプライト).
+- Reused floating labels remain **Float Chats**(チャットをフローティング表示), **Float Settings**(Settingsをフローティング表示), **Drag and drop it**(ドラッグ&ドロップしてください) and **Dock Settings back into the sidebar**(Settingsをサイドバーに戻す). See `chats/managing-chats.md` and `settings/settings-overview.md`. **Keep editing**(編集を続ける), **Discard**(破棄) and **Save & close**(保存して閉じる) appear in `connections/organizing-connections.md`.
+- New headings: ワードローブでの着せ替え, CharactersとPersonasの間でのカードの移動, カードのライブラリー(形式12), モデルの設定ウィンドウ(コンピューター). Linked Wardrobe/move headings carry their English-slug anchors. Technical terms retain ライブラリー, キュー, ロック, トランザクション and コミット. Keyword limits are **各ターンにキャラクター1人あたり**, not per reply; outfit negative tags join the card's ネガティブタグ.
+- The #10410 update reuses existing field labels and browser/device vocabulary. It establishes no new gloss precedent.
+
+## Scene Summary Prompt, clean speech text and Content Security Policy (2026-12-15, #10837, #10839, #10859, #10860)
+
+- `roleplay/scenes.md` (#10859): `ui/ja.json` has no `chat.sceneSummary.*` value yet, so these glosses are coined (recheck when the UI pack ships those keys): **Scene Summary Prompt**(シーンの要約プロンプト), after *scene summary* シーンの要約 (`chat.advancedMemory.kind.scene`, `agents/memory.md`); **Save as template**(テンプレートとして保存), as the prose in `agents/hierarchical-maps.md`; **Maximum words**(最大語数), with *words* as 語 (200語, as 50～100語 in `agents/memory.md`). **Delete template**(テンプレートを削除) follows `ui.chat.summaryprompttemplaterow.deleteTemplate`; **Restore defaults**(デフォルトを復元) keeps `prompts/presets.md`, not `presets.builtIn.restoreDefaults` (デフォルトに戻す).
+- The window reuses shipped strings: **End Scene**(シーンを終了) is `ui.chat.endscenebar.endScene`, **Built-in default**(内蔵のデフォルト) `ui.chat.summarypopover.builtInDefault`. Prose *built-in default* stays 組み込みのデフォルト, as in `chats/guided-and-impersonate.md` (prose term ≠ UI label, §2).
+- `development/optional-agent-packages.md` (#10860): **Content Security Policy** stays Latin, unbolded and unglossed as in EN (not コンテンツセキュリティポリシー), then このポリシー. *WebAssembly* stays Latin, as in `TROUBLESHOOTING.md`.
+- Capability API 1.858 (#10839): *clean* (speech text) is 整える (読み上げ用のテキストを整える, 整える前のテキスト), the noun *cleanup* クリーンアップ, *scene tags* シーンタグ.
+
+These are translation choices, not a new native-reader review.
+
+## Game Mode NPC looks, voices and card sprites (2026-12-16, #10911, #10914, #10918)
+
+- `ui/ja.json` has no `ui.game.npcsview.*` image-appearance or `ui.game.npcvoicepicker.*` value yet, so these glosses are coined (recheck when the UI pack ships those keys): **Edit image appearance**(画像用の見た目を編集), **Image appearance**(画像用の見た目), **Voice:**(声), **Automatic**(自動), **Use automatic voice**(自動の声を使う). **Preview**(試聴) and **Random NPC voices**(NPCのランダムな声) follow `media/tts-setup.md`, and the **Voice** job is **Voice**(音声)の役割 as there. The status line is bold English, no gloss.
+- The portrait stays the file's 顔画像; *scene illustrations* are シーンのイラスト, an NPC's *look* 見た目, the card's Appearance field 外見 (as **Appearance**(外見)), an NPC's *lines* せりふ, *narration* 語り.
+- New anchors, because the new links point at translated headings: `<a id="npc-voices"></a>` and `<a id="recruit-and-remove-party-members"></a>` in `game/party-and-npcs.md`, `<a id="random-npc-voices-game-mode-only"></a>` in `media/tts-setup.md`. The new image-appearance heading takes none; nothing links it.
+
+These are translation choices, not a new native-reader review.
+
+## Texts that join the story (#11157)
+
+Terms in `chats/connected-chats.md`:
+
+- A *round* of texts (your message and the replies to it) is **ラウンド**.
+- Two chats *tied together* for a while are **連動している**, never the word for *linked*: the link stays, the tie ends after at most 8 rounds.
+- Card titles (**Texts with Raven**, **Private texts with Raven**, **Texts in**, **Private text from Raven**) stay unglossed, like **Text from Raven**.
+
+These are translation choices, not a new native-reader review.
+
+## Styling menus and the renamed switches (#11166)
+
+Terms in `appearance/custom-css-themes.md` and `appearance/appearance-settings.md`:
+
+- A *wash* of color is **薄い半透明の膜**; a *see-through* color or background stays **透ける**, as in the file's paragraph on see-through themes, not 透けた. The *chat box* is **チャット入力欄**; a settings *field* is **欄**, because 入力欄 alone is the message box in this file.
+- The *answer buttons* of an incoming call are both buttons: **応答ボタンと拒否ボタン**.
+
+## Claude Code download (#11285)
+
+Terms in `connections/subscription-clis.md` and `CONFIGURATION.md`:
+
+- The *desktop app* (Marinara's packaged app) is **デスクトップアプリ**; the *npm registry* is **npmレジストリ**.
+- Glosses: **Provider tests** (接続テスト), which follows the shipped UI pack string, and **Try again** (再試行).
+- `CONFIGURATION.md` has `<a id="integrations-and-extras"></a>` above the translated heading, so the guide's link to `#integrations-and-extras` lands there.
+
+These are translation choices, not a new native-reader review.
+
+## Narrated battle system (2026-12-25, #11591)
+
+- The battle system name **Narrated** stays English beside **Turn-Based** and **Tactical**, glossed (語りによる戦闘) at first use. The section in `game/combat.md` is **Narratedの戦闘**, under `<a id="narrated-battles"></a>`.
+- Gloss for the setting **Battle narration**: (戦闘の語り).
+
+These are translation choices, not a new native-reader review.
+
+## Desktop app and Android app guides (2026-12-25, #11588)
+
+Precedents from the two new guides (`installation/desktop-app.md`, `installation/android-app.md`) and the nine guides changed with them. The manifest source commit stays as it was.
+
+- **The desktop app's own text is translated.** `ui/ja.json` ships the `desktop.*` keys, so the tray menu, the dialogs and the messages can show in Japanese. These labels, dialog questions and message titles are therefore glossed with the shipped string, also in `TROUBLESHOOTING.md`, as an exception to "do not gloss status strings" (§5). The connect screen of the Android app is English only: its buttons are glossed, its error messages stay bare and the fix column explains them.
+- Shipped glosses, byte-exact: **Start fresh**(新しく始める), **Bring my data**(データを引き継ぐ), **Your data is in the app**(データをアプリに取り込みました), **Install and restart**(インストールして再起動), **Later**(あとで), **Open the download page**(ダウンロードページを開く), **Check for updates now**(今すぐアップデートを確認), **Check for updates automatically**(アップデートを自動的に確認), **Keep running when the window is closed**(ウィンドウを閉じても動作を続ける), **Hardware acceleration**(ハードウェアアクセラレーション), **Move data folder…**(データフォルダーを移動…, with the label's U+2026), **Make the folder**(フォルダーを作成), **Choose where it is now**(今ある場所を選択), **Open Marinara Engine**(Marinara Engineを開く), **Quit Marinara Engine**(Marinara Engineを終了), **Restart Server**(サーバーを再起動), **Export Profile**(プロファイルをエクスポート). **Use the default folder**(既定のフォルダーを使う) keeps the shipped 既定; prose stays デフォルト (§3).
+- **Speech-to-text** has the shipped gloss (音声入力のマイク) (`settings.controls.speechToText.label`). In prose, dictating is 音声入力, the local model's *speech to text* 音声認識, and the *mood reader* 気分リーダー, as in `agents/avatars.md`.
+- *Spell-check* (`installation/desktop-app.md`, #11624) is **スペルチェック**.
+- The right-click menu (`installation/desktop-app.md`, #11633, #11636): *Right-click* is **右クリック**, and an *underlined word* is **下線の付いた単語**. Glosses: **Add to dictionary**(辞書に追加), **Cut**(切り取り), **Paste**(貼り付け). **Copy** stays bare there, because the guide glosses it earlier.
+
+| English | Translation |
+| --- | --- |
+| desktop app / Android app | デスクトップアプリ / Androidアプリ. The H1s are デスクトップアプリのインストールガイド and Androidアプリのインストールガイド |
+| Termux APK | Termux APK, Latin. Since #11588 "the Android app" is `marinara-engine-android-app.apk`; the Termux shell is never called Androidアプリ in new text |
+| tray icon / notification area / menu bar / system tray | トレイアイコン / 通知領域 / メニューバー / システムトレイ |
+| earlier install / existing install | 以前のインストール (the shipped word for *old install*) / 既存のインストール |
+| earlier way to install | 以前からのインストール方法 |
+| a later release removes it | 今後のリリースで削除されます |
+| to bring data / to move data into an app | データを引き継ぐ / データを移す, アプリに移行する |
+| let other devices connect (heading) | ほかのデバイスから接続できるようにする |
+| Applications folder (macOS) | アプリケーションフォルダー |
+| separate windows | 別ウィンドウでの表示 |
+| comes over switched off | オフの状態で移される |
+| **Server & Updates** | (サーバーとアップデート). `settings.sections.updates.title` still ships アップデート for the older label; recheck |
+| **Settings → Data → Backup & Restore** | (設定 → データ → バックアップと復元), after `settings/settings-overview.md`. `ui/ja.json` still ships the older インポート and バックアップとエクスポート for these keys |
+| **Import Profile (JSON/ZIP)** | (プロファイルをインポート); the gloss drops the label's own parenthesis |
+
+Coined, because `ui/ja.json` has no value or the text is not in a catalog (recheck when it ships): **Start Marinara Engine**(Marinara Engineを起動), **Click here to connect to it**(ここをクリックして接続), **Connect to your Engine**(Engineに接続), **Scan**(スキャン), **Change server**(サーバーを変更), **Open the app's settings**(アプリの設定を開く), **Engine in This App**(このアプリのEngine), **Connect to another device**(別のデバイスに接続), **Switch Engine**(Engineを切り替え), **App Version**(アプリのバージョン), **Finishing your reply**(返信を仕上げています). **No phone version yet** is a status and stays bare. System labels are glossed with the words of the Japanese system: **Nearby devices**(付近のデバイス), **Restricted**(制限), **Clear storage**(ストレージを消去), **Installed apps**(インストールされているアプリ).
+
+New anchors, because the new links point at translated headings: `find-the-data-folder` and `copy-your-data-from-android` in `data/where-data-is-stored.md`, `manual-setup-without-the-launcher` in `installation/windows.md` and `installation/macos-linux.md`, `when-marinara-downloads-claude-code` in `connections/subscription-clis.md`, `android-problems` in `TROUBLESHOOTING.md`, and one on each new heading that a link targets.
+
+These are translation choices, not a new native-reader review.
+
+## Termux APK wording and missing anchors (2026-12-25, #11610, #11611)
+
+- Two headings now name the Termux APK: "Termux APKでインストールする" (`installation/android-termux.md`) and "Termux APKがConnectingまたはWaiting for Serverから進まない" (`TROUBLESHOOTING.md`). Each keeps its old English slug and its old translated slug as `<a id>` anchors on one line above it, so links to either still land there. Do the same when an English heading is renamed.
+- The old **Settings → Advanced → Backup & Export** and **Settings → Imports** are gone from the guides. Glosses: **Data**(データ), **Backup & Restore**(バックアップと復元).
+- "There is no replacement" was already "代わりの方法はありません。" (`installation/android-app.md`, Professor Mari's work on program files).
+- 32 English anchors were added above translated headings that English links by fragment, plus `<a id="timeouts"></a>` in `CONFIGURATION.md`. `validate-pack.mjs` now fails on a link whose `#fragment` has no heading or anchor in the pack.
+
+These are translation choices, not a new native-reader review.
+
+## The phone apps' two switches (2026-12-25, #11607, #11620)
+
+- `CONFIGURATION.md` names a new section, **Settings → Advanced → Background Requests**(バックグラウンドのリクエスト), with the switches **Marinara notices**(Marinaraのお知らせ) and **Background model list refresh**(モデル一覧のバックグラウンド更新). The glosses follow the pack's headings for the same two features.
+- "The phone app" is "アプリ" in both sentences.
+
+These are translation choices, not a new native-reader review.
+
+## Source mode of the desktop app (2026-12-26, #11632)
+
+- *Source mode* is **ソースモード** in prose, and the bold **Source mode** takes the gloss (ソースモード). *The source* is **ソースコード**, *the built-in version* is **内蔵のバージョン**, *to build* and *a build* are **ビルドする、ビルド**, and *the npm registry* is **npmレジストリ**.
+- **Build again** is glossed (もう一度ビルド).
+- `installation/desktop-app.md` has `<a id="let-professor-mari-change-marinaras-own-code"></a>` above the new section, because its own list and `home/professor-mari.md` link there.
+
+These are translation choices, not a new native-reader review.
+
+## Source mode after an update of the app (2026-12-26, #11632)
+
+- *The changes come along* is **引き継がれる**, *a change fits* is **新しいバージョンに合う**, and *the old copy* is **古いコピー**.
+- `installation/desktop-app.md` has `<a id="if-a-build-fails"></a>` above "ビルドに失敗したとき", because the new section "If a change does not fit the new version" links there.
+
+These are translation choices, not a new native-reader review.
+
+## What a tracker agent may return (2026-12-26, #11694)
+
+- `agents/custom-agents.md`: a *tracker agent* is **トラッカーエージェント**, *the short form* of a reply is **短い形**, *a whole list* is **リスト全体**, and a JSON *key* is **キー**.
+- **Tracker data**(トラッカーのデータ), **All**(すべて) and **Custom fields**(カスタムフィールド) under **Context Sources** take their glosses from the UI pack.
+- `agents/custom-agents.md` has `<a id="what-a-tracker-agent-may-return"></a>` above the new section, because its own list and `roleplay/hud-and-trackers.md` link there.
+
+These are translation choices, not a new native-reader review.
+
+## Read what an agent thought (2026-12-26, #11685)
+
+- `agents/agents-overview.md`: **Agent thoughts**(エージェントの思考) is the heading in the app's **Injections** tab. The UI pack has no value for it yet. An agent's *thoughts* are **思考の内容**, and one *call* of an agent to its model is **呼び出し**.
+- `UPGRADING.md`, `INSTALLATION.md` and the Windows and macOS / Linux guides: *running Marinara headless* is **ヘッドレス(ウィンドウなし)**. A *headless server* in `REMOTE_ACCESS.md` stays **ヘッドレスサーバー**.
+
+These are translation choices, not a new native-reader review.
+
+## Changing a speaker, whispers read aloud and long tracker texts (2026-12-28)
+
+- `chats/messages.md` and `chats/group-chats.md`: **Change speaker**(発言者を変更) has no value in the UI pack yet. A *speaker* in a group chat is **発言者**.
+- `media/tts-setup.md`: **Voice script & takes**(音声の台本とテイク) has no value in the UI pack yet. A *whisper* that is read aloud is **ささやき**, as in `roleplay/commands.md`.
+- `roleplay/hud-and-trackers.md`: **Expand editor**(エディターを広げる), as in `prompts/macros.md`.
+- `chats/sending-and-streaming.md`: **Rate limited. Retrying in 12s (3/6)…** and **Pacing requests. Continuing in 4s…** are status strings and take no gloss.
+- `<a id="change-who-said-a-message"></a>` and `<a id="whispers-to-your-persona"></a>` stand above the new sections, because other guides link there.
+
+These are translation choices, not a new native-reader review.
+
+## Options and ranges of a persona's status bars (2026-12-28, #11937)
+
+- `characters/colors-and-stats.md`: a *range* of a status bar is **範囲**, its *effect* **影響** and its *label* **ラベル**. **More options** (その他のオプション), **Bad end** (悪い側) and **Tracking note** (追跡メモ) have no value in the UI pack yet.
+- `<a id="say-what-a-status-bar-means"></a>` stands above the new section, because its own guide, `roleplay/hud-and-trackers.md` and the JSON section link there.
+
+These are translation choices, not a new native-reader review.
+
+## The mask command (2026-12-28, #11981)
+
+- `roleplay/commands.md`: a *mask* is **マスク**, the *phrase* it shows is **見せる言葉**, and the *truth* behind it is **真実**. **Masks**, **Masked phrases**, **Hidden**, **Spoiler**, **Truth** and **Who else knows the truth** have no value in the UI pack yet.
+
+These are translation choices, not a new native-reader review.
+
+## Interface texts for 3.0.0 (2026-12-29)
+
+Terms chosen for the interface texts that had no translation yet:
+
+- Player Setup = プレイヤー設定
+- Server & Updates = サーバーとアップデート
+- Data (tab) = データ
+- Backup & Restore = バックアップと復元
+- Image/Video prompt templates = 画像/動画プロンプトのテンプレート
+- Debug & Support = デバッグとサポート
+- Reduce motion and effects = 動きとエフェクトを減らす
+- Marinara's host device = Marinaraを実行している端末
+- Professor Mari presets = Professor Mariのプリセット
+- Classic Mari = クラシックMari
+- Golden Chad Mari = ゴールデン・チャドMari
+- After-Party Mari = パーティー明けのMari
+- Party Mari = パーティーMari
+- Feral Raccoon Mari = 野生のアライグマMari
+- Safari Mari = サファリMari
+- Office Mari = オフィスMari
+- Backfill = 遡及処理
+- Scene Summary = シーンの要約
+- Masks = マスク
+- Change speaker = 発言者を変更
+- Agent thoughts = エージェントの思考
+- reasoning = 推論
+- Jobs = 用途
+- Basics = 基本
+- Card details = カードの詳細
+- Greetings & dialogue = 挨拶と会話
+- Personality & story = 性格と物語
+- Prompts & scripts = プロンプトとスクリプト
+- Game stats = ゲームのステータス
+- Model override = モデルの上書き
+- Private chat / private text = 個別チャット / 個別メッセージ
+- Text (to a character) = メッセージ
+- Guide reply = 返信を方向づける
+- critical success / critical failure = 大成功 / 大失敗
+- recovery check = 回復判定
+- Influence (linked chat) = 影響
+- Story phone = 物語のスマホ
+- Shared time = 一緒の時間
+- Follows / Leads / Together = 合わせる / 合わせてもらう / 互いに合わせる
+- Out of date = 古い状態
+- Redraft = 作り直す
+- Icon pack = アイコンパック
+- Party minigames = パーティーのミニゲーム
+- Shared scene = 共有シーン
+- Offer (gear) = 差し出す
+- Terms of use = 利用規約
+- Background Requests = バックグラウンドのリクエスト
+- Custom Script Tools = カスタムスクリプトツール
+- Engine in This App = このアプリのEngine
+- Source mode = ソースモード
+- Beetroot / Carbonara / Midnight / Pesto / Squid Ink = ビーツ / カルボナーラ / ミッドナイト / ジェノベーゼ / イカスミ
+- Private notes = 非公開メモ
+- Re-summarize = 要約し直す
+- Voice script & takes = 音声の台本とテイク
+- Take = テイク
+- Compatible JSON = 互換JSON
+- Marinara Native = Marinaraネイティブ
+- Image appearance (NPC) = 画像での外見
+- Import / Export = インポート/エクスポート
+- Top level (folders) = 最上位
+- Recent History (marker) = 最近の履歴
+- Tracking note = 記録用のメモ
+- Negative tags = ネガティブタグ
+- background cleanup (sprites) = 背景除去
+- Report a problem = 問題を報告
+- Float (window) = フローティング表示
+
+Places that a native reader should look at first:
+
+- Backfill texts (遡及処理): correct but stiff; a native speaker may prefer another word.
+- Player Setup (プレイヤー設定): can also be read as 'player settings'.
+- mari.appearancePacks.raccoon.description: playful line, needs a native ear.
+- Combat label 'Narrated' is still English in the existing interface, so new texts follow it.
+- onboarding.agents.phoneBody: names the button as エージェントをダウンロード because the present button still has that old name, while the window title is エージェント整理. The button text was not in the changed list and should be updated.
+- ui.presets.sectionstab.recentHistory: now 最近の履歴, but the existing recentHistoryWarning.duplicate still says 「Recent History」.
+- desktop.channel.builtInDetail and desktop.channel.noSourceMode: existing texts, not in the changed list, still point to 設定 > 詳細設定 > アップデート (old name).
+- chat.help.actions.branch*: existing texts mix ブランチ and 分岐.
+- navigation.sidebarHelp.agents: existing text uses an old name.
+- Knowledge Retrieval: appears both as 知識の検索 and in English in the existing interface.
+- multiplayer.persona.disclosureGame: 'Classic choices' was guessed as クラシックの選択内容.
+- multiplayer.guest.fight* short labels (向こう側 / 手前側 / 輪の形 / 除外 / 効果を強める相手 / 持ち上げる高さ, and {{name}}を放つ for Channel while the existing combat text uses 操る): written from very short English, should be seen on the combat screen.
+- ui.personas.personastatstab.direction: 'Bad end' = 悪い側, check in place.
+- 2.5.4 release notes: scene and chat names are translated (ベルウォーター橋, 夜勤, 最後の発車, ランタン舞踏会) while the screenshots beside them show the English names.
+- Korean and Japanese differ here on purpose: the Korean release notes keep those names in English.
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, second round (2026-12-29)
+
+Buttons, messages and option names that were written in the code until now, and older translations that still used an English or a former name for them. Where this list differs from an earlier section, this list counts.
+
+Chosen terms:
+
+- Trigger Cadence = 起動の頻度
+- encounter = 遭遇
+- session conclusion = 締めくくり
+- plot arcs = プロットの流れ
+- segment = 区切り
+- Skill Check = スキル判定
+- Cross-Post = クロスポスト
+- Talkativeness Rare / Quiet / Balanced / Social / Very frequent = まれ / 控えめ / バランス / 社交的 / とても頻繁
+- Chess / Poker / 8-Ball Pool / Tic-Tac-Toe / Rock-Paper-Scissors = チェス / ポーカー / エイトボール / 三目並べ / じゃんけん (Last Card stays)
+- Image Appearance Override = 画像での外見の上書き
+- Latest Stable = 最新の安定版
+- Glued Side Panel = 一体型サイドパネル
+- History Above Dialogue Box = ダイアログボックスの上に履歴
+- Active & Hovered = アクティブとホバー中
+- Docked / Floating = ドッキング / フローティング
+- Compact / Standard / Expanded = コンパクト / 標準 / 拡大
+- Bubbles / Linear = 吹き出し / 直線的な行
+- AND All / AND Any / NOT All / NOT Any = AND すべて / AND いずれか / NOT すべて / NOT いずれか
+- Chat Summary (marker) = チャットの要約
+- Recent History = 最近の履歴
+- Popular NSFW = 人気のNSFW
+- Lore + AI / Strict lore = ロアブック + AI / ロアブックに忠実
+- Surface / Material / Glow = 面 / 質感 / 光彩
+- Wand / Erase / Clean = ワンド / 消去 / 除去
+- Allied / Devoted / Enemy / Friendly / Hostile / Neutral / Unfriendly = 同盟 / 心酔 / 敵 / 友好的 / 敵対的 / 中立 / 非友好的
+- Agent Organizer = エージェント整理
+- Built-in model = 内蔵モデル
+- built-in decision model = 内蔵の判断モデル
+- Keep scene / Discard scene = シーンを残す / シーンを破棄
+
+Places that a native reader should look at first:
+
+- ui.chat.conversationcommands.* (games): the game names are now Japanese, while the downloaded games' own setup windows stay English
+- Result-type label for the character tracker is キャラクタートラッカー, while the agent's name stays Character Tracker in English
+- characterscheduleeditormodal Quiet = 控えめ, while the card editor's talkativeness slider says 無口
+- ui.ui.trackercardcolorcontrols.*: 面 / 質感 / 光彩 / かすみ need to be seen on the screen, because they name visual effects
+- ui.game.gamecombatui.log.*: the combat log uses the plain past form (〜した。), as Japanese games do, not です/ます like the rest
+- ui.chat.chatsettingsdrawer.localSidecar: translated as 内蔵モデル(Gemma), because the sibling text says Built-in model; the English still says Local sidecar
+- Backfill = 遡及処理 (the existing term) sounds stiff
+- Genre tones: Campy = わざとらしく大げさ and Gritty = ハードで生々しい are descriptions, there is no fixed Japanese word
+- ui.agents.agenteditor.knowledgeRetrieval: changed to the English agent name so that it matches the agent list
+- Cross-Post description (共通の別のチャットに転送): check that this is what the command does
+- connections.device.*: many older texts say 内蔵のローカルモデル, while the labels now say 内蔵モデル
+- ui.game.gamesurfacecomponent.openLocalAiModel: names the window by its new title 内蔵モデル, although the English still says Local AI Model
+- ui.chat.chatmessage.hiddenFrom and hiddenFromSelectedCharacters: use から隠す like the present neighbours; as a state, に非表示 would be more exact for all of them
+
+These are translation choices, not a native-reader review.
+
+## ElevenLabs voice IDs (2026-12-29, #12042)
+
+- `media/tts-setup.md`: a *voice ID* is **声のID** and ElevenLabs' *Default voices* are **デフォルトの声**, with the English name once in brackets. **Add voice ID**(声のIDを追加) follows the app's own label.
+- **My Voices**(自分の声) and **Copy voice ID**(声のIDをコピー) are labels on the ElevenLabs website. The link text **What are Default voices?** is the title of an English page and stays English.
+- `<a id="one-voice-for-all"></a>` stands above its section, because the troubleshooting list links there.
+
+These are translation choices, not a new native-reader review.
+
+## Interface texts for 3.0.0, third round (2026-12-29)
+
+The FAQ on Home, renamed buttons and the ElevenLabs voice IDs. Chosen terms:
+
+- Model override = モデルの上書き (label and every mention; the label ui.agents.agenteditor.connectionOverride still said 接続の上書き)
+- Image model override = 画像モデルの上書き
+- Game Master model = ゲームマスターのモデル
+- Embedding model = 埋め込みモデル
+- ElevenLabs voice ID = ElevenLabsの声のID
+- Voice settings (Jobs tab) = 音声合成(Text to Speech)の設定 (built from the job's label on screen)
+- Decision settings (Jobs tab) = Decisionの設定 (same reason)
+- Top issue (FAQ category) = よくある問題
+- Setup (FAQ category) = セットアップ
+- Game Mode (FAQ category) = Game Mode (stays English, as in the rest of the interface)
+- World map source = ワールドマップの作成元
+- fire / ice / lightning / poison / holy / shadow = 炎 / 氷 / 雷 / 毒 / 聖 / 闇
+- None (wrap format) = なし
+- antivirus = ウイルス対策ソフト
+- false positive = 誤検知
+- private window = プライベートウィンドウ
+- instruct and context templates = インストラクトとコンテキストのテンプレート
+- message box = メッセージ入力欄
+- fast mode = 高速モード
+
+Places that a native reader should look at first:
+
+- connections.defaults.role.decision: the job row is still the English word 'Decision' in Japanese, while other texts say 判断. The texts that point there quote 'Decision' as shown on screen.
+- connections.defaults.role.voice: the long label 音声合成(Text to Speech) makes the FAQ paths heavy (ui.faq.audioCalls.voice, ui.faq.voices.autoPlay, tts.errors.timeout). A shorter label would read better.
+- ui.panels.functionssection.functions: the English tab is now 'Tools', the Japanese tab still says 関数. The texts follow the tab, so functionsSkipped also says 関数.
+- ui.game.gamesurfacecomponent.elements.shadow: 闇 (darkness) is the usual game word, not the literal 影.
+- ui.game.gamesurfacecomponent.elements.holy: 聖 should be seen in '{{element}} strike'.
+- ui.chat.chatsettingsdrawer.illustratorMakesDescription: three choices in one sentence; check that it reads naturally.
+- ui.characters.schedulemanager.removeSchedulesConfirm_*: the English 'that uses them' is unclear; translated as chats that use the schedules.
+- ui.faq.gameSetup.repair, ui.faq.audioCalls.turnOn, ui.faq.audioCalls.input, ui.faq.pictureModes.default: names stay in English because the app shows them in English.
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, older texts read again and number forms (2026-12-29)
+
+About 1,450 older translations were compared with the present English, and about 80 messages with a number became whole sentences with real number forms. Where an older section names something differently, this one counts.
+
+One name per thing:
+
+- Tools (Presets tab) = ツール (was 関数)
+- Built-in model = 内蔵モデル (was also 内蔵のローカルモデル, 内蔵ローカルモデル)
+- Voice (job) = 音声 (was 音声合成(Text to Speech)); Voice settings = 音声の設定
+- Dictation = 音声入力 (was 音声入力(Speech to Text), 文字起こし)
+- Decision (job) = 判断 (was Decision); Decision settings = 判断の設定
+- Image reading = 画像の読み取り (was also 画像認識)
+- Scene effects = シーンの演出 (was also シーンエフェクト, シーン効果)
+- account = アカウント, provider = プロバイダー (was 接続)
+- Music & Sound Effects account = 音楽と効果音のアカウント (was a 接続)
+- Image / Video / Selfie / Captioning / Generation model = 画像モデル / 動画モデル / 自撮りモデル / キャプション生成モデル / 生成モデル (was …接続)
+- Provider tests = プロバイダーのテスト (was 接続テスト)
+- Marinara's own search = Marinara独自の検索
+- critical failure = 大失敗 (was also 致命的失敗)
+- Impersonate = なりきり (was also なりすまし)
+- Classic (Professor Mari's runtime) = クラシック (was also Classic)
+- State Editor = 状態エディター, as the window's title (was also State Editor)
+- Mode names in labels = Conversation, Roleplay, Game / Gameモード (was also 会話, ロールプレイ, ゲームモード)
+- Already the same everywhere: Decision model = 判断モデル, Model override = モデルの上書き, Game Master model = ゲームマスターのモデル, Embedding model = 埋め込みモデル, Agent Organizer = エージェント整理
+
+Messages with a number, and the last new texts:
+
+- Counters: 個 for files, folders, agents, sprites, presets, personas, tools and parameters; 件 for entries, chats, regexes, backgrounds, vectors, clips and notes; 冊 for lorebooks; 人 for characters; 台 for haptic devices; 枚 for images
+- Files in the game asset browser: 個 instead of the old 件, because the window titles there already say {{count}}個のファイル
+- Haptic device = デバイス (the old piece said 端末, the rest of that panel says デバイス)
+- agents 'removed' = 削除, because the button and the confirmation in the same place say エージェントを削除 (the old toast said 取り外しました)
+- folders excluded = 除外中 (a state, the old text said 除外しました)
+- agent jobs = エージェントのジョブを同時に{{count}}個まで, so that it also reads right for 1
+- entries in the summaries editor = {{count}}件の要約
+- ~N tokens = 約Nトークン, as in the current texts
+- Tools = ツール (the present name of the tab)
+- field = 欄
+
+Places that a native reader should look at first:
+
+- game.overworld.show, game.style.overworld.title, ui.game.makeworld.intro: three words for Overworld (Overworld, ワールドマップ, オーバーワールド), and ワールドマップ is also World map. Left
+- ui.chat.chatsettingsdrawer.youtubeModeUsesTheMusicDjAgentSYoutube: 'YouTube provider' sounds odd, follows English
+- omnibar.settings.aside.connection.label: 'Answer with' = 回答に使うモデル is a guess from the context
+- ui.game.gamesetupwizard.sceneEffectsConnection: シーンの演出モデル, a native speaker may prefer another form
+- ui.chat.endscenebar.thisWillCreateANewRoleplayChatFromThe, ui.chat.summarypopover.offForThisRoleplayChat: running text still says ロールプレイ for roleplay chats while the labels say Roleplay. I changed only labels and the texts beside them
+- ui.faq.pictureModes.default: the picture mode names stay English because I couldn't see how the Illustrator package shows them
+- ui.modals.whatsnewmodal.* for 2.5.x: some of these keys no longer exist in English and can't be edited; they still name old labels
+- All *_one keys: Japanese has only the category 'other', so the app always shows the _other form, also for 1. The _one texts are written, but should never be seen.
+- ui.connections.connectioneditor.parallelAgentJobs_other: says 同時に…個まで (up to N at the same time), a little more than 'N agent jobs', because it also has to stand for 'One agent job at a time'.
+- ui.panels.extensionsettings.extensionsSavedAsDrafts: 無効な下書き follows the neighbouring texts, but 無効な can also be read as 'invalid'. If it is changed, the three older texts there should change too.
+- ui.panels.ttsconfigcard.pauseBetweenDialogues: セリフ間の間 repeats 間, kept because the older label for the same slider says the same.
+- ui.chat.chatsettingsdrawer.extraCallsPerTurn and agentInstructionTokens: written with a colon (追加の呼び出し: 約3回/ターン), stand on one line that is cut off on narrow screens; look at them on a phone.
+- ui.panels.agentspanel.failedToDeleteAgents and failedToRemoveAgents are now the same text.
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, numbers and forgotten English words (2026-12-29)
+
+About 200 messages with a number got a form for each number, and words that were still English in the middle of a translation were translated. Where an older section names something differently, this one counts.
+
+Names that were settled:
+
+- Shuffle シャッフル, Shuffle pool シャッフルプール; Decision model 判断モデル; account アカウント; provider プロバイダー
+- Archetypes: Blade 剣士, Channeler 元素使い, Guard 守護者, Herald 伝令官, Hexer 呪術師, Marksman 射手, Mender 癒し手, Scout 斥候
+- Stats, same word for the long and the short form: 筋力, 魔法, 技量, 速さ, 防御, 耐性, 運; Stamina スタミナ (ST stays); Pure 専修
+- Narrated ナレーション, Overworld (game style) オーバーワールド, Omnibar オムニバー (since 2026-12-30), Lorebook Writer ロアブックへの書き込み, Lorebook Assistant ロアブックアシスタント, Inventory Tracker (labels) インベントリートラッカー, Date 日付
+- Counters: 個 for agents, ranges and dice, 件 for messages and entries, 冊 for lorebooks, 人 for characters, 枚 for images and cards, 体 for combat targets and opponents
+- The _other form is what the app also shows for 1, so 'all N' is written as すべての…({{count}}個), which reads right for 1 too
+
+Places that a native reader should look at first:
+
+- game.combat.marinara.archetype.*: the class names in the engine data (Blade, Guard and so on) stay English and stand beside the Japanese tree names
+- game.combat.marinara.card.statName.magic: 魔法 and not 魔力, because ui.game.gamecombatui.mp already calls MP 魔力
+- game.combat.marinara.sheet.pure, sheet2.pureTree: 専修 for Pure is my choice; 伝令官 for Herald may sound stiff
+- game.combat.preference.narrated: ナレーション is also the ordinary word for the narration in Game
+- game.style.overworld.title: オーバーワールド here, but game.overworld.region and game.overworld.show say ワールドマップ
+- game.ruleset.rules.highestCritical: クリティカル成功 like the texts around it, although the glossary says 大成功
+- game.combat.ruleset.target.promptRepeat_other: for exactly 1 target the hint about choosing the same target again is pointless, but the app shows this form for 1
+
+These are translation choices, not a native-reader review.
+
+## The omnibar by name (2026-12-30)
+
+- The app's search has a name of its own now: **オムニバー**, as `development/localization.md` already had it, in the interface texts and the guides (`onboarding.omnibar.*`, `home.browser.omnibar*`, `home/tutorial.md`, `home/welcome.md`). The first mention explains it: Marinaraの検索バー, or 検索機能 on phones and tablets, where there is no bar to click. The welcome guide adds the Latin word once: オムニバー(omnibar). The region of the UI Editor (`settings.appearance.uiStyles.regions.omnibar`) uses it too, instead of 検索バー.
+- *Pull down from the top bar* = トップバーから下に引く in the interface and 上部バーから下へ引き下ろす in the guides, as before; *an empty spot on the bar* = バーの何もないところ, as in `home/professor-mari.md`.

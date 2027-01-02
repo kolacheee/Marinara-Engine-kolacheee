@@ -1,18 +1,18 @@
 # 규칙 집합 판정
 
-이 페이지에서는 규칙 집합이 판정이나 내성 굴림을 굴리는 방식을 정합니다. 다섯 가지 판정 종류, 결과 구간, 자체 방식으로 굴리는 판정, 굴림을 바꾸는 자원 소비나 부적을 다룹니다. 규칙 집합 작성자를 위한 페이지입니다. 시작하기 전에 [Game Mode 규칙 집합 작성하기](writing-rulesets.md)를 읽으세요.
+이 페이지에서는 규칙 집합이 판정이나 내성 굴림을 굴리는 방식을 정합니다. 다섯 가지 판정 종류, 결과 구간, 자체 방식으로 굴리는 판정, 굴림을 바꾸는 자원 소비나 부적을 다룹니다. 규칙 집합 작성자를 위한 페이지입니다. 시작하기 전에 [Game mode 규칙 집합 작성하기](writing-rulesets.md)를 읽으세요.
 
 <a id="resolution-kinds"></a>
 
 ## 판정 종류
 
-`resolution.kind`가 판정 굴림을 선택합니다. 모든 종류는 같은 캐릭터 시트를 읽고 세 키를 공유하므로 바꿔도 `resolution` 아래 파일 부분은 달라지지 않습니다.
+`resolution.kind`가 판정 굴림을 선택합니다. 모든 종류는 같은 캐릭터 시트를 읽고 그 숫자를 읽는 세 키를 공유하므로 바꿔도 `resolution` 아래 파일 부분은 달라지지 않습니다.
 
 - `abilityModifier`: 시트 점수를 숫자로 바꾸는 방식입니다. `identity`는 점수 자체, `floorHalfMinusTen`은 5e 규칙, `stepTable`은 `[[score, number], ...]`로 직접 나열한 경계값입니다.
 - `proficiencyTiers`: 기술이나 내성의 훈련 단계입니다. 목록에 없는 기술은 첫 단계를 사용합니다. 단계는 `flat`, 숙련 보너스의 `multiplier`배 또는 둘 다를 더합니다. 숙련 보너스가 있는 시스템은 `"proficiency": { "bonus": { "derived": "proficiency_bonus" } }`로 출처를 지정하세요.
 - `proficiency`: 선택 사항이며 곱셈을 하는 단계에만 필요합니다.
 
-판정 종류마다 계산한 숫자를 다르게 사용합니다. `dice-sum`은 굴림에 더하고 `dice-pool`과 `dice-highest`는 그만큼의 주사위를 던집니다. `symbol-pool`은 서술형 주사위를 구성하고 승급하기 위해 능력치와 훈련을 따로 유지합니다.
+판정 종류마다 계산한 숫자를 다르게 사용합니다. `dice-sum`은 굴림에 더하고 `dice-pool`과 `dice-highest`는 그만큼의 주사위를 던지며, `roll-against`는 그 숫자를 상대로 굴립니다. `symbol-pool`은 서술형 주사위를 구성하고 승급하기 위해 능력치와 훈련을 따로 유지합니다.
 
 ### `dice-sum`: 주사위 합산
 
@@ -54,17 +54,17 @@
 }
 ```
 
-- `dice`: 주사위를 던지는 순서대로 적은 두 이름입니다. `rolls`의 첫 주사위가 첫 번째 이름에 해당합니다.
-- `tieIsCritical`: 선택 사항이며, 따로 지정하지 않으면 `true`입니다. 이 경우 같은 눈이 나오면 총합과 관계없이 대성공입니다.
-- `text`: 선택 사항. 각 주사위가 플레이에서 무엇을 뜻하는지 Game Master에게 알려 주는 한 줄입니다.
+- `dice`: 주사위를 던지는 순서대로 적은 두 이름입니다. `rolls`의 첫 주사위는 첫 번째 이름에 해당합니다.
+- `tieIsCritical`: 선택 사항. 따로 지정하지 않으면 `true`입니다. 이때 두 눈이 같으면 총합과 관계없이 대성공입니다.
+- `text`: 선택 사항. 각 주사위가 플레이에서 무엇을 뜻하는지 Game Master에게 알려 주는 한 줄 설명입니다.
 
 총합은 여전히 두 눈과 수정치의 합이며 평소처럼 난이도와 비교합니다. 기록과 주사위 카드에는 눈이 더 높은 쪽이 `duality="Hope"`처럼 표시되며, 눈이 같으면 `duality="tie"`가 표시됩니다. Game Master는 해당 주사위에 맞춰 판정을 서술합니다.
 
-`duality`는 `dice.count`가 2이고 일반 눈(`faces` 없음)을 사용하며 `openEnded`가 없고 `advantage`가 false여야 합니다. 두 ID도 달라야 합니다. 두 라벨도 달라야 하며 어느 쪽도 `tie`일 수 없습니다. 기록이 높은 쪽 주사위를 라벨로 표시하기 때문입니다. 재정의로 일부 판정에서 이를 설정하거나 제거할 수 있습니다.
+`duality`를 쓰려면 `dice.count`가 2이고, 일반적인 눈(`faces` 없음)을 사용하며, `openEnded`가 없고 `advantage`가 false여야 합니다. 두 ID는 서로 달라야 합니다. 기록은 눈이 더 높은 주사위의 레이블을 쓰므로 두 레이블도 달라야 하며 어느 쪽도 `tie`일 수 없습니다. 재정의로 특정 판정에서 이를 설정하거나 제거할 수 있습니다.
 
 #### 플롯 주사위
 
-합산 판정에서는 눈이 숫자 대신 기호를 나타내는 주사위 하나를 더 던질 수 있습니다(Capability API 1.822). 커뮤니티 규칙 집합은 별도 선언이 필요 없으며, 패키지 형태라면 1.822를 선언합니다.
+합산 판정은 눈에 숫자 대신 기호가 있는 주사위를 하나 더 던질 수 있습니다(Capability API 1.822). 커뮤니티 규칙 집합은 별도 선언이 필요 없고, 패키지 규칙 집합은 1.822를 선언합니다.
 
 ```json
 "plotDie": {
@@ -80,18 +80,18 @@
 }
 ```
 
-- `label`: 카드와 Game Master에게 표시되는 주사위 이름입니다.
+- `label`: 카드와 Game Master에게 보이는 주사위 이름입니다.
 - `sides`: 2~20입니다.
 - `faces`: 효과가 있는 눈입니다. 각 눈은 `symbol`(`"complication"`, `"opportunity"` 또는 `null`)과 총합에 더하는 선택적 `bonus`(-20~20)를 가집니다. 나열하지 않은 눈은 빈칸입니다.
-- `text`: 선택 사항. 기호가 플레이에서 무엇을 뜻하는지 Game Master에게 알려 주는 한 줄입니다.
+- `text`: 선택 사항. 테이블에서 기호가 무슨 뜻인지 Game Master에게 알려 주는 한 줄입니다.
 
-Game Master가 판정에 `plot="true"`를 추가해 요청할 때만 이 주사위를 던집니다. 판정 자체의 주사위 뒤에 던지며 `rolls`에 포함되지 않습니다. 기록에는 `plotFace="2" plotSymbol="complication" plotBonus="4" plotLabel="Plot die"`가 남습니다. 보너스는 `modifier`에 포함되므로 주사위와 수정치를 더하면 여전히 총합과 같습니다. 주사위 카드에는 이 주사위에서 나온 눈이 표시됩니다.
+이 주사위는 Game Master가 판정에 `plot="true"`를 더해 요청할 때만 던집니다. 판정 자체의 주사위 다음에 던지며 `rolls`에는 들어가지 않습니다. 기록에는 `plotFace="2" plotSymbol="complication" plotBonus="4" plotLabel="Plot die"`가 남습니다. 보너스는 `modifier`에 포함되므로 주사위와 수정치를 더하면 여전히 총합이 됩니다. 주사위 카드는 이 주사위가 보인 눈을 표시합니다.
 
-나열한 눈은 해당 주사위에 있는 눈이어야 하며 한 번씩만 나열해야 합니다.
+나열한 각 눈은 그 주사위에 있는 눈이어야 하며, 한 번만 나열합니다.
 
-#### 주사위 자체의 합계와 결과 구간 이동
+#### 자연 합계와 구간 이동
 
-선택적 키 두 개로 주사위 여러 개에서 결과 단계를 읽는 합산 시스템을 지원합니다(Capability API 1.823). 커뮤니티 규칙 집합은 별도 선언이 필요 없으며, 패키지 형태라면 1.823을 선언합니다.
+선택적 키 두 개가 주사위 여러 개로 구간을 읽는 합산 시스템을 다룹니다(Capability API 1.823). 커뮤니티 규칙 집합은 별도 선언이 필요 없고, 패키지 규칙 집합은 1.823을 선언합니다.
 
 ```json
 "dice": { "count": 2, "sides": 10 },
@@ -100,15 +100,15 @@ Game Master가 판정에 `plot="true"`를 추가해 요청할 때만 이 주사�
 ```
 
 - `naturalTotal`: 아무것도 더하기 전의 주사위 자체 합계 중 대성공이나 대실패가 되는 값입니다. `atLeast`는 대성공, `atMost`는 대실패이며 하나만 주거나 둘 다 줍니다. `naturals`는 주사위 하나가 필요하지만 이 키는 주사위 개수와 관계없이 작동합니다. 대성공이나 대실패는 그것을 `on`으로 지정한 구간에, 없으면 가장 좋거나 가장 나쁜 구간에 들어갑니다.
-- `tierShift`: Game Master가 `shift="+1"`이나 `shift="-1"`로 한 판정의 결과 구간을 최대 `max`단계(1~3)만큼 이동할 수 있게 합니다. 양 끝을 넘을 수는 없습니다. `outcomes`가 필요합니다. 구간이 이동하면 기록에 `shift="+1"`이 남고 주사위 카드에도 표시됩니다. `text`는 사용 시점을 Game Master에게 알려 주는 선택적 한 줄입니다.
+- `tierShift`: Game Master가 `shift="+1"`이나 `shift="-1"`로 한 판정의 결과 구간을 옮길 수 있게 합니다. 최대 `max` 구간(1~3)까지 옮기며 양 끝을 넘지 않습니다. `outcomes`가 필요합니다. 구간이 옮겨지면 기록에 `shift="+1"`이 남고 주사위 카드도 이를 표시합니다. `text`는 언제 쓰는지 Game Master에게 알려 주는 선택적 한 줄입니다.
 
 엣지 하나의 +2 같은 고정 보너스는 숫자이며, 상태의 수정치로 더하세요. `tierShift`는 구간 전체를 옮기는 규칙에 씁니다.
 
-각 `naturalTotal` 경계값은 주사위에서 나올 수 있는 합계여야 합니다(2d10은 2~20이며, 규칙 집합이 `dice.faces`를 제공하면 이를 통해 읽습니다). `atMost`는 `atLeast`보다 낮아야 합니다.
+각 `naturalTotal` 경계는 주사위가 보일 수 있는 합계여야 하며(2d10은 2~20이고, 규칙 집합이 `dice.faces`를 주면 그것을 거쳐 읽습니다), `atMost`는 `atLeast`보다 작아야 합니다.
 
 #### 주사위 없는 판정
 
-아무것도 굴리지 않는 시스템도 있습니다. Amber와 Nobilis에서는 수치와 난이도를 비교하여 더 높은 쪽이 이깁니다(Capability API 1.825). 커뮤니티 규칙 집합은 별도 선언이 필요 없으며, 패키지 형태라면 1.825를 선언합니다.
+어떤 시스템은 아예 아무것도 굴리지 않습니다. Amber와 Nobilis에서는 판정이 평점과 난이도를 비교하는 것이며, 더 높은 쪽이 이깁니다(Capability API 1.825). 커뮤니티 규칙 집합은 별도 선언이 필요 없고, 패키지 규칙 집합은 1.825를 선언합니다.
 
 ```json
 "kind": "dice-sum",
@@ -116,9 +116,9 @@ Game Master가 판정에 `plot="true"`를 추가해 요청할 때만 이 주사�
 "abilityModifier": { "op": "identity" }
 ```
 
-총합은 캐릭터 시트 자체의 숫자이며, 합산 판정과 똑같이 난이도와 비교합니다. 같은 능력치, 숙련도, `adjust`, 부상 페널티와 같은 결과 구간, 난이도 단계, 재정의를 사용합니다. 기록에는 수정치와 총합, `dice="0d6" rolls=""`가 남고, 주사위 카드는 주사위 대신 비교 결과("Warfare 4 vs 3")를 보여 줍니다. Game Master는 Engine이 굴리는 대신 비교한다는 안내를 받습니다.
+총합은 캐릭터 시트 자체의 숫자이며, 합산 판정과 똑같이 난이도와 비교합니다. 능력치, 숙련, `adjust`, 부상 페널티가 같고 결과 구간, 난이도 사다리, 재정의도 같습니다. 기록에는 수정치, 총합과 함께 `dice="0d6" rolls=""`도 남고, 주사위 카드는 주사위 대신 비교("Warfare 4 vs 3")를 표시하며, Game Master는 Engine이 굴리지 않고 비교한다는 안내를 받습니다.
 
-주사위를 읽는 설정은 모두 거부하므로 주사위 없는 판정이 주사위를 요구하는 키를 알리지 않고 무시할 수 없습니다. 해당 키는 `advantage`, `openEnded`, `unmodified`, `dice.faces`, `duality`, `plotDie`, `naturalTotal`, `naturals` 정책입니다. 재정의로 특정 판정에만 주사위를 부여할 수는 있습니다.
+주사위를 읽는 것은 여기서 모두 거부하므로, 주사위 없는 판정이 주사위가 필요한 키를 조용히 무시할 수 없습니다. 해당하는 것은 `advantage`, `openEnded`, `unmodified`, `dice.faces`, `duality`, `plotDie`, `naturalTotal`, 그리고 `naturals` 정책입니다. 그래도 재정의로 특정 판정에 자체 주사위를 줄 수 있습니다.
 
 ### `dice-pool`: 던져서 성공 개수 세기
 
@@ -182,11 +182,11 @@ Game Master가 판정에 `plot="true"`를 추가해 요청할 때만 이 주사�
 [skill_check: skill="Ward" dc="2" reroll="careful"]
 ```
 
-- `dc`는 목표 숫자가 아니라 필요한 **성공 수**입니다. 1부터 한 굴림이 셀 수 있는 최대치까지 가능합니다. 풀 최댓값을 기준으로 폭발이 가능하면 두 배, 눈을 두 번 세면 다시 두 배입니다.
+- `dc`는 목표 숫자가 아니라 필요한 **성공 수**입니다. 1부터 한 굴림이 셀 수 있는 최대치까지 가능합니다. 풀 최댓값을 기준으로 폭발이 가능하면 두 배, 눈을 두 번 세면 다시 두 배입니다(`pairs`에서는 그 주사위의 절반에 `successes`를 곱한 값입니다).
 - `threshold=`는 주사위별 목표를 바꾸며 `target.min`이 `target.max`보다 작을 때만 제공됩니다.
 - `bonus=`는 주사위를 더하거나 빼며 `situationalDice`를 선언했을 때만 제공됩니다.
-- `with=`는 기술이나 내성의 본래 능력치 대신 다른 능력치를 씁니다. 두 종류 모두 지원하므로 5e의 "Strength (Intimidation)"도 같은 속성으로 표현합니다. 능력치 판정에서는 `pool.abilityPlusAbility`가 켜져 있을 때 대신 두 번째 능력치를 더합니다.
-- `difficulty=`는 `dc=` 대신 사다리 단계를 지정하며 두 종류 모두에서 쓸 수 있습니다. 그 단계의 성공 수(합산에서는 난이도)와, 풀에서는 그 단계의 목표도 씁니다. 함께 쓴 `dc=`는 여전히 숫자에서 우선하고, 목표에서는 `threshold=`가 우선합니다. 어느 단계에도 해당하지 않거나 두 단계가 함께 쓰는 이름은 무시합니다.
+- `with=`는 기술이나 내성의 본래 능력치 대신 다른 능력치를 씁니다. 모든 종류에서 지원하므로 5e의 "Strength (Intimidation)"도 같은 속성으로 표현합니다. 능력치 판정에서는 `pool.abilityPlusAbility`가 켜져 있을 때 대신 두 번째 능력치를 더합니다.
+- `difficulty=`는 `dc=` 대신 사다리 단계를 지정하며 모든 종류에서 쓸 수 있습니다. 풀에서는 그 단계의 성공 수와 목표를, 나머지에서는 난이도를 씁니다. 함께 쓴 `dc=`는 여전히 숫자에서 우선하고, 목표에서는 `threshold=`가 우선합니다. 어느 단계에도 해당하지 않거나 두 단계가 함께 쓰는 이름은 무시합니다.
 - `explode=`와 `double=`는 이 판정에서 해당 규칙의 눈을 옮기며, 규칙에 `min`이 있을 때만 제공됩니다.
 - `reroll=`은 이 판정에 쓸 `reroll` 항목 하나를 지정하며, 하나라도 선언했을 때만 제공됩니다. 어느 항목에도 해당하지 않는 이름은 무시합니다.
 
@@ -361,7 +361,7 @@ Genesys는 특성과 기술 등급으로 풀을 만든 뒤 반대 주사위를 �
 
 기록은 `outcome="Critical success"`로 구간 이름을 남기고, 주사위 카드는 일반 단어 대신 이를 표시하며, Game Master는 구간과 그 `text`를 배우고 구간에 맞게 서술하라는 안내를 받습니다. 구간을 선언한 패키지 규칙 집합은 Capability API 1.135가 필요합니다.
 
-전투에서도 `combat.attackRoll.outcomes: "resolution"`과 내성의 `onSuccess: "basic"`을 사용해 공격과 내성에 같은 구간을 적용할 수 있습니다. [네 단계의 성공](ruleset-combat.md#four-degrees-of-success)을 참고하세요.
+전투도 공격과 내성에 같은 구간을 읽게 할 수 있습니다. `combat.attackRoll.outcomes: "resolution"`을 쓰고 내성에 `onSuccess: "basic"`을 두면 됩니다. [성공 네 등급](ruleset-combat.md#four-degrees-of-success)을 참고하세요.
 
 ## 자체 방식으로 굴리는 판정
 
@@ -399,6 +399,47 @@ Genesys는 특성과 기술 등급으로 풀을 만든 뒤 반대 주사위를 �
 
 **자원 소비는 판정 자체에 씁니다.** Game Master는 별도의 `[sheet:]` 대신 `[skill_check: skill="Nerve" dc="2" spend="resolve:1"]`를 씁니다. 시트 명령 적용 전에 주사위를 굴려 별도 명령으로는 바꿀 것이 없기 때문입니다. 하나의 해결 과정이 굴림과 이를 바꾸는 비용 지불을 함께 합니다.
 
+<a id="checks-that-move-the-sheet"></a>
+## 시트 값을 바꾸는 판정
+
+어떤 시스템은 주사위를 굴리는 것 자체에 비용이 듭니다. 불이익에 저항하면 스트레스가, 무언가를 목격하면 이성이, 어둠 주사위가 가장 높게 나오면 파멸이 변합니다. 굴림에 실패한 뒤 플레이어가 비용을 낼 수 있는 시스템도 있습니다. `resolution.marks`와 `resolution.buys`로 이를 지정하면 Engine이 카운터를 직접 변경하므로 Game Master가 기억하고 처리할 필요가 없습니다. Capability API 1.880.
+
+```json
+"marks": [
+  { "on": ["success", "failure"], "saves": ["sanity"], "track": "sanity", "goes": "down", "amount": "stakes" },
+  { "on": ["dark-highest"], "track": "ruin", "over": "ruin" }
+],
+"buys": [
+  { "id": "push", "label": "Push yourself", "track": "stress", "goes": "up", "cost": 2, "dice": 1 },
+  { "id": "luck", "label": "Luck", "track": "luck", "cost": 1, "bonus": 1, "most": 99 },
+  { "id": "hero", "label": "Hero Point", "track": "hero_points", "cost": 1, "reroll": true }
+]
+```
+
+각 표시 항목:
+
+- `on`: 굴림 결과입니다. `always`, `success`, `failure`, `critical-success`, `critical-failure`, `complication`, `dark-highest`, `exact`(정확히 목표 숫자가 나온 주사위마다 한 번) 중 하나입니다. `bands`는 id로 지정한 결과 구간에만 적용하도록 제한합니다.
+- `skills`, `saves`, `abilities`: 적용할 판정입니다. 하나도 없으면 모든 판정에 적용합니다.
+- `track` 또는 `pool`: 변경할 카운터입니다. `goes`가 `up`이면 올리고(기본값), `down`이면 내립니다.
+- `amount`: 숫자(기본값 1), 주사위(`{ "count": 1, "sides": 6, "flat": 0 }`), `{ "lessHighest": 6 }`(그 숫자에서 가장 높은 주사위 눈을 뺀 값), 또는 `"stakes"`입니다. 마지막 값은 Game Master가 판정에 `stakes="1/1d6"`처럼 쓴 값으로, 성공했을 때와 실패했을 때의 값을 지정합니다.
+- `over`와 `under`: 가장 높은 주사위 눈이 이 트랙의 현재 값보다 크거나 작을 때만 적용합니다.
+
+각 구매 항목:
+
+- `id`와 `label`: Game Master가 쓰는 값(`buy="luck"`, 소문자, 숫자, 밑줄)과 플레이어에게 표시할 이름입니다. `text`는 언제 쓸 수 있는지 설명하는 선택적 문구입니다.
+- `track` 또는 `pool`, `goes`, `cost`: 한 번 구매할 때 드는 비용입니다. 비용을 낼 수 없으면 구매하지 않습니다.
+- `dice`(굴리기 전에 주사위 추가, `dice-pool`, `dice-highest`, `symbol-pool`에서 사용), `bonus`(실패한 굴림에 더하되 성공에 필요한 횟수만큼만 구매, `dice-sum`과 `roll-against`에서 사용하며 성공시킬 수 없다면 비용을 내지 않음), `reroll`(`true`: 실패한 굴림을 다시 굴리고 새 결과를 사용) 중 정확히 하나를 지정합니다. `most`는 판정 하나에서 구매할 수 있는 횟수입니다.
+- `skills`, `saves`, `abilities`: 구매할 수 있는 판정입니다.
+- `asked`: `{ "state": "luck_next", "is": "ready" }`처럼 구매를 요청하는 시트 상태입니다. 플레이어가 시트에서 설정하며, 구매하면 기본값으로 돌아갑니다. 추가 `dice`는 다음으로 적용 가능한 판정에서 구매하고, `bonus`나 `reroll`은 실패한 판정이 나올 때까지 기다립니다.
+
+`bonus`나 `reroll`은 실패가 서술된 뒤에도 비용을 낼 수 있습니다. Game mode는 해당 답변 아래에 선택지 하나를 더 표시하며, Engine은 새 굴림을 만드는 대신 이미 이루어진 굴림에 비용을 지불합니다.
+
+그러면 판정 기록에 `bought="Luck, 7 times (Luck 38)"`와 `marked="Stress 5"`가 남고 주사위 카드에 둘 다 표시됩니다. Game Master는 Engine이 어떤 카운터를 변경하는지 안내받으며, 해당 카운터에 대한 시트 명령을 쓰지 않습니다.
+
+카운터가 가득 차거나 비었을 때 일어나는 일은 트랙 자체의 [`atMax`와 `atMin`](ruleset-sheets.md#a-track-that-does-something-at-its-end)으로 지정합니다.
+
+<a id="a-charm-that-changes-a-roll"></a>
+
 ## 굴림을 바꾸는 부적
 
 `resolution.spend`는 시스템 규칙입니다. 캐릭터가 선택한 항목도 카탈로그의 `mechanics.check`로 판정을 바꿀 수 있습니다.
@@ -416,7 +457,7 @@ Genesys는 특성과 기술 등급으로 풀을 만든 뒤 반대 주사위를 �
 - `dice`는 풀을 던지기 전에 주사위를, `successes`는 집계 뒤 성공을 더합니다. `threshold`는 `target` 허용 범위 안에서 해당 굴림의 주사위별 목표를 정합니다.
 - `explode`와 `double`은 해당 굴림에서 그 규칙의 눈을 옮기며, 규칙에 `min`이 있을 때 그 범위 안에서만 가능합니다. `"check": { "explode": 8 }`은 8이 나오면 다시 굴리게 하는 항목입니다. `threshold`와 마찬가지로 Game Master가 태그에 쓴 값보다 우선합니다. Capability API 1.37.
 - 이 중 하나 이상이 필요하며, 없으면 아무 효과도 없어 거부됩니다.
-- 이 모든 것을 지원하는 것은 `dice-pool`뿐이므로 `mechanics.check`가 있는 `dice-sum`은 가져올 때 거부됩니다.
+- 이 모든 것을 지원하는 것은 `dice-pool`뿐이므로 `mechanics.check`가 있는 다른 종류의 규칙 집합은 가져올 때 거부됩니다.
 
 **비용은 항목 자체의 `cost`입니다.** 다른 항목 사용과 같은 처리로 풀과 해당 항목이 만든 모든 카운터의 한 번 사용량을 지불합니다. `perCostStep`은 항목이 확장됨을 뜻합니다. 선언하면 가격을 지불한 횟수만큼 구매하며, 없으면 얼마를 제시했든 한 번만 구매합니다.
 

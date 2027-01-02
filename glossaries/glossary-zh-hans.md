@@ -874,3 +874,544 @@ These are translation choices, not a new native-reader review.
 ## Roleplay message box opacity (2026-11-11, #9063)
 
 Precedents from the #9063 sync of `characters/colors-and-stats.md`,「三种颜色」, against Engine `ced9558565` (merge of #9091): the old sentence saying the slider *replaces* saved transparency is gone. The verb is **按比例缩放** ("这个滑块会按比例缩放…透明度"). *Alpha* stays Latin **alpha**, as the pack writes it in prose. *Fill* is **填充** (noun and verb), after **Background Color**(背景色) 填充… in `appearance/custom-css-themes.md`; *chat widget* is **聊天组件**, matching **Chat widget style**(聊天组件样式). The new paragraph reuses **Apply preset colors**(应用预设颜色) with the pack's tight half-width parens and runs the label bare afterwards. The two sentences use 全角 ，。 and keep one half-width space between CJK and Latin/code.
+
+**ntfy push notifications (2026-11-24, #9756):** *push notification* is **推送通知**; an ntfy *topic* is **主题** (ntfy's own Chinese UI term; context keeps it apart from the theme sense), glossed **Topic**(主题) and **New topic**(新主题), subscribing is 订阅; `ui/zh-Hans.json` has no ntfy keys, so the glosses in `settings/settings-overview.md` are coined (recheck when they ship).
+
+**Connections Jobs page (2026-11-24, #9760):** the old **Jobs** 框/区域 is now the **Jobs** 摘要 at the panel top and the **Jobs** 页面 opened from **All jobs**(全部工作); **Jobs** keeps (分工), also replacing the stray (任务) in `prompts/generation-parameters.md`. Coined (no zh-Hans keys): **Own model**(自有模型), **Follow Agents**(跟随智能体), **Saved**(已保存), **Browse all N models**(浏览全部 N 个模型), **All**(全部), **Sort: Custom**(排序：自定义) etc., **Low balance**(余额不足), **No credit left**(余额已用完); **Set up** reuses (设置).
+
+**NovelAI V5 references and automatic defaults (2026-11-25, #9772, `media/image-providers.md`):** **Steps**(步数) and **Prompt guidance**(提示词引导) are the `ui/zh-Hans.json` strings, and **Automatic**(自动) repeats the file's gloss on the English label (§5) for the empty fields' placeholder *Automatic (23)*, which `ui/zh-Hans.json` renders *自动（23）*; the defaults-table cell is 自动 and the automatic value is 自动值. Prose uses 步 and 提示词引导. **Style fidelity (V4.5 only)** runs bare because the sentence names 风格保真度 (`ui/zh-Hans.json`). NovelAI's currency **Anlas** stays Latin (每张 5 Anlas).
+
+## v2.5.3 catch-up: agent guides, new packages, floating Mari, rank display (2026-11-28)
+
+Precedents from the catch-up of the zh-hans pack from Engine `3e8a0f5687` to `f9fdcdb48d`. Glosses marked coined have no zh-Hans string in `ui/zh-Hans.json`; recheck when the keys ship.
+
+| English label or term | Gloss / rendering | Note |
+| --- | --- | --- |
+| Read how this agent works | **Read how this agent works**(了解此智能体的工作方式) | Equals `ui.agents.agentcatalogview.readHowThisAgentWorks`. The heading is `### 阅读智能体的指南` under `<a id="read-an-agents-guides"></a>`; a topic is 主题, the docs window 文档窗口. |
+| View source / Show older versions / Show fewer versions | (查看来源) / (显示较早版本) / (显示较少版本) | Coined. **What's new**(更新内容) moved its one gloss to the new first use in `agents/agents-overview.md` (§5.2.a). |
+| Float Prof. Mari / Dock Prof. Mari back / Back to Search | (让 Professor Mari 浮动) / (把 Professor Mari 放回去) / (返回 Search) | The first two are coined; the third keeps Latin Search (2026-10-11) instead of the app's 返回搜索. Float is 浮动, dock is 停靠, the picture-in-picture button is 画中画按钮. |
+| Workspace (Mari's mode) | Workspace(工作区) 模式 | 工作区 is `ui.chat.homeprofessormarichat.workspaceStatus`. |
+| Otome Hearth terms | 乙女游戏 / 攻略对象 / Starlight / 支线故事 / **Lines & Veils**(底线与帷幕) / **Remind Me**(提醒我) | Starlight stays Latin, like Anlas. A character bible is 角色设定资料, never 设定集 (§3). |
+| Saucelings tabs | **Nook**(小窝)、**Journal**(日记)、**Album**(相册)、**Menagerie**(宠物园) | Coined; the caretaker is 照看者, a Home widget is Home 小组件. |
+| Blackjack / Five Letters | 二十一点 / Five Letters 猜词竞赛 | The house is 庄家. **Chat Settings → Agents → Commands** is glossed as a whole (聊天设置 → 智能体 → 命令). |
+| Show ranks on the sheet as, and its options | (人物卡上的等级显示方式); **Check value (+2)**(检定值)、**Rank name**(等级名称)、**Dots (●●○)**(圆点)、**Roman numerals (II)**(罗马数字)、**Rank number (2)**(等级序号) | Coined except 等级名称 (`rulesetBuilder.rankName`). A check value is 检定值, a proficiency tier 熟练档位, untrained 未受训练. |
+| Revert to card portrait / Rewrite portrait prompts with AI | (恢复为角色卡肖像) / (用 AI 改写肖像提示词) | Coined. A per-scene portrait is 当前场景专用的肖像. |
+| network share / another drive / home folder | 网络共享 / 其他驱动器 / 主文件夹 | 主文件夹 as in `data/importing-from-sillytavern.md`. The heading `### 无法访问网络文件夹或外部文件夹` sits under `<a id="cannot-access-a-network-or-external-folder"></a>`; `<a id="storage"></a>` now sits above `## 存储` for the new `CONFIGURATION.md#storage` link. |
+| Edit an existing picture | `## 编辑已有图片`; whole-image edit 整图编辑, painted-mask edit 涂抹蒙版编辑, source canvas 源画布 | The labels take their `ui/zh-Hans.json` strings: **Edit image**(编辑图片), **Apply edit**(应用编辑), **Inpaint image**(局部重绘图片), **Strength**(强度), **Noise**(噪声), **Reuse original seed**(复用原始种子), **Edit avatar**(编辑头像), **Use as avatar**(用作头像). Native NovelAI is 原生 NovelAI. |
+
+These are translation choices, not a new native-reader review.
+
+## v2.5.3 security guides (2026-11-28, #9918, #9920, #9924)
+
+- `REMOTE_ACCESS.md` gains `### 添加转发请求头` under `<a id="add-a-forwarding-header"></a>`. English now links three older headings by fragment, so `<a id="option-2-ip-allowlist"></a>`, `<a id="private-network-bypass-reference"></a>` and `<a id="set-the-admin-secret-in-env"></a>` sit above them. *Forwarding header* is 转发请求头, *single-label name* 单段名称, *this computer's own name* 这台电脑自己的名称; a device that can *answer for* a name 冒名应答.
+- **These can open Marinara without a password:**(以下对象可以免密码打开 Marinara：) equals `settings.accessStatus.peersIntro` and **Permissions mode**(权限模式) equals `ui.chat.homeprofessormarichat.permissionsMode`. **Read the handbook before the first write** keeps the pack's (首次写入前阅读手册), not the UI's 首次写入前先读手册 (§5.4). **Too many wrong admin secrets.** stays English, like **Too many wrong passwords.**
+- Professor Mari's limits: *dependency patches* 依赖补丁, *background jobs* 后台任务, *symbolic links* 符号链接; emoji stays 表情 and avatar models 虚拟形象模型, as elsewhere in the pack.
+
+## Card ID macro selectors and Individual turns (2026-11-28, #9931)
+
+- `prompts/macros.md` gains `### 通过 ID 引用其他卡片` under `<a id="reference-another-card-by-its-id"></a>`, because the macro table and `chats/group-chats.md` link that fragment.
+- *Reference* is 引用 (被引用的卡片). A *field word* is 字段词, and the *card added* column is 加入的卡片内容 with 无.
+- **ID Macro Cards**(ID 宏卡片) 标记 keeps the `prompts/presets.md` gloss. **Author's Notes**(作者注释) is the `ui/zh-Hans.json` string, glossed once, and the unbolded singular in `chats/group-chats.md` is Author's Note(作者注释).
+- *Tracker defaults* is 追踪器默认值 and *RPG attributes* RPG 属性. Group modes: Merged 群聊, Individual 群聊, Roleplay 的 Individual 模式. A *member* is 成员, a *turn* 回合, *knowledge range* 知识范围, an *impersonated reply* 用 Impersonate 代写的回复, and the `<Bob>` *tags* 标签. *At most eight* is 最多八张.
+
+These are translation choices, not a new native-reader review.
+
+## World Maps 1.8.1 travel, Chat Settings search and the narrator source (2026-11-30, #9971, #9958, #9957, #9973, #9975)
+
+- `agents/hierarchical-maps.md` gains `### 模型读到的是哪些地点文字` under `<a id="which-location-text-the-model-reads"></a>` and `### 选择目的地和前往方式` under `<a id="choose-a-destination-and-how-to-travel"></a>`, because the file links both fragments. The renamed troubleshooting headings (`### 排队中的行程显示 Needs review`, `### 逐站行程不往前走`, `### 地点显示 No available route from here`) and `chats/chat-settings.md`'s `## 查找设置` and `## 把区域放在 Quick Access 里` take no anchor; nothing links them. `development/frontend.md` gains the missing `<a id="panel-system-componentspanels"></a>` above its 面板系统 heading, so the existing `[面板系统](#panel-system-componentspanels)` link resolves.
+- World Maps package labels have no `ui/zh-Hans.json` key and run bare, as the file already leaves **Story map**, **Explore inside** and **Set current story location** bare: **Step by step**, **Travel now**, **Shortest route**, **Next stop**, **Replace move**, **Leave**, **Enter**, **Nearby**, **Show in bar** and its four options. **No available route from here** and **Needs review** are status strings (§5.2.d).
+- *Stop* is 站 (前进一站, 沿途各站); *step-by-step travel* is 逐站前进 / 逐站行程; *queued travel* is 排队中的行程, replacing 排队的目的地或路线; *one step away* is 一步之内. The location bar is **Story location** 栏, replacing 控件. The phone's map pin and the section pin are both 图钉.
+- The new field table glosses **Public description**(公开描述), **Private model memory**(私密备注) and **Awareness summary**(感知摘要); the 私密备注 gloss moved up from the old paragraph to the table, its new first use (§5.2.a), and prose keeps 感知摘要. **Talk to Party**(对队伍说) and **Talk to GM**(对 GM 说) reuse `game/getting-started.md` and equal `ui/zh-Hans.json`.
+- `chats/chat-settings.md`: `chat.settings.find.*` and `chat.settings.quickAccess.*` have no zh-Hans value, so these glosses are coined (recheck when they ship): **Search settings…**(搜索设置), which drops the ellipsis like **Search characters...**(搜索角色) (§5.2.d) and equals `settings.common.search`; **Pin Translation to Quick Access**(把 Translation 固定到快速访问), with `settings.common.quickAccess`'s 快速访问; **Edit**(编辑) and **Done**(完成). Quick Access stays Latin in the heading and prose, and a Chat Settings section stays 区域.
+- `development/frontend.md` (#9957): *upright phone* is 竖屏手机, the *Home browser tab strip* 主页浏览器的标签栏, the *pasta logo* 意面标志; *every device* is 所有设备.
+- `media/tts-setup.md`: **Narrator source**(旁白来源) and **Same as character voices**(与角色声音相同) are coined (no `tts.narratorSource.*` value). **This device**(本设备) keeps the pack's 本设备, as in **Default music folder on this device**(本设备上的默认音乐文件夹), not the app's 此设备 (§5.4); other files gloss **On this device**(在你的电脑上). **Local PocketTTS**(本地 PocketTTS) equals the app string. **Built-in model (TTS)**(内置模型) is the 2026-11-01 **Built-in model** gloss without "(TTS)", to avoid nested parentheses. **Default voice** runs bare, as elsewhere in the file. *Source* is 来源, *main voice model* 主语音模型, *auto-play* 自动朗读.
+- **Roleplay speaker extractor**(Roleplay 说话人提取器) moved its one gloss from the emotion-indicators paragraph to the new first use in 旁白声音 (§5.2.a); the two later mentions run bare.
+- Residual: the extractor gloss keeps Latin Roleplay against the app's 角色扮演说话人提取器, and **Built-in model (TTS)**(内置模型) against 内置模型（TTS）. The Speed sentence and table still use bare Latin Source (随 Source 而定, `| Source | 范围 |`), while the narrator paragraphs say 来源.
+
+These are translation choices, not a new native-reader review.
+
+## Floating panels (2026-12-01, #10041)
+
+- Coined on the Prof. Mari pattern: **Float Settings**(让 Settings 浮动), likewise for Characters, Personas, Lorebooks and Presets; **Dock Settings back into the sidebar**(把 Settings 放回侧边栏). *Reduced motion* is 减少动态效果, as in `appearance/appearance-settings.md`.
+
+## Weighted Shuffle (2026-12-03, #10150)
+
+- *weight* is **权重**; the input is **输入框**. A model's chance in the formula is **概率**; *the same chance* stays **机会都相同**. A *share* is **份额**, the figure **百分比**.
+- **Weighted Shuffle** is glossed(加权随机轮换), extending **Shuffle**(随机轮换), although `connections.switcher.shuffle` ships 随机. The switch heading is `### 加权随机轮换` and the guide heading `### 让部分模型更常被选中`.
+- **Skipped** is a status string (§5.2.d): bold English, no gloss.
+- *Waiting for review* is **等待审查**; *untick* is **取消勾选**; *the nearest limit* is **最接近的边界值**; "or" between two predicates is **或**, not 、. Ranges up to 1000 keep the English `1000`.
+- `ui/zh-Hans.json` has no `settings.features.weightedShuffle.*` or `connections.switcher.shuffle*` value yet, so the **Weighted Shuffle** gloss is coined; recheck it when the UI pack ships those keys.
+- Both new headings carry English anchors: `<a id="weighted-shuffle"></a>` in `configuration/features.md` and `<a id="pick-some-models-more-often"></a>` in `connections/organizing-connections.md`, which `features.md` links.
+
+These are translation choices, checked by one review agent per script family, not a new native-reader review.
+
+## Music & Sound Effects accounts and Own speech server (2026-12-03, #10198, #10205, #10204)
+
+- `ui/zh-Hans.json` has no `connections.add.speechServer` or `connections.add.musicServer` value yet, so **Own speech server**(自有语音服务器) and **Own music server**(自有音乐服务器) are coined after the pack's **Own decision server**(自有判定服务器). Recheck them when the UI pack ships those keys.
+- The three new headings carry English anchors: `<a id="adding-a-music--sound-effects-account"></a>` in `connections/connecting-to-a-provider.md`, `<a id="your-own-speech-server"></a>` in `media/tts-setup.md` and `<a id="generate-music-and-sound-effects"></a>` in `media/music.md`.
+
+These are translation choices, checked by one review agent per language, not a new native-reader review.
+
+## Floating Windows step, Drag and drop it, whole-chat memory (2026-12-03, #10234, #10235, #10236)
+
+- `ui/zh-Hans.json` has no `ui.layout.panelFloat.*` or `onboarding.floatPanels.*` value yet. **Float Chats**(让 Chats 浮动) follows **Float Settings**; **Drag and drop it**(拖动并放下) is coined. The tutorial card title **Floating Windows** runs bare, like the pack's other card titles. Recheck them when the UI pack ships those keys.
+- `chats/export-import.md`: *search vectors* are 搜索向量; a *range export* is 按范围导出, after **Export a range**(导出指定范围); *this install* is 这个安装, as in `chats/settings-profiles.md`.
+
+These are translation choices, not a new native-reader review.
+
+## World State hover, deleting messages in memory, Character fields, API 1.847 (2026-12-06, #10300, #10301, #10304, #10311)
+
+- `ui/zh-Hans.json` has no `ui.agents.agenteditor.characterFields` or `ui.agents.agenteditor.defaultCustomFields` value yet. **Character fields**(角色字段) and **Default custom fields**(默认自定义字段) are coined; recheck them when the UI pack ships those keys.
+- New headings carry English anchors: `<a id="deleting-messages"></a>` in `agents/memory.md` and `<a id="capability-api-1847-switched-off-lorebook-folders"></a>` in `development/optional-agent-packages.md`.
+
+These are translation choices, not a new native-reader review.
+
+## Capability API 1.848–1.851: host pickers, lorebook management, lorebook providers, help icon (2026-12-06, #10311)
+
+- `development/optional-agent-packages.md` gains four new Capability API sections, each preceded by its English anchor: `<a id="capability-api-1851-help-icon"></a>` (`### Capability API 1.851：帮助图标`), `<a id="capability-api-1850-runtime-lorebook-placement-and-grouping"></a>` (`### Capability API 1.850：运行时世界书放置与分组`), `<a id="capability-api-1849-lorebook-management-for-packages"></a>` (`### Capability API 1.849：面向包的世界书管理`) and `<a id="capability-api-1848-host-pickers-floating-window-and-editor-deep-links"></a>` (`### Capability API 1.848：宿主选择器、浮动窗口和编辑器深层链接`).
+- Prose terms: *lorebook claim* is **世界书认领** (*to claim* 认领, *claimant* 认领方); *lorebook provider* is **世界书提供者** (after the file's 提供者); *dry run* is **试运行** (glossed once as 试运行（dry run）); *saved lorebook sets* reuses **已保存的世界书组合** (`lorebooks/overview.md`); *minimize bubble* reuses **最小化为气泡** (`appearance/custom-css-themes.md`). "Handled by <package name>" stays verbatim English in curly quotes.
+
+These are translation choices, not a new native-reader review.
+
+## Nested folders (2026-12-07, #10403, #10404)
+
+| English label or term | Gloss / rendering | Note |
+| --- | --- | --- |
+| New subfolder | **New subfolder**(新建子文件夹) | Coined: `ui.folders.newSubfolder` has no zh-Hans string. Same words as the **Create subfolder**(新建子文件夹) gloss in `game/game-assets.md`. Recheck. |
+| Move folder | **Move folder**(移动文件夹) | Coined (`ui.folders.moveFolder`). Moves the folder itself; the app's 移至文件夹 stays the item-level **Move to folder**. Recheck. |
+| Top level (Move folder option) | **Top level**(顶层) | Coined (`ui.folders.topLevel`); 顶层 as in **No folder (top level)**(无文件夹，顶层) and `ui.lorebooks.lorebookfolderrow.topLevel`. Recheck. |
+| Delete folder (the dialog, formerly **Delete Folder**) | **Delete folder**(删除文件夹) | Reused from `appearance/chat-backgrounds.md` and `lorebooks/entries.md`; `ui.folders.deleteTitle` has no zh-Hans string. |
+| Folders inside folders (heading) | `### 嵌套文件夹` | Under `<a id="folders-inside-folders"></a>` in `characters/library-organization.md`. 嵌套 as in `lorebooks/entries.md` (可以嵌套). The six linking guides say 文件夹里还可以再放文件夹，见[嵌套文件夹](…)。 |
+| the folder above it (the parent) | 上一级文件夹 | "to the folder above it, or to the top level" is 移到上一级文件夹或顶层. A subfolder is 子文件夹, six levels 六层, the same level 同一层; settings-profile folders are 设置方案的文件夹. |
+
+These are translation choices, not a new native-reader review.
+
+## Wardrobe, panel follow-ups, card libraries and device-local settings (2026-12-09)
+
+These precedents accompany #10070, #10079, #10086, #10191, #10284 and #10410. Labels stay bold English with one tight half-width gloss on first mention per file, then run bare. Product and mode names stay Latin. These are translation choices checked by AI-assisted independent review, not a new native-human review.
+
+| English label or term | Accepted gloss / rendering | Current evidence |
+| --- | --- | --- |
+| Wardrobe | 衣橱 | `characters/creating-and-editing-characters.md`; current UI `ui.cards.wardrobe.title`, `ui.chatSettings.wardrobe.title`, `ui.agents.agenteditor.wardrobe`. |
+| Add outfit / Outfit / outfit | 添加服装 / 服装 / 服装 | Current UI `ui.cards.wardrobe.addOutfit`, `modeOutfit`, `ui.chatSettings.wardrobe.outfit`; lowercase bold outfit defines the concept. |
+| Add transformation / Transformation / transformation | 添加变身形态 / 变身形态 / 变身形态 | Current UI `ui.cards.wardrobe.addTransformation`, `modeTransformation`. |
+| Form | 形态 | Current UI `ui.chatSettings.wardrobe.form`; also used in API prose. |
+| Outfit 1 | 服装 1 | Current UI `ui.cards.wardrobe.defaultOutfitName`: `服装 {{index}}`. Preserve the English example label. |
+| Change outfits and forms from the story | 根据剧情更换服装和形态 | Current UI `ui.agents.agenteditor.changeOutfitsFromStory`; `agents/built-in-agents.md`. |
+| Wardrobe instruction | 衣橱指令 | Current UI `ui.agents.agenteditor.wardrobeInstruction`. |
+| Default (name) | 默认（名称） | Current UI `ui.chatSettings.wardrobe.defaultOutfit`: `默认（{{name}}）`; Chinese inner parentheses stay full-width. |
+| Edit in card | 在角色卡中编辑 | Current UI `ui.chatSettings.wardrobe.editInCard`; `chats/chat-settings.md`. |
+| Only the outfit | 仅服装 | Current UI `ui.cards.wardrobe.imageOutfitOnly`. |
+| Reference pictures per image | 每张生成图片的参考图数 | Current UI `ui.connections.imagegenerationdefaultspanel.novelaiReferenceBudget`; `media/image-providers.md`. |
+| Character references without their art style | 仅参考角色，不参考画风 | Current UI `ui.connections.imagegenerationdefaultspanel.novelaiCharacterReferenceWithoutStyle`. |
+| Add image | 添加图片 | Current UI `ui.lorebooks.expandeddrawer.addImage` and `ui.noodle.postimageeditcontrols.addImage`. |
+| Adjust crop | 调整裁剪 | Current UI `ui.noodle.noodlehome.adjustCrop`; the exact `editor.avatar.adjustCrop` key has no zh-Hans value. |
+| Avatar while worn | 穿着时用作头像 | Coined in the character guide; current UI has no `ui.cards.wardrobe.imageAsAvatar` value. |
+| Reference for image generation | 用作图像生成参考 | Coined in the character guide; current UI has no `ui.cards.wardrobe.imageAsReference` value. |
+| Current Wardrobe | 当前衣橱 | Coined in the character guide and `prompts/presets.md`; current UI has no `ui.presets.sectionstab.currentWardrobe` value. |
+| Prefer same outfit | 优先保持相同服装 | Coined in `media/image-providers.md` for NovelAI's control; no exact label in Engine's English catalog. |
+| Keyword tags | 关键词标签 | Coined from settled 关键词 and 标签; no exact English catalog label. Current related `tagsKeywordHint` says 点击标签可将其设为关键词. |
+| Chat Settings › Wardrobe | 聊天设置 › 衣橱 | Composite of existing Chat Settings and shipped Wardrobe; preserve English `›`. |
+| Images › Sprites | 图像 › 立绘 | Composite of existing Images and Sprites; preserve English `›`. |
+| Outfit · White Raven | 服装 · White Raven | Dynamic badge; mode glosses, example proper name and middle dot stay literal. |
+| Show White Raven in Sprites | 在立绘中显示 White Raven | Current UI `ui.cards.wardrobe.spritesShowFolder`: `在立绘中显示 {{name}}`. |
+| Move to Characters | 移至角色 | Current UI `ui.cards.move.toCharacters`; `characters/personas.md`. |
+| Move to Personas | 移至用户角色 | Current UI says 移至人设; docs deliberately retain 用户角色 under §3, §5.4 and R-6. |
+
+Historical missing-UI-key notes in earlier appendices describe their dates, not current coverage. The current-UI evidence above takes precedence for these labels; coined entries explicitly identify keys still absent. The UI remains a source rather than a terminology authority.
+
+Reused panel glosses include **Float Chats**(让 Chats 浮动), **Browse agents**(浏览智能体), **Jobs**(分工), **Keep editing**(继续编辑), **Discard**(放弃), **Save & close**(保存并关闭). Use 放弃 for editor discard, distinct from deleting a scene/proposal. Evidence: `chats/managing-chats.md`, `agents/agents-overview.md`, `connections/organizing-connections.md` and `prompts/presets.md`.
+
+Wardrobe prose distinguishes long authored 正文 from the short Description; the established **Prose** gloss remains (文字描述). Technical card library is 库, field 字段, an app agent's own save 存档, portable profile archive 档案, tracker paint 追踪器配色, and turn 回合. Keyword limits are 每回合每个人/每个角色, never 每条回复. A negative outfit tag joins the card's 负向标签.
+
+Device-local settings reuse **Roleplay Avatars**(Roleplay 头像), **Message avatar scale**(消息头像缩放), **Text & Scale**(文字与缩放) and **Settings → Appearance → Roleplay**(设置 → 外观 → Roleplay). The new linked sections in `characters/creating-and-editing-characters.md` and `characters/personas.md` have explicit `dress-a-character-with-the-wardrobe` and `move-a-card-between-characters-and-personas` anchors respectively; existing API 1.840/1.838 anchors remain with their original headings.
+
+## Scene Summary Prompt, Content Security Policy and Capability API 1.858 (2026-12-15, #10837, #10859, #10860, #10839)
+
+- `roleplay/scenes.md`: `ui/zh-Hans.json` has no `chat.sceneSummary.*` value yet, so **Scene Summary Prompt**(场景摘要提示词), **Save as template**(另存为模板) and **Maximum words**(最大词数) are coined; recheck them when the UI pack ships those keys. **Built-in default**(内置默认值) and **Delete template**(删除模板) reuse `chats/guided-and-impersonate.md`, and **Restore defaults**(恢复默认值) reuses `prompts/presets.md`. The new window is the **End Scene** 窗口, like the **Memories for This Chat** 窗口; *200 words* is 200 个词. `## 更改场景摘要的写法` takes no anchor; nothing links it.
+- `development/optional-agent-packages.md`: *Content Security Policy* is 内容安全策略（Content Security Policy）, the English in full-width parentheses on first use, like 试运行（dry run）. The bare CSP in `development/multiplayer.md` and `development/personal-extensions.md` stays. WebAssembly stays Latin, as in `TROUBLESHOOTING.md`.
+- `<a id="capability-api-1858-clean-speech-text-the-way-speak-does"></a>` sits above `### Capability API 1.858：像 Speak 那样清理语音文本`, which `### 包音频` links. *Clean* and *cleanup* are 清理, *speech text* is 语音文本. The unbolded Speak takes the pack's (朗读) once, as Speak(朗读), then runs bare.
+
+These are translation choices, not a new native-reader review.
+
+## Game Mode NPC looks, voices and card sprites (2026-12-16, #10911, #10914, #10918)
+
+- `ui/zh-Hans.json` has no `ui.game.npcsview.*` image-appearance or `ui.game.npcvoicepicker.*` value yet, so **Edit image appearance**(编辑图片外貌), **Image appearance**(图片外貌), **Voice:**(声音), **Automatic**(自动) and **Use automatic voice**(使用自动声音) are coined; recheck them when the UI pack ships those keys. **Preview**(试听) and **Random NPC voices**(随机 NPC 声音) keep `media/tts-setup.md` (the app says 随机 NPC 语音; §5.4). The palette icon is a chained full-width aside, 按钮（调色板图标）. The status line is bold English, no gloss, followed by ，.
+- The portrait stays the file's 头像; *scene illustrations* are 场景插图, an NPC's *look* 外貌 (as **Attach Card Appearance**(附带角色卡外貌)), a *voice model* 语音模型, *narration* 旁白, the Adventure Journal 冒险日志.
+- New anchors, because the new links point at translated headings: `<a id="npc-voices"></a>` and `<a id="recruit-and-remove-party-members"></a>` in `game/party-and-npcs.md`, `<a id="random-npc-voices-game-mode-only"></a>` in `media/tts-setup.md`. The new image-appearance heading takes none; nothing links it.
+
+These are translation choices, not a new native-reader review.
+
+## Texts that join the story (#11157)
+
+Terms in `chats/connected-chats.md`:
+
+- A *round* of texts (your message and the replies to it) is **来回**, never 轮, the file's word for a turn.
+- Two chats *tied together* for a while are **联动**, never the word for *linked*: the link stays, the tie ends after at most 8 rounds.
+- Card titles (**Texts with Raven**, **Private texts with Raven**, **Texts in**, **Private text from Raven**) stay unglossed, like **Text from Raven**.
+
+These are translation choices, not a new native-reader review.
+
+## Styling menus and the renamed switches (#11166)
+
+Terms in `appearance/custom-css-themes.md` and `appearance/appearance-settings.md`:
+
+- A *wash* of color is **一层薄薄的半透明强调色**; *solid* in the sense of opaque is **不透明**, never 实心 or 实色, and **纯色** stays a color without a gradient; a *busy* background is **花哨**.
+- A phone *sheet* is **底部面板**, never bare 面板 next to 浮动面板. The *answer buttons* of an incoming call are both buttons: **接听和拒接按钮**.
+
+## Claude Code download (#11285)
+
+Terms in `connections/subscription-clis.md` and `CONFIGURATION.md`:
+
+- The *desktop app* (Marinara's packaged app) is **桌面应用**; the *npm registry* is **npm 仓库**.
+- Glosses: **Provider tests** (连接测试), which follows the shipped UI pack string, and **Try again** (重试).
+- `CONFIGURATION.md` has `<a id="integrations-and-extras"></a>` above the translated heading, so the guide's link to `#integrations-and-extras` lands there.
+
+These are translation choices, not a new native-reader review.
+
+## Narrated battle system (2026-12-25, #11591)
+
+- The battle system name **Narrated** stays English beside **Turn-Based** and **Tactical**, glossed (叙述式战斗) at first use. The section in `game/combat.md` is **Narrated 战斗**, under `<a id="narrated-battles"></a>`.
+- Gloss for the setting **Battle narration**: (战斗描述).
+
+These are translation choices, not a new native-reader review.
+
+## Desktop app and Android app guides (2026-12-25, #11588)
+
+New guides `installation/desktop-app.md` and `installation/android-app.md`, and the passages that link them in `INSTALLATION.md`, `UPGRADING.md`, `FAQ.md`, `TROUBLESHOOTING.md`, `CONFIGURATION.md`, `data/where-data-is-stored.md` and the other installation guides.
+
+| English | Pack term | Note |
+| --- | --- | --- |
+| desktop app / Android app / Termux APK | **桌面应用** / **Android 应用** / **Termux APK** | Three separate programs, never swapped. In `installation/android-termux.md` and the Termux part of `TROUBLESHOOTING.md`, a bare 应用 is the Termux APK, and the file says so once. |
+| earlier install / earlier ways | **旧的安装** / **以前的方式** | 旧的安装 follows the shipped `desktop.firstRun.*` strings. Never 早期安装. |
+| tray icon / notification area / system tray / menu bar | **托盘图标** / **通知区域** / **系统托盘** / **菜单栏** | As in `desktop.stillRunning.*`. The macOS Dock is 程序坞 and the Applications folder “应用程序”文件夹. |
+| let other devices connect | **让其他设备连接** | Heading and link text in every guide. The app *answers only its own computer* is 只响应它所在的电脑. |
+| comes over / comes over switched off | **导入** / **导入后处于关闭状态** | The move from Termux to the Android app. |
+| private storage (Android) | **私有存储空间** | |
+| speech to text (local model) / built-in voices / avatar mood reader | **语音转文字** / **内置语音** / **虚拟形象情绪识别** | As in `installation/containers.md`. |
+
+- Desktop labels and messages (`desktop.*` in `ui/zh-Hans.json`) are glossed with the shipped string, whole questions and error titles included, because the app shows them in the chosen language: **Start fresh**(重新开始), **Bring my data**(带入我的数据), **Your data is in the app**(你的数据已在应用中), **Keep running when the window is closed**(关闭窗口后继续运行), **Quit Marinara Engine**(退出 Marinara Engine), **Check for updates now**(立即检查更新), **Check for updates automatically**(自动检查更新), **Hardware acceleration**(硬件加速), **Move data folder…**(移动数据文件夹…), **Make the folder**(创建文件夹), **Install and restart**(安装并重启), **Later**(稍后), **Open the download page**(打开下载页面), **Choose where it is now**(选择它现在的位置), **Use the default folder**(使用默认文件夹).
+- The Android app's start screen is English only, so its glosses are coined: **Start Marinara Engine**(启动 Marinara Engine), **Click here to connect to it**(点击这里连接到它), **Connect to your Engine**(连接到你的 Engine), **Scan**(扫描), **Open the app's settings**(打开应用设置), **Change server**(更换服务器), **Finishing your reply**(正在完成你的回复). Its error sentences stay bare (§5.2.d).
+- Coined because `ui/zh-Hans.json` has no value yet, or an older one: **Engine in This App**(此应用中的 Engine), **Connect to another device**(连接到其他设备), **Switch Engine**(切换 Engine), **App Version**(应用版本), **No phone version yet**(暂无手机版), **Server & Updates**(服务器与更新), **Settings → Data → Backup & Restore**(设置 → 数据 → 备份与恢复). Recheck them when the UI pack ships those keys.
+- Android and Windows settings: **Nearby devices**(附近的设备), **Restricted**(受限), **Clear storage**(清除存储空间), **Stop**(停止), **Installed apps**(已安装的应用).
+- New English anchors sit above every translated heading that a guide links to by fragment, among them `<a id="manual-setup-without-the-launcher"></a>` in `installation/windows.md` and `installation/macos-linux.md`, `<a id="find-the-data-folder"></a>` in `data/where-data-is-stored.md` and `<a id="when-marinara-downloads-claude-code"></a>` in `connections/subscription-clis.md`.
+- *Spell-check* (`installation/desktop-app.md`, #11624) is **拼写检查**.
+- The right-click menu (`installation/desktop-app.md`, #11633, #11636): *Right-click* is **右键点击**, and an *underlined word* is **带下划线的单词**. Glosses: **Add to dictionary**(添加到词典), **Cut**(剪切), **Paste**(粘贴). **Copy** stays bare there, because the guide glosses it earlier.
+
+These are translation choices, not a new native-reader review.
+
+## Termux APK wording and missing anchors (2026-12-25, #11610, #11611)
+
+- Two headings now name the Termux APK: "用 Termux APK 安装" (`installation/android-termux.md`) and "Termux APK 卡在 Connecting 或 Waiting for Server" (`TROUBLESHOOTING.md`). Each keeps its old English slug and its old translated slug as `<a id>` anchors on one line above it, so links to either still land there. Do the same when an English heading is renamed.
+- The old **Settings → Advanced → Backup & Export** and **Settings → Imports** are gone from the guides. Glosses: **Data**(数据), **Backup & Restore**(备份与恢复).
+- "There is no replacement" was already "没有替代办法。" (`installation/android-app.md`, Professor Mari's work on program files).
+- 30 English anchors were added above translated headings that English links by fragment, plus `<a id="timeouts"></a>` in `CONFIGURATION.md`. `validate-pack.mjs` now fails on a link whose `#fragment` has no heading or anchor in the pack.
+
+These are translation choices, not a new native-reader review.
+
+## The phone apps' two switches (2026-12-25, #11607, #11620)
+
+- `CONFIGURATION.md` names a new section, **Settings → Advanced → Background Requests**(后台请求), with the switches **Marinara notices**(Marinara 通知) and **Background model list refresh**(后台刷新模型列表). The glosses follow the pack's headings for the same two features.
+- "The phone app" is "手机应用" in both sentences.
+
+These are translation choices, not a new native-reader review.
+
+## Source mode of the desktop app (2026-12-26, #11632)
+
+- *Source mode* is **源码模式** in prose, and the bold **Source mode** takes the gloss (源码模式). *The source* is **源码**, *the built-in version* is **内置版本**, *to build* and *a build* are **构建**, and *the npm registry* is **npm 注册表**.
+- **Build again** is glossed (重新构建).
+- `installation/desktop-app.md` has `<a id="let-professor-mari-change-marinaras-own-code"></a>` above the new section, because its own list and `home/professor-mari.md` link there.
+
+These are translation choices, not a new native-reader review.
+
+## Source mode after an update of the app (2026-12-26, #11632)
+
+- *The changes come along* is **一起带到新版本**, *a change fits* is **适用于新版本**, and *the old copy* is **旧副本**.
+- `installation/desktop-app.md` has `<a id="if-a-build-fails"></a>` above "构建失败时", because the new section "If a change does not fit the new version" links there.
+
+These are translation choices, not a new native-reader review.
+
+## What a tracker agent may return (2026-12-26, #11694)
+
+- `agents/custom-agents.md`: a *tracker agent* is **追踪器智能体**, *the short form* of a reply is **简写形式**, *a whole list* is **完整列表**, and a JSON *key* is **键**.
+- **Tracker data**(追踪器数据), **All**(全部) and **Custom fields**(自定义字段) under **Context Sources** take their glosses from the UI pack.
+- `agents/custom-agents.md` has `<a id="what-a-tracker-agent-may-return"></a>` above the new section, because its own list and `roleplay/hud-and-trackers.md` link there.
+
+These are translation choices, not a new native-reader review.
+
+## Read what an agent thought (2026-12-26, #11685)
+
+- `agents/agents-overview.md`: **Agent thoughts**(智能体的思考) is the heading in the app's **Injections** tab. The UI pack has no value for it yet. An agent's *thoughts* are **思考内容**, and one *call* of an agent to its model is **调用**.
+- `UPGRADING.md`, `INSTALLATION.md` and the Windows and macOS / Linux guides: *running Marinara headless* is **以无头方式（没有窗口）**. A *headless server* in `REMOTE_ACCESS.md` stays **无头服务器**.
+
+These are translation choices, not a new native-reader review.
+
+## Changing a speaker, whispers read aloud and long tracker texts (2026-12-28)
+
+- `chats/messages.md` and `chats/group-chats.md`: **Change speaker**(更改发言者) has no value in the UI pack yet. A *speaker* in a group chat is **发言者**.
+- `media/tts-setup.md`: **Voice script & takes**(朗读台词与录音) has no value in the UI pack yet. A *whisper* that is read aloud is **悄悄话**, as in `roleplay/commands.md`.
+- `roleplay/hud-and-trackers.md`: **Expand editor**(展开编辑器), as in `prompts/macros.md`.
+- `chats/sending-and-streaming.md`: **Rate limited. Retrying in 12s (3/6)…** and **Pacing requests. Continuing in 4s…** are glossed like **Finishing in background...** in the same guide.
+- `<a id="change-who-said-a-message"></a>` and `<a id="whispers-to-your-persona"></a>` stand above the new sections, because other guides link there.
+
+These are translation choices, not a new native-reader review.
+
+## Options and ranges of a persona's status bars (2026-12-28, #11937)
+
+- `characters/colors-and-stats.md`: a *range* of a status bar is **区间**, its *effect* **影响** and its *label* **标签**. **More options** (更多选项), **Bad end** (差的一端) and **Tracking note** (追踪备注) have no value in the UI pack yet.
+- `<a id="say-what-a-status-bar-means"></a>` stands above the new section, because its own guide, `roleplay/hud-and-trackers.md` and the JSON section link there.
+
+These are translation choices, not a new native-reader review.
+
+## The mask command (2026-12-28, #11981)
+
+- `roleplay/commands.md`: a *mask* is **面具**, the *phrase* it shows is **说法**, and the *truth* behind it is **真相**. **Masks**, **Masked phrases**, **Hidden**, **Spoiler**, **Truth** and **Who else knows the truth** have no value in the UI pack yet.
+
+These are translation choices, not a new native-reader review.
+
+## Interface texts for 3.0.0 (2026-12-29)
+
+Terms chosen for the interface texts that had no translation yet:
+
+- Source mode = 源代码模式; copy of the source = 源代码副本; built-in version = 内置版本; npm registry = npm 仓库
+- Server & Updates = 服务器与更新; Backup & Restore = 备份与恢复; Data (settings tab) = 数据; App Version = 应用版本; Revision history = 版本历史; Debug & Support = 调试与支持
+- Engine in This App = 此应用中的 Engine; Connect to another device = 连接到其他设备; Background Requests = 后台请求; Background model list refresh = 后台刷新模型列表; Marinara notices = Marinara 通知
+- Player Setup = 玩家设置; editor tabs: Basics = 基础信息, Card details = 角色卡详情, Model override = 模型覆盖, Opening questions = 开场问题
+- mask = 面具; masked phrase = 戴面具的说法; truth = 真相; Spoiler = 剧透
+- text (story phone) = 短信; Text a character = 给角色发短信; Story phone = 故事手机; All texts = 全部短信; Open phone = 打开手机; private = 私聊; Out of character = 戏外
+- influence = 影响; Pending Influences = 待生效的影响
+- Shared time = 共处时间; Link characters = 关联角色; Together / Leads / Follows = 共同 / 主导 / 跟随; Redraft = 重新起草; Out of date = 已过时
+- Voice script & takes = 语音脚本与音频版本; take = 音频版本; New take = 生成新版本; line = 台词; emotion cue = 情绪提示
+- Private notes (summaries) = 私密笔记; Re-summarize = 重新摘要; Keep as is = 保持原样; Messages changed = 消息已更改; Timeframe = 时间段; Read behind (summaries) = 延后读取
+- Older Summaries = 较早的摘要; Recent History = 近期历史; Current Wardrobe = 当前衣橱; Scene Summary = 场景摘要
+- Backfill Trackers = 补填追踪器; Change speaker = 更改发言者; Agent thoughts = 智能体的思考; pass (tracker) = 分项
+- Status bar ranges = 区间; effect = 影响; Tracking note = 追踪备注; Bad end = 差的一端 (High is bad 高为差, Low is bad 低为差)
+- Avatar while worn = 穿着时用作头像; Reference for image generation = 用作图像生成参考; Negative tags = 负面标签; Image appearance = 图片外貌
+- GM voice = GM 语音; global narrator = 全局旁白; look (Slurp) = 造型; Marinara Native = Marinara 原生; Compatible JSON = 兼容 JSON
+- Float / Dock = 浮动 / 停靠; Top level = 顶层; New subfolder = 新建子文件夹; package = 软件包
+- Mari presets: Classic Mari = 经典 Mari, Office Mari = 办公室 Mari, Party Mari = 派对 Mari, Safari = 探险家 Mari, Raccoon = 野生浣熊 Mari, Golden = 黄金大佬 Mari, Hungover = 派对之后的 Mari
+- App icons: Beetroot = 甜菜根, Carbonara = 培根蛋酱, Midnight = 午夜, Pesto = 青酱, Squid Ink = 墨鱼汁
+- Multiplayer: host = 主持人, room = 房间, guest = 访客, round = 回合, pass = 跳过, invite code = 邀请码, fingerprint = 指纹, bag = 背包, gear = 装备, Shared scene = 共享场景
+- tray = 系统托盘; notification area = 通知区域; macOS Dock = 程序坞; headless server = 无头服务器; icon pack = 图标包
+- Release notes 2.5.4: chat, item and outfit names seen in the screenshots (Night Shift, The Last Departure, Moonlit compass, House uniform, Midnight masquerade) stay in English; 'the Doctor' = 博士
+
+Places that a native reader should look at first:
+
+- roleplay.commands.mask.phrase and roleplay.commands.mask.display.*: 戴面具的说法 for 'masked phrase' is coined; a native speaker should say whether it reads naturally
+- agents.thoughts.call.lane: 分项 for a tracker 'pass' is coined
+- multiplayer.guest.fightHeighten: 强化对象 is a guess at what 'Heighten against' asks for
+- mari.appearancePacks.golden.label: 黄金大佬 Mari is a playful choice
+- ui.personas.personastatstab.direction, directionHighBad, directionLowBad, directionNeutral: short labels (差的一端, 高为差, 低为差, 都不是) may need softer wording
+- ui.chat.ttsscriptmodal.*: 'take' is 音频版本 because the audio is generated, not recorded; check that it is clear next to 版本 for app versions
+- ui.chat.summarypopover.readBehind: I wrote 延后读取, while the older ui.chat.agentaddsetupfields.readBehind still says 回读消息, which means reading back; the older one should be changed
+- home.professorMari.widgetPhoneDescription and ui.chat.homeprofessormarichat.welcomeIntro: the 'skill issue' joke is rendered as 还不能怪你不会用
+- chat.presence.storyTime.roundsOrHeard_one/_other: I added 轮 to {{heard}} because the English gives a bare number
+- desktop.channel.noSourceMode and desktop.channel.builtInDetail: still quote 设置 > 高级 > 更新, but that section is now 服务器与更新
+- desktop.source.offDetail: says 源码模式 and 源码副本, other texts say 源代码模式 and 源代码副本
+- ui.agents.agentcatalogview.downloadAgents, omnibar.aside.downloadAgents, onboarding.agents.body and ui.agents.agentupdateprompter.*: still say 下载智能体 where the English now says Agent Organizer
+- ui.characters.onboarding.tutorialResultBefore: mentions only roleplay, so tutorialResultAfter had to add the conversation part
+- ui.agents.agenteditor.connectionOverride: still 连接覆盖, while the new tab is 模型覆盖
+- ui.agents.agenteditor.trackerDataMode.pick: 吸取 is the eyedropper sense; it should be something like 选择
+- connections.add.makeMain and connections.add.isMain: mix 'Main 模型' with 主模型
+- chat.help.targets.connectedChat.title: 已连接的聊天, elsewhere 关联聊天
+- settings.gameAssets.meaningMatch.label: 资源, elsewhere 素材
+- ui.characters.colorstab.dialogueHighlightColor: 对白, elsewhere 对话高亮颜色
+- ui.chat.summarypopover.summaryBacklog: quotes “补写摘要”, but the button says 补生成摘要
+- game.combat.ruleset.screen.host: 房主, elsewhere 主持人
+- ui.presets.sectionstab.recentHistoryWarning.duplicate: still 'Recent History 区块', while the marker is now 近期历史
+- navigation.back.toSettingsPanel: 返回设置面板, while the new settings.backToSettings text is 返回设置
+- Mixed terms already in the interface that I could not settle: Music DJ / 音乐 DJ, Character Tracker / 角色追踪器, Persona Stats 人设属性 / 人设状态, 账号 / 账户, Scenario 情景 / 场景, Chat History 聊天记录 / 聊天历史; 任务 also stands for both Jobs and Quests
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, second round (2026-12-29)
+
+Buttons, messages and option names that were written in the code until now, and older translations that still used an English or a former name for them. Where this list differs from an earlier section, this list counts.
+
+Chosen terms:
+
+- Latest Stable = 最新稳定版
+- Staging/UAT = 测试版（Staging/UAT）
+- Docked / Floating = 停靠 / 浮动
+- Compact / Standard / Expanded = 紧凑 / 标准 / 展开
+- Glued Side Panel = 贴合侧面板; Small Circles / Small Rectangles = 小圆形 / 小矩形
+- Active & Hovered = 当前和悬停; Every Row = 每一行
+- Classic Dialogue Box = 经典对话框; History Above Dialogue Box = 对话框上方显示历史
+- Bubbles / Linear = 气泡 / 线性; Straight / Typographic (quotes) = 直引号 / 弯引号
+- Prompt markers: Chat History = 聊天记录, Chat Summary = 聊天摘要, Agent Data = 智能体数据, Character Info = 角色信息, Dialogue Examples = 对话示例, ID Macro Cards = ID 宏卡片, Lorebook Marker (All/After/Before) = 世界书标记（全部/之后/之前）, Recalled Scenes = 回忆的场景, Memory Recall = 记忆召回, Recent History = 近期历史
+- AND All / AND Any / NOT All / NOT Any = 与全部 / 与任一 / 非全部 / 非任一
+- Trigger Cadence = 触发频率
+- Backfill (summaries) = 补生成; Backfill (Lorebook Keeper) = 补处理, as the interface already had it
+- Agent Organizer = Agent Organizer (stays English everywhere)
+- Character Tracker = 角色追踪器; Custom Tracker = 自定义追踪器; Quest Tracker = 任务追踪器; World State = 世界状态
+- Persona Stats = 人设属性; Lorebook Keeper = 世界书管理员; Music DJ stays English
+- Built-in decision model = 内置决策模型; built-in model = 内置模型 (replaces 决策辅助服务 / 本地辅助服务)
+- Context Injection = 上下文注入; Prompt Patch = 修补提示词; Text Rewrite = 改写文本
+- Pre-Generation / Parallel / Post-Processing = 生成前 / 并行 / 后处理
+- Conversation commands: Cross-Post = 跨聊天转发, 8-Ball Pool = 美式八球, Haptics = 触觉反馈, Reactions = 表情回应, Schedule Updates = 更新日程, Rock-Paper-Scissors = 石头剪刀布, Tic-Tac-Toe = 井字棋; Last Card stays English
+- Check-in styles Balanced / Quiet / Rare / Social / Very frequent = 均衡 / 安静 / 很少 / 爱社交 / 非常频繁; talkativeness = 主动程度
+- Genres: 赛博朋克 / 历史 / 恐怖 / 现代 / 奇幻 / 末日废土 / 科幻 / 蒸汽朋克 / 武侠
+- Tones: Campy 夸张搞笑, Comedic 喜剧, Dark 黑暗, Gritty 粗粝写实, Heroic 英雄史诗, Serious 严肃, Whimsical 奇趣
+- Difficulties Casual / Normal / Hard / Brutal = 休闲 / 普通 / 困难 / 残酷; Strict lore = 严格遵循设定
+- Widget types: 计数器 / 仪表 / 背包格 / 列表 / 进度条 / 关系条 / 属性区块 / 计时器
+- Reputations Allied / Devoted / Enemy / Friendly / Hostile / Neutral / Unfriendly = 盟友 / 忠诚 / 敌人 / 友好 / 敌对 / 中立 / 不友好
+- Tactical classes Archer / Fighter / Healer / Knight / Mage / Rogue = 弓箭手 / 战士 / 治疗者 / 骑士 / 法师 / 盗贼; Boss Mechanics = 首领机制
+- Library (game journal tab) = 藏书; Spellbook = 法术书
+- Tracker card colors: Surface = 卡面, Display = 显示, Accent = 强调色, Glow = 光晕, Material = 材质; stages Ambient / Haze / Plain / Spotlight = 环境光 / 薄雾 / 素净 / 聚光; presets Crisp / Soft / Vivid = 清晰 / 柔和 / 鲜明
+- Sprite tools Clean / Erase / Brush / Wand / Blur = 清理 / 擦除 / 画笔 / 魔棒 / 模糊
+- Listbox / Radios = 列表框 / 单选按钮; HTML artifact = HTML 制品; tracker art = 追踪器图片; Heads / Tails = 正面 / 反面
+- Experience (file) = 体验包
+- Persona = 人设 everywhere (older texts said 用户角色); Game Assets = 游戏素材 everywhere (older texts said 游戏资源); Impersonate = 代写 everywhere (older texts said 代演)
+
+Places that a native reader should look at first:
+
+- ui.ui.trackercardcolorcontrols.surface, stageHaze, stagePlain, stageAmbient: 卡面, 薄雾, 素净, 环境光 are coined for this window; check that they read well together as short option labels
+- ui.ui.trackercardcolorcontrols.surfaceTitle: 'shelves' (the strips on a tracker card) is 栏位, a guess from the code
+- ui.lorebooks.lorebookentryrow.logicAndAll / logicAndAny / logicNotAll / logicNotAny: 与全部 / 与任一 / 非全部 / 非任一 are literal logic labels; SillyTavern users may know other wording
+- ui.game.gamesetupwizard.tones.gritty / campy / whimsical: 粗粝写实 / 夸张搞笑 / 奇趣 are longer or freer than the English
+- ui.botBrowser.sort.fresh: 新鲜 for a sort order from a card site; its exact meaning is not visible in the text
+- game.narration.badge.direction: 演出 for the badge of a stage-direction command
+- ui.chat.characterscheduleeditormodal.checkInStyle.socialChip and quietChip: 主动程度：爱社交 / 安静 mixes a noun with an adjective; a native speaker may prefer another form
+- ui.chat.conversationcommands.lastCard and settings.controls.musicPlayer.requiresMusicAgent: Last Card and Procedural Music stay English because the interface shows those names in English
+- generation.parameterError.thoughtSignature: kept 'thought signature' in brackets after 思考签名, so users can search for it
+- ui.chat.chatsettingsdrawer.widgetsImported_one/_other: widgets are 组件 there (as in that panel), but 小组件 in the rest of the app
+- ui.agents.agentaddsetupfields.readBehind (ui.chat.agentaddsetupfields.readBehind): changed to 延后读取, as the glossary asked
+- Older texts: about 30 older texts change 用户角色 to 人设 and about 25 change 游戏资源 to 游戏素材, so that they match the panel and section titles
+- ui.agents.secretplotpanel.*: arc is 故事线 there, while the game session texts say 剧情线; I followed each window's own older wording
+- Professor Mari and Mari 教授 are still mixed in older texts; not touched
+- ui.panels.advancedsettings.youReOnTheLatest: the sentence is put together from pieces and now reads 你使用的是最新版本 最新稳定版 目标（…; it needs a new structure in the code
+- ui.ui.generationparameterseditor.sendParameter: 发送 {{label}} 参数 has spaces around the label because some labels are Latin (Top P) and some Chinese; screen readers only
+
+These are translation choices, not a native-reader review.
+
+## ElevenLabs voice IDs (2026-12-29, #12042)
+
+- `media/tts-setup.md`: a *voice ID* is **语音 ID** and ElevenLabs' *Default voices* are **默认声音**, with the English name once in brackets. **Add voice ID**(添加语音 ID) follows the app's own label.
+- **My Voices**(我的声音) and **Copy voice ID**(复制语音 ID) are labels on the ElevenLabs website. The link text **What are Default voices?** is the title of an English page and stays English.
+- `<a id="one-voice-for-all"></a>` stands above its section, because the troubleshooting list links there.
+
+These are translation choices, not a new native-reader review.
+
+## Interface texts for 3.0.0, third round (2026-12-29)
+
+The FAQ on Home, renamed buttons and the ElevenLabs voice IDs. Chosen terms:
+
+- voice ID (ElevenLabs) = 语音 ID
+- FAQ category Setup = 安装
+- FAQ badge Top issue = 热门问题
+- Agents tab / panel in FAQ paths = 智能体
+- Calls (agent) = Calls (kept in English, as the agent package shows it); Calls command = 通话
+- Voice settings = 语音（语音合成）设置 (the job label 语音（语音合成） plus 设置)
+- Decision settings = 决策设置
+- Game Mode (in the two mention texts) = 游戏模式
+- Tools tab in Presets = “函数”标签页 (the name current.json shows)
+- elements fire/ice/lightning/poison/holy/shadow = 火/冰/雷/毒/圣/暗
+- private window = 无痕窗口
+- finish M/G/C = 表面效果（材质/光晕/对比度）
+- commits behind = 落后…个提交
+- built-in model (older texts corrected) = 内置模型
+- Marinara's own search = Marinara 自带的搜索
+- Game Master model = 游戏主持人模型
+- World map source = 世界地图来源
+
+Places that a native reader should look at first:
+
+- ui.faq.audioCalls.voice, ui.faq.voices.*, tts.errors.timeout, ui.characters.voice.help: the job label is 语音（语音合成）, so the path 连接 → 任务 → 语音（语音合成）设置 is long. The window name is built from the job label.
+- ui.faq.audioCalls.*, ui.faq.pictureModes.default, ui.faq.gameSetup.repair: Audio/Video Calls, Call Audio Pipeline, Audio input mode, the Illustrator modes and Repair Game Setup JSON stay in English because the app shows them in English in Chinese too.
+- ui.faq.proseGuardian.*, ui.faq.pushStory.question, ui.faq.sprites.expression: the Chinese agent name is followed once by the English name in brackets, because Agent Organizer lists agents in English.
+- ui.game.gamesurfacecomponent.elements.*: single characters, meant to stand inside a phrase such as “{{element}} 打击”; a native player may prefer 火焰/冰霜 and so on.
+- ui.ui.trackercardcolorcontrols.colorsSummary: writes out the three finish names instead of the initials M/G/C, so it is longer than the English.
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, older texts read again and number forms (2026-12-29)
+
+About 1,450 older translations were compared with the present English, and about 80 messages with a number became whole sentences with real number forms. Where an older section names something differently, this one counts.
+
+One name per thing:
+
+- Tools (tab in Presets and its section) = 工具 (was 函数); Chat Settings > Function Calling stays 函数调用, because English still says function there
+- account (in Connections) = 账号 (was 账户 or 连接); the tab was already 账号
+- provider = 服务商 (was 连接, once 提供商)
+- Service (field in the model editor) = 服务 (was 服务商)
+- Main / Main model = 主模型 (was Main, 主连接)
+- Image model = 图像模型 on all labels with that English (was 图片连接, 图像连接)
+- image provider = 图片服务商 (was 图像连接, 图片连接, 图像服务商)
+- Video model = 视频模型, Video generation model = 视频生成模型 (was 视频连接, 视频生成连接)
+- Image reading = 读取图片 (was also 图片识别, 图片读取, 图像描述)
+- Captioning = 图像描述 (was also 字幕生成, 图片描述; Noodle's own window keeps 图片描述)
+- Embedding provider = 嵌入服务商 (was 嵌入连接)
+- Provider test(s) = 服务商测试 (was 连接测试)
+- Built-in model = 内置模型 (one text still said 内置本地模型)
+- Talkativeness = 主动程度 (was 健谈程度 in two places)
+- Memory Recall = 记忆召回 (one text said 记忆功能)
+- ruleset sheet = 规则集人物卡 (the edit button said only 人物卡)
+- Death rolls passed / failed = 成功 / 失败 (was 撑住 / 失手)
+- arc in the secret plot panel = 故事线 (one text said 剧情弧)
+- Decision model = 决策模型, Game Master model = 游戏主持人模型, Model override = 模型覆盖, Agent Organizer in Latin letters: checked, already the same in the texts I read
+
+Messages with a number, and the last new texts:
+
+- Measure words: 个 as the default, 张 for sprites, images and backgrounds, 本 for lorebooks, 件 for inventory items, 条 for notes and summaries, 项 for changes, 台 for devices, 次 for calls and sessions
+- backgrounds = 张 (the old toast said 个, the background folders already say 张)
+- prompt sections = 分区, as in the rest of that window (the old piece said 部分)
+- game assets = 素材 (the old upload error said 资源)
+- disabled draft = 停用的草稿
+- entries in the summaries editor = {{count}} 条摘要
+- agent jobs = 最多同时运行 {{count}} 个智能体任务, so that it also reads right for 1
+- ~N tokens = 约 N 个 token
+- Follow Main = “跟随主模型”, Shuffle = “随机”, pool = 随机池
+- Tools = 工具 (the present name of the tab)
+- field = 字段
+
+Places that a native reader should look at first:
+
+- roleplay.commands.sound.defaultConnection, roleplay.commands.sound.requirements: English still says connection, while the setting they point to is now called an account. I followed the English, so 连接 and 账号 differ here.
+- chat.advancedMemory.*: Advanced Memory Recall is 高级记忆回忆, but Memory Recall is 记忆召回. I kept both; a native speaker may want one word.
+- ui.game.gamecharactersheet.editSheet, ui.game.gamecharactersheet.editSheet_8c3fdc2: the button now says 编辑角色卡 as in English (Edit card), but other texts in that window may still say 面板 (sheet).
+- ui.chat.chatsettingsdrawer.youtubeModeUsesTheMusicDjAgentSYoutube, ui.chat.musicdjsetupfields.youtubeModeUsesTheMusicDjAgentSSaved: "YouTube provider" became YouTube 服务商; it probably means the saved YouTube key.
+- game.ruleset.rules.poolTargetRange: I read min to max as the range in which the needed number can be set for each check, not as the die results that succeed. The English allows both.
+- ui.chat.chatsettingsdrawer.memoryNagSetupMessage: I kept the button name Create Memories in Latin letters because it belongs to the package and has no label in these files; I did not check the package.
+- avatars.generation.imageConnection and others: 图像模型 and 图片模型 both occur in older texts (connections.needsModel.image, ui.faq.sprites.model). I made only the labels one and left the sentences alone.
+- connections.switcher.shuffleSkippedAccountOff, chat.settings.connectionModel.shuffleDetail: Shuffle is translated as 随机 in some places and may still be in Latin letters in others.
+- ui.ui.spritegenerationmodal.providerType: I corrected this sentence fragment, but found no use of its key in the client code, so I could not check it in context.
+- All *_one keys: Chinese has only the category 'other', so the app always shows the _other form, also for 1. The _one texts are written, but should never be seen.
+- ui.chatSettings.connectionsection.whichAiProviderAndModelToUseForThis: the button is 随机, but three other texts call it Shuffle in English (加入 Shuffle, 移出 Shuffle, 加权 Shuffle). I followed the button.
+- ui.connections.connectioneditor.parallelAgentJobs_other: 最多同时运行 (at most, at the same time) says a little more than 'N agent jobs', because it also has to stand for 'One agent job at a time'.
+- ui.panels.extensionsettings.extensionsSavedAsDrafts: '个个人扩展' puts two 个 in a row. It is correct and already used in the import window, but it looks odd. One older neighbour still says 禁用草稿 instead of 停用的草稿.
+- ui.game.gamesessionhistory.pastSessionCount: 次 for sessions (21 次过往会话); 个 would also be possible.
+- ui.chat.unifiedlinediff.unchangedLines: {{count}} 行未更改 stands after @@ in the diff; check it there.
+
+These are translation choices, not a native-reader review.
+
+## Interface texts for 3.0.0, numbers and forgotten English words (2026-12-29)
+
+About 200 messages with a number got a form for each number, and words that were still English in the middle of a translation were translated. Where an older section names something differently, this one counts.
+
+Names that were settled:
+
+- Archetypes: Blade 剑士, Channeler 元素使, Guard 守卫, Herald 传令官, Hexer 咒术师, Marksman 神射手 (as in game.combat.ai.role.marksman), Mender 治疗师, Scout 斥候
+- Stats, same word for the long and the short form: 力量, 魔力, 技巧, 速度, 防御, 抗性, 幸运; Stamina 耐力 (ST stays); Pure 专修; Boss 首领
+- Temperaments: 傲慢, 谨慎, 善于配合, 怯懦, 残忍, 自律, 正直, 有条理, 投机, 耐心, 保护欲强, 鲁莽, 乐于支援 (arrogant, cautious, coordinated, cowardly, cruel, disciplined, honourable, methodical, opportunistic, patient, protective, reckless, supportive)
+- Shuffle 随机, Shuffle pool 随机池: a deviation from your rule, see the first doubt
+- Decision model 决策模型; account 账号; provider 服务商; Overworld (game style) 大地图; Omnibar 搜索栏; Professor Mari in two labels Mari 教授, as in most Chinese texts; mode names in connections.add.mode.* 对话, 游戏, 角色扮演
+- Measure words: 个 as the default, 条 for messages, notes and summaries, 张 for images, cards and backgrounds, 本 for lorebooks, 颗 for dice, 名 for persons and opponents
+- Shuffle = 随机 and Shuffle pool = 随机池 in every text; four texts still had the English word
+
+Places that a native reader should look at first:
+
+- game.combat.marinara.sheet2.temperament.*: 善于配合, 保护欲强 and 乐于支援 are longer than the English; 正直 for Honourable and 投机 for Opportunistic are free choices
+- game.combat.marinara.card.statName.magic: 魔力 is close to 法力, the word for MP in game.combat.director.mpCost
+- game.combat.marinara.sheet.pure, sheet2.pureTree: 专修 for Pure is my choice, taken from 修习 in the texts around it
+- game.combat.marinara.sheet.baseOf, sheet.trees, sheet.treeTrait, sheet2.treeName, card.autoGuess: these older texts have spaces around {{tree}}, which look a little wide now that the tree names are Chinese; not changed
+- game.combat.marinara.archetype.*: the class names in the engine data stay English and stand beside the Chinese tree names
+- connections.builtin.fitBody, connections.switcher.appliesToMari, omnibar.float.* and others still say Professor Mari, while most texts say Mari 教授
+- game.ruleset.rules.situational: 将骰池调整 {{min}} 到 {{max}} 颗骰子 should be checked with a negative {{min}}
+
+These are translation choices, not a native-reader review.
+
+## The omnibar by name (2026-12-30)
+
+- The app's search has a name of its own now: **万能搜索栏**, in the interface texts and the guides (`onboarding.omnibar.*`, `home.browser.omnibar*`, `home/tutorial.md`, `home/welcome.md`). A transliteration would say nothing to a Chinese reader, and the 多功能框 of Chrome is hardly known. The first mention explains it: 也就是 Marinara 的搜索栏, or 搜索功能 on phones and tablets, where there is no bar to click. The welcome guide adds the Latin word once: 万能搜索栏（omnibar）. The region of the UI Editor (`settings.appearance.uiStyles.regions.omnibar`) uses it too, instead of 搜索栏, and `development/localization.md` keeps omnibar in Latin letters.
+- The new card title in `home/tutorial.md` is glossed, unlike its neighbours, so that the name in the app can be found from the guide: **The omnibar finds everything**(万能搜索栏，什么都能找到).
+- *Pull down from the top bar* = 从顶部栏向下拉 in the interface and 从顶栏往下拉 in the guides, as before; *an empty spot on the bar* = 顶部栏的空白处, as in `home/professor-mari.md`.

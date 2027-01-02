@@ -140,9 +140,9 @@ Before replying, write your plan inside <plan></plan> tags.
 
 조건은 채팅에서 무슨 일이 일어나고 있는지 Decision 모델에 물을 수 있습니다. Decision 모델은 최근 메시지 몇 개와 직접 작성한 문장을 읽고 그 문장이 참인지 답하는 작은 모델입니다. 채팅에는 아무것도 쓰지 않습니다. 덕분에 프리셋, 카드, 로어북 항목, 에이전트 프롬프트가 해당하는 턴에만 지시를 보낼 수 있습니다.
 
-시작하기 전에: **Connections**(연결) 패널의 **Decision model**(결정 모델)에서 Decision 모델을 고르세요. 개념과 선택 방법은 [Decision 모델](../connections/decision-models.md)을 참고하세요. 로어북 항목 전체의 활성화 여부를 정하려면 대신 항목의 [Decision](../lorebooks/entries.md#decision-activation) 필드를 사용하세요.
+시작하기 전에: **Connections**(연결) 패널의 **Jobs**(작업) 탭에서 **Decision**(판단)을 클릭하고 모델을 고르세요. 개념과 선택 방법은 [Decision 모델](../connections/decision-models.md)을 참고하세요. 로어북 항목 전체의 활성화 여부를 정하려면 대신 항목의 [Decision](../lorebooks/entries.md#decision-activation) 필드를 사용하세요.
 
-예 또는 아니요로 답하거나(`decision:`) 여러 답 중 하나를 고를 수 있으며(`decision_choice:`), 그림을 읽는 내장 모델은 채팅의 그림과 클립도 볼 수 있습니다. 답의 종류와 더 많은 예시는 [Decision 모델이 답할 수 있는 질문](../connections/decision-models.md#what-a-decision-model-can-answer)을 참고하세요.
+예 또는 아니요로 답하거나(`decision:`), 여러 답 중 하나를 고를 수 있으며(`decision_choice:`), 이미지를 읽는 내장 모델은 채팅의 이미지와 클립도 볼 수 있습니다. 답변 유형과 더 많은 예시는 [판단 모델이 답할 수 있는 질문](../connections/decision-models.md#what-a-decision-model-can-answer)을 참고하세요.
 
 활용 예로는 장면이 이동했을 때만 새 장소 묘사하기, 전투 중에만 전투 진행 규칙 불러오기, 천천히 진전되는 프리셋에서 관계가 너무 빨리 고조되지 않게 하기, 그룹 블록에서 말을 건넨 캐릭터만 직접 답하게 하기가 있습니다.
 
@@ -174,6 +174,8 @@ Kaelen is his usual self.
 
 옵션이 이야기에서 무엇을 뜻하는지 알려 주려면 옵션 뒤에 콜론으로 구분해 기준을 덧붙이고, 두 부분을 같은 종류의 따옴표로 감싸세요. `== "angry":"Kaelen raises his voice, makes threats or breaks something"`처럼 씁니다. 모델의 답은 여전히 "angry"입니다. 한 옵션에 여러 곳에서 서로 다른 기준을 주면 처음 것을 사용합니다.
 
+<a id="sticky-and-cooldown"></a>
+
 ### Sticky와 Cooldown
 
 매 턴 묻는 대신 몇 턴 동안 답을 유지하려면 문장 뒤에 `sticky:`와 `cooldown:`을 붙이세요.
@@ -190,9 +192,11 @@ Keep combat pacing rules in effect.
 - sticky나 cooldown이 적용되는 동안에는 문장을 묻지 않으며 **Decision statements per turn**(턴당 판단문 수)에 포함되지 않습니다.
 - `decision_choice:`에서 sticky는 선택한 옵션을 유지하고 cooldown 동안에는 모든 비교가 거짓입니다.
 - 여러 곳에 쓴 같은 문장은 가장 긴 sticky와 cooldown을 사용합니다.
-- Peek Prompt는 저장된 답을 보여 주며 타이머를 진행시키지 않습니다.
+- Peek prompt는 저장된 답을 보여 주며 타이머를 진행시키지 않습니다.
 
 **Decision**(결정) 필드로 활성화하는 로어북 항목에는 대신 항목 자체의 **Sticky**(유지)와 **Cooldown**(쿨다운)을 사용하세요.
+
+<a id="until-and-while"></a>
 
 ### Until과 While
 
@@ -220,6 +224,8 @@ Keep combat pacing rules in effect.
 | `while:"..." sticky:5` 또는 `while:"...":or sticky:5` | 최소 5턴 더 켜져 있고, 그 뒤에는 while 문장이 참인 동안 켜져 있습니다. |
 | `while:"...":and sticky:5` | 최대 5턴 더 켜져 있으며, while 문장이 거짓이면 그보다 일찍 꺼집니다. |
 
+<a id="checking-every-few-turns"></a>
+
 ### 몇 턴마다 확인하기
 
 N턴마다 한 번만 문장을 물으려면 `every:N`을 붙이세요.
@@ -235,6 +241,8 @@ Describe the new weather in a sentence.
 - sticky와 cooldown은 계속 적용됩니다. `every:`는 sticky나 cooldown으로 답이 정해져 있지 않은 문장을 언제 물을지만 정합니다.
 - 여러 곳에 쓴 같은 문장은 가장 작은 `every:`를 사용합니다.
 
+<a id="priority"></a>
+
 ### 우선순위
 
 프롬프트 계획의 문장이 **Decision statements per turn** 허용량보다 많으면 `priority:high`나 `priority:low`가 어떤 문장을 물을지 정합니다. 우선순위를 지정하지 않으면 중간입니다.
@@ -245,13 +253,13 @@ Describe the new weather in a sentence.
 ```
 
 - high 문장을 먼저, low 문장을 마지막에 묻습니다. 같은 우선순위 안에서는 프롬프트에 나오는 순서로 정합니다.
-- 한도를 넘은 문장은 가장 낮은 우선순위부터 아니요로 처리되며, Peek Prompt에 나열됩니다.
+- 한도를 넘은 문장은 가장 낮은 우선순위부터 아니요로 처리되며, Peek prompt에 나열됩니다.
 - 여러 곳에 쓴 같은 문장은 가장 높은 우선순위를 사용합니다.
 - 프롬프트 자체의 문장(프리셋, 카드, 페르소나, 작가 노트)을 먼저 계획합니다. 로어북 문장은 우선순위와 관계없이 남은 슬롯을 사용합니다.
 
 <a id="pictures-and-clips"></a>
 
-### 그림과 클립
+### 이미지와 클립
 
 이미지를 읽는 내장 판단 모델(Liquid d1, Valen, Winnow)은 채팅의 이미지와 클립도 볼 수 있습니다. 판정문에서 요청할 때만 보냅니다. `pictures:N`은 최신 이미지 N개(최대 3개)를 보내고, `clips:1`은 최신 클립을 보냅니다(Valen 정식 릴리스만 지원). 이 옵션이 없으면 텍스트만 보냅니다.
 
@@ -260,10 +268,10 @@ Describe the new weather in a sentence.
 {{#if decision:"The clip ends somewhere new" clips:1 media_within:2}}...{{/if}}
 ```
 
-- 그림은 업로드한 이미지, 갤러리 셀카, 일러스트이며, 클립은 생성된 장면 동영상입니다. 모두 먼저 크기를 줄입니다.
+- 이미지는 업로드한 이미지, 갤러리 셀카와 일러스트이며, 클립은 생성된 장면 동영상입니다. 모두 먼저 크기를 줄입니다.
 - 이미지나 클립마다 판정문 처리 시간이 늘어납니다. 모델을 내 컴퓨터에서 한 번 실행하면 모델 상세 정보에 그 컴퓨터에서 이미지나 클립 하나를 처리하는 데 걸리는 시간이 표시됩니다.
 - `media_within:N`은 최신 메시지 N개 중 하나에 이미지(또는 `clips:`를 썼다면 클립)가 있을 때만 판정문을 묻습니다. 다른 턴에는 아니요로 처리되며 질문하지 않습니다.
-- 같은 그림을 요청하는 판정문은 요청 하나로 묶습니다. 텍스트만 읽는 모델이나 호스팅된 Decision 연결에는 그림이나 클립을 보내지 않습니다.
+- 같은 이미지를 요청하는 판정문은 요청 하나를 공유합니다. 텍스트만 읽는 모델이나 호스팅된 Decision 연결에는 이미지나 클립을 보내지 않습니다.
 
 모든 수식자를 어떤 순서로든 조합할 수 있습니다. `decision:"..." priority:high sticky:3 cooldown:5 every:2`처럼 씁니다.
 
@@ -288,18 +296,20 @@ Describe the new weather in a sentence.
 
 표현을 시험하는 방법은 다음과 같습니다.
 
-1. **Decision model**에서 모델을 고르고 **Test**(테스트)를 클릭하세요. 고정 샘플로 연결을 확인할 뿐이며 직접 쓴 문장은 시험하지 않습니다.
+1. **Connections** 패널의 **Jobs** 탭에서 **Decision** 옆의 슬라이더 아이콘을 클릭한 다음 **Test**(테스트)를 클릭하세요. 계정의 모델이라면 대신 그 모델의 **Edit model**(모델 편집)을 열고 **Test provider**(연결 테스트)를 클릭하세요. 고정 샘플로 연결을 확인할 뿐이며 직접 쓴 문장은 시험하지 않습니다.
 2. 프롬프트에 문장을 추가하고, 문장이 참이어야 하는 메시지와 거짓이어야 하는 메시지를 보내세요.
 3. **Peek prompt**(프롬프트 미리보기)로 어떤 분기가 전송됐는지 확인하세요. **Decision diagnostics**(결정 진단)를 연 다음 **Test decisions**(결정 테스트)를 선택하면 답글을 생성하지 않고 새 답을 받을 수 있습니다. 호스팅 테스트에는 비용이 들 수 있습니다. [Decision 문 테스트](../chats/peek-prompt.md#testing-decision-statements)를 참고하세요.
-4. 문구를 고친 뒤 다시 테스트하세요. 실제 생성에서 나온 답을 보려면 Debug Mode나 [디버그 로그](../CONFIGURATION.md#logging-levels)를 켜세요.
+4. 문구를 고친 뒤 다시 테스트하세요. 실제 생성에서 나온 답을 보려면 Debug mode나 [디버그 로그](../CONFIGURATION.md#logging-levels)를 켜세요.
 
 <a id="limits-and-cost"></a>
 
 ### 제한과 비용
 
+<a id="statement-allowance"></a>
+
 #### 판정문 허용량
 
-**Decision model** 아래의 **Decision statements per turn**은 기본값이 32입니다. 모든 Decision 요청이나 지출에 적용되는 단일 한도가 아닙니다. Marinara는 이 값을 단계별로 적용합니다.
+**Decision settings**(판단 설정, **Decision** 옆의 슬라이더 아이콘)에 있는 **Decision statements per turn**은 기본값이 32입니다. 모든 Decision 요청이나 지출에 적용되는 단일 한도가 아닙니다. Marinara는 이 값을 단계별로 적용합니다.
 
 1. 주 채팅 프롬프트의 문장을 허용량 안에서 계획합니다. 로어북 판정은 남은 몫을 사용합니다.
 2. 답글 전이나 답글과 함께 실행되는 에이전트는 주 프롬프트와 합친 계획을 받으며, 허용량을 다시 사용합니다. 이 단계는 로어북 사용량을 빼지 않으므로 총량이 설정값을 넘을 수 있습니다.
@@ -311,9 +321,7 @@ Describe the new weather in a sentence.
 
 #### 요청과 시간
 
-호스팅된 Decision 연결에서는 한 턴에 유료 요청이 여러 번 발생할 수 있습니다. 문장을 묶어 보낼 수 있지만, 로어북 활성화, 새로 활성화된 항목의 내용, 재귀 일치, 에이전트 단계에는 묶음이 더 필요할 수 있습니다. 로컬 채팅 모델은 요금 대신 처리 시간이 늘어나며, `decision_choice:`에는 옵션마다 예/아니요 질문 하나로 답합니다.
-
-요청마다 시간 제한이 있습니다. 기본값은 호스팅된 Decision 연결이 1.5초, OpenAI 호환 채팅 모델 연결이나 로컬 모델이 4초입니다. [시간 제한](../connections/decision-models.md#time-limits)을 참고하세요. 로컬 추론 모델은 **Also gate agents that run before the reply**(답글 전에 실행되는 에이전트도 판정)를 켜지 않으면 답글 전에는 판정을 보류합니다.
+호스팅된 Decision 계정에서는 한 턴에 유료 요청이 여러 번 발생할 수 있습니다. 문장을 묶어 보낼 수 있지만, 로어북 활성화, 새로 활성화된 항목의 내용, 재귀 일치, 에이전트 단계에는 묶음이 더 필요할 수 있습니다. 로컬 채팅 모델은 요금 대신 처리 시간이 늘어나며, `decision_choice:`에는 옵션마다 예/아니요 질문 하나로 답합니다. 각 문장의 시간 제한은 Decision 모델에 따라 다릅니다. [시간 제한](../connections/decision-models.md#time-limits)을 참고하세요.
 
 <a id="answer-reuse"></a>
 
@@ -336,12 +344,12 @@ Marinara는 보통 같은 턴과 같은 Decision 모델에 대해 성공한 답�
 가능성이 높은 원인은 다음 순서입니다.
 
 1. Decision 모델이 설정되지 않았습니다. 모든 판정 조건이 거짓입니다. 편집기는 판정을 사용하는 필드 아래에 경고를 표시합니다.
-2. Decision 모델이 답하지 않습니다. 호스팅 연결의 잘못된 키, 크레딧 부족, 요청 제한, 중지됐거나 너무 느린 로컬 모델, 시작하지 못한 설치형 판정 모델 등이 원인입니다. [Decision 모델 문제 해결](../connections/decision-models.md#troubleshooting)을 참고하세요.
+2. Decision 모델이 답하지 않습니다. 호스팅 계정의 잘못된 키, 크레딧 부족, 요청 제한, 중지됐거나 너무 느린 로컬 모델, 시작하지 못한 설치형 판정 모델 등이 원인입니다. [Decision 모델 문제 해결](../connections/decision-models.md#troubleshooting)을 참고하세요.
 3. 추론 모델이며, 기본적으로 답글 전에 실행되는 판정에는 답하지 않습니다.
 4. 계획 단계의 문장이 너무 많아 허용량을 넘었습니다.
 5. 답은 하지만 임계값에 미치지 못합니다. 보통 표현이 원인입니다.
 
-**Test**가 무엇을 보고하는지 확인하고, **Peek prompt**로 전송된 분기를 보세요. Peek Prompt는 아직 답이 없는 문장을 나열하며, 이런 문장은 아니요로 처리됩니다. 로그 레벨이 debug이면 각 문장, 그 답, 예로 처리되었는지가 기록됩니다. [로그 레벨](../CONFIGURATION.md#logging-levels)을 참고하세요. 프리셋 구조가 문제인 경우는 드뭅니다. 보통 판정문의 표현이나, 프롬프트에 매번 필요한 텍스트를 담은 분기가 원인입니다.
+**Test**나 **Test provider**가 무엇을 보고하는지 확인하고, **Peek prompt**로 전송된 분기를 보세요. Peek prompt는 아직 답이 없는 문장을 나열하며, 이런 문장은 아니요로 처리됩니다. 로그 레벨이 debug이면 각 문장, 그 답, 예로 처리되었는지가 기록됩니다. [로그 레벨](../CONFIGURATION.md#logging-levels)을 참고하세요. 프리셋 구조가 문제인 경우는 드뭅니다. 보통 판정문의 표현이나, 프롬프트에 매번 필요한 텍스트를 담은 분기가 원인입니다.
 
 ## 관련 가이드
 

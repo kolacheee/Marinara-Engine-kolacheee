@@ -4,25 +4,25 @@
 
 항목은 두 종류입니다.
 
-- **의상**은 Appearance에 추가됩니다. 해당 의상을 입은 채팅에서 AI는 Appearance 다음에 `Outfit (name): …`를 읽습니다.
+- **의상**은 Appearance에 추가됩니다. 의상을 입은 채팅에서 AI는 Appearance 다음에 `Outfit (name): …`를 읽습니다.
 - **변신**은 늑대인간 모습, 파워업, 변장처럼 Appearance를 대체합니다. AI는 Appearance 대신 `Form (name): …`를 읽으며, 기본 의상도 함께 벗습니다. 채팅에서 고른 의상은 그 위에 계속 입을 수 있습니다.
 
 서술문이 없는 항목도 사용할 수 있습니다. AI는 대신 설명을 읽고, 설명도 없으면 체크된 이미지 태그를 읽습니다. 예를 들어 `Outfit (Pyjamas): striped flannel pyjamas`처럼 읽거나, 모두 없으면 `Current outfit: name`을 읽습니다. 서술문이 없는 변신은 Appearance를 대체하지 않습니다. 카드의 Appearance와 기본 의상이 유지되고 그 뒤에 변신 문구가 붙습니다. 이름과 스프라이트 폴더만 있는 항목도 그대로 작동합니다.
 
 ## 의상이나 변신 추가하기
 
-**Wardrobe**(옷장)는 Character Editor 또는 Persona Editor의 **Appearance** 섹션에서 **Appearance** 필드 아래에 있습니다. [캐릭터 만들기와 편집하기](creating-and-editing-characters.md)를 참고하세요.
+**Wardrobe**(옷장)는 Character editor 또는 Persona editor의 **Appearance** 섹션에서 **Appearance** 필드 아래에 있습니다. [캐릭터 만들기와 편집하기](creating-and-editing-characters.md)를 참고하세요.
 
-1. **Add outfit**(의상 추가)이나 **Add transformation**(변신 추가)을 클릭하세요.
-2. 선택 사항: **Outfit 1**(의상 1)처럼 항목의 제목을 클릭하고 `Pyjamas` 같은 이름을 입력하세요. 이름은 최대 60자입니다.
-3. 선택 사항: **Description**에 `white terry bathrobe`처럼 한 줄 설명을 최대 120자로 입력하세요. **Chat settings → Wardrobe**(채팅 설정 → 옷장)의 항목 메뉴 아래에 표시되며, Character Tracker가 이를 읽고 항목을 고릅니다. 해당 항목을 착용 중이거나 [키워드 태그](#bring-up-an-item-with-keyword-tags)로 항목이 제시되면, 내레이터는 짧은 `<current_wardrobe>` 상기 문구에서 이 설명을 봅니다.
-4. **Prose**(서술문) 탭에 모습을 쓰거나, 몇 단어를 적고 마법봉으로 완성하세요. [마법봉으로 항목 완성하기](#finish-an-item-with-the-wand)를 참고하세요. **Outfit**(의상)과 **Transformation**(변신)은 언제든 전환할 수 있습니다. 스위치 옆의 **?** 에서 둘을 설명합니다.
-5. 선택 사항: **Image tags**(이미지 태그)를 열고 Appearance처럼 이미지 프롬프트용 태그와 **Negative tags**를 추가하세요.
+1. **Add outfit**(의상 추가) 또는 **Add transformation**(변신 추가)을 클릭하세요.
+2. 선택 사항: **Outfit 1**(의상 1) 같은 제목을 클릭하고 `Pyjamas` 같은 이름을 입력하세요. 이름은 최대 60자입니다.
+3. 선택 사항: **Description**(설명)에 `white terry bathrobe` 같은 한 줄 설명을 최대 120자로 입력하세요. **Chat settings → Wardrobe**(채팅 설정 → 옷장)의 항목 메뉴 아래에 표시되며, Character Tracker가 이를 읽고 항목을 고릅니다. 해당 항목을 착용 중이거나 [키워드 태그](#bring-up-an-item-with-keyword-tags)로 항목이 제시되면, 내레이터는 짧은 `<current_wardrobe>` 상기 문구에서 이 설명을 봅니다.
+4. **Prose**(서술문) 탭에 모습을 쓰거나, 몇 단어를 적고 마법봉으로 완성하세요. [마법봉으로 항목 완성하기](#finish-an-item-with-the-wand)를 참고하세요. **Outfit**(의상)과 **Transformation**(변신)은 언제든 전환할 수 있습니다. 스위치 옆의 **?**에서 둘을 설명합니다.
+5. 선택 사항: **Image tags**(이미지 태그)를 열고 Appearance에서처럼 이미지 프롬프트용 태그와 **Negative tags**(네거티브 태그)를 추가하세요.
 6. 선택 사항: **Sprites**(스프라이트)에서 `Pyjamas` 폴더 같은 스프라이트 폴더를 고르세요. 메뉴에는 표정 폴더와 전신 폴더가 표시됩니다. 이름이 같은 얼굴 폴더와 전신 폴더는 하나의 선택지로 묶이며, 한 종류만 있는 폴더는 `Beach (full-body only)`처럼 표시됩니다. **Images**(이미지) 섹션의 **Sprites**에서 폴더를 만드세요. [캐릭터 스프라이트](sprites.md#folders-and-selection)를 참고하세요.
 7. 선택 사항: **Images**를 열고 **Add image**(이미지 추가)를 클릭해 해당 모습의 그림을 최대 4개까지 추가하고 각각 설명을 붙이세요. 또는 **Generate with AI**(AI로 생성)로 그림을 만드세요. [항목의 그림 생성하기](#generate-a-picture-of-an-item)를 참고하세요.
 8. 선택 사항: **Tags**(태그)에 `date, sportswear` 같은 라벨을 입력하고 <kbd>Enter</kbd>를 누르거나 **Add**(추가)를 클릭하세요. 필드 아래 목록은 카드의 다른 항목에 있는 태그를 제안합니다. 태그를 클릭하면 키워드가 되어 빛나고 열쇠가 표시됩니다. [키워드 태그로 항목 제시하기](#bring-up-an-item-with-keyword-tags)를 참고하세요.
 9. 선택 사항, 의상만 해당: 삭제 버튼 옆의 별을 클릭해 카드의 기본 의상으로 지정하세요. 기본 의상은 하나만 지정할 수 있으며, 다른 의상에 별을 표시하면 기본 의상이 바뀝니다.
-10. **Save**를 클릭하세요.
+10. **Save**(저장)를 클릭하세요.
 
 옷장에는 최대 100개 항목을 보관할 수 있습니다.
 
@@ -60,7 +60,7 @@ Character Tracker가 의상과 모습을 바꾸게 할 수 있습니다. 해당 
 
 기본 의상은 직접 고른 의상처럼 작동합니다. AI가 Appearance 뒤에 읽고, 이미지 태그, 스프라이트 폴더, 참조 이미지가 적용됩니다. 다른 점이 하나 있습니다. 직접 고른 의상은 내레이터가 잊지 않도록 채팅 기록 뒤에서도 AI에 다시 전달합니다. 기본 의상은 다시 전달하지 않으므로, 캐릭터가 이야기에서 자유롭게 옷을 갈아입을 수 있습니다.
 
-- 채팅에서 다른 의상을 고르면 대체됩니다. **Default (name)** 을 다시 고르면 돌아옵니다.
+- 채팅에서 다른 의상을 고르면 대체됩니다. **Default (name)**을 다시 고르면 돌아옵니다.
 - **None**은 기본 의상까지 완전히 벗기므로 채팅에서는 카드의 Appearance를 작성된 그대로 읽습니다.
 - 서술문이 있는 변신을 적용해도 기본 의상을 벗습니다. 옷이 있든 없든 변신이 전체 모습을 설명하기 때문입니다.
 - 메뉴에는 기본 의상이 자체 이름으로도 표시됩니다. 그 항목을 고르면 상기 문구가 있는 온전한 의상으로 입고, 어떤 변신 아래에서도 유지됩니다.
@@ -71,16 +71,16 @@ Character Tracker가 의상과 모습을 바꾸게 할 수 있습니다. 해당 
 
 펼친 항목의 **Prose**와 **Image tags** 줄 끝에 있는 마법봉은 해당 항목을 다시 쓰며, 새 항목을 만들지는 않습니다. 항목을 만들고 `outfit a for beach` 같은 이름과 서술문 한 줄처럼 내용을 간단히 적은 다음 마법봉을 클릭하세요.
 
-- **Prose**에서는 카드의 **Description**과 **Appearance**를 참고해 지금까지 입력한 내용으로 이름, **Description**, 서술문을 작성합니다. 의상에는 입고 지니는 것만, 변신에는 바뀐 모습 전체를 씁니다. `Beach bikini set`처럼 이미 완성된 이름은 유지하고, 초안 이름은 바꿉니다.
+- **Prose**에서는 카드를 참고해 지금까지 입력한 내용으로 이름, **Description**, 서술문을 작성합니다. 다른 항목의 이름과 설명도 읽으므로 이미 있는 항목과 겹치지 않습니다. 의상에는 입고 지니는 것만, 변신에는 바뀐 모습 전체를 씁니다. `Beach bikini set`처럼 이미 완성된 이름은 유지하고, 초안 이름은 바꿉니다.
 - **Image tags**에서는 항목의 태그를 작성합니다. 신체는 카드의 태그가 이미 다루므로 의상에는 옷차림 태그를, 카드의 태그를 대체하는 변신에는 전체 모습의 태그를 씁니다. LoRA 트리거처럼 항목의 텍스트에 설명되지 않은 기존 태그는 맨 앞에 유지하며, **Negative tags**는 그대로 둡니다.
 
-카드의 마법봉과 같은 연결을 사용하며([마법봉으로 카드 필드 작성하기](creating-and-editing-characters.md#write-a-card-field-with-the-wand) 참고), 저장하지 않은 초안만 바꿉니다. 실행 중에 해당 필드를 편집하거나 다른 카드로 전환하면 늦게 도착한 결과가 작업을 덮어쓰지 않습니다.
+카드의 마법봉과 같은 연결을 사용하며([마법봉으로 카드 필드 작성하기](creating-and-editing-characters.md#write-a-card-field-with-the-wand) 참고), 저장하지 않은 초안만 바꿉니다. 항목을 이전 내용으로 되돌리려면 작성이 끝났을 때 나타나는 메시지에서 **Undo**(되돌리기)를 클릭하세요. 실행 중에 해당 필드를 편집하거나 다른 카드로 전환하면 늦게 도착한 결과가 작업을 덮어쓰지 않습니다.
 
 <a id="generate-a-picture-of-an-item"></a>
 
 ## 항목의 그림 생성하기
 
-항목의 **Images**에서 **Generate with AI**를 클릭하세요. 아바타 생성기가 열리며, 의상 전체가 보이도록 캐릭터를 머리부터 발끝까지 그리게 설정됩니다. 프롬프트는 해당 항목만 적용한 채팅에서 보내는 방식으로 채워집니다. **Appearance** 뒤에 의상이 붙거나 변신만 들어가며, 카드가 이미지 태그를 쓰면 네거티브 태그와 함께 이미지 태그로 들어갑니다. 카드의 아바타와 [캐릭터 시트](sprites.md#character-sheet)가 닮은 모습을 위한 참조로 제공됩니다. **Add to Pictures**를 클릭하면 결과가 항목의 그림에 추가되며, 설명을 붙이거나 **Avatar while worn**을 체크할 수 있습니다.
+항목의 **Images**에서 **Generate with AI**를 클릭하세요. 아바타 생성기가 열리며, 의상 전체가 보이도록 캐릭터를 머리부터 발끝까지 그리게 설정됩니다. 프롬프트는 해당 항목만 착용한 채팅에서 보내는 방식으로 채워집니다. **Appearance** 뒤에 의상을 붙이거나 변신만 사용하며, 카드가 이미지 태그를 사용하면 네거티브 태그와 함께 이미지 태그로 채웁니다. 카드의 아바타와 [Character sheet](sprites.md#character-sheet)가 닮은 모습을 위한 참조로 제공됩니다. **Add to pictures**(그림에 추가)를 클릭해 결과를 항목의 그림에 추가한 뒤, 설명을 붙이거나 **Avatar while worn**(착용 중 아바타)을 체크하세요.
 
 ## 착용 중 그림을 아바타로 사용하기
 
@@ -94,7 +94,7 @@ Character Tracker가 의상과 모습을 바꾸게 할 수 있습니다. 해당 
 - 아바타를 대체하는 표정 스프라이트가 여전히 우선합니다(**Expression avatars**(감정 아바타), **Use expression sprites for tracker portraits**(트래커 초상화에 얼굴 표정 스프라이트 사용)). 트래커에서 지정한 장면 초상화도 우선합니다.
 - 채팅 목록과 알림은 원래 아바타를 유지합니다.
 
-각 그림에는 기본값이 켜짐인 **Reference for image generation**(이미지 생성용 참조)도 있습니다. 아바타로만 쓸 그림은 체크를 해제하세요. 그러면 이미지 생성에 전달되지 않습니다. 두 설정은 별개이므로 깔끔한 초상화를 아바타로 쓰고 여러 각도가 담긴 캐릭터 시트를 참조로 쓸 수 있습니다. 변신의 경우 참조로 지정된 첫 번째 그림이 이미지 생성에서 아바타 또는 Character Sheet를 대체합니다.
+각 그림에는 기본값이 켜짐인 **Reference for image generation**(이미지 생성용 참조)도 있습니다. 아바타로만 쓸 그림은 체크를 해제하세요. 그러면 이미지 생성에 전달되지 않습니다. 두 설정은 별개이므로 깔끔한 초상화를 아바타로 쓰고 여러 각도가 담긴 캐릭터 시트를 참조로 쓸 수 있습니다. 변신의 경우 참조로 지정된 첫 번째 그림이 이미지 생성에서 아바타 또는 Character sheet를 대체합니다.
 
 <a id="bring-up-an-item-with-keyword-tags"></a>
 
@@ -108,10 +108,10 @@ Character Tracker가 의상과 모습을 바꾸게 할 수 있습니다. 해당 
 
 ## 옷장 가져오기와 내보내기
 
-**Wardrobe**(옷장) 제목 옆의 **⋯** 메뉴를 여세요.
+**Wardrobe**에서 **Import / Export**(가져오기 / 내보내기)를 클릭해 **Import / Export wardrobe**(옷장 가져오기 / 내보내기)를 여세요.
 
-- **Export JSON**(JSON 내보내기)를 고르면 카드의 의상과 변신을 JSON 파일 하나로 다운로드합니다. **그림 N개와 함께 JSON 내보내기**(N은 그림 수)를 고르면 참조 그림과 아바타 그림도 파일에 들어가 파일이 커집니다.
-- **Import JSON file…**(JSON 파일 가져오기…)를 고르면 Marinara 옷장 내보내기 파일, Slurp 옷장, 캐릭터 카드 JSON, 의상 목록에서 항목을 불러옵니다. **Paste JSON…**(JSON 붙여넣기…)를 고르면 같은 텍스트를 클립보드에서 가져옵니다. 어느 쪽이든 **Wardrobe**(옷장) 섹션 안에서 바로 목록이 열립니다. 원하는 항목에 체크하고 추가하세요.
+- **Export JSON**(JSON 내보내기)은 카드의 의상과 변신을 JSON 파일 하나로 다운로드합니다. **Include N pictures**(그림 N개 포함)를 체크하면 참조 그림과 아바타 그림도 파일에 들어가 크기가 커집니다. N은 그림 수입니다.
+- **Import JSON**(JSON 가져오기)은 Marinara 옷장 내보내기 파일, Slurp 옷장, 캐릭터 카드 JSON 또는 의상 목록에서 항목을 불러옵니다. 상자에 파일을 놓거나 JSON을 붙여넣은 다음 **Preview items**(항목 미리보기)를 클릭하세요. 원하는 항목을 체크하고 **Import N items**(항목 N개 가져오기)를 클릭하세요. 기존 항목 뒤에 추가하는 대신 교체하려면 **Replace current wardrobe**(현재 옷장 교체)를 켜세요.
 
 100개 한도를 넘는 항목은 제외됩니다. 가져온 항목을 유지하려면 **Save**를 클릭하세요.
 
@@ -123,12 +123,12 @@ Character Tracker가 의상과 모습을 바꾸게 할 수 있습니다. 해당 
 
 무언가를 착용한 채팅에서는 채팅 기록 뒤의 짧은 `<current_wardrobe>` 문구로 프롬프트가 끝납니다. 캐릭터와 페르소나가 착용 중인 변신과 의상을 각각 짧은 한 줄로 전달합니다. 설명을 쓰거나, 없으면 서술문의 앞부분을 쓰며(예: `Raven has taken the "Possessed" form: white hair, red glowing eyes, horns, dark aura.`), 모습은 캐릭터의 외모를 바꾸고 의상은 그 안의 옷차림을 대체한다고 알립니다. 전체 모습은 Appearance에 남습니다. 키워드 태그로 제시된 항목이 그 뒤에 붙습니다. 아무것도 착용하지 않고 일치하는 키워드도 없는 채팅에는 이 문구가 없습니다.
 
-Roleplay에서 문구를 다른 곳에 넣으려면 [프리셋](../prompts/presets.md)에 **Current Wardrobe**(현재 옷장) 마커를 추가하고 원하는 곳으로 드래그하세요. 문구를 제외하려면 마커를 숨기세요. 프리셋에서 `{{outfit}}`과 `{{personaOutfit}}`으로 의상을 따로 배치할 수도 있습니다. 아무것도 착용하지 않으면 빈 값입니다. Appearance에 이미 의상이 포함되므로 대부분의 프리셋에는 둘 다 필요하지 않습니다.
+Roleplay에서 문구를 다른 곳에 넣으려면 [프리셋](../prompts/presets.md)에 **Current wardrobe**(현재 옷장) 마커를 추가하고 원하는 곳으로 드래그하세요. 문구를 제외하려면 마커를 숨기세요. 프리셋에서 `{{outfit}}`과 `{{personaOutfit}}`으로 의상을 따로 배치할 수도 있습니다. 아무것도 착용하지 않으면 빈 값입니다. Appearance에 이미 의상이 포함되므로 대부분의 프리셋에는 둘 다 필요하지 않습니다.
 
 ### 이미지 프롬프트
 
-- 카드가 **Image tags**를 사용하면 의상의 체크된 태그가 그 뒤에 붙습니다. 체크된 태그가 없으면 대신 서술문이 추가됩니다. 의상의 **Negative tags**는 카드의 네거티브 태그에 추가됩니다.
-- 변신의 체크된 태그와 네거티브 태그는 카드의 태그를 대체합니다. 없으면 이미지 프롬프트는 변신의 서술문을 사용하며 카드의 태그는 사용하지 않습니다. 서술문도 체크된 태그도 없는 변신은 카드의 태그를 유지합니다.
+- 카드가 **Image tags**를 사용하면 의상에서 체크된 태그가 그 뒤에 붙습니다. 체크된 태그가 없으면 서술문을 대신 추가합니다. **Negative tags**는 카드의 네거티브 태그에 추가됩니다.
+- 변신에서 체크된 태그와 네거티브 태그는 카드의 태그를 대체합니다. 태그가 없으면 이미지 프롬프트는 카드의 태그 대신 변신의 서술문을 사용합니다. 서술문도 체크된 태그도 없는 변신은 카드의 태그를 유지합니다.
 - Character Tracker의 의상 문구를 포함해 장면에서 묘사한 내용이 여전히 옷장보다 우선합니다.
 
 ### 스프라이트
@@ -148,21 +148,21 @@ Roleplay에서 문구를 다른 곳에 넣으려면 [프리셋](../prompts/prese
 
 ### 참조 그림
 
-**Send avatar references**(아바타 참조 전송)을 켜면 Illustrator, 셀카, 클립(아바타에서 시작하는 클립 제외)가 아바타나 캐릭터 시트 다음에 착용 중인 의상의 참조 그림을 보냅니다. 착용 중인 변신이라면 아바타나 캐릭터 시트 대신 변신의 첫 참조 그림을 보냅니다. **Reference for image generation**이 꺼진 그림은 보내지 않습니다.
+**Send avatar references**(아바타 참조 전송)를 켜면 Illustrator, 셀카, 클립(아바타에서 시작하는 클립 제외)은 착용한 의상의 참조 그림을 아바타 또는 Character sheet 뒤에 보내며, 적용한 변신의 첫 참조 그림은 아바타나 Character sheet 대신 보냅니다. **Reference for image generation**이 꺼진 그림은 보내지 않습니다.
 
 - Illustrator에서는 **Reference pictures go to**(참조 이미지 전송 대상)를 따르므로 프롬프트 작성 모델도 그림을 볼 수 있습니다. [Illustrator](../media/illustrator-agent.md)를 참고하세요. 셀카는 아바타처럼 항상 이미지 모델에 보냅니다.
 - 각 캐릭터의 자체 그림이 먼저 들어가고, 남은 자리에 의상 그림을 채웁니다.
-- Stability AI처럼 첫 참조로 그림을 시작하는 이미지 서비스에는 변신의 첫 참조 그림만 전달됩니다.
+- Arli AI처럼 첫 참조로 그림을 시작하는 이미지 서비스에는 변신의 첫 참조 그림만 전달됩니다.
 - 첫 프레임이 아바타인 클립에는 옷장 그림을 보내지 않습니다. 아바타에서 시작하고, 없으면 스프라이트에서 시작합니다.
 - 이미지를 재생성하면 사용하는 연결이 받을 수 있는 범위에서 같은 그림을 다시 보냅니다. 첫 참조로 시작하는 연결에는 변신 그림만 전달됩니다.
 - 내보낸 카드에는 그림도 포함됩니다.
 - NovelAI V5에서 의상 그림 속 옷을 다른 사람이 입고 있다면 그림 아래의 **Only the outfit**(의상만)을 체크하세요. 그러면 NovelAI는 그 사람의 얼굴 대신 옷만 참고합니다. [이미지 제공자](../media/image-providers.md)를 참고하세요.
 
-**Send avatar references**(아바타 참조 전송)이 꺼져 있으면 옷장 그림을 보내지 않습니다. **Use as reference for illustrations**(일러스트 참조로 사용)를 켠 Character Sheet는 일러스트와 셀카에 계속 보냅니다. 단, 참조 그림이 있는 변신을 적용한 동안에는 시트의 모습이 맞지 않으므로 보내지 않습니다.
+**Send avatar references**를 끄면 옷장의 그림은 보내지 않습니다. **Use as reference for illustrations**(일러스트 참조로 사용)를 켠 Character sheet는 일러스트와 셀카에 계속 보냅니다. 단, 참조 그림이 있는 변신을 적용한 동안에는 시트의 모습이 맞지 않으므로 보내지 않습니다.
 
 ## 관련 가이드
 
-- [캐릭터 만들기와 편집](creating-and-editing-characters.md)
+- [캐릭터 만들기와 편집하기](creating-and-editing-characters.md)
 - [페르소나](personas.md)
 - [캐릭터 스프라이트](sprites.md)
 - [채팅 설정](../chats/chat-settings.md)
