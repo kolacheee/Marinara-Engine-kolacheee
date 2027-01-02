@@ -184,12 +184,18 @@ export interface Hd2dBuildState {
   undo: number;
   redo: number;
   sold: number;
-  /** Why the last change was refused: room, door, taken or fixed. */
+  /** New pieces put in since build mode began, paid for at saving. */
+  bought: Array<{ type: string; quality: "plain" | "fine" | "masterwork" }>;
+  /** Why the last change was refused: room, door, taken, fixed, full or furnished. */
   why: string | null;
+  /** The room being worked on: the picked piece's, else the one the party stands in. */
+  room: { key: string; name: string; paint: string | null; floor: string | null; cells: number; wants: string[] } | null;
 }
 export interface Hd2dBuildSave {
   floors: Array<{ f: number; props: Array<Record<string, unknown>> }>;
   sold: Array<{ type: string; w: number; h: number; flair?: string }>;
+  bought: Array<{ type: string; quality: "plain" | "fine" | "masterwork" }>;
+  rooms: Array<{ room: string; cells: number; paint: string | null; floor: string | null }>;
 }
 export interface Hd2dTownApi {
   build: {
@@ -201,6 +207,12 @@ export interface Hd2dTownApi {
     stop(save: boolean): Hd2dBuildSave | null;
     state(): Hd2dBuildState | null;
     pick(x: number, y: number): boolean;
+    buy(type: string, quality?: "plain" | "fine" | "masterwork"): boolean;
+    furnish(): boolean;
+    /** A piece's name as the 3D view labels it. */
+    label(type: string): string;
+    paint(paint: string | null): boolean;
+    floor(floor: string | null): boolean;
   };
   roomsHere(): { key: string; floors: Array<{ f: number; rooms: Hd2dRoomHere[] }> } | null;
   /** `day`: the game's day number, for rest days. */

@@ -21,7 +21,7 @@ import { mergeStill } from './merge-static.js';
 import { worded } from '../dungeon3d/prop-words.js';
 import { buildPiece } from '../dungeon3d/underground/index.js';
 import { styleBedrooms, FLAIR_LABELS } from './room-flair.js';
-import { pieceAt, movePiece, sellPiece, snapshot, restore } from './build-mode.js';
+import { pieceAt, movePiece, sellPiece, snapshot, restore, decorRooms, placeNew, roomWants, roomOf } from './build-mode.js';
 import { planInterior, cellarSteps, kitRoomNames, kitDress, lootPlan, MODERN_KITS, ROOM, PROP } from './interior.js';
 import { buildInterior, makeWalk } from './interior3d.js';
 import { planChurch } from './church.js';
@@ -2796,7 +2796,7 @@ const venueAt = (h) => h.owned || h.empty ? null : venues.get(doorKey(h)) ?? nul
 // keeps out of doors (its carts and stalls on the square, its fields on open ground).
 let company = { rooms: new Map(), pieces: [] }, fieldMap = null, penMap = new Map();   // penMap: the map each pen went on (by its place in the list), the first with room for it   // fieldMap: the map of a large town its fields are on
 /** Build mode: each room of a building the party owns takes the use and name the player chose (building-layout.ts). */
-function nameRooms(pl, layout) { for (const F of pl?.floors || []) for (const r of F.rooms || []) { const ch = layout?.rooms?.[`${F.f}:${r.id}`]; r.label = ch?.name || null; r.use = ch?.use || null; } }
+function nameRooms(pl, layout) { for (const F of pl?.floors || []) for (const r of F.rooms || []) { const ch = layout?.rooms?.[`${F.f}:${r.id}`]; r.label = ch?.name || null; r.use = ch?.use || null; r.paint = ch?.paint || null; r.floor = ch?.floor || null; } }
 const readCompany = (c) => { fieldMap = null; penMap = new Map(); company = { rooms: new Map(c?.rooms || []), pieces: [...(c?.pieces || [])].filter((k) => COMPANY_PIECES[k.split('|')[0]]).slice(0, 16) }; };   // a pen's piece is 'pen|sheep,goat': the pen, then the animals shown in it
 readCompany(opts.company);
 const ROOMS = { storefront: { kind: 'shopfloor', room: 'Shop floor' }, workshop: { kind: 'workshop' }, warehouse: { kind: 'depot' } };
@@ -3557,7 +3557,8 @@ function enterHouse(h, o = {}) {
   { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length && !hand) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
   if (pl && h.owned) nameRooms(pl, company.rooms.get(doorKey(h))?.layout);   // build mode: the rooms' uses and names the player chose
   { const kept = h.owned && !hand ? company.rooms.get(doorKey(h))?.layout?.floors : null;   // build mode: the pieces as the player left them
-    if (pl && kept?.length) restore(pl, kept); else if (pl && h.owned && !hand) styleBedrooms(pl, company.rooms.get(doorKey(h))?.sleepers); }   // members' own rooms, dressed to their taste (room-flair.js)
+    if (pl && kept?.length) restore(pl, kept); else if (pl && h.owned && !hand) styleBedrooms(pl, company.rooms.get(doorKey(h))?.sleepers);
+    if (pl && h.owned) decorRooms(pl); }   // members' own rooms, dressed to their taste (room-flair.js)
   if (pl && opts.kit && !v && !hand) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   if (pl && !hand && XK?.name === 'fallen') lootPlan(pl, [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1));   // a fallen town's rooms are picked over
   // the doors inside: locked ones by what lies behind them, never in the party's own place or a place it lodges; a lock once
@@ -3570,9 +3571,12 @@ function enterHouse(h, o = {}) {
 // ---------- build mode, step 2 (owner 2027-01-02): move, turn and sell the pieces of a building the party owns ----------
 let BM = null;
 const buildTell = () => opts.onBuild?.(BM ? buildState() : null);
-function buildState() { const p = BM?.sel; return { on: !!BM, floor: IN?.W?.f ?? 0, selected: p ? { type: p.type, label: PROP[p.type]?.label || FLAIR_LABELS[p.type] || p.type, w: p.w, h: p.h, flair: p.flair || null } : null, undo: BM?.undo.length ?? 0, redo: BM?.redo.length ?? 0, sold: BM?.sold.length ?? 0, why: BM?.why || null }; }
+function buildState() { const p = BM?.sel; return { on: !!BM, floor: IN?.W?.f ?? 0, selected: p ? { type: p.type, label: PROP[p.type]?.label || FLAIR_LABELS[p.type] || p.type, w: p.w, h: p.h, flair: p.flair || null } : null, undo: BM?.undo.length ?? 0, redo: BM?.redo.length ?? 0, sold: BM?.sold.length ?? 0, bought: (BM?.bought || []).map((b) => ({ ...b })), why: BM?.why || null, room: buildRoomState() }; }
+function buildRoomState() { const r = IN && buildRoom(); return r ? { key: `${IN.W.f ?? 0}:${r.id}`, name: r.label || r.name || ROOM[r.t]?.name || r.t, paint: r.paint || null, floor: r.floor || null, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), wants: roomWants(floorNow(), r) } : null; }
+/** The room being worked on: the picked piece's, else the one the party stands in. */
+function buildRoom() { const F = floorNow(); if (!F) return null; if (BM?.sel) return (F.rooms || []).find((q) => q.id === BM.sel.room) || null; const at = IN.W.lead.pos; return roomOf(F, Math.floor(at.x), Math.floor(IN.I.Di - at.y)); }
 /** The interior drawn again from its plan, the party where it stood, nobody else in it while building. */
-function rebuildInside(people = false) { if (!IN) return; const { h, pl } = IN, f = IN.W.f, at = IN.W.lead.pos.clone();
+function rebuildInside(people = false) { if (!IN) return; const { h, pl } = IN; decorRooms(pl); const f = IN.W.f, at = IN.W.lead.pos.clone();
   for (const C of [...(IN.guests || [])]) dropGuest(IN, C); for (const C of [...(IN.staff || [])]) dropStaff(C); IN.folk?.dispose(); IN.folk = null; IN.W.dispose();
   const dk = doorKey(h), unlocked = DOOR_STATE.get(dk) ?? new Set();
   const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: true, stair: window.STAIR || null, locks: !h.owned, unlocked, night: !S.day });
@@ -3582,8 +3586,10 @@ function rebuildInside(people = false) { if (!IN) return; const { h, pl } = IN, 
 function buildMark() { if (BM?.mark) { BM.mark.parent?.remove(BM.mark); BM.mark.geometry.dispose(); BM.mark = null; } const p = BM?.sel; if (!p || !IN) return;
   const m = new THREE.Mesh(new THREE.BoxGeometry(p.w - .06, .04, p.h - .06), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: .45, depthWrite: false }));
   m.position.set(p.x + p.w / 2, .03, IN.I.Di - p.y - p.h / 2); m.renderOrder = 9; IN.I.scene.add(m); BM.mark = m; }
+const buildRoomsNow = () => IN.pl.floors.flatMap((F) => (F.rooms || []).map((r) => [`${F.f}:${r.id}`, r.paint || null, r.floor || null]));
+const buildRoomsSet = (list) => { for (const [k, paint, floor] of list || []) { const [f, id] = k.split(':').map(Number), r = IN.pl.floors.find((F) => F.f === f)?.rooms?.find((q) => q.id === id); if (r) Object.assign(r, { paint, floor }); } };
 const floorNow = () => IN.pl.floors.find((F) => F.f === (IN.W.f ?? 0));
-function buildDo(fn) { const before = snapshot(IN.pl), why = fn(); if (why) { BM.why = why; buildTell(); return false; } BM.undo.push({ snap: before, sold: BM.sold.length }); BM.redo = []; BM.why = null; rebuildInside(); buildTell(); return true; }
+function buildDo(fn) { const before = snapshot(IN.pl), counts = { sold: BM.sold.length, bought: BM.bought.length, rooms: buildRoomsNow() }, why = fn(); if (why) { BM.why = why; buildTell(); return false; } BM.undo.push({ snap: before, ...counts }); BM.redo = []; BM.why = null; rebuildInside(); buildTell(); return true; }
 function buildClick(x, y) { const F = floorNow(); if (!F) return; const p = pieceAt(F, x, y);
   if (!BM.sel || p === BM.sel) { BM.sel = p && p !== BM.sel ? p : null; BM.why = null; buildMark(); buildTell(); return; }
   if (p && !p.walk && p !== BM.sel && !BM.sel.walk) { BM.sel = p; BM.why = null; buildMark(); buildTell(); return; }   // another piece pressed: that one is picked
@@ -3639,19 +3645,32 @@ const api = {
   /** Build mode in the owned building the party is in: start, turn or sell the picked piece, undo and redo, and stop
    *  (save: what to keep and what was sold; otherwise everything goes back as it was). */
   build: {
-    start() { if (!IN?.h?.owned || BM) return false; BM = { start: snapshot(IN.pl), undo: [], redo: [], sold: [], sel: null, why: null }; rebuildInside(); buildTell(); return true; },
+    start() { if (!IN?.h?.owned || BM) return false; BM = { start: snapshot(IN.pl), startRooms: buildRoomsNow(), undo: [], redo: [], sold: [], bought: [], sel: null, why: null }; rebuildInside(); buildTell(); return true; },
     turn() { const F = BM?.sel && floorNow(); if (!F) return false; const sel = BM.sel; return buildDo(() => movePiece(F, sel, 0, 0, true)); },
-    sell() { const F = BM?.sel && floorNow(); if (!F) return false; const sel = BM.sel; const ok = buildDo(() => { const why = sellPiece(F, sel); if (!why) BM.sold.push({ type: sel.type, w: sel.w, h: sel.h, ...(sel.flair ? { flair: sel.flair } : {}) }); return why; }); if (ok) { BM.sel = null; buildMark(); buildTell(); } return ok; },
-    undo() { const u = BM?.undo.pop(); if (!u) return false; BM.redo.push({ snap: snapshot(IN.pl), sold: BM.sold.slice() }); restore(IN.pl, u.snap); BM.sold = BM.sold.slice(0, u.sold); BM.sel = null; rebuildInside(); buildTell(); return true; },
-    redo() { const r = BM?.redo.pop(); if (!r) return false; BM.undo.push({ snap: snapshot(IN.pl), sold: BM.sold.length }); restore(IN.pl, r.snap); BM.sold = r.sold; BM.sel = null; rebuildInside(); buildTell(); return true; },
-    stop(save) { if (!BM) return null; const out = save ? { floors: snapshot(IN.pl), sold: BM.sold } : null; if (!save) restore(IN.pl, BM.start); BM.mark?.parent?.remove(BM.mark); BM = null; rebuildInside(true); buildTell(); return out; },
+    sell() { const F = BM?.sel && floorNow(); if (!F) return false; const sel = BM.sel; const ok = buildDo(() => { const why = sellPiece(F, sel); if (why) return why; const i = sel.fresh ? BM.bought.findIndex((b) => b.type === sel.type && b.quality === (sel.made || 'plain')) : -1; if (i >= 0) BM.bought.splice(i, 1); else BM.sold.push({ type: sel.type, w: sel.w, h: sel.h, ...(sel.flair ? { flair: sel.flair } : {}) }); return null; }); if (ok) { BM.sel = null; buildMark(); buildTell(); } return ok; },
+    undo() { const u = BM?.undo.pop(); if (!u) return false; BM.redo.push({ snap: snapshot(IN.pl), sold: BM.sold.slice(), bought: BM.bought.slice(), rooms: buildRoomsNow() }); restore(IN.pl, u.snap); BM.sold = BM.sold.slice(0, u.sold); BM.bought = BM.bought.slice(0, u.bought); buildRoomsSet(u.rooms); BM.sel = null; rebuildInside(); buildTell(); return true; },
+    redo() { const r = BM?.redo.pop(); if (!r) return false; BM.undo.push({ snap: snapshot(IN.pl), sold: BM.sold.length, bought: BM.bought.length, rooms: buildRoomsNow() }); restore(IN.pl, r.snap); BM.sold = r.sold; BM.bought = r.bought; buildRoomsSet(r.rooms); BM.sel = null; rebuildInside(); buildTell(); return true; },
+    stop(save) { if (!BM) return null; const was = new Map(BM.startRooms.map(([k, p, f]) => [k, [p, f]]));
+      const out = save ? { floors: snapshot(IN.pl), sold: BM.sold, bought: BM.bought, rooms: IN.pl.floors.flatMap((F) => (F.rooms || []).flatMap((r) => { const k = `${F.f}:${r.id}`, [p, f] = was.get(k) || [null, null]; return (r.paint || null) !== p || (r.floor || null) !== f ? [{ room: k, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), paint: r.paint || null, floor: r.floor || null }] : []; })) } : null;
+      if (!save) { restore(IN.pl, BM.start); buildRoomsSet(BM.startRooms); } BM.mark?.parent?.remove(BM.mark); BM = null; rebuildInside(true); buildTell(); return out; },
+    /** Buys a piece (plain, fine or masterwork) into the room being worked on, where it first fits; it's paid for at saving. */
+    buy(type, quality = 'plain') { const F = BM && floorNow(), r = F && buildRoom(); if (!r) return false; let made = null;
+      const ok = buildDo(() => { const got = placeNew(F, r, type, { fresh: 1, ...(quality !== 'plain' ? { made: quality } : {}) }); if (got.why) return got.why; made = got.piece; BM.bought.push({ type, quality }); return null; });
+      if (ok && made) { BM.sel = made; buildMark(); buildTell(); } return ok; },
+    /** Buys what the room being worked on still needs for its use, plain, each where it first fits. */
+    furnish() { const F = BM && floorNow(), r = F && buildRoom(); if (!r) return false; const wants = roomWants(F, r); if (!wants.length) { BM.why = 'furnished'; buildTell(); return false; }
+      return buildDo(() => { let any = false; for (const type of wants) { const got = placeNew(F, r, type, { fresh: 1 }); if (!got.why) { BM.bought.push({ type, quality: 'plain' }); any = true; } } return any ? null : 'full'; }); },
+    /** The room's wall paint and floor (null takes it away); paid for at saving. */
+    paint(paint) { const r = BM && buildRoom(); if (!r) return false; return buildDo(() => { r.paint = paint || null; return null; }); },
+    floor(floor) { const r = BM && buildRoom(); if (!r) return false; return buildDo(() => { r.floor = floor || null; return null; }); },
+    label: (type) => PROP[type]?.label || FLAIR_LABELS[type] || type,
     /** A press on a floor cell, as a click does it (for tests and the dev chat). */
     pick(x, y) { if (!BM) return false; buildClick(x, y); return true; },
     state: () => (BM ? buildState() : null),
   },
   /** The rooms of the owned building the party is in, floor by floor, for the Rooms list; null anywhere else. */
   roomsHere() { if (!IN?.h?.owned || !IN.pl) return null; const names = IN.pl.roomNames || {};
-    return { key: doorKey(IN.h), floors: IN.pl.floors.map((F) => ({ f: F.f, rooms: (F.rooms || []).filter((r) => r.t !== 'passage' && r.t !== 'lobby' && r.t !== 'yard').map((r) => ({ key: `${F.f}:${r.id}`, kind: r.t, name: String(names[r.t] || ROOM[r.t]?.name || r.name || r.t), label: r.label || null, use: r.use || null, pieces: (F.props || []).filter((q) => q.room === r.id).map((q) => q.type) })) })) }; },
+    return { key: doorKey(IN.h), floors: IN.pl.floors.map((F) => ({ f: F.f, rooms: (F.rooms || []).filter((r) => r.t !== 'passage' && r.t !== 'lobby' && r.t !== 'yard').map((r) => ({ key: `${F.f}:${r.id}`, kind: r.t, name: String(names[r.t] || ROOM[r.t]?.name || r.name || r.t), label: r.label || null, use: r.use || null, pieces: (F.props || []).filter((q) => q.room === r.id && !/^room(?:paint|floor)$/.test(q.type)).map((q) => q.type) })) })) }; },
   setCompany(c) { readCompany(c); if (IN?.h?.owned && IN.pl) nameRooms(IN.pl, company.rooms.get(doorKey(IN.h))?.layout); for (const W of new Set([world, ...worlds.values()])) if (W?.root) { dressVenues(W); dressCompany(W); } },
   /** The pieces a maker put down, drawn anew. */
   setPieces(list) { pieces = [...(list || [])]; const draw = () => { for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressPieces(W); }; draw(); void readPieces().then((more) => { if (more && !disposed) draw(); }); },

@@ -153,6 +153,13 @@ import {
   BUILDING_PIECES_MOST,
   BUILDING_SOLD_MOST,
   BUILDING_FLAIR_SOLD_MORALE,
+  BUILDING_PIECE_QUALITIES,
+  BUILDING_PIECE_QUALITY_SPECS,
+  BUILDING_PAINT_DAYS_PER_CELL,
+  BUILDING_FLOOR_DAYS_PER_CELL,
+  buildingCataloguePiece,
+  buildingPiecePrice,
+  type BuildingLayout,
   BUILDING_ROOM_USES,
   BUILDING_ROOM_KEY,
   BUILDING_ROOM_NAME_MOST,
@@ -276,6 +283,21 @@ export const companyActionSchema = z.discriminatedUnion("action", [
           }),
         )
         .max(BUILDING_SOLD_MOST),
+      bought: z
+        .array(z.object({ type: z.string().max(40), quality: z.enum(BUILDING_PIECE_QUALITIES) }))
+        .max(BUILDING_SOLD_MOST)
+        .optional(),
+      rooms: z
+        .array(
+          z.object({
+            room: z.string().regex(BUILDING_ROOM_KEY),
+            cells: z.number().int().min(1).max(400),
+            paint: z.string().max(20).nullable().optional(),
+            floor: z.string().max(20).nullable().optional(),
+          }),
+        )
+        .max(64)
+        .optional(),
     })
     .strict(),
   z
@@ -1062,6 +1084,17 @@ export function createGameCompany(db: DB) {
               drink: companyDrinkLaw(place.world ? worldKitWordsFamily(place.world.kit) : undefined),
               licence: Math.round(COMPANY_LICENCE_DAYS * money.everyday),
             },
+            // build mode: a day's food here (furniture, paint and floors are priced from it) and the best woodworker
+            // posted here (fine pieces need 4, masterwork 7)
+            furnish: {
+              dayFood: money.everyday,
+              woodworking: Math.max(
+                0,
+                ...gameReservesFromMetadata(meta)
+                  .filter((r) => r.post.kind === "place" && r.post.placeId === place.id)
+                  .map((r) => gameLifeSkillLevel(gameLifeSkillsOf(gameLifeSkillBook(meta), r.name).woodworking)),
+              ),
+            },
           }
         : {}),
       // each bathhouse's bath rooms: what each costs and why it can't be built yet, and what the store holds for them
@@ -1707,7 +1740,32 @@ export function createGameCompany(db: DB) {
               const after = floors.reduce((n, floor) => n + floor.props.length, 0);
               const sold = before === undefined ? action.sold : action.sold.slice(0, Math.max(0, before - after));
               const refund = sold.reduce((n, p) => n + buildingPieceRefund(p.type, p.w, p.h, money.everyday), 0);
-              building.layout = { ...(building.layout ?? {}), floors };
+              // step 3: new pieces (fine and masterwork need a woodworker that good posted here), paint and floors
+              const wood = Math.max(
+                0,
+                ...reserves
+                  .filter((r) => r.post.kind === "place" && r.post.placeId === place.id)
+                  .map((r) => gameLifeSkillLevel(gameLifeSkillsOf(gameLifeSkillBook(meta), r.name).woodworking)),
+              );
+              let cost = 0;
+              for (const b of action.bought ?? []) {
+                const piece = buildingCataloguePiece(b.type);
+                if (!piece) throw refused("unknown-piece");
+                if (wood < BUILDING_PIECE_QUALITY_SPECS[b.quality].woodworking) throw refused("needs-woodworker");
+                cost += buildingPiecePrice(piece.type, piece.w, piece.h, b.quality, money.everyday);
+              }
+              let layout: BuildingLayout = { ...(building.layout ?? {}), floors };
+              for (const r of action.rooms ?? []) {
+                const was = layout.rooms?.[r.room];
+                // ponytail: the room's size comes from the client's plan (the server has no plan); capped at 400 cells
+                if (r.paint !== undefined && r.paint !== (was?.paint ?? null))
+                  cost += r.paint ? Math.ceil(r.cells * BUILDING_PAINT_DAYS_PER_CELL * money.everyday) : 0;
+                if (r.floor !== undefined && r.floor !== (was?.floor ?? null))
+                  cost += r.floor ? Math.ceil(r.cells * BUILDING_FLOOR_DAYS_PER_CELL * money.everyday) : 0;
+                layout = buildingLayoutWith(layout, r.room, { paint: r.paint, floor: r.floor });
+              }
+              if (cost) pay(cost);
+              building.layout = layout;
               if (refund) companyStash(company, place.id).money += refund;
               for (const p of sold) {
                 if (!p.flair) continue;
@@ -1715,7 +1773,12 @@ export function createGameCompany(db: DB) {
                 const m = r && company.members[r.id];
                 if (m) m.morale = Math.max(0, (m.morale ?? 50) - BUILDING_FLAIR_SOLD_MORALE);
               }
-              line = sold.length
+              const bought = action.bought?.length ?? 0;
+              line = bought
+                ? `Furnished ${building.tradeName || companyThe(building.words)} in ${place.name}: ${bought} new piece${bought === 1 ? "" : "s"} for ${worldHomeSaid(cost, money.family)}${sold.length ? `, ${sold.length} sold` : ""}.`
+                : cost
+                  ? `Redecorated ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(cost, money.family)}.`
+                  : sold.length
                 ? `Rearranged ${building.tradeName || companyThe(building.words)} in ${place.name} and sold ${sold.length} piece${sold.length === 1 ? "" : "s"} of furniture for ${worldHomeSaid(refund, money.family)}, kept in the store there.`
                 : `Rearranged the furniture at ${building.tradeName || companyThe(building.words)} in ${place.name}.`;
             } else if (action.action === "bathsize") {
