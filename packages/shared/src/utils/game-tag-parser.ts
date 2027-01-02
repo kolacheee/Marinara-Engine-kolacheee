@@ -1102,13 +1102,19 @@ export function toldSpaceWeather(content: string): "ion_storm" | "solar_flare" |
     [/\bradiation (?:belt|storm|surge|wash|spike)s?\b/g, "radiation"],
     [/\bgravitational lens(?:ing)?\b|\bgravity lens(?:ing)?\b/g, "gravity_lensing"],
   ];
+  const passing =
+    /\b(?:passe[sd]|behind (?:you|them|us)|fades?|faded|clear(?:s|ed) (?:of|out)|is over|has ended|no more|left the|spent itself|spends itself|blew over|blown over|died down|dies down|dying down|ended|broke up|breaks up|eased off|eases off|subsided|subsides|gone quiet)\b/;
   let best: { at: number; kind: (typeof kinds)[number][1] } | null = null;
   for (const [pattern, kind] of kinds)
     for (const hit of text.matchAll(pattern)) {
       const around = text.slice(Math.max(0, hit.index - 60), hit.index + hit[0].length + 60);
-      if (/\b(?:passe[sd]|behind (?:you|them|us)|fades?|faded|clear(?:s|ed) (?:of|out)|is over|has ended|no more|left the)\b/.test(around)) continue;
+      if (passing.test(around)) continue;
       if (!best || hit.index > best.at) best = { at: hit.index, kind };
     }
+  // told and then told over ("an ion storm rolls through... that storm spent itself while we slept"): no new storm
+  // (space recheck 2027-01-02)
+  if (best && new RegExp(`\\b(?:storm|squall|flare|surge|shower|it)\\b[^.!?]{0,40}${passing.source}`).test(text.slice(best.at + 8)))
+    return null;
   return best?.kind ?? null;
 }
 

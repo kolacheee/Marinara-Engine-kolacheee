@@ -441,6 +441,15 @@ export async function injectGameGmPromptRuntime(args: {
       }
       if (snap.time || snap.date) gameTime = [snap.date, snap.time].filter(Boolean).join(", ");
     }
+    // In a world's game the weather is read again for now: a storm kept from the last reply had run out during a rest,
+    // and the Game Master, told it was still on, retold it and so kept it going (space recheck 2027-01-02).
+    if (args.db && args.chatMetadata.gameWorld && (args.chatMetadata.gameWeather as { type?: unknown } | undefined)?.type) {
+      const fresh = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, {
+        location: (snap as { location?: string } | null)?.location ?? "",
+      });
+      const note = fresh.note?.trim() ?? "";
+      weatherContext = `${note.includes("not a rule") ? "Weather at the moment" : "Current weather"}: ${fresh.type.replace(/_/g, " ")}, ${fresh.temperature}°C${note ? `\n${note}` : ""}`;
+    }
   } catch {
     /* ignore */
   }
