@@ -104,15 +104,15 @@ export function GameShipFight({
 
   return (
     <Frame title={t("game.shipFight.title")}>
-      <p className="gm-muted">{t("game.shipFight.round", { round: fight.round })}</p>
-      <div className="gm-proprow" style={{ flexWrap: "wrap", alignItems: "stretch" }}>
+      <p className="text-sm opacity-70">{t("game.shipFight.round", { round: fight.round })}</p>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         <ShipCard ship={party} line={fight.line as ShipLine} />
         {foes.map((ship) => (
           <ShipCard key={ship.id} ship={ship} line={fight.line as ShipLine} target={ship.id === aimAt?.id} />
         ))}
       </div>
       {outcome ? (
-        <div role="status">
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3">
           <p>
             <strong>
               {t(`game.shipFight.outcome.${outcome.kind.replaceAll("-", "_")}`, { boarders: outcome.boarders ?? 0 })}
@@ -120,7 +120,7 @@ export function GameShipFight({
           </p>
           <button
             type="button"
-            className="gm-button"
+            className="rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-[var(--primary-foreground)] disabled:opacity-50"
             disabled={busy}
             onClick={() => {
               change.mutate({ action: "close" }, { onSettled: () => onDone(deck) });
@@ -130,13 +130,14 @@ export function GameShipFight({
           </button>
         </div>
       ) : (
-        <>
-          <fieldset className="gm-propcard">
-            <legend>{t("game.shipFight.stations")}</legend>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <fieldset className="rounded-xl border border-[var(--border)] p-3 flex flex-col gap-2">
+            <legend className="px-1 text-sm font-semibold">{t("game.shipFight.stations")}</legend>
             {STATIONS.map((station) => (
-              <label key={station} className="gm-proprow">
+              <label key={station} className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 text-sm">
                 <span>{t(`game.shipFight.station.${station}`)}</span>
                 <select
+                  className="min-w-0 w-full rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-1 text-sm"
                   value={posts[station]}
                   disabled={busy}
                   onChange={(event) => setPosts((held) => ({ ...held, [station]: event.target.value }))}
@@ -151,12 +152,17 @@ export function GameShipFight({
               </label>
             ))}
           </fieldset>
-          <fieldset className="gm-propcard">
-            <legend>{t("game.shipFight.orders")}</legend>
+          <fieldset className="rounded-xl border border-[var(--border)] p-3 flex flex-col gap-2">
+            <legend className="px-1 text-sm font-semibold">{t("game.shipFight.orders")}</legend>
             {live.length > 1 ? (
-              <label className="gm-proprow">
+              <label className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 text-sm">
                 <span>{t("game.shipFight.target")}</span>
-                <select value={aimAt?.id ?? ""} disabled={busy} onChange={(event) => setTarget(event.target.value)}>
+                <select
+                  className="min-w-0 w-full rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-1 text-sm"
+                  value={aimAt?.id ?? ""}
+                  disabled={busy}
+                  onChange={(event) => setTarget(event.target.value)}
+                >
                   {live.map((ship) => (
                     <option key={ship.id} value={ship.id}>
                       {ship.name}
@@ -190,17 +196,28 @@ export function GameShipFight({
               prefix="command"
               busy={busy}
             />
-            <p className="gm-muted">{t(`game.shipFight.hint.${command}`)}</p>
+            <p className="text-xs opacity-70">{t(`game.shipFight.hint.${command}`)}</p>
           </fieldset>
-          {change.error ? <p role="alert">{change.error.message || t("game.shipFight.failed")}</p> : null}
-          <button type="button" className="gm-button" disabled={busy} onClick={fightRound}>
-            {t("game.shipFight.fightRound")}
-          </button>
-        </>
+          {change.error ? (
+            <p role="alert" className="md:col-span-2">
+              {change.error.message || t("game.shipFight.failed")}
+            </p>
+          ) : null}
+          <div className="md:col-span-2 flex justify-end">
+            <button
+              type="button"
+              className="rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-[var(--primary-foreground)] disabled:opacity-50"
+              disabled={busy}
+              onClick={fightRound}
+            >
+              {t("game.shipFight.fightRound")}
+            </button>
+          </div>
+        </div>
       )}
       <ol
         ref={logRef}
-        className="gm-muted"
+        className="rounded-xl border border-[var(--border)] p-3 text-sm opacity-80"
         aria-label={t("game.shipFight.log")}
         style={{ maxHeight: "12rem", overflowY: "auto" }}
       >
@@ -219,9 +236,9 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="gm-prop max-h-full w-full max-w-3xl overflow-y-auto rounded-2xl bg-[var(--background)] p-4 shadow-2xl ring-1 ring-[var(--border)]"
+        className="flex max-h-full w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-2xl bg-[var(--background)] p-4 shadow-2xl ring-1 ring-[var(--border)]"
       >
-        <h2>{title}</h2>
+        <h2 className="text-lg font-semibold">{title}</h2>
         {children}
       </section>
     </div>
@@ -232,19 +249,19 @@ function ShipCard({ ship, line, target }: { ship: ShipFightShipView; line: ShipL
   const { t } = useTranslation();
   return (
     <div
-      className="gm-propcard"
-      style={{ minWidth: "12rem", outline: target ? "2px solid var(--primary)" : undefined }}
+      className={`rounded-xl border border-[var(--border)] p-3 flex flex-col gap-1 text-sm ${ship.out ? "opacity-60" : ""}`}
+      style={{ outline: target ? "2px solid var(--primary)" : undefined }}
     >
-      <h3>{ship.name}</h3>
-      <p className="gm-muted">
+      <h3 className="font-semibold">{ship.name}</h3>
+      <p className="opacity-70">
         {ship.side === "party"
-          ? t("game.shipFight.yours", { hull: ship.label })
-          : t("game.shipFight.theirs", { hull: ship.label })}
+          ? t("game.shipFight.yours", { hull: ship.label.toLowerCase() })
+          : t("game.shipFight.theirs", { hull: ship.label.toLowerCase() })}
       </p>
       <label>
         {t("game.ships.hull")}{" "}
-        <meter min={0} max={ship.max} low={ship.max * 0.3} high={ship.max * 0.6} value={ship.hull} /> {ship.hull}/
-        {ship.max}
+        <meter min={0} max={ship.max} low={ship.max * 0.3} high={ship.max * 0.6} optimum={ship.max} value={ship.hull} />{" "}
+        {`${ship.hull}/${ship.max}`}
       </label>
       {ship.side === "foe" ? <p>{t(`game.shipFight.range.${ship.range}`)}</p> : null}
       {ship.down.length ? (
@@ -280,9 +297,14 @@ function Choice<T extends string>({
 }) {
   const { t } = useTranslation();
   return (
-    <label className="gm-proprow">
+    <label className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 text-sm">
       <span>{label}</span>
-      <select value={value} disabled={busy} onChange={(event) => set(event.target.value as T)}>
+      <select
+        className="min-w-0 w-full rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-1 text-sm"
+        value={value}
+        disabled={busy}
+        onChange={(event) => set(event.target.value as T)}
+      >
         {options.map((one) => (
           <option key={one} value={one}>
             {t(`game.shipFight.${prefix}.${one}`)}

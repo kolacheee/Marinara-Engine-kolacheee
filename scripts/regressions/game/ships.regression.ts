@@ -222,7 +222,7 @@ assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[ves
   const foes = shipFoesFromTag(tagged);
   assert.deepEqual(
     foes.map((foe) => foe.name),
-    ["pirate brig Black Gull", "cutters 1", "cutters 2", "strange hulk"],
+    ["Pirate brig Black Gull", "Cutter 1", "Cutter 2", "Strange hulk"],
   );
   assert.equal(shipsFromVesselsTag("2 corvettes", "space")[0]!.hull.label, "Cutter");
 

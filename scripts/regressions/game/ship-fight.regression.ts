@@ -54,7 +54,7 @@ try {
   };
   assert.deepEqual(
     started.fight.ships.map((ship) => ship.name),
-    ["Gull", "pirate sloop Black Gull"],
+    ["Gull", "Pirate sloop Black Gull"],
   );
   assert.equal(await gameFightOn(db, chatId, await meta(chatId)), true, "rests and trade wait for the ship fight");
 

@@ -532,6 +532,15 @@ export function shipsFromVesselsTag(body: string, line: ShipLine): ShipTagEntry[
     });
 }
 
+/** A tag entry's ship as the fight names it: capitalised, one of several numbered in the singular ("Pirate sloop 2"). */
+function shipTagName(entry: ShipTagEntry, n: number): string {
+  const one =
+    entry.count > 1
+      ? `${entry.label.replace(/\b(\w+?)s\b(?!.*\b\w+s\b)/, (_, word: string) => word)} ${n + 1}`
+      : entry.label;
+  return one.charAt(0).toUpperCase() + one.slice(1);
+}
+
 /** Foe ships for a [vessels: ...] tag's entries, numbered where there are several of one. */
 export function shipFoesFromTag(entries: readonly ShipTagEntry[]): ShipFighter[] {
   const out: ShipFighter[] = [];
@@ -540,14 +549,7 @@ export function shipFoesFromTag(entries: readonly ShipTagEntry[]): ShipFighter[]
     const roles = SHIP_ROLES[entry.hull.line];
     const role = Object.values(roles).find((one) => new RegExp(`\\b${one}`, "i").test(entry.label));
     for (let n = 0; n < entry.count; n += 1)
-      out.push(
-        shipFoeFighter(
-          entry.hull,
-          `foe-ship-${out.length + 1}`,
-          entry.count > 1 ? `${entry.label} ${n + 1}` : entry.label,
-          role,
-        ),
-      );
+      out.push(shipFoeFighter(entry.hull, `foe-ship-${out.length + 1}`, shipTagName(entry, n), role));
   }
   return out.slice(0, 6);
 }
