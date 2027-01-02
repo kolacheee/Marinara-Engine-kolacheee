@@ -328,6 +328,7 @@ export function GameSetupWorldChooser({
       places: WorldBriefPlace[];
       events: WorldBriefEvent[];
       groups: WorldBriefGroup[];
+      loners?: WorldCanonMore["loners"];
       peoples: WorldBriefPeople[];
       folk: WorldBriefFolk[];
       faiths: WorldBriefFaith[];
@@ -349,6 +350,7 @@ export function GameSetupWorldChooser({
         into.canonEvents = value.events;
         into.canonMore = {
           groups: value.groups,
+          ...(value.loners?.length ? { loners: value.loners } : {}),
           peoples: value.peoples,
           folk: value.folk,
           faiths: value.faiths,

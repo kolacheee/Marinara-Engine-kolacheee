@@ -34,6 +34,7 @@ import {
   worldElementSet,
   worldAnimalFigure,
   worldAddedPersonNamed,
+  worldToldPersonNamed,
   worldPlainAnimal,
   worldAnimalPeople,
   worldColorsWorn,
@@ -6928,8 +6929,8 @@ function GameSurfaceComponent({
     }
 
     if (!hostedRoom && result.timeOfDay) {
-      // The turn's own time is on the clock already: the label never starts another day.
-      _advanceTime.mutate({ chatId: activeChatId, action: result.timeOfDay, afterTurn: true });
+      // The reply's turn may have put its own minutes on the clock already: the server does not count them twice.
+      _advanceTime.mutate({ chatId: activeChatId, action: result.timeOfDay, afterMessageId: msg.id });
     }
     if (!hostedRoom && result.reputationChanges?.length) {
       // The GM's own [reputation:] tags speak for the people they name this turn; the Scene Analyzer only fills in
@@ -10328,6 +10329,26 @@ function GameSurfaceComponent({
   const animals = useMemo(() => (gameWorld ? worldAnimalPeople(gameWorld) : undefined), [gameWorld]);
   /** What is known of somebody's looks, for their figure. */
   const looksOf = (name: string): FigureLook => withAnimal(looksKnown(name), name, animals);
+  const loreResidents = useMemo(
+    () =>
+      gameWorld
+        ? [
+            ...new Set(
+              [
+                ...gameWorld.brief.groups.flatMap((group) => [group.leader, ...(group.members ?? [])]),
+                // (and the setting's loners, in no group)
+                ...(gameWorld.brief.loners ?? []).map((loner) => loner.name),
+              ].flatMap((one) => (one?.trim() ? [one.trim()] : [])),
+            ),
+          ].flatMap((name) => {
+            const person = worldToldPersonNamed(gameWorld, name);
+            return person && !gameWorld.edits?.addedPeople?.some((each) => each.name.trim() === name)
+              ? [{ id: person.id, name, lore: true as const, ...(person.at ? { at: person.at } : {}) }]
+              : [];
+          })
+        : [],
+    [gameWorld],
+  );
   const looksKnown = (name: string): FigureLook => {
     // whoever was "Merriweather's minder" until he said "Name's Duro" is one man under both names
     const names = namesOf(name);
@@ -10355,6 +10376,13 @@ function GameSurfaceComponent({
         name,
         npc?.description,
       )!;
+    }
+    // somebody the setting's lore describes (a realm's queen, a church's pastor, a tavern's owner) looks as it describes them
+    // (the owner, 2027-01-02)
+    const lore = gameWorld && !npc?.imageAppearance ? worldToldPersonNamed(gameWorld, names[0]!) : undefined;
+    if (lore?.look) {
+      const words = `a ${lore.sex ? worldSexSaid(lore.sex, lore.years) : "person"}, ${lore.years ? `${lore.years} years old, ` : ""}${lore.look}`;
+      return inColors({ ...told(figureLook(words, femOfWords(lore.sex))), folk: true }, name, npc?.description)!;
     }
     const known = figureLook(npc?.imageAppearance || npc?.description, femOfWords(npc?.gender, npc?.pronouns));
     const as = names[0] === name ? {} : { as: names[0] };
@@ -17246,10 +17274,18 @@ function GameSurfaceComponent({
                               people={peopleInTown
                                 .map((name) => ({ name, about: looksOf(name) }))
                                 .filter(({ about }) => !about.none)}
-                              residents={(gameWorld?.edits?.addedPeople ?? []).flatMap(({ id, at, name }) => {
+                              residents={[
+                                ...(gameWorld?.edits?.addedPeople ?? []),
+                                // the people the setting's lore names (a church's pastor, a tavern's owner) are in their
+                                // house too, looking as the lore describes them (the owner, 2027-01-02)
+                                ...loreResidents,
+                              ].flatMap((each) => {
+                                const { id, at, name } = each;
                                 const about = looksOf(name);
+                                // (the lore's people keep the day the lore gives them)
+                                const lore = "lore" in each ? each.lore : undefined;
                                 return !about.none && !(JSON.parse(partyNames) as string[]).includes(name)
-                                  ? [{ id, at, name, about }]
+                                  ? [{ id, at, name, about, ...(lore ? { lore } : {}) }]
                                   : [];
                               })}
                               time={view.time}

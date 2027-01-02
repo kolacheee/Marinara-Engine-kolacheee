@@ -459,7 +459,7 @@ export function dressed(kit, L, make, me) {
   // a hood of no told colour belongs to what is worn below it
   if (hat === "hood" && !hex(L.hatColor)) col.accent = col.top;
   if (hat && hex(L.hatColor))
-    col[/^(fedora|flatcap)$/.test(hat) ? "trim" : hat === "douli" ? "wood" : "accent"] = L.hatColor;
+    col[/^(fedora|flatcap)$/.test(hat) ? "trim" : hat === "douli" ? "wood" : /^(crown|circlet)$/.test(hat) ? "horn" : "accent"] = L.hatColor;
   if (hex(L.skin)) col.skin = L.skin;
   if (hex(L.eyes)) {
     face.iris = L.eyes;

@@ -91,11 +91,11 @@ export interface WorldInterior {
 const USE_WORDS: ReadonlyArray<readonly [WorldInteriorUse, RegExp]> = [
   [
     "tavern",
-    /\b(inns?|innkeepers?|taverns?|alehouses?|(?:brew|gastro)?pubs?|bars?|barkeeps?|bartenders?|saloons?|speakeasy|speakeasies|cantinas?|teahouses?|tea ?houses?|wine ?shops?|izakayas?|caf[eé]s?|coffee ?houses?|coffee ?shops?|diners?|restaurants?|canteens?|mess ?halls?|hostels?|hotels?|motels?|brewers?|brewery|breweries|cooks?|noodle|dumpling|baristas?|boarding ?houses?|clubs?|nightclubs?|capsule)\b/i,
+    /\b(inns?|innkeepers?|taverns?|alehouses?|(?:brew|gastro)?pubs?|public ?houses?|publicans?|ale ?houses?|bars?|barkeeps?|bartenders?|saloons?|speakeasy|speakeasies|cantinas?|teahouses?|tea ?houses?|wine ?shops?|izakayas?|caf[eé]s?|coffee ?houses?|coffee ?shops?|diners?|restaurants?|canteens?|mess ?halls?|hostels?|hotels?|motels?|brewers?|brewery|breweries|cooks?|noodle|dumpling|baristas?|boarding ?houses?|clubs?|nightclubs?|capsule)\b/i,
   ],
   [
     "worship",
-    /\b(temples?|shrines?|churche?s?|chapels?|cathedrals?|abbey|abbeys|monaster(?:y|ies)|mosques?|synagogues?|pagodas?|sanctuar(?:y|ies)|oracles?|priests?|priestess(?:es)?|monks?|nuns?|clerics?|shamans?|chaplains?|imams?|rabbis?|faith|holy|sacred|daoist|taoist|buddhist)\b/i,
+    /\b(temples?|shrines?|churche?s?|chapels?|cathedrals?|abbey|abbeys|monaster(?:y|ies)|mosques?|synagogues?|pagodas?|sanctuar(?:y|ies)|oracles?|priests?|priestess(?:es)?|monks?|nuns?|clerics?|shamans?|chaplains?|imams?|rabbis?|pastors?|preachers?|vicars?|parsons?|godis?|parish(?:es)?|faith|holy|sacred|daoist|taoist|buddhist)\b/i,
   ],
   [
     "clinic",
