@@ -4,6 +4,10 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { GameState } from "../../packages/shared/src/types/game-state.js";
+/** A tracker patch of a tool. The turn's own 15 minutes on the header's clock are none. */
+const TRACKER_PATCH = /"type":"game_state_patch","data":\{(?!"time":"[^"]*"\}\})/;
+const clockOnly = (event: { data?: unknown }) => Object.keys((event.data ?? {}) as object).join() === "time";
+
 const dir = mkdtempSync(join(tmpdir(), "marinara-tool-outcomes-"));
 process.env.DATA_DIR = dir;
 process.env.FILE_STORAGE_DIR = join(dir, "storage");
@@ -346,7 +350,7 @@ try {
     if (!locked)
       assert.equal((await states.getByChatAndMessage(chat.id, saved.id, saved.activeSwipeIndex))?.location, "Harbor");
     assert.equal((await states.getLatest(chat.id))?.location, locked ? "Square" : "Harbor");
-    if (locked) assert.doesNotMatch(response.body, /"type":"game_state_patch"/);
+    if (locked) assert.doesNotMatch(response.body, TRACKER_PATCH);
     else {
       const events = response.body
         .split("\n")
@@ -424,7 +428,7 @@ try {
   });
   assert.match(refused.body, /"success":false/);
   assert.match(refused.body, /locked/);
-  assert.doesNotMatch(refused.body, /"type":"game_state_patch"/);
+  assert.doesNotMatch(refused.body, TRACKER_PATCH);
   assert.equal((await states.getLatest(chat.id))?.location, "Square", "a new lock is rechecked at persistence");
   lockBeforeSave = false;
   await states._applyUpdate((await states.getById(lockedSnapshotId!, chat.id))!, { fieldLocks: null });
@@ -541,7 +545,7 @@ try {
       assert.equal(current.location, "Square");
       assert.deepEqual(JSON.parse((await chats.getById(shared.id))!.metadata).gameInventory, inventoryBefore);
       assert.deepEqual(current.playerStats, trackerBefore);
-      assert.ok(!events.some((event) => event.type === "game_state_patch"));
+      assert.ok(!events.some((event) => event.type === "game_state_patch" && !clockOnly(event)));
       if (outcome === "locked") {
         assert.match(
           JSON.stringify(events.filter((event) => event.type === "tool_result")),
@@ -577,7 +581,7 @@ try {
       [{ id: last.id, pending: last.id, location: "Harbor" }],
       hidden ? "hidden anchor saved without its tracker" : "reply saved without its tracker",
     );
-    assert.equal(events.filter((event) => event.type === "game_state_patch").length, 1);
+    assert.equal(events.filter((event) => event.type === "game_state_patch" && !clockOnly(event)).length, 1);
   }
   emptyFollowup = false;
   forceToolLimit = true;

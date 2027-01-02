@@ -1228,3 +1228,12 @@ export function readReputationTags(text: string): ReputationTag[] {
 export function stripReputationTags(text: string): string {
   return text.replace(REPUTATION_TAG, "");
 }
+
+/** Whether a reply tells a space weather over now ("Flare's dead, wash is clear", "the storm has passed"), with no new
+ *  one told (recheck 2027-01-02: the window kept a spot's own flare after the Game Master told it dead). */
+export function toldSpaceWeatherOver(text: string): boolean {
+  if (toldSpaceWeather(text)) return false;
+  return /\b(?:flare|storm|surge|shower|wash|lensing|radiation|debris|ion front)(?:'s| is| has| had)?\s+(?:\w+\s+)?(?:dead|done|over|gone|passed|past|spent|died (?:down|away)|blown over|faded|cleared|ended|subsided)\b/i.test(
+    text.replace(/\[[^\]]*\]/gu, " "),
+  );
+}
