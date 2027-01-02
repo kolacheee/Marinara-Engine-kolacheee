@@ -118,6 +118,7 @@ export * from "./features/world/brief-distances.js";
 export * from "./features/world/game-world.js";
 export * from "./features/world/game-intro.js";
 export * from "./features/world/people.js";
+export * from "./utils/coin-names.js";
 export * from "./features/world/history.js";
 export * from "./features/world/history-land.js";
 export * from "./features/world/peoples.js";

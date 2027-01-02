@@ -396,7 +396,12 @@ export function worldRoleHinted(name: string, look: string | undefined, roles: s
   if (title) return title[1];
   const words = look ?? "";
   // (the kit's own trades first, longest first, so "tavern keeper" wins over "keeper")
-  const own = [...roles].sort((a, b) => b.length - a.length).find((role) => role.length > 3 && new RegExp(`\\b${role.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\b`, "i").test(words));
+  const own = [...roles]
+    .sort((a, b) => b.length - a.length)
+    .find(
+      (role) =>
+        role.length > 3 && new RegExp(`\\b${role.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\b`, "i").test(words),
+    );
   if (own) return own;
   const duty = DUTY_WORDS.find(([rule]) => rule.test(words));
   if (duty) return duty[1];
@@ -494,7 +499,13 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   for (const given of makers) used.add(given);
   // The people the setting names here (a ruler, a pastor, a tavern's owner) come first, as told; one its maker also
   // wrote is the maker's.
-  const writtenNames = new Set((edits?.addedPeople ?? []).map((each) => each.name.trim().toLowerCase()));
+  // (nor is the player's character somebody to meet: a group's member list named them, Sonnet builder playtest,
+  // 2027-01-02)
+  const writtenNames = new Set(
+    [...(edits?.addedPeople ?? []).map((each) => each.name), edits?.player?.name ?? ""].map((name) =>
+      name.trim().toLowerCase(),
+    ),
+  );
   const told =
     edits?.onlyMade || settlement.abandoned || place.hold
       ? []
@@ -569,6 +580,8 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       if (said.look) {
         person.look = said.look;
         person.age = ageTold(said.look, words.ages) ?? person.age;
+        const years = yearsTold(said.look);
+        if (years) person.years = years;
       }
       called.add(givenOf(said.name, names.order));
     }
@@ -655,7 +668,8 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     const person = people.find((each) => each.id === id);
     if (!person) continue;
     if (at) person.at = at;
-    if (years) person.years = years;
+    const said = years ?? yearsTold([look, manner].filter(Boolean).join(" "));
+    if (said) person.years = said;
     else if (!person.kind && CHILD_TOLD.test([person.name, person.role, look, manner].filter(Boolean).join(" ")))
       person.years = 7 + Math.floor(worldStream(seed, "cast-child", id)() * 6);
     if (look) person.look = look.trim();
@@ -691,6 +705,23 @@ function sexTold(told: string): WorldSex | undefined {
 /** A maker's own words for a child ("a kid with a lost dog"), and none that only name one ("has a child"). */
 const CHILD_TOLD =
   /^(?:(?!\b(?:with|has|of|her|his|their|to|for|who)\b).)*\b(?:kid|child|schoolboy|schoolgirl|little (?:girl|boy)|urchin|orphan)\b/iu;
+const NUMBERS: Record<string, number> = Object.fromEntries(
+  "five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty"
+    .split(" ")
+    .map((word, at) => [word, at + 5]),
+);
+/** The age in years the words give: "42 years old", "girl of sixteen", "a seventeen-year-old", "aged 30". */
+function yearsTold(text: string): number | undefined {
+  const number = `(\\d{1,3}|${Object.keys(NUMBERS).join("|")})`;
+  const said =
+    new RegExp(`\\b${number}[- ]?(?:years?[- ]old|yo)\\b`, "iu").exec(text)?.[1] ??
+    new RegExp(
+      `\\b(?:aged|(?:girl|boy|woman|man|child|lad|lass|youth|teenager|student) of) ${number}\\b(?! (?:years? of|feet|men|women))`,
+      "iu",
+    ).exec(text)?.[1];
+  const years = said === undefined ? NaN : (NUMBERS[said.toLowerCase()] ?? Number(said));
+  return years >= 3 && years <= 120 ? years : undefined;
+}
 /** The kit's word for the age those words give, when they give one and the kit has it. */
 function ageTold(text: string, ages: readonly string[]): string | undefined {
   // (a decade or a number of years says it outright: "in her sixties", "42 years old")
@@ -698,7 +729,7 @@ function ageTold(text: string, ages: readonly string[]): string | undefined {
     /\b(?:in (?:his|her|their) )?(?:early |mid-?|late )?(teens|twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)\b/iu.exec(
       text,
     )?.[1];
-  const years = Number(/\b(\d{1,3})[- ]?(?:years?[- ]old|yo)\b/iu.exec(text)?.[1] ?? NaN);
+  const years = yearsTold(text) ?? NaN;
   const span = decade
     ? (({ teens: 15, twenties: 25, thirties: 35, forties: 45, fifties: 55 } as Record<string, number>)[
         decade.toLowerCase()
@@ -742,7 +773,7 @@ function settle(
   person.sex = sex;
   // (Sonnet builder playtest, 2027-01-01: "Doi Kihei, shrine maiden")
   if (sex !== "woman" && !person.byHand) person.role = person.role.replace(/\bmaiden\b/iu, "attendant");
-  if (years !== undefined) person.years = years;
+  if (years !== undefined) person.years ??= years;
   if (!person.kind) {
     const home = newcomer?.place ?? settlement;
     person.skin = worldSkinDrawn(worldTones(game, home), random);

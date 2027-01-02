@@ -408,6 +408,8 @@ import type { AvatarCrop, CombatIconChoice, Persona, SceneSegmentEffect } from "
 import {
   toldAlienWeather,
   toldSpaceWeather,
+  worldInHours,
+  worldPersonHours,
   worldTownHd2dSpotsFromMetadata,
   worldWalkFromMetadata,
 } from "@marinara-engine/shared";
@@ -11016,7 +11018,11 @@ function GameSurfaceComponent({
   const beginsInside = typeof chatMeta.gameBeginsInside === "string" ? chatMeta.gameBeginsInside : "";
   const beginsAt = typeof chatMeta.gameBeginsAt === "string" ? chatMeta.gameBeginsAt : "";
   const toldInTown = useMemo(() => {
-    if (!latestAssistantMsg) return null;
+    // (before the first reply too: the map showed a market street, Sonnet builder playtest, 2027-01-02)
+    if (!latestAssistantMsg)
+      return beginsInside && !messages.some((message) => message.role === "user")
+        ? { ...townTold("", ""), place: beginsInside, inside: true, begins: true as const }
+        : null;
     const until = messages.findIndex((message) => message.id === latestAssistantMsg.id);
     const before = messages.slice(0, Math.max(0, until));
     const asked = before.findLast((message) => message.role === "user")?.content ?? "";
@@ -11024,7 +11030,7 @@ function GameSurfaceComponent({
     if (told.place || told.leaving || told.toward.length > 0) return told;
     // A test that begins in a building stands in it from the first reply (Sonnet builder playtest, 2027-01-01).
     if (beginsInside && !before.some((message) => message.role === "user"))
-      return { ...told, place: beginsInside, inside: true };
+      return { ...told, place: beginsInside, inside: true, begins: true as const };
     if (beginsAt && !before.some((message) => message.role === "user"))
       return { ...townTold(beginsAt, ""), begins: true as const };
     const missed = placeMissed(
@@ -17284,6 +17290,9 @@ function GameSurfaceComponent({
                                 ...loreResidents,
                               ].flatMap(({ id, at, name }) => {
                                 const about = looksOf(name);
+                                // (somebody met only in the small hours is not in the house by day)
+                                const hours = gameWorld && worldPersonHours(gameWorld, id);
+                                if (hours && view.time && !worldInHours(hours, view.time.hour)) return [];
                                 return !about.none && !(JSON.parse(partyNames) as string[]).includes(name)
                                   ? [{ id, at, name, about }]
                                   : [];

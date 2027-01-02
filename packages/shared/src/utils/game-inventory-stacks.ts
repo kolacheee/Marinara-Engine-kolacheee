@@ -95,6 +95,22 @@ export interface GameInventoryStack {
   quality?: GameInventoryQuality;
   /** Who made a fine or masterwork piece, by name. */
   maker?: string;
+  /** What is written on it, or what it is, in the words of whoever made the world or its story (Capability API 1.981):
+   *  a letter, a page of a diary. Only stacks with the same text stack together. */
+  text?: string;
+}
+
+/** The longest text one item carries (1.981). */
+export const GAME_INVENTORY_TEXT_MAX_LENGTH = 1200;
+
+/** An item's text as it is kept: its line breaks stay, and what would read as a tag or a macro does not. */
+export function cleanGameInventoryText(text: unknown): string | undefined {
+  if (typeof text !== "string") return undefined;
+  const clean = text
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\[\]\u0000-\u0009\u000b-\u001f\u007f]|\{\{|\}\}/g, "")
+    .trim();
+  return clean.slice(0, GAME_INVENTORY_TEXT_MAX_LENGTH).trim() || undefined;
 }
 
 /** How well a made thing turned out, worst first; "common" is never written on a stack. */
@@ -385,10 +401,12 @@ export function gameInventoryStackKind(stack: {
   truly?: string;
   quality?: GameInventoryQuality;
   maker?: string;
+  text?: string;
 }): string {
   const item = gameInventoryItemId(stack);
+  const written = stack.text ? `|text:${fingerprint(stack.text)}` : "";
   const made = stack.quality ? `|${stack.quality}:${gameInventoryNameKey(stack.maker ?? "")}` : "";
-  return `${stack.truly ? `${item}|truly:${stack.truly}` : item}${made}`;
+  return `${stack.truly ? `${item}|truly:${stack.truly}` : item}${made}${written}`;
 }
 
 /** Where a stack's quality stands: crude below common, masterwork at the top. */
@@ -492,10 +510,11 @@ function makeStack(stack: {
   vanishesIn?: number;
   quality?: GameInventoryQuality;
   maker?: string;
+  text?: string;
 }): GameInventoryStack {
   const { id, name, nickname, item, quantity, holder, equipped, bound, loaded, charges, usesLeft, on, truly } = stack;
   const { corroded, absorbedEver, callRoll, form, waits, vanishesIn, inspected, suspect } = stack;
-  const { storedEntries, quality, maker } = stack;
+  const { storedEntries, quality, maker, text } = stack;
   const named = nickname && gameInventoryNameKey(nickname) !== gameInventoryNameKey(name) ? { nickname } : {};
   return {
     id,
@@ -521,6 +540,7 @@ function makeStack(stack: {
     ...(suspect ? { suspect } : {}),
     ...(vanishesIn !== undefined && vanishesIn >= 1 ? { vanishesIn } : {}),
     ...(quality ? { quality, ...(maker ? { maker } : {}) } : {}),
+    ...(text ? { text } : {}),
   };
 }
 
@@ -727,6 +747,7 @@ export function normalizeGameInventoryStacks(raw: unknown): GameInventoryStack[]
         truly: readItemRef(source.truly),
         quality: GAME_INVENTORY_QUALITIES.find((each) => each === source.quality),
         maker: cleanGameInventoryHolder(source.maker),
+        text: cleanGameInventoryText(source.text),
         inspected: Array.isArray(source.inspected)
           ? source.inspected
               .filter((each): each is string => typeof each === "string" && each.trim().length > 0)
@@ -903,6 +924,8 @@ export interface GameInventoryTotal {
   /** How well it was made, where not simply common, and by whom. Never on a fight's lines. */
   quality?: GameInventoryQuality;
   maker?: string;
+  /** What is written on it (1.981). Never on a fight's lines. */
+  text?: string;
   /** How many of it are worn, and how many bound, when any are. */
   equipped?: number;
   bound?: number;
@@ -935,6 +958,7 @@ export function gameInventoryTotals(
           ...(stack.truly && !asSeen ? { truly: stack.truly } : {}),
           ...(stack.quality && !asSeen ? { quality: stack.quality } : {}),
           ...(stack.maker && !asSeen ? { maker: stack.maker } : {}),
+          ...(stack.text && !asSeen ? { text: stack.text } : {}),
         })
         .get(item)!;
     if (stack.suspect && !line.suspect) line.suspect = stack.suspect;
@@ -1093,7 +1117,7 @@ function addLike(
   stacks: GameInventoryStack[],
   like: Pick<
     GameInventoryStack,
-    "name" | "nickname" | "item" | "truly" | "vanishesIn" | "inspected" | "suspect" | "quality" | "maker"
+    "name" | "nickname" | "item" | "truly" | "vanishesIn" | "inspected" | "suspect" | "quality" | "maker" | "text"
   >,
   amount: number,
   holder: string | undefined,
@@ -1139,6 +1163,7 @@ function addLike(
         suspect: like.suspect,
         quality: like.quality,
         maker: like.maker,
+        text: like.text,
       }),
     );
   }
@@ -1507,7 +1532,7 @@ export function placeGameInventoryAddition(
  */
 export function addGameInventoryPlaced(
   stacks: GameInventoryStack[],
-  like: Pick<GameInventoryStack, "name" | "item" | "truly" | "vanishesIn" | "quality" | "maker">,
+  like: Pick<GameInventoryStack, "name" | "item" | "truly" | "vanishesIn" | "quality" | "maker" | "text">,
   amount: number,
   destination: GameInventoryDestination,
   newId?: () => string,

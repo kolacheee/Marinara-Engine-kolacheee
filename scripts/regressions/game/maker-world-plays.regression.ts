@@ -4,6 +4,11 @@
  */
 import assert from "node:assert/strict";
 import {
+  coinsNamed,
+  marinaraArchetypeInText,
+  worldInHours,
+  worldKitPromptText,
+  worldPersonHours,
   WORLD_GENERATOR_VERSION,
   WORLD_STARTER_KITS,
   applyStoryTags,
@@ -61,6 +66,7 @@ import { withQuestItemsSourced, withoutGiftsAgain } from "../../../packages/serv
 import { resolveGameInventoryHolder } from "../../../packages/shared/src/index.js";
 import { worldSpareNames } from "../../../packages/shared/src/features/world/person-names.js";
 import { partyKitContext } from "../../../packages/server/src/services/game/combat-encounter-context.js";
+import { placedFoesDanger } from "../../../packages/server/src/services/game/dungeon-spawns.service.js";
 import { storyOpeningClock } from "../../../packages/server/src/services/game/story-shift.js";
 
 // Without a persona the card of the maker's player is the player's own, not a companion beside them.
@@ -857,3 +863,55 @@ const spots = [
 ];
 const nearest = (x: number) => worldPlaceNearest(spots, { x, y: 10.7 })?.id;
 assert.deepEqual([nearest(11.4), nearest(10.6)], ["mill", "village"]);
+
+// Round 21: a player a group names is nobody to meet, and an age written in words is the age.
+const school: GameWorld = (() => {
+  const inputs = {
+    kit,
+    ...stored,
+    edits: worldEditsSchema.parse({
+      editsVersion: 1,
+      player: { name: "Tobin Reyes" },
+      addedPeople: [
+        {
+          id: `${place("Ashford").id}-e1`,
+          placeId: place("Ashford").id,
+          name: "Juno Park",
+          role: "student",
+          look: "Girl of sixteen with short black hair",
+        },
+      ],
+    }),
+  };
+  return { ...inputs, world: compileGameWorld(inputs) };
+})();
+assert.equal(worldCast(school, place("Ashford").id).find((each) => each.name === "Juno Park")!.years, 16);
+
+// Somebody stood only at night hours on a hand-made map is nowhere by day.
+const ghostId = `${place("Ashford").id}-e1`;
+const haunted = {
+  ...school,
+  edits: {
+    ...school.edits,
+    maps: [{ spots: [{ x: 1, y: 1, people: [ghostId], from: 23, to: 4 }] }],
+  },
+} as unknown as GameWorld;
+assert.deepEqual(worldPersonHours(haunted, ghostId), [[23, 4]]);
+assert.deepEqual(
+  [22, 23, 3, 4].map((hour) => worldInHours([[23, 4]], hour)),
+  [false, true, true, false],
+);
+assert.equal(worldPersonHours(school, ghostId), null);
+
+// Coins in a setting's own money are said as people say them.
+assert.equal(coinsNamed("dollar"), "dollars");
+
+// Powers make a channeler, not a blade.
+assert.equal(marinaraArchetypeInText("A student with telekinetic powers"), "channeler");
+
+// A kit without feuds still lets the story's own fights happen.
+assert.match(worldKitPromptText(kit), /The exception is what the story of this world brings itself|world changes/u);
+
+// A mastiff in a setting whose hounds have other names is a hound.
+const dog = placedFoesDanger("modern_supernatural", [{ creature: "Mastiff", count: 1, level: 2 }]);
+assert.match(dog!.closest![0]!.as, /Stray/u);

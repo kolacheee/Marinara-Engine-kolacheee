@@ -45,6 +45,19 @@ export function worldPlaceMapReach(
   return reached;
 }
 
+/** The hours, [from, to], somebody can be met at all: whoever their maker stood only on timed spots of hand-made maps.
+ *  Null for everybody else. */
+export function worldPersonHours(game: GameWorld, personId: string): Array<[number, number]> | null {
+  const own = (game.edits?.maps ?? []).flatMap((map) =>
+    (map.spots ?? []).filter((spot) => spot.people?.includes(personId)),
+  );
+  if (!own.length || !own.every((spot) => spot.from !== undefined && spot.to !== undefined)) return null;
+  return own.map((spot) => [spot.from!, spot.to!]);
+}
+/** Whether an hour lies in one of some hours, which may run past midnight. */
+export const worldInHours = (hours: ReadonlyArray<readonly [number, number]>, hour: number): boolean =>
+  hours.some(([from, to]) => (from <= to ? hour >= from && hour < to : hour >= from || hour < to));
+
 /** The spots of a map whose people stand there at an hour (all day when a spot names no hours). */
 export function worldPlaceMapSpotsAt(map: WorldPlaceMap, hour: number): NonNullable<WorldPlaceMap["spots"]> {
   return (map.spots ?? []).filter((spot) => {

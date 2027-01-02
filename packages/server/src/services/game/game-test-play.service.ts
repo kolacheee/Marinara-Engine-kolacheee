@@ -134,7 +134,14 @@ export function createGameTestPlay(db: DB, game: ReturnType<typeof createGameSet
     await game.applyWrittenSetup(chatId, {
       worldOverview: setting,
       // With no persona the game screen calls them "Player"; another name here would be a second person in the party.
-      characterCards: [{ name: player ?? "Player" }],
+      // (what their maker says of them is theirs in a fight too: somebody with powers was a swordsman without a word on
+      // what they can do, Sonnet builder playtest, 2027-01-02)
+      characterCards: [
+        {
+          name: player ?? "Player",
+          ...(edits?.player?.role ? { shortDescription: edits.player.role } : {}),
+        },
+      ],
     });
     // A site the world keeps closed is opened too, or its map could not be entered from where the test begins.
     const within = inside as GameWorld["world"]["places"][number] | null;

@@ -2010,7 +2010,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.960: the look "park" of a map made by hand (WORLD_PLACE_LOOKS).
 // 1.961: a `figure` can be an animal and nothing more, "beast:dog" (WORLD_BEAST_FIGURES).
 // 1.980: the figures "camel" and "beast:camel", and a story's `earn` with a negative amount, which the party pays.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 980 } as const);
+// 1.981: an item in a chest on a map made by hand can carry a `text`, which the player reads in the inventory.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 981 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

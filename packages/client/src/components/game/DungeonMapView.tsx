@@ -906,7 +906,12 @@ export function DungeonMapView({
       ...(result.holds ?? []).map((each) => (each.count > 1 ? `${each.count} × ${each.item}` : each.item)),
       ...(result.money ? [result.money] : []),
     ];
-    if (found.length) toast.success(t("game.dungeon.thingHeld", { name, things: found.join(", ") }));
+    const readable = (result.holds ?? []).filter((each) => each.text).map((each) => each.item);
+    if (found.length)
+      toast.success(
+        t("game.dungeon.thingHeld", { name, things: found.join(", ") }),
+        readable.length ? { description: t("game.dungeon.thingReadable", { things: readable.join(", ") }) } : undefined,
+      );
     else if (result.holds) toast.info(t("game.dungeon.thingEmpty", { name }));
     else if (result.key) toast.success(t("game.dungeon.thingKey", { name, key: result.key }));
   };

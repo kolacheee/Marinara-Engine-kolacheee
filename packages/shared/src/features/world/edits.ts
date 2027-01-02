@@ -514,9 +514,10 @@ export const worldEditsSchema = z
 export type WorldEdits = z.infer<typeof worldEditsSchema>;
 
 /** The Capability API minor a shipped world's edits need: an older Engine refuses keys it does not know, and the world with
- *  them. 1.980 for a camel, 1.961 for an animal chosen as a figure, 1.960 for a park's look, 1.959 for an abandoned settlement, 1.956 for when a game begins, 1.955 for the player's character, a figure chosen by hand, what a place sells and for who holds it, 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
+ *  them. 1.981 for the text on a chest's item, 1.980 for a camel, 1.961 for an animal chosen as a figure, 1.960 for a park's look, 1.959 for an abandoned settlement, 1.956 for when a game begins, 1.955 for the player's character, a figure chosen by hand, what a place sells and for who holds it, 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
 export function worldEditsCapabilityMinor(edits: WorldEdits | null | undefined): number {
   const towns = edits?.towns ?? [];
+  if (edits?.maps?.some((map) => map.chests?.some((chest) => chest.holds?.some((each) => each.text)))) return 981;
   if ([edits?.player, ...(edits?.addedPeople ?? [])].some((person) => person?.figure?.endsWith("camel"))) return 980;
   if ([edits?.player, ...(edits?.addedPeople ?? [])].some((person) => worldBeastFigure(person?.figure))) return 961;
   if (edits?.maps?.some((map) => map.look === "park")) return 960;

@@ -40,7 +40,7 @@ export function worldKitPromptText(kit: WorldKit): string {
   ];
   if (off.length > 0) {
     lines.push(
-      `- This world does not have ${off.join("; ")}. Never bring them in as background events or let a scene escalate into them; a quarrel can stay a quarrel.`,
+      `- This world does not have ${off.join("; ")}. Never bring them in as background events or let a scene escalate into them; a quarrel can stay a quarrel. The exception is what the story of this world brings itself: play its quests, events and fights as they are written.`,
     );
   }
   lines.push(`</world>`);

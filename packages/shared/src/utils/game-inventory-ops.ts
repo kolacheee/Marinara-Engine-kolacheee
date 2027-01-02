@@ -133,6 +133,8 @@ export type GameInventoryEngineOp =
       /** How well the party made it, where not simply common, and by whom (phase 9). */
       quality?: GameInventoryQuality;
       maker?: string;
+      /** What is written on it (1.981), as `cleanGameInventoryText` leaves it. */
+      text?: string;
     })
   | (Extract<GameInventoryOp, { op: "take" }> & { kind?: string });
 
@@ -295,6 +297,7 @@ export function applyGameInventoryOps(
             ...like,
             ...(op.lasts ? { vanishesIn: op.lasts } : {}),
             ...("quality" in op && op.quality ? { quality: op.quality, maker: op.maker } : {}),
+            ...("text" in op && op.text ? { text: op.text } : {}),
           },
           op.count,
           destination,

@@ -11,10 +11,11 @@ import {
   applyGameInventoryOps,
   recordInventoryAcquisitions,
   type GameInventoryJournalEntry,
-  type GameInventoryOp,
+  type GameInventoryEngineOp,
   type GameInventoryOpResult,
 } from "./game-inventory-ops.js";
 import {
+  cleanGameInventoryText,
   gameInventoryAddedItem,
   gameInventoryBagKey,
   gameInventoryCountItems,
@@ -299,7 +300,7 @@ export function applyGameInventoryTags(
   const journal: GameInventoryJournalEntry[] = [];
   let tags = 0;
 
-  const apply = (ops: GameInventoryOp[]): GameInventoryOpResult[] => {
+  const apply = (ops: GameInventoryEngineOp[]): GameInventoryOpResult[] => {
     const outcome = applyGameInventoryOps(current, ops, newId, rules, undefined, acquired);
     current = outcome.stacks;
     journal.push(...outcome.journal);
@@ -321,12 +322,16 @@ export function applyGameInventoryTags(
     action: "add" | "earn" = "add",
     /** Minutes of game time it lasts before it vanishes (1.760). */
     lasts?: number,
+    /** What is written on it, where the story gives something with a text of its own (1.981). */
+    written?: string,
   ): string => {
     const vanishes = lasts ? { lasts } : {};
+    const told = cleanGameInventoryText(written);
+    const text = told ? { text: told } : {};
     const [result] = apply([
       bag
-        ? { op: "add", name: item, ...ref, count, holder: bag.holder, log: true, ...vanishes }
-        : { op: "add", name: item, ...ref, count, among: ["", ...party.members], log: true, ...vanishes },
+        ? { op: "add", name: item, ...ref, count, holder: bag.holder, log: true, ...vanishes, ...text }
+        : { op: "add", name: item, ...ref, count, among: ["", ...party.members], log: true, ...vanishes, ...text },
     ]);
     const shown = { action, item, count, ...(named ? { who: named } : {}), ...vanishes };
     if (!result?.ok) return serializeInventoryTag(shown, outcomeOf(result), note);
@@ -578,7 +583,9 @@ export function applyGameInventoryTags(
               return serializeInventoryTag(shown, { ok: false, reason: "no-source" });
             paidByHand = Math.max(0, paidByHand - price.owed);
           }
-          return addAnswered(item, ref, request.count, request.who, who.bag, note, "add", request.lasts);
+          // The text of what the Experience gives stays on it, where the ruleset made no item that carries it.
+          const written = !invented && requests[tagIndex]?.story ? request.proposal?.summary : undefined;
+          return addAnswered(item, ref, request.count, request.who, who.bag, note, "add", request.lasts, written);
         }
         if (
           request.action === "equip" ||
@@ -841,7 +848,7 @@ export function applyGameInventoryTags(
             if (!took?.ok) return serializeInventoryTag(answered, outcomeOf(took));
             if (took.count !== count) return serializeInventoryTag(answered, { ok: false, reason: "none-held" });
             let left = sale.worth;
-            const coinOps: GameInventoryOp[] = [];
+            const coinOps: GameInventoryEngineOp[] = [];
             // In the coin the price is said in and smaller (60 gold, not 6 platinum).
             const top = sale.family.find((coin) => coin.item === sale.paidIn)?.value ?? Number.POSITIVE_INFINITY;
             // And in the coins prices are written in, where those make the sum (no electrum for a Mace).

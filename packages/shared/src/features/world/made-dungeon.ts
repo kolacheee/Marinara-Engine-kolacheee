@@ -4,6 +4,7 @@
 import { z } from "zod";
 import type { GameDungeonMap, GameDungeonWalk } from "./dungeon-map.js";
 import { promptSafeText } from "../../schemas/prompt-safe-text.js";
+import { GAME_INVENTORY_TEXT_MAX_LENGTH } from "../../utils/game-inventory-stacks.js";
 
 export const WORLD_MAP_DOORS_MAX = 24;
 export const WORLD_MAP_TRAPS_MAX = 32;
@@ -16,7 +17,18 @@ const words = (max: number) =>
   promptSafeText(max).refine((value) => !/["[\]]/u.test(value), "Text cannot contain double quotes or square brackets");
 const x = z.number().int().min(0).max(255);
 const dc = z.number().int().min(1).max(40);
-const holds = z.object({ item: words(80), count: z.number().int().min(1).max(999).optional() }).strict();
+const written = z
+  .string()
+  .max(GAME_INVENTORY_TEXT_MAX_LENGTH)
+  .refine((value) => !/[[\]]|\{\{|\}\}/u.test(value), "An item's text cannot contain square brackets or double braces");
+const holds = z
+  .object({
+    item: words(80),
+    count: z.number().int().min(1).max(999).optional(),
+    /** What is written on it: a letter, a page of a diary (Capability API 1.981). */
+    text: written.optional(),
+  })
+  .strict();
 const trapWords = z.object({ what: words(160), dc: dc.optional() }).strict();
 
 /** What stands on a hand-made map, as its maker wrote it. */
@@ -86,7 +98,17 @@ export const gameDungeonChestSchema = z
     x: kept,
     y: kept,
     name: z.string().min(1).max(60),
-    holds: z.array(z.object({ item: z.string().max(80), count: z.number().int().min(1).max(999) }).strict()).max(12),
+    holds: z
+      .array(
+        z
+          .object({
+            item: z.string().max(80),
+            count: z.number().int().min(1).max(999),
+            text: z.string().max(GAME_INVENTORY_TEXT_MAX_LENGTH).optional(),
+          })
+          .strict(),
+      )
+      .max(12),
     money: z.string().max(80).optional(),
     locked: z.literal(true).optional(),
     key: z.string().max(80).optional(),
@@ -145,7 +167,11 @@ export function gameDungeonThings(
     x: chest.x,
     y: chest.y,
     name: withoutArticle(chest.name) || "chest",
-    holds: (chest.holds ?? []).map((each) => ({ item: each.item, count: each.count ?? 1 })),
+    holds: (chest.holds ?? []).map((each) => ({
+      item: each.item,
+      count: each.count ?? 1,
+      ...(each.text ? { text: each.text } : {}),
+    })),
     ...(chest.money ? { money: chest.money } : {}),
     ...(chest.locked && !was("open", chest.id) ? { locked: true as const } : {}),
     ...(chest.key ? { key: chest.key } : {}),
@@ -318,6 +344,16 @@ export const dungeonTrapSettled = (said: string | undefined): string =>
 /** A door's or chest's name as it follows a "the": "Open the A birch-bark casket" (Sonnet builder playtest, 2027-01-02). */
 const withoutArticle = (name: string | undefined) => name?.replace(/^(?:the|an?)\s+(?=\S)/iu, "");
 
+/** What is written on the things a chest holds, for the Game Master, in one line. */
+const writings = (holds: GameDungeonChest["holds"] | undefined): string =>
+  (holds ?? [])
+    .flatMap((each) =>
+      each.text
+        ? [`The ${withoutArticle(each.item) || each.item} reads: "${each.text.replace(/\s+/g, " ").trim()}"`]
+        : [],
+    )
+    .join(" ");
+
 /** What a use did, for the Game Master and the story: joined to the walk not yet told. */
 export function gameDungeonUseLine(use: Extract<GameDungeonUse, { ok: true }>): string {
   const held = [
@@ -327,7 +363,7 @@ export function gameDungeonUseLine(use: Extract<GameDungeonUse, { ok: true }>): 
   const plain = (name: string) => withoutArticle(name) || name;
   return `They opened the ${plain(use.name)}${use.key ? ` with the ${plain(use.key)}` : ""}${
     use.holds ? (held.length ? ` and took ${held.join(", ")}, in their bags already` : " and found it empty") : ""
-  }.${
+  }.${writings(use.holds) ? ` ${writings(use.holds)} The player can read this text in the inventory, so never write another text for it.` : ""}${
     use.trap
       ? ` It was trapped, and the trap went off: ${use.trap.what} (DC ${use.trap.dc}). ${dungeonTrapSettled(use.trap.said)}`
       : ""
@@ -426,7 +462,7 @@ export function madeDungeonPromptText(map: GameDungeonMap, skills: readonly stri
     return `${chest.id}, the ${chest.name} (${
       chest.empty
         ? "opened and empty"
-        : `${chest.locked ? lock(chest) : "not locked"}; holds ${held.join(", ") || "nothing"}${
+        : `${chest.locked ? lock(chest) : "not locked"}; holds ${held.join(", ") || "nothing"}${writings(chest.holds) ? `. ${writings(chest.holds)}` : ""}${
             chest.trap
               ? `; ${chest.trap.found ? "a trap the party found" : "a hidden trap"}: ${chest.trap.what}, DC ${chest.trap.dc}`
               : ""

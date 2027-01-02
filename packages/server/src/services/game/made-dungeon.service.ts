@@ -3,6 +3,7 @@
 import {
   applyGameInventoryOps,
   applyGameInventoryTags,
+  cleanGameInventoryText,
   dungeonSetForHandMap,
   gameDungeonBeside,
   gameDungeonMapFromMetadata,
@@ -170,13 +171,23 @@ export async function useMadeDungeonThing(
     let bag = stacks;
     const journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
     const left: string[] = [];
-    const add = (written: string, count: number) => {
+    const add = (written: string, count: number, said?: string) => {
+      const text = cleanGameInventoryText(said);
       const item = book?.itemOf(written) ?? writtenItem(book?.itemNamed(written), written);
       // (added by the maker's own name, which the ruleset must not read as its plain item again)
       const rules = item || !book ? book : { ...book, itemNamed: () => undefined };
       const outcome = applyGameInventoryOps(
         bag,
-        [{ op: "add", name: item?.name ?? written, ...(item ? { item: item.item } : {}), count, log: true }],
+        [
+          {
+            op: "add",
+            name: item?.name ?? written,
+            ...(item ? { item: item.item } : {}),
+            count,
+            log: true,
+            ...(text ? { text } : {}),
+          },
+        ],
         undefined,
         rules,
         rollDieSecurely,
@@ -186,7 +197,7 @@ export async function useMadeDungeonThing(
       const [result] = outcome.results;
       if (!result?.ok) left.push(count > 1 ? `${count} ${written}` : written);
     };
-    for (const each of use.holds ?? []) add(each.item, each.count);
+    for (const each of use.holds ?? []) add(each.item, each.count, each.text);
     if (use.money) {
       use.money = coinsWritten(use.money, money);
       // As a story pays it: by the game's own coins, or as a thing by that name where it has none.

@@ -102,6 +102,8 @@ export interface InventoryItem {
   /** How well it was made, where not simply common, and by whom (phase 9). */
   quality?: GameInventoryQuality;
   maker?: string;
+  /** What is written on it, in the world maker's words (1.981). */
+  text?: string;
 }
 
 /** One party member's bag: `holder` as a stack has it (absent for the player), and the name shown. */
@@ -940,6 +942,14 @@ export function GameInventory({
                   </span>
                 )}
               </div>
+            )}
+            {selectedInventoryItem?.text && (
+              <p
+                className="mb-2.5 max-h-48 overflow-y-auto whitespace-pre-wrap rounded border border-white/10 bg-black/30 px-2.5 py-2 text-[0.75rem] leading-relaxed text-white/85 [overflow-wrap:anywhere]"
+                data-component="GameInventory.Text"
+              >
+                {selectedInventoryItem.text}
+              </p>
             )}
             {!selectedRulesetItem && selectedInventoryItem && marinaraPlace && (
               <MarinaraItemFacts

@@ -39,7 +39,7 @@ import {
   worldPlaceIs,
 } from "./interior.js";
 import type { WorldInteriorUse } from "./furniture.js";
-import { worldMapEditIssues, worldSiteEditIssues } from "./place-maps.js";
+import { worldInHours, worldMapEditIssues, worldPersonHours, worldSiteEditIssues } from "./place-maps.js";
 import { worldBandEditIssues } from "./spawns.js";
 import { worldIsSite } from "./sites.js";
 
@@ -89,6 +89,8 @@ export interface WorldTown {
   /** Each person's home and, if any, workplace, by building id. */
   homeOf: Record<string, string>;
   workOf: Record<string, string>;
+  /** When somebody can be met at all, as [from, to] hours: who stands only at timed spots of hand-made maps. */
+  hoursOf?: Record<string, Array<[number, number]>>;
   /** Everyone in town: the settlement's people and those of the places inside it. */
   people: WorldPerson[];
   /** Market stalls in the square, by cell. */
@@ -583,6 +585,13 @@ function layOutTown(
   for (const [personId, at] of Object.entries(workOf)) {
     if (!buildings.some((building) => building.id === at)) delete workOf[personId];
   }
+  // Somebody their maker stood only on timed spots is met at those hours and nowhere else (Sonnet builder playtest,
+  // 2027-01-02: a figure of the small hours was told as present at dusk).
+  const hoursOf: NonNullable<WorldTown["hoursOf"]> = {};
+  for (const person of people) {
+    const hours = person.byHand ? worldPersonHours(game, person.id) : null;
+    if (hours) hoursOf[person.id] = hours;
+  }
   // Stalls along the square's edges, for a place known for trade.
   const stalls: WorldTown["stalls"] = [];
   if (settlement.tags.some((tag) => TRADE.test(tag))) {
@@ -614,6 +623,7 @@ function layOutTown(
       buildings,
       homeOf,
       workOf,
+      ...(Object.keys(hoursOf).length ? { hoursOf } : {}),
       people,
       stalls,
       lots: standable.map(({ x, y, w, h, door }) => ({ x, y, w, h, door: { ...door } })),
@@ -899,6 +909,8 @@ export const worldTownRestDay = (day: number | undefined) => day !== undefined &
  *  11 until midnight. On a rest day (`day`) the others' work waits. A building id, or "square". The 3D
  *  town's crowd keeps the same hours (the client's hd2d/rounds.js). */
 export function worldTownWhere(town: WorldTown, personId: string, hour: number, day?: number): string {
+  const hours = town.hoursOf?.[personId];
+  if (hours && !worldInHours(hours, hour)) return WORLD_TOWN_NOWHERE;
   const { taverns, firstTavern } = townUses(town);
   const workId = town.workOf[personId];
   const home = town.homeOf[personId];
@@ -950,7 +962,10 @@ export function worldTownHoursText(
   const named = town.people
     .filter((person) => person.named && !along.has(person.name.trim().toLowerCase()))
     .slice(0, 12)
-    .map((person) => `${person.name}: ${spotWords(town, worldTownWhere(town, person.id, h, day))}`);
+    .map((person) => {
+      const at = worldTownWhere(town, person.id, h, day);
+      return `${person.name}: ${at === WORLD_TOWN_NOWHERE ? "nowhere to be found at this hour" : spotWords(town, at)}`;
+    });
   return `At this hour ${doing}.${named.length ? ` Where people are now, unless the story has them elsewhere: ${named.join("; ")}.` : ""}`;
 }
 
@@ -1130,6 +1145,9 @@ export function worldTownMinutes(town: WorldTown, from: string, to: string): num
   if (!path) return 1;
   return Math.max(1, Math.round(path.length / WORLD_TOWN_CELLS_PER_MINUTE));
 }
+
+/** Where somebody is who can't be met at this hour. */
+export const WORLD_TOWN_NOWHERE = "";
 
 /** The people at a spot at an hour. */
 export function worldTownPeopleAt(town: WorldTown, at: string, hour: number, day?: number): WorldPerson[] {

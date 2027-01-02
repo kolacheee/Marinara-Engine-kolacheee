@@ -490,7 +490,9 @@ function placedLevel(input: Parameters<typeof dungeonSiteHere>[0], map: GameDung
   const party = gamePartyLevel(input.meta);
   return Math.max(
     1,
-    Math.min(Math.round((band.low + band.high) / 2), party === undefined ? Infinity : Math.round(party)),
+    // (a party nobody has a level of yet is a new one: its first fight was against a hound of level 4, Sonnet builder
+    // playtest, 2027-01-02)
+    Math.min(Math.round((band.low + band.high) / 2), Math.round(party ?? 1)),
   );
 }
 
@@ -598,7 +600,22 @@ function placedFamily(
   const words = (family: MarinaraEnemyFamily) =>
     `${family.summary} ${(family.names[setting] ?? []).map((band) => band.name).join(" ")}`.toLowerCase();
   const like = living.find((family) => said.some((word) => new RegExp(`\\b${word}`, "u").test(words(family))));
-  return like ?? living.find((family) => family.kind === "humanoid" && family.tiers.includes("standard")) ?? living[0];
+  // A "Mastiff" is a hound of another setting's words, and stood as a Purse-Snatcher (Sonnet builder playtest, 2027-01-02).
+  const elsewhere = living.find(
+    (family) =>
+      family.kind !== "humanoid" &&
+      Object.values(family.names).some((bands) =>
+        bands?.some((band) =>
+          said.some((word) => word.length > 3 && new RegExp(`\\b${word}s?\\b`, "iu").test(band.name)),
+        ),
+      ),
+  );
+  return (
+    like ??
+    elsewhere ??
+    living.find((family) => family.kind === "humanoid" && family.tiers.includes("standard")) ??
+    living[0]
+  );
 }
 
 /** A placed foe as the game's ruleset has it: the bestiary's creature of that name or id, else one the ruleset puts at

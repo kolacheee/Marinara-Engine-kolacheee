@@ -227,6 +227,8 @@ export function worldPeopleOf(game: GameWorld, placeId: string) {
     named: person.named,
     role: person.role,
     byHand: worldPersonByHand(person.id),
+    // As the setting describes them, for a maker who writes the rest of their card.
+    ...(person.look ? { look: person.look } : {}),
     // The place in town they are found at.
     ...(person.at ? { at: person.at } : {}),
   }));

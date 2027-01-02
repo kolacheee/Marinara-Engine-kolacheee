@@ -15,6 +15,7 @@ import {
   worldEditIssues,
   worldEditsSchema,
   worldOutInTheLand,
+  worldPeopleTold,
   worldPlayerText,
   worldStandsInStreets,
   worldPlaceReach,
@@ -99,6 +100,18 @@ function worldWords(input: WorldPartInput): string {
       .filter(Boolean)
       .join(", ")})${place.note ? `: ${place.note}` : ""}`;
   const added = new Map((game.edits?.addedPeople ?? []).map((person) => [person.id, person]));
+  // Of a whole world's description, the people its groups name have only a name and looks yet: they are written in full
+  // with the rest, and no longer listed as somebody there is (Sonnet builder playtest, 2027-01-02: the three the story
+  // is about could not be described, with random ages and ways).
+  const wrote = new Set((game.edits?.addedPeople ?? []).map((person) => person.name.trim().toLowerCase()));
+  const toCard =
+    input.part === "people" && input.described
+      ? places
+          .filter((place) => place.depth >= depth)
+          .flatMap((place) => worldPeopleTold(game, place.id))
+          .filter((each) => !wrote.has(each.name.toLowerCase()))
+      : [];
+  const uncarded = new Set(toCard.map((each) => each.name.toLowerCase()));
   const people: string[] = [];
   for (const place of places) {
     if (people.length >= MOST_PEOPLE) break;
@@ -106,7 +119,7 @@ function worldWords(input: WorldPartInput): string {
     const few = place === chosen || spokenOf(ask, place.name) ? 30 : 4;
     // Everybody the maker wrote, and a few of the others: a fifth person of theirs, the companion, was left out and their
     // quest belonged to nobody (Sonnet builder playtest, 2027-01-01).
-    const named = worldPeopleOf(game, place.id).filter((each) => each.named);
+    const named = worldPeopleOf(game, place.id).filter((each) => each.named && !uncarded.has(each.name.toLowerCase()));
     for (const person of [
       ...named.filter((each) => each.byHand),
       ...named.filter((each) => !each.byHand).slice(0, few),
@@ -139,6 +152,13 @@ function worldWords(input: WorldPartInput): string {
     ``,
     `People (id: name):`,
     ...(people.length ? people.slice(0, MOST_PEOPLE) : ["none yet"]),
+    ...(toCard.length
+      ? [
+          ``,
+          `People the groups name, who are not written yet. Write each of them under exactly this name, unless they are the player's character:`,
+          ...toCard.map((each) => `${each.name}, ${each.role}${each.look ? `. ${each.look}` : ""}`),
+        ]
+      : []),
     ...(story?.quests.length
       ? [
           ``,
@@ -256,7 +276,7 @@ export function buildWorldPartPrompt(input: WorldPartInput): { system: string; u
       : input.described && input.part === "quests"
         ? `- The maker's words describe the whole world. Write its main questline: 1 to 3 quests with "main": true, each after the one before, 3 to 6 steps in the first, from the trouble the words speak of to how it is settled. The first begins where the game starts. Use the people and places the words speak of, by their ids. The last of these quests also has "ending": {"title", "epilogue"}: how the story ends once it is done, with "title" at most 80 characters and "epilogue" one or two paragraphs, at most 1200 characters. Someone the words say joins the player later joins by a {"recruit": person id} in the "reward" of the quest where that happens. Beside "quests", return these only when the words speak of them: "choice", the decision the story comes down to, {"text": what it is about, "options": 2 to 4 of {"text": what the player chooses, at most 120 characters, "tell": what comes of it, "ending": {"title", "epilogue"}}}. The player is asked when the last main quest is done, and each option with an "ending" ends the game its own way, so write every ending the words describe here, leave the last quest's own "ending" out, and let no step say which way the player decides. "twists", up to 3 truths the player finds out late, each {"truth": at most 400 characters, "hint": what may be noticed before, at most 150 characters, "hintAfter" and "revealAfter": ids of your quests whose end brings the hint and the truth}. "intro": how the game opens, in one to three sentences for the Game Master.`
         : input.described
-          ? `- The maker's words describe the whole world. Make every person they name or clearly speak of ("the bell priest who hates the guild"), at most 24, with all that is said of each: their work, looks, ways, wants and secrets, and where they live. Make nobody else. When they speak of no single person, return {"people": []}.`
+          ? `- The maker's words describe the whole world. Make every person they name or clearly speak of ("the bell priest who hates the guild"), at most 24, with all that is said of each: their work, looks, powers, ways, wants and secrets, and where they live. Say a power or a special skill in "role" or "manner". Make nobody else. When they speak of no single person, return {"people": []}.`
           : `- Write as many as the maker asks for, or 3 when they do not say. Be specific: names, trades, wants and things, never moods.`,
     ...languageRule(input.language),
   ].join("\n");

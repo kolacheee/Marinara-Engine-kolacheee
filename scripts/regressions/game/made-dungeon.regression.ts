@@ -5,6 +5,8 @@
 import assert from "node:assert/strict";
 
 import {
+  applyGameInventoryOps,
+  normalizeGameInventoryStacks,
   DUNGEON_SETS,
   dungeonFromGameDungeonMap,
   dungeonPath,
@@ -127,6 +129,36 @@ assert.match(gameDungeonUseLine(chest), /took Silver ring, 3 Torch, 12 gold, in 
 keep(chest.map);
 const again = openGameDungeonThing(map, "c1", () => true, true)!;
 assert.ok(!again.ok && again.why === "empty");
+// A letter in a chest carries its text into the bag, where the player reads it (Capability API 1.981).
+const letter = { item: "Old letter", text: 'Meet me at the mill.\nBring the "blue" key.' };
+const lettered = worldEditsSchema.parse({
+  editsVersion: 1,
+  maps: [{ ...hand, chests: [{ id: "c1", x: 7, y: 1, holds: [letter, { item: "Torch", text: "" }] }] }],
+});
+assert.equal(worldEditsCapabilityMinor(lettered), 981);
+const letterMap = gameDungeonMapSchema.parse(
+  gameDungeonMapFromPlaceMap(lettered.maps![0]!, "The Old Crypt", DUNGEON_SETS[0]!, "map-2", "p1", undefined, null),
+);
+assert.match(madeDungeonPromptText(letterMap), /The Old letter reads: "Meet me at the mill\. Bring/u);
+const read = openGameDungeonThing(letterMap, "c1", () => false)!;
+assert.ok(read.ok && read.holds?.[0]?.text === letter.text && read.holds[1]?.text === undefined);
+assert.match(gameDungeonUseLine(read), /The Old letter reads: "Meet me/u);
+let ids = 0;
+const withText = (text?: string) => ({ op: "add" as const, name: "Letter", count: 1, ...(text ? { text } : {}) });
+const bag = applyGameInventoryOps(
+  [],
+  [withText("One"), withText("Two"), withText("Two"), withText()],
+  () => `s${++ids}`,
+);
+assert.deepEqual(
+  normalizeGameInventoryStacks(bag.stacks).map(({ text, quantity }) => [text, quantity]),
+  [
+    ["One", 1],
+    ["Two", 2],
+    [undefined, 1],
+  ],
+);
+
 // Unlocked by a tag, it opens by hand.
 const plain = openGameDungeonThing(map, "c2", () => false)!;
 assert.ok(plain.ok && plain.holds?.length === 0);

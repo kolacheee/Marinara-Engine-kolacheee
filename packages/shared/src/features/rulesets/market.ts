@@ -21,6 +21,7 @@ import {
   gameInventoryItemId,
   gameInventoryItemsNamed,
 } from "../../utils/game-inventory-stacks.js";
+import { coinsNamed } from "../../utils/coin-names.js";
 import type { GameInventoryMarket } from "../../utils/game-inventory-tags.js";
 import { rulesetCombatRoller } from "../ruleset-combat/dice.js";
 import type { RulesetItemBook } from "./item-book.js";
@@ -191,10 +192,21 @@ export function rulesetMarketPrice(
       owed,
       family,
       familyId: full.id,
-      said: parts.map(({ coin, count }) => rulesetCoinAmount({ label: coin.name, one: coin.one }, count)).join(" and "),
+      said: parts.map(({ coin, count }) => coinsSaid(coin, count)).join(" and "),
       saidIn: own.item,
     };
   }
+  // Hundreds of a small coin are said in the large one and the rest ("2 dollars and 30 cents", not "230 cent": Sonnet
+  // builder playtest, 2027-01-02). A ruleset that names one of its coins writes its prices its own way.
+  const large = own && !own.one && family.find((coin) => coin.value >= own.value * 100 && coin.value <= owed);
+  if (large && !exact(large))
+    return {
+      owed,
+      family,
+      familyId: full.id,
+      said: `${coinsSaid(large, Math.floor(owed / large.value))} and ${coinsSaid(own, (owed % large.value) / own.value)}`,
+      saidIn: own.item,
+    };
   const shown =
     (own && exact(own)
       ? own
@@ -203,10 +215,16 @@ export function rulesetMarketPrice(
     owed,
     family,
     familyId: full.id,
-    said: rulesetCoinAmount({ label: shown.name, one: shown.one }, owed / shown.value),
+    said: coinsSaid(shown, owed / shown.value),
     saidIn: shown.item,
   };
 }
+
+/** An amount of one coin. A setting's money names each coin once ("dollar"); a ruleset's may name one and many. */
+const coinsSaid = (coin: GameInventoryCoin, count: number): string =>
+  coin.one || count === 1
+    ? rulesetCoinAmount({ label: coin.name, one: coin.one }, count)
+    : rulesetCoinAmount({ label: coinsNamed(coin.name) }, count);
 
 /** The coins some item of a book has its price written in, by coin ref. */
 export function rulesetPricedCoins(

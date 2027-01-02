@@ -2342,10 +2342,13 @@ export function buildGmFormatReminder(
   };
   // A ruleset item also says what it is, from its ruleset: category, rarity, tags and visible stats;
   // a fake says what it truly is.
-  const itemFacts = (item: { item?: unknown; truly?: unknown } | undefined) => {
+  const itemFacts = (item: { item?: unknown; truly?: unknown; text?: unknown } | undefined) => {
     const ref = typeof item?.truly === "string" ? item.truly : item?.item;
     const facts = typeof ref === "string" ? ctx.inventoryItemFacts?.[ref] : undefined;
-    const text = normalizePromptText(facts);
+    // What is written on it (1.981) is the player's to read in full; here its start is enough to know it by.
+    const written = normalizePromptText(item?.text).replace(/\s+/g, " ");
+    const said = written ? `its text: ${written.length > 400 ? `${written.slice(0, 400).trimEnd()}…` : written}` : "";
+    const text = [normalizePromptText(facts), said].filter(Boolean).join("; ");
     return text ? { facts: text } : {};
   };
   // How many of an item are worn and bound, in the ruleset's own word for bound.
