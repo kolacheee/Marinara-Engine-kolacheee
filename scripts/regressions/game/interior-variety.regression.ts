@@ -139,6 +139,9 @@ console.log("interior variety: ok");
   assert.ok(held.some((p) => ["flairhold", "flairaxes", "flairanvil"].includes(p.type as string)), "a dwarf brings something dwarven");
   assert.equal(held.find((p) => p.type === "flairpaint")?.colour, 0x2f5f8f);
   assert.equal(flairOf("Tomas", "a veteran orc soldier").culture, "trophy");
+  // their bed is made as their people make beds (the models thread's household sets)
+  assert.equal(dwarf.floors[0]!.props[0]!.people, "dwarf");
+  assert.equal(typeof dwarf.floors[0]!.props[0]!.style, "number");
   assert.equal(flairOf("Mira", "a wandering bard").culture, null);
   // build mode: a piece moves only inside its room, off other pieces and off the cells a door needs
   const { whyNot, movePiece } = await import("../../../packages/client/src/lib/hd2d/build-mode.js");
