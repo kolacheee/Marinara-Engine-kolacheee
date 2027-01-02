@@ -202,6 +202,10 @@ export interface Hd2dBuildState {
   bought: Array<{ type: string; quality: "plain" | "fine" | "masterwork" }>;
   /** Broken pieces mended since build mode began, paid for at saving. */
   mended: Array<{ type: string; w: number; h: number; made?: string }>;
+  /** The yard's pieces as they will be saved. */
+  yard: string[];
+  /** The yard as build mode found it. */
+  yardStart: string[];
   /** Why the last change was refused: room, door, taken, fixed, full or furnished. */
   why: string | null;
   /** The room being worked on: the picked piece's, else the one the party stands in. */
@@ -218,13 +222,23 @@ export interface Hd2dBuildState {
     split: { axis: "v" | "h"; at: number } | null;
     /** Rooms it could be joined with by taking the wall down. */
     joins: Array<{ id: number; name: string }>;
+    /** What the room is used for (BuildingRoomUse). */
+    use: string;
   } | null;
+  /** The piece in hand: a catalogue piece being placed, or a placed one being moved. */
+  holding: { type: string; label: string; quality: "plain" | "fine" | "masterwork" | null; move: boolean } | null;
+  /** Why the held piece can't stand where the pointer is (room, door, taken), or null. */
+  ghostWhy: string | null;
+  /** Where the picked piece is on the 3D view, in pixels from its top left, for the buttons over it. */
+  selAt: { x: number; y: number } | null;
 }
 export interface Hd2dBuildSave {
   floors: Array<{ f: number; props: Array<Record<string, unknown>> }>;
   sold: Array<{ type: string; w: number; h: number; flair?: string; broken?: boolean }>;
   bought: Array<{ type: string; quality: "plain" | "fine" | "masterwork" }>;
   mended: Array<{ type: string; w: number; h: number; made?: string }>;
+  /** Set only when the yard changed. */
+  yard?: string[];
   rooms: Array<{ room: string; cells: number; paint: string | null; floor: string | null }>;
 }
 export interface Hd2dTownApi {
@@ -233,11 +247,18 @@ export interface Hd2dTownApi {
     turn(): boolean;
     sell(): boolean;
     mend(): boolean;
+    yardAdd(type: string): boolean;
+    yardDrop(index: number): boolean;
     undo(): boolean;
     redo(): boolean;
     stop(save: boolean): Hd2dBuildSave | null;
     state(): Hd2dBuildState | null;
     pick(x: number, y: number): boolean;
+    hold(type: string, quality?: "plain" | "fine" | "masterwork"): boolean;
+    lift(): boolean;
+    drop(): boolean;
+    hover(x: number, y: number): boolean;
+    thumbs(types: readonly string[], size?: number): Record<string, string>;
     buy(type: string, quality?: "plain" | "fine" | "masterwork"): boolean;
     furnish(): boolean;
     carry(dir: 1 | -1): boolean;

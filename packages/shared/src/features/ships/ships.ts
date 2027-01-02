@@ -6,6 +6,7 @@
 // Pure: everything here reads and writes plain records. The server keeps `gameShips` on the game's metadata in step
 // with the bags (`shipsSynced`) after every change to them.
 
+import { normalizeGameInventoryStacks } from "../../utils/game-inventory-stacks.js";
 import { shipUpgradeBonus, shipUpgradeWords } from "./upgrades.js";
 
 /** The families of ships a setting sails, each with four sizes of hull. */
@@ -159,7 +160,12 @@ export const SHIP_LINE_INFO: Readonly<Record<ShipLine, LineInfo>> = Object.freez
     classes: hullsOf(
       300,
       ["Steam launch", "Steamer", "Gunboat", "Cruiser"],
-      [["launch", "boat"], ["steamship", "ship", "packet"], ["warship"], ["battleship", "dreadnought"]],
+      [
+        ["launch", "boat", "tug", "tugboat"],
+        ["steamship", "ship", "packet"],
+        ["warship"],
+        ["battleship", "dreadnought"],
+      ],
       { speed: 1.1 },
     ),
   },
@@ -175,7 +181,7 @@ export const SHIP_LINE_INFO: Readonly<Record<ShipLine, LineInfo>> = Object.freez
       [
         ["speedboat", "boat", "dinghy"],
         ["cruiser yacht", "cabin cruiser"],
-        ["cutter", "gunboat"],
+        ["cutter", "gunboat", "tug", "tugboat"],
         ["freighter", "trawler", "ship"],
       ],
       { speed: 1.2 },
@@ -204,9 +210,25 @@ export const SHIP_LINE_INFO: Readonly<Record<ShipLine, LineInfo>> = Object.freez
       500,
       ["Shuttle", "Cutter", "Freighter", "Frigate"],
       [
-        ["runabout", "lander", "dropship"],
-        ["ship", "starship", "spaceship", "courier", "scout", "corvette", "gunship", "smuggler", "yacht"],
-        ["hauler", "transport", "trader", "merchant"],
+        ["runabout", "lander", "dropship", "skiff"],
+        [
+          "ship",
+          "starship",
+          "spaceship",
+          "courier",
+          "scout",
+          "corvette",
+          "gunship",
+          "smuggler",
+          "yacht",
+          "tug",
+          "tugboat",
+          "salvager",
+          "clipper",
+          "salvage vessel",
+          "space vessel",
+        ],
+        ["hauler", "transport", "trader", "merchant", "barge", "tanker", "starliner", "star liner"],
         ["cruiser", "warship", "destroyer", "battleship", "carrier", "capital ship"],
       ],
     ),
@@ -275,7 +297,7 @@ const holds = (name: string, word: string) => wordsIn(name).includes(wordsIn(wor
 
 /** Names that only speak of a ship (a deed, a berth, a ticket): not a ship the party owns. */
 const NOT_A_SHIP =
-  /\b(?:ticket|passage|berth|fare|pass|model|toy|bottle|figurine|painting|map|chart|plans?|blueprints?|deed to a|parts?|kit|fuel|oil|rations?|manifest|log)\b/iu;
+  /\b(?:tug of war|pole|ticket|passage|berth|fare|pass|model|toy|bottle|figurine|painting|map|chart|plans?|blueprints?|deed to a|parts?|kit|fuel|oil|rations?|manifest|log|arrays?|drones?|tools?|modules?|launchers?|(?:plasma|laser|torch|wire|bolt|glass|rope|ice) cutters?)\b/iu;
 
 /** The hull class an item's name is of, in a setting's line: the largest class a word of its name names (a "Pirate
  *  frigate" is a frigate), or undefined when the name is no ship of this line. A "Ship's deed" or "Courier ship" is a
@@ -315,6 +337,10 @@ export interface GameShip {
    *  (building-layout.ts), its rooms keyed "f:room" with f 0 below deck and 1 the top deck. Read only through
    *  interior.ts shipRooms and shipLaidOut. */
   layout?: import("../building-layout.js").BuildingLayout;
+  /** Its figurehead (or ship's AI) and animal, in the player's words (character.ts). */
+  character?: import("./character.js").ShipCharacter;
+  /** Handed to the company's trade (trade.ts): it sails for the trader in lieu of a cart, not with the party. */
+  trader?: boolean;
 }
 
 export const SHIP_NAME_MAX = 40;
@@ -326,8 +352,22 @@ export const shipNameClean = (name: unknown): string =>
 /** What the player and the Game Master call it: its own name, else its item. */
 export const shipCalled = (ship: Pick<GameShip, "name" | "item">): string => ship.name || ship.item;
 
-/** The ships in a game's metadata, as saved (a copy). */
+/** The ships in a game's metadata, in step with its bags: a ship the story put there is a ship from that reply on, and
+ *  not only once the Ships tab was opened (playtest N109, 2027-01-02: [vessels: ...] opened an ordinary fight, against
+ *  a wasp for the "Red Wasp"). */
 export function shipsFromMetadata(meta: Record<string, unknown> | null | undefined): GameShip[] {
+  const saved = shipsSaved(meta);
+  return meta?.gameWorldKit && Array.isArray(meta.gameInventory)
+    ? shipsSynced(
+        saved,
+        normalizeGameInventoryStacks(meta.gameInventory),
+        shipLineOf(meta.gameWorldKit as Parameters<typeof shipLineOf>[0]),
+      )
+    : saved;
+}
+
+/** The ships as the metadata has them (a copy). */
+export function shipsSaved(meta: Record<string, unknown> | null | undefined): GameShip[] {
   const raw = meta?.gameShips;
   if (!Array.isArray(raw)) return [];
   return raw
@@ -437,7 +477,7 @@ export function shipsSynced(
  *  opens), unless it can't cross, or it is not in a state to sail at all. */
 export function shipMeansNames(ships: readonly GameShip[]): string[] {
   return ships
-    .filter((ship) => shipState(ship) !== "crippled")
+    .filter((ship) => shipState(ship) !== "crippled" && !ship.trader)
     .map((ship) => {
       const hull = shipHullClass(ship.hullClass)!;
       const means = SHIP_LINE_INFO[hull.line].means;
@@ -482,6 +522,7 @@ export function shipsContext(ships: readonly GameShip[]): string[] {
   if (lines.length)
     lines.push(
       "- The Engine keeps each ship's hull, guns and damage: tell them as written here, never other numbers, other guns or a hull table of your own. The Engine changes them in ship fights and repairs.",
+      '- When the story harms the company\'s ship outside a fight between ships (a reef, a mine, a storm, sabotage), write [ship: hit=light|heavy|wrecked down="drive, weapons, defence, sensors or life" name="its name"] in that reply. Wrecked leaves it crippled until repaired. Don\'t write the tag for harm that only nearly happened.',
     );
   // Fights between ships (fight.ts): the Engine plays them, so the Game Master names the ships instead of boarders.
   // Only games with a ship that can fight are told, so no other game's prompt changes.

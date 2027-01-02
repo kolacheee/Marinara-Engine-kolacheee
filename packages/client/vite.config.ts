@@ -139,7 +139,7 @@ function manualChunks(id: string) {
   // The starter settings, the recipe book, the words of told foes, land histories and story turns, the underground looks, the figures, the Earth's lands, the map's
   // edges, the names an art pack answers to and the plans of real cities are plain data that imports nothing but each other: a chunk beside the game world's.
   if (
-    /\/shared\/(?:dist|src)\/features\/world\/(?:starter-kits|recipe-book|told-foes|history-land|story-branches|underground-looks|figures|earth|edges|animal-figures|asset-keys|real-cities|real-city-rails|real-city-plans|earth-money)\.(?:js|ts)$/u.test(
+    /\/shared\/(?:dist|src)\/features\/world\/(?:starter-kits|recipe-book|told-foes|history-land|story-branches|underground-looks|figures|earth|edges|animal-figures|asset-keys|real-cities|real-city-rails|real-city-plans|earth-money|carved-plans|land|hold-kinds|earth-old-names|earth-history)\.(?:js|ts)$/u.test(
       id,
     )
   )
@@ -162,6 +162,9 @@ function manualChunks(id: string) {
   // The map panel (place list, routes and the mini map beside it) is a chunk of its own too: GameSurface went past
   // its 500 KiB budget on 2027-01-02.
   if (id.endsWith("/components/game/GameMap.tsx")) return "game-map";
+  // The town's building shells load beside the town scene as their own chunk: the scene went past its 500 KiB budget
+  // on 2027-01-02 (503 kB).
+  if (id.endsWith("/lib/hd2d/shell3d.js")) return "town-shells";
   // The bookmarks, notes and deleted-messages lists are their own chunk rather than weight on Chat settings' budget.
   if (id.endsWith("/components/chat/ChatMessageMarksPanels.tsx")) return "chat-message-marks";
   if (/\/lib\/(?:board-art|board-art-cells|art-pack)\.ts$/u.test(id) || id.endsWith("/components/game/ArtIcon.tsx"))

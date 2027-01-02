@@ -71,7 +71,7 @@ try {
       "Cyra was missing from the fight's party and has been added.",
       "Dell has left the party and sits out the fight.",
       "Eve doesn't take part in fights and sits this one out.",
-      "Finn is somewhere else and sits out the fight.",
+      "Finn is somewhere else and can't take part in this fight.",
     ])
       assert.ok(built.fight.adjustments.includes(line), line);
     // The player still plays Ada; the joined companions fight on their own only where the game says so.

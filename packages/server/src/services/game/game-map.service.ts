@@ -119,7 +119,13 @@ import { loadGameWorld } from "./game-world.service.js";
 import { ensureGameMapId, getGameMapId, getGameMapsFromMeta, withActiveGameMapMeta } from "./map-position.service.js";
 import { buildMapGenerationPrompt, normalizeMapGenerationContext } from "./map.service.js";
 import { type GameTime, addMinutes, createInitialTime, formatGameTime } from "./time.service.js";
-import { gameWeatherNow } from "./world-weather.service.js";
+import {
+  gameRadiationAfter,
+  gameRadiationNow,
+  gameRadiationStage,
+  gameToldOutside,
+  gameWeatherNow,
+} from "./world-weather.service.js";
 
 export function createGameMaps(db: DB) {
   const { buildHydratedGameMeta } = createGameMetaLoaders(db);
@@ -223,6 +229,7 @@ export function createGameMaps(db: DB) {
     // #10341: read, change and write the map inside the per-chat metadata queue, so a save that lands in
     // between (Chat Settings, a map being generated) is not overwritten with an older copy of the chat.
     let movedMap: GameMap | null = null;
+    let movedTo: string | null = null;
     const saved = await chats.patchMetadata(chatId, async (current) => {
       const maps = getGameMapsFromMeta(current);
       const targetMapId =
@@ -256,6 +263,7 @@ export function createGameMaps(db: DB) {
         typeof position === "string"
           ? (updatedMap.nodes?.find((node) => node.id === position)?.label ?? position)
           : (updatedMap.cells?.find((cell) => cell.x === position.x && cell.y === position.y)?.label ?? null);
+      movedTo = explicitLocation;
 
       const hydratedMeta = await buildHydratedGameMeta(chatId, withActiveGameMapMeta(current, updatedMap), {
         explicitLocation,
@@ -280,6 +288,9 @@ export function createGameMaps(db: DB) {
       };
     });
     if (!saved) throw new Error("Chat not found");
+    // The tracker's place follows the move. Left as it was, the next hydration put the party back where the tracker
+    // last said, and the Game Master kept telling the old place.
+    if (movedTo) await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { location: movedTo });
     const finalMeta = parseMeta(saved.metadata);
 
     return {
@@ -419,10 +430,18 @@ export function createGamePlaces(db: DB) {
   // map cell and the game's clock, so it drifts instead of being rolled fresh. "set" (the scene analyzer,
   // the Game Master) asks for a weather, which is fitted to the place: never snow in a hot desert.
   const updateWeather = async (input: z.infer<typeof gameRouteWeatherUpdateBodySchema>) => {
-    const { chatId, action, location, type, spaceTold } = input;
+    const { chatId, action, type, spaceTold, story } = input;
+    let location = input.location;
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
     if (!chat) throw new Error("Chat not found");
+    // On arrival the page may still hold the last place's name; the trip already wrote the new one (recheck 2027-01-02:
+    // landing at Solvindris from "Orembrel Derelict" read the derelict's "Calm space" until the next reply).
+    // (and the clock move right after it, which still named the last place: recheck 2027-01-02)
+    if (action === "arrive" || action === "time") {
+      const latest = (await createGameStateStorage(db).getLatest(chatId)) as { location?: string | null } | null;
+      if (latest?.location) location = latest.location;
+    }
 
     const meta = parseMeta(chat.metadata);
     const previous = meta.gameWeather as { type?: string; temperature?: number } | undefined;
@@ -431,21 +450,34 @@ export function createGamePlaces(db: DB) {
       wanted = normalizeWeatherType(type) ?? null;
       if (!wanted) return { changed: false, weather: meta.gameWeather ?? null };
     }
-    let weather = await gameWeatherNow(db, chatId, meta, { location, wanted });
+    let weather = await gameWeatherNow(db, chatId, meta, { location, wanted, story });
     // a space weather the prose told counts only out in space (the same words on a planet are a story's, not the sky's)
     const told = spaceTold ? normalizeWeatherType(spaceTold) : null;
     // (and an alien sky's own rain or snow only on a world that has it: "methane snow" on an ice world)
-    const alien = told && ["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) && !!weather.climate?.exotic;
-    if (told && (weather.climate?.zone === "space" ? !["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) : alien)) {
+    const alien =
+      told && ["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) && !!weather.climate?.exotic;
+    if (
+      told &&
+      (weather.climate?.zone === "space" ? !["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) : alien)
+    ) {
       wanted = told;
-      weather = await gameWeatherNow(db, chatId, meta, { location, wanted });
+      weather = await gameWeatherNow(db, chatId, meta, { location, wanted, story });
+    }
+    // a reply that had the party outside in a flare or a radiation belt adds to its dose (owner 2027-01-02)
+    const dose = story ? gameRadiationAfter(meta, weather.type, gameToldOutside(story)) : null;
+    let radiation: { stage: number; rose: boolean } | undefined;
+    if (dose) {
+      const before = gameRadiationStage(gameRadiationNow(meta));
+      await chats.patchMetadata(chatId, { gameRadiation: dose });
+      const stage = gameRadiationStage(dose.dose);
+      radiation = { stage, rose: stage > before };
     }
     const changed =
       !!wanted ||
       previous?.type !== weather.type ||
       Math.abs((previous?.temperature ?? NaN) - weather.temperature) >= 1;
     if (!changed && previous && (previous as { note?: string }).note === weather.note) {
-      return { changed: false, weather: meta.gameWeather ?? null };
+      return { changed: false, weather: meta.gameWeather ?? null, ...(radiation ? { radiation } : {}) };
     }
 
     // #5076: narrow queued patch so a concurrent metadata write is merged, not clobbered.
@@ -456,7 +488,7 @@ export function createGamePlaces(db: DB) {
       weather: weather.type,
       temperature: `${weather.temperature}°C`,
     });
-    return { changed, weather };
+    return { changed, weather, ...(radiation ? { radiation } : {}) };
   };
 
   const readDungeonMap = async (chatId: string) => {
@@ -497,7 +529,7 @@ export function createGamePlaces(db: DB) {
       return met?.patch ?? {};
     });
     const done = met as ReturnType<typeof dungeonMetPatch>;
-    if (!done) return new GameRouteRefusal(409, { error: "Nobody like that is on this map." });
+    if (!done) return new GameRouteRefusal(409, { error: "Nobody matching that is on this map." });
     return { map: done.map, name: done.name };
   };
 
@@ -510,8 +542,10 @@ export function createGamePlaces(db: DB) {
     const held = await partyHeld(db, chatId);
     if (held) return held;
     if (gameDungeonMapFromMetadata(parseMeta(chat.metadata)))
-      return new GameRouteRefusal(409, { error: "The party is on a map, not in the streets." });
-    await chats.patchMetadata(chatId, () => ({ gameTownDead: { n: body.n, ...(body.place ? { place: body.place } : {}) } }));
+      return new GameRouteRefusal(409, { error: "The party is inside a dungeon map, not in the town streets." });
+    await chats.patchMetadata(chatId, () => ({
+      gameTownDead: { n: body.n, ...(body.place ? { place: body.place } : {}) },
+    }));
     return { n: body.n };
   };
 
@@ -719,7 +753,7 @@ export function createGamePlaces(db: DB) {
     const kept = gameDungeonMapFromMetadata(meta);
     const at = kept?.id === mapId ? gameDungeonRoadEnd(kept) : null;
     const road = worldDeepRoads(started).find((each) => each.name === kept?.name);
-    if (!kept || at === null || !road) return new GameRouteRefusal(400, { error: "The way out is elsewhere." });
+    if (!kept || at === null || !road) return new GameRouteRefusal(400, { error: "There is no exit here." });
     const { here, walk } = await overworldPlace(chatId, meta, started);
     const end = road.ends[at];
     const back = !!end.placeId && end.placeId === here;
@@ -727,7 +761,7 @@ export function createGamePlaces(db: DB) {
     const secret = end.placeId ? undefined : worldHiddenHoldNamed(started, end.name);
     if (secret) {
       const message = (await chats.listMessages(chatId)).at(-1)?.id;
-      if (!message) return new GameRouteRefusal(409, { error: "The party cannot get out here yet." });
+      if (!message) return new GameRouteRefusal(409, { error: "The party can't leave from here yet." });
       await chats.patchMetadata(chatId, (fresh) => ({
         gameWorld: {
           ...(fresh.gameWorld as object),
@@ -742,7 +776,7 @@ export function createGamePlaces(db: DB) {
       ? ((await loadGameWorld(db, chatId, parseMeta((await chats.getById(chatId))?.metadata))) ?? started)
       : started;
     const place = world.world.places.find((each) => each.name === end.name && each.rank !== undefined);
-    if (!place) return new GameRouteRefusal(409, { error: "The way out has fallen in." });
+    if (!place) return new GameRouteRefusal(409, { error: "This exit is blocked." });
     const minutes = back ? 0 : roadStretchMinutes(road);
     let map: GameDungeonMap | undefined;
     const updated = await chats.patchMetadata(chatId, (fresh) => {
@@ -808,7 +842,7 @@ export function createGamePlaces(db: DB) {
       }
       const road = kept.road && world ? worldDeepRoads(world).find((each) => each.name === kept.name) : undefined;
       if (kept.road) {
-        if (!road) throw Object.assign(new Error("The road ends here."), { statusCode: 409 });
+        if (!road) throw Object.assign(new Error("There is no road onward from here."), { statusCode: 409 });
         map = worldDeepRoadMap({
           road,
           seed: kept.siteSeed,
@@ -884,7 +918,7 @@ export function createGamePlaces(db: DB) {
     if (body.below) {
       const found = await townOf(chatId, meta, world);
       below = worldTownBelow(world, found?.town.settlementId);
-      if (!below) return new GameRouteRefusal(400, { error: "There is no going down here." });
+      if (!below) return new GameRouteRefusal(400, { error: "There is no way down here." });
       building = { id: below.settlementId, name: below.name };
     } else if (body.place) {
       const { here, locks } = await overworldPlace(chatId, meta, world);

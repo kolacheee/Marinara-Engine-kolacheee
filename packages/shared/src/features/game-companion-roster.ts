@@ -237,6 +237,8 @@ export interface GameHiringOffer {
   fee: number;
   feeSaid: string;
   hired?: boolean;
+  /** How someone the setting describes fights, from their trade: kept on their party card when hired. */
+  temperament?: string;
 }
 export type GameHiringReason = "place" | "unavailable" | "combat" | "dungeon" | "full" | "bed" | "offer" | "money";
 export interface GameHiringBoard {

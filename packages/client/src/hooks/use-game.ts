@@ -1124,7 +1124,11 @@ export function useAdvanceTime() {
   const qc = useQueryClient();
   return useMutation({
     // An action's span, or a number of minutes (the overworld's real time).
-    mutationFn: (data: { chatId: string; action: string } | { chatId: string; minutes: number; keepalive?: boolean }) =>
+    mutationFn: (
+      data:
+        | { chatId: string; action: string; afterMessageId?: string }
+        | { chatId: string; minutes: number; keepalive?: boolean },
+    ) =>
       api.post<{ time: unknown; formatted: string }>(
         "/game/time/advance",
         "minutes" in data ? { chatId: data.chatId, minutes: data.minutes } : data,
@@ -1163,9 +1167,17 @@ export function useUpdateWeather() {
       season?: string;
       type?: string;
       spaceTold?: string;
-    }) => api.post<{ changed: boolean; weather: { type: string; temperature: number } }>("/game/weather/update", data),
+      story?: string;
+    }) =>
+      api.post<{
+        changed: boolean;
+        weather: { type: string; temperature: number };
+        radiation?: { stage: number; rose: boolean };
+      }>("/game/weather/update", data),
     onSuccess: (res, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      // the party's radiation dose reached a worse stage (owner 2027-01-02: exposure adds up)
+      if (res.radiation?.rose) toast.warning(translate(`game.hud.radiation${res.radiation.stage}`));
       // Sync weather into the game state snapshot store so WeatherEffects updates immediately
       if (res.changed && res.weather) {
         const current = useGameStateStore.getState().current;
@@ -1187,7 +1199,14 @@ export function useUpdateReputation() {
   return useMutation({
     mutationFn: (data: {
       chatId: string;
-      actions: Array<{ npcId: string; npcName?: string; action: string; modifier?: number }>;
+      actions: Array<{
+        npcId: string;
+        npcName?: string;
+        action?: string;
+        impact?: string;
+        reason?: string;
+        modifier?: number;
+      }>;
     }) => api.post<{ npcs: unknown[]; changes: unknown[] }>("/game/reputation/update", data),
     onSuccess: (res, variables) => {
       store.getState().setNpcs(res.npcs as any[]);
@@ -1394,7 +1413,7 @@ export function useOverworldWalk() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: { chatId: string; to: string; onFoot?: boolean }) =>
-      api.post<{ walk: WorldWalk; route: WorldRoute; formatted: string; sun?: string[] }>(
+      api.post<{ walk: WorldWalk; route: WorldRoute; formatted: string; sun?: string[]; lostDays?: number }>(
         `/game/${data.chatId}/overworld/walk`,
         {
           to: data.to,
@@ -1403,6 +1422,12 @@ export function useOverworldWalk() {
       ),
     // The party is where it walked at once, so the overworld never shows it back where it set out.
     onSuccess: (res, variables) => {
+      if (res.lostDays)
+        toast.warning(
+          res.lostDays >= 1
+            ? translate("game.overworld.lensedDays", { count: Math.round(res.lostDays * 10) / 10 })
+            : translate("game.overworld.lensedHours", { count: Math.max(1, Math.round(res.lostDays * 24)) }),
+        );
       res.sun?.forEach((line) => toast.warning(line));
       qc.setQueriesData<{ overworld: OverworldState | null }>(
         { queryKey: gameKeys.overworld(variables.chatId) },

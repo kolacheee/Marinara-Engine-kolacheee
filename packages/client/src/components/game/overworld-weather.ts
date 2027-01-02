@@ -7,7 +7,7 @@
 // animated tiles, clouds with their shadows drifting east, lightning, wind; fog is drawn from the clouds and
 // the fog edges, as its own tile failed its critic.
 // ──────────────────────────────────────────────
-import { WORLD_WEATHER_BLOCK, worldClimateAt, worldWeatherAt, type GameWorld, type WeatherType } from "@marinara-engine/shared";
+import { WORLD_WEATHER_BLOCK, worldClimateAt, worldWeatherAt, worldWeatherCellOf, type GameWorld, type WeatherType } from "@marinara-engine/shared";
 
 const ART_URL = "/images/overworld-weather/weather";
 /** World units a cell (OVERWORLD_TILE), and the art's pixels a cell. */
@@ -316,13 +316,14 @@ const FAIR_FORECAST = new Set<WeatherType>(["clear", "cloudy", "overcast", "wind
  */
 export function overworldForecast(
   game: GameWorld,
-  place: { at: { x: number; y: number } },
+  place: { id?: string; at: { x: number; y: number }; layer?: string; parentId?: string | null },
   clock: { day?: number; hour?: number; minute?: number } | null | undefined,
   days: number,
 ): { type: WeatherType; exotic?: string } | null {
   if (!clock?.day || !(days > 0) || days > 30) return null;
   const hours = (clock.day - 1) * 24 + (clock.hour ?? 0) + (clock.minute ?? 0) / 60 + days * 24;
-  const climate = worldClimateAt(game, place.at.y * game.world.width + place.at.x);
+  const cell = worldWeatherCellOf(game, place);
+  const climate = worldClimateAt(game, cell.y * game.world.width + cell.x);
   const weather = worldWeatherAt({ seed: game.seed, climate, day: Math.floor(hours / 24) + 1, hour: hours % 24 });
   return FAIR_FORECAST.has(weather.type) ? null : { type: weather.type, ...(weather.exotic ? { exotic: weather.exotic } : {}) };
 }

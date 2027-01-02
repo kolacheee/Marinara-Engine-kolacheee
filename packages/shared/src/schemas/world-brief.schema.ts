@@ -69,6 +69,29 @@ const briefPlace = z
 
 const personName = promptSafeText(40);
 
+/** One of the setting's named people as it describes them: looks, day, manner and wants, kin, other names, captivity. */
+const briefPersonTold = z
+  .object({
+    name: promptSafeText(80),
+    look: promptSafeText(300),
+    /** Their day as the setting tells or hints it ("up before dawn to pray; drinks at the Goose every night"):
+     *  where the town finds them by the hour follows it (the owner, 2027-01-02). */
+    habits: promptSafeText(200).optional().catch(undefined),
+    /** How they carry themselves and speak, and what they want, would rather do or refuse ("hates guard duty, would
+     *  rather scavenge"), as the setting gives it: the Game Master plays them by it (the owner, 2027-01-02). */
+    manner: promptSafeText(200).optional().catch(undefined),
+    wants: promptSafeText(200).optional().catch(undefined),
+    /** Their kin as the setting names them ("younger brother of Cobra"), told in place of a drawn household. */
+    kin: promptSafeText(160).optional().catch(undefined),
+    /** Other names the story may call them by ("Cobra", "Boss" for Marcus Ranta). */
+    aka: z.array(promptSafeText(60)).max(4).optional().catch(undefined),
+    /** Held captive, and where or by whom ("a prisoner in the Snake Pit"): kept there and never for hire. */
+    held: promptSafeText(120).optional().catch(undefined),
+    /** The setting says they look for work or would join a party: only then are they offered for hire. */
+    hire: z.boolean().optional().catch(undefined),
+  })
+  .strict();
+
 const briefGroup = z
   .object({
     name: placeName,
@@ -96,11 +119,7 @@ const briefGroup = z
     temper: z.enum(["friendly", "wary", "hostile", "raiders"]).optional().catch(undefined),
     /** How its leader and named members look, as the setting describes them ("a stout grey-haired woman with an eyepatch"):
      *  their 3D figure and the Game Master follow it (the owner, 2027-01-02). */
-    looks: z
-      .array(z.object({ name: promptSafeText(80), look: promptSafeText(300) }).strict())
-      .max(13)
-      .optional()
-      .catch(undefined),
+    looks: z.array(briefPersonTold).max(13).optional().catch(undefined),
     /** The lore entries it comes from, when read from the player's lore. */
     lore: z.array(z.string().max(64)).max(20).optional(),
   })
@@ -333,6 +352,13 @@ export const worldBriefSchema = z
     events: z.array(briefEvent).max(WORLD_BRIEF_LIMITS.events).default([]),
     /** The groups that matter: powers and the everyday groups the premise turns on. */
     groups: z.array(briefGroup).max(WORLD_BRIEF_LIMITS.groups).default([]),
+    /** The setting's named people who belong to no group (a solo survivor, a hermit, a wandering knight): where they are
+     *  found and how it describes them (the owner, 2027-01-02). */
+    loners: z
+      .array(briefPersonTold.extend({ seat: placeName.optional() }))
+      .max(12)
+      .optional()
+      .catch(undefined),
     /** The setting's non-human peoples (generator 9); the world draws more only to fill out its number. */
     peoples: z.array(briefPeople).max(WORLD_BRIEF_LIMITS.peoples).default([]),
     /** The setting's own human cultures, and the places that are theirs. */
@@ -604,6 +630,7 @@ export function checkWorldBrief(
     data.places = data.places.filter((place) => !partOf.has(place.name.toLowerCase()));
     for (const place of data.places) if (place.parent) place.parent = whole(place.parent) || undefined;
     for (const group of data.groups) if (group.seat) group.seat = whole(group.seat) || undefined;
+    for (const loner of data.loners ?? []) if (loner.seat) loner.seat = whole(loner.seat) || undefined;
     for (const event of data.events) event.places = wholes(event.places);
     for (const people of data.peoples) if (people.home) people.home = whole(people.home) || undefined;
     for (const folk of data.folk) folk.places = wholes(folk.places);
@@ -839,6 +866,8 @@ export interface WorldCanonMore {
   peoples?: WorldBriefPeople[];
   folk?: WorldBriefFolk[];
   faiths?: WorldBriefFaith[];
+  /** Named people in no group (a solo survivor). */
+  loners?: NonNullable<WorldBrief["loners"]>;
   /** Places the lore holds outside nature: always winter, always night. */
   environments?: WorldBrief["environments"];
 }
@@ -861,7 +890,7 @@ export function withWorldCanon(
   more: WorldCanonMore = {},
 ): unknown {
   if (!written || typeof written !== "object" || Array.isArray(written)) return written;
-  const lists = (["groups", "peoples", "folk", "faiths"] as const).filter((key) => more[key]?.length);
+  const lists = (["groups", "peoples", "folk", "faiths", "loners"] as const).filter((key) => more[key]?.length);
   const held = more.environments ?? [];
   if (canon.length === 0 && canonEvents.length === 0 && !lists.length && !held.length) return written;
   const record = { ...(written as Record<string, unknown>) };
@@ -882,6 +911,7 @@ export function withWorldCanon(
     peoples: WORLD_BRIEF_LIMITS.peoples,
     folk: WORLD_BRIEF_LIMITS.folk,
     faiths: WORLD_BRIEF_LIMITS.faiths,
+    loners: 12,
   };
   for (const key of lists) {
     const fixed = more[key]! as Array<{ name: string }>;

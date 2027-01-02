@@ -22,6 +22,8 @@ import {
   shipVoyageEra,
   voyageEffectFor,
   voyageEventFor,
+  shipLifeFromMetadata,
+  shipLifeVoyageFactor,
   voyageLine,
   voyageRoll,
   voyageShipAfter,
@@ -313,7 +315,14 @@ export function createGameVoyage(db: DB) {
       // a crossing the ship made: one of the walk's ways is one the company's ship opens
       const names = shipMeansNames([ship]);
       const sailed = walk.ways.some((way) => worldWayVehicle(kit, way, names));
-      if (sailed) event = voyageEventFor(walk.id, walk.days, shipHullClass(ship.hullClass)!.line)?.id ?? null;
+      if (sailed)
+        event =
+          voyageEventFor(
+            walk.id,
+            walk.days,
+            shipHullClass(ship.hullClass)!.line,
+            shipLifeVoyageFactor(shipLifeFromMetadata(meta)),
+          )?.id ?? null;
     }
     await chats.patchMetadata(chatId, (fresh) => {
       // another look got there first
@@ -330,7 +339,7 @@ export function createGameVoyage(db: DB) {
     const voyage = held(meta);
     const walk = worldWalkFromMetadata(meta);
     if (!voyage?.event || voyage.walkId !== walk?.id || voyage.closed)
-      return new GameRouteRefusal(409, { error: "Nothing waits on the voyage." });
+      return new GameRouteRefusal(409, { error: "There is no voyage event to answer." });
     if (voyage.chosen) return new GameRouteRefusal(409, { error: "That was already decided." });
     const kind = VOYAGE_EVENTS.find((each) => each.id === voyage.event)!;
     const choice = kind.choices.find((each) => each.id === choiceId);

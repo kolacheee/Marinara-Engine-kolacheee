@@ -151,6 +151,10 @@ import {
   buildingPieceClean,
   buildingPieceRefund,
   buildingPieceMendPrice,
+  buildingYardPiece,
+  buildingYardPrice,
+  BUILDING_YARD_MOST,
+  type BuildingYardPiece,
   buildingLayoutBroken,
   BUILDING_PIECES_MOST,
   BUILDING_SOLD_MOST,
@@ -196,6 +200,7 @@ import { gameRepliesBefore } from "./game-market.service.js";
 import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 import { payGameInventoryCoinsTogether } from "@marinara-engine/shared";
+import { shipPortsFrom } from "./game-ships.service.js";
 
 const endSchema = z.union([
   z.object({ stash: z.literal(true) }).strict(),
@@ -318,8 +323,16 @@ export const companyActionSchema = z.discriminatedUnion("action", [
         .array(z.object({ type: z.string().max(40), quality: z.enum(BUILDING_PIECE_QUALITIES) }))
         .max(BUILDING_SOLD_MOST)
         .optional(),
+      yard: z.array(z.string().max(24)).max(BUILDING_YARD_MOST).optional(),
       mended: z
-        .array(z.object({ type: z.string().max(40), w: z.number().int().min(1).max(16), h: z.number().int().min(1).max(16), made: z.string().max(20).optional() }))
+        .array(
+          z.object({
+            type: z.string().max(40),
+            w: z.number().int().min(1).max(16),
+            h: z.number().int().min(1).max(16),
+            made: z.string().max(20).optional(),
+          }),
+        )
         .max(BUILDING_SOLD_MOST)
         .optional(),
       rooms: z
@@ -1058,6 +1071,14 @@ export function createGameCompany(db: DB) {
             }))
           : [],
       day: Math.floor(companyNow(meta) / 1440),
+      // where a ship sailing for the trade can go from here: the other ports, by sea (ships/trade.ts)
+      seaDestinations:
+        town && place.world && (company.carts ?? []).some((c) => c.ship && c.placeId === town.id)
+          ? shipPortsFrom(place.world, town.id)
+              .map((p) => ({ ...p, permitUntil: company.permits?.[p.id]?.until ?? null }))
+              .sort((a, b) => a.days - b.days)
+              .slice(0, 8)
+          : [],
       destinations:
         town && place.world
           ? place.world.world.places
@@ -1809,7 +1830,10 @@ export function createGameCompany(db: DB) {
               const before = building.layout?.floors?.reduce((n, floor) => n + floor.props.length, 0);
               const after = floors.reduce((n, floor) => n + floor.props.length, 0);
               const sold = before === undefined ? action.sold : action.sold.slice(0, Math.max(0, before - after));
-              const refund = sold.reduce((n, p) => n + (p.broken ? 0 : buildingPieceRefund(p.type, p.w, p.h, money.everyday)), 0);   // a broken piece sells for nothing
+              const refund = sold.reduce(
+                (n, p) => n + (p.broken ? 0 : buildingPieceRefund(p.type, p.w, p.h, money.everyday)),
+                0,
+              ); // a broken piece sells for nothing
               // step 3: new pieces (fine and masterwork need a woodworker that good posted here), paint and floors
               const wood = Math.max(
                 0,
@@ -1826,9 +1850,29 @@ export function createGameCompany(db: DB) {
               }
               // damage and loss: a broken piece is mended for a quarter of its price; the save can't mend more than it pays for
               const mended = action.mended ?? [];
-              if (buildingLayoutBroken({ floors }) < buildingLayoutBroken(building.layout) - mended.length - sold.length)
+              if (
+                buildingLayoutBroken({ floors }) <
+                buildingLayoutBroken(building.layout) - mended.length - sold.length
+              )
                 throw refused("unpaid-mending");
               for (const m of mended) cost += buildingPieceMendPrice(m.type, m.w, m.h, m.made, money.everyday);
+              // yards: pieces added are paid for, pieces taken away give half back (into the stash, with the furniture)
+              let yardBack = 0;
+              if (action.yard) {
+                const kinds = action.yard.map((k) => buildingYardPiece(k));
+                if (kinds.some((k) => !k)) throw refused("unknown-piece");
+                const left = [...(building.layout?.yard ?? [])];
+                for (const k of kinds as BuildingYardPiece[]) {
+                  const i = left.indexOf(k);
+                  if (i >= 0) left.splice(i, 1);
+                  else cost += buildingYardPrice(k, money.everyday);
+                }
+                for (const k of left) {
+                  const y = buildingYardPiece(k);
+                  if (y) yardBack += Math.round(buildingYardPrice(y, money.everyday) / 2);
+                }
+              }
+
               let layout: BuildingLayout = { ...(building.layout ?? {}), floors };
               for (const r of action.rooms ?? []) {
                 const was = layout.rooms?.[r.room];
@@ -1840,7 +1884,9 @@ export function createGameCompany(db: DB) {
                 layout = buildingLayoutWith(layout, r.room, { paint: r.paint, floor: r.floor });
               }
               if (cost) pay(cost);
+              if (action.yard) layout = { ...layout, yard: [...action.yard] };
               building.layout = layout;
+              if (yardBack) companyStash(company, place.id).money += yardBack;
               if (refund) companyStash(company, place.id).money += refund;
               for (const p of sold) {
                 if (!p.flair) continue;
@@ -1849,15 +1895,16 @@ export function createGameCompany(db: DB) {
                 if (m) m.morale = Math.max(0, (m.morale ?? 50) - BUILDING_FLAIR_SOLD_MORALE);
               }
               const bought = action.bought?.length ?? 0;
-              line = mended.length && !bought
-                ? `Mended ${mended.length} piece${mended.length === 1 ? "" : "s"} of furniture at ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(cost, money.family)}.`
-                : bought
-                ? `Furnished ${building.tradeName || companyThe(building.words)} in ${place.name}: ${bought} new piece${bought === 1 ? "" : "s"} for ${worldHomeSaid(cost, money.family)}${sold.length ? `, ${sold.length} sold` : ""}.`
-                : cost
-                  ? `Redecorated ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(cost, money.family)}.`
-                  : sold.length
-                    ? `Rearranged ${building.tradeName || companyThe(building.words)} in ${place.name} and sold ${sold.length} piece${sold.length === 1 ? "" : "s"} of furniture for ${worldHomeSaid(refund, money.family)}, kept in the store there.`
-                    : `Rearranged the furniture at ${building.tradeName || companyThe(building.words)} in ${place.name}.`;
+              line =
+                mended.length && !bought
+                  ? `Mended ${mended.length} piece${mended.length === 1 ? "" : "s"} of furniture at ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(cost, money.family)}.`
+                  : bought
+                    ? `Furnished ${building.tradeName || companyThe(building.words)} in ${place.name}: ${bought} new piece${bought === 1 ? "" : "s"} for ${worldHomeSaid(cost, money.family)}${sold.length ? `, ${sold.length} sold` : ""}.`
+                    : cost
+                      ? `Redecorated ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(cost, money.family)}.`
+                      : sold.length
+                        ? `Rearranged ${building.tradeName || companyThe(building.words)} in ${place.name} and sold ${sold.length} piece${sold.length === 1 ? "" : "s"} of furniture for ${worldHomeSaid(refund, money.family)}, kept in the store there.`
+                        : `Rearranged the furniture at ${building.tradeName || companyThe(building.words)} in ${place.name}.`;
             } else if (action.action === "bathsize") {
               if (!building) throw refused("needs-building");
               const why = companyBathSizeReason(building, action.pool, action.size);
@@ -1950,9 +1997,12 @@ export function createGameCompany(db: DB) {
               if (!cart || cart.placeId !== place.id || cart.trip) throw refused("cart");
               const dest = place.world.world.places.find((p) => p.id === action.to);
               if (!dest || dest.rank === undefined || dest.id === place.id) throw refused("destination");
-              const route = worldTrip(place.world, place.id, dest.id);
-              if (!route) throw refused("no-route");
-              const days = Math.max(1, Math.ceil(route.days));
+              // a ship sailing for the trade goes by sea, port to port (ships/trade.ts)
+              const sea = cart.ship ? shipPortsFrom(place.world, place.id).find((p) => p.id === dest.id) : null;
+              if (cart.ship && !sea) throw refused("no-route");
+              const route = cart.ship ? null : worldTrip(place.world, place.id, dest.id);
+              if (!cart.ship && !route) throw refused("no-route");
+              const days = Math.max(1, Math.ceil(sea?.days ?? route!.days));
               const going = action.members.map((id) => reserves.find((r) => r.id === id));
               if (
                 going.some(
@@ -1973,7 +2023,7 @@ export function createGameCompany(db: DB) {
                 placeId: place.id,
                 staying: reserves.filter((r) => !action.members.includes(r.id)),
                 food: company.supplies.filter((s) => s.use === "day").flatMap((s) => s.names),
-                capacity: COMPANY_CART_CAPACITY,
+                capacity: cart.ship?.capacity ?? COMPANY_CART_CAPACITY,
                 place: jobs?.places[place.id],
               });
               stash.items = left;

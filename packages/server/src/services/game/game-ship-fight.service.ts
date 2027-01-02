@@ -23,6 +23,11 @@ import {
   shipsFromMetadata,
   shipsFromVesselsTag,
   shipRefusers,
+  shipLogFromMetadata,
+  shipLogWith,
+  SHIP_CHASE_CHOICES,
+  shipChase,
+  shipChaseWeather,
   shipNotorietyAfterFight,
   shipNotorietyFromMetadata,
   shipNotorietyOn,
@@ -86,6 +91,10 @@ export const shipFightActionSchema = z.discriminatedUnion("action", [
     })
     .strict(),
   z.object({ action: z.literal("close") }).strict(),
+  // before the first round (ships/chase.ts): run, close in, or stand and fight; `helm` is who steers
+  z
+    .object({ action: z.literal("chase"), choice: z.enum(SHIP_CHASE_CHOICES), helm: z.string().max(120).optional() })
+    .strict(),
 ]);
 export type ShipFightAction = z.infer<typeof shipFightActionSchema>;
 
@@ -164,6 +173,8 @@ export function createGameShipFight(db: DB) {
       log: held.log.slice(-40),
       outcome: held.fight.outcome ?? null,
       settled: !!held.settled,
+      // the chase comes first, before the first round (ships/chase.ts)
+      chase: !held.chased && held.fight.round === 0 && !held.fight.outcome,
     };
   }
 
@@ -179,6 +190,29 @@ export function createGameShipFight(db: DB) {
       return { closed: true };
     }
     if (held.fight.outcome) return new GameRouteRefusal(409, { error: "The ship fight is over." });
+    if (action.action === "chase") {
+      if (held.chased || held.fight.round > 0)
+        return new GameRouteRefusal(409, { error: "The chase is already over." });
+      const weather = shipChaseWeather(
+        (loaded.meta.gameWeather as { type?: string } | undefined)?.type,
+        held.fight.line,
+      );
+      const helm = action.helm ? postSkill(loaded.meta, action.helm, "helm") : 0;
+      const roll =
+        ([...`${held.anchor}:chase`].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7) % 1000) / 1000;
+      const chased = shipChase(held.fight, action.choice, { helm, weather, roll });
+      const words = {
+        escaped: "The chase: the ship outran them and got clean away before a shot was fired.",
+        caught: "The chase: they ran them down, and the fight begins at long range.",
+        closed: "The chase: the ship closed in fast, and the fight begins at close range.",
+        "held-off": "The chase: the enemy kept their distance, and the fight begins at medium range.",
+        stood: "The ship stays to fight.",
+      }[chased.result];
+      const next: GameShipFight = { ...held, fight: chased.fight, chased: true, log: [...held.log, words].slice(-200) };
+      await chats.patchMetadata(chatId, { gameShipFight: next });
+      if (next.fight.outcome) return { fight: shown(await settle(chatId, next)) };
+      return { fight: shown(next) };
+    }
     // the watches (ships/watches.ts): a single watch is tired; at night those off duty are asleep for the first round
     const watches = shipWatchesFromMetadata(loaded.meta);
     const crew = await createOverworld(db).overworldWorkers(chatId, loaded.meta);
@@ -205,7 +239,7 @@ export function createGameShipFight(db: DB) {
 
   async function start(chatId: string, messageId: string) {
     const offer = await offered(chatId, messageId);
-    if (!offer) return new GameRouteRefusal(409, { error: "This turn starts no fight between ships." });
+    if (!offer) return new GameRouteRefusal(409, { error: "This turn doesn't start a ship fight." });
     const held = gameShipFightFromMetadata(offer.meta);
     if (held && held.anchor === messageId && !held.closed) return { fight: shown(held) };
     if (held && !held.fight.outcome && !held.closed)
@@ -214,7 +248,7 @@ export function createGameShipFight(db: DB) {
     const line: ShipLine = shipLineOf(world?.kit ?? null);
     const own = shipsFromMetadata(offer.meta).map((ship) => ship.name);
     const foes = shipFoesFromTag(shipsFromVesselsTag(offer.tag, line, own));
-    if (!foes.length) return new GameRouteRefusal(409, { error: "The turn names no ships." });
+    if (!foes.length) return new GameRouteRefusal(409, { error: "This turn doesn't name any ships." });
     const level = Math.max(1, Math.round(gamePartyLevel(offer.meta) ?? 3));
     const seed = [...messageId].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
     // space weather out there knocks the same systems out on every ship in it while it lasts (ships/space-weather.ts)
@@ -330,6 +364,13 @@ export function createGameShipFight(db: DB) {
         metadata: {
           gameShips: ships,
           gameShipFight: { ...held, settled: true },
+          // the ship's log (ships/character.ts): what the crew will talk about
+          gameShipLog: shipLogWith(
+            shipLogFromMetadata(current),
+            held.shipId,
+            Math.floor((current.gameTime as { day?: number } | undefined)?.day ?? 0),
+            line.charAt(0).toUpperCase() + line.slice(1),
+          ),
           // the company's name, from whichever side of the law it sails (ships/notoriety.ts)
           gameShipNotoriety: shipNotorietyAfterFight(
             shipNotorietyOn(
@@ -377,7 +418,7 @@ export function shipOutcomeLine(
   dayFood: number | null,
 ): string {
   if (outcome.kind === "won")
-    return `won a fight at sea: ${outcome.prizes.map(name).join(", ")} struck and ${outcome.prizes.length > 1 ? "were" : "was"} taken as a prize, badly damaged (the ${called} keeps its own damage until repaired)`;
+    return `won a fight ${line === "space" ? "in space" : "at sea"}: ${outcome.prizes.map(name).join(", ")} struck and ${outcome.prizes.length > 1 ? "were" : "was"} taken as a prize, badly damaged (the ${called} keeps its own damage until repaired)`;
   if (outcome.kind === "foes-fled") return `drove off the ships that attacked the ${called}`;
   if (outcome.kind === "escaped") return `got the ${called} away from the ships that attacked it`;
   if (outcome.kind === "boarding")

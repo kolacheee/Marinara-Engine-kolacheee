@@ -1997,7 +1997,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       budget: "reaction",
       answer: true,
     }),
-    "Brenna answers Thorn Lurker with Mace.",
+    "Brenna reacts to Thorn Lurker with Mace.",
   );
   assert.match(printed.get("studied")!, /^Brenna learns about Thorn Lurker: .*12 to hit it; weak to fire\.$/u);
   assert.equal(printed.get("takenAway"), "Brenna takes Mace from Thorn Lurker with Telekinesis.");

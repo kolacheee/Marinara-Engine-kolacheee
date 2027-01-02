@@ -54,6 +54,10 @@ export function escapeRawStringBreaks(text: string): string {
 }
 
 /** Extract reliable JSON from an LLM response that may include markdown fences. */
+/** A comma after the last item of a list or an object, which JSON does not allow and models write. */
+const withoutTrailingCommas = (text: string) =>
+  text.replace(/"(?:[^"\\]|\\.)*"|,(?=\s*[}\]])/gsu, (part) => (part === "," ? "" : part));
+
 export function parseJSON(raw: string): unknown {
   // Strip code fences (```json ... ``` or ``` ... ```)
   let cleaned = raw
@@ -90,7 +94,7 @@ export function parseJSON(raw: string): unknown {
           return JSON.parse(text);
         } catch (error) {
           // A model that breaks a line inside a string ("Shape Dru" / "id") wrote JSON that is wrong only there: those breaks are read as escaped.
-          const repaired = escapeRawStringBreaks(text);
+          const repaired = withoutTrailingCommas(escapeRawStringBreaks(text));
           if (repaired === text) throw error;
           return JSON.parse(repaired);
         }

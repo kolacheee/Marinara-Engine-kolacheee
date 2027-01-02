@@ -6,6 +6,10 @@
 // south's summer, the tropics' wet season), and a weather the Game Master asks for is fitted to the place.
 // ──────────────────────────────────────────────
 import {
+  normalizeWeatherType,
+  shipAiOf,
+  toldAlienWeather,
+  toldSpaceWeather,
   gameStoryFromMetadata,
   readStoryLedger,
   storySeasonAt,
@@ -20,6 +24,7 @@ import {
   worldWeatherFit,
   worldWeatherNote,
   worldWalkFromMetadata,
+  worldWeatherCellOf,
   WORLD_CLIMATE_LABELS,
   type GameWorld,
   type WorldSpaceGround,
@@ -39,6 +44,7 @@ import { overworldMeans } from "./overworld.service.js";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
 import { gameRepliesBefore } from "./game-market.service.js";
+import { createChatsStorage } from "../storage/chats.storage.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
 import { gamePartyPlace } from "./made-battlefield.service.js";
@@ -97,6 +103,7 @@ async function climateHere(
   location: string,
   day: number,
   asked?: string,
+  told = "",
 ): Promise<{
   climate: WorldClimate;
   seed: number;
@@ -116,22 +123,15 @@ async function climateHere(
       const placeId = asked ?? (await gamePartyPlace(world, chatId, meta, replies));
       const place = world.world.places.find((each) => each.id === placeId);
       const start = world.world.places.find((each) => each.id === world.world.startId);
-      // On a star map a district or building of a colony stands on its planet: read the planet's own cell, where its
-      // sky is (space playtest 2027-01-01: a colony got "open space" weather at 20 °C from a district's cell).
-      let planet = place;
-      if (world.kit.scale === "sector")
-        for (let i = 0; planet && planet.layer !== "world" && planet.parentId && i < 8; i++) {
-          const up: string = planet.parentId;
-          planet = world.world.places.find((each) => each.id === up);
-        }
-      let at = (planet?.layer === "world" ? planet.at : place?.at) ??
+      let at =
+        (place ? worldWeatherCellOf(world, place) : undefined) ??
         toldSpotAt(world, location, meta) ??
         start?.at ?? { x: 0, y: 0 };
       // The story has the party off the planet, not on it ("beside the wreck", "in orbit", "on the hull"): the space round
       // it (space recheck 2027-01-02: a flare spacewalk by a wreck read the capital world's cloudy sky).
       if (
         world.kit.scale === "sector" &&
-        OFF_WORLD.test(location) &&
+        (OFF_WORLD.test(location) || OUTSIDE.test(told)) &&
         worldClimateAt(world, at.y * world.world.width + at.x).zone !== "space"
       )
         at = nearestSpace(world, at, SPOT_KINDS.find(([, words]) => words.test(location))?.[0] ?? null, 4) ?? at;
@@ -160,6 +160,19 @@ async function climateHere(
     where: location,
   };
 }
+
+/** Words in the player's line or the reply that put the party outside the ship, whatever the story calls the spot (space
+ *  recheck 2027-01-02: a spacewalk by a wreck at "Buoy Line, Third Marker" read the planet's sky, and its flare hurt no one). */
+const OUTSIDE =
+  /\b(?:space ?walk(?:s|ing|ed)?|tethered|mag-?boots?|outside the (?:ship|hull|airlock|station)|out on the hull|on the (?:outer )?hull|beside the wreck|adrift|untethered|open vacuum)\b/i;
+
+/** Whether a reply tells the party outside a ship or station, in space's weather. */
+export const gameToldOutside = (text: string | undefined): boolean => !!text && OUTSIDE.test(text) && !INSIDE_AGAIN.test(text);
+
+/** A reply that ends with the party back inside, or only talks of the hull from within (recheck 2027-01-02: "hull
+ *  plating" and "EVAs" told from inside a belted cabin raised the dose). */
+const INSIDE_AGAIN =
+  /\b(?:back (?:in|inside|aboard)|safely inside|(?:the )?(?:inner )?(?:airlock|hatch) (?:cycles|seals|hisses) (?:shut|closed)|helmets? off|out of (?:the|their|your) suits?|strapped in|belted in|in (?:the|your|their) (?:seat|crash couch|bunk))\b/i;
 
 /** Words that put the party out in space, off the planet it is near. */
 const OFF_WORLD =
@@ -280,7 +293,7 @@ export async function gameWeatherNow(
   db: DB,
   chatId: string,
   meta: Record<string, unknown>,
-  options: { location?: string; wanted?: WeatherType | null; place?: string } = {},
+  options: { location?: string; wanted?: WeatherType | null; place?: string; story?: string } = {},
 ): Promise<GameWeatherState> {
   const time = (meta.gameTime as GameTime | undefined) ?? createInitialTime();
   const minutes = minutesOf(time);
@@ -291,6 +304,7 @@ export async function gameWeatherNow(
     options.location ?? "",
     time.day,
     options.place,
+    options.story ?? "",
   );
   const input = {
     seed,
@@ -309,7 +323,7 @@ export async function gameWeatherNow(
   const standing =
     !options.wanted &&
     previous?.forced &&
-    (previous.forced.where === undefined || previous.forced.where === where || sameSpot) &&
+    (previous.forced.where === where || sameSpot) &&
     previous.forced.until > minutes &&
     previous.forced.until - minutes <= 24 * 60
       ? previous.forced
@@ -319,8 +333,19 @@ export async function gameWeatherNow(
   const fitted = worldWeatherFit(input, wanted);
   // out in space a kind the spot can't have is not held as its stand-in: a debris shower told in a nebula was kept as a
   // forced "clear", and the ion storm told next was refused (recheck 2027-01-02)
-  if (climate.zone === "space" && fitted.type !== wanted)
+  if (climate.zone === "space" && fitted.type !== wanted) {
+    // a storm already told here keeps going (recheck 2027-01-02: "radiation wash" told in a nebula wiped an ion storm
+    // with 8 hours left)
+    const still =
+      previous?.forced &&
+      (previous.forced.where === where || sameSpot) &&
+      previous.forced.until > minutes &&
+      previous.forced.until - minutes <= 24 * 60
+        ? previous.forced
+        : null;
+    if (still) return { ...stateOf(worldWeatherFit(input, still.asked), seed, minutes, hold), ...at, forced: { ...still, where } };
     return { ...stateOf(worldWeatherAt(input), seed, minutes, hold), ...at };
+  }
   return {
     ...stateOf(fitted, seed, minutes, hold),
     ...at,
@@ -332,7 +357,7 @@ export async function gameWeatherNow(
         standing?.until ??
         (previous?.forced &&
         previous.forced.asked === wanted &&
-        (previous.forced.where === undefined || previous.forced.where === where || sameSpot) &&
+        (previous.forced.where === where || sameSpot) &&
         previous.forced.until > minutes &&
         previous.forced.until - minutes <= 24 * 60
           ? previous.forced.until
@@ -379,7 +404,7 @@ export async function gameWeatherAhead(
   const way = trip
     ? ` The way there from here takes ${worldTripDays(world.kit, trip.days)}${trip.days >= 0.75 ? `: when a reply tells the whole trip, its [world: days="${Math.max(1, Math.round(trip.days))}"] and its words say so` : ""}.`
     : "";
-  return `Weather at ${named.name}, for when the party gets there: ${there.type.replace(/_/gu, " ")}, ${Math.round(there.temperature)} °C. ${there.note}${way}`;
+  return `Weather at ${named.name}, for when the party gets there: ${there.type.replace(/_/gu, " ")}, ${Math.round(there.temperature)} °C. ${there.note}${way}${gameStormWarning(meta, there)}`;
 }
 
 /** The weather a fight starts in and where the story has the party: what the Game Master holds the place at,
@@ -395,8 +420,104 @@ export async function gameFightWeather(
     logger.warn(err, "Game weather: could not read what holds over the fight in chat %s", chatId);
     return null;
   });
-  const weather = held?.held?.weather
-    ? held
-    : (meta.gameWeather ?? (await states.getLatestCommitted(chatId))?.weather ?? undefined);
+  // The weather read now at the party's place, and a storm the fight's own reply tells: the stored one can be a place
+  // behind or a reply behind (recheck 2027-01-02: an ash storm told with the fight read "Clear"; a fight on an ice world
+  // used the debris shower of the spot before).
+  const last = (await createChatsStorage(db).listMessages(chatId).catch(() => []))
+    .filter((message) => message.role === "assistant")
+    .at(-1);
+  const story = typeof last?.content === "string" ? last.content : "";
+  let now = held;
+  if (now && story) {
+    const told = normalizeWeatherType(toldSpaceWeather(story) ?? toldAlienWeather(story) ?? undefined);
+    const fits =
+      told &&
+      (now.climate?.zone === "space"
+        ? !["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told)
+        : !!now.climate?.exotic && ["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told));
+    if (fits)
+      now =
+        (await gameWeatherNow(db, chatId, meta, { ...(place ? { location: place } : {}), wanted: told, story }).catch(
+          () => null,
+        )) ?? now;
+  }
+  const weather = now ?? meta.gameWeather ?? (await states.getLatestCommitted(chatId))?.weather ?? undefined;
   return { weather, ...(place ? { place } : {}) };
+}
+
+// ── Radiation dose (owner, 2027-01-02): exposure adds up and makes the party sick later; my numbers ──
+
+/** The party's radiation dose as stored (meta gameRadiation): `dose` points, as of game day `day`. */
+export interface GameRadiationDose {
+  dose: number;
+  day: number;
+}
+/** What each exposure adds: a reply told out in a flare or a radiation belt. */
+const DOSE_OF: Partial<Record<string, number>> = { radiation: 2, solar_flare: 3 };
+/** The dose fades by this much a game day. */
+const DOSE_FADE_PER_DAY = 1;
+
+/** The dose now, faded since it was stored. */
+export function gameRadiationNow(meta: Record<string, unknown>): number {
+  const stored = meta.gameRadiation as GameRadiationDose | undefined;
+  if (!stored || typeof stored.dose !== "number") return 0;
+  const day = (meta.gameTime as GameTime | undefined)?.day ?? stored.day;
+  return Math.max(0, Math.round((stored.dose - Math.max(0, day - stored.day) * DOSE_FADE_PER_DAY) * 10) / 10);
+}
+
+/** How sick a dose makes the party: 0 none, 1 mild, 2 sick, 3 severe. */
+export function gameRadiationStage(dose: number): 0 | 1 | 2 | 3 {
+  return dose >= 10 ? 3 : dose >= 6 ? 2 : dose >= 3 ? 1 : 0;
+}
+
+const STAGE_LINE = [
+  "",
+  "The party has a mild radiation dose: some nausea and tiredness over the next day or so. It fades by itself.",
+  "The party has radiation sickness: vomiting, weakness and headaches, and physical efforts come harder until it fades over some days. A medic or anti-radiation drugs ease it.",
+  "The party has severe radiation sickness: hair loss, bleeding gums, fever and collapse. They need medical care soon, or they get worse.",
+] as const;
+
+/** One line for the Game Master on the party's dose, or "" when there is nothing to tell. */
+export function gameRadiationLine(meta: Record<string, unknown>): string {
+  const dose = gameRadiationNow(meta);
+  const stage = gameRadiationStage(dose);
+  return stage ? `${STAGE_LINE[stage]} (Radiation dose ${dose}; each further exposure outside in a flare or radiation adds to it.)` : "";
+}
+
+/** The dose after a reply that had the party out in this weather, or null when it added nothing. */
+export function gameRadiationAfter(
+  meta: Record<string, unknown>,
+  weatherType: string | undefined,
+  exposed: boolean,
+): GameRadiationDose | null {
+  const add = exposed && weatherType ? DOSE_OF[weatherType] : undefined;
+  if (!add) return null;
+  const day = (meta.gameTime as GameTime | undefined)?.day ?? 1;
+  return { dose: Math.min(20, gameRadiationNow(meta) + add), day };
+}
+
+/** Weather worth a warning before the party reaches it: every space storm, and an alien sky's biting rain or snow. */
+function warnsOf(weather: Pick<GameWeatherState, "type" | "climate">): boolean {
+  if (weather.type === "clear") return false;
+  if (weather.climate?.zone === "space") return true;
+  return !!weather.climate?.exotic && ["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(weather.type);
+}
+
+/** The line that has the party warned of a storm ahead before they reach it (owner 2027-01-02: from the ship's AI when
+ *  there is one), or "" when the weather there is nothing to warn of. */
+export function gameStormWarning(meta: Record<string, unknown>, there: Pick<GameWeatherState, "type" | "climate">): string {
+  if (!warnsOf(there)) return "";
+  const ai = shipAiOf(meta);
+  const storm = there.type.replace(/_/gu, " ");
+  return ai
+    ? ` Before the party gets there, the ship's AI (${ai}) warns them of the ${storm} ahead and what it will do to the ship and to anyone outside: let it speak up in its own voice.`
+    : ` Before the party gets there, their sensors or instruments show the ${storm} ahead: tell the warning before they arrive.`;
+}
+
+/** A line for the Game Master while a storm is where the party is and they have a ship's AI: it reports the storm. */
+export function gameShipAiOnStorm(meta: Record<string, unknown>, here: Pick<GameWeatherState, "type" | "climate">): string {
+  const ai = here.climate?.zone === "space" && here.type !== "clear" ? shipAiOf(meta) : null;
+  return ai
+    ? ` The ship's AI (${ai}) keeps watch on the ${here.type.replace(/_/gu, " ")}: when it first comes up, or the party means to go outside in it, let the AI say what it is doing to the ship and warn them in its own voice.`
+    : "";
 }

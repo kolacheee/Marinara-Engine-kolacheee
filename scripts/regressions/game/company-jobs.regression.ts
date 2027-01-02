@@ -1441,6 +1441,8 @@ console.info(
   assert.equal(buildingRoomUseOf("chamber"), "bedroom");
   assert.equal(buildingRoomUseOf("kitchen"), "kitchen");
   assert.equal(buildingRoomUseOf("bathA"), "bath");
+  assert.equal(buildingRoomUseOf("workshop"), "workshop");
+  assert.equal(buildingRoomUseOf("shop"), "shop");
   assert.deepEqual(buildingRoomMissing("bedroom", ["chest", "chair"]), ["bed"]);
   assert.deepEqual(buildingRoomMissing("bedroom", ["bed"]), []);
   assert.deepEqual(buildingRoomMissing("dining", ["longtable"]), ["seats"]);

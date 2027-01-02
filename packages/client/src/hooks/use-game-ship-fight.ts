@@ -27,6 +27,8 @@ export interface ShipFightView {
   log: string[];
   outcome: { kind: string; by?: string; ship?: string; boarders?: number; prizes?: string[] } | null;
   settled: boolean;
+  /** The chase before the first round is still to be settled. */
+  chase?: boolean;
 }
 export interface ShipFightAnswer {
   fight: ShipFightView | null;

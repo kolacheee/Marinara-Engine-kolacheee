@@ -803,7 +803,12 @@ export const gameRouteCombatTacticalActionBodySchema = z.object({
 
 // An action's span, or (the overworld's real time) a number of minutes.
 export const gameRouteTimeAdvanceBodySchema = z.union([
-  z.object({ chatId: z.string().min(1), action: z.string().min(1).max(50) }),
+  z.object({
+    chatId: z.string().min(1),
+    action: z.string().min(1).max(50),
+    /** The reply the label was read from: the minutes its turn already put on the clock are not counted twice. */
+    afterMessageId: z.string().min(1).optional(),
+  }),
   z.object({
     chatId: z.string().min(1),
     minutes: z
@@ -824,6 +829,8 @@ export const gameRouteWeatherUpdateBodySchema = z.object({
   /** (fork) A space weather the reply's prose tells ("an ion storm rolls in"): it wins over `action` only where the
    *  party is out in space once the reply has moved it, so the first reply at a new spot counts too. */
   spaceTold: z.string().max(100).optional(),
+  /** (fork) The end of the reply, where words like "spacewalk" put the party outside the ship. */
+  story: z.string().max(4000).optional(),
 });
 
 export const gameRouteEncounterRollBodySchema = z.object({
@@ -835,14 +842,29 @@ export const gameRouteEncounterRollBodySchema = z.object({
 export const gameRouteReputationUpdateBodySchema = z.object({
   chatId: z.string().min(1),
   actions: z.array(
-    z.object({
-      npcId: z.string(),
-      /** The tag's npc="..." when it also gave an id, so an unknown id still finds or adds the named NPC. */
-      npcName: z.string().max(200).optional(),
-      action: z.string().min(1).max(GAME_REPUTATION_ACTION_MAX_LENGTH),
-      modifier: z.number().optional(),
-    }),
+    z
+      .object({
+        npcId: z.string(),
+        /** The tag's npc="..." when it also gave an id, so an unknown id still finds or adds the named NPC. */
+        npcName: z.string().max(200).optional(),
+        /** A known action word ("helped"); a reason when the change comes as an impact. */
+        action: z.string().max(GAME_REPUTATION_ACTION_MAX_LENGTH).optional(),
+        /** One of REPUTATION_IMPACTS. */
+        impact: z.string().max(40).optional(),
+        /** Why the stance moved, kept in the NPC's notes. */
+        reason: z.string().max(GAME_REPUTATION_ACTION_MAX_LENGTH).optional(),
+        modifier: z.number().finite().optional(),
+      })
+      .refine((entry) => !!entry.action?.trim() || !!entry.impact?.trim() || entry.modifier !== undefined, {
+        message: "A reputation change needs an action, an impact or a modifier",
+      }),
   ),
+});
+
+/** The player's edit to one memory in the Journal: new words, or null to delete it. */
+export const gameRouteMemoryEditBodySchema = z.object({
+  id: z.string().min(1).max(200),
+  text: z.string().max(240).nullable(),
 });
 
 export const gameRouteJournalEntryBodySchema = z.object({

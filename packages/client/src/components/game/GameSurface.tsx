@@ -434,6 +434,8 @@ import {
   type MusicEnemyTier,
   scoreAmbient,
   normalizeCharacterLookupName,
+  findNpcByName,
+  resolveReputationModifier,
   uniqueCharacterKeyFor,
   partyHealthWidgetUpdates,
   readRulesetSheetEnvelope,
@@ -3751,6 +3753,9 @@ function GameSurfaceComponent({
   const startAfterSetupChatIdRef = useRef<string | null>(null);
   const startSessionGuardRef = useRef(false);
   const processedPartyChangeCommandsRef = useRef<Set<string>>(new Set());
+  /** How many the last reply brought into the party are still being written in: a fight of the same reply waits for
+   *  them (playtest N109, 2027-01-02: two sailors joined as raiders boarded, and the hero fought alone). */
+  const [joining, setJoining] = useState(0);
   /** Everybody in the party and in reserve, by name. */
   const companyNamesRef = useRef<string[]>([]);
   // One party card choice at a time: opening a second app dialog would close the first unanswered.
@@ -3861,8 +3866,15 @@ function GameSurfaceComponent({
           continue;
         }
         // mutateAsync: the callbacks passed to mutate() only fire for the last of several calls.
-        recruitPartyMember
-          .mutateAsync(variables)
+        const joined = recruitPartyMember.mutateAsync(variables);
+        setJoining((count) => count + 1);
+        // (never for long: a fight is not held up by a card that takes its time)
+        void Promise.race([joined, new Promise((resolve) => setTimeout(resolve, 45_000))])
+          .catch(() => {
+            // The chain below answers a failed one.
+          })
+          .then(() => setJoining((count) => count - 1));
+        joined
           .then(({ characterName: displayName, cardChoices }) => {
             if (!cardChoices?.length) return;
             // Several characters share this name (#7324). The player picks a card or keeps the game's
@@ -5995,6 +6007,16 @@ function GameSurfaceComponent({
     if (!first) updateWeather.mutate({ chatId: activeChatId, action: "time", location: gameSnapshot?.location ?? "" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the clock moves
   }, [clockKey, activeChatId, hostedRoom, isStreaming]);
+  // The weather is settled after the turn that the map was read for: trips by ship are reckoned again when it changes
+  // (space playtest, 2027-01-02: "No jumps until the ion storm passes", 66 days, under a calm sky until a reload).
+  const skyKey = (chatMeta.gameWeather as { type?: string } | undefined)?.type ?? "";
+  const skyKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    const before = skyKeyRef.current;
+    skyKeyRef.current = `${activeChatId}:${skyKey}`;
+    if (activeChatId && before?.startsWith(`${activeChatId}:`) && before !== skyKeyRef.current)
+      void queryClient.invalidateQueries({ queryKey: gameKeys.overworld(activeChatId) });
+  }, [activeChatId, skyKey, queryClient]);
 
   useEffect(() => {
     if (!latestAssistantMsg?.content || isStreaming) return;
@@ -6011,6 +6033,7 @@ function GameSurfaceComponent({
       action,
       location: gameSnapshot?.location ?? "",
       ...(told ? { spaceTold: told } : {}),
+      story: latestAssistantMsg.content.slice(-3000),
     });
   }, [
     latestAssistantMsg?.content,
@@ -6306,6 +6329,8 @@ function GameSurfaceComponent({
         npcId: ra.id ?? ra.npcName,
         npcName: ra.npcName,
         action: ra.action,
+        impact: ra.impact,
+        reason: ra.reason,
       }));
       _updateReputation.mutate({ chatId: activeChatId, actions: repActions });
     }
@@ -6904,14 +6929,37 @@ function GameSurfaceComponent({
     }
 
     if (!hostedRoom && result.timeOfDay) {
-      _advanceTime.mutate({ chatId: activeChatId, action: result.timeOfDay });
+      // The reply's turn may have put its own minutes on the clock already: the server does not count them twice.
+      _advanceTime.mutate({ chatId: activeChatId, action: result.timeOfDay, afterMessageId: msg.id });
     }
     if (!hostedRoom && result.reputationChanges?.length) {
-      const repActions = result.reputationChanges.map((rc) => ({
-        npcId: rc.npcName,
-        action: rc.action,
-      }));
-      _updateReputation.mutate({ chatId: activeChatId, actions: repActions });
+      // The GM's own [reputation:] tags speak for the people they name this turn; the Scene Analyzer only fills in
+      // for people the GM left untagged, so one beat never counts twice.
+      // Only the tags the inline path applied and that moved someone count. Names are read as the server reads
+      // them: "Bram" is the tracked "Elder Bram", while tracked "Ann" and "Ann Smith" stay two people.
+      const trackedNpcs = useGameModeStore.getState().npcs ?? [];
+      const personKey = (name: string) => {
+        const npc = findNpcByName(trackedNpcs, name);
+        return normalizeCharacterLookupName(npc && npc !== "ambiguous" ? (npc.name ?? name) : name);
+      };
+      const tagged = new Set(
+        parseTurnTags(msg.content ?? "")
+          .reputationActions.filter((tag) => resolveReputationModifier(tag) !== 0)
+          .map((tag) => personKey(tag.npcName)),
+      );
+      const counted = new Set<string>();
+      const repActions = result.reputationChanges.flatMap((rc) => {
+        const name = typeof rc?.npcName === "string" ? rc.npcName.trim() : "";
+        const key = personKey(name);
+        if (!key || counted.has(key) || tagged.has(key)) return [];
+        const impact = typeof rc.impact === "string" ? rc.impact : undefined;
+        const reason = typeof rc.reason === "string" ? rc.reason.slice(0, 200) : undefined;
+        const action = typeof rc.action === "string" ? rc.action.slice(0, 200) : undefined;
+        if (!impact && !action) return [];
+        counted.add(key);
+        return [{ npcId: name, npcName: name, impact, reason, action }];
+      });
+      if (repActions.length) _updateReputation.mutate({ chatId: activeChatId, actions: repActions });
     }
     const assetMap = getScopedAssetMap();
     if (result.background) {
@@ -10286,14 +10334,16 @@ function GameSurfaceComponent({
       gameWorld
         ? [
             ...new Set(
-              gameWorld.brief.groups
-                .flatMap((group) => [group.leader, ...(group.members ?? [])])
-                .flatMap((one) => (one?.trim() ? [one.trim()] : [])),
+              [
+                ...gameWorld.brief.groups.flatMap((group) => [group.leader, ...(group.members ?? [])]),
+                // (and the setting's loners, in no group)
+                ...(gameWorld.brief.loners ?? []).map((loner) => loner.name),
+              ].flatMap((one) => (one?.trim() ? [one.trim()] : [])),
             ),
           ].flatMap((name) => {
             const person = worldToldPersonNamed(gameWorld, name);
             return person && !gameWorld.edits?.addedPeople?.some((each) => each.name.trim() === name)
-              ? [{ id: person.id, name, ...(person.at ? { at: person.at } : {}) }]
+              ? [{ id: person.id, name, lore: true as const, ...(person.at ? { at: person.at } : {}) }]
               : [];
           })
         : [],
@@ -12162,7 +12212,7 @@ function GameSurfaceComponent({
       setCombatGenerationError(null);
       return;
     }
-    if (fightStyleOpen || (chatMeta.gameCombatAsk === true && gameRuleset.status === "loading")) return;
+    if (fightStyleOpen || joining > 0 || (chatMeta.gameCombatAsk === true && gameRuleset.status === "loading")) return;
     // Narrated: the fight starts as soon as the reply is in, over a battle's setup that was ready or
     // failed before the player chose it. One already on (a reload, a repeated tag) is not started again.
     if (fightsNarrated) {
@@ -12206,6 +12256,7 @@ function GameSurfaceComponent({
     generateCombatStateForMessage,
     inNarratedFight,
     isStreaming,
+    joining,
     latestAssistantMsg?.id,
     latestNarrationText,
     narrationDone,
@@ -14112,7 +14163,11 @@ function GameSurfaceComponent({
         if (
           kept?.climate?.zone === "space" &&
           (kept.type === "solar_flare" || kept.type === "radiation" || kept.type === "debris_shower") &&
-          /\b(?:space ?walk(?:ing|s)?|eva|suit(?:s|ing)? up|go(?:es|ing)? outside|step(?:s|ping)? outside|(?:out|onto|up) (?:on |onto )?the hull|out (?:of|through) the airlock|cycle the airlock)\b/iu.test(
+          /\b(?:space ?walk(?:ing|s)?|eva|suit(?:s|ing)? up|go(?:es|ing)? outside|step(?:s|ping)? outside|(?:out|onto|up) (?:on |onto )?the hull|out (?:of|through) the airlock)\b/iu.test(
+            message,
+          ) &&
+          // (coming back in is not going out: "cycle the airlock" on the way in warned of the flare, recheck 2027-01-02)
+          !/\b(?:back (?:in|inside|aboard)|get(?:ting)? (?:back )?inside|come (?:back )?in|head(?:ing)? in|into the airlock|inner (?:door|hatch))\b/iu.test(
             message,
           )
         )
@@ -17224,10 +17279,13 @@ function GameSurfaceComponent({
                                 // the people the setting's lore names (a church's pastor, a tavern's owner) are in their
                                 // house too, looking as the lore describes them (the owner, 2027-01-02)
                                 ...loreResidents,
-                              ].flatMap(({ id, at, name }) => {
+                              ].flatMap((each) => {
+                                const { id, at, name } = each;
                                 const about = looksOf(name);
+                                // (the lore's people keep the day the lore gives them)
+                                const lore = "lore" in each ? each.lore : undefined;
                                 return !about.none && !(JSON.parse(partyNames) as string[]).includes(name)
-                                  ? [{ id, at, name, about }]
+                                  ? [{ id, at, name, about, ...(lore ? { lore } : {}) }]
                                   : [];
                               })}
                               time={view.time}

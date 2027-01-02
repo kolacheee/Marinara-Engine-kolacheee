@@ -9,6 +9,8 @@ export interface GameShipView {
   item: string;
   name: string;
   called: string;
+  /** Sailing for the company's trade in lieu of a cart (ships/trade.ts): where it lies, or the port it is bound for. */
+  trader?: { at: string | null; bound: string | null };
   hullClass: string;
   size: number;
   line: string;
@@ -39,6 +41,10 @@ export interface GameShipView {
   /** The deck below, walked like a building's rooms. */
   deck: ShipDeck;
   top: ShipTopDeck;
+  /** The ship as a character (ships/character.ts): its figurehead or AI and animal, and its log. */
+  character?: { figurehead: string; mascot: string };
+  figureheadKind: "figurehead" | "badge" | "ai";
+  log?: Array<{ day: number; text: string }>;
   /** Build mode's Rooms list per deck (f 0 below, 1 the top deck), shaped like a building's. */
   roomsAboard?: Array<{ f: number; rooms: Hd2dRoomHere[] }>;
   /** Every upgrade, with what building the next rank takes, or why it can't be built. */
@@ -83,6 +89,8 @@ export interface GameShipsView {
     rank: string | null;
     navy: string;
   };
+  /** How much of the game is life at sea (ships/life.ts). */
+  life?: "full" | "light";
   /** The crew aboard and their one mood (ships/mutiny.ts), with what the captain can answer. */
   crewMood?: {
     watches: 1 | 2 | 3;

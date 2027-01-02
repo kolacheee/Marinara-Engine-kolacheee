@@ -504,7 +504,7 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       let before: { seed: number; edits: WorldEdits | null; setting?: WorldSetting } | undefined;
       const updated = await store.update(req.params.id, (row) => {
         const read = readRow(row);
-        if (!read) return { refused: "This world no longer reads." };
+        if (!read) return { refused: "Couldn't read this world's data. Reload the game and try again." };
         if (!worldMadeByThisGenerator(read.game)) return { refused: OLD_GENERATOR_REFUSAL };
         const next =
           body.data.edits === undefined
@@ -678,7 +678,8 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
           .max(20),
       })
       .safeParse(req.body);
-    if (!asked.success) return reply.status(400).send({ error: "These enemies can't be read." });
+    if (!asked.success)
+      return reply.status(400).send({ error: "Couldn't read the enemy list. Check the enemies and try again." });
     const setting = marinaraWorldBestiarySetting(asked.data.kit, asked.data.family);
     return { danger: setting ? placedFoesDanger(setting, asked.data.foes) : null };
   });
@@ -703,7 +704,7 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       const input = (req.body as { setting?: unknown } | undefined)?.setting;
       const updated = await store.update(req.params.id, (row) => {
         const read = readRow(row);
-        if (!read) return { refused: "This world no longer reads." };
+        if (!read) return { refused: "Couldn't read this world's data. Reload the game and try again." };
         if (!worldMadeByThisGenerator(read.game)) return { refused: OLD_GENERATOR_REFUSAL };
         const written = worldSettingWritten(read.game, input);
         if ("refused" in written) return written;
@@ -720,7 +721,9 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       if (!updated) return notFound(reply, "No such world.");
       if ("refused" in updated) return reply.status(400).send({ error: updated.refused, issues: updated.issues ?? [] });
       const game = readRow(updated.row)?.game;
-      return game ? worldSettingForEditor(game) : reply.status(409).send({ error: "This world no longer reads." });
+      return game
+        ? worldSettingForEditor(game)
+        : reply.status(409).send({ error: "Couldn't read this world's data. Reload the game and try again." });
     },
   );
 

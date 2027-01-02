@@ -702,7 +702,10 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       if (!game.kit.change.kinds[kind].on) return refuse("kind-off");
       if (entry.place) {
         const place = placeName(entry.place);
-        if (!place) return refuse("unknown-place");
+        // News of a spot only the story knows is still news: the spot stays in its words (playtest N108, 2027-01-02: a
+        // theft on "The road to Felloran" was refused, and the story had told it).
+        if (!place && !entry.event.toLowerCase().includes(entry.place.toLowerCase()))
+          entry.event = `${entry.event.replace(/[.\s]+$/u, "")} (${entry.place}).`;
         entry.place = place;
       }
       if (entry.group) {

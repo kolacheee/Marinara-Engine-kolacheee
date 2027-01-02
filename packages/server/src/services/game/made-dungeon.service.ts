@@ -147,11 +147,11 @@ export async function useMadeDungeonThing(
     const map = gameDungeonMapFromMetadata(fresh);
     const thing = map && gameDungeonThing(map, body.thing);
     if (!map || (body.map && body.map !== map.id) || !thing) {
-      refused = "There is nothing like that here.";
+      refused = "There is nothing with that name here.";
       return same;
     }
     if (!forced && !gameDungeonBeside(map, thing.door ?? thing.chest)) {
-      refused = "The party is not beside it.";
+      refused = "The party has to stand next to it first.";
       return same;
     }
     const stem = (name: string) => gameInventoryNameStem(book?.itemOf(name)?.name ?? name);

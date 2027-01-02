@@ -5,6 +5,7 @@
 // as many beds as the ship sleeps; a galley and a hold beside them, and a passage between with the way up on deck.
 // Pure: the same ship gives the same deck.
 import type { WorldFurniture, WorldInterior, WorldInteriorRoom } from "../world/interior.js";
+import { WORLD_FURNITURE } from "../world/furniture.js";
 import { buildingRoomKey, type BuildingPiece, type BuildingRoomUse } from "../building-layout.js";
 import { SHIP_BELONGING_KINDS, shipBelongings, shipSeeded, type ShipBelonging } from "./belongings.js";
 import type { ShipFitting } from "./topdeck.js";
@@ -419,6 +420,16 @@ export function shipRooms(
 }
 
 /** A belonging as build mode keeps a piece (building-layout.ts BuildingPiece), and back. */
+/** A piece of furniture aboard as build mode stores it (`fit` tells it from a belonging of the same kind). */
+export const shipFurniturePiece = (piece: { x: number; y: number; kind: string }): BuildingPiece => ({
+  type: piece.kind,
+  x: piece.x,
+  y: piece.y,
+  w: 1,
+  h: 1,
+  rot: 0,
+  fit: 1,
+});
 export const shipBelongingPiece = (item: ShipBelonging, room?: number): BuildingPiece => ({
   type: item.kind,
   x: item.x,
@@ -438,6 +449,48 @@ export const shipPieceBelonging = (piece: BuildingPiece): ShipBelonging => ({
   own: true,
 });
 
+/** The furniture the player may buy for a cabin aboard (build mode, part two). */
+export const SHIP_FURNITURE_FOR_SALE = [
+  "chair",
+  "table",
+  "shelf",
+  "crate",
+  "barrel",
+  "bench",
+  "desk",
+  "drawers",
+  "rug",
+  "plant",
+  "lamp",
+  "bed_bunk",
+] as const;
+
+/** Why furniture can't stand where the player put it, or null when it can: on a floor cell of the deck, one to a cell,
+ *  clear of the fittings, and never in a doorway or on the cell before one (so every room can still be walked into). */
+export function shipFurnitureWhyNot(
+  deck: Pick<ShipDeck, "width" | "height" | "ground" | "fittings">,
+  furniture: ReadonlyArray<{ x: number; y: number; kind: string }>,
+): string | null {
+  const taken = new Set((deck.fittings ?? []).map((f) => `${f.x},${f.y}`));
+  const at = (x: number, y: number) =>
+    x < 0 || y < 0 || x >= deck.width || y >= deck.height ? "#" : deck.ground[y * deck.width + x];
+  for (const piece of furniture) {
+    if (!(WORLD_FURNITURE as readonly string[]).includes(piece.kind)) return `${piece.kind} is not furniture`;
+    if (at(piece.x, piece.y) !== ".") return `the ${piece.kind} is not on the floor`;
+    const key = `${piece.x},${piece.y}`;
+    if (taken.has(key)) return "two things stand at one spot";
+    taken.add(key);
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ] as const)
+      if (/[dD]/.test(at(piece.x + dx, piece.y + dy) ?? "#")) return `the ${piece.kind} blocks a doorway`;
+  }
+  return null;
+}
+
 /** A deck as the player laid it out (build mode, ship.layout): each room called what they named it, and, once the
  *  player has moved things on this deck (layout.floors for its floor), the belongings as they left them. */
 export function shipLaidOut<
@@ -452,7 +505,17 @@ export function shipLaidOut<
   const rooms = shipRooms(ship, deck, prefix);
   const floor = ship.layout?.floors?.find((each) => each.f === shipDeckFloor(prefix));
   const belongings = floor
-    ? floor.props.filter((piece) => SHIP_BELONGING_KINDS.has(piece.type)).map(shipPieceBelonging)
+    ? floor.props.filter((piece) => !piece.fit && SHIP_BELONGING_KINDS.has(piece.type)).map(shipPieceBelonging)
     : deck.belongings;
-  return { ...deck, names: rooms.map((room) => room.name), belongings };
+  // furniture the player arranged (shipFurnitureWhyNot), else the fit-out's
+  const arranged = floor?.props.filter(
+    (piece) => piece.fit && (WORLD_FURNITURE as readonly string[]).includes(piece.type),
+  );
+  // (a saved floor is the whole arrangement, so a deck the player cleared stays clear)
+  const fitOut = (deck as { furniture?: ShipDeck["furniture"] }).furniture;
+  const furniture =
+    fitOut && arranged
+      ? arranged.map((piece) => ({ x: piece.x, y: piece.y, kind: piece.type as WorldFurniture }))
+      : fitOut;
+  return { ...deck, names: rooms.map((room) => room.name), belongings, ...(furniture ? { furniture } : {}) };
 }

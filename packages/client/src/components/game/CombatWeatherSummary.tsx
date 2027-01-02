@@ -30,7 +30,11 @@ export function CombatWeatherSummary({ weather, tactical }: { weather?: CombatWe
   return (
     <p data-game-section="combat-weather" aria-label={t("game.combat.weather.label")} className="gm-muted">
       {[
-        t(`game.combat.weather.type.${weather.type}`),
+        weather.exotic
+          ? t(`game.combat.weather.exotic.${weather.exotic}.${weather.type}`, {
+              defaultValue: t(`game.combat.weather.type.${weather.type}`),
+            })
+          : t(`game.combat.weather.type.${weather.type}`),
         weather.hull || (weather.exposure === "exposed" && isSpaceWeather(weather.type))
           ? t("game.combat.weather.exposure.space")
           : t(`game.combat.weather.exposure.${weather.exposure}`),

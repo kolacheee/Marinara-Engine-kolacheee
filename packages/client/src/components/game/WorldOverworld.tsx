@@ -66,6 +66,7 @@ import {
   worldAdrift,
   worldOutThere,
   worldPlaceReach,
+  worldStandsOff,
   WORLD_GATHER_MINUTES,
   GAME_GATHER_SKILL,
   gameLifeSkillLevel,
@@ -74,7 +75,12 @@ import {
   type WeatherType,
   type WorldSeason,
 } from "@marinara-engine/shared";
-import { forecastWords, overworldCellWeather, overworldForecast, type OverworldWeatherScene } from "./overworld-weather";
+import {
+  forecastWords,
+  overworldCellWeather,
+  overworldForecast,
+  type OverworldWeatherScene,
+} from "./overworld-weather";
 import {
   gameKeys,
   useDungeonEnter,
@@ -139,6 +145,8 @@ interface WorldOverworldProps {
   partyWeather?: WeatherType | null;
   /** The party is out in space or in a sealed habitat, where there is no sky. */
   partyInSpace?: boolean;
+  /** (fork) What an alien sky's rain or snow is made of here: acid, ash or methane. */
+  partyExotic?: "acid" | "ash" | "methane" | null;
   /** Weather drawn on the map (the player's weather effects setting). */
   weatherEffects?: boolean;
   handleRef?: MutableRefObject<WorldOverworldHandle | null>;
@@ -192,6 +200,7 @@ export function WorldOverworld({
   handleRef,
   partyWeather = null,
   partyInSpace = false,
+  partyExotic = null,
   weatherEffects = true,
   onSendTurn,
 }: WorldOverworldProps) {
@@ -1188,11 +1197,9 @@ export function WorldOverworld({
   const spotDetail = [
     herePlace && !away ? placeWords(herePlace) : spotTold && spotNear,
     partyWeather
-      ? t(
-          partyInSpace && partyWeather === "clear"
-            ? "game.combat.weather.spaceCalm"
-            : `game.combat.weather.type.${partyWeather}`,
-        )
+      ? partyInSpace && partyWeather === "clear"
+        ? t("game.combat.weather.spaceCalm")
+        : forecastWords(t, { type: partyWeather, exotic: partyExotic })
       : null,
   ]
     .filter(Boolean)
@@ -1359,6 +1366,14 @@ export function WorldOverworld({
             ) : chosen.id === here ? (
               <>
                 <div className="gm-muted">{t("game.overworld.here")}</div>
+                {/* the weather here now, as the place window tells it (space recheck 2027-01-02: the card had none) */}
+                {partyWeather && (
+                  <div data-component="WorldOverworld.HereWeather">
+                    {partyInSpace && partyWeather === "clear"
+                      ? t("game.combat.weather.spaceCalm")
+                      : forecastWords(t, { type: partyWeather, exotic: partyExotic })}
+                  </div>
+                )}
                 {orbitNode && (
                   <button
                     type="button"
@@ -1805,7 +1820,7 @@ export function WorldOverworld({
               placeWords(place),
               place.id === here
                 ? t(
-                    roamAt && Math.hypot(place.at.x - roamAt.x, place.at.y - roamAt.y) > worldPlaceReach(place)
+                    worldStandsOff(place, roamAt, overworld?.spot, game.kit.scale)
                       ? "game.overworld3d.nearest"
                       : "game.overworld.youAreHere",
                   )

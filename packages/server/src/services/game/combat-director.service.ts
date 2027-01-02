@@ -22,6 +22,7 @@ import {
   performTacticalUnitAction,
   tickTacticalRound,
   weatherHarm,
+  combatWeatherName,
   summarizeTacticalBattlefield,
   decideTacticalAction,
   decideProfileAction,
@@ -1000,7 +1001,7 @@ export function createCombatDirector(input: {
     // (Codex playtest 21: three vipers in the story and one on the board, with no word of the others.)
     if (input.stayedOut?.length) {
       s.stayedOut = input.stayedOut;
-      log(s, `Keeping their distance, out of this fight: ${input.stayedOut.join(", ")}.`, "status");
+      log(s, `Not taking part in this fight: ${input.stayedOut.join(", ")}.`, "status");
     }
     if (input.partyApart?.length) log(s, `Of the party, not in this fight: ${input.partyApart.join(", ")}.`, "status");
     // Why somebody quick still waits, or the foes strike first (Sonnet playtest, 2027-01-01: no line said so).
@@ -2341,7 +2342,7 @@ function effect(s: CombatDirectorState, p: Pending) {
 /** Space weather bites everybody out in it as a round turns (owner, 2027-01-01): a flare on the hull, and the radiation. */
 function weatherBites(s: CombatDirectorState) {
   if (s.outcome) return;
-  const effect = s.weather?.type.replace(/_/gu, " ") ?? "";
+  const effect = combatWeatherName(s.weather);
   for (const one of s.marinara ? s.marinara.fighters.filter((each) => each.hp > 0 && !each.tamedBy) : living(s)) {
     const amount = Math.min(one.hp, weatherHarm(s.weather, one.maxHp));
     if (!amount) continue;
@@ -2350,6 +2351,12 @@ function weatherBites(s: CombatDirectorState) {
       key: "game.combat.event.statusDamage",
       params: { target: one.name, amount, effect },
     });
+    // (the flare killed the hero, and the log never said so: space playtest, 2027-01-02)
+    if (one.hp <= 0)
+      log(s, `${one.name} is defeated!`, "down", one.id, undefined, {
+        key: "game.combat.event.defeated",
+        params: { target: one.name },
+      });
   }
   sync(s);
 }
