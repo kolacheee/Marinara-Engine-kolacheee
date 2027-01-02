@@ -153,8 +153,9 @@ export function buildingRoomUseOf(kind: string): BuildingRoomUse {
   if (/sweat|sauna|steam/.test(k)) return "sauna";
   if (/stable|stall|byre|barn/.test(k)) return "stable";
   if (/nave|chancel|chapel|shrine|altar|temple/.test(k)) return "chapel";
-  if (/shop|goods|store ?front|sales|counter/.test(k)) return "shop";
+  // a workshop is not a shop ("workshop" holds "shop": live panel check 2027-01-02)
   if (/work|forge|smithy|brew|still|craft|studio|lab/.test(k)) return "workshop";
+  if (/shop|goods|store ?front|sales|counter/.test(k)) return "shop";
   if (/buttery|pantry|cellar|closet|service|store|hold|loft/.test(k)) return "storeroom";
   if (/counting|office|study/.test(k)) return "office";
   if (/room|tap|dining|bar|saloon|mess/.test(k)) return "dining";
