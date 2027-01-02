@@ -125,6 +125,19 @@ const BOAT: Record<string, string> = {
   frontier: "river steamer",
   victorian: "river steamer",
 };
+/** The boat over the sea or a lake of a one-town map, per family. */
+const FERRY: Record<string, string> = {
+  modern: "ferry",
+  scifi: "hydrofoil",
+  fantasy: "ferry boat",
+  wuxia: "ferry junk",
+  wasteland: "scrap ferry",
+  jazz_age: "steam ferry",
+  arabian: "dhow",
+  pirate: "longboat",
+  frontier: "steam ferry",
+  victorian: "steam ferry",
+};
 /** The cab of a one-town map, per family. */
 const TAXI: Record<string, string> = {
   modern: "taxi",
@@ -242,6 +255,20 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
         fare: 3,
         pace: 14,
       }); // door to door, no stops: the fastest way across town (loop panel r2: a taxi took as long as the bus)
+      // Where water lies between two places, a boat goes instead (Sonnet builder playtest, 2027-01-02: a hackney
+      // carriage over the sea, and no ferry between two islands).
+      if (
+        kit.scale === "town" &&
+        world.places.some((a) => world.places.some((b) => a.id < b.id && overWater(game, a, b)))
+      )
+        lines.push({
+          id: "ferry",
+          word: FERRY[words] ?? FERRY[family] ?? "ferry boat",
+          ways: open,
+          offices: all,
+          fare: 2,
+          pace: 4,
+        });
     }
   }
   lineCache.set(game.world, lines);
@@ -474,6 +501,22 @@ function worldSameLand(game: GameWorld, a: WorldPoint, b: WorldPoint): boolean {
   return !from.size || !to.size || [...from].some((land) => to.has(land));
 }
 
+/** Whether the way between two places of a one-town map goes over water: on other land, or mostly sea or lake between. */
+function overWater(game: GameWorld, a: { at: WorldPoint }, b: { at: WorldPoint }): boolean {
+  if (!worldSameLand(game, a.at, b.at)) return true;
+  const looks = worldGroundLooks(game);
+  const ground = worldGroundCells(game.world);
+  const steps = Math.max(1, Math.ceil(Math.hypot(b.at.x - a.at.x, b.at.y - a.at.y)));
+  let wet = 0;
+  for (let step = 0; step <= steps; step++) {
+    const x = Math.round(a.at.x + ((b.at.x - a.at.x) * step) / steps);
+    const y = Math.round(a.at.y + ((b.at.y - a.at.y) * step) / steps);
+    if (/^(?:sea|lake|toxic_water)$/u.test(looks[ground[y * game.world.width + x]!] ?? "")) wet++;
+  }
+  // (as the world's own links judge it, in compile.ts)
+  return wet / (steps + 1) > 0.3;
+}
+
 /** A trip with a transport line between two of its offices: by the line's own ways only. Null when they are not
  *  both its offices or its ways do not join them. */
 export function worldTransportTrip(
@@ -484,10 +527,10 @@ export function worldTransportTrip(
 ): WorldRoute | null {
   if (!line.offices.includes(fromId) || !line.offices.includes(toId)) return null;
   // a one-town map's own transport goes straight across it, links or none (a modern map's tunnels and parks have no links)
-  if (line.id === "taxi" || line.id.startsWith("city-")) {
+  if (line.id === "taxi" || line.id === "ferry" || line.id.startsWith("city-")) {
     const from = game.world.places.find((place) => place.id === fromId),
       to = game.world.places.find((place) => place.id === toId);
-    if (!from || !to || fromId === toId || !worldSameLand(game, from.at, to.at)) return null;
+    if (!from || !to || fromId === toId || overWater(game, from, to) !== (line.id === "ferry")) return null;
     const days = Math.max(
       0.01,
       Math.round(

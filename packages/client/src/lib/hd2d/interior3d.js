@@ -14,6 +14,7 @@ import { medievalPalette, kitPalette } from './palette.js';
 import { standIn } from '../asset-packs.js';
 import { venueProps } from './venue-props.js';
 import { flairPieces } from './room-flair.js';
+import { tentPieces } from './camp-pieces.js';
 import { peoplesPieces } from './peoples-pieces.js';
 import { mergeLevel } from './merge-static.js';
 import { markLead, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
@@ -625,7 +626,7 @@ const BUILD = {
 
 // the household pieces are made in furnish.js
 const FURN = furniture({ box, cyl, T, plain, mat, flame, wares, candleOn, fitTo, build, SH, kitted: () => !!TO, pal: () => PALNOW, seed: () => SEEDNOW });
-Object.assign(BUILD, FURN.build, venueProps({ box, cyl, plain, mat, flame, T, kitName: () => KITN, period: kitPeriod })); Object.assign(BUILD, flairPieces({ box, cyl, plain }));
+Object.assign(BUILD, FURN.build, venueProps({ box, cyl, plain, mat, flame, T, kitName: () => KITN, period: kitPeriod })); Object.assign(BUILD, flairPieces({ box, cyl, plain }), tentPieces);
 const FOLKS = peoplesPieces({ tone, SZ, wares, flame });
 const splash = () => ctex('splash', (x) => { px(x, '#eef0ec', 0, 0, 32, 32); for (let k = 7; k < 32; k += 8) { px(x, '#c4c8c4', 0, k, 32, 1); px(x, '#c4c8c4', k, 0, 1, 32); } });   // white wall tiles
 
@@ -994,7 +995,7 @@ function buildInteriorCore(pl, opt = {}) {
     else if (kind === 'ground' && pl.aboard) { const d = F.doors.find((q) => q.street); if (d) { const lx = d.x + .5, lz = Di + .45;
       for (const sx of [-.32, .32]) box(.07, 2.4, .07, mats.wood, lx + sx, 1.1, lz + .25, g).rotation.x = -.2;
       for (let r = 0; r < 7; r++) box(.6, .05, .06, mats.wood, lx, .2 + r * .32, lz + .45 - r * .065, g); } }
-    else if (kind === 'ground') { const st = box(Wi + 6, .1, 3, mat.cobble(), Wi / 2, -.07, Di + 1.5, g); st.castShadow = false;
+    else if (kind === 'ground') { const st = box(Wi + 6, .1, 3, pl.field ? mat.earth() : mat.cobble(), Wi / 2, -.07, Di + 1.5, g); st.castShadow = false;
       if (kind === 'ground') for (let x = 0; x < Wi; x++) if (!F.doors.some((d) => d.street && d.e === `h,${x},0`)) { /* plinth under the front wall */ box(1, .12, .3, mats.stone, x + .5, .03, Di + .2, g); } }
     // lights: a soft fill, a pool of daylight under each window (a shaft of it in the air), the fire's warm glow, candles at night
     const pale = opt.dress && (opt.dress.name === 'modern' || opt.dress.name === 'space');   // white rooms need less light, or a small one burns out

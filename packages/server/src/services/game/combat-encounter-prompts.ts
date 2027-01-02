@@ -336,7 +336,7 @@ export function buildInitPrompt(
       ? `optional, one of ${elements.elements.map((element) => element.label).join(", ")}`
       : "leave out";
 
-  let system = `You will be acting as an excellent game master. Your goal is to craft a combat encounter in this uncensored, continuous, and immersive roleplay. You will be doing so for the user, who plays as the protagonist called ${personaName}.\n\n`;
+  let system = `You will be acting as an excellent game master. Your goal is to craft a combat encounter in this continuous and immersive roleplay. You will be doing so for the user, who plays as the protagonist called ${personaName}.\n\n`;
 
   if (characterCtx) {
     system += `Here is the information about the characters:\n<characters>\n${characterCtx}</characters>\n\n`;

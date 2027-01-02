@@ -1893,6 +1893,13 @@ export function storyMusicCues(written: StoryScript): string[] {
   ];
 }
 
+/** The companions a script has join by itself, by person id. */
+export function storyCompanionsBrought(written: StoryScript): string[] {
+  return storyAsPlayed(written).events.flatMap((event) =>
+    event.do.flatMap((action) => ("recruit" in action ? [action.recruit] : [])),
+  );
+}
+
 /** The companions a script recruits or dismisses (1.347), by person id, for its Experience's people to have. */
 export function storyCompanionsNamed(written: StoryScript): string[] {
   const story = storyAsPlayed(written);
@@ -4010,7 +4017,7 @@ export function refuseStoryTags(content: string): string {
  *  only tell it again; a beats scene an Engine event shares is so known from the start). Nothing else
  *  of the script (the Engine's events and every other scene stay unknown until they happen). Empty
  *  when the script gives the Game Master nothing. */
-export function storyScriptPromptText(story: StoryScript): string {
+export function storyScriptPromptText(story: StoryScript, personName?: (id: string) => string | undefined): string {
   // An option of a choice is told while the choice is open.
   const events = story.events.filter((event) => event.gm && event.when.on !== "chosen");
   const flags = story.flags.filter((flag) => flag.gm);
@@ -4031,6 +4038,16 @@ export function storyScriptPromptText(story: StoryScript): string {
     });
   if (!events.length && !flags.length) return "";
   const cutscenes = new Map(story.cutscenes.map((cutscene) => [cutscene.id, cutscene]));
+  /** Who offers the quest a moment begins and what it asks, so the Game Master can have it offered (Sonnet builder
+   *  playtest, 2027-01-02: told the title only, nobody in the scene knew of it). */
+  const offers = (event: StoryEvent) =>
+    event.do.flatMap((action) => {
+      const shown = "show" in action ? action.show : undefined;
+      const quest = shown ? asks.get(shown)?.quest : undefined;
+      if (!quest || !event.do.some((each) => "set" in each && each.set === shown)) return [];
+      const giver = quest.from ? personName?.(quest.from) : undefined;
+      return [`  ${giver ? `${giver} offers this quest. ` : ""}What it asks: ${quest.text}`];
+    });
   return [
     "This world has a story script. When the story reaches one of these moments, mark it with a story tag. The Engine answers the tag in place, and refuses anything else.",
     ...(events.length
@@ -4040,6 +4057,7 @@ export function storyScriptPromptText(story: StoryScript): string {
             const beats = gmEventBeats(event, cutscenes);
             return [
               `- ${event.id}${event.note ? `: ${event.note}` : ""}`,
+              ...offers(event),
               ...after(event),
               ...(beats.length
                 ? [

@@ -749,7 +749,9 @@ export function worldPlaceNearest<P extends { at: { x: number; y: number }; rank
     list.reduce<P | undefined>((best, place) => (!best || far(place) < far(best) ? place : best), undefined);
   const place = nearest(places);
   if (!place || place.rank !== undefined || far(place) <= 0.6) return place;
-  return nearest(places.filter((each) => each.rank !== undefined && far(each) <= worldPlaceReach(each))) ?? place;
+  const settlement = nearest(places.filter((each) => each.rank !== undefined && far(each) <= worldPlaceReach(each)));
+  // (beside a mill with the village twice as far off, the party was offered the way into the village, 2027-01-02)
+  return !settlement || (far(place) <= 1 && far(place) * 2 <= far(settlement)) ? place : settlement;
 }
 
 /** Where a roaming party stands, for the Game Master ("about 3 hours' walk north-east of Hollin, on the

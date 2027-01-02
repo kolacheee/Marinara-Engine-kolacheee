@@ -34,6 +34,7 @@ import {
   worldKitPromptText,
   worldOverviewPromptText,
   storyAsPlayed,
+  storyPerson,
   storyScriptPromptText,
   type StoryScript,
   type GameIntro,
@@ -780,7 +781,9 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
   sections.push(...gameBlockLines);
   if (ctx.worldKit) sections.push(worldKitPromptText(ctx.worldKit));
   if (ctx.world) sections.push(worldOverviewPromptText(ctx.world));
-  const storyScript = ctx.story ? storyScriptPromptText(ctx.story) : "";
+  const storyScript = ctx.story
+    ? storyScriptPromptText(ctx.story, (id) => (ctx.world ? storyPerson(ctx.world, id)?.name : undefined))
+    : "";
   if (storyScript) sections.push(`<story_script>`, storyScript, `</story_script>`);
 
   const instructions = normalizePromptText(ctx.gameSystemPrompt) || DEFAULT_GAME_SYSTEM_PROMPT;

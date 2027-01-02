@@ -502,7 +502,7 @@ const DAY_PARTS: ReadonlyArray<readonly [RegExp, number]> = [
 /** Another day's or a coming hour: "last night", "by morning", "every evening", "the night shift",
  *  "that's tonight" said in the morning. */
 const OTHER_HOUR =
-  /\b(?:(?:last|every|each|most|other|one|some|yesterday|tomorrow|by|until|till|before|since|next|good|all)\s+(?:the\s+)?(?:mid)?(?:night|dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|twilight|nightfall|evening)|(?:that['’]?s|that is|is|for|be|happens?)\s+(?:tonight|this evening)|(?:earlier\s+)?this\s+morning|night\s+(?:before|shift|market|club|watch|school|bus|train)|(?:morning|evening)\s+(?:shift|star|gown|paper|prayers?|bus|train))\b/gi;
+  /\b(?:(?:last|every|each|most|other|one|some|yesterday|tomorrow|by|until|till|before|since|next|good|all)\s+(?:the\s+)?(?:mid)?(?:night|dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|twilight|nightfall|evening)|(?:that['’]?s|that is|is|for|be|happens?)\s+(?:tonight|this evening)|(?:earlier\s+)?this\s+morning|(?:the|that)\s+night\s+(?:when|that|the|he|she|they|we|you|his|her|its|their|your|my|our)|night\s+(?:before|shift|market|club|watch|school|bus|train)|(?:morning|evening)\s+(?:shift|star|gown|paper|prayers?|bus|train))\b/gi;
 
 /** An hour the telling has come to: "By midday on the fourth day the mine road comes into view" (live playtest, 2027-01-01:
  *  the first light before it was taken for the hour, and the clock went on to the next dawn). */

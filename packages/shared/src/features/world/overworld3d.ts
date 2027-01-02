@@ -7,7 +7,7 @@ import { WORLD_HOLD_KINDS } from "./hold-kinds.js";
 import { worldKitArtFamily, worldKitVariant } from "./art-family.js";
 import type { WorldPlace } from "./compile.js";
 import { worldBeyondGround } from "./beyond.js";
-import type { GameWorld } from "./game-world.js";
+import { worldPlaceUnasked, type GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
 import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
 import { worldPlaceLook, type WorldPlaceLook } from "./place-looks.js";
@@ -122,7 +122,8 @@ export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
     },
     places: world.places.map((place) => ({
       id: place.id,
-      name: place.name,
+      // (a region nobody asked for, in a world of only its maker's own, has no name on the map either)
+      name: worldPlaceUnasked(game, place) ? "" : place.name,
       at: place.at,
       layer: place.layer,
       depth: place.depth,

@@ -30,6 +30,7 @@ import { PLANNERS } from './buildings.js';
 import { planGuild, planKeep } from './civic.js';
 import { planGate, planMill, planSmelter } from './works.js';
 import { assetModel, standIn } from '../asset-packs.js';
+import { campPiece, campLot, campRoom, tented, CAMP_WORDS } from './camp-pieces.js';
 import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset, cloneGLB, GLB_NAMES, HASGLB } from './models.js';
 import { raiseDead, walkDead, dropDead } from './dead-walk.js';
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
@@ -359,6 +360,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   if (P.rank === 0 && P.basis === 'fishing' && XK && XK.name !== 'space' && XK.name !== 'cyber') Object.assign(GT, { square: 'path', main: XK.name === 'twenties' ? 'cobble' : 'path' });   // a fish camp's hard is shingle and cobbles, no paved plaza (Pixelforge playtest 2026-12-31)
   if (!XK && !spec.plan) { GT.church = 'grass'; if (P.rank === 0) Object.assign(GT, { square: 'grass', main: 'path', street: 'dirt', alley: 'dirt' }); }
   if (XK) Object.assign(GT, XK.gt);
+  if (S.camp) Object.assign(GT, { square: 'dirt', main: 'path', street: 'dirt', alley: 'dirt', lane: 'dirt', road: 'path', lot: 'grass', yard: 'grass', yardC: 'grass', church: 'grass', guild: 'grass', bld: 'grass', court: 'grass' });   // trodden ground, no paving
   if ((P.rank | 0) === 0 && XK?.name === 'cyber') Object.assign(GT, { lane: 'dirt', alley: 'dirt', street: 'path', road: 'path', lot: 'dirt', yard: 'dirt', yardC: 'path' });   // fringe lanes are gravel and dirt round bare-earth plots, the through road stays tarmac (cyber rewrite panels 1-2 2027-01-01)
   if (S.stilts) for (const k of ['main', 'road', 'street', 'alley', 'lane', 'lot', 'square', 'bld', 'court']) GT[k] = 'floor_wood';   // walks of planks from house to house
   const XG = XK ? XK.ground(day) : {};   // a lake's shore is shingle and gravel, not sand
@@ -606,7 +608,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // a building of the player's asset packs in place of one of ours: ours is still planned (its door, its rooms, its people), only measured instead of
   // drawn, and the pack's stands on its lot, its front to the street, as large as the lot lets it be unless its piece gives a scale
   let swapped = null; const BUILDING_TURN = { S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 };
-  const swapIn = (names, box) => { for (const n of names) { const own = n && assetModel('building', n, PACK_SET); if (own) { swapped = { ...own, box, smoke: houseInfo.length }; Bk.measure(true); return true; } } return false; };
+  const CAMP = S.camp || null;   // a circus or a camp: no house stands, a tent, a wagon or a booth does (camp-pieces.js)
+  const swapIn = (names, box) => { for (const n of names) { if (typeof n === 'string' && n.startsWith('camp:')) { const side = box[4] === 'E' || box[4] === 'W', { root, lights } = campPiece(n.slice(5), side ? box[3] : box[2], side ? box[2] : box[3], { seed: Math.abs(box[0] * 7 + box[1] * 3 + seed) | 0, show: CAMP === 'circus', day }); swapped = { root, piece: { scale: 1, lights }, box, smoke: houseInfo.length }; Bk.measure(true); return true; }
+    const own = n && assetModel('building', n, PACK_SET); if (own) { swapped = { ...own, box, smoke: houseInfo.length }; Bk.measure(true); return true; } } return false; };
   const swapDone = () => { if (!swapped) return; const { root: g, piece, box: [x0, z0, w, d, f], smoke } = swapped, ours = Bk.measure(false), y = Bk.lift ?? hAt(x0 + w / 2, z0 + d / 2); swapped = null;
     const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), side = f === 'E' || f === 'W', wide = side ? d : w, deep = side ? w : d, k = piece.scale === undefined ? Math.min(wide / size.x, deep / size.z) : 1;
     g.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(seenThrough) : seenThrough(o.material); });
@@ -705,7 +709,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const byGate = P.gates.some((G) => Math.hypot(L.x + L.w / 2 - G.cx, L.y + L.d / 2 - G.cy) < 5.5);   // just inside the gate: plain fronts, no awnings or signs poking into the passage view
     const isShop = !isInn && !byGate && L.dist !== 'cottage' && L.dist !== 'miner' && L.dist !== 'ware' && (L.street === 'main' || L.street === 'square' || L.street === 'quay' || (L.street === 'street' && r() < .35)) && W >= 2 && !aleLots.has(L.id) && fate !== 'empty' && !owned;
     const HS = { id: L.id, plot: L.plot, ward: L.ward, empty: fate === 'empty', owned, x: L.x, y: L.y, w: L.w, d: L.d, f: L.f, street: L.street, dist: L.dist, W, D, st, timber, shop: isShop, inn: isInn, ale: aleLots.has(L.id), plat: lotPlat[L.id], jut: st > 1 ? jet : 0 }; HOUSES.push(HS);
-    swapIn([ownNames.get('p' + L.plot), isInn && 'inn', HS.ale && 'alehouse', isShop && 'shop', 'house'], [L.x, L.y, L.w, L.d, L.f]);
+    swapIn([ownNames.get('p' + L.plot), CAMP && campLot(CAMP, L.plot ?? L.id, L.street === 'square'), isInn && 'inn', HS.ale && 'alehouse', isShop && 'shop', 'house'], [L.x, L.y, L.w, L.d, L.f]);
     if (isShop) { const [fx2, fz2] = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[L.f]; for (let i = 0; i < L.w; i++) for (let j = 0; j < L.d; j++) { const x = L.x + i, y = L.y + j; if (at(x + fx2, y + fz2) !== 'lot') awn.add(I(x + fx2, y + fz2)); } }
     const hs = []; let y = 0; // storey bands
     for (let i = 0; i < st; i++) { const h = (i === 0 ? GH : UH) * (i === 0 ? 1 : hj); hs.push([y, y + h, i ? jet * Math.min(i, 2) : 0]); y += h; }
@@ -1622,7 +1626,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     { const c = new THREE.CircleGeometry(.56, 8).rotateX(-Math.PI / 2); const cu = c.attributes.uv; for (let k = 0; k < cu.count; k++) cu.setXY(k, cu.getX(k) * .3, cu.getY(k) * .3); geo('soil', c, new THREE.Matrix4().makeTranslation(tx, .24, tz)); } }
   // lamp posts around the square and along the main street
   // kerbs (town audit #11): where a paved road meets lawn, garden or open plot in a modern-age town, a stone kerb edges the carriageway
-  if (XK && !XK.paper && XK.name !== 'scrap') { const RD = new Set(['street', 'main', 'road', 'lane', 'alley']), SOFT = new Set(['yard', 'yardC', 'out', 'field', 'lot', 'cliff']);
+  if (XK && !XK.paper && XK.name !== 'scrap' && !S.camp) { const RD = new Set(['street', 'main', 'road', 'lane', 'alley']), SOFT = new Set(['yard', 'yardC', 'out', 'field', 'lot', 'cliff']);
     for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (!RD.has(at(x, y))) continue;   // the ground's own span: the approach road runs on past the map's edge
       // a modern or 1920s street has a paved footway along each side behind its kerb (modern panels r7-r9 2026-12-31: no pavements anywhere)
       const mt = XK.name === 'modern' || XK.name === 'twenties', fw = mt && (at(x, y) === 'street' || at(x, y) === 'main' || at(x, y) === 'road' || (XK.name === 'modern' && at(x, y) === 'lane'));
@@ -1849,7 +1853,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const cx = L.f === 'E' ? L.x + L.w + .3 : L.f === 'W' ? L.x - .3 : L.x + .3 + r() * (L.w - .6), cz = L.f === 'S' ? L.y + L.d + .3 : L.f === 'N' ? L.y - .3 : L.y + .3 + r() * (L.d - .6);
     const k = at(Math.floor(cx), Math.floor(cz)); if (k === 'street' || k === 'main') { const sw = at(Math.floor(cx) + dx, Math.floor(cz) + dy); if (k === 'main' && sw !== 'main') {} else place(r() < .5 ? 'barrel' : 'crate_sacks', cx, cz, r() * 6, .7); } }
   // parked vehicles: along wide streets (two street cells deep in front of the house), parallel to the kerb, apart from each other and the gates
-  if (XK && XK.name !== 'eastern') { const cars = [], ROAD = new Set(['street', 'main']);
+  if (XK && XK.name !== 'eastern' && !CAMP) { const cars = [], ROAD = new Set(['street', 'main']);
     for (const L of lots) { if (L.street !== 'main' && L.street !== 'street') continue; if (r() > (XK.name === 'twenties' ? (P.rank > 0 && (L.street === 'main' || L.street === 'square') ? .35 : .16) : .34)) continue;   // motor cars are still few in the 1920s
       const [dx, dy] = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[L.f], along = dy !== 0;
       const po = XK.name === 'modern' || XK.name === 'twenties' ? .85 : .5, cx = along ? L.x + L.w / 2 : L.f === 'E' ? L.x + L.w + po : L.x - po, cz = along ? (L.f === 'S' ? L.y + L.d + po : L.y - po) : L.y + L.d / 2;   // off the footway
@@ -1866,7 +1870,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       const g = place('vehicle', x + .5, y + .5, (alongX ? 0 : Math.PI / 2) + (rh() < .5 ? Math.PI : 0), 1, false, x * 17 + y); if (!g) continue; g.position.y += 2.6 + rh() * 2.2; up.push([x, y]);
       if (!day) addLight(x + .5, g.position.y - .2, y + .5, 1.2, 3, 0x40e8ff, 1); } }
   // cars drawn up round the edge of the square, and in the 1920s bicycles against the shop fronts (1920s and modern panels r7 2026-12-31: no car or bicycle at either market)
-  if (XK && (XK.name === 'twenties' || XK.name === 'modern')) { const rq = rngOf(seed * 29 + 5), edge = [], HARDK = new Set(['lot', 'bld']);
+  if (XK && !CAMP && (XK.name === 'twenties' || XK.name === 'modern')) { const rq = rngOf(seed * 29 + 5), edge = [], HARDK = new Set(['lot', 'bld']);
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (at(x, y) !== 'square') continue; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => HARDK.has(at(x + dx, y + dy))); if (nb) edge.push([x, y, nb, rq()]); }
     edge.sort((a, b) => a[3] - b[3]); let cars2 = 0, bikes = 0; const spots = [], maxC = XK.name === 'twenties' && !VICT ? 3 : 0, maxB = XK.name === 'twenties' ? 4 : 0;
     for (const [x, y, [dx, dy]] of edge) { if (cars2 >= maxC && bikes >= maxB) break; const along = dy !== 0, near = (cx, cz, m) => spots.some(([a, b]) => Math.hypot(a - cx, b - cz) < m) || stallSpots.some(([a, b]) => Math.hypot(a - cx, b - cz) < 2.4) || nearDoor(cx, cz, 1.3) || Math.hypot(cx - P.start[0] - .5, cz - P.start[1] - .5) < 2.5 || P.BLDS.some((b) => b.monument && Math.hypot(b.x0 + (b.W || 1) / 2 - cx, b.y0 + (b.H || 1) / 2 - cz) < 2.6);   // never on the memorial's steps (1920s panel r9)
@@ -2138,8 +2142,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
   if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, rank: P.rank | 0, sd: seed | 0, flat: XK?.roof === 'flat', plainWalls: !!XK && !XK.timber, kitName: XK ? opts.kit : null, era: XK?.name || null, chimney: XK?.chimney, paper: !!XK?.paper, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
     // where the square is: a church tower stands at the end of the nave that faces it (1920s panel r7 2026-12-31: the tower stood at the far end, out of sight of the market)
     { let sxs = 0, szs = 0, n = 0; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.g[I(x, y)] === 'square') { sxs += x + .5; szs += y + .5; n++; } X.focus = n ? [sxs / n, szs / n] : [MW / 2, MH / 2]; }
-    for (const b of P.BLDS) { yield; Bk.setLift(bPlat.get(b.id) ?? 0); swapIn([ownNames.get('b' + b.id), b.type], [b.x0, b.y0, b.W, b.H, (b.f || 's').toUpperCase()]);
+    for (const b of P.BLDS) { yield; Bk.setLift(bPlat.get(b.id) ?? 0); swapIn([ownNames.get('b' + b.id), CAMP && !b.monument && b.planner && (CAMP === 'circus' ? 'camp:bigtop' : 'camp:tent'), b.type], [b.x0, b.y0, b.W, b.H, (b.f || 's').toUpperCase()]);
       try { if (b.type === 'tenterground') { const cs = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.apr[I(x, y)] === b.id && P.g[I(x, y)] === 'yardC') cs.push([x, y]); buildTenter(b, X, cs); }
+        else if (CAMP && (b.monument || !b.planner)) { /* a field has no memorial */ }
         else if (b.monument || !b.planner) { let bb = b;
           // a village raises its memorial at the side of its square in two villages of three, against a house front or by the road, not always in the middle (1920s panels r4-r6 2027-01-01: every village put the cross at the centre of its square)
           if (XK?.name === 'twenties' && (P.rank | 0) === 0 && seed % 3 !== 0) { const sqC = (x, y) => at(x, y) === 'square', side = [[0, -1], [0, 1], [-1, 0], [1, 0]][Math.floor(seed / 3) % 4], cx0 = b.x0 + b.W / 2, cy0 = b.y0 + b.H / 2; let best = null, bd = 1e9;
@@ -2236,7 +2241,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       for (let y = 2; y < MH - 6; y++) for (let x = 2; x < MW - 3; x++) { let ok = true; for (let j = 0; j < 2 && ok; j++) for (let i = 0; i < 2 && ok; i++) { const kk = at(x + i, y + j); if (kk !== 'square' && kk !== 'green' || P.bid?.[I(x + i, y + j)] >= 0) ok = false; }
         if (!ok || solids.some(([a, b2, c, d]) => a < x + 2.4 && c > x - .4 && b2 < y + 2.4 && d > y - .4) || nearDoor(x + 1, y + 1, 1.5)) continue; const dd = Math.hypot(x + 1 - P.mx - 1, y + 1 - P.ey); if (!best || dd < best[2]) best = [x, y, dd]; }
       if (best && best[2] < 16) buildCross({ x0: best[0], y0: best[1], W: 2, H: 2, f: 's', sd: seed }, X); }
-    if (XK?.name === 'twenties' && !P.BLDS.some((b) => b.type === 'marketcross') && P.mx > 0 && P.mx < MW && P.ey > 0 && P.ey < MH) { let best = null;
+    if (XK?.name === 'twenties' && !CAMP && !P.BLDS.some((b) => b.type === 'marketcross') && P.mx > 0 && P.mx < MW && P.ey > 0 && P.ey < MH) { let best = null;
       /* a town with a market house raises its memorial by the church, not in the market (1920s panels r27-r28 2026-12-31: the cross stood in front of the market house) */
       const chD = (P.rank | 0) >= 1 ? (G2B.find((b) => b.type === 'parish')?.doors || [])[0] : null, memT = chD && inG(chD.x, chD.y) ? [chD.x + .5, chD.y + .5] : null;
       for (let y = 2; y < MH - 6; y++) for (let x = 2; x < MW - 3; x++) { let ok = true; for (let j = 0; j < 2 && ok; j++) for (let i = 0; i < 2 && ok; i++) { const kk = at(x + i, y + j); if (kk !== 'square' && kk !== 'green' && kk !== 'yard' || P.bid?.[I(x + i, y + j)] >= 0) ok = false; }
@@ -3399,7 +3404,9 @@ const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
 const trains = railTraffic({ seeThrough }); let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null, goingSince = 0, goInside = false, toldNext = null, toldAt = null;
 // what the Engine is told of a door the party walks through: the building's town-wide key and its words
-const doorInfo = (h) => ({ key: doorKey(h), label: names.get(doorKey(h)) || NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : sellsAt(h) ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!sellsAt(h), empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
+/** The tent, wagon or booth a door is of ('camp:tent'), or what the packs have for it. */
+const tentOf = (h) => new Map(opts.ownBuildings || []).get(doorKey(h)) ?? (S.camp ? (h.gen2 ? (S.camp === 'circus' ? 'camp:bigtop' : 'camp:tent') : h.plot != null ? campLot(S.camp, h.plot, h.street === 'square') : null) : null);
+const doorInfo = (h) => ({ key: doorKey(h), label: names.get(doorKey(h)) || (S.camp && !h.owned ? CAMP_WORDS[tentOf(h)]?.[1] : null) || NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : sellsAt(h) ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!sellsAt(h), empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it
 // brings, rain, snow, hail or dust falling round the party, lightning in a storm, and fewer people out in it ----------
 // dim: light (tone exposure); sun: how much of the sun (and its shadows) gets through; fogN/fogF: how near the fog closes in; tint/tm: the sky and fog colour it turns to, and how far;
@@ -3684,7 +3691,8 @@ function drawSky(W) { const cv = $('sky'), nav = W && W.P.nav; if (!nav || IN) {
     c.fillStyle = day ? 'rgba(40,44,56,.85)' : 'rgba(220,226,240,.9)'; said.add(name); c.fillText(name, l.u, Hd - 4); }
 }
 function inward(h) { const [dx, dy] = h.door; if (dy < h.y) return [0, 1]; if (dy > h.y + h.d) return [0, -1]; if (dx < h.x) return [1, 0]; if (dx > h.x + h.w) return [-1, 0]; const ax = h.x + h.w / 2 - dx, ay = h.y + h.d / 2 - dy; return Math.abs(ax) > Math.abs(ay) ? [Math.sign(ax), 0] : [0, Math.sign(ay)]; }
-function flapNear(maxD = .55) { const L = world.lead; let best = null, bd = maxD; for (const h of world.P.HOUSES || []) { if (!h.cellarAt) continue; const d = Math.hypot(h.cellarAt[0] - L.pos.x, h.cellarAt[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
+function flapNear(maxD = .55) { const L = world.lead, B = world.brought; if (B && L.pos.x === B.x && L.pos.y === B.y) return null;   // brought to a door by the map, it is the door that is at hand (Sonnet builder playtest, 2027-01-02: travel to a place ended at the cellar beside it)
+   let best = null, bd = maxD; for (const h of world.P.HOUSES || []) { if (!h.cellarAt) continue; const d = Math.hypot(h.cellarAt[0] - L.pos.x, h.cellarAt[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
 /** A manhole, a grate or a well the party stands by. */
 const wayDownNear = (maxD = .95) => (world.waysDown || []).find(([x, z]) => Math.hypot(x - world.lead.pos.x, z - world.lead.pos.y) < maxD);
 // Who E speaks to with no door at hand (Codex playtests: folk and stalls did nothing): a stall's keeper, a guard, a
@@ -3766,7 +3774,8 @@ function enterHouse(h, o = {}) {
   if (opts.sealed?.(doorKey(h))) { world.leftDoor = h; return null; }   // its maker keeps it shut until the story opens it
   if (h.shop && !sellsAt(h)) h.shop = false;
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
-  const hand = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = hand ? planByHand(hand, h) : v?.planner ? planOf(v.planner, { seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }) : v ? planVenue({ ...v, seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
+  const tent = tentOf(h);
+  const made = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), inTent = !made && !o.cellar && tent?.startsWith('camp:') ? tent.slice(5) : null, hand = made ?? (inTent ? campRoom(inTent, doorInfo(h).label || '') : null), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = inTent ? tented(planByHand(hand, h), inTent, h.plot || 0, S.camp === 'circus') : hand ? planByHand(hand, h) : v?.planner ? planOf(v.planner, { seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }) : v ? planVenue({ ...v, seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
   { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length && !hand) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
   if (pl && h.owned) applyWalls(pl, company.rooms.get(doorKey(h))?.layout?.walls);   // step 5: the inner walls built so far
   if (pl && h.owned) nameRooms(pl, company.rooms.get(doorKey(h))?.layout);   // build mode: the rooms' uses and names the player chose
@@ -3831,7 +3840,7 @@ function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k 
 const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, flapNear, talkNear, talkIndoors, fillRoom, get IN() { return IN; }, leaveHouse, doorNear, inTick }; const __walk = { Raycaster: THREE.Raycaster, get worlds() { return worlds; }, get gtao() { return gtao; }, get composer() { return composer; }, renderer, U, step: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } composer.render(); }, stepNR: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } }, get world() { return world; }, get cam() { return cam; }, keys, S, load };
 setWeather(S.weather || 'clear');
 
-Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, alone: !!opts.alone, below: opts.below || null, hq: opts.hq ?? S.hq });
+Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, alone: !!opts.alone, below: opts.below || null, camp: opts.spec?.camp || null, hq: opts.hq ?? S.hq });
 S.day = dayAt(S.hour); S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
 setWeather(opts.weather || 'clear', opts.exotic);
 await readPieces();

@@ -13,10 +13,12 @@ import { extKitFor } from './extkits.js';
 import { MW, MH } from './gen2/grid.js';
 import { landmarks, quarter } from './gen2/citynav.js';
 import { realSpot } from './gen2/cityturn.js';
-import { assetNamed, assetNewPieces } from '../asset-packs.js';
+import { assetNamed } from '../asset-packs.js';
+import { campLot, campNamed, CAMP_WORDS } from './camp-pieces.js';
 
 /** What a world building's words ask of a planned building, by the planned building's type. */
 const WANTS = [
+  [/\bbig[ -]?top\b|\bcircus (?:tent|ring)\b/, /parish|church|chapel|hall|barn/],
   [/\b(manor|mansion|great house|estate)\b/, /mansion/],
   [/\bbarn\b/, /barn/],
   [/ossuar|crypt|charnel|mausoleum/, /chapel/],
@@ -49,7 +51,7 @@ const wordsOf = (b) => `${b.name || ''} ${b.role || ''} ${b.use || ''} ${b.kind 
 
 /** The town generator's spec as the scene builds it (the same object shape, so one cached town serves both). */
 /** kit: the setting's exterior kit name (hd2d/kits interiorKitFor), whose wall rule changes the plan */
-export const g2specOf = (S, kit) => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), seed: +S.seed, basis: S.basis || 'market', rank: Math.min(2, +S.rank || 0), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, plan: S.plan || '', city: S.city || '', cflags: S.cflags || '', ...(S.walled == null ? {} : { walled: S.walled }), ...(S.stilts ? { stilts: true, lake: true } : {}), ...(extKitFor(kit)?.walls && !S.cpop ? { wallMode: extKitFor(kit).walls, setting: extKitFor(kit).name } : {}) });
+export const g2specOf = (S, kit) => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), seed: +S.seed, ...(S.camp ? { camp: S.camp } : {}), basis: S.basis || 'market', rank: Math.min(2, +S.rank || 0), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, plan: S.plan || '', city: S.city || '', cflags: S.cflags || '', ...(S.walled == null ? {} : { walled: S.walled }), ...(S.stilts ? { stilts: true, lake: true } : {}), ...(extKitFor(kit)?.walls && !S.cpop ? { wallMode: extKitFor(kit).walls, setting: extKitFor(kit).name } : {}) });
 
 const wardFar = (w, mk) => Math.hypot((w.x0 + w.x1) / 2 - mk.x, (w.y0 + w.y1) / 2 - mk.y);
 /** Which way from the market a part of the city lies ('' in the middle). */
@@ -220,6 +222,8 @@ function anchorOf(index, worldTown, wb, byWorld, at) {
 export function townBrief(index, people = 0, made = false) {
   // every name as the setting says it: the Game Master was told of a modern city's castle and fishmongers
   const parts = [], say = index.say, walls = !['modern', 'twenties', 'western', 'cyber', 'space'].includes(index.kit) && extKitFor(index.kit)?.walls !== 'none';
+  // (Sonnet builder playtest, 2027-01-02: a circus on its field was told as a village with a tithe barn)
+  if (index.spec.camp) return index.spec.camp === 'circus' ? 'A circus on its field: the big top, tents, painted living wagons and booths on trodden ground. Nobody here has a house; they sleep in the wagons and the tents.' : 'A camp: rows of tents and a few wagons on trodden ground. Nobody here has a house; they sleep in the tents.';
   const pop = Math.round((index.pop || 0) / 50) * 50;
   // a real city of millions is drawn as its middle, and told as what it is (Sonnet 1920s playtest, 2026-12-26)
   parts.push(index.city ? `A ${walls ? 'walled ' : ''}city of about ${(people > pop ? Number(people.toPrecision(2)) : pop).toLocaleString('en')} people.${people > pop * 1.5 ? ' The streets the party walks are its middle; the rest of it goes on around them.' : ''}` : `A ${index.walled && walls ? 'walled town' : index.basis === 'fishing' ? 'fishing village' : (index.pop || 0) < 400 ? 'village' : 'town'} of about ${pop} people.`);
@@ -264,6 +268,7 @@ export function shopKind(kit, key) {
 
 export function spotWords(index, key, info = {}) {
   const g = index.greats.find((each) => each.key === key), say = index.say;
+  if (index.spec.camp) { const lot = index.lots.find((each) => each.key === key); return CAMP_WORDS[lot ? campLot(index.spec.camp, lot.plot, lot.street === 'square') : index.spec.camp === 'circus' ? 'camp:bigtop' : 'camp:tent'][0]; }
   const q = index.quarterOf(g ? g.ward : info.ward);
   const where = q ? ` in ${say(q.name)}` : info.street ? ` on ${say(info.street)}` : '';
   if (g) return `the ${lc(say(g.label))}${where}`;
@@ -337,8 +342,8 @@ export function buildingShop(b, kit = null) {
 /** The doors of the town's buildings the player's asset packs have a building for, by its name: [door key, the piece's name].
  *  The packs must be read (assetPacksReady). The town is only looked over when they hold such a building. */
 export function ownBuildings({ spec, plainKit, kit }, town, chron = null, index = null) {
-  if (!town || !assetNewPieces('building').length) return [];
-  const own = town.buildings.flatMap(({ id, name }) => { const piece = name && assetNamed('building', name); return piece ? [[id, piece]] : []; }); if (!own.length) return [];
+  if (!town) return [];
+  const own = town.buildings.flatMap(({ id, kind, name }) => { const piece = name && (assetNamed('building', name) || (kind !== 'home' && campNamed(name))); return piece ? [[id, piece]] : []; }); if (!own.length) return [];
   const { byWorld } = placeWorldTown(index ?? townIndex(g2specOf(spec, kit ?? plainKit), kit), town, chron);
   return own.flatMap(([id, piece]) => (byWorld.has(id) ? [[byWorld.get(id), piece]] : []));
 }

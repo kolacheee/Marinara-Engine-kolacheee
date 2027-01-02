@@ -84,7 +84,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
     const regLayer = W.data.places.some((p) => p.depth === 1 && !p.site) ? 1 : -1;
     // a region named like its one town (Tokyo in Tokyo) needs no second plate over it
     const towns = new Set(pts.map((p) => p.name.toLowerCase()));
-    for (const p of W.data.places.filter((q) => q.depth === regLayer && !q.site && !towns.has(q.name.toLowerCase()))) {
+    for (const p of W.data.places.filter((q) => q.depth === regLayer && q.name && !q.site && !towns.has(q.name.toLowerCase()))) {
       const [x, z] = W.cellPos(p.at.x, p.at.y), el = document.createElement('div'); el.className = 'owg'; el.textContent = (game ? p.name : nameOf(p.name, p.id, fam)); el.style.fontSize = '20px'; root.appendChild(el);
       labels.push({ el, v: new THREE.Vector3(x, Math.max(0, W.heightAt?.(x, z) ?? 0) + 2, z), min: 34, max: 999, region: true });
     }

@@ -482,6 +482,7 @@ import {
   storyChoiceQuestion,
   storyChoiceShown,
   storyChoiceWaits,
+  storyCompanionsBrought,
   stripChoicesTags,
   storyTurnParty,
   storyPaceNotice,
@@ -6701,7 +6702,12 @@ export function createGenerationRunner(
                 )
               : "",
             promptPeople && promptWorld
-              ? experienceCompanionsPromptText(promptWorld, promptPeople, canonicalGamePartyNames)
+              ? experienceCompanionsPromptText(
+                  promptWorld,
+                  promptPeople,
+                  canonicalGamePartyNames,
+                  promptTurnStory ? storyCompanionsBrought(promptTurnStory.story) : [],
+                )
               : "",
           ]
             .filter(Boolean)
@@ -13183,10 +13189,15 @@ export function createGenerationRunner(
                   storyState(storyTurnTold.story, readStoryLedger([...replies.all, fullResponse])),
                   storyTurnParty(storyTurnTold.turn),
                 ] as const;
-                const options = storyChoiceWaits(storyTurnTold.story, fullResponse)
-                  ? []
-                  : storyChoiceShown(...choosing);
-                if (options.length) {
+                const options = storyChoiceShown(...choosing);
+                if (options.length && storyChoiceWaits(storyTurnTold.story, fullResponse)) {
+                  // The quest was over and nothing said that its decision came with the next reply (Sonnet builder
+                  // playtest, 2027-01-02).
+                  if (stripChoicesTags(fullResponse) === fullResponse) {
+                    fullResponse = `${fullResponse.trimEnd()}\n\n[choices: "Continue"]`;
+                    contentReplaced = true;
+                  }
+                } else if (options.length) {
                   const question = storyChoiceQuestion(...choosing);
                   const asked = question && !fullResponse.includes(question) ? `\n\n${question}` : "";
                   fullResponse = `${stripChoicesTags(fullResponse).trimEnd()}${asked}\n\n[choices: ${options.map((option) => `"${option}"`).join("|")}]`;
@@ -13797,7 +13808,18 @@ export function createGenerationRunner(
               chatMode === "game" && !input.impersonate && chatMeta.gameWorld && !chatMeta.gameTime
                 ? turnWorld?.edits?.begins?.hour !== undefined
                   ? { ...createInitialTime(), hour: turnWorld.edits.begins.hour, minute: 0 }
-                  : nightOpening({ ...createInitialTime(), ...storyOpeningClock(fullResponse) }, livesByNight)
+                  : nightOpening(
+                      {
+                        ...createInitialTime(),
+                        // (a telling that names no hour begins at the one the maker's intro names: Sonnet builder
+                        // playtest, 2027-01-02, an evening show that began at 08:00)
+                        ...(storyOpeningClock(fullResponse) ??
+                          storyOpeningClock(
+                            (turnWorld && gameStoryFromMetadata(chatMeta, turnWorld)?.intro?.text) || "",
+                          )),
+                      },
+                      livesByNight,
+                    )
                 : null;
             if (
               !opening &&

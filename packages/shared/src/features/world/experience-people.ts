@@ -255,7 +255,12 @@ export function experienceDressedNpc<T extends { description: string; avatarUrl?
 
 /** What the Game Master is told of an Experience's companions (1.347): who they are, where, what they
  *  bring, who travels with the party now, and that only they may join it. Empty when it has none. */
-export function experienceCompanionsPromptText(game: GameWorld, people: ExperiencePeople, party: string[]): string {
+export function experienceCompanionsPromptText(
+  game: GameWorld,
+  people: ExperiencePeople,
+  party: string[],
+  broughtByStory: readonly string[] = [],
+): string {
   const companions = experiencePeopleIn(game, people).filter(({ entry }) => entry.companion);
   if (!companions.length) return "";
   const inParty = new Set(party.map((name) => name.trim().toLowerCase()));
@@ -268,7 +273,12 @@ export function experienceCompanionsPromptText(game: GameWorld, people: Experien
       : place
         ? ` (at ${place})`
         : "";
-    return `- ${name}${where}${role}`;
+    // (a companion who is a quest's reward was free to join on the first turn: Sonnet builder playtest, 2027-01-02)
+    const later =
+      !inParty.has(name.trim().toLowerCase()) && broughtByStory.includes(entry.person)
+        ? " (joins only when the story brings them: the Engine adds them at that moment, never you, and until then they say it is too early)"
+        : "";
+    return `- ${name}${where}${role}${later}`;
   });
   return [
     'Companions this Experience offers. Only these companions may join the party. When one agrees to come, add them with [party_change: character="Name" change="add"]. To remove one, use change="remove".',

@@ -78,6 +78,33 @@ export interface WorldTownHd2dSpec {
   stilts?: boolean;
   /** A light on the shore: a lighthouse village, a headland or a harbour with a beacon. */
   lighthouse?: boolean;
+  /** Nobody's houses at all: a circus or a fair on its field, or a camp of tents. */
+  camp?: "circus" | "camp";
+}
+
+/** Whether a settlement is a circus or a camp, by its name or the first words its maker says of it. A circus described in a
+ *  muddy field was a brick street (Sonnet builder playtest, 2027-01-02). */
+export function worldCampOf(name: string, note = ""): WorldTownHd2dSpec["camp"] {
+  const says = (kind: string) =>
+    new RegExp(`(?:^|[^\\p{L}])(?:${kind})(?![\\p{L}])`, "iu").test(name) ||
+    new RegExp(`^(?:an?|the|this|our)\\s+(?:[\\p{L}'’-]+\\s+){0,4}(?:${kind})(?![\\p{L}])`, "iu").test(note.trim());
+  if (says("circus|cirque|zirkus|circo|fairground|funfair|carnival (?:camp|ground)s?|travell?ing (?:show|carnival)"))
+    return "circus";
+  return says(
+    "encampment|tent (?:city|camp|town|village)|(?:war|army|military|nomads?['’]?|refugee|caravan|bandit|siege) camp",
+  )
+    ? "camp"
+    : undefined;
+}
+
+/** What a place inside a settlement is when it has no walls of its own: a big top, a tent, a wagon people live in, a booth. */
+export function worldTentKind(name: string): "bigtop" | "tent" | "wagon" | "booth" | undefined {
+  const said = name.trim();
+  if (/\bbig[ -]?top\b|\bcircus (?:tent|ring)\b/iu.test(said)) return "bigtop";
+  if (/\b(?:tents?|marquee|yurts?|tipis?|teepees?|wigwams?)$/iu.test(said)) return "tent";
+  if (/\b(?:(?:living|painted|gypsy|circus|show|travell?ing) wagons?|caravans?|vardos?|wagons)$/iu.test(said))
+    return "wagon";
+  return /\b(?:booths?|kiosk)$/iu.test(said) ? "booth" : undefined;
 }
 
 const hash = (text: string) => [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
@@ -346,6 +373,9 @@ function townParts(
       /\b(?:head|point|ness)$/iu.test(place.name.trim()))
       ? { lighthouse: true }
       : {}),
+    ...(!cpop && rank === 0 && family !== "scifi" && worldCampOf(place.name, place.note)
+      ? { camp: worldCampOf(place.name, place.note), walled: false }
+      : {}),
   };
   return { spec, districts, start };
 }
@@ -559,6 +589,7 @@ export const worldTownHd2dSpecSchema = z
     fair: z.boolean().optional(),
     stilts: z.boolean().optional(),
     lighthouse: z.boolean().optional(),
+    camp: z.enum(["circus", "camp"]).optional(),
   })
   .strict();
 
