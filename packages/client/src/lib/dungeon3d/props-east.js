@@ -91,33 +91,39 @@ export function graveGoods(g, r) {
 }
 
 /** The eastern piece for a set's slot, or null to keep the set's own. */
-/** A lacquered chest: dark red body on short feet, black lid band, brass corner plates and a round lock plate
- *  (eastern round-60 to 77 panels: strapped western chests in the crypts). */
+/** A lacquered chest: oxblood body on short feet, a darker lid band with a gloss line, bright brass corners and a
+ *  round lock plate (eastern round-60 to 77 panels: strapped western chests; round 78: too dark, read as a void). */
 export function lacquerChest(g, r) {
-  const L = lacquer(), B = black(), brass = plain(0xb08a3a, { metal: .6, rough: .4 }), w = .72 + r() * .12, d = .46;
+  const L = new THREE.MeshStandardMaterial({ color: 0x9a2e22, roughness: .28, metalness: .05 }), B = plain(0x4a1a14, { rough: .35 }), brass = new THREE.MeshStandardMaterial({ color: 0xe0b050, metalness: .7, roughness: .3, emissive: new THREE.Color(0x3a2a08), emissiveIntensity: .4 }), w = .72 + r() * .12, d = .46;
   for (const x of [-w / 2 + .05, w / 2 - .05]) for (const z of [-d / 2 + .05, d / 2 - .05]) box(.07, .06, .07, B, x, .03, z, g);
-  box(w, .34, d, L, 0, .23, 0, g); box(w + .02, .08, d + .02, B, 0, .44, 0, g);
-  for (const x of [-w / 2, w / 2]) for (const y of [.1, .38]) box(.012, .07, .07, brass, x, y, d / 2 - .03, g);
-  const lock = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .012, 14), brass); lock.rotation.x = Math.PI / 2; lock.position.set(0, .32, d / 2 + .006); g.add(lock);
+  box(w, .34, d, L, 0, .23, 0, g); box(w + .02, .08, d + .02, B, 0, .44, 0, g); box(w - .06, .012, .02, plain(0xd8806a, { rough: .2 }), 0, .485, d / 2 - .04, g);
+  for (const x of [-w / 2, w / 2]) for (const y of [.1, .36]) box(.016, .09, .09, brass, x, y, d / 2 - .04, g);
+  box(w + .03, .03, .03, brass, 0, .12, d / 2 + .005, g);
+  const lock = new THREE.Mesh(new THREE.CylinderGeometry(.065, .065, .014, 16), brass); lock.rotation.x = Math.PI / 2; lock.position.set(0, .31, d / 2 + .008); g.add(lock);
   g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   return { w: w + .04, d: d + .04 };
 }
-/** Woven bamboo baskets, two or three stacked and one beside, with a rope tie (eastern sewer: crates read western). */
+/** A woven cane texture: over-under strands in a light straw tone, drawn once. */
+let weaveT = null;
+const weave = () => { if (weaveT) return weaveT; const N = 32, d = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) { const x = i % N, y = (i - x) / N, over = ((x >> 2) + (y >> 2)) & 1, edge = (over ? x : y) % 4 === 0, v = edge ? 120 : over ? 212 : 178; d[i * 4] = v; d[i * 4 + 1] = v * .82; d[i * 4 + 2] = v * .52; d[i * 4 + 3] = 255; } weaveT = new THREE.DataTexture(d, N, N); weaveT.wrapS = weaveT.wrapT = THREE.RepeatWrapping; weaveT.repeat.set(4, 1.5); weaveT.magFilter = THREE.NearestFilter; weaveT.colorSpace = THREE.SRGBColorSpace; weaveT.needsUpdate = true; return weaveT; };
+/** Woven bamboo baskets, tapered, two or three stacked and one beside, with dark rims (eastern sewer: crates read
+ *  western; round 78: plain banded tubs). */
 export function basketStack(g, r) {
-  const cane = () => plain([0x9a7a4a, 0x8a6a3a, 0xa88a5a][Math.floor(r() * 3)], { rough: 1 }), band = plain(0x5a4028, { rough: 1 });
-  const basket = (x, y, z, rad, h) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * .82, h, 14, 1, true), cane()); m.position.set(x, y + h / 2, z); g.add(m);
-    const base = new THREE.Mesh(new THREE.CircleGeometry(rad * .82, 14), cane()); base.rotation.x = -Math.PI / 2; base.position.set(x, y + .01, z); g.add(base);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(rad, .018, 5, 16), band); rim.rotation.x = Math.PI / 2; rim.position.set(x, y + h, z); g.add(rim); };
-  basket(-.1, 0, 0, .24, .3); basket(-.1, .3, 0, .22, .26); if (r() < .6) basket(-.1, .56, 0, .2, .22); basket(.24, 0, .08, .17, .24);
-  g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.side = THREE.DoubleSide; } });
+  const cane = () => new THREE.MeshStandardMaterial({ map: weave(), color: [0xffffff, 0xf0e0c8, 0xe8d8b8][Math.floor(r() * 3)], roughness: 1, side: THREE.DoubleSide }), band = plain(0x6a4a2a, { rough: 1 });
+  const basket = (x, y, z, rad, h) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * .72, h, 16, 1, true), cane()); m.position.set(x, y + h / 2, z); g.add(m);
+    const base = new THREE.Mesh(new THREE.CircleGeometry(rad * .72, 16), cane()); base.rotation.x = -Math.PI / 2; base.position.set(x, y + .01, z); g.add(base);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(rad, .02, 5, 18), band); rim.rotation.x = Math.PI / 2; rim.position.set(x, y + h, z); g.add(rim); };
+  basket(-.1, 0, 0, .25, .3); basket(-.1, .28, 0, .22, .26); if (r() < .6) basket(-.1, .52, 0, .19, .22); basket(.26, 0, .1, .17, .22);
+  g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   return { w: .72, d: .56 };
 }
-/** Broken crocks and a couple of split sluice boards: the junk of an eastern drain. */
+/** Shards of broken crocks round a cracked pot on its side, and two split sluice planks: the junk of an eastern drain
+ *  (round 78: it read as one whole pot). */
 export function brokenPots(g, r) {
-  const ware = [0x6a4a2a, 0x7a8a6a, 0x5a4a3a], wood = plain(0x5a4630, { rough: 1 });
-  const j = new THREE.Mesh(new THREE.SphereGeometry(.22, 10, 7, 0, 6.28, 0, 2.2), plain(ware[Math.floor(r() * 3)], { rough: .4 })); j.rotation.z = 1.9; j.position.set(-.12, .17, 0); g.add(j);
-  for (let k = 0; k < 6; k++) { const sh = new THREE.Mesh(new THREE.BoxGeometry(.08 + r() * .07, .02, .06 + r() * .05), plain(ware[k % 3], { rough: .4 })); sh.position.set((r() - .5) * .6, .02, (r() - .5) * .5); sh.rotation.y = r() * 3; g.add(sh); }
-  for (const z of [-.12, .1]) { const b = box(.7, .04, .14, wood, .12, .06 + (z > 0 ? .05 : 0), z, g); b.rotation.y = (r() - .5) * .5; b.rotation.z = z > 0 ? .12 : 0; }
+  const ware = [0x8a5a32, 0x8a9a72, 0x6a5040], wood = plain(0x7a5e3e, { rough: 1 }), in_ = plain(0x3a2a20, { rough: 1 });
+  const j = new THREE.Mesh(new THREE.SphereGeometry(.2, 12, 8, 0, 4.2, 0, 2.3), plain(ware[Math.floor(r() * 3)], { rough: .35 })); j.material.side = THREE.DoubleSide; j.rotation.set(0, r() * 6, 1.7); j.position.set(-.18, .15, -.05); g.add(j);
+  for (let k = 0; k < 9; k++) { const a = r() * 6.28, rr = .12 + r() * .3, sh = new THREE.Mesh(new THREE.SphereGeometry(.09 + r() * .05, 5, 3, 0, 1.2 + r(), 0, 1), plain(ware[k % 3], { rough: .35 })); sh.material.side = THREE.DoubleSide; sh.position.set(.08 + Math.cos(a) * rr, .03, Math.sin(a) * rr * .8); sh.rotation.set(Math.PI + (r() - .5), r() * 6, (r() - .5)); g.add(sh); }
+  for (const [z, y, rz] of [[-.2, .04, 0], [.16, .09, .16]]) { const b = box(.78, .04, .15, wood, .14, y, z, g); b.rotation.set(0, (r() - .5) * .4, rz); const c = box(.06, .045, .16, in_, .14 + (r() - .5) * .3, y, z, g); c.rotation.z = rz; }
   g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   return { w: .8, d: .6 };
 }

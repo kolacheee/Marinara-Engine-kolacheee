@@ -546,8 +546,8 @@ export async function mountDungeon3d(host, opts) {
     // bulkhead); hidden with the wall it stands in when the cutaway drops that wall
     { const inRoom = (x, y) => (map.rooms || []).some((r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h);
       const iron = plain(0x2a2628, { metal: .6, rough: .5 }), rust = plain(0x5a3a28, { metal: .5, rough: .7 }), gold = plain(0xc8a040, { metal: .7, rough: .35 });
-      const frame = look.eastern ? plain(0x8c302a, { rough: .72 }) : look.station ? plain(0x3a4048, { metal: .6, rough: .45 }) : look.trimMat;
-      const temple = map.set === 'dungeon_temple', sewer = map.set === 'dungeon_sewer' && !look.land;
+      const temple = map.set === 'dungeon_temple', sewer = map.set === 'dungeon_sewer' && !look.land, hatch = sewer && /^(?:cyber|space)/.test(opts.setting || '');   /* (a sci-fi drain gets a blast hatch, not a wooden arch and portcullis: round-60 to 88 panels) */
+      const frame = look.eastern ? plain(0x8c302a, { rough: .72 }) : look.station || hatch ? plain(0x3a4048, { metal: .6, rough: .45 }) : look.trimMat;
       const doorAt = (x, y, ns) => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); g.rotation.y = ns ? 0 : Math.PI / 2; scene.add(g);
         if (house) { houseDoor(g, house, { ajar: true }); return g; }
         const H = look.station ? 1.95 : 1.75, jw = look.station ? .14 : .18;
@@ -568,6 +568,7 @@ export async function mountDungeon3d(host, opts) {
           box(.76, .025, .32, gold, 0, .092, 0, g);
         }
         else if (temple) { box(1.06, .07, .34, gold, 0, H + .02, 0, g); box(.3, .14, .04, gold, 0, H + .14, .16, g); for (const s of [-1, 1]) box(jw + .04, .08, .3, gold, s * (.5 - jw / 2), .04, 0, g); }
+        else if (hatch) { const door = plain(0x59606a, { metal: .55, rough: .5 }); box(.72, .5, .06, door, 0, H - .28, -.02, g); for (let i = 0; i < 6; i++) box(.12, .05, .015, plain(i % 2 ? 0x1a1a1a : 0xe8c020, { rough: .6 }), -.3 + i * .12, H - .5, .02, g); for (const s of [-1, 1]) { box(.05, H * .9, .16, plain(0x6a727c, { metal: .6, rough: .4 }), s * .28, H * .45, 0, g); box(.08, .08, .04, plain(0x2a2e34, { metal: .6, rough: .4 }), s * .24, H - .1, .04, g); } const lamp = new THREE.Mesh(new THREE.BoxGeometry(.12, .05, .03), new THREE.MeshStandardMaterial({ color: 0xff5a2a, emissive: new THREE.Color(0xff5a2a), emissiveIntensity: 1.2 })); lamp.position.set(0, H + .13, .17); g.add(lamp); }   /* blast door raised into the head, hazard stripe on its lip, guide rails and a red warning lamp */
         else if (sewer) { for (let i = 0; i < 6; i++) box(.03, .42, .03, rust, -.3 + i * .12, H - .2, .1, g); box(.66, .04, .04, rust, 0, H - .38, .1, g); }
         else if (!look.under) { const gate = new THREE.Group(); gate.position.set(-.5 + jw, 0, .12); gate.rotation.y = -1.35; g.add(gate);   // hung on the left jamb, swung back
           for (let i = 0; i < 5; i++) box(.03, 1.45, .03, iron, .06 + i * .13, .76, 0, gate); for (const yy of [.3, 1.2]) box(.6, .04, .03, iron, .32, yy, 0, gate); }
