@@ -219,7 +219,7 @@ function anchorOf(index, worldTown, wb, byWorld, at) {
 /** ... `made`: only the places its maker made count, so the generator's own great buildings are left out. */
 export function townBrief(index, people = 0, made = false) {
   // every name as the setting says it: the Game Master was told of a modern city's castle and fishmongers
-  const parts = [], say = index.say, walls = !['modern', 'twenties', 'cyber', 'space'].includes(index.kit);
+  const parts = [], say = index.say, walls = !['modern', 'twenties', 'western', 'cyber', 'space'].includes(index.kit);
   const pop = Math.round((index.pop || 0) / 50) * 50;
   // a real city of millions is drawn as its middle, and told as what it is (Sonnet 1920s playtest, 2026-12-26)
   parts.push(index.city ? `A ${walls ? 'walled ' : ''}city of about ${(people > pop ? Number(people.toPrecision(2)) : pop).toLocaleString('en')} people.${people > pop * 1.5 ? ' The streets the party walks are its middle; the rest of it goes on around them.' : ''}` : `A ${index.walled && walls ? 'walled town' : index.basis === 'fishing' ? 'fishing village' : (index.pop || 0) < 400 ? 'village' : 'town'} of about ${pop} people.`);
@@ -249,9 +249,11 @@ const SHOP_KINDS = {
   medieval: ['a general dealer', "a provisioner's shop", "an ironmonger's shop", "a scrivener's shop"],
   modern: ['a convenience store', 'a grocery store', 'a hardware store', 'a bookshop'],
   twenties: ['a general store', "a grocer's shop", 'a hardware store', "a stationer's shop"],
+  western: ['a general store', "a grocer's store", 'a hardware store', "a stationer's store"],
   cyber: ['a corner shop', 'a food counter', 'a hardware shop', 'a data shop'],
   space: ['a general store', 'a provisions counter', 'a hardware shop', 'a data shop'],
   scrap: ['a trading post', "a food trader's shop", "a tool trader's shop", "a paper trader's shop"],
+  japanese: ['a general shop', 'a grain and food shop', 'an ironware shop', 'a bookshop'],
   eastern: ['a general shop', 'a grain and food shop', 'an ironware shop', 'a bookshop'],
 };
 export function shopKind(kit, key) {

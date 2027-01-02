@@ -5960,14 +5960,15 @@ function GameSurfaceComponent({
     const action = resolveMessageWeatherAction(gameState, latestAssistantMsg.content);
     if (!action) return;
     weatherMsgRef.current = latestAssistantMsg.id;
-    // out in space, a storm the story tells moves the weather even with no scene model to read it
-    const inSpace = (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space";
-    const told = inSpace ? toldSpaceWeather(latestAssistantMsg.content) : null;
-    updateWeather.mutate(
-      told
-        ? { chatId: activeChatId, action: "set", type: told, location: gameSnapshot?.location ?? "" }
-        : { chatId: activeChatId, action, location: gameSnapshot?.location ?? "" },
-    );
+    // out in space, a storm the story tells moves the weather even with no scene model to read it; the server judges
+    // whether the party is in space after this reply (recheck 2027-01-02: the first reply at a new spot never counted)
+    const told = toldSpaceWeather(latestAssistantMsg.content);
+    updateWeather.mutate({
+      chatId: activeChatId,
+      action,
+      location: gameSnapshot?.location ?? "",
+      ...(told ? { spaceTold: told } : {}),
+    });
   }, [
     latestAssistantMsg?.content,
     latestAssistantMsg?.id,
@@ -14520,7 +14521,10 @@ function GameSurfaceComponent({
         const begun = fought
           ? (fought.ruleset.turns ?? 0) > 1
           : summary.enemies.some((enemy) => enemy.defeated || enemy.hp < enemy.maxHp) ||
-            summary.party.some((one) => one.hp < (combatParty?.find((each) => each.name === one.name)?.hp ?? one.hp));
+            // (two fell before the first command, and the party's own numbers had followed them down: playtest N103, 2027-01-02)
+            summary.party.some(
+              (one) => one.hp <= 0 || one.hp < (combatParty?.find((each) => each.name === one.name)?.hp ?? one.hp),
+            );
         const roundsPhrase =
           outcome === "flee" && rounds <= 1
             ? begun

@@ -1122,7 +1122,8 @@ export function WorldOverworld({
     (Math.hypot(herePlace.at.x - roamAt.x, herePlace.at.y - roamAt.y) > worldPlaceReach(herePlace) ||
       // (the story took them off a place nobody lives at: in the jump lane the window still offered the way into the
       // derelict they had left, space opera playtest 2027-01-01)
-      (siteIds.has(herePlace.id) &&
+      // (nor is a colony where the party is once its ship is told to be in a nebula: space weather recheck, 2027-01-02)
+      ((siteIds.has(herePlace.id) || partyInSpace) &&
         !!overworld?.spot &&
         overworld.spot.toLowerCase() !== herePlace.name.toLowerCase() &&
         worldOutThere(overworld.spot)));
@@ -1170,7 +1171,13 @@ export function WorldOverworld({
     .join(" · ");
   useEffect(() => {
     useGameMenuStore.setState({
-      spot: spotName ? { name: spotName, detail: spotDetail, weather: partyInSpace && partyWeather === "clear" ? null : partyWeather } : null,
+      spot: spotName
+        ? {
+            name: spotName,
+            detail: spotDetail,
+            weather: partyInSpace && partyWeather === "clear" ? null : partyWeather,
+          }
+        : null,
     });
     return () => useGameMenuStore.setState({ spot: null });
   }, [spotDetail, spotName, partyWeather, partyInSpace]);
