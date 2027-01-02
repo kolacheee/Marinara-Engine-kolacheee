@@ -10293,7 +10293,7 @@ function GameSurfaceComponent({
           ].flatMap((name) => {
             const person = worldToldPersonNamed(gameWorld, name);
             return person && !gameWorld.edits?.addedPeople?.some((each) => each.name.trim() === name)
-              ? [{ id: person.id, name, ...(person.at ? { at: person.at } : {}) }]
+              ? [{ id: person.id, name, lore: true as const, ...(person.at ? { at: person.at } : {}) }]
               : [];
           })
         : [],
@@ -17224,10 +17224,13 @@ function GameSurfaceComponent({
                                 // the people the setting's lore names (a church's pastor, a tavern's owner) are in their
                                 // house too, looking as the lore describes them (the owner, 2027-01-02)
                                 ...loreResidents,
-                              ].flatMap(({ id, at, name }) => {
+                              ].flatMap((each) => {
+                                const { id, at, name } = each;
                                 const about = looksOf(name);
+                                // (the lore's people keep the day the lore gives them)
+                                const lore = "lore" in each ? each.lore : undefined;
                                 return !about.none && !(JSON.parse(partyNames) as string[]).includes(name)
-                                  ? [{ id, at, name, about }]
+                                  ? [{ id, at, name, about, ...(lore ? { lore } : {}) }]
                                   : [];
                               })}
                               time={view.time}

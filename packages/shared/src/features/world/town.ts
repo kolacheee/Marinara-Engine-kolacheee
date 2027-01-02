@@ -892,6 +892,121 @@ const habit = (personId: string) => [...personId].reduce((h, c) => (Math.imul(h,
 /** Every seventh day of the game nobody but a tavern's people works. */
 export const worldTownRestDay = (day: number | undefined) => day !== undefined && day > 0 && day % 7 === 0;
 
+/** What a person's told day says of their hours (the owner, 2027-01-02: a character's description in the lore should shape
+ *  their schedule): read from the habits the setting gives them, and from their told looks where those say it. */
+export interface WorldHabits {
+  /** They work nights: at work from 20 until 6, asleep until 14. */
+  night?: true;
+  /** They never leave their post (or live there): found at work at every hour. */
+  stays?: true;
+  /** Up by 5 (an early riser), or not before 11 (sleeps late); out until 1 (a night owl). */
+  early?: true;
+  late?: true;
+  owl?: true;
+  /** Keeps to themselves: meals and evenings at home, never idling on the square. */
+  recluse?: true;
+  /** Where their mornings (6-7) and evenings go: a building id, or a kind the town resolves. */
+  morning?: string;
+  evening?: string;
+}
+
+const PLACE_WORDS: Array<[RegExp, "tavern" | "worship" | "home" | "square" | "work"]> = [
+  [/\b(?:taverns?|inns?|bars?|pubs?|saloons?|cantinas?|ale ?houses?|public houses?|taprooms?|drinks?|drinking|drunk(?:ard)?|ale|beer|wine|sake|soju|mead)\b/, "tavern"],
+  [/\b(?:church|temple|chapel|shrine|mosque|cathedral|prays?|praying|prayers?|mass|vespers|vigil|worship)\b/, "worship"],
+  [/\b(?:home|family|house|hearth|wife|husband|children)\b/, "home"],
+  [/\b(?:square|market|plaza|streets?)\b/, "square"],
+  [/\b(?:works? late|stays? late|at (?:the|his|her|their) (?:desk|forge|bench|post|shop|counter))\b/, "work"],
+];
+
+/** Read a told day into hours. Kinds of place ("tavern", "worship") stay words until the town resolves them; a building the
+ *  words name ("drinks at the Rusty Anchor") is found by its name. */
+export function worldHabitsOf(text: string, buildings: ReadonlyArray<{ id: string; name?: string }> = []): WorldHabits | undefined {
+  const words = text.toLowerCase();
+  if (!words.trim()) return undefined;
+  const habits: WorldHabits = {};
+  if (/\b(?:works? (?:the )?nights?|night (?:shift|watch(?:man)?)|graveyard shift|nocturnal|keeps? (?:the )?night)\b/.test(words))
+    habits.night = true;
+  if (/\b(?:never|rarely|seldom) (?:leaves?|strays? from|steps? out of)\b|\b(?:lives|sleeps) (?:in|at|above|behind|over) (?:the|his|her|their) (?:back room|church|temple|chapel|shrine|inn|tavern|bar|pub|saloon|shop|store|forge|smithy|workshop|office|station|clinic|lab|infirmary)\b/.test(words))
+    habits.stays = true;
+  if (/\b(?:early riser|rises? (?:before|at|with) (?:dawn|first light|the sun)|up (?:before|at|with) (?:dawn|first light|the sun)|wakes? (?:before|at) dawn)\b/.test(words))
+    habits.early = true;
+  if (/\b(?:late riser|sleeps? (?:late|in|till noon|until noon|past noon)|never up before noon)\b/.test(words)) habits.late = true;
+  if (/\b(?:night owl|stays? up late|up (?:late|all night)|out (?:late|all night)|till (?:dawn|the small hours)|carous\w*)\b/.test(words))
+    habits.owl = true;
+  if (/\b(?:recluse|reclusive|hermit|homebody|shut-in|keeps? to (?:him|her|them)sel(?:f|ves)|stays? (?:at )?home|seldom seen)\b/.test(words))
+    habits.recluse = true;
+  // Each clause says where a time of day goes: "prays at dawn", "every evening at the Goose", "drinks most nights".
+  const placeIn = (clause: string) => {
+    const named = buildings.find((building) => building.name && clause.includes(building.name.toLowerCase().replace(/^the /, "")));
+    return named?.id ?? PLACE_WORDS.find(([rule]) => rule.test(clause))?.[1];
+  };
+  for (const clause of words.split(/[.;,]|\band\b|\bbut\b/)) {
+    if (/\b(?:dawn|mornings?|sunrise|first light|matins|before work|daily|every day)\b/.test(clause)) {
+      const at = placeIn(clause);
+      if (at && at !== "home") habits.morning ??= at;
+    }
+    if (/\b(?:evenings?|nights?|nightly|dusk|sundown|sunset|after work|after dark|vespers)\b/.test(clause) || /\bdrunk(?:ard)?|heavy drinker|regular at\b/.test(clause)) {
+      const at = placeIn(clause);
+      if (at) habits.evening ??= at;
+    }
+  }
+  // (a drunk told no hours drinks in the evening; one who stays in spends it at home)
+  if (!habits.evening && /\b(?:drunk(?:ard)?|heavy drinker|drinks? (?:heavily|too much|hard))\b/.test(words)) habits.evening = "tavern";
+  if (!habits.evening && habits.recluse) habits.evening = "home";
+  return Object.keys(habits).length ? habits : undefined;
+}
+
+/** A town person's told day, read once a person. */
+const habitsOfPerson = new WeakMap<WorldPerson, WorldHabits | null>();
+function habitsIn(town: WorldTown, person: WorldPerson | undefined): WorldHabits | undefined {
+  if (!person?.habits && !person?.look) return undefined;
+  let found = habitsOfPerson.get(person);
+  if (found === undefined) {
+    found = worldHabitsOf([person.habits, person.look].filter(Boolean).join(". "), town.buildings) ?? null;
+    habitsOfPerson.set(person, found);
+  }
+  return found ?? undefined;
+}
+
+/** Where a told day puts someone at an hour, where it says anything for that hour. */
+function whereByHabit(town: WorldTown, person: WorldPerson, hour: number, day: number | undefined): string | undefined {
+  const habits = habitsIn(town, person);
+  if (!habits) return undefined;
+  const { taverns, firstTavern } = townUses(town);
+  const work = town.workOf[person.id];
+  const home = town.homeOf[person.id];
+  const resolve = (at: string | undefined) => {
+    if (!at) return undefined;
+    if (at === "tavern") return firstTavern ?? undefined;
+    if (at === "worship") return town.buildings.find((building) => building.use === "worship")?.id;
+    if (at === "home") return home;
+    if (at === "work") return work;
+    return at; // "square", or a building the words named
+  };
+  if (habits.stays) return work ?? home ?? "square";
+  const keeps = work && taverns.has(work);
+  if (habits.night) {
+    if (hour >= 20 || hour < 6) return work ?? "square";
+    if (hour < 14) return home ?? "square";
+    return habits.recluse ? (home ?? "square") : (resolve(habits.evening) ?? "square");
+  }
+  const up = habits.early ? 5 : habits.late ? 11 : 7;
+  // (a night owl is out until one; everyone else is home by nine)
+  const out = habits.owl ? hour >= 18 || hour < 1 : hour >= 18 && hour < 21;
+  // (one who goes out at dawn is up for it)
+  if (hour >= 6 && hour < 7 && habits.morning && !habits.late) return resolve(habits.morning) ?? undefined;
+  const asleep = !out && (hour >= 21 || hour < up);
+  if (asleep) return keeps && hour >= 11 ? work : (home ?? "square");
+  if (habits.early && hour < 7) return resolve(habits.morning) ?? work ?? home ?? "square";
+  if (keeps) return undefined; // a tavern's people keep it from 11 as anyone's do
+  if (out) return resolve(habits.evening) ?? (habits.owl && (hour >= 21 || hour < 1) ? (firstTavern ?? "square") : undefined);
+  // By day: a recluse works as anyone does, but eats and rests at home, never on the square.
+  const working = work && !worldTownRestDay(day) && !(hour >= 12 && hour < 13);
+  if (habits.recluse) return working ? work : (home ?? work ?? "square");
+  if (habits.late && hour < 12) return work && !worldTownRestDay(day) ? work : (home ?? "square");
+  return undefined;
+}
+
 /** Where a person is at an hour: at work by day (07-18) but for the midday meal, taken at home, at a
  *  tavern or where they work; at dusk (18-21) in the square, at a tavern or home, a third of the town
  *  each (by who they are, so the same person each evening); home at night. Someone with no workplace
@@ -902,10 +1017,14 @@ export function worldTownWhere(town: WorldTown, personId: string, hour: number, 
   const { taverns, firstTavern } = townUses(town);
   const workId = town.workOf[personId];
   const home = town.homeOf[personId];
+  // (a day the setting tells, as the lore's people have, comes first)
+  const person = town.people.find((each) => each.id === personId);
+  const told = person && !person.byHand ? whereByHabit(town, person, hour, day) : undefined;
+  if (told) return told;
   if (workId && taverns.has(workId)) return hour >= 11 ? workId : (home ?? "square");
   // Whoever the world's maker made stands where the town shows them, at any hour: in the place they were given, else at
   // home (Sonnet builder playtest, 2027-01-01: told in the square, they were found in their rooms).
-  if (town.people.find((person) => person.id === personId)?.byHand) return workId ?? home ?? "square";
+  if (person?.byHand) return workId ?? home ?? "square";
   const third = habit(personId) % 3;
   if (hour >= 7 && hour < 18) {
     const eating = hour >= 12 && hour < 13;

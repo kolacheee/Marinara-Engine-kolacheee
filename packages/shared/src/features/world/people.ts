@@ -153,6 +153,8 @@ export interface WorldPerson {
   skin?: string;
   /** How they look, and how they carry themselves and speak, as their maker wrote it: told in place of what was drawn. */
   look?: string;
+  /** Their day as the setting tells or hints it: the town's hours for them follow it (town.ts worldTownWhere). */
+  habits?: string;
   manner?: string;
   /** What they are after and what they hide, as their maker wrote it: for the Game Master, never for the player. */
   wants?: string;
@@ -307,6 +309,15 @@ export function worldLookTold(brief: Pick<GameWorld["brief"], "groups">, name: s
   return undefined;
 }
 
+/** The day the setting gives one of its named people (a group's `looks` habits), when it does. */
+export function worldHabitsTold(brief: Pick<GameWorld["brief"], "groups">, name: string): string | undefined {
+  const key = name.trim().toLowerCase();
+  for (const group of brief.groups)
+    for (const each of group.looks ?? [])
+      if (each.name.trim().toLowerCase() === key && each.habits?.trim()) return each.habits.trim();
+  return undefined;
+}
+
 /** Somebody the setting itself names (a group's leader or named member), as the world has them: where they live, whether a
  *  man or a woman, their age and told looks. */
 export function worldToldPersonNamed(game: GameWorld, name: string): WorldPerson | undefined {
@@ -349,7 +360,11 @@ function worldToldSeat(game: GameWorld, seat: string | undefined): WorldPlace | 
 // group plays a scientist): a title before the name, else a trade the lore's words about them name.
 const TITLE_ROLES: Array<[RegExp, string]> = [
   [/^(?:cpt|capt|captain)\b\.?/i, "captain"],
-  [/^(?:lt|lieut|lieutenant)\b\.?/i, "lieutenant"],
+  [/^(?:1lt|2lt|1st lt|2nd lt|lt|lieut|lieutenant)\b\.?/i, "lieutenant"],
+  [/^(?:sn|seaman|po[123]|petty officer|cpo|chief petty officer)\b\.?\s/i, "sailor"],
+  [/^(?:spc|specialist|lcpl|pfc)\b\.?\s/i, "soldier"],
+  [/^(?:ens|ensign|cmdr|commander|lcdr|adm|admiral)\b\.?\s/i, "officer"],
+  [/^(?:msgt|msg|ssgt|sfc|1sg|gysgt|master sergeant|staff sergeant)\b\.?/i, "sergeant"],
   [/^(?:sgt|sergeant)\b\.?/i, "sergeant"],
   [/^(?:cpl|corporal)\b\.?/i, "corporal"],
   [/^(?:maj|major)\b\.?\s/i, "major"],
@@ -409,10 +424,11 @@ export function worldRoleHinted(name: string, look: string | undefined, roles: s
 export function worldPeopleTold(
   game: GameWorld,
   placeId: string,
-): Array<{ name: string; role: string; group: string; leads: boolean; at?: string; look?: string }> {
+): Array<{ name: string; role: string; group: string; leads: boolean; at?: string; look?: string; habits?: string }> {
   const { brief, world, kit } = game;
   const roles = peopleWords(kit).roles.map((role) => role.label);
-  const out: Array<{ name: string; role: string; group: string; leads: boolean; at?: string; look?: string }> = [];
+  const out: Array<{ name: string; role: string; group: string; leads: boolean; at?: string; look?: string; habits?: string }> =
+    [];
   const seen = new Set<string>();
   // (a house's keeper word is the head's; a member hinted to be the same keeps the plain "works at")
   const hinted = (name: string, look: string | undefined, own: string | undefined) => {
@@ -434,13 +450,15 @@ export function worldPeopleTold(
       seen.add(name.toLowerCase());
       const leads = index === 0 && !!group.leader?.trim();
       const look = worldLookTold(brief, name);
+      const habits = worldHabitsTold(brief, name);
       out.push({
         ...(look ? { look } : {}),
+        ...(habits ? { habits } : {}),
         name,
         // (the head of a house keeps it; its other named people work there; a power's head leads it)
         // (a named member whose title or lore hints at a trade plays it: "scientist of Haven", "cook at The Goose")
         role: leads
-          ? (own ?? `head of ${group.name}`)
+          ? (own ?? `leader of ${group.name}`)
           : hinted(name, look, own)
             ? `${hinted(name, look, own)} ${own ? "at" : "of"} ${group.name}`
             : own
@@ -570,6 +588,7 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
         person.look = said.look;
         person.age = ageTold(said.look, words.ages) ?? person.age;
       }
+      if (said.habits) person.habits = said.habits;
       called.add(givenOf(said.name, names.order));
     }
   }
@@ -975,6 +994,7 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
             .join(", "),
         ]),
     person.family ?? "",
+    person.habits ? `their day: ${person.habits}` : "",
     person.origin
       ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}`
       : person.byHand

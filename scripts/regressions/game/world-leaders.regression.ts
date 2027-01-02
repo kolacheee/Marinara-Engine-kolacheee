@@ -26,7 +26,9 @@ import {
   worldPresent,
   worldRoleHinted,
   worldToldPersonNamed,
+  worldHabitsOf,
   worldTown,
+  worldTownWhere,
   type GameWorld,
 } from "../../../packages/shared/src/index.js";
 
@@ -42,11 +44,29 @@ for (const [name, look, role] of [
   ["Dr. Hong", undefined, "doctor"],
   ["CPT Andrés Hartley", undefined, "captain"],
   ["Sgt. Ruiz", "a former marine", "sergeant"],
+  ["MSGT Cole", undefined, "sergeant"],
+  ["1Lt Park", undefined, "lieutenant"],
+  ["SN Ortiz", undefined, "sailor"],
   ["Jo Park", "keeps the trucks running as the group's mechanic", "mechanic"],
   ["General Store Sam", undefined, undefined],
   ["Mara", "quiet, keeps to herself", undefined],
 ] as const)
   assert.equal(worldRoleHinted(name, look), role, `${name}: hinted role`);
+
+// A told day read into hours (the owner, 2027-01-02: a lore description should shape the schedule).
+const ANCHOR = [{ id: "w1", name: "The Rusty Anchor" }];
+for (const [text, want] of [
+  ["up before dawn to pray; spends every evening at the Rusty Anchor", { early: true, morning: "worship", evening: "w1" }],
+  ["works the night shift at the gate", { night: true }],
+  ["a reclusive old hermit", { recluse: true, evening: "home" }],
+  ["a drunkard", { evening: "tavern" }],
+  ["never leaves the church", { stays: true }],
+  ["lives in the old mill by the river", undefined],
+  ["sleeps till noon, drinks at the tavern most nights", { late: true, evening: "tavern" }],
+  ["a night owl who gambles till dawn", { owl: true }],
+  ["a stout grey-haired woman in her sixties with an eyepatch", undefined],
+] as const)
+  assert.deepEqual(worldHabitsOf(text, ANCHOR), want, `habits of "${text}"`);
 
 let kits = 0;
 for (const input of WORLD_STARTER_KITS) {
@@ -92,7 +112,13 @@ for (const input of WORLD_STARTER_KITS) {
         kind: worship.id,
         seat: "Wending",
         leader: PASTOR,
-        looks: [{ name: PASTOR, look: "a tall, thin young man with red hair and freckles" }],
+        looks: [
+          {
+            name: PASTOR,
+            look: "a tall, thin young man with red hair and freckles",
+            habits: "up before dawn to pray; spends every evening at the Rusty Anchor",
+          },
+        ],
       },
       {
         name: "The Rusty Anchor",
@@ -102,7 +128,7 @@ for (const input of WORLD_STARTER_KITS) {
         members: [HAND],
         looks: [
           { name: OWNER, look: "a stout grey-haired woman in her sixties with an eyepatch" },
-          { name: HAND, look: "a skinny lad, the tavern's cook" },
+          { name: HAND, look: "a skinny lad, the tavern's cook", habits: "sleeps in the back room and never leaves the inn" },
         ],
       },
     ],
@@ -186,6 +212,18 @@ for (const input of WORLD_STARTER_KITS) {
     tavern.use && /tavern|inn|cafe|restaurant/.test(tavern.use),
     `${what}: The Rusty Anchor is furnished as ${tavern.use}`,
   );
+
+  // Their day as the lore tells it: the pastor up to pray before dawn and at the tavern of an evening; the hand never leaves
+  // the inn; the owner, told no day, keeps a tavern's hours.
+  const where = (id: string, hour: number) => worldTownWhere(laid, id, hour, 3);
+  const hand = town.find((each) => each.name === HAND)!;
+  assert.equal(where(pastor.id, 5.5), church.id, `${what}: the pastor prays before dawn`);
+  assert.equal(where(pastor.id, 10), church.id, `${what}: the pastor works in the church by day`);
+  assert.equal(where(pastor.id, 19), tavern.id, `${what}: the pastor spends the evening at the Anchor`);
+  assert.equal(where(pastor.id, 23), laid.homeOf[pastor.id] ?? "square", `${what}: the pastor sleeps at home`);
+  assert.equal(where(hand.id, 3), tavern.id, `${what}: the hand never leaves the inn`);
+  assert.equal(where(owner.id, 15), tavern.id, `${what}: the owner keeps the tavern`);
+  assert.ok(worldPersonSheet(kit, pastor).includes("their day: up before dawn"), `${what}: the Game Master hears his day`);
 
   // What the Game Master hears.
   const overview = worldOverviewPromptText(world);

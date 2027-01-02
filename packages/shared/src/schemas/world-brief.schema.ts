@@ -97,7 +97,17 @@ const briefGroup = z
     /** How its leader and named members look, as the setting describes them ("a stout grey-haired woman with an eyepatch"):
      *  their 3D figure and the Game Master follow it (the owner, 2027-01-02). */
     looks: z
-      .array(z.object({ name: promptSafeText(80), look: promptSafeText(300) }).strict())
+      .array(
+        z
+          .object({
+            name: promptSafeText(80),
+            look: promptSafeText(300),
+            /** Their day as the setting tells or hints it ("up before dawn to pray; drinks at the Goose every night"):
+             *  where the town finds them by the hour follows it (the owner, 2027-01-02). */
+            habits: promptSafeText(200).optional().catch(undefined),
+          })
+          .strict(),
+      )
       .max(13)
       .optional()
       .catch(undefined),

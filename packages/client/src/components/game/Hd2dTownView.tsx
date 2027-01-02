@@ -47,6 +47,7 @@ import {
   worldFestivalsOn,
   worldTownHd2dSpec,
   worldShopNeverShuts,
+  worldTownWhere,
   type GameWorld,
   type WeatherType,
   type WorldHome,
@@ -119,7 +120,7 @@ interface Hd2dTownViewProps {
   people?: ReadonlyArray<{ name: string; about?: FigureLook }>;
   /** Those the world's maker wrote, by their id there, without whoever travels with the party; `at` the building they
    *  were placed in. */
-  residents?: ReadonlyArray<{ id: string; at?: string; name: string; about?: FigureLook }>;
+  residents?: ReadonlyArray<{ id: string; at?: string; name: string; about?: FigureLook; lore?: true }>;
   time: { day: number; hour: number; minute: number } | null;
   /** The hour the sky shows where the light is held, whatever the clock says (always night). */
   skyHour?: number | null;
@@ -1368,8 +1369,13 @@ export function Hd2dTownView({
   const placedHere = within && town?.buildings.find((each) => each.id === within.id);
   // Those placed in none are at the first building of theirs with a door here: a quest's pump keeper was nowhere to be
   // found (Sonnet builder playtest, 2027-01-01).
-  const roomOf = ({ id, at }: { id: string; at?: string }) => {
+  const roomOf = ({ id, at, lore }: { id: string; at?: string; lore?: true }) => {
     const doors = new Set(placingRef.current?.byKey.values());
+    // The lore's people keep their day, as the setting tells it (the owner, 2027-01-02): found where the hour puts them.
+    if (lore && town) {
+      const where = worldTownWhere(town, id, hour, time?.day);
+      return (town.buildings ?? []).find((each) => each.id === where && doors.has(each.id));
+    }
     const theirs = (town?.buildings ?? []).filter((each) => each.people.includes(id) && doors.has(each.id));
     return at ? theirs.find((each) => each.placeId === at) : theirs[0];
   };
