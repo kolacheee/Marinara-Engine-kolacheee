@@ -437,7 +437,8 @@ export function createGamePlaces(db: DB) {
     if (!chat) throw new Error("Chat not found");
     // On arrival the page may still hold the last place's name; the trip already wrote the new one (recheck 2027-01-02:
     // landing at Solvindris from "Orembrel Derelict" read the derelict's "Calm space" until the next reply).
-    if (action === "arrive") {
+    // (and the clock move right after it, which still named the last place: recheck 2027-01-02)
+    if (action === "arrive" || action === "time") {
       const latest = (await createGameStateStorage(db).getLatest(chatId)) as { location?: string | null } | null;
       if (latest?.location) location = latest.location;
     }
