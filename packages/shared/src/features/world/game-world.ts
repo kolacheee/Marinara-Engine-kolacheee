@@ -41,6 +41,7 @@ import { worldLegendLines } from "./legend.js";
 import { worldWarLines } from "./war.js";
 import { worldGroupColors, worldTownColors, worldWarColorsLine } from "./group-colors.js";
 import { worldWaystones, worldWaystoneWords } from "./waystones.js";
+import { worldCrewLines } from "./survivors.js";
 import {
   worldAddedPlace,
   worldBrewingNear,
@@ -670,6 +671,8 @@ export function worldWhereYouAreText(
     const guards = worldTownColors(game, present ?? null, home.id);
     if (guards && !game.edits?.onlyMade)
       lines.push(`- Its guards wear ${guards.words}${guards.of === keeper ? "" : `, the colors of ${guards.of}`}.`);
+    // After the fall: the survivor groups that hold it, as the world has them now (survivors.ts).
+    if (present?.crews) lines.push(...worldCrewLines(present, home.id));
     // Generator 9: the peoples who live nearby, the nearest in full.
     // The ones the story brought in are among them, with their own past.
     const peoples = [
