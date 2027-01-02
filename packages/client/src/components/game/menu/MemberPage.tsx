@@ -84,7 +84,11 @@ export function MemberPage({
   const worn = carried.filter((stack) => stack.equipped);
   const lifeSkills = lifePoints ? lifeSkillRows(lifePoints, magic) : [];
   const attributes = ofRuleset?.attributes ?? memberAttributes(card);
+  // A party that has gone without says so before its health does (playtest N108, 2027-01-02: "None." while hungry).
+  const short = (metadata.gameSupplies as { short?: Record<string, number> } | null | undefined)?.short;
   const conditions = [
+    (short?.provisions ?? 0) > 0 && t("game.menu.hungry"),
+    (short?.water ?? 0) > 0 && t("game.menu.thirsty"),
     ...new Set([...(ofRuleset?.conditions ?? []), ...(card?.conditions ?? [])]),
     card?.status,
     card?.mood,

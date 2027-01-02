@@ -361,11 +361,13 @@ for (const seed of [1, 2, 3, 4, 5, 6]) {
     .sort((a, b) => travel.get(a.id)! - travel.get(b.id)!)[0]!;
   const away = Math.ceil(travel.get(far.id)!);
   const said = play(game, [
-    `[world: event="A storm flooded the lower town" kind="everyday" place="${far.name}"] [world: event="War!" kind="conflict" place="${far.name}"] [world: event="?" kind="weather"] [world: event="x" kind="crime" place="Atlantis"]`,
+    `[world: event="A storm flooded the lower town" kind="everyday" place="${far.name}"] [world: event="War!" kind="conflict" place="${far.name}"] [world: event="?" kind="weather"]`,
   ]).at(-1)!;
+  // News of a spot only the story knows keeps the spot in its words.
+  const lost = play(game, ['[world: event="A courier was robbed." kind="crime" place="The road to Atlantis"]']).at(-1)!;
+  assert.ok(lost.includes('event="A courier was robbed (The road to Atlantis)." kind="crime" result="ok"]'), lost);
   assert.ok(said.includes('kind="everyday"') && said.includes(`place="${far.name}" result="ok"]`), said);
   assert.ok(said.includes('[world: event="?" kind="weather" result="refused" reason="unknown-kind"]'), said);
-  assert.ok(said.includes('place="Atlantis" result="refused" reason="unknown-place"]'), said);
   const now = presentOf(game, [said]);
   assert.equal(now.fortune[far.id], Math.max(0, presentOf(game, []).fortune[far.id]! - 25), "a war moves its place");
   assert.equal(worldNewsHere(game, now, home.id).length, 0, "far news has not arrived yet");
