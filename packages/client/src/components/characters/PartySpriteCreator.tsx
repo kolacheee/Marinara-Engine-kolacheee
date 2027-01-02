@@ -438,7 +438,8 @@ export function PartySpriteCreator({
             : t(`${KEY}.choiceNumber`, { shelf: t(`${KEY}.shelf.${shelf}`), number: index });
   const numbers = choices[0]?.id === "none" ? 0 : 1;
   const pick = (choice: Omit<Choice, "label">) => {
-    if (shelf === "people") setPerson({ ...choice.recipe, fem: person.fem, kid: person.kid, pose: person.pose, plays: person.plays });
+    if (shelf === "people")
+      setPerson({ ...choice.recipe, fem: person.fem, kid: person.kid, pose: person.pose, plays: person.plays });
     else if (choice.chosen && ["arms", "hands", "extra"].includes(shelf))
       setPerson(parts.toggle(person, `extra:${choice.id}`));
     else setPerson(choice.recipe);
@@ -586,7 +587,12 @@ export function PartySpriteCreator({
       className="grid gap-4 md:grid-cols-[14rem_minmax(0,1fr)] md:grid-rows-[auto_1fr]"
       data-testid="party-sprite-creator"
     >
-      <LivePreview studio={studio} recipe={person} close={tab === "face" || tab === "hair"} plays={shelf === "instrument"} />
+      <LivePreview
+        studio={studio}
+        recipe={person}
+        close={tab === "face" || tab === "hair"}
+        plays={shelf === "instrument"}
+      />
       <div className="min-w-0 space-y-3 md:row-span-2">
         <div className="flex flex-wrap gap-2" role="group" aria-label={t(`${KEY}.shelves`)}>
           {TABS.map((id) => (

@@ -1454,7 +1454,10 @@ export function Hd2dTownView({
   const layoutRef = useRef<Map<string, BuildingLayout>>(new Map());
   layoutRef.current = new Map(
     (companyView?.company.buildings ?? []).flatMap((b) =>
-      (b.layout?.rooms && Object.keys(b.layout.rooms).length) || b.layout?.floors?.length || b.layout?.walls?.length || b.layout?.yard?.length
+      (b.layout?.rooms && Object.keys(b.layout.rooms).length) ||
+      b.layout?.floors?.length ||
+      b.layout?.walls?.length ||
+      b.layout?.yard?.length
         ? [[b.words, b.layout] as const]
         : [],
     ),
@@ -1463,13 +1466,18 @@ export function Hd2dTownView({
   // who sleeps in each building the company has, room by room (the berths), with the words of their card for their tastes
   const { data: berths } = useGameBerths(chatId);
   const sleeperRef = useRef<
-    Map<string, Array<Array<{ name: string; about?: string; wears?: { colour?: string; accent?: string; people?: string } }>>>
+    Map<
+      string,
+      Array<Array<{ name: string; about?: string; wears?: { colour?: string; accent?: string; people?: string } }>>
+    >
   >(new Map());
   // the colours the player chose for a member's clothes and armour and the people they are (a made figure keeps both),
   // for their room's palette and a keepsake of their own people
   const wearsOf = (name: string) => {
     const made = readRecipe(sheetOf(name));
-    return made ? { colour: made.col?.top, accent: made.col?.trim || made.col?.accent, people: made.race ?? undefined } : undefined;
+    return made
+      ? { colour: made.col?.top, accent: made.col?.trim || made.col?.accent, people: made.race ?? undefined }
+      : undefined;
   };
   sleeperRef.current = new Map(
     (companyView?.company.buildings ?? []).flatMap((b) => {
@@ -1958,8 +1966,9 @@ export function Hd2dTownView({
             if (b && saved) companyChange.mutate({ action: "layout", buildingId: companyBuildingId(b), ...saved });
           }}
           pending={
-            companyView?.company.buildings.find((each) => each.words === homeWordsRef.current.get(ownedDoor) && !each.lapsed)
-              ?.layout?.wallsPending?.length ?? 0
+            companyView?.company.buildings.find(
+              (each) => each.words === homeWordsRef.current.get(ownedDoor) && !each.lapsed,
+            )?.layout?.wallsPending?.length ?? 0
           }
           onWalls={(change) => {
             const words = homeWordsRef.current.get(ownedDoor);
