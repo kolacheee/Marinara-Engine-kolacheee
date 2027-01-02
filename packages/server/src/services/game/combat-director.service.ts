@@ -2350,6 +2350,12 @@ function weatherBites(s: CombatDirectorState) {
       key: "game.combat.event.statusDamage",
       params: { target: one.name, amount, effect },
     });
+    // (the flare killed the hero, and the log never said so: space playtest, 2027-01-02)
+    if (one.hp <= 0)
+      log(s, `${one.name} is defeated!`, "down", one.id, undefined, {
+        key: "game.combat.event.defeated",
+        params: { target: one.name },
+      });
   }
   sync(s);
 }
