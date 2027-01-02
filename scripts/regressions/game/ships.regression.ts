@@ -930,4 +930,8 @@ assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hul
   );
 }
 
+assert.equal(shipHullFromName("Drone cutter array", "space"), undefined, "a salvage kit is no starship");
+assert.equal(shipHullFromName("Plasma cutter", "space"), undefined, "a cutting tool is no cutter");
+assert.equal(shipHullFromName("Salvage tug Flare Runner", "space")?.id, "space.cutter", "a tug flies");
+
 console.log("ships regression passed");
