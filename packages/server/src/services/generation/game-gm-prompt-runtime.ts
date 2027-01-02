@@ -1,4 +1,4 @@
-import { companyContext, worldPlayerText } from "@marinara-engine/shared";
+import { companyContext, worldAnimalCompanion, worldPlayerText } from "@marinara-engine/shared";
 import { currentRoomGeneration, roomHostIdentity } from "../multiplayer/generation-policy.js";
 import {
   activeGamePartyIds,
@@ -187,7 +187,12 @@ function appendGameCardDetails(
   parts: string[],
   card: Record<string, unknown> | undefined,
   chatMetadata: Record<string, unknown>,
+  animal?: string,
 ): void {
+  if (animal)
+    parts.push(
+      `${/^[aeiou]/u.test(animal) ? "An" : "A"} ${animal} and nothing more: it never speaks and has no dialogue lines of its own, so narrate what it does. It fights as such an animal can, without weapons or armor.`,
+    );
   if (!card) return;
   // MRPG classes: the class they fight as, which the fights and the sheet go by. A
   // class text the story gave them that says something else is kept as their role in the story.
@@ -215,7 +220,7 @@ function appendGameCardDetails(
     const worn = [peaceful ? progression.equipment?.weapon : on.weapon, on.armor, ...(on.accessories ?? [])].flatMap(
       (id) => (id ? [marinaraItemName(id, place)] : []),
     );
-    if (worn.length && marinaraGameUsesMrpgGear(chatMetadata))
+    if (worn.length && !animal && marinaraGameUsesMrpgGear(chatMetadata))
       parts.push(`Wears and wields: ${worn.join(", ")} (theirs, also where no bag lists it, unless the story took it)`);
   } else if (card.class) parts.push(`Class: ${card.class}`);
   // Beasts they tamed in Classic fights (Tracker): the active one follows them; the rest are kept.
@@ -322,6 +327,7 @@ export async function injectGameGmPromptRuntime(args: {
 
   const partyCharIds = activeGamePartyIds(args.chatMetadata, args.characterIds);
   const partyNames: string[] = [];
+  const partyAnimals: string[] = [];
   const partyCards: Array<{ name: string; card: string }> = [];
   const partyIdNamePairs: Array<{ id: string; name: string }> = [];
   const gameCharCards = activeGamePartyCards(args.chatMetadata);
@@ -358,7 +364,9 @@ export async function injectGameGmPromptRuntime(args: {
     if (npc.description) parts.push(`Description: ${npc.description}`);
     if (npc.location) parts.push(`Last Known Location: ${npc.location}`);
     if (npc.notes?.length) parts.push(`Notes: ${npc.notes.join("; ")}`);
-    appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)), args.chatMetadata);
+    const animal = worldAnimalCompanion(args.world, name);
+    if (animal) partyAnimals.push(name);
+    appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)), args.chatMetadata, animal);
     // What the world's maker wrote for the Game Master alone is told of a companion too (Sonnet builder playtest,
     // 2027-01-01: their want and secret were told until they joined the party).
     const made = args.world?.edits?.addedPeople?.find(
@@ -518,6 +526,7 @@ export async function injectGameGmPromptRuntime(args: {
     sessionSummaries,
     sessionNumber,
     partyNames,
+    partyAnimals,
     partyCards,
     playerName: args.personaName,
     playerCard,

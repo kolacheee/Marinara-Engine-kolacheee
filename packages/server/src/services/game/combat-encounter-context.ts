@@ -12,7 +12,9 @@ import {
   omitCharacterTrackerFields,
   parseTrackerHiddenFields,
   personaStatMin,
+  worldAnimalCompanion,
   worldPlayerLooks,
+  type GameWorld,
   type WorldEdits,
   type CharacterTrackerField,
   type PersonaStatBar,
@@ -340,7 +342,11 @@ export async function loadSpellbookContext(
 
 /** Who is in the party and what each has equipped, for the fight of a game without a ruleset's own sheets: the setup was
  *  asked to use "their cards" and was never shown one (live playtest, 2027-01-01: fists for the bearer of a broadsword). */
-export function partyKitContext(chatMeta: Record<string, unknown> | null | undefined, personaName: string): string {
+export function partyKitContext(
+  chatMeta: Record<string, unknown> | null | undefined,
+  personaName: string,
+  world?: GameWorld | null,
+): string {
   const cards = activeGamePartyCards(chatMeta ?? {});
   if (!cards.length) return "";
   const stacks = normalizeGameInventoryStacks(chatMeta?.gameInventory);
@@ -358,15 +364,21 @@ export function partyKitContext(chatMeta: Record<string, unknown> | null | undef
         (at === 0 && (!stack.holder || nameKey(stack.holder) === nameKey(personaName))),
     );
     const gear = (card.marinara as { equipment?: { weapon?: string; armor?: string } } | undefined)?.equipment;
-    const worn = [
-      ...own.filter(gameInventoryStackWorn).map((stack) => stack.name),
-      ...[gear?.weapon, gear?.armor].flatMap((id) => (id ? [marinaraItemName(id, place)] : [])),
-    ].filter((item, index, all) => item && all.indexOf(item) === index);
+    const animal = worldAnimalCompanion(world, name);
+    const worn = (
+      animal
+        ? []
+        : [
+            ...own.filter(gameInventoryStackWorn).map((stack) => stack.name),
+            ...[gear?.weapon, gear?.armor].flatMap((id) => (id ? [marinaraItemName(id, place)] : [])),
+          ]
+    ).filter((item, index, all) => item && all.indexOf(item) === index);
     if (worn.length) armed = true;
     const said = [
       typeof card.class === "string" && card.class.trim(),
       typeof card.shortDescription === "string" && card.shortDescription.trim().slice(0, 200),
       textsOf(card.abilities).length && `Abilities: ${textsOf(card.abilities).slice(0, 8).join(", ")}`,
+      animal && `Animal (${animal}) that carries no weapon: its attacks are those of the animal`,
       worn.length && `Equipped: ${worn.slice(0, 8).join(", ")}`,
     ].filter(Boolean);
     return said.length ? [`  - ${name}: ${said.join(". ")}`] : [];

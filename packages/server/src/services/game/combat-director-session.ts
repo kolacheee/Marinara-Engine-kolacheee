@@ -1365,7 +1365,16 @@ export function createCombatDirectorSessions(
               bonds,
               input.party.map((member) => member.name),
             ),
-            ...(held?.foes.length ? { placeFoes: held.foes } : held?.placed ? { placedGroup: held.placed } : {}),
+            ...(held?.foes.length
+              ? { placeFoes: held.foes }
+              : held?.placed
+                ? {
+                    // (groups of several kinds keep the levels the setup wrote for each)
+                    placedGroup: held.with
+                      ? { count: [held.placed, ...held.with].reduce((sum, foe) => sum + (foe.count ?? 1), 0) }
+                      : held.placed,
+                  }
+                : {}),
             gameId: input.chatId,
             classic: await marinaraCardClassicByName(
               db,

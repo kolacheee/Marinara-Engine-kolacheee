@@ -23,7 +23,7 @@ const GROUNDS: ReadonlyArray<[RegExp, WorldPlaceLook, Layout]> = [
     "trees",
   ],
   [
-    /\b(?:\w*yards?|lots?|car ?parks?|squares?|plazas?|market ?places?|cloisters?|promenades?|crossroads)\b/iu,
+    /\b(?:\w*yards?|lots?|car ?parks?|squares?|plazas?|market ?places?|cloisters?|promenades?|crossroads|piers?|docks?|dockside|wharf|wharves|quays?|quaysides?|jett(?:y|ies)|moorings?|landings?)\b/iu,
     "park",
     "paved",
   ],
@@ -91,16 +91,15 @@ function layOut(game: GameWorld, placeId: string): WorldPlaceMap | null {
   const names = [layout === "stones" ? "a headstone" : "a bench"];
   const props: NonNullable<WorldPlaceMap["props"]> = [];
   const put = (slot: number, x: number, y: number) => {
-    if (cells[y]![x] === "." && free(x, y)) props.push({ tile: `dn_prop${slot}` as (typeof props)[number]["tile"], x, y });
+    if (cells[y]![x] === "." && free(x, y))
+      props.push({ tile: `dn_prop${slot}` as (typeof props)[number]["tile"], x, y });
   };
   // Rows with a way between them, now and then a gap.
   if (layout === "rows") {
-    for (let y = 2; y < height - 3; y += 3)
-      for (let x = 2; x < width - 2; x += 3) if (random() > 0.1) stand(x, y);
+    for (let y = 2; y < height - 3; y += 3) for (let x = 2; x < width - 2; x += 3) if (random() > 0.1) stand(x, y);
     put(0, 7, 4);
   } else if (layout === "stones") {
-    for (let y = 2; y < height - 3; y += 2)
-      for (let x = 2; x < width - 2; x += 2) if (random() > 0.2) put(0, x, y);
+    for (let y = 2; y < height - 3; y += 2) for (let x = 2; x < width - 2; x += 2) if (random() > 0.2) put(0, x, y);
   } else if (layout === "trees") {
     // A tree in the middle with a bench either side, and a few more round the edge.
     stand(entry.x, 6);

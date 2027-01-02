@@ -2008,7 +2008,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.958: `blows` on `combat.attackRoll.aims` (a way to attack only up close, or only with what shoots).
 // 1.959: a settlement nobody lives in any more (`abandoned` on `edits.places` and `edits.added`).
 // 1.960: the look "park" of a map made by hand (WORLD_PLACE_LOOKS).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 960 } as const);
+// 1.961: a `figure` can be an animal and nothing more, "beast:dog" (WORLD_BEAST_FIGURES).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 961 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

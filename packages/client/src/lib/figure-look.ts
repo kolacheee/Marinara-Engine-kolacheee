@@ -4,6 +4,7 @@
 
 import {
   WORLD_ANIMAL_FIGURES,
+  worldBeastFigure,
   worldAnimalDoing,
   worldAnimalFigure,
   worldAnimalTold,
@@ -222,7 +223,10 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   // Plain words, cut to the setting where the figure is made (folk3d/companion.js PLAIN): a wuxia jacket is no bomber.
   [/\brobes?\b(?! of office)/, "robe"],
   // a desert traveller goes in flowing robes, not the fighter's mail a fantasy companion gets (Pixelforge round 14: Nadira in chain mail)
-  [/\b(?:kaftan|caftan|thawb|thobe|djellaba|burnous|abaya|desert (?:travell?er|nomad|wanderer|robes?)|bedouin|caravan(?:eer| traveller| traveler)|keffiyeh)\b/, "robe"],
+  [
+    /\b(?:kaftan|caftan|thawb|thobe|djellaba|burnous|abaya|desert (?:travell?er|nomad|wanderer|robes?)|bedouin|caravan(?:eer| traveller| traveler)|keffiyeh)\b/,
+    "robe",
+  ],
   [
     /\b(?:long|evening|ball|floor-length|ankle-length|full-length)\b[^,.;]{0,20}\b(?:dress|gown)\b|\bgown\b/,
     "longdress",
@@ -782,6 +786,8 @@ export const isDrawnWeapon = (name: string) =>
 
 /** The look with the figure a world's maker chose for somebody ("human", a people or an animal), whatever the words say. */
 export function withFigure(look: FigureLook, figure: string | undefined, beast?: string): FigureLook {
+  // (one chosen by hand: "beast:dog")
+  if (worldBeastFigure(figure)) return withFigure(look, undefined, worldBeastFigure(figure));
   if (!figure && beast && Object.hasOwn(PLAIN_BEASTS, beast)) {
     const { race: _race, animal: _animal, arm: _arm, ...rest } = look;
     return { ...rest, beast };

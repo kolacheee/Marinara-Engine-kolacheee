@@ -10,7 +10,11 @@ import {
   compileGameWorld,
   marinaraPartyStrength,
   parseWorldKit,
+  worldAnimalCompanion,
   worldBuildingHasRooms,
+  worldEditsCapabilityMinor,
+  worldEditsSchema,
+  worldOpenAir,
   worldClimateAt,
   worldPlaceMap,
   worldPlainAnimal,
@@ -19,6 +23,7 @@ import {
   type GameWorld,
   type WorldEdits,
 } from "../../../packages/shared/src/index.js";
+import { writtenItem } from "../../../packages/server/src/services/game/made-dungeon.service.js";
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === "high_fantasy")!);
 assert.ok(parsed.ok);
@@ -73,6 +78,24 @@ assert.equal(animal({ species: "fox", role: "innkeeper" }), undefined);
 assert.equal(animal({ species: "talking cat" }), undefined);
 assert.equal(animal({ species: "dog", figure: "dog" }), undefined);
 assert.equal(animal({ species: "human" }), undefined);
+// (round 17: a wolfhound is a dog, and so is whoever its maker made one by hand)
+assert.equal(animal({ species: "Wolfhound", look: "A big shaggy grey wolfhound with one white ear" }), "dog");
+assert.equal(animal({ species: "human", figure: "beast:dog" }), "dog");
+const hound = { id: `${home.id}-e1`, placeId: home.id, name: "Sooty", species: "Wolfhound" };
+const kennel = { ...game, edits: { ...edits, addedPeople: [hound] } } as GameWorld;
+assert.equal(worldAnimalCompanion(kennel, "sooty"), "dog");
+const chosen = worldEditsSchema.parse({ editsVersion: 1, addedPeople: [{ ...hound, figure: "beast:dog" }] });
+assert.equal(worldEditsCapabilityMinor(chosen), 961);
+
+// A pier is outdoors, whatever number it has.
+assert.ok(worldOpenAir("Pier Nine") && worldOpenAir("Dock 12") && !worldOpenAir("Dockers' Hall"));
+
+// A chest's item keeps its maker's name, unless the ruleset's own does something.
+const lantern = { id: "lantern", name: "Lantern" } as Parameters<typeof writtenItem>[0];
+const sword = { id: "sword", name: "Longsword", slots: ["main"] } as unknown as Parameters<typeof writtenItem>[0];
+assert.equal(writtenItem(lantern, "Rime Lantern"), undefined);
+assert.equal(writtenItem(lantern, "lantern"), lantern);
+assert.equal(writtenItem(sword, "Grandfather's Longsword"), sword);
 
 // One hero is less than a quarter of four.
 assert.ok(marinaraPartyStrength(1) < 1 && marinaraPartyStrength(4) === 4);

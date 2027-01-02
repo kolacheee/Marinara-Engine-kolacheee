@@ -680,3 +680,54 @@ for (const id of ["feudal_japan", "joseon_korea"]) {
   assert.equal(worldWaystoneWords(there), null);
   assert.ok(Array.from({ length: 360 }, (_, day) => worldFestivalsOn(there, day + 1)).flat().length > 0);
 }
+
+// Round 17: going up to somebody is meeting them, and a fight that was lost is begun again where the party comes back to it.
+const riverside = { ...titled, world: { ...titled.world, startId: place("Millbrook").id } } as GameWorld;
+const upstream = titled;
+const bridge = { ruddock: `${place("Millbrook").id}-e3` };
+const brawl = checkStoryScript(riverside, {
+  storyVersion: 1,
+  fights: [{ id: "brawl", name: "Ruddock's men", creatures: [{ creature: "Bandit", count: 2 }] }],
+  quests: [
+    {
+      id: "toll",
+      title: "The toll",
+      summary: "Get past Ruddock.",
+      main: true,
+      begins: { on: "start" },
+      steps: [
+        { text: "Beat Ruddock's men.", done: { on: "fight", outcome: "victory", fight: "brawl" } },
+        { text: "Go home.", done: { on: "gm" } },
+      ],
+    },
+  ],
+  events: [{ id: "ambush", when: { on: "meet", person: bridge.ruddock }, do: [{ fight: "brawl" }] }],
+});
+assert.ok(brawl.ok, JSON.stringify(brawl));
+const brawlStory = gameStoryFromMetadata({ gameStory: brawl.story }, riverside)!;
+const brawlSaid: string[] = [];
+const brawlTurn = (player: string, fight?: "defeat" | "victory", game = riverside) => {
+  const turn = storyTurn(brawlStory, {
+    game,
+    replies: [...brawlSaid],
+    latest: brawlSaid.at(-1) ?? null,
+    repliesBefore: brawlSaid.length,
+    told: [],
+    day: 1,
+    party: [],
+    player,
+    ...(fight ? { fight } : {}),
+  } as unknown as StoryTurnWorld);
+  brawlSaid.push(turn.prepend + applyStoryTags("It goes on.", brawlStory, game, turn.state, turn.tripped));
+  return turn.tripped.includes("ambush");
+};
+brawlTurn("");
+assert.equal(brawlTurn("I look at the river."), false);
+// (words for somebody in another town are no meeting)
+assert.equal(brawlTurn("I go up to Tom Ruddock.", undefined, upstream), false);
+assert.equal(brawlTurn("I go up to Tom Ruddock."), true);
+brawlTurn("", "defeat");
+assert.equal(brawlTurn("I rest."), false);
+assert.equal(brawlTurn("I go up to Tom Ruddock."), true);
+brawlTurn("", "victory");
+assert.equal(brawlTurn("I go up to Tom Ruddock."), false);

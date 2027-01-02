@@ -22,7 +22,10 @@ const ANIMAL_WORDS: ReadonlyArray<readonly [string, string]> = [
   ["rat", "rats?"],
   ["fox", "fox(?:es)?|vixens?"],
   ["wolf", "wolf|wolves"],
-  ["dog", "dogs?|hounds?|terriers?|spaniels?|sheepdogs?|corgis?|bloodhounds?|pupp(?:y|ies)|coyotes?|jackals?"],
+  [
+    "dog",
+    "dogs?|(?:wolf|blood|grey|deer|fox)?hounds?|terriers?|spaniels?|sheepdogs?|corgis?|mastiffs?|huskies|husky|collies?|retrievers?|malamutes?|dachshunds?|poodles?|bulldogs?|lurchers?|mutts?|pupp(?:y|ies)|coyotes?|jackals?",
+  ],
   ["cat", "cats?|tomcats?|kittens?|lynx(?:es)?"],
   ["lion", "lions?|lioness(?:es)?"],
   ["tiger", "tigers?|tigress(?:es)?|leopards?|panthers?|jaguars?"],
@@ -53,6 +56,14 @@ const ANIMAL_WORDS: ReadonlyArray<readonly [string, string]> = [
   ["crocodile", "crocodiles?|alligators?"],
 ];
 export const WORLD_ANIMAL_FIGURES: readonly string[] = ANIMAL_WORDS.map(([animal]) => animal);
+/** The animals that are only animals, on four legs or two, for a maker who chooses one by hand: "beast:dog" (Capability
+ *  API 1.961). Those with a body of their own (client lib/plain-beasts.ts). */
+export const WORLD_BEAST_FIGURES: readonly string[] = WORLD_ANIMAL_FIGURES.filter(
+  (animal) => !["hedgehog", "beaver", "mole", "raccoon", "monkey", "songbird"].includes(animal),
+).map((animal) => `beast:${animal}`);
+/** The animal such a figure is; undefined for any other figure. */
+export const worldBeastFigure = (figure: string | null | undefined): string | undefined =>
+  figure?.startsWith("beast:") ? figure.slice(6) : undefined;
 /** The other peoples there are figures of (town-peoples.ts reads their names), for a maker who chooses one by hand. */
 export const WORLD_PEOPLE_FIGURES: readonly string[] = [
   "elf",
@@ -195,6 +206,8 @@ export function worldPlainAnimal(
     manner?: string;
   },
 ): string | undefined {
+  const chosen = worldBeastFigure(person.figure);
+  if (chosen) return chosen;
   if (person.figure || !person.species) return undefined;
   const animal = worldAnimalFigure(person.species);
   if (!animal) return undefined;
@@ -213,3 +226,14 @@ const COAT =
   /\b(?:\p{L}+ly |[\p{L}-]+ )?(?:wiry|shaggy|silky|glossy|matted|thick|curly|rough|smooth|brown|black|white|gr[ae]y|brindled?|golden|red|winter|dappled|sleek|scruffy|long|short|spotted|patchy|tangled) coat\b/giu;
 const SPEAKS =
   /\b(?:talks|talking|speaks|speaking|upright|anthropomorphic|animal ?folk|(?:dog|cat|wolf|fox|rabbit|bird|bear|lion|tiger|rat|mouse|lizard|frog|horse) ?(?:folk|people|person|woman|man|girl|boy|lady|gentleman)|says|tells)\b/iu;
+
+/** The animal a member of the party is, by the name the world's maker gave them: the wolfhound they wrote had a broadsword,
+ *  a mail hauberk and lines of dialogue (Sonnet builder playtest, 2027-01-02). */
+export function worldAnimalCompanion(
+  game: Pick<GameWorld, "brief" | "edits"> | null | undefined,
+  name: string,
+): string | undefined {
+  const called = name.trim().toLowerCase();
+  const made = game?.edits?.addedPeople?.find((each) => each.name.trim().toLowerCase() === called);
+  return game && made ? worldPlainAnimal(game, made) : undefined;
+}

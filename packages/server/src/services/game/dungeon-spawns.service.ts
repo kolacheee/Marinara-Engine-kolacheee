@@ -333,7 +333,13 @@ export interface DungeonHeld {
   area?: { site: DungeonSiteHere; area: DungeonArea };
   /** Placed by a maker or the Game Master. */
   placed?: GameDungeonFoe;
+  /** The groups that stand beside it and fight with it: a boss and its helpers are of different kinds, and a group is of
+   *  one (Sonnet builder playtest, 2027-01-02: a boss fought alone with its two spirits one step away). */
+  with?: GameDungeonFoe[];
 }
+
+/** How many cells apart groups placed by hand still fight together. */
+const PLACED_TOGETHER = 2;
 
 /** How far a fight started near placed foes, by the Game Master's word alone, still finds them. */
 const PLACED_NEAR = 8;
@@ -357,7 +363,9 @@ export function dungeonHeldHere(input: Parameters<typeof dungeonSiteHere>[0]): D
       name: dead.place ?? "the dead streets",
       setting,
       // under the setting's own name for its dead (a Shambler, a Wandering Shibito), not the words that found them
-      foes: setting ? placedFoes(foe, setting, Math.max(1, gamePartyLevel(input.meta) ?? 1)).map(({ name: _, ...f }) => f) : [],
+      foes: setting
+        ? placedFoes(foe, setting, Math.max(1, gamePartyLevel(input.meta) ?? 1)).map(({ name: _, ...f }) => f)
+        : [],
       fight: { key: "town-dead", area: 0, foe: "f1" },
       placed: foe,
     };
@@ -368,12 +376,28 @@ export function dungeonHeldHere(input: Parameters<typeof dungeonSiteHere>[0]): D
   const today = gameDay(input.meta);
   const byHand = (foe: GameDungeonFoe): DungeonHeld => {
     const setting = marinaraGameBestiarySetting({ ...input.meta, gameSetupConfig: input.setup });
+    // (those that walk a round are where they are on it, and come when they see the party)
+    const beside = foe.path?.length
+      ? []
+      : placed.filter((other) => {
+          if (other.id === foe.id || other.path?.length) return false;
+          const way = dungeonPath(dungeonFromGameDungeonMap(map), foe, other);
+          return !!way && way.length <= PLACED_TOGETHER;
+        });
     return {
       name: map.name,
       setting,
-      foes: setting ? placedFoes(foe, setting, foe.level ?? placedLevel(input, map)) : [],
-      fight: { key: gameDungeonSiteKey(map), area: 0, foe: foe.id },
+      foes: setting
+        ? [foe, ...beside].flatMap((each) => placedFoes(each, setting, each.level ?? placedLevel(input, map)))
+        : [],
+      fight: {
+        key: gameDungeonSiteKey(map),
+        area: 0,
+        foe: foe.id,
+        ...(beside.length ? { with: beside.map((each) => each.id) } : {}),
+      },
       placed: foe,
+      ...(beside.length ? { with: beside } : {}),
     };
   };
   const touched = placed.find((foe) => foe.id === met);
@@ -464,7 +488,10 @@ function placedLevel(input: Parameters<typeof dungeonSiteHere>[0], map: GameDung
       input.replies,
     );
   const party = gamePartyLevel(input.meta);
-  return Math.max(1, Math.min(Math.round((band.low + band.high) / 2), party === undefined ? Infinity : Math.round(party)));
+  return Math.max(
+    1,
+    Math.min(Math.round((band.low + band.high) / 2), party === undefined ? Infinity : Math.round(party)),
+  );
 }
 
 /** A placed foe as the Engine's own bestiary fights it: the family of that name or id, else one of the setting's own
@@ -491,7 +518,12 @@ function placedFoes(foe: GameDungeonFoe, setting: MarinaraBestiarySetting, level
 export function placedFoesDanger(
   setting: MarinaraBestiarySetting,
   foes: readonly Pick<GameDungeonFoe, "creature" | "count" | "level" | "tier">[],
-): { level: number; exact: boolean; least?: Array<{ creature: string; level: number }>; ratings: Array<ReturnType<typeof marinaraEncounterRating>> } | null {
+): {
+  level: number;
+  exact: boolean;
+  least?: Array<{ creature: string; level: number }>;
+  ratings: Array<ReturnType<typeof marinaraEncounterRating>>;
+} | null {
   const given = foes.find((foe) => foe.level)?.level;
   let exact = true;
   const found = foes.flatMap((foe) => {
@@ -798,9 +830,13 @@ export async function rulesetDungeonOpponents(
 ): Promise<{ opponents: Array<{ name: string; creature: string }>; fight: GameDungeonFight } | null> {
   if (!held || !meta.gameRuleset) return null;
   if (held.placed) {
-    const placed = await rulesetPlacedFoes(meta, { ...held, placed: held.placed });
-    if (!placed) return null;
-    const opponents = worldRulesetFoeNames(placed.foes).map((each) => ({ ...each, creature: placed.creature }));
+    const groups = await Promise.all(
+      [held.placed, ...(held.with ?? [])].map((placed) => rulesetPlacedFoes(meta, { ...held, placed })),
+    );
+    if (!groups[0]) return null;
+    const opponents = groups.flatMap((group) =>
+      group ? worldRulesetFoeNames(group.foes).map((each) => ({ ...each, creature: group.creature })) : [],
+    );
     return { opponents, fight: held.fight };
   }
   const { site, area } = held.area!;
@@ -838,11 +874,13 @@ export const dungeonPlacedTold = (placed: GameDungeonFoe): ToldFoe => ({
 
 export function dungeonFightPromptText(held: DungeonHeld): string {
   const { placed } = held;
+  const written = (placed: GameDungeonFoe) =>
+    `${placed.count ?? 1}x ${placed.name ? `${placed.name} (each of them: ${placed.creature}, which is their kind and not one more enemy)` : placed.creature}${placed.tier ? ` (${placed.tier})` : ""}${placed.level ? `, level ${placed.level}` : ""}`;
   const who =
     held.setting && held.foes.length
       ? dungeonRosterWords(held.foes, held.setting)
       : placed
-        ? `${placed.count ?? 1}x ${placed.name ? `${placed.name} (each of them: ${placed.creature}, which is their kind and not one more enemy)` : placed.creature}${placed.tier ? ` (${placed.tier})` : ""}${placed.level ? `, level ${placed.level}` : ""}`
+        ? [placed, ...(held.with ?? [])].map(written).join(", ")
         : "";
   return `This fight is in ${held.name}, and the place decides who is fighting: ${who}. The enemies are exactly these, each with its family id, tier and level where listed; add none, drop none, and write them as the story sees them.`;
 }
@@ -853,12 +891,19 @@ export interface GameDungeonFight {
   area: number;
   /** The foes placed by hand it is with, by their id (then no area is cleared by it). */
   foe?: string;
+  /** The other groups placed by hand that fight beside it, by their ids. */
+  with?: string[];
 }
 
 export function gameDungeonFightFromMetadata(meta: Record<string, unknown>): GameDungeonFight | null {
   const raw = meta.gameDungeonFight as Partial<GameDungeonFight> | null | undefined;
   return raw && typeof raw.key === "string" && typeof raw.area === "number"
-    ? { key: raw.key, area: raw.area, ...(typeof raw.foe === "string" ? { foe: raw.foe } : {}) }
+    ? {
+        key: raw.key,
+        area: raw.area,
+        ...(typeof raw.foe === "string" ? { foe: raw.foe } : {}),
+        ...(Array.isArray(raw.with) ? { with: raw.with.filter((id) => typeof id === "string") } : {}),
+      }
     : null;
 }
 
@@ -892,7 +937,13 @@ export function dungeonFightEndPatch(
   if (fight.foe) {
     const map = gameDungeonMapFromMetadata(meta);
     return map && gameDungeonSiteKey(map) === fight.key
-      ? { ...patch, ...gameDungeonFoeGonePatch(meta, map, fight.foe) }
+      ? {
+          ...patch,
+          ...[fight.foe, ...(fight.with ?? [])].reduce<Record<string, unknown>>(
+            (kept, id) => ({ ...kept, ...gameDungeonFoeGonePatch({ ...meta, ...kept }, map, id) }),
+            {},
+          ),
+        }
       : patch;
   }
   const here = dungeonSiteHere({

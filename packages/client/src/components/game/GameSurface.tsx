@@ -5939,7 +5939,8 @@ function GameSurfaceComponent({
     const first = placeKeyRef.current === null;
     if (placeKeyRef.current === placeKey) return;
     placeKeyRef.current = placeKey;
-    if (!first) updateWeather.mutate({ chatId: activeChatId, action: "arrive", location: gameSnapshot?.location ?? "" });
+    if (!first)
+      updateWeather.mutate({ chatId: activeChatId, action: "arrive", location: gameSnapshot?.location ?? "" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the place changes
   }, [placeKey, activeChatId, hostedRoom]);
 
@@ -10270,7 +10271,7 @@ function GameSurfaceComponent({
       const written = gameWorld?.edits?.addedPeople?.find((each) => each.name.trim().toLowerCase() === name);
       const own = member.id === "persona:default" ? gameWorld?.edits?.player : written;
       const chosen = own?.figure ?? worldAnimalFigure(own?.species);
-      const plain = own && gameWorld && !own.figure ? worldPlainAnimal(gameWorld, own) : undefined;
+      const plain = own && gameWorld ? worldPlainAnimal(gameWorld, own) : undefined;
       const look = withAnimal(withFigure(told[i]!, plain ? undefined : chosen, plain), member.name, animals);
       return { ...member, look: inCompanyGear(look, meta, member.name) };
     });
@@ -17032,7 +17033,8 @@ function GameSurfaceComponent({
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
                         // out in space or in a sealed habitat: no sky, so no sun icon or "Clear" (space playtest 2027-01-01)
                         partyInSpace:
-                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space",
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
+                          "space",
                         weatherEffects: weatherEffectsEnabled,
                         // (Sonnet builder playtest, 2027-01-01: a world held at night lay in full daylight)
                         skyHour: heldHour ? parseFloat(heldHour) + Number(heldHour.slice(3)) / 60 : null,
