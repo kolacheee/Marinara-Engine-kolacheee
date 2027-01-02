@@ -189,6 +189,8 @@ type BusinessScene = {
   hands?: number;
   staff?: Array<{ name: string; sheet: string; job: "serve" | "cook" | "guard" }>;
   baths?: string[];
+  bathSizes?: Partial<Record<string, string>>;
+  bathFor?: Partial<Record<string, string>>;
 };
 const companyScene = (
   town: TownState | null | undefined,
@@ -225,6 +227,8 @@ const companyScene = (
                       ...(trade.hands ? { hands: trade.hands } : {}),
                       ...(trade.staff?.length ? { staff: trade.staff } : {}),
                       ...(trade.baths?.length ? { baths: trade.baths } : {}),
+                      ...(trade.bathSizes ? { bathSizes: trade.bathSizes } : {}),
+                      ...(trade.bathFor ? { bathFor: trade.bathFor } : {}),
                     }
                   : {}),
               },
@@ -1339,7 +1343,16 @@ export function Hd2dTownView({
         ? [
             [
               b.words,
-              { words, trade: b.trade, served: b.lastServed ?? 0, hands: b.hands ?? 0, staff, baths: b.baths ?? [] },
+              {
+                words,
+                trade: b.trade,
+                served: b.lastServed ?? 0,
+                hands: b.hands ?? 0,
+                staff,
+                baths: b.baths ?? [],
+                ...(b.bathSizes ? { bathSizes: b.bathSizes } : {}),
+                ...(b.bathFor ? { bathFor: b.bathFor } : {}),
+              },
             ] as const,
           ]
         : [];

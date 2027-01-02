@@ -63,8 +63,8 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
         for (let k = 0; k < m; k++) { const [x, z] = local(m > 1 ? ((k + .5) / m - .5) * wide * .86 : 0, .02), c = beside(p, (q) => -Math.hypot(q[0] + .5 - x, Di - q[1] - .5 - z)); if (c) add({ kind: 'seat', t, x, z, h, turn: face, c, table: board ? (board[3].type === 'desk' ? 'desk' : 'table') : null, pew: p.type === 'pew', ...(p.type === 'sweatbench' ? { bath: 1 } : {}) }); } continue; }
       const face = (c) => { const dx = cx - c[0] - .5, dz = cz - (Di - c[1] - .5); return p.w > p.h ? (dz > 0 ? 0 : Math.PI) : p.h > p.w ? (dx > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.atan2(dx, dz); }, stand = (kind, c, extra) => c && add({ kind, t, x: c[0] + .5, z: Di - c[1] - .5, h: 0, turn: face(c), c, prop: p.type, ...extra });
       // the great bath: places to sit in the water, spaced over the basin inside its rim; the figure sinks to the shoulders (pool models hold water .2-.36 up)
-      if (p.type === 'pool') { const c = beside(p); if (c) for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) { if ((i + j) % 2 || (p.w > 2 && (i === 0 || i === p.w - 1) && (j === 0 || j === p.h - 1))) continue; const x = p.x + i + .5, z = Di - (p.Y + j + .5);
-          add({ kind: 'seat', t, x, z, h: -.12, turn: Math.atan2(cx - x, cz - z) + (i + j) % 3 - 1, c, bath: 1 }); } continue; }
+      if (p.type === 'pool') { const c = beside(p); if (c) for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) { if ((i + j) % 2 || (p.w > 3 && (i === 0 || i === p.w - 1) && (j === 0 || j === p.h - 1))) continue; const x = p.x + i + .5, z = Di - (p.Y + j + .5);
+          add({ kind: 'seat', t, x, z, h: -.12, turn: Math.atan2(cx - x, cz - z) + (i + j) % 3 - 1, c, bath: 1, ...(p.for === 'men' || p.for === 'women' ? { sex: p.for } : {}) }); } continue; }
       // a horse's stall: somebody at its door, holding out a hand to the horse
       if (p.type === 'horsestall' && p.horse) { stand('stall', beside(p, (q) => -depth(...q))); continue; }
       if (SELLS.has(p.type)) { const c = beside(p, (q) => depth(...q)), d = beside(p, (q) => -depth(...q)); stand('till', c); if (d && c && K(...d) !== K(...c)) stand('buy', d);
@@ -109,10 +109,12 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
     if (p.kid) { w('floor', (s) => living(s) || s.t === 'yard', rnd() < .5 ? 'squat' : 'hop'); }
     if (p.doing === 'family' && p.lives && !p.kid && !S.some((q) => q?.act === 'sitsew') && can('sitsew')) w('seat', (s) => living(s) && !s.pew, 'sitsew');   // someone mends by the fire of an evening
     w('seat', (s) => living(s), 'sit'); w('floor', (s) => (living(s) || !QUIET.has(s.t)) && s.t !== 'yard', 'talk'); w('seat', () => true, 'sit'); w('floor', () => true, 'talk'); return n; };
+  // separate baths: a men's or women's bath takes only its own (owner 2027-01-02)
+  const sexOf = (i) => { const w = F3.who(i); return (w?.fem ?? !!w?.face?.lashes) ? 'women' : 'men'; };
   const S = all.map(() => null);   // each one's state, or null while they are out
   const canReach = (s) => { let ok = reached.get(s); if (ok === undefined) { const F = floors.get(s.f), start = s.f === 0 ? doorAt : (F.L.F.stair?.need || [])[0]; ok = !start || !F.open(...start) || !!path(F, start, s.c); reached.set(s, ok); } return ok; };
   const find = (i, from) => { const p = all[i], fl = from && floors.get(from.f);
-    for (const [kind, test, act] of wants(p)) { const list = spots.filter((s) => s.kind === kind && s.busy < 0 && (!s.bath || (test === bathing && !p.kid)) && test(s) && (!from || s.f === from.f) && !(s.f === 0 && s.kind !== 'till' && depth(...s.c) < 1.6)); if (!list.length) continue;
+    for (const [kind, test, act] of wants(p)) { const list = spots.filter((s) => s.kind === kind && s.busy < 0 && (!s.bath || (test === bathing && !p.kid)) && (!s.sex || s.sex === sexOf(i)) && test(s) && (!from || s.f === from.f) && !(s.f === 0 && s.kind !== 'till' && depth(...s.c) < 1.6)); if (!list.length) continue;
       if (kind === 'floor' && (act === 'talk' || act === 'pray')) list.sort((u, v) => (talkers(v) ? 1 : 0) - (talkers(u) ? 1 : 0)); else for (let k = list.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [list[k], list[j]] = [list[j], list[k]]; }
       for (const s of list.slice(0, 5)) { if (from) { const way = path(fl, from.c, s.c); if (!way) continue; return { s, act, way }; }
         // someone who can't be walked to from the stairs or the street stands in a cut-off corner: not used

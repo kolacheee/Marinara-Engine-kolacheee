@@ -357,6 +357,62 @@ function CompanyBathRooms({
           </li>
         ))}
       </ul>
+      <h4>{t("game.company.baths.pools")}</h4>
+      <p>{t("game.company.baths.sizeHelp")}</p>
+      <ul className="gm-penlist">
+        {here.pools.map((each) => (
+          <li key={each.pool} className="gm-pencard">
+            <strong>{t(`game.company.baths.pool.${each.pool}`)}</strong>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+              {each.sizes.map((one) =>
+                one.size === each.size ? (
+                  <span key={one.size} style={{ fontWeight: 600 }}>
+                    {t("game.company.baths.current", { size: t(`game.company.baths.size.${one.size}`) })}
+                  </span>
+                ) : (
+                  <button
+                    key={one.size}
+                    type="button"
+                    className="gm-button is-small"
+                    disabled={busy || !!one.reason || beyond(one.price)}
+                    title={one.reason ? companyReasonWords(t, view, one.reason) : undefined}
+                    onClick={() => send({ action: "bathsize", buildingId, pool: each.pool, size: one.size })}
+                  >
+                    {t("game.company.baths.resize", {
+                      size: t(`game.company.baths.size.${one.size}`),
+                      price: worldHomeSaid(one.price, view.company.currency),
+                    })}
+                  </button>
+                ),
+              )}
+            </div>
+            {here.separate ? (
+              <label style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+                {t("game.company.baths.forLabel")}
+                <select
+                  value={each.for}
+                  disabled={busy}
+                  onChange={(e) =>
+                    send({
+                      action: "bathfor",
+                      buildingId,
+                      pool: each.pool,
+                      for: e.target.value as "men" | "women" | "mixed",
+                    })
+                  }
+                >
+                  {(["men", "women", "mixed"] as const).map((who) => (
+                    <option key={who} value={who}>
+                      {t(`game.company.baths.for.${who}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      {here.separate && !here.separated ? <p>{t("game.company.baths.notSeparated")}</p> : null}
       {built("scented") ? <p>{t("game.company.baths.scents", { count: here.scents })}</p> : null}
       {built("sauna") && !here.powered ? <p>{t("game.company.baths.firewood", { count: here.firewood })}</p> : null}
       {here.lastDay && (here.lastDay.scented || here.lastDay.private) ? (

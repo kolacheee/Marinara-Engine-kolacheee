@@ -147,6 +147,15 @@ import {
   COMPANY_BATH_ROOMS,
   COMPANY_BATH_SPLIT_STANDING,
   companyBathAsk,
+  companyBathSizeAsk,
+  companyBathSizeReason,
+  companyBathSizeOf,
+  companyBathForOf,
+  companyBathHasSecond,
+  companyBathSeparated,
+  COMPANY_BATH_POOLS,
+  COMPANY_BATH_SIZES,
+  COMPANY_BATH_FOR,
   companyBathReason,
   companyBathFuel,
   companyBathScented,
@@ -227,6 +236,22 @@ export const companyActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("licence"), buildingId: z.string() }).strict(),
   /** A bath room for a bathhouse: separate baths, a scented bath, private baths, a second great bath or a sauna. */
   z.object({ action: z.literal("bath"), buildingId: z.string(), room: z.enum(COMPANY_BATH_ROOMS) }).strict(),
+  z
+    .object({
+      action: z.literal("bathsize"),
+      buildingId: z.string(),
+      pool: z.enum(COMPANY_BATH_POOLS),
+      size: z.enum(COMPANY_BATH_SIZES),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("bathfor"),
+      buildingId: z.string(),
+      pool: z.enum(COMPANY_BATH_POOLS),
+      for: z.enum(COMPANY_BATH_FOR),
+    })
+    .strict(),
   /** A business's menu: items kept on it, today's special and the house's signature (lower-case good names). */
   z
     .object({
@@ -1011,6 +1036,23 @@ export function createGameCompany(db: DB) {
                       ? { reason: companyBathReason(b, room) }
                       : {}),
                   })),
+                  // each pool: its size and the price of each other size, and who it is for once the baths are separate
+                  pools: COMPANY_BATH_POOLS.filter((pool) => pool === "main" || companyBathHasSecond(b)).map(
+                    (pool) => ({
+                      pool,
+                      size: companyBathSizeOf(b, pool),
+                      for: companyBathForOf(b, pool),
+                      sizes: COMPANY_BATH_SIZES.map((size) => ({
+                        size,
+                        price: companyBathSizeAsk(size, rank, money.everyday),
+                        ...(companyBathSizeReason(b, pool, size)
+                          ? { reason: companyBathSizeReason(b, pool, size) }
+                          : {}),
+                      })),
+                    }),
+                  ),
+                  separate: !!b.baths?.includes("split"),
+                  separated: companyBathSeparated(b),
                   firewood: items.filter((s) => companyBathFuel(s.name)).reduce((n, s) => n + s.quantity, 0),
                   scents: items.filter((s) => companyBathScented(s.name)).reduce((n, s) => n + s.quantity, 0),
                   powered: companySaunaPowered(worldKitArtFamily(place.world!.kit)),
@@ -1590,6 +1632,24 @@ export function createGameCompany(db: DB) {
                 sauna: "a sauna",
               }[action.room];
               line = `Built ${said} at ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(price, money.family)}.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "bathsize") {
+              if (!building) throw refused("needs-building");
+              const why = companyBathSizeReason(building, action.pool, action.size);
+              if (why) throw refused(why);
+              const rank = place.world.world.places.find((p) => p.id === place.id)?.rank ?? 0;
+              const price = companyBathSizeAsk(action.size, rank, money.everyday);
+              pay(price);
+              building.bathSizes = { ...(building.bathSizes ?? {}), [action.pool]: action.size };
+              line = `Rebuilt the ${action.pool === "main" ? "first" : "second"} bath at ${building.tradeName || companyThe(building.words)} in ${place.name} as a ${action.size} bath for ${worldHomeSaid(price, money.family)}.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "bathfor") {
+              if (!building) throw refused("needs-building");
+              if (building.trade !== "bathhouse") throw refused("needs-bathhouse");
+              if (!building.baths?.includes("split")) throw refused("needs-separate-baths");
+              building.bathFor = { ...(building.bathFor ?? {}), [action.pool]: action.for };
+              const who = { men: "men", women: "women", mixed: "everyone" }[action.for];
+              line = `The ${action.pool === "main" ? "first" : "second"} bath at ${building.tradeName || companyThe(building.words)} in ${place.name} is now for ${who}.`;
               pending = pendingWith(meta, tagFor(building, place.name));
             } else if (action.action === "licence") {
               if (!building?.trade) throw refused("needs-business");

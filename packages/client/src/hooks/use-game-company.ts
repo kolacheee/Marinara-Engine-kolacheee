@@ -75,6 +75,14 @@ export interface CompanyView {
   baths?: Array<{
     buildingId: string;
     rooms: Array<{ room: CompanyBathRoom; price: number; built: boolean; reason?: string }>;
+    pools: Array<{
+      pool: "main" | "second";
+      size: "small" | "medium" | "large";
+      for: "men" | "women" | "mixed";
+      sizes: Array<{ size: "small" | "medium" | "large"; price: number; reason?: string }>;
+    }>;
+    separate: boolean;
+    separated: boolean;
     firewood: number;
     scents: number;
     powered: boolean;
