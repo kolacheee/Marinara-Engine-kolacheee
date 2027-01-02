@@ -2707,6 +2707,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (HOLD) for (const c of HOLD.comps) { const W = c.crew; if (!W || c.empty || c.takenBy || !c.fire) continue; const who = [W.leader && [W.leader, W.roles?.[W.leader] || `leader of ${c.name}`], ...(W.members || []).slice(0, 2).map((m) => [m, W.roles?.[m] || `of ${c.name}`])].filter(Boolean), [fx, fz] = c.fire;
       who.forEach(([name, part], k) => { for (let t = 0; t < 30; t++) { const a = k * 2.1 + t * .9, d = .95 + Math.floor(t / 6) * .3, x = fx + Math.cos(a) * d, z = fz + Math.sin(a) * d;
         if (!cellFree(Math.floor(x), Math.floor(z)) || folk.some((q) => Math.hypot(q.pos.x - x, q.pos.y - z) < .7)) continue; stand([Math.floor(x), Math.floor(z)], x, z, 'named'); Object.assign(folk[folk.length - 1], { name, part, face: [fx, fz] }); break; } }); }
+    // a guard of the captors outside the door of the house where they hold a prisoner (the owner 2027-01-02: Medic in the Snake Pit)
+    if (HOLD && heldDoors.size) for (const h of [...(P.HOUSES || []), ...(P.BENTRY || [])]) { const H = h?.door && heldDoors.get(doorKey(h)); if (!H) continue; const [ix, iz] = inward(h);
+      for (const [d, s] of [[.9, 0], [.9, .6], [.9, -.6], [1.4, 0]]) { const x = h.door[0] - ix * d + iz * s, z = h.door[1] - iz * d - ix * s; if (!cellFree(Math.floor(x), Math.floor(z))) continue; stand([Math.floor(x), Math.floor(z)], x, z, 'guard'); Object.assign(folk[folk.length - 1], { heldBy: H.by, heldWho: H.who }); break; } }
     for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') stand([Math.floor(sx - 1.05), Math.floor(sz + .15)], sx - 1.05, sz + .15, 'stall');
     for (const G of P.gates) for (const u of [G.u - .35, G.u + 3.35]) { if (G.dir !== 's' && G.dir !== 'n') continue; const z = G.dir === 's' ? G.line - .7 : G.line + 1.7; stand([Math.floor(u), Math.floor(z)], u, z, 'guard'); } }
   party.forEach((C, i) => { C.pos.set(start[0] + .5 + (i % 2 ? .3 : -.3) * (i ? 1 : 0), start[1] + .5 + i * .7); });
@@ -3159,6 +3162,8 @@ function dispose(W) { dropDead(W.dead); W.dead = null; W.figures?.forEach(dropFi
 // ---------- one scene for every map that is loaded; each map hangs under its own root, the active map at the origin ----------
 const MS = new THREE.Scene();
 const worlds = new Map(); let AC = { x: 0, y: 0 }, ringGen = 0;
+// the houses where a survivor group holds a prisoner (world town held, set by the view once the town is placed): door key -> { by, who }
+let heldDoors = new Map();
 const wkey = (x, y) => x + ',' + y;
 function adopt(W, gx, gy) { dressParty(W); W.gx = gx; W.gy = gy; W.root = new THREE.Group(); while (W.scene.children.length) W.root.add(W.scene.children[0]); MS.add(W.root); dressVenues(W); dressCompany(W); dressPieces(W); return W; }
 function activeVisual(W, on) { W.root.traverse((o) => { if (o.isLight) o.visible = on; }); for (const C of W.party) { C.m.visible = C.sh.visible = on; } }
@@ -3740,7 +3745,7 @@ function promptOutdoors() { const c = flapNear(.55); if (c) return showPrompt([[
   if (wayDownNear()) return showPrompt([['below', null, 'KeyE']]);
   if (talkTurn()) promptTalk(talkNear()); }
 function talkNear() { const W = world; if (!W || !W.lead) return null; const met = guestNear(W, W); const L = W.lead.pos; let best = null, bd = 1.3; const here = () => { try { return NM(W.where(Math.floor(L.x), Math.floor(L.y))) || null; } catch { return null; } };
-  for (const C of W.folk || []) { if (C.stall && C.shut) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = C.named ? { kind: 'guest', name: C.name, group: C.part, where: here() } : { kind: C.stall ? 'stall' : C.guard ? 'guard' : 'person', where: here() }; } }
+  for (const C of W.folk || []) { if (C.stall && C.shut) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = C.named ? { kind: 'guest', name: C.name, group: C.part, where: here() } : C.heldBy ? { kind: 'guard', group: `${C.heldBy}, at the door of the house where ${C.heldWho || 'a prisoner'} is held captive by ${C.heldBy}`, where: here() } : { kind: C.stall ? 'stall' : C.guard ? 'guard' : 'person', where: here() }; } }
   for (const [sx, sz] of W.stalls || []) { const shut = (W.folk || []).some((C) => C.stall && C.shut && Math.hypot(C.pos.x - sx, C.pos.y - sz) < 1.4);   // for the night: it says so
     const d = Math.hypot(sx - L.x, sz - L.y); if (d < bd) { bd = d; best = { kind: 'stall', where: here(), ...(shut && { shut }) }; } }
   for (const q of W.goodsAt || []) { const d = Math.max(0, Math.hypot(Math.max(0, Math.abs(q.x - L.x) - q.w / 2), Math.max(0, Math.abs(q.z - L.y) - q.d / 2))); if (d < bd) { bd = d; best = { kind: 'company', what: q.kind, where: here() }; } }   // the company's own cart, stall or field
@@ -3926,6 +3931,8 @@ const api = {
   /** Which doors lead into venues the story names: door key -> the building's words. */
   /** A dead city's walled compounds, in town cells: each survivor group's, for giving the world's buildings of its people a lot inside. */
   /** In a city drawn a map at a time: which map (gx, gy) each group's walls stand on, the same rule as the scene's, and the map's size in cells. */
+  /** The houses where a survivor group holds a prisoner: a guard of theirs stands at each door. Maps already drawn are drawn again. */
+  setHeld(list) { const next = new Map((list || []).map((h) => [h.key, { by: h.by, who: h.who }])); if (JSON.stringify([...next]) === JSON.stringify([...heldDoors])) return; heldDoors = next; let again = false; for (const W of new Set([world, ...worlds.values()])) if (W?.hold) { W.day = null; again = true; } if (again) scheduleRing(); },
   holdMaps() { if (!(opts.crews?.length) || !(+S.cpop)) return null; const T0 = townNow(), kx = T0.core % T0.W, ky = (T0.core / T0.W) | 0, near = []; for (let y = ky - 1; y <= ky + 1; y++) for (let x = kx - 1; x <= kx + 1; x++) if (x >= 0 && y >= 0 && x < T0.W && y < T0.H) near.push([x, y]);
     const CR = opts.crews.slice().sort((a, b) => b.size - a.size), tr = CR.findIndex((c) => c.temper === 'friendly' || c.temper === 'wary'); if (tr > 0) CR.unshift(CR.splice(tr, 1)[0]);
     const out = {}; CR.forEach((c, i) => { if (i === 0) { out[c.name] = [kx, ky, MW, MH]; return; } let h = 2166136261; for (const ch of c.name) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; const [x, y] = near[h % near.length]; out[c.name] = [x, y, MW, MH]; }); return out; },
