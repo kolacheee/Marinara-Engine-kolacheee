@@ -208,7 +208,10 @@ function bandGrid(game: GameWorld): BandGrid {
     const a = byId.get(link.from);
     const b = byId.get(link.to);
     if (!a || !b) continue;
-    for (const cell of lineCells(a.at, b.at)) if (cell.x < width && cell.y < height) road[cell.y * width + cell.x] = 1;
+    if (link.sea) for (const cell of link.sea) road[cell] = 1;
+    else
+      for (const cell of lineCells(a.at, b.at))
+        if (cell.x < width && cell.y < height) road[cell.y * width + cell.x] = 1;
   }
   // The start's own ground sets the floor: a party that starts in a fen or a desert meets that land at 1 to 4,
   // and only land harsher than its own climbs above it.

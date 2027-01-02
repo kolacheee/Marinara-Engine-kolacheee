@@ -164,6 +164,7 @@ const compiledSchema = z
             way: id,
             days: z.number().finite().min(0).max(100_000),
             path: z.array(z.number().int().min(0).max(16_000_000)).min(1).max(100_000).optional(),
+            sea: z.array(z.number().int().min(0).max(16_000_000)).min(1).max(100_000).optional(),
           })
           .strict(),
       )
@@ -369,7 +370,7 @@ const snapshotShape = z
         )
       )
         issue(`${label}: a river runs off the ground`);
-      if (world.links.some((link) => link.path?.some((cell) => cell >= cells)))
+      if (world.links.some((link) => (link.path ?? link.sea)?.some((cell) => cell >= cells)))
         issue(`${label}: a road runs off the ground`);
       if (world.resources?.some((resource) => resource.at.x >= world.width || resource.at.y >= world.height))
         issue(`${label}: a resource lies off the ground`);
