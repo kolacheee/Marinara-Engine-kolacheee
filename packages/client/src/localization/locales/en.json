@@ -8531,6 +8531,7 @@
   "game.overview.rent": "Rented for {{price}} a month, next on day {{day}}",
   "game.overview.rentUnpaid": "Rent is unpaid",
   "game.overview.seized": "Seized for unpaid land tax",
+  "game.overview.ships": "Ships",
   "game.overview.store": "Stash: {{used}} of {{capacity}}",
   "game.overview.tax": "land tax {{tax}} a month, next on day {{day}}",
   "game.overview.title": "The company",
