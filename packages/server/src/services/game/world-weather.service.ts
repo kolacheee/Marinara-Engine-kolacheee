@@ -6,6 +6,8 @@
 // south's summer, the tropics' wet season), and a weather the Game Master asks for is fitted to the place.
 // ──────────────────────────────────────────────
 import {
+  shipAiOf,
+  toldOutInSpace,
   gameStoryFromMetadata,
   readStoryLedger,
   storySeasonAt,
@@ -160,6 +162,9 @@ async function climateHere(
  *  recheck 2027-01-02: a spacewalk by a wreck at "Buoy Line, Third Marker" read the planet's sky, and its flare hurt no one). */
 const OUTSIDE =
   /\b(?:space ?walk(?:s|ing|ed)?|eva|tethered|mag-?boots?|outside the (?:ship|hull|airlock)|out on the hull|on the (?:outer )?hull|in orbit|beside the wreck|adrift)\b/i;
+
+/** Whether a reply tells the party outside a ship or station, in space's weather. */
+export const gameToldOutside = (text: string | undefined): boolean => !!text && (OUTSIDE.test(text) || toldOutInSpace(text));
 
 /** Words that put the party out in space, off the planet it is near. */
 const OFF_WORLD =
@@ -391,7 +396,7 @@ export async function gameWeatherAhead(
   const way = trip
     ? ` The way there from here takes ${worldTripDays(world.kit, trip.days)}${trip.days >= 0.75 ? `: when a reply tells the whole trip, its [world: days="${Math.max(1, Math.round(trip.days))}"] and its words say so` : ""}.`
     : "";
-  return `Weather at ${named.name}, for when the party gets there: ${there.type.replace(/_/gu, " ")}, ${Math.round(there.temperature)} °C. ${there.note}${way}`;
+  return `Weather at ${named.name}, for when the party gets there: ${there.type.replace(/_/gu, " ")}, ${Math.round(there.temperature)} °C. ${there.note}${way}${gameStormWarning(meta, there)}`;
 }
 
 /** The weather a fight starts in and where the story has the party: what the Game Master holds the place at,
@@ -411,4 +416,81 @@ export async function gameFightWeather(
     ? held
     : (meta.gameWeather ?? (await states.getLatestCommitted(chatId))?.weather ?? undefined);
   return { weather, ...(place ? { place } : {}) };
+}
+
+// ── Radiation dose (owner, 2027-01-02): exposure adds up and makes the party sick later; my numbers ──
+
+/** The party's radiation dose as stored (meta gameRadiation): `dose` points, as of game day `day`. */
+export interface GameRadiationDose {
+  dose: number;
+  day: number;
+}
+/** What each exposure adds: a reply told out in a flare or a radiation belt. */
+const DOSE_OF: Partial<Record<string, number>> = { radiation: 2, solar_flare: 3 };
+/** The dose fades by this much a game day. */
+const DOSE_FADE_PER_DAY = 1;
+
+/** The dose now, faded since it was stored. */
+export function gameRadiationNow(meta: Record<string, unknown>): number {
+  const stored = meta.gameRadiation as GameRadiationDose | undefined;
+  if (!stored || typeof stored.dose !== "number") return 0;
+  const day = (meta.gameTime as GameTime | undefined)?.day ?? stored.day;
+  return Math.max(0, Math.round((stored.dose - Math.max(0, day - stored.day) * DOSE_FADE_PER_DAY) * 10) / 10);
+}
+
+/** How sick a dose makes the party: 0 none, 1 mild, 2 sick, 3 severe. */
+export function gameRadiationStage(dose: number): 0 | 1 | 2 | 3 {
+  return dose >= 10 ? 3 : dose >= 6 ? 2 : dose >= 3 ? 1 : 0;
+}
+
+const STAGE_LINE = [
+  "",
+  "The party has a mild radiation dose: some nausea and tiredness over the next day or so. It fades by itself.",
+  "The party has radiation sickness: vomiting, weakness and headaches, and physical efforts come harder until it fades over some days. A medic or anti-radiation drugs ease it.",
+  "The party has severe radiation sickness: hair loss, bleeding gums, fever and collapse. They need medical care soon, or they get worse.",
+] as const;
+
+/** One line for the Game Master on the party's dose, or "" when there is nothing to tell. */
+export function gameRadiationLine(meta: Record<string, unknown>): string {
+  const dose = gameRadiationNow(meta);
+  const stage = gameRadiationStage(dose);
+  return stage ? `${STAGE_LINE[stage]} (Radiation dose ${dose}; each further exposure outside in a flare or radiation adds to it.)` : "";
+}
+
+/** The dose after a reply that had the party out in this weather, or null when it added nothing. */
+export function gameRadiationAfter(
+  meta: Record<string, unknown>,
+  weatherType: string | undefined,
+  exposed: boolean,
+): GameRadiationDose | null {
+  const add = exposed && weatherType ? DOSE_OF[weatherType] : undefined;
+  if (!add) return null;
+  const day = (meta.gameTime as GameTime | undefined)?.day ?? 1;
+  return { dose: Math.min(20, gameRadiationNow(meta) + add), day };
+}
+
+/** Weather worth a warning before the party reaches it: every space storm, and an alien sky's biting rain or snow. */
+function warnsOf(weather: Pick<GameWeatherState, "type" | "climate">): boolean {
+  if (weather.type === "clear") return false;
+  if (weather.climate?.zone === "space") return true;
+  return !!weather.climate?.exotic && ["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(weather.type);
+}
+
+/** The line that has the party warned of a storm ahead before they reach it (owner 2027-01-02: from the ship's AI when
+ *  there is one), or "" when the weather there is nothing to warn of. */
+export function gameStormWarning(meta: Record<string, unknown>, there: Pick<GameWeatherState, "type" | "climate">): string {
+  if (!warnsOf(there)) return "";
+  const ai = shipAiOf(meta);
+  const storm = there.type.replace(/_/gu, " ");
+  return ai
+    ? ` Before the party gets there, the ship's AI (${ai}) warns them of the ${storm} ahead and what it will do to the ship and to anyone outside: let it speak up in its own voice.`
+    : ` Before the party gets there, their sensors or instruments show the ${storm} ahead: tell the warning before they arrive.`;
+}
+
+/** A line for the Game Master while a storm is where the party is and they have a ship's AI: it reports the storm. */
+export function gameShipAiOnStorm(meta: Record<string, unknown>, here: Pick<GameWeatherState, "type" | "climate">): string {
+  const ai = here.climate?.zone === "space" && here.type !== "clear" ? shipAiOf(meta) : null;
+  return ai
+    ? ` The ship's AI (${ai}) keeps watch on the ${here.type.replace(/_/gu, " ")}: when it first comes up, or the party means to go outside in it, let the AI say what it is doing to the ship and warn them in its own voice.`
+    : "";
 }
