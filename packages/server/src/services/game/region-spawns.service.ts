@@ -34,6 +34,8 @@ import {
   worldRulesetFoeNames,
   worldWalkEncounter,
   worldWalkMeet,
+  worldWithCalm,
+  gameDungeonSitesFromMetadata,
   worldCyaCreatures,
   worldWildCreatures,
   worldWalkSchema,
@@ -94,7 +96,7 @@ export function regionSpawnGame(
     return progression && !progression.fallen ? [progression.level] : [];
   });
   return {
-    game: worldWithStoryBands(game, replies),
+    game: worldWithCalm(worldWithStoryBands(game, replies), gameDungeonSitesFromMetadata(chatMeta)),
     setting,
     difficulty: normalizeGameDifficulty(setup?.difficulty),
     partyLevels,
@@ -355,7 +357,7 @@ export async function rulesetSpawnGame(
   if (!creatures.length && !told) return null;
   const setup = chatMeta.gameSetupConfig as Record<string, unknown> | undefined;
   return {
-    game: worldWithStoryBands(game, replies),
+    game: worldWithCalm(worldWithStoryBands(game, replies), gameDungeonSitesFromMetadata(chatMeta)),
     definition: bestiary.definition,
     creatures,
     difficulty: normalizeGameDifficulty(setup?.difficulty),

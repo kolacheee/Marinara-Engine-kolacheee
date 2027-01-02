@@ -32,6 +32,8 @@ import {
   worldSettlementBands,
   worldStoryBands,
   worldWithStoryBands,
+  worldWithCalm,
+  worldRoamMeet,
   type GameWorld,
   type MarinaraFoeBrief,
 } from "../../../packages/shared/src/index.js";
@@ -133,6 +135,21 @@ for (const kit of WORLD_STARTER_KITS) {
     assert.ok(worldCellHabitats(game, one.at).length >= 1);
   }
   assert.ok(met > 0, `${kit.id}: some walks meet foes`);
+  // A site whose heart the party cleared calms the land round it: the same walks meet foes less often.
+  const calm = worldWithCalm(game, Object.fromEntries(towns.map((town) => [town.id, { leaderDead: true as const }])));
+  let calmMet = 0;
+  for (let i = 0; i < 48; i++) {
+    const from = towns[i % towns.length]!;
+    const to = towns[(i + 1 + Math.floor(i / towns.length)) % towns.length]!;
+    if (from.id !== to.id && worldWalkEncounter({ game: calm, walk: { id: `walk-${i}`, from: from.id, to: to.id }, setting, partySize: 4 })) calmMet++;
+  }
+  assert.ok(calmMet <= met, `${kit.id}: cleared sites never make the roads worse (${calmMet} of ${met})`);
+  const lair = game.world.places.find((place) => place.rank === undefined) ?? towns.at(-1)!;
+  const round = [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, -2]].map(([dx, dy]) => Math.max(0, Math.min(game.world.height - 1, lair.at.y + dy!)) * game.world.width + Math.max(0, Math.min(game.world.width - 1, lair.at.x + dx!)));
+  const meets = (world: typeof game) => Array.from({ length: 200 }, (_, i) => worldRoamMeet({ game: world, roamId: `r${i}`, cells: round })).filter(Boolean).length;
+  const calmed = worldWithCalm(game, { [lair.id]: { displaced: true as const } });
+  assert.ok(meets(calmed) < meets(game) || meets(game) === 0, `${kit.id}: the land round a cleared site is calmer (${meets(calmed)} of ${meets(game)})`);
+  assert.equal(worldWithCalm(game, { [towns[0]!.id]: {} }), game, "a site not cleared changes nothing");
 }
 
 // The land's foes keep their levels in the fight.

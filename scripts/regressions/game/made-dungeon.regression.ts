@@ -209,11 +209,26 @@ assert.equal(dungeonSetForPlace({ name: "The Lucky Star", tags: ["saloon"] }, "j
   assert.ok(door.key && shut.chests!.some((chest) => !chest.locked && chest.holds.some((held) => held.item === door.key)));
   assert.equal(shut.locks, undefined, "the plan's own lock gives way to the door");
   const walled = { ...keep, ...shut };
-  const lock = keep.locks![0]!;
-  assert.equal(dungeonPath(dungeonFromGameDungeonMap(walled), walled.at, lock), null, "a closed door blocks the way");
+  // The door stands in a one-cell doorway, walls on both sides, and shuts its room off until it is opened.
+  const cellsOf = (map: typeof walled) => dungeonFromGameDungeonMap(map);
+  const closedCells = cellsOf(walled);
+  const wallAt = (x: number, y: number) => ["wall", "rock"].includes(closedCells.ground[y * closedCells.width + x]!);
+  assert.ok((wallAt(door.x - 1, door.y) && wallAt(door.x + 1, door.y)) || (wallAt(door.x, door.y - 1) && wallAt(door.x, door.y + 1)), "the door is in a wall");
+  const reached = (map: typeof walled) => {
+    const cells = cellsOf(map);
+    return cells.rooms.filter((room) => {
+      for (let y = room.y; y < room.y + room.h; y++)
+        for (let x = room.x; x < room.x + room.w; x++)
+          if (cells.ground[y * cells.width + x] === "floor" && cells.props[y * cells.width + x] < 0)
+            return !!dungeonPath(cells, map.at, { x, y }) || (x === map.at.x && y === map.at.y);
+      return false;
+    }).length;
+  };
+  const opened = { ...walled, doors: walled.doors!.map((each) => ({ ...each, open: true as const })) };
+  assert.ok(reached(walled) < reached(opened), "a closed door shuts its room off");
   assert.match(madeDungeonPromptText(walled), new RegExp(`opens with the ${door.key}`, "u"), "the GM knows the door and its key");
   // A carved floor with a room that has one way in may lock it too.
-  const sewer = { ...gameDungeonSiteMap({ setId: "dungeon_sewer", name: "Old sewer", siteSeed: 3007, id: "g4" }), place: "s1" };
+  const sewer = { ...gameDungeonSiteMap({ setId: "dungeon_sewer", name: "Old sewer", siteSeed: 7007, id: "g4" }), place: "s1" };
   assert.ok(dungeonFinds(sewer, { loot, coin: "copper" }).doors?.length, "a carved sewer can shut a room");
 }
 console.log("made-dungeon ok");

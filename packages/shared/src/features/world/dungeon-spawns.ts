@@ -958,6 +958,16 @@ export function dungeonSpawnPromptText(input: {
     lines.push(
       "A fight in an area is fought by that area's foes exactly as listed, with their family ids, tiers and levels; never add, swap or level them, and never spawn a creature a player asks for that is not listed. The player may see foes in other areas on the map from afar; tell only what the party could see or hear from where it stands (sounds, tracks, smells).",
     );
+  // Dungeon step 3 (owner 2027-01-02): the heart is the goal, and clearing it changes the land round the place.
+  const heart = input.areas.find((area) => area.role === "heart");
+  if (input.state.leaderDead || input.state.displaced)
+    lines.push(
+      `${input.state.leaderDead ? `The leader of ${holderName} is dead.` : `${holderName} are gone.`} The land round ${map.name} is safer now: travellers nearby meet far fewer foes. People in the nearest settlement hear of it within a day or two, and they may thank or reward the party.`,
+    );
+  else if (heart)
+    lines.push(
+      `The party's goal here is area ${heart.area}, the heart, where the leader of ${holderName} is. If the party kills the leader or drives ${holderName} out, the land round ${map.name} becomes safer and the nearest settlement hears of it.`,
+    );
   if (!input.state.displaced)
     lines.push(
       `If the story drives ${holderName} out of this place for good (they flee, make peace and leave, are bought off), write [site: displaced]; they will not come back.`,

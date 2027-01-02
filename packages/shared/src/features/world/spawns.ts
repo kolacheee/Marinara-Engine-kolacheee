@@ -281,7 +281,32 @@ export function worldRegionBand(game: WorldBandGame, at: WorldCell, difficulty?:
 
 /** A world with the bands the story has set (the Game Master's `[danger:]` tags in the replies so far), by
  *  settlement id. Every band reader takes one; a plain world reads the creator's and the map's bands only. */
-export type WorldBandGame = GameWorld & { storyBands?: ReadonlyMap<string, WorldLevelBand> };
+export type WorldBandGame = GameWorld & {
+  storyBands?: ReadonlyMap<string, WorldLevelBand>;
+  /** Where the party cleared a site's heart or drove its holders out (dungeon step 3, owner 2027-01-02): the land round
+   *  each is calmer. */
+  calm?: readonly WorldCell[];
+};
+
+/** How far from a cleared site the land is calmer, in cells. */
+export const WORLD_CALM_REACH = 4;
+/** The chance of meeting the land's foes near a cleared site, as a share of the usual chance. */
+export const WORLD_CALM_ODDS = 0.35;
+const calmAt = (game: WorldBandGame, cell: WorldCell) =>
+  game.calm?.some((one) => Math.hypot(one.x - cell.x, one.y - cell.y) <= WORLD_CALM_REACH) ? WORLD_CALM_ODDS : 1;
+
+/** A world with the land calmed round every site whose heart the party cleared or whose holders it drove out. */
+export function worldWithCalm(
+  game: WorldBandGame,
+  sites: Readonly<Record<string, { leaderDead?: true; displaced?: true }>>,
+): WorldBandGame {
+  const byId = new Map(game.world.places.map((place) => [place.id, place]));
+  const calm = Object.entries(sites).flatMap(([key, state]) => {
+    const place = (state.leaderDead || state.displaced) && byId.get(key);
+    return place ? [{ x: place.at.x, y: place.at.y }] : [];
+  });
+  return calm.length ? { ...game, calm } : game;
+}
 
 /** A Game Master's `[danger:]` tag: a settlement's land set to a band, or put back to the creator's and map's. */
 export interface WorldDangerTag {
@@ -612,7 +637,7 @@ export function worldWalkMeet(input: {
     const home = grid.settlements[grid.nearest[index]!];
     if (WATER_LOOKS.has(look) || (home && Math.hypot(home.at.x - cell.x, home.at.y - cell.y) <= 1)) return 0;
     const danger = 1 + Math.max(0, LOOK_HARSHNESS[look] ?? 0) * 0.25;
-    return Math.min(0.9, perCell * WORLD_ENCOUNTER_PER_DAY * danger * more);
+    return Math.min(0.9, perCell * WORLD_ENCOUNTER_PER_DAY * danger * more * calmAt(game, cell));
   });
   const quiet = weights.reduce((left, p) => left * (1 - p), 1);
   if (random() >= Math.min(WORLD_ENCOUNTER_CAP, 1 - quiet)) return null;
@@ -677,7 +702,7 @@ export function worldRoamMeet(input: {
     )
       continue;
     const danger = 1 + Math.max(0, LOOK_HARSHNESS[look] ?? 0) * 0.25;
-    if (random() >= Math.min(0.9, perCell * WORLD_ENCOUNTER_PER_DAY * danger * more)) continue;
+    if (random() >= Math.min(0.9, perCell * WORLD_ENCOUNTER_PER_DAY * danger * more * calmAt(game, at))) continue;
     return { step, at };
   }
   return null;

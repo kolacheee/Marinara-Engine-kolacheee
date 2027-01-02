@@ -141,6 +141,7 @@ assert.ok(missing / (sites + missing) < 0.05, `${missing} of ${sites + missing} 
   assert.match(text, /never spawn a creature a player asks for/u);
   assert.match(text, /far beyond the party/u);
   assert.ok(text.includes(`[${site.holder}]`), "the holder's family id is given");
+  if (areas.some((area) => area.role === "heart")) assert.match(text, /goal here is area \d+, the heart/u, "the heart is the goal");
 }
 
 // A map made by hand has no rosters: its author writes who is there.
@@ -221,6 +222,11 @@ assert.ok(missing / (sites + missing) < 0.05, `${missing} of ${sites + missing} 
   assert.match(
     dungeonSpawnPromptText({ map, site: gang, areas, state: won, setting: "the_1920s", today: 5 }),
     /gone for good/u,
+  );
+  assert.match(
+    dungeonSpawnPromptText({ map, site: gang, areas, state: won, setting: "the_1920s", today: 5 }),
+    /safer now/u,
+    "a cleared site's land is calmer, and the GM is told",
   );
 
   const den = dungeonSiteFor({

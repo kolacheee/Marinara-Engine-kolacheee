@@ -79,24 +79,45 @@ export function dungeonFinds(
   const roomAt = (x: number, y: number) => cells.rooms.findIndex((r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h);
   // Step 2 (owner 2027-01-02): a locked door that shuts off a wing, its key in a container elsewhere on the floor, or
   // picked or forced. A planned building's own locks become such doors; a carved floor locks a room with one way in.
-  const spots: Array<{ x: number; y: number; room: number; keyRoom?: number }> = (map.locks ?? []).map((lock) => ({ x: lock.x, y: lock.y, room: lock.room, keyRoom: lock.key }));
+  // (water in a sewer's channel can be waded, so it is a way through, not a wall)
+  const wall = (x: number, y: number) =>
+    x < 0 || y < 0 || x >= W || y >= cells.height || (cells.ground[y * W + x] !== "floor" && cells.ground[y * W + x] !== "liquid");
+  // A room's one way in, when it has exactly one and that is a real doorway: a floor cell outside every room with wall on
+  // both sides, so a door there stands in the wall (turned with it) and shuts the room off. Owner 2027-01-02: a door in
+  // open floor faced the camera and blocked nothing.
+  const doorwayOf = (room: number): number | null => {
+    const r = cells.rooms[room];
+    if (!r) return null;
+    const inside = (x: number, y: number) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
+    const ways = new Set<number>();
+    for (let y = r.y - 1; y <= r.y + r.h; y++) for (let x = r.x - 1; x <= r.x + r.w; x++) {
+      if (inside(x, y) || wall(x, y)) continue;   // a room's own cells, and walls, are no way in
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => inside(x + dx!, y + dy!))) ways.add(y * W + x);
+    }
+    if (ways.size !== 1) return null;
+    const cell = [...ways][0]!;
+    const cx = cell % W, cy = Math.floor(cell / W);
+    if (cells.props[cell] !== -1 && !map.locks?.some((lock) => lock.x === cx && lock.y === cy)) return null;
+    if (roomAt(cx, cy) >= 0 || cells.ground[cell] !== "floor") return null;
+    return (wall(cx - 1, cy) && wall(cx + 1, cy) && !wall(cx, cy - 1) && !wall(cx, cy + 1)) ||
+      (wall(cx, cy - 1) && wall(cx, cy + 1) && !wall(cx - 1, cy) && !wall(cx + 1, cy))
+      ? cell
+      : null;
+  };
+  // A planned building's own locks become doors where the locked room has such a doorway; any other planned lock is
+  // left as the plan made it.
+  const spots: Array<{ x: number; y: number; room: number; keyRoom?: number; lock?: number }> = [];
+  (map.locks ?? []).forEach((lock, i) => {
+    const cell = doorwayOf(lock.room);
+    if (cell !== null) spots.push({ x: cell % W, y: Math.floor(cell / W), room: lock.room, keyRoom: lock.key, lock: i });
+  });
   if (!spots.length && !map.site && cells.rooms.length >= 4) {
     const shut: typeof spots = [];
     cells.rooms.forEach((r, room) => {
       const inside = (x: number, y: number) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
       if (r.w * r.h < 6 || inside(map.entrance.x, map.entrance.y) || (map.down && inside(map.down.x, map.down.y))) return;
-      const ways = new Set<number>();
-      for (let y = r.y - 1; y <= r.y + r.h; y++) for (let x = r.x - 1; x <= r.x + r.w; x++) {
-        if (inside(x, y) || x < 0 || y < 0 || x >= W || y >= cells.height || cells.ground[y * W + x] !== "floor") continue;
-        if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => inside(x + dx!, y + dy!))) ways.add(y * W + x);
-      }
-      if (ways.size !== 1) return;
-      const cell = [...ways][0]!;
-      const cx = cell % W, cy = Math.floor(cell / W);
-      const wall = (x: number, y: number) => x < 0 || y < 0 || x >= W || y >= cells.height || cells.ground[y * W + x] !== "floor";
-      // A doorway: outside every room, with wall on both sides, so the door stands in a gap and not in a hall.
-      if (cells.props[cell] !== -1 || roomAt(cx, cy) >= 0 || !((wall(cx - 1, cy) && wall(cx + 1, cy)) || (wall(cx, cy - 1) && wall(cx, cy + 1)))) return;
-      shut.push({ x: cell % W, y: Math.floor(cell / W), room });
+      const cell = doorwayOf(room);
+      if (cell !== null) shut.push({ x: cell % W, y: Math.floor(cell / W), room });
     });
     const many = 1 + (depth > 0 && random() < 0.5 ? 1 : 0);
     while (shut.length && spots.length < many) spots.push(shut.splice(Math.floor(random() * shut.length), 1)[0]!);
@@ -115,8 +136,11 @@ export function dungeonFinds(
       dc: WORLD_MAP_DC + depth,
     };
   });
-  const props = spots.length && map.locks?.length ? map.props.split("") : null;
-  if (props) for (const spot of spots) props[spot.y * W + spot.x] = "-";   // the planned lock's own bars give way to the door
+  // A planned lock that became a door: its bars give way to the door, and the plan no longer opens it by itself.
+  const turned = spots.filter((spot) => spot.lock !== undefined);
+  const props = turned.length ? map.props.split("") : null;
+  if (props) for (const spot of turned) { const lock = map.locks![spot.lock!]!; props[lock.y * W + lock.x] = "-"; }
+  const locksLeft = turned.length ? map.locks!.filter((_, i) => !turned.some((spot) => spot.lock === i)) : undefined;
   const found: Array<{ x: number; y: number; kind: FindKind; word: string; h: number }> = [];
   for (let y = 0; y < cells.height; y++)
     for (let x = 0; x < W; x++) {
@@ -194,6 +218,6 @@ export function dungeonFinds(
   return {
     ...(things.chests?.length ? { chests: things.chests } : {}),
     ...(things.doors?.length ? { doors: things.doors } : {}),
-    ...(props ? { props: props.join(""), locks: undefined } : {}),
+    ...(props ? { props: props.join(""), locks: locksLeft?.length ? locksLeft : undefined } : {}),
   };
 }
