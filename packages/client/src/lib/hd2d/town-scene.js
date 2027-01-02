@@ -1964,6 +1964,17 @@ function* raiseWorld(spec, day, season, arriveAt) {
           cube('iron', mx - .03, g0, mz - .03, mx + .03, g0 + 1.9, mz + .03, 8, 8, ''); for (const hy of [.75, 1.2, 1.65]) cube('iron', hz ? x : mx - .008, g0 + hy, hz ? mz - .008 : y, hz ? x + 1 : mx + .008, g0 + hy + .016, hz ? mz + .008 : y + 1, 8, 8, '');
           const coil = new THREE.TorusGeometry(.16, .018, 4, 10); coil.rotateY(hz ? 0 : Math.PI / 2); for (let a = .15; a < 1; a += .28) geo('iron', coil.clone(), new THREE.Matrix4().makeTranslation(hz ? x + a : mx, g0 + 1.9, hz ? mz : y + a));
           solids.push([x0, z0, x1, z1]); } } } }
+  // each group keeps a burn barrel going inside its walls, two in the long winter, where its people come to warm their hands
+  if (HOLD) for (const c of HOLD.comps) { const rb = rngOf(seed * 313 + c.cx * 7 + c.cy), put = [], want = opts.mood === 'frozen' ? 2 : 1;
+    for (let k = 0; k < 60 && put.length < want; k++) { const x = c.cx + Math.round((rb() - .5) * 2 * (c.r - 1)), y = c.cy + Math.round((rb() - .5) * 2 * (c.r - 1)), px = x + .5, pz = y + .5;
+      if (!inG(x, y) || !['street', 'main', 'road', 'lane', 'square', 'yard', 'yardC', 'out'].includes(at(x, y)) || nearDoor(px, pz, 1.2) || solids.some((b) => px + .5 > b[0] && px - .5 < b[2] && pz + .5 > b[1] && pz - .5 < b[3]) || stallSpots.some(([sx, sz]) => Math.hypot(sx - px, sz - pz) < 2) || put.some(([a, b]) => Math.hypot(a - px, b - pz) < 3) || Math.hypot(px - ((P.mx ?? -9) + 1.5), pz - ((P.my ?? -9) + 1.5)) < 2.5) continue;
+      put.push([px, pz]); const g0 = hAt(px, pz);
+      geo('roof_terra', new THREE.CylinderGeometry(.24, .22, .7, 12, 1, true), new THREE.Matrix4().makeTranslation(px, g0 + .35, pz));
+      for (const hy of [.2, .5]) geo('iron', new THREE.TorusGeometry(.235, .02, 4, 14).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(px, g0 + hy, pz));
+      geo('lamp', new THREE.CylinderGeometry(.2, .2, .04, 10), new THREE.Matrix4().makeTranslation(px, g0 + .64, pz));
+      for (let f = 0; f < 3; f++) geo('lamp', new THREE.ConeGeometry(.07 - f * .012, .22 + f * .05, 5), new THREE.Matrix4().makeTranslation(px + (f - 1) * .07, g0 + .76 + f * .03, pz + (f % 2 ? .05 : -.04)));
+      solids.push([px - .26, pz - .26, px + .26, pz + .26]);
+      if (!day || opts.mood === 'frozen') addLight(px, 1, pz, day ? 1.2 : 2.4, 5, 0xff8a3a, 1); } }
   { const G = P.gates.find((G) => G.dir === 's'); if (G && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.8))) && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.2)))) place('cart', G.u + 5.2, G.line + 3.8, .3, 1); }   // parked on the verge outside the gate, never across a lane of the road
   yield;
   // ---------- the chronicle outside the walls (fork): a refugee camp by a gate, the burial ground of the latest plague ----------
@@ -2624,9 +2635,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
     for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') stand([Math.floor(sx - 1.05), Math.floor(sz + .15)], sx - 1.05, sz + .15, 'stall');
     for (const G of P.gates) for (const u of [G.u - .35, G.u + 3.35]) { if (G.dir !== 's' && G.dir !== 'n') continue; const z = G.dir === 's' ? G.line - .7 : G.line + 1.7; stand([Math.floor(u), Math.floor(z)], u, z, 'guard'); } }
   party.forEach((C, i) => { C.pos.set(start[0] + .5 + (i % 2 ? .3 : -.3) * (i ? 1 : 0), start[1] + .5 + i * .7); });
-  // the walking dead out in the open streets, never within the walls (zombie towns, the owner 2027-01-02)
+  // the walking dead out in the open streets, never within the walls (zombie towns only, the owner 2027-01-02)
   const dead3d = new THREE.Group(); scene.add(dead3d);
-  const dead = HOLD && !ED ? raiseDead({ dead3d }, { seed, count: 6 + 3 * (P.rank | 0), inside: HOLD.inside, start, rng: rngOf(seed * 577 + 9),
+  const dead = HOLD && !ED && !opts.mood ? raiseDead({ dead3d }, { seed, count: 6 + 3 * (P.rank | 0), inside: HOLD.inside, start, rng: rngOf(seed * 577 + 9),
     open: { w: MW, h: MH, at: (x, y) => WALKK.has(at(x, y)) && !hits(x + .5, y + .5, .3) } }) : [];
   const where = (x, y) => { const k = at(x, y); if (zoneName.get(I(x, y))) return zoneName.get(I(x, y)); if (k === 'square') { const own = P.nav?.squareAt?.(x, y); if (own) return own; } if (P.park && P.park(x, y)) return 'Park';
     const d = P.district(x, y), SN = { poor: 'Tanner Row', craft: 'Smiths’ Street', ware: 'Warehouse Lane', cottage: P.basis === 'fishing' ? 'Shore Lane' : 'Back Lane', miner: 'Miners’ Row', rich: 'Bell Street', common: 'Bell Street' };
