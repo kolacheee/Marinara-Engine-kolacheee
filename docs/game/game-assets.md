@@ -11,6 +11,7 @@ Game mode uses the library automatically. It picks music, ambient sound and back
 | **Sound effects** (SFX) | Short sounds for menus, combat and exploration. |
 | **Sprites** | Character and object art shown on screen. |
 | **Backgrounds** | Scene images shown behind the story. |
+| **Songs** | Your own songs, which musicians in the 3D Overworld play on their instruments. MIDI files work best. |
 
 ## The starter set
 
@@ -50,7 +51,7 @@ Marinara checks every upload against the rules in [File types and sizes](#file-t
 ### Upload from the Asset browser
 
 1. Open the **Asset browser**.
-2. Open one of the five category folders, or a subfolder in it.
+2. Open one of the six category folders, or a subfolder in it.
 3. Click **Upload** and pick files, or drag files onto the file area.
 
 You must be inside a category folder. If you drop files at the top level, the app asks you to open one first.
@@ -62,6 +63,8 @@ You must be inside a category folder. If you drop files at the top level, the ap
 3. Set the destination in **Folder**, or keep the default.
 4. Click **Choose files** and select your files.
 5. Click **Upload to server**.
+
+**Type** has no option for songs. Upload those [in the Asset browser](#add-songs-for-musicians-to-play).
 
 If it did not work, the error message lists the accepted file types for that category. For music, check the folder path (see [The music folder rule](#the-music-folder-rule)).
 
@@ -80,10 +83,11 @@ Default **Folder** values:
 | Category | Accepted file types |
 | --- | --- |
 | Music, Ambient, Sound effects | MP3, OGG, WAV, FLAC, M4A, AAC, WebM |
+| Songs | MIDI (`.mid`, `.midi`), MP3, OGG, WAV, FLAC, M4A, AAC, WebM |
 | Sprites | PNG, JPG, JPEG, GIF, WebP, AVIF, SVG |
 | Backgrounds | PNG, JPG, JPEG, GIF, WebP, AVIF |
 
-Audio and image files can be up to 50 MB each. Text files can be up to 10 MB.
+Audio, MIDI and image files can be up to 50 MB each. Text files can be up to 10 MB.
 
 ### The music folder rule
 
@@ -93,11 +97,36 @@ Every music track must be in a three-level path `state/genre/intensity`, for exa
 - Genre: `fantasy`, `horror`, `romance`, `mystery`, `scifi`, `modern`, `slice_of_life`, `adventure`, `drama`, or `custom`.
 - Intensity: `calm`, `tense`, `intense`.
 
-Ambient, sound effect, sprite and background folders have no such rule. Name their subfolders freely.
+Ambient, sound effect, song, sprite and background folders have no such rule. Name their subfolders freely.
 
 ### A setting's family
 
 A game's setting belongs to a family: `fantasy`, `scifi`, `modern`, `wuxia`, `jazz_age` or `wasteland`. The family comes from the setting kit the game was made with. A game made without one takes the family its **Genre** or **Setting** names, such as "High fantasy" or "Cyberpunk city". A folder named for a family, and the bundled backgrounds that belong to one (the city skyline is `modern`), is used only by games of that family, so a fantasy game is never shown a modern skyline. Everything else is shared. A genre that names two families, such as "Urban fantasy", or none uses every folder.
+
+## Add songs for musicians to play
+
+Musicians play in the streets, taverns and theaters of towns in the 3D Overworld, the map you walk around in Game mode. Add your own songs and they play them on their instruments, such as a lute in a medieval town or an electric guitar in a modern one. They do not play the original recording. To play a recording unchanged as background music, upload it to **Music** instead.
+
+Use a MIDI file (`.mid` or `.midi`) if you can. A MIDI file stores the notes of a song, so Marinara reads them directly. For MP3, WAV and other recordings, Marinara has to detect the notes:
+
+| File | Result |
+| --- | --- |
+| MIDI file | Best. The notes come straight from the file. |
+| Recording of a single melody, such as whistling or one instrument | Good. |
+| Recording of a full song with vocals and many instruments | Rough. Some notes are missing or wrong. |
+
+Marinara uses the first five minutes of a song.
+
+1. Open the **Asset browser** and open the `songs` folder.
+2. Click **Upload** and pick your files.
+3. Click a song to open its settings.
+4. Under **Preview on instruments**, pick a setting and click **Play preview**. Each preview picks instruments from that setting at random.
+5. Under **Settings** and **Places**, choose where musicians play the song. A new song plays everywhere.
+6. Click **Save song**.
+
+Musicians alternate your songs with their own tunes, and the selection changes each game day. To keep a song without using it in games, clear **Play this song in the game**.
+
+If you see "No clear melody was found in this file", use a MIDI file or a recording of a single melody.
 
 ## Organize your assets
 
@@ -117,7 +146,7 @@ Right-click a file or folder on a computer, or use its "..." menu, to see its ac
 
 **New** in the toolbar creates **New folder**, **New text file** or **New Markdown file** in the current folder. To act on many files, tick their checkboxes. A bar shows how many are selected, with **Select all**, **Move**, **Copy** and **Delete**. Large folders load in parts. Click **Load more** to see the next part.
 
-Each folder can hold a short note. Click the description text, or the **Add description…** hint, to write one. The five category folders have fixed descriptions.
+Each folder can hold a short note. Click the description text, or the **Add description…** hint, to write one. The six category folders have fixed descriptions.
 
 ### Rescan after outside changes
 

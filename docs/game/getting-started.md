@@ -19,7 +19,7 @@ You do not have to use every mechanic. You can skip combat and dice and play for
 - [Playing with a Ruleset](rulesets.md): getting, choosing and building a ruleset, its checks and its sheet.
 - [Game Mode: Fights on a Ruleset](fighting-on-a-ruleset.md): battles that a ruleset resolves by its own rules.
 - [Game Mode: HUD Widgets](hud-widgets.md): the on-screen status widgets.
-- [Game assets](game-assets.md): the music, sound, sprite and background library.
+- [Game assets](game-assets.md): the music, sound, sprite and background library, and how to add your own songs.
 - [Storyboard Agent Guide](storyboard.md): Storyboards for Game mode and Roleplay.
 - [Roleplay Mode: Getting Started](../roleplay/getting-started.md): Author's notes work the same way here.
 
