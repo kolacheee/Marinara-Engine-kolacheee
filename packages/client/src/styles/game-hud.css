@@ -1744,3 +1744,12 @@ button.gm-die.is-on {
 .hd2d-build-paint .hd2d-build-paintrow {
   padding-right: 8rem;
 }
+.hd2d-build-chdot {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.3rem;
+  border: 1px solid var(--gm-line-soft);
+  border-radius: 50%;
+  vertical-align: -0.05rem;
+}

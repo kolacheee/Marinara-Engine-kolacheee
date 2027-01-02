@@ -172,6 +172,7 @@ import {
   worldCaravans,
   worldCrewBandLine,
   worldCrewDistrictOf,
+  worldToldPersonNamed,
   worldCrewBands,
   worldDearthLine,
   worldDearthTimes,
@@ -3062,12 +3063,23 @@ export function createOverworld(db: DB) {
                 crews: found.present.crews
                   .filter((crew) => crew.placeId === id && crewHere(crew.id))
                   .sort((a, b) => b.size - a.size)
-                  .map(({ name, temper, size, hold, leader, taken, told }) => ({
+                  .map(({ name, temper, size, hold, leader, members, taken, told }) => ({
                     name,
                     temper,
                     size,
                     hold,
                     leader,
+                    ...(members?.length ? { members: members.slice(0, 2) } : {}),
+                    // the role the lore hints at for each named person ("scientist of Haven"), from people.ts
+                    ...(() => {
+                      const roles = Object.fromEntries(
+                        [leader, ...(members ?? []).slice(0, 2)].flatMap((who) => {
+                          const role = who ? worldToldPersonNamed(world, who)?.role : undefined;
+                          return who && role ? [[who, role]] : [];
+                        }),
+                      );
+                      return Object.keys(roles).length ? { roles } : {};
+                    })(),
                     ...(taken?.length ? { taken } : {}),
                     ...(told ? { told } : {}),
                   })),
