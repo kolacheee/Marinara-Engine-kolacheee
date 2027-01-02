@@ -2667,6 +2667,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
     yield;
     // refugees (the chronicle): a household to each tent of the camp, at home in the open
     for (const t of campTents) addP(t[0], t[1] + 1.1, 'camp');
+    // after the fall: the ruins outside the walls that scavengers go out to, and what grows inside them (owner 2027-01-02)
+    const RUINED = !!HOLD || XK?.name === 'scrap';
+    if (RUINED) { const rr = rngOf(seed * 911 + 1), cand = [], outWall = (x, y) => (HOLD ? !HOLD.inside(x, y) : P.walls && !P.walls.old && !P.walls.ins[I(x, y)]);
+      if (HOLD) { for (const h of houseInfo) if (h.door && h.empty && outWall(h.door[0], h.door[1])) cand.push([h.door[0], h.door[1]]); }
+      else for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (inG(x, y) && outWall(x, y) && free[I(x, y)] && ['out', 'lot', 'yard', 'road'].includes(at(x, y)) && rr() < .08) cand.push([x + .5, y + .5]);
+      const took = []; while (cand.length && took.length < 18) { const [x, y] = cand.splice(Math.floor(rr() * cand.length), 1)[0]; if (took.some(([a, b]) => Math.hypot(a - x, b - y) < 4)) continue; took.push([x, y]); addP(x, y, 'ruin'); }
+      const plots = []; for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (at(x, y) === 'field' && free[I(x, y)] && !outWall(x, y)) plots.push([x + .5, y + .5]);
+      for (let k = 0; k < 8 && plots.length; k++) { const [x, y] = plots.splice(Math.floor(rr() * plots.length), 1)[0]; addP(x, y, 'plot'); } }
     const sqCells = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if ((at(x, y) === 'square' || at(x, y) === 'quay') && free[I(x, y)] && (!HOLD || HOLD.inside(x, y))) sqCells.push([x, y]);
     // the square's spots lie apart, so people stand in small groups with room to walk between (playtest 21: tight crowds hid the party)
     { const spots = []; for (let k = 0; k < sqCells.length * 3 && spots.length < 90; k++) { const [cx, cy] = sqCells[Math.floor(rc() * sqCells.length)], x = cx + .2 + rc() * .6, y = cy + .2 + rc() * .6;
@@ -2701,7 +2709,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       const bays = hs.W * hs.D * Math.max(1, hs.st), d = hs.dist, rich = d === 'rich' ? (hs.W * hs.D >= 6 && hs.st >= 2 ? 2 : 1) : d === 'ware' ? 1 : 0;
       const lo = rich === 2 ? 7 : rich === 1 ? 4 : 2, hi = Math.max(lo, Math.min(rich === 2 ? 11 : 9, 2 + bays));
       return Math.max(lo, Math.min(hi, base + (rich === 2 ? 4 : rich === 1 ? 1 : 0) + (d === 'poor' && bays >= 8 ? 2 + Math.floor(rc() * 2) : 0))); };
-    for (const hm of homes) { const hs = HOUSES.find((q) => q.id === PL[hm].hid) || houseAt(PL[hm].x, PL[hm].y), size = hhSize(hs); const isShop = PL[hm].kind === 'shop'; const hh = { x: PL[hm].x, y: PL[hm].y, size, kids: 0, house: hs ? hs.id : null }; HH.push(hh);
+    // after the fall a house holds what is left of a family, or a few who banded together (owner 2027-01-02: fewer people)
+    for (const hm of homes) { const hs = HOUSES.find((q) => q.id === PL[hm].hid) || houseAt(PL[hm].x, PL[hm].y), size = RUINED ? Math.max(1, Math.round(hhSize(hs) * .5)) : hhSize(hs); const isShop = PL[hm].kind === 'shop'; const hh = { x: PL[hm].x, y: PL[hm].y, size, kids: 0, house: hs ? hs.id : null }; HH.push(hh);
       for (let k = 0; k < size && P_home.length < CAP; k++) { let role = 1, work = -1; const kid = k >= 2 && hh.kids < 5 && rc() < (size >= 7 || hs && (hs.dist === 'rich' || hs.dist === 'ware') ? .3 : .6);   // merchants keep servants   // big households are mostly servants, apprentices or lodgers
         if (!kid && k < 2 && (k === 0 || rc() < .45)) { role = 0; const u = rc(); const pool = isShop && k === 0 ? [hm] : inns.length && u < .06 ? inns : shops.length && u < .54 ? shops : squares.length && u < .62 ? squares : publics.length && u < .8 ? publics : homes; work = pool[0]; let bd = 1e9;   // work near home, mostly
           for (let t = 0; t < 3; t++) { const j = pool[Math.floor(rc() * pool.length)], d = Math.hypot(PL[j].x - PL[hm].x, PL[j].y - PL[hm].y); if (d < bd) { bd = d; work = j; } }
@@ -2714,14 +2723,22 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (w >= 0 && reach(hm, w)) { P_job[i] = PL[w].kind === 'square' ? 'market' : 'worker'; P_work[i] = w; P_role[i] = 0; } } }
     // a watch walks the streets, by day and by night: about one in forty-five
     { let left = Math.max(1, Math.round(n / 45)); const step = 7; for (let k = 0; k < n && left > 0; k++) { const i = (k * step + 3) % n; if ((P_job[i] === 'worker' && PL[P_work[i]]?.kind === 'home') || P_job[i] === 'carer') { P_job[i] = 'watch'; P_work[i] = -1; left--; } } }
+    // after the fall the work is different: a group sends its able out to scavenge by day, tends whatever grows inside the
+    // walls, and keeps more of its people on watch; one scavenging party a day is caught out in the ruins (owner 2027-01-02)
+    const mix01 = (k) => { let a = Math.imul(k ^ 0x5bd1e995, 2654435761); a ^= a >>> 15; a = Math.imul(a, 0x85ebca6b); a ^= a >>> 13; return (a >>> 0) / 4294967296; };
+    let TROUBLE = -1; if (RUINED) { const ruins = idx('ruin').length, plots = idx('plot').length; let watch = Math.round(n / 12);
+      for (let i = 0; i < n; i++) { if (P_job[i] !== 'worker' && P_job[i] !== 'carer') continue; const u = mix01(i * 7 + seed);
+        if (watch > 0 && u < .12) { P_job[i] = 'watch'; P_work[i] = -1; watch--; } else if (ruins && u < .52 && reach(P_home[i], idx('ruin')[0])) { P_job[i] = 'scavenge'; P_work[i] = -1; } else if (plots && u < .66) { P_job[i] = 'grow'; P_work[i] = -1; } }
+      const sc = []; for (let i = 0; i < n; i++) if (P_job[i] === 'scavenge') sc.push(i); if (sc.length) TROUBLE = P_home[sc[Math.floor(mix01((S.dayNo ?? 0) * 13 + seed) * sc.length)]]; }
     // nobody's shop, inn, church or school stands without hands: whoever lives nearest and has no fixed place of work takes it on
     for (const p of [...inns, ...publics, ...shops]) { let has = 0; for (let i = 0; i < n; i++) if (P_work[i] === p) has++; for (let need = (PL[p].kind === 'inn' ? 3 : PL[p].kind === 'shop' ? 1 : 2) - has; need > 0; need--) { let best = -1, bd = 60; for (let i = 0; i < n; i++) if (P_job[i] === 'carer' || (P_job[i] === 'worker' && PL[P_work[i]]?.kind === 'home')) { const d = Math.hypot(PL[P_home[i]].x - PL[p].x, PL[P_home[i]].y - PL[p].y) + (P_job[i] === 'carer' ? 9 : 0); if (d < bd && reach(P_home[i], p)) { bd = d; best = i; } } if (best < 0) break; P_work[best] = p; P_role[best] = PL[p].kind === 'inn' ? 3 : 0; P_job[best] = PL[p].kind === 'inn' ? 'tavern' : PL[p].kind === 'shop' ? 'keeper' : 'clerk'; } }
     const LATE = XK?.neon ? 27 : XK ? 23 : 21;   // when the evening crowd goes home: the stacks' night market runs till three, the newer settings till eleven
     // the few nearest places of a kind to a home that can be walked to; each person has their own order of them
-    const nearby = new Map(), POOL = { shop: shops, inn: inns, home: homes, gate: gates, temple: publics.filter((p) => PL[p].kind === 'temple'), school: publics.filter((p) => PL[p].kind === 'school'), civic: publics.filter((p) => PL[p].kind === 'civic'), square: squares.filter((p) => !PL[p].seat), seat: squares.filter((p) => PL[p].seat) };
-    const nearOf = (hm, kind) => { const k = hm + kind; let l = nearby.get(k); if (!l) { const H = PL[hm], most = kind === 'square' ? 14 : kind === 'seat' ? 8 : kind === 'home' ? 7 : kind === 'shop' ? 6 : 3; l = (POOL[kind] || []).map((p) => [Math.hypot(PL[p].x - H.x, PL[p].y - H.y), p]).filter(([, p]) => p !== hm).sort((u, v) => u[0] - v[0]).slice(0, most * 2).filter(([, p]) => reach(hm, p)).slice(0, most).map(([, p]) => p); nearby.set(k, l); } return l; };
+    const nearby = new Map(), POOL = { ruin: idx('ruin'), plot: idx('plot'), shop: shops, inn: inns, home: homes, gate: gates, temple: publics.filter((p) => PL[p].kind === 'temple'), school: publics.filter((p) => PL[p].kind === 'school'), civic: publics.filter((p) => PL[p].kind === 'civic'), square: squares.filter((p) => !PL[p].seat), seat: squares.filter((p) => PL[p].seat) };
+    const nearOf = (hm, kind) => { const k = hm + kind; let l = nearby.get(k); if (!l) { const H = PL[hm], most = kind === 'square' ? 14 : kind === 'ruin' ? 6 : kind === 'seat' ? 8 : kind === 'home' ? 7 : kind === 'shop' ? 6 : 3; l = (POOL[kind] || []).map((p) => [Math.hypot(PL[p].x - H.x, PL[p].y - H.y), p]).filter(([, p]) => p !== hm).sort((u, v) => u[0] - v[0]).slice(0, most * 2).filter(([, p]) => reach(hm, p)).slice(0, most).map(([, p]) => p); nearby.set(k, l); } return l; };
     const days = new Array(n).fill(null); let dayNo = S.dayNo ?? 0;
-    const dayOf = (i) => (days[i] ??= roundOf(i + seed * 13, { job: P_job[i], home: P_home[i], work: P_work[i] }, (kind, k) => { const l = nearOf(P_home[i], kind); return l.length ? l[(k * 5 + i * 3 + (i >> 3)) % l.length] : -1; }, { late: LATE, day: dayNo, rest: dayNo > 0 && dayNo % 7 === 0, lit: !!XK?.neon }));
+    // a house's scavengers keep together: the same ruins, in the same order, changing with the day
+    const dayOf = (i) => (days[i] ??= roundOf(i + seed * 13, { job: P_job[i], home: P_home[i], work: P_work[i] }, (kind, k) => { const l = nearOf(P_home[i], kind); return !l.length ? -1 : kind === 'ruin' ? l[(k * 3 + P_home[i] * 7 + dayNo * 5) % l.length] : l[(k * 5 + i * 3 + (i >> 3)) % l.length]; }, { late: LATE, day: dayNo, rest: dayNo > 0 && dayNo % 7 === 0, lit: !!XK?.neon, ruined: RUINED, trouble: P_job[i] === 'scavenge' && P_home[i] === TROUBLE, stranded: !(HOLD && !opts.mood) }));
     const sk = new Uint16Array(n), stay = new Float32Array(n), plan = new Array(n).fill(null), indoorsy = (i) => ((Math.imul(i + 1, 2654435761) >>> 0) / 4294967296) < Math.max(WX.indoors || 0, S.siege ? .75 : 0);   // an army before the walls: most people keep to their houses
     // where someone wants to be at hour h: a place's number
     const wantStop = (i, B) => { if (S.alone) return { p: P_home[i], stay: [400, 0] }; const s = B.stops[sk[i] % B.stops.length], out = PL[s.p]?.kind; return indoorsy(i) && B.doing !== 'beat' && (out === 'square' || out === 'gate') ? { p: P_home[i], stay: s.stay } : s; };
@@ -2731,7 +2748,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const st = new Uint8Array(n), at0 = new Int32Array(n), dest = new Int32Array(n), until = new Float32Array(n), errand = new Uint8Array(n);
     const ax = new Float32Array(n), ay = new Float32Array(n), ox = new Float32Array(n), oy = new Float32Array(n), face = new Float32Array(n), ph = new Float32Array(n);
     const row = new Uint8Array(n);   // which side of them shows: front, side, back
-    const outdoor = (p) => p >= 0 && (PL[p].kind === 'square' || PL[p].kind === 'camp' || PL[p].kind === 'gate');
+    const outdoor = (p) => p >= 0 && (PL[p].kind === 'square' || PL[p].kind === 'camp' || PL[p].kind === 'gate' || PL[p].kind === 'ruin' || PL[p].kind === 'plot');
     // a spot out of doors holds four at most, a seat two: whoever finds it full takes the nearest with room, or goes in at
     // home (Sonnet post-apocalyptic playtest, 2026-12-25: eight people stood on one spot of a small square)
     const load = new Int16Array(PL.length), planned = new Int32Array(n).fill(-1), given = new Int32Array(n).fill(-1);
@@ -2826,7 +2843,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
       blobs.instanceMatrix.needsUpdate = true; };
     update(0, [], S.hour);
     // the one out of doors nearest a spot (E speaks to them), or null
-    const nearest = (x, y, r) => { let best = null, bd = r; for (let i = 0; i < n; i++) { if (st[i] === ST_IN) continue; const d = Math.hypot(ax[i] - x, ay[i] - y); if (d < bd) { bd = d; best = { i, kid: P_role[i] === 2, job: P_job[i], doing: plan[i]?.doing, looks: F3 ? lookWords(F3.who(i)) : undefined, d }; } } return best; };
+    const nearest = (x, y, r) => { let best = null, bd = r; for (let i = 0; i < n; i++) { if (st[i] === ST_IN) continue; const d = Math.hypot(ax[i] - x, ay[i] - y); if (d < bd) { bd = d; best = { i, kid: P_role[i] === 2, job: P_job[i], doing: plan[i]?.doing, looks: F3 ? lookWords(F3.who(i)) : undefined, d, hx: PL[P_home[i]]?.x, hy: PL[P_home[i]]?.y }; } } return best; };
+    // where today's scavengers in trouble are caught out
+    const troubleAt = (() => { for (let i = 0; i < n; i++) if (P_job[i] === 'scavenge' && P_home[i] === TROUBLE) { const B = dayOf(i).find((b) => b.doing === 'pinned' || b.doing === 'stranded'), p = B?.stops[0]?.p; return p >= 0 ? [PL[p].x, PL[p].y] : null; } return null; })();
     // who is in a building at this hour, and who else may drop in (indoors.js)
     const inside = (h) => { if (!F3 || !h || h.owned || h.empty) return null; const id = placeId(h), here = [], due = [], one = (i, p, B) => ({ i, who: F3.who(i), seed: seed * 977 + i, kid: P_role[i] === 2, job: P_job[i], doing: B.doing, staff: P_work[i] === p && B.doing !== 'pray' || (P_work[i] === p && P_job[i] === 'clerk'), lives: P_home[i] === p, brief: B.stops.length > 1 && P_work[i] !== p && P_home[i] !== p });
       for (let i = 0; i < n; i++) { const p = at0[i], B = plan[i]; if (st[i] === ST_IN && PL[p].hid === id && PL[p].hid !== undefined) here.push(one(i, p, B)); else if (due.length < 10) { const q = B.stops.find((s) => PL[s.p]?.hid === id && PL[s.p]?.hid !== undefined && s.stay[1] < 1e5); if (q && P_home[i] !== q.p && P_work[i] !== q.p) due.push({ ...one(i, q.p, B), brief: true }); } }
@@ -2834,8 +2853,12 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (pl?.kind === 'school' || pl?.kind === 'temple') { const pupils = here.filter((q) => q.doing === 'lessons'), clerk = here.find((q) => q.staff); if (clerk && pupils.length) clerk.doing = 'lessons'; }
       return { here, due }; };
     const stats = () => { const o = {}; for (let i = 0; i < n; i++) { const k = (plan[i]?.doing ?? '?') + (st[i] === ST_IN ? '' : st[i] === ST_WALK ? ':walk' : ':out'); o[k] = (o[k] ?? 0) + 1; } return o; };
-    return { inside, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
+    return { troubleAt, inside, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
   })();
+  // a scavenging party pinned down in the ruins: a few of the dead close round it, between it and whoever comes to help
+  if (HOLD && !ED && !opts.mood && crowd.troubleAt) { const [tx, ty] = crowd.troubleAt, r2 = rngOf(seed * 613 + (S.dayNo ?? 0));
+    dead.push(...raiseDead({ dead3d }, { seed: seed + 50, count: 3, inside: HOLD.inside, start: [tx + 40, ty], rng: r2, near: [tx, ty], apart: 1.2,
+      open: { w: MW, h: MH, at: (x, y) => Math.hypot(x + .5 - tx, y + .5 - ty) > 1.2 && Math.hypot(x + .5 - tx, y + .5 - ty) < 3.2 && WALKK.has(at(x, y)) && !hits(x + .5, y + .5, .3) } }).map((D) => Object.assign(D, { home: [Math.floor(tx), Math.floor(ty)], roam: 3 }))); }
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
   return { hold: HOLD, dead, ext, walkF, lo, solids, blockedCell, top, greatCells, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figure, figures, party, folk, crowd, sun, rim, pool, lamps: lights, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells, waysDown };
@@ -3595,7 +3618,7 @@ function talkNear() { const W = world; if (!W || !W.lead) return null; const met
   for (const q of W.goodsAt || []) { const d = Math.max(0, Math.hypot(Math.max(0, Math.abs(q.x - L.x) - q.w / 2), Math.max(0, Math.abs(q.z - L.y) - q.d / 2))); if (d < bd) { bd = d; best = { kind: 'company', what: q.kind, where: here() }; } }   // the company's own cart, stall or field
   if (met && !(best && best.kind !== 'person' && bd < .8)) return { ...met, where: here() };   // somebody of the story before a stranger, but not at a stall's very counter
   // a passer-by strolling past a stall doesn't take its place: they must stand well closer
-  const c = W.crowd?.nearest?.(L.x, L.y, Math.min(best && best.kind !== 'person' ? bd - .6 : bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', job: c.job, doing: c.doing, looks: c.looks, where: here(), ...(W.hold && { group: W.hold.groupAt(L.x, L.y) ?? 'living alone out in the dead streets' }) };
+  const c = W.crowd?.nearest?.(L.x, L.y, Math.min(best && best.kind !== 'person' ? bd - .6 : bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', job: c.job, doing: c.doing, looks: c.looks, where: here(), ...(W.hold && { group: W.hold.groupAt(c.hx ?? L.x, c.hy ?? L.y) ?? 'living alone out in the dead streets' }) };
   return best; }
 const doorsHere = () => [...(world.P.HOUSES || []), world.P.CHURCH, world.P.GUILD, ...(world.P.GATES || []), ...(world.P.WORKS || []), ...(world.P.BENTRY || [])];
 /** The door within reach. Of two doors at one corner of a street, the one the party stands in front of (Sonnet builders, 2026-12-31). */

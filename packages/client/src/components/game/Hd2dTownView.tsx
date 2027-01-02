@@ -277,6 +277,8 @@ function townsperson(who: Parameters<NonNullable<Hd2dTownOptions["onTalk"]>>[0])
     market: "a trader",
     watch: "a watchman on patrol",
     old: "an elderly local",
+    scavenge: "a scavenger",
+    grow: "one of the growers",
   };
   const doing: Record<string, string> = {
     meal: "having a meal",
@@ -293,6 +295,12 @@ function townsperson(who: Parameters<NonNullable<Hd2dTownOptions["onTalk"]>>[0])
     family: "with their family",
     work: who.staff ? "at work" : "on the way about their work",
     serve: "serving guests",
+    // after the fall (owner 2027-01-02): scavenging runs into the ruins, sorting the haul, tending crops, and trouble out there
+    scavenge: "out on a scavenging run in the ruins",
+    sort: "sorting through the day's haul",
+    tend: "tending the crops",
+    pinned: "pinned down by the walking dead in the ruins and shouting for help",
+    stranded: "hurt and stranded out in the ruins, calling for help",
   };
   const name = child ? "a child" : ((who.staff || who.kind === "person" ? job[who.job ?? ""] : null) ?? "a local");
   // How the figure on screen looks, so the story tells the person the player sees (owner's question 2027-01-01).

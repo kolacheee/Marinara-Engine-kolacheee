@@ -12,18 +12,19 @@ const KINDS = ['deadtee', 'deadhood', 'deadoffice', 'deadwork', 'deadcoat', 'dea
 const SEE = 5.5, TOUCH = .62, SHAMBLE = .55, LUNGE = 1.15, JOIN = 3;
 
 /** Raises the dead on open ground outside the walls, away from where the party came in. */
-export function raiseDead(W, { seed, count, inside, start, open, rng }) {
+export function raiseDead(W, { seed, count, inside, start, open, rng, near, apart = 3 }) {
   const spots = [];
   for (let k = 0; k < 400 && spots.length < count; k++) {
-    const x = 1 + Math.floor(rng() * (open.w - 2)), y = 1 + Math.floor(rng() * (open.h - 2));
-    if (!open.at(x, y) || inside(x, y) || Math.hypot(x - start[0], y - start[1]) < 9 || spots.some((s) => Math.hypot(s[0] - x, s[1] - y) < 3)) continue;
+    const x = near ? Math.floor(near[0] + (rng() - .5) * 8) : 1 + Math.floor(rng() * (open.w - 2)), y = near ? Math.floor(near[1] + (rng() - .5) * 8) : 1 + Math.floor(rng() * (open.h - 2));
+    if (x < 1 || y < 1 || x > open.w - 2 || y > open.h - 2) continue;
+    if (!open.at(x, y) || inside(x, y) || Math.hypot(x - start[0], y - start[1]) < 9 || spots.some((s) => Math.hypot(s[0] - x, s[1] - y) < apart)) continue;
     spots.push([x, y]);
   }
   return spots.map(([x, y], i) => {
     const s = new Solo(foe(KINDS[(seed + i) % KINDS.length], seed * 13 + i * 7), { q: .5 });
     s.root.castShadow = true;
     W.dead3d.add(s.root);
-    return { s, pos: new THREE.Vector2(x + .5, y + .5), home: [x, y], tgt: null, wait: rng() * 3, calm: 0, rng };
+    return { s, pos: new THREE.Vector2(x + .5, y + .5), home: [x, y], roam: 8, tgt: null, wait: rng() * 3, calm: 0, rng };
   });
 }
 
@@ -50,7 +51,7 @@ export function walkDead(list, dt, { hits, inside, lead, hAt, onCatch, halted, p
       speed = LUNGE;
     } else if (!D.tgt) {
       D.wait -= dt;
-      if (D.wait <= 0) { D.tgt = [D.home[0] + .5 + (D.rng() - .5) * 8, D.home[1] + .5 + (D.rng() - .5) * 8]; D.wait = 2 + D.rng() * 4; }
+      if (D.wait <= 0) { D.tgt = [D.home[0] + .5 + (D.rng() - .5) * D.roam, D.home[1] + .5 + (D.rng() - .5) * D.roam]; D.wait = 2 + D.rng() * 4; }
     }
     if (D.tgt) {
       const gx = D.tgt[0] - D.pos.x, gy = D.tgt[1] - D.pos.y, dd = Math.hypot(gx, gy);
