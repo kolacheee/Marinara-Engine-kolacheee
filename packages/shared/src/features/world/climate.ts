@@ -901,7 +901,11 @@ function impossibleNow(climate: WorldClimate, low: number, high: number): Weathe
   if (climate.zone === "underground") return WEATHER_TYPES.filter((type) => type !== "clear");
   if (climate.zone === "space") {
     const here = SPACE_ODDS[climate.space ?? "open"];
-    return WEATHER_TYPES.filter((type) => type !== "clear" && !here.some(([kind]) => kind === type));
+    // a flare from the system's star reaches every spot in it, so a told one holds anywhere in space (owner 2027-01-02:
+    // "if it makes sense"); it only breaks out by itself near the star
+    return WEATHER_TYPES.filter(
+      (type) => type !== "clear" && type !== "solar_flare" && !here.some(([kind]) => kind === type),
+    );
   }
   out.push(...SPACE_WEATHER_TYPES);
   if (low > 1.5) out.push("snow");

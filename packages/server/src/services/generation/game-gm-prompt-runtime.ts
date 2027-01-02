@@ -88,7 +88,12 @@ import {
 } from "@marinara-engine/shared";
 import { formatGameTime, gameFirstTime, gameLimitClock, type GameTime } from "../game/time.service.js";
 import type { DB } from "../../db/connection.js";
-import { gameWeatherAhead, gameWeatherNow } from "../game/world-weather.service.js";
+import {
+  gameRadiationLine,
+  gameShipAiOnStorm,
+  gameWeatherAhead,
+  gameWeatherNow,
+} from "../game/world-weather.service.js";
 import { GAME_TURN_EXTRA, lastGameMasterReplyExtra, readGameMemories } from "../game/game-memories.service.js";
 import { buildGmSystemPrompt, gameMapPlaceLabel, type GmPromptContext } from "../game/gm-prompts.js";
 import { listPartySprites } from "../game/sprite.service.js";
@@ -552,7 +557,8 @@ export async function injectGameGmPromptRuntime(args: {
         leftMin !== null && leftMin > 0 && leftMin <= 24 * 60
           ? ` It ends by itself in about ${leftMin < 90 ? `${Math.max(5, Math.round(leftMin / 5) * 5)} minutes` : `${Math.round(leftMin / 60)} hours`}: if the story passes that time, it is over, so tell it dying away.`
           : "";
-      weatherContext = `${note.includes("not a rule") ? "Weather at the moment" : "Current weather"}: ${fresh.type.replace(/_/g, " ")}, ${fresh.temperature}°C.${ending}${note ? `\n${note}` : ""}`;
+      const sick = gameRadiationLine(args.chatMetadata);
+      weatherContext = `${note.includes("not a rule") ? "Weather at the moment" : "Current weather"}: ${fresh.type.replace(/_/g, " ")}, ${fresh.temperature}°C.${ending}${gameShipAiOnStorm(args.chatMetadata, fresh)}${note ? `\n${note}` : ""}${sick ? `\n${sick}` : ""}`;
     }
     // The game's own clock, which every turn moves, wins over the tracker's words for the time.
     const vnClock = args.chatMetadata.gameTime as GameTime | undefined;

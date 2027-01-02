@@ -31,6 +31,7 @@ export function GameDeckWalk({
   note,
   sleepers,
   tools,
+  held,
   onCell,
   onRoom,
   onHatch,
@@ -46,6 +47,8 @@ export function GameDeckWalk({
   sleepers?: Array<Array<{ name: string; about?: string }>>;
   /** More buttons beside the way off (the Rooms list aboard a company ship). */
   tools?: ReactNode;
+  /** Build mode aboard: the cell of the piece the player holds, marked on the floor. */
+  held?: { x: number; y: number } | null;
   /** Build mode aboard: a click on a cell of the deck; true when it took the click. */
   onCell?: (x: number, y: number) => boolean;
   onRoom?: (room: number) => void;
@@ -66,6 +69,10 @@ export function GameDeckWalk({
   hatchRef.current = onHatch;
   const cellRef = useRef(onCell);
   cellRef.current = onCell;
+  const heldRef = useRef(held);
+  heldRef.current = held;
+  const sceneRef = useRef<{ mark(x?: number | null, y?: number | null): void } | null>(null);
+  useEffect(() => sceneRef.current?.mark(held?.x, held?.y), [held?.x, held?.y]);
   const kit = (chat?.metadata as Record<string, unknown> | undefined)?.gameWorldKit as
     { id: string; family?: string } | undefined;
   const kitKey = kit ? `${kit.id}:${kit.family ?? ""}` : "";
@@ -78,7 +85,7 @@ export function GameDeckWalk({
     const host = hostRef.current;
     if (!host) return;
     let gone = false;
-    let scene: { dispose(): void } | null = null;
+    let scene: { dispose(): void; mark(x?: number | null, y?: number | null): void } | null = null;
     setState("loading");
     void (async () => {
       try {
@@ -105,6 +112,8 @@ export function GameDeckWalk({
         if (gone) made.dispose();
         else {
           scene = made;
+          sceneRef.current = made;
+          made.mark(heldRef.current?.x, heldRef.current?.y);
           setState("ready");
         }
       } catch (error) {
@@ -114,6 +123,7 @@ export function GameDeckWalk({
     })();
     return () => {
       gone = true;
+      if (sceneRef.current === scene) sceneRef.current = null;
       scene?.dispose();
     };
     // the deck is built once for the ship and the setting; the party's sheets are read when it is built
@@ -343,6 +353,7 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
       chatId={chatId}
       deck={arranged}
       onCell={onCell}
+      held={picked}
       title={t("game.ships.deck.title", { ship: ship.called })}
       leave={t("game.ships.deck.up")}
       note={sleepersIn}

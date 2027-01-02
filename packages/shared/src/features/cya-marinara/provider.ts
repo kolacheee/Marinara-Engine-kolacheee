@@ -4,7 +4,7 @@
 // Everything lives in the CYA state as JSON: the fighters in `state.data.marinara`, each unit's notes in `unit.data`.
 
 import type { CombatAiHints, CombatTactics } from "../combat-ai.js";
-import { weatherHarm, type CombatWeather, type GameDifficulty } from "../combat-conditions.js";
+import { combatWeatherName, weatherHarm, type CombatWeather, type GameDifficulty } from "../combat-conditions.js";
 import { chooseMarinaraAction } from "../marinara-ai.js";
 import { marinaraEnemyFamily } from "../marinara-bestiary.js";
 import type { MarinaraDamageType, MarinaraStat } from "../marinara-classes.js";
@@ -838,7 +838,7 @@ function round(ctx: CyaContext): void {
       target: fighter.id,
       code: "marinara.weather",
       values: { target: fighter.name, amount },
-      text: `${fighter.name} takes ${amount} from the ${notesOf.weather!.type.replace(/_/gu, " ")}.`,
+      text: `${fighter.name} takes ${amount} from the ${combatWeatherName(notesOf.weather)}.`,
     });
   }
   // A treasure foe bolts with everything once its rounds are up.

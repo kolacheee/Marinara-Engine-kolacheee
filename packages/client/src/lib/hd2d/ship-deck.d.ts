@@ -14,4 +14,4 @@ export function mountShipDeck(
     dark?: boolean;
     sleepers?: Array<Array<{ name: string; about?: string }>> | null;
   },
-): Promise<{ dispose(): void }>;
+): Promise<{ dispose(): void; mark(x?: number | null, y?: number | null): void }>;

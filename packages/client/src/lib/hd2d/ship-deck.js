@@ -112,7 +112,11 @@ export async function mountShipDeck(host, { deck, kit = null, sheets = null, onR
     if (W.exited) { gone = true; onExit?.(); } };
   frame = requestAnimationFrame(loop);
 
+  // build mode aboard: a glowing square on the cell of the piece the player holds (deck coordinates), or none
+  const held = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 4, 1), new THREE.MeshBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0.9, depthTest: false }));
+  held.rotation.set(-Math.PI / 2, 0, Math.PI / 4); held.renderOrder = 10; held.visible = false; I.scene.add(held);
   return {
+    mark(x, y) { if (x == null || y == null) { held.visible = false; return; } const [cx, cz] = cellW(x, y); held.position.set(cx, 0.04, cz); held.visible = true; },
     dispose() { gone = true; cancelAnimationFrame(frame); resize.disconnect(); renderer.domElement.removeEventListener('keydown', down); renderer.domElement.removeEventListener('keyup', up);
       renderer.domElement.removeEventListener('blur', blur); renderer.domElement.removeEventListener('pointerdown', click); W.dispose(); renderer.dispose(); renderer.domElement.remove(); },
   };

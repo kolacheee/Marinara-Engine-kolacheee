@@ -5996,6 +5996,16 @@ function GameSurfaceComponent({
     if (!first) updateWeather.mutate({ chatId: activeChatId, action: "time", location: gameSnapshot?.location ?? "" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the clock moves
   }, [clockKey, activeChatId, hostedRoom, isStreaming]);
+  // The weather is settled after the turn that the map was read for: trips by ship are reckoned again when it changes
+  // (space playtest, 2027-01-02: "No jumps until the ion storm passes", 66 days, under a calm sky until a reload).
+  const skyKey = (chatMeta.gameWeather as { type?: string } | undefined)?.type ?? "";
+  const skyKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    const before = skyKeyRef.current;
+    skyKeyRef.current = `${activeChatId}:${skyKey}`;
+    if (activeChatId && before?.startsWith(`${activeChatId}:`) && before !== skyKeyRef.current)
+      void queryClient.invalidateQueries({ queryKey: gameKeys.overworld(activeChatId) });
+  }, [activeChatId, skyKey, queryClient]);
 
   useEffect(() => {
     if (!latestAssistantMsg?.content || isStreaming) return;
