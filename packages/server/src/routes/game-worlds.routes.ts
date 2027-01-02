@@ -678,7 +678,8 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
           .max(20),
       })
       .safeParse(req.body);
-    if (!asked.success) return reply.status(400).send({ error: "Couldn't read the enemy list. Check the enemies and try again." });
+    if (!asked.success)
+      return reply.status(400).send({ error: "Couldn't read the enemy list. Check the enemies and try again." });
     const setting = marinaraWorldBestiarySetting(asked.data.kit, asked.data.family);
     return { danger: setting ? placedFoesDanger(setting, asked.data.foes) : null };
   });
@@ -720,7 +721,9 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       if (!updated) return notFound(reply, "No such world.");
       if ("refused" in updated) return reply.status(400).send({ error: updated.refused, issues: updated.issues ?? [] });
       const game = readRow(updated.row)?.game;
-      return game ? worldSettingForEditor(game) : reply.status(409).send({ error: "Couldn't read this world's data. Reload the game and try again." });
+      return game
+        ? worldSettingForEditor(game)
+        : reply.status(409).send({ error: "Couldn't read this world's data. Reload the game and try again." });
     },
   );
 
