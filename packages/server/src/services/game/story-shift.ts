@@ -315,6 +315,13 @@ const CLOCK_SAYS = new RegExp(
   "gi",
 );
 
+/** A sentence that opens with the hour it happens at: "By 19:40, the hold is ...", "At 07:14, the lander ..." (whole
+ *  space game N103, 2027-01-02: the clock stayed at 03:40). */
+const CLOCK_STANDS = new RegExp(
+  String.raw`(?:^|[.!?*_”"]\s+|\n\s*[*_]*)(?:By|At) (?:exactly |about )?${CLOCK_TIME},`,
+  "g",
+);
+
 /**
  * How far the clock lags behind the hour a reply tells outside anyone's speech, in minutes, when it says so in figures
  * with the minutes or am/pm (Sonnet modern playtest, 2026-12-24: the story at 22:06 and the clock at 10:02). 0 when it
@@ -346,7 +353,9 @@ function storyClockRead(content: string, now: { hour: number; minute: number }, 
   );
   let lag = 0;
   let figures = false;
-  for (const [, h, m, half] of prose.matchAll(CLOCK_SAYS)) {
+  for (const [, h, m, half] of [...prose.matchAll(CLOCK_SAYS), ...prose.matchAll(CLOCK_STANDS)].sort(
+    (a, b) => a.index - b.index,
+  )) {
     if (m === undefined && !half) continue;
     let hour = Number(h);
     if (hour > 23 || Number(m ?? 0) > 59 || (half && (hour < 1 || hour > 12))) continue;

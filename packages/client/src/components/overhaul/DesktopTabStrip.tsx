@@ -32,6 +32,7 @@ import {
   TabPresence,
   TabDraftDot,
   activateTab,
+  chatsOfTab,
   closeTabAndMove,
   goHome,
   reopenClosedTab,
@@ -530,36 +531,39 @@ export function DesktopTabStrip({
           : "is-drop-after"
       : null;
 
-  const tabButton = (entry: Placed, extra?: { compact?: boolean }) => (
-    <>
-      {/* Draggable too: Chromium won't start a drag from a Shift-press on a non-draggable child (it extends the
+  const tabButton = (entry: Placed, extra?: { compact?: boolean }) => {
+    const own = chatsOfTab(entry.tab, chats);
+    return (
+      <>
+        {/* Draggable too: Chromium won't start a drag from a Shift-press on a non-draggable child (it extends the
           text selection instead), so Shift held before pressing the tab would never drag. See also data-ov-shift. */}
-      <button
-        type="button"
-        draggable
-        className="ov-tab__main"
-        aria-current={entry.key === currentKey ? "page" : undefined}
-        onClick={() => {
-          activateTab(entry.tab);
-          setOverflowOpen(false);
-        }}
-        onAuxClick={(event) => {
-          if (event.button === 1) closeTab(entry.tab);
-        }}
-      >
-        <TabIcon tab={entry.tab} chats={chats} />
-        <TabLabel tab={entry.tab} chats={chats} />
-        <TabDraftDot tab={entry.tab} current={entry.key === currentKey} />
-        {extra?.compact ? null : <TabPresence tab={entry.tab} chats={chats} dotOnly />}
-      </button>
-      <TabCloseButton
-        tab={entry.tab}
-        chats={chats}
-        current={entry.key === currentKey}
-        onClose={() => closeTab(entry.tab)}
-      />
-    </>
-  );
+        <button
+          type="button"
+          draggable
+          className="ov-tab__main"
+          aria-current={entry.key === currentKey ? "page" : undefined}
+          onClick={() => {
+            activateTab(entry.tab);
+            setOverflowOpen(false);
+          }}
+          onAuxClick={(event) => {
+            if (event.button === 1) closeTab(entry.tab);
+          }}
+        >
+          <TabIcon tab={entry.tab} chats={own} />
+          <TabLabel tab={entry.tab} chats={own} />
+          <TabDraftDot tab={entry.tab} current={entry.key === currentKey} />
+          {extra?.compact ? null : <TabPresence tab={entry.tab} chats={own} dotOnly />}
+        </button>
+        <TabCloseButton
+          tab={entry.tab}
+          chats={own}
+          current={entry.key === currentKey}
+          onClose={() => closeTab(entry.tab)}
+        />
+      </>
+    );
+  };
 
   const openMenu = (event: React.MouseEvent, value: MenuTarget) => {
     event.preventDefault();
@@ -834,8 +838,8 @@ export function DesktopTabStrip({
             onDoubleClick={() => store().touchTab(current)}
           >
             <span className="ov-tab__main pr-2.5">
-              <TabIcon tab={current} chats={chats} />
-              <TabLabel tab={current} chats={chats} />
+              <TabIcon tab={current} chats={chatsOfTab(current, chats)} />
+              <TabLabel tab={current} chats={chatsOfTab(current, chats)} />
             </span>
           </span>
         ) : null}
