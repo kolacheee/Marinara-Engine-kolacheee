@@ -547,7 +547,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // blocks: connected building ground; a block keeps one roof covering per district (a few houses re-roofed), so corners read as one roofscape
   const comp = new Int16Array(MW * MH).fill(-1); { let n = 0; for (let i = 0; i < MW * MH; i++) if (P.g[i] === 'lot' && comp[i] < 0) { const q = [i]; comp[i] = n;
     while (q.length) { const c = q.pop(), cx = c % MW, cy = (c / MW) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = cx + dx, y = cy + dy; if (at(x, y) === 'lot' && comp[I(x, y)] < 0) { comp[I(x, y)] = n; q.push(I(x, y)); } } } n++; } }
-  const blockRoof = new Map(), lotSt = new Map(), rI = rngOf(seed * 31 + 7);   // icicles draw from their own stream: winter builds the same town as summer
+  const blockRoof = new Map(), lotRoofB = new Map(), copeLater = [], lotSt = new Map(), rI = rngOf(seed * 31 + 7);   // icicles draw from their own stream: winter builds the same town as summer
   const fw = (L) => (L.f === 'N' || L.f === 'S') ? L.w : L.d;
   const innLot = lots.filter((L) => L.street === 'square' && L.f !== 'N' && fw(L) >= 3).sort((a, b) => (a.f === 'S' ? 0 : 1) - (b.f === 'S' ? 0 : 1) || fw(b) - fw(a))[0];
   // alehouses: about one drink-house per 187 people (1577 survey), the inn being one of them; ordinary houses on ordinary streets, from their own random stream
@@ -915,6 +915,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const gableFront = (L.f !== 'N' && (W <= 3 && D >= 3 && r() < (L.dist === 'ware' ? .95 : L.street === 'main' || L.street === 'square' ? .8 : .6)) || (W === 2 && D === 2 && r() < (L.dist === 'ware' ? .8 : .3))) && !XK?.paper;
     HS.gable = gableFront; HS.out = { l: cellOut(0, D / 2, 'l'), r: cellOut(W, D / 2, 'r'), b: cellOut(W / 2, D - .5, 'b') };
     const rk = roofVar, ridgeK = roofK.replace('roof', 'ridge');
+    /* where two houses' roofs meet in different materials or shapes, the party wall rises through them as a coped gable (fantasy panels r12-r13 2027-01-02: a red roof starting under a slate eave, a gable running into the roof behind) */
+    const nbLot = (a, d) => { const [x, z] = toW(a, d), ox = Math.floor(x), oz = Math.floor(z); if (ox < 0 || oz < 0 || ox >= MW || oz >= MH) return -1; const o = lotId[I(ox, oz)]; return o != null && o >= 0 && o !== L.id && at(ox, oz) === 'lot' && !dropLot.has(o) ? o : -1; };
+    const clash = (o) => { const q = lotRoofB.get(o); return !!q && (q.k !== roofK || q.g !== gableFront); };
+    const coping = (p0, p1) => { const len = p0.distanceTo(p1), m = new THREE.Matrix4().lookAt(p0, p1, V(0, 1, 0)); m.setPosition(p0.clone().add(p1).multiplyScalar(.5).add(V(0, .07, 0))); geo('ashlar', new THREE.BoxGeometry(.2, .22, len + .08), m); };
+    if (!XK) lotRoofB.set(L.id, { k: roofK, g: gableFront });
     const oh = .24, ohL = cellOut(0, D / 2, 'l') ? .14 : 0, ohR = cellOut(W, D / 2, 'r') ? .14 : 0;
     const roofTex = (k) => snow ? 'roof_snow' : k;
     const front = -topJ;
@@ -1019,6 +1024,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         if (timber) { const p0 = P3(a + sg * .01, front, eave + .02), p1 = P3(a + sg * .01, D, eave + .02); const m = new THREE.Matrix4().lookAt(p0, p1, V(0, 1, 0)); m.setPosition(p0.clone().add(p1).multiplyScalar(.5)); geo('beam', new THREE.BoxGeometry(.06, .1, p0.distanceTo(p1)), m);
           const p2 = P3(a + sg * .01, mid, eave), p3 = P3(a + sg * .01, mid, ry); const m2 = new THREE.Matrix4().lookAt(p2, p3, V(0, 0, 1)); m2.setPosition(p2.clone().add(p3).multiplyScalar(.5)); geo('beam', new THREE.BoxGeometry(.08, .06, p2.distanceTo(p3)), m2); }
       }
+      if (!XK) for (const [a, sd] of [[0, -1], [W, 1]]) { const o = nbLot(a + sd * .5, D / 2); if (o >= 0) { const c = clash, p0 = P3(a, front, eave), p1 = P3(a, mid, ry), p2 = P3(a, D, eave); const pl = lotPlat[L.id]; copeLater.push(() => { if (c(o)) { Bk.setLift(pl); coping(p0, p1); coping(p2, p1); } }); } }   /* drawn once every house is up, whichever of the two was built first */
       // dormer on deep roofs of tall houses
       /* where the dormers stand, how many and whether a gable or a cat-slide covers them differs house by house (fantasy panel r16 2026-12-31: a street of one house
          copied twelve times, the same dormer at the same spot on every roof) */
@@ -1053,7 +1059,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       quad(roofTex(rk), P3(a1, fo, eave - drop), P3(a1, bo, eave - drop), P3(mid, bo, ry), P3(mid, fo, ry), 64, 64);
       const [xa, za] = toW(mid, fo), [xb, zb] = toW(mid, bo); { const p0 = P3(mid, fo, ry), p1 = P3(mid, bo, ry); const m = new THREE.Matrix4().lookAt(p0, p1, V(0, 1, 0)); m.setPosition(p0.clone().add(p1).multiplyScalar(.5)); geo(snow ? 'roof_snow' : ridgeK, new THREE.BoxGeometry(.18, .13, p0.distanceTo(p1)), m); }
       // front gable wall (plaster or timber), with a loft window and a hoist beam
-      if ((L.f === 'E' || L.f === 'W') && D >= 2.5 && (!XK || XK.dormers)) { const camA = L.f === 'E' ? 0 : W, sg = L.f === 'E' ? 1 : -1, af = camA + sg * W * .18, ah = mid - sg * .05, wk = wallK === 'brick' ? 'brick' : 'plaster_cream';
+      if ((L.f === 'E' || L.f === 'W') && D >= 2.5 && (!XK || XK.dormers) && (XK || cellOut(L.f === 'E' ? 0 : W, D / 2, L.f === 'E' ? 'l' : 'r'))) {   /* no loft dormer on a slope that runs into a neighbour's roof (fantasy panels r12-r13 2027-01-02) */ const camA = L.f === 'E' ? 0 : W, sg = L.f === 'E' ? 1 : -1, af = camA + sg * W * .18, ah = mid - sg * .05, wk = wallK === 'brick' ? 'brick' : 'plaster_cream';
         for (const dc of D >= 4 ? [D * .35, D * .72] : [D / 2]) { const y0 = eave + .05, y1 = eave + .55;
           lbox(wk, Math.min(af, ah), dc - .3, y0, Math.max(af, ah), dc + .3, y1, 64, 64, 'b');
           lbox(litWin() ? 'glass_lit' : 'glass', Math.min(af, af - sg * .01), dc - .16, y0 + .1, Math.max(af, af - sg * .01), dc + .16, y0 + .42, 16, 16, '');
@@ -1061,6 +1067,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
           quad(roofTex(rk), P3(aF, dc, ap), P3(ah, dc, ap), P3(ah, dc + .4, y1 - .04), P3(aF, dc + .4, y1 - .04), 64, 64);
           tri(wk, P3(af, dc - .3, y1), P3(af, dc + .3, y1), P3(af, dc, ap - .04)); lbox('wood', Math.min(af, af - sg * .03), dc - .2, y0 + .42, Math.max(af, af - sg * .03), dc + .2, y0 + .47, 32, 32, ''); } }
       const gk2 = timber ? 'plaster_cream' : wallK;
+      if (!XK && nbLot(W / 2, D + .5) >= 0) { coping(P3(0, D, eave), P3(mid, D, ry)); coping(P3(W, D, eave), P3(mid, D, ry)); }
       tri(gk2, P3(0, front, eave), P3(W, front, eave), P3(mid, front, ry));
       tri(gk2, P3(W, D, eave), P3(0, D, eave), P3(mid, D, ry));
       for (const [p0, p1] of [[P3(a0, fo, eave - drop), P3(mid, fo, ry)], [P3(a1, fo, eave - drop), P3(mid, fo, ry)]]) { const len = p0.distanceTo(p1), m = new THREE.Matrix4().lookAt(p0, p1, V(0, 0, 1)); m.setPosition(p0.clone().add(p1).multiplyScalar(.5)); geo('beam', new THREE.BoxGeometry(.06, .16, len), m); }
@@ -1072,6 +1079,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     }
     // snow on sills and roofs is the roof material swap; autumn adds nothing to houses
   }
+  Bk.setLift(null); for (const f of copeLater) f();
   swapDone(); Bk.setLift(null); Bk.setTint(null);
 
   yield;
