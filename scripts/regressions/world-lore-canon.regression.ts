@@ -179,4 +179,28 @@ for (const seed of [7, 4242, 31]) {
 }
 assert.equal(rooted, 3, "the faith takes root at its holy city in every world");
 assert.ok(spread > 0, "and spreads along the ways");
+// ── One bad field never empties the read (ZA Seattle real-model test, 2027-01-02) ──
+{
+  const healed = mergeWorldCanon(
+    kit,
+    [
+      {
+        places: [{ name: "Thornmere", layer: "settlement", lore: ["a"] }],
+        groups: [
+          { name: "The Ember Church", kind, seat: "Thornmere", note: `${"A long note ".repeat(30)}end.`, lore: ["a"] },
+          { name: "The Lost", kind: 7, seat: "Thornmere", lore: ["a"] },
+        ],
+        folk: [{ name: "Marrish", kind: "fen-folk", note: "Fen-folk", places: ["Thornmere"], lore: ["a"] }],
+      },
+    ],
+    new Set(["a"]),
+  );
+  assert.deepEqual(healed.places.map((place) => place.name), ["Thornmere"], "the places survive a bad group note");
+  const church = healed.groups.find((group) => group.name === "The Ember Church");
+  assert.ok(church && church.note!.length <= 240, "an over-long note is cut, not the whole read lost");
+  assert.ok(!healed.groups.some((group) => group.name === "The Lost"), "an item still wrong is left out alone");
+  assert.equal(healed.folk[0]?.name, "Marrish", "a stray key is dropped and its item kept");
+  assert.ok(healed.repairs.some((line) => line.includes("left out kind")), healed.repairs.join("\n"));
+}
+assert.ok(buildWorldCanonPrompt(kit, [{ id: "a", name: "n", content: "c" }]).system.includes('"job"'), "the reading asks for a job");
 console.log("world-lore-canon: ok");

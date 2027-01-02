@@ -164,6 +164,8 @@ export interface WorldPerson {
   held?: string;
   /** The setting says they look for work: offered for hire. */
   hire?: true;
+  /** Their trade or calling as the setting gives it ("biomedical scientist before the apocalypse"). */
+  job?: string;
   /** Their day as the setting tells or hints it: the town's hours for them follow it (town.ts worldTownWhere). */
   habits?: string;
   manner?: string;
@@ -322,6 +324,13 @@ function toldEntryOf(brief: Pick<GameWorld["brief"], "groups" | "loners">, name:
 /** How the setting describes one of its named people (a group's `looks`, or a loner), when it does. */
 export function worldLookTold(brief: Pick<GameWorld["brief"], "groups" | "loners">, name: string): string | undefined {
   return toldEntryOf(brief, name)?.look.trim() || undefined;
+}
+
+/** The words a named person's trade is read from: their told job first, then their looks ("Dr. Hong", a biomedical
+ *  scientist, runs a lab, not an infirmary). */
+function worldTradeWordsTold(brief: Pick<GameWorld["brief"], "groups" | "loners">, name: string): string | undefined {
+  const told = toldEntryOf(brief, name);
+  return [told?.job?.trim(), told?.look.trim()].filter(Boolean).join(". ") || undefined;
 }
 
 /** The day the setting gives one of its named people (a group's `looks` habits), when it does. */
@@ -557,6 +566,7 @@ export function worldPeopleTold(
       const leads = index === 0 && !!group.leader?.trim();
       const look = worldLookTold(brief, name);
       const habits = worldHabitsTold(brief, name);
+      const trade = worldTradeWordsTold(brief, name);
       out.push({
         ...(look ? { look } : {}),
         ...(habits ? { habits } : {}),
@@ -565,8 +575,8 @@ export function worldPeopleTold(
         // (a named member whose title or lore hints at a trade plays it: "scientist of Haven", "cook at The Goose")
         role: leads
           ? (own ?? `leader of ${group.name}`)
-          : hinted(name, look, own)
-            ? `${hinted(name, look, own)} ${own ? "at" : "of"} ${group.name}`
+          : hinted(name, trade, own)
+            ? `${hinted(name, trade, own)} ${own ? "at" : "of"} ${group.name}`
             : own
               ? `works at ${group.name}`
               : `member of ${group.name}`,
@@ -585,7 +595,7 @@ export function worldPeopleTold(
       ...(loner.look.trim() ? { look: loner.look.trim() } : {}),
       ...(loner.habits?.trim() ? { habits: loner.habits.trim() } : {}),
       name,
-      role: worldRoleHinted(name, loner.look, roles) ?? "loner",
+      role: worldRoleHinted(name, worldTradeWordsTold(brief, name), roles) ?? "loner",
       leads: false,
     });
   }
@@ -724,6 +734,7 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       const aka = (temper?.aka ?? []).map((each) => each.trim()).filter(Boolean);
       if (aka.length) person.aka = aka;
       if (temper?.held?.trim()) person.held = temper.held.trim();
+      if (temper?.job?.trim()) person.job = temper.job.trim();
       // (their own ties, and those others the setting names give of them: "Cobra: Python (named as his younger brother)")
       const own = (temper?.ties ?? []).map((tie) => `${tie.name.trim()} (${tie.how.trim()})`);
       const key = said.name.trim().toLowerCase();
@@ -1145,6 +1156,7 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
             .join(", "),
         ]),
     person.family ?? "",
+    person.job ? `trade: ${person.job}` : "",
     person.habits ? `their day: ${person.habits}` : "",
     person.aka?.length ? `also called ${person.aka.join(", ")}` : "",
     person.ties?.length ? `bound to ${person.ties.join(", ")}` : "",

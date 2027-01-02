@@ -164,9 +164,24 @@ async function climateHere(
 /** Words in the player's line or the reply that put the party outside the ship, whatever the story calls the spot (space
  *  recheck 2027-01-02: a spacewalk by a wreck at "Buoy Line, Third Marker" read the planet's sky, and its flare hurt no one). */
 const OUTSIDE =
-  /\b(?:space ?walk(?:s|ing|ed)?|tethered|untethered|(?:clip|clips|clipped|clipping) (?:\w+ )?tether|tether (?:line|clips?)|mag-?boots?|outside the (?:ship|hull|airlock|station)|out on the hull|on the (?:outer )?hull|(?:against|along|across|over) the (?:\w+ )?(?:hull|flank|outer plating)|airlock (?:spits|lets|throws|opens onto|yawns onto) (?:you|them|us|the party)(?: out)?|out into (?:the )?(?:void|vacuum|black|dark)|beside the wreck|adrift|open vacuum)\b/i;
+  /\b(?:space ?walk(?:s|ing|ed)?|tethered|untethered|(?:clip|clips|clipped|clipping) (?:\w+ )?tether|tether (?:line|clips?)|mag-?boots?|outside the (?:ship|hull|airlock|station)|out on the hull|on the (?:outer )?hull|(?:against|along|across|over|onto) the (?:\w+ )?(?:hull|flank|plating|cradle ring|docking ring|outer ring)|(?:airlock )?(?:spits|lets|throws|opens onto|yawns onto) (?:you|them|us|the party)(?: out)?|outer hull|out into (?:the )?(?:void|vacuum|black|dark)|beside the wreck|adrift|open vacuum)\b/i;
 
 /** Whether a reply tells the party outside a ship or station, in space's weather. */
+/** Whether the party is out in space's weather after this exchange (owner 2027-01-02: exposure adds radiation). The player's
+ *  own line counts as much as the reply, and out stays out until a line brings them back in: the Game Master finds new
+ *  words for a spacewalk each turn (recheck 2027-01-02: five turns in a flare, four missed). */
+export function gamePartyOutside(said: string, reply: string, wasOutside: boolean): boolean {
+  const lines = [said, reply].map((text) => text.replace(/\[(?:choices?|options?|actions?)\b[^\]]*\]/giu, " "));
+  let out = wasOutside;
+  for (const text of lines) {
+    const outAt = [...text.matchAll(new RegExp(OUTSIDE.source, "gi"))].at(-1);
+    const inAt = [...text.matchAll(new RegExp(INSIDE_AGAIN.source, "gi"))].at(-1);
+    if (outAt && (!inAt || inAt.index < outAt.index)) out = true;
+    else if (inAt) out = false;
+  }
+  return out;
+}
+
 export function gameToldOutside(text: string | undefined): boolean {
   // the prose only: hidden tags hold the player's next choices ("Cycle back inside"), not where they are (recheck
   // 2027-01-02: a choice cancelled every spacewalk)

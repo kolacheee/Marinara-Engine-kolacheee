@@ -15,6 +15,8 @@ import assert from "node:assert/strict";
 
 import {
   worldBriefWithLorePeople,
+  worldHeldLinesAt,
+  worldTownHeld,
   WORLD_STARTER_KITS,
   checkWorldBrief,
   compileGameWorld,
@@ -130,10 +132,18 @@ for (const input of WORLD_STARTER_KITS) {
         seat: "Aldmark",
         note: "rules the land",
         leader: RULER,
-        members: [COUNSEL, "Dr. Elna Quill"],
+        members: [COUNSEL, "Dr. Elna Quill", "Dr. Ivo Venn", "Tam Orrin"],
         looks: [
           { name: COUNSEL, look: "a gaunt old lord", held: "a prisoner in the palace cells" },
           { name: "Dr. Elna Quill", look: "a wiry woman, the crown's biomedical scientist" },
+          // (a trade told only as a job, never in the looks: a scientist all the same, not the doctor "Dr." hints)
+          {
+            name: "Dr. Ivo Venn",
+            look: "a stooped man with ink-stained hands",
+            job: "biomedical scientist before the war",
+          },
+          // (a prisoner's trade gives no room where they are held)
+          { name: "Tam Orrin", look: "a thin young man", job: "nurse", held: "a prisoner in the palace cells" },
         ],
       },
       {
@@ -318,6 +328,55 @@ for (const input of WORLD_STARTER_KITS) {
     `${what}: she works in ${lab?.name}`,
   );
   assert.equal(lab.use, "study", `${what}: the lab is furnished as a study`);
+  // What the capital's buildings hold (the owner, 2027-01-02): the counsel in a cell where he is kept, by the crown; a lab
+  // outside a zombie world holds no specimens unless the lore says so.
+  const cell = court!.buildings
+    .flatMap((each) => (each.held ?? []).map((held) => ({ each, held })))
+    .filter(({ held }) => held.person === counsel.id);
+  assert.equal(cell.length, 1, `${what}: the counsel is held in one building`);
+  assert.deepEqual(
+    [cell[0]!.held.hold, cell[0]!.held.by],
+    ["cell", "The Crown of Aldmark"],
+    `${what}: in a cell, by the crown`,
+  );
+  assert.equal(
+    cell[0]!.each.id,
+    court!.workOf[counsel.id] ?? court!.homeOf[counsel.id],
+    `${what}: where his day keeps him`,
+  );
+  assert.equal(
+    lab.held?.find((each) => each.hold === "cage")?.what,
+    kit.id === "zombie_outbreak" ? "infected" : undefined,
+    `${what}: a zombie world's lab holds an infected; another holds no specimens the lore never told`,
+  );
+  assert.ok(
+    worldHeldLinesAt(world, place("Ashby").id).some((line) =>
+      line.includes(`${COUNSEL}: held prisoner by The Crown of Aldmark`),
+    ),
+    `${what}: the Game Master hears it`,
+  );
+  if (kits === 0) {
+    // the lore's words: a count and a creature, or none at all
+    const town = {
+      buildings: [{ ...lab, held: undefined }],
+      people: [{ ...quill, told: true as const, habits: "keeps two caged wolves as test subjects" }],
+    };
+    assert.deepEqual(
+      worldTownHeld(world, town).get(lab.id)?.[0],
+      { kind: "creature", what: "wolves", count: 2, hold: "cage" },
+      "two caged wolves",
+    );
+    town.people[0]!.habits = "keeps no test subjects, only samples in books";
+    assert.equal(worldTownHeld(world, town).get(lab.id), undefined, "a lab the lore says holds none");
+  }
+  const venn = capital.find((each) => each.name === "Dr. Ivo Venn")!;
+  assert.equal(venn.role, "scientist of The Crown of Aldmark", `${what}: a job told apart makes the trade`);
+  assert.equal(venn.job, "biomedical scientist before the war", `${what}: the job is kept`);
+  assert.ok(worldPersonSheet(kit, venn).includes("trade: biomedical scientist"), `${what}: the Game Master hears it`);
+  assert.ok(lab.people.includes(venn.id), `${what}: he works in the same lab`);
+  const tam = capital.find((each) => each.name === "Tam Orrin")!;
+  const tamWork = court?.buildings.find((each) => each.id === court.workOf[tam.id]);
+  assert.ok(!tamWork || tamWork.about !== "infirmary", `${what}: a held nurse gets no infirmary`);
   if (court)
     for (const hour of [3, 12, 19])
       assert.equal(

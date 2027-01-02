@@ -81,6 +81,18 @@ export function GameShipFight({
   const foes = useMemo(() => fight?.ships.filter((ship) => ship.side === "foe") ?? [], [fight]);
   const live = foes.filter((ship) => !ship.out);
   const aimAt = live.find((ship) => ship.id === target) ?? live[0];
+  // Repairs switch to fixing what is broken until the player picks an order: left on "Brace for hits", a frigate
+  // with its cannon out fought a sloop for 39 rounds without firing (ship screenshots 2027-01-02).
+  const engineChosen = useRef(false);
+  const partyDown = party?.down.length ?? 0;
+  useEffect(() => {
+    if (engineChosen.current) return;
+    setEngine(partyDown > 0 ? "fix" : "brace");
+  }, [partyDown]);
+  const chooseEngine = (value: (typeof ENGINE)[number]) => {
+    engineChosen.current = true;
+    setEngine(value);
+  };
   const logRef = useRef<HTMLOListElement>(null);
   useEffect(() => {
     logRef.current?.lastElementChild?.scrollIntoView({ block: "nearest" });
@@ -219,7 +231,7 @@ export function GameShipFight({
               label={said("game.shipFight.engineering")}
               value={engine}
               options={ENGINE}
-              set={setEngine}
+              set={chooseEngine}
               prefix="engine"
               said={said}
               busy={busy}

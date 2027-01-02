@@ -116,9 +116,9 @@ export function lotFate(seed, chron, lot) {
   return '';
 }
 
-export function placeWorldTown(index, worldTown, chron = null) {
+export function placeWorldTown(index, worldTown, chron = null, holds = null, holdMaps = null) {
   const byKey = new Map(), byWorld = new Map();
-  if (!worldTown) return { byKey, byWorld };
+  if (!worldTown) return { byKey, byWorld, anchors: {} };
   const named = new Set(worldTown.people.filter((p) => p.named).map((p) => p.id));
   const order = { place: 0, landmark: 1, work: 2, home: 3 };
   const sorted = [...worldTown.buildings].sort((a, b) => order[a.kind] - order[b.kind]
@@ -130,6 +130,16 @@ export function placeWorldTown(index, worldTown, chron = null) {
   const used = new Set();
   const front = new Set(['square', 'main', 'market']);
   const at = (key) => index.greats.find((g) => g.key === key) ?? index.lots.find((l) => l.key === key);
+  // A dead city (the owner 2027-01-02): only the houses inside the survivors' walls are lived in. A building of a group's people
+  // (Haven's laboratory, its members' homes) takes a house inside that group's walls, else inside any group's, never out among the dead.
+  const living = (holds || []).filter((c) => !c.empty), inHold = (c, p) => Math.abs(p.x - c.cx) <= c.r && Math.abs(p.y - c.cy) <= c.r;
+  const anchored = [];
+  // (one held captive by a group, Medic in the Snake Pit, is kept within its walls too)
+  const crewNames = [...new Set([...living.map((c) => c.name), ...Object.keys(holdMaps || {})])];
+  const crewOf = (p) => p.group ?? (p.held ? crewNames.find((n) => p.held.toLowerCase().includes(n.toLowerCase())) : undefined);
+  const groupOf = (wb) => { const ids = new Set(wb.people); for (const p of worldTown.people) if (ids.has(p.id) && crewOf(p)) return crewOf(p); return undefined; };
+  const held = (wb, list) => { if (!living.length) return list; const own = living.find((c) => c.name === groupOf(wb)); const mine = own ? list.filter((p) => inHold(own, p)) : []; if (mine.length) return mine; const any = list.filter((p) => living.some((c) => inHold(c, p))); return any.length ? any : list; };
+  const gOK = (wb, g) => !living.length || !groupOf(wb) || living.some((c) => inHold(c, g));
   const free = () => index.lots.filter((l) => !used.has(l.key) && !lotFate(index.spec.seed, chron, l) && !(chron?.owned || []).includes(l.plot));
   // where a maker stood it, while the town still has that door (a city's further wards are not in the index)
   for (const wb of worldTown.buildings) if (wb.door3d && !used.has(wb.door3d) && (index.city || at(wb.door3d))) { used.add(wb.door3d); byKey.set(wb.door3d, wb.id); byWorld.set(wb.id, wb.door3d); }
@@ -138,27 +148,33 @@ export function placeWorldTown(index, worldTown, chron = null) {
     const words = wordsOf(wb);
     const want = wb.kind !== 'home' ? WANTS.find(([w]) => w.test(words)) : null;
     let pick = null;
-    const near = (wb.near ? anchorOf(index, worldTown, wb, byWorld, at) : null) ?? (index.spotOf && wb.kind !== 'home' && wb.name ? index.spotOf(wb.name) : null)
+    // a group's building in a dead city: the free house inside its walls or nearest them (a market compound holds only the square)
+    // (a group whose map is not drawn yet: on its map, round the first of its rooms, and that map's walls go round them; anchors below)
+    const g = living.length || holdMaps ? groupOf(wb) : null, own = g ? living.find((c) => c.name === g) ?? anchored.find((c) => c.name === g) : null;
+    if (own) { const d = (p) => Math.max(Math.abs(p.x - own.cx), Math.abs(p.y - own.cy)); pick = free().filter((l) => d(l) <= own.r + 14).sort((a, b) => d(a) - d(b))[0] ?? null; }
+    else if (g && holdMaps?.[g]) { const [gx, gy, W, H] = holdMaps[g], mx = gx * W + W / 2, my = gy * H + H / 2, d = (p) => Math.max(Math.abs(p.x - mx), Math.abs(p.y - my));
+      pick = free().filter((l) => d(l) <= Math.min(W, H) / 2 - 7).sort((a, b) => d(a) - d(b))[0] ?? null; if (pick) anchored.push({ name: g, cx: pick.x, cy: pick.y, r: 4 }); }
+    const near = pick ? null : (wb.near ? anchorOf(index, worldTown, wb, byWorld, at) : null) ?? (index.spotOf && wb.kind !== 'home' && wb.name ? index.spotOf(wb.name) : null)
       ?? (!index.city && wb.kind === 'place' && BOATS.test(words) ? index.shore?.() : null);
-    if (near) {
+    if (near && !pick) {
       // The free house nearest what it stands beside; a planned building of its own kind there if one is about as near.
       const d = (p) => Math.hypot(p.x - near.x, p.y - near.y);
       const lot = free().sort((a, b) => d(a) - d(b))[0] ?? null;
-      const great = want ? index.greats.filter((g) => !used.has(g.key) && !g.ruin && want[1].test(g.type)).sort((a, b) => d(a) - d(b))[0] : null;
+      const great = want ? index.greats.filter((g) => !used.has(g.key) && !g.ruin && gOK(wb, g) && want[1].test(g.type)).sort((a, b) => d(a) - d(b))[0] : null;
       pick = great && (!lot || d(great) <= d(lot) * 1.5 + 6) ? great : lot;
     }
     // the very kind of building first: a chapel stands in the town's chapel, not in its parish church
     const kind = wb.kind !== 'home' ? WISH.find(([re]) => re.test(words))?.[1] : null;
-    if (!pick && want && kind) pick = index.greats.find((g) => !used.has(g.key) && !g.ruin && g.type === kind);
-    if (!pick && want) pick = index.greats.find((g) => !used.has(g.key) && !g.ruin && want[1].test(g.type));
+    if (!pick && want && kind) pick = index.greats.find((g) => !used.has(g.key) && !g.ruin && gOK(wb, g) && g.type === kind);
+    if (!pick && want) pick = index.greats.find((g) => !used.has(g.key) && !g.ruin && gOK(wb, g) && want[1].test(g.type));
     if (!pick) {
-      const lots = free();
+      const lots = held(wb, free());
       pick = (wb.kind !== 'home' ? lots.find((l) => front.has(l.street)) : null) ?? (wb.kind === 'home' ? lots.find((l) => !front.has(l.street)) : null) ?? lots[0] ?? null;
     }
     if (!pick) continue;
     used.add(pick.key); byKey.set(pick.key, wb.id); byWorld.set(wb.id, pick.key);
   }
-  return { byKey, byWorld };
+  return { byKey, byWorld, anchors: Object.fromEntries(anchored.map((c) => [c.name, [c.cx, c.cy]])) };
 }
 
 /** What the story's placings ask of the town generator (fork): for each world building the story says stands
@@ -319,6 +335,12 @@ export function toldDoor(index, words, taken, chron = null) {
   const near = (homes.length ? homes : main.length ? main : free).slice(0, 12);
   let h = 5381; for (const c of name) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0;
   return near.length ? near[h % near.length].key : null;
+}
+/** What the town's buildings hold captive, by door: [door key, '', { held }] (held.ts: a lab's specimens, a prisoner). */
+export function heldDoors(worldTown, byKey) {
+  const all = new Map((worldTown?.buildings ?? []).map((b) => [b.id, b])), out = [];
+  for (const [key, id] of byKey) { const b = all.get(id); if (b?.held?.length) out.push([key, '', { held: b.held }]); }
+  return out;
 }
 export function venueDoors(worldTown, byKey, kit = null) {
   const all = new Map((worldTown?.buildings ?? []).map((b) => [b.id, b])), out = [];
