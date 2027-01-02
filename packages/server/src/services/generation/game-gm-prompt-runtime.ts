@@ -1,4 +1,4 @@
-import { companyContext, toldSpaceWeather, worldPlayerText } from "@marinara-engine/shared";
+import { companyContext, toldAlienWeather, toldSpaceWeather, worldPlayerText } from "@marinara-engine/shared";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { currentRoomGeneration, roomHostIdentity } from "../multiplayer/generation-policy.js";
 import {
@@ -439,7 +439,13 @@ export async function injectGameGmPromptRuntime(args: {
       const playerLine = promptMessageText([...args.mappedMessages].reverse().find((message) => message.role === "user")?.content);
       // (a question, "is there an ion storm ahead?", brings nothing)
       const statements = playerLine.replace(/[^.!?\n]*\?/gu, " ");
-      const asked = fresh.climate?.zone === "space" && statements.trim() ? toldSpaceWeather(statements) : null;
+      const asked = !statements.trim()
+        ? null
+        : fresh.climate?.zone === "space"
+          ? toldSpaceWeather(statements)
+          : fresh.climate?.exotic
+            ? toldAlienWeather(statements)
+            : null;
       if (asked && asked !== fresh.type) {
         const brought = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, { location, wanted: asked, story: playerSaid });
         if (brought.type === asked) {
