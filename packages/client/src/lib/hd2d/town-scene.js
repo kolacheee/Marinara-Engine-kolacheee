@@ -337,6 +337,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (USE.has(P.g[I(x, y)])) { d[I(x, y)] = 0; q.push(I(x, y)); }
     for (let h = 0; h < q.length; h++) { const i = q[h], x = i % MW, y = (i / MW) | 0; if (d[i] >= 3) continue; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= MW || ny >= MH) continue; const j = I(nx, ny); if (d[j] > d[i] + 1) { d[j] = d[i] + 1; q.push(j); } } }
     for (let i = 0; i < MW * MH; i++) if (P.g[i] === 'yard' && d[i] > 2) P.g[i] = 'out'; }
+  /* the colony hall's forecourt is paved before the ground is laid, the whole open rectangle before its door (space panel r9 2027-01-02: lamps and planters stood on bare regolith; the paving came after the ground was built) */
+  if (XK?.name === 'space' && P.gen2) for (const b of G2B) { if (b.role !== 'worship') continue; for (const d of (b.doors || [])) { if (d.water) continue; const s2 = d.y >= b.y0 + b.H ? [0, 1] : d.y < b.y0 ? [0, -1] : d.x >= b.x0 + b.W ? [1, 0] : [-1, 0], hw = Math.ceil((s2[0] ? b.H : b.W) / 2) + 1;
+    for (let t = 0; t <= 8; t++) for (let u = -hw; u <= hw; u++) { const x = s2[0] ? d.x + s2[0] * t : d.x + u, y = s2[0] ? d.y + u : d.y + s2[1] * t; if (x < 0 || y < 0 || x >= MW || y >= MH) continue; const i = I(x, y); if (P.g[i] === 'yard' || P.g[i] === 'out') P.g[i] = 'yardC'; } } }
   const GT = { cliff: 'grass', main: 'setts', road: 'path', street: 'cobble', alley: 'cobble', lane: 'dirt', square: 'pave', yard: 'grass', yardC: 'grass', out: 'grass', lot: 'dirt', church: 'pave', guild: 'pave', wall: 'dirt', bridge: 'floor_wood', ditch: 'water', river: 'water', stream: 'water', sea: 'sea', quay: 'setts', pier: 'floor_wood', beach: 'sand', field: 'field', works: 'dirt', spoil: 'dirt', bld: 'pave', court: 'pave' };
   if (LAKE) GT.beach = 'path';
   // a village is a green with dirt lanes, not a paved little town; a churchyard is grass (town panel 2026-12-31)
@@ -601,7 +604,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const SLATEROLE = new Set(['see', 'abbey', 'chapel', 'mint', 'stronghold', 'mendicant', 'care', 'seat', 'hall']);
   const slateNext = (b) => { if (XK || !P.BLDS || !P.bid || SLATEROLE.has(b.role) || b.role === 'worship') return false; const x0 = b.x0, y0 = b.y0;   /* P.BLDS stand in map cells already */
     for (let y = y0 - 1; y <= y0 + b.H; y++) for (let x = x0 - 1; x <= x0 + b.W; x++) { if (!inG(x, y) || at(x, y) !== 'bld') continue; const id = P.bid[I(x, y)]; if (id === b.id) continue; const o = P.BLDS.find((q) => q.id === id); if (o && SLATEROLE.has(o.role)) return true; } return false; };
-  if (XK?.name === 'space' && P.gen2) { const hd = spStrips = G2B.filter((b) => b.role === 'worship').flatMap((b) => (b.doors || []).filter((d) => !d.water).map((d) => { const s2 = d.y >= b.y0 + b.H ? [0, 1] : d.y < b.y0 ? [0, -1] : d.x >= b.x0 + b.W ? [1, 0] : [-1, 0], hw = Math.ceil((s2[0] ? b.H : b.W) / 2) + 1, fx0 = d.x + s2[0] * 7, fy0 = d.y + s2[1] * 7;   /* the whole strip before the door, as wide as the hall and six deep (space panel r6 2027-01-01: S56 and S58 hall doors faced a block's back wall) */
+  if (XK?.name === 'space' && P.gen2) { const hd = spStrips = G2B.filter((b) => b.role === 'worship').flatMap((b) => (b.doors || []).filter((d) => !d.water).map((d) => { const s2 = d.y >= b.y0 + b.H ? [0, 1] : d.y < b.y0 ? [0, -1] : d.x >= b.x0 + b.W ? [1, 0] : [-1, 0], hw = Math.ceil((s2[0] ? b.H : b.W) / 2) + 1, fx0 = d.x + s2[0] * 8, fy0 = d.y + s2[1] * 8;   /* the whole strip before the door, as wide as the hall and six deep (space panel r6 2027-01-01: S56 and S58 hall doors faced a block's back wall) */
       return s2[0] ? [Math.min(d.x, fx0), d.y - hw, Math.max(d.x, fx0), d.y + hw] : [d.x - hw, Math.min(d.y, fy0), d.x + hw, Math.max(d.y, fy0)]; }));
     for (const L of lots) { if (dropLot.has(L.id)) continue; if (hd.some(([x0, y0, x1, y1]) => L.x <= x1 && L.x + L.w - 1 >= x0 && L.y <= y1 && L.y + L.d - 1 >= y0)) { dropLot.add(L.id); for (let i = 0; i < MW * MH; i++) if (P.g[i] === 'lot' && lotId[i] === L.id) P.g[i] = 'yard'; } }
     /* the cleared approach is paved as a forecourt, not left as yard (space panel r7 2027-01-01: each cleared strip read as a bare leftover slab) */
@@ -1347,6 +1350,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         addLight(cx, 1.5, cz, day ? 0 : 3, 10, 0xd8f0ff, 2); solids.push([px + .5, pz + n - 2.2, px + 2.1, pz + n - .6], [sx - 1.4, sz - 1.6, sx + 2.4, sz + 1.6]); } }
   } catch { /* a town plan that will not compute leaves it out */ } }
   const reserved = [];   // ground kept clear of the setting's structures (a station's yard), still walkable
+  for (const [x0, y0, x1, y1] of spStrips) reserved.push([x0, y0, x1 + 1, y1 + 1]);   // nor tank pads and solar frames in the hall's forecourt (space panel r9 2027-01-02)
   // ---------- the 1920s railway (1920s panel 2026-12-31: the station decided where a town of the period grew) ----------
   // a station by the road at the town's edge, its platform along a line that runs straight on through the open ground both ways;
   // reckoned over the whole town, each map drawing its own length of it
