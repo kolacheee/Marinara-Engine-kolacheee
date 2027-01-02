@@ -2,8 +2,8 @@
   "files": [
     {
       "path": "ar.json",
-      "sha256": "056333231ef1b2bc1debd2717674db3e52b267be8f2607dbf527151ecab6fbad",
-      "bytes": 3425251
+      "sha256": "78f8f4e5e762bbd5499e09f65f5d1942b6353446d82e229c6941845e58106649",
+      "bytes": 3425249
     },
     {
       "path": "de.json",
@@ -47,8 +47,8 @@
     },
     {
       "path": "ru.json",
-      "sha256": "6da57f88cc7a367c29d539f0b10667b4b985a0b17c826019494478c25e5ad13d",
-      "bytes": 3649197
+      "sha256": "d97bbba7c7123541004cdf26f4bf85789f22390db0e90c8c49f18d1e59d9fcee",
+      "bytes": 3649225
     },
     {
       "path": "zh-Hans.json",

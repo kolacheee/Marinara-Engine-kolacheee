@@ -7232,7 +7232,7 @@
   "game.cya.log.outConceded": "{{actor}} уступает на своих условиях.",
   "game.cya.log.outDead": "{{actor}} погибает.",
   "game.cya.log.outDown": "{{actor}} падает.",
-  "game.cya.log.outDying": "{{actor}} падает и умирает.",
+  "game.cya.log.outDying": "{{actor}} падает и оказывается при смерти.",
   "game.cya.log.outFled": "{{actor}} сбегает.",
   "game.cya.log.outGone": "{{actor}} терпит поражение.",
   "game.cya.log.outLeft": "{{actor}} выбывает из боя.",
