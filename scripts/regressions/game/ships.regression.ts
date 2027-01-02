@@ -13,6 +13,7 @@ import {
   voyageShipAfter,
   SHIP_LINES,
   shipDeck,
+  shipTopDeck,
   shipHullClasses,
   worldInteriorOpen,
   companyLodgings,
@@ -454,6 +455,45 @@ assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[ves
   const brig: GameShip = { id: "b", item: "Brig", name: "", hullClass: "sail.brig", hull: 80 };
   const count = (ship: GameShip) => shipDeck(ship).furniture.filter((p) => p.kind.startsWith("bed")).length;
   assert.ok(count({ ...brig, upgrades: { berths: 1 } }) > count(brig));
+}
+
+// the top deck (the owner 2027-01-02): every hull class has one the party can walk from the gangway to the hatch,
+// and every post (the wheel, a gun, a station) can be reached
+{
+  for (const line of SHIP_LINES)
+    for (const hull of shipHullClasses(line)) {
+      const ship: GameShip = { id: "t", item: hull.label, name: "", hullClass: hull.id, hull: hull.hull };
+      const top = shipTopDeck(ship);
+      assert.ok(worldInteriorOpen(top), `${hull.id}: every deck cell is reached`);
+      assert.equal(top.names.length, top.rooms.length);
+      assert.equal(top.open.length, top.rooms.length);
+      const blocked = new Set(top.fittings.filter((f) => f.kind !== "hatch").map((f) => f.y * top.width + f.x));
+      for (const f of top.fittings)
+        assert.notEqual(top.ground[f.y * top.width + f.x], "#", `${hull.id}: ${f.kind} on the deck`);
+      const walk = (cell: number) =>
+        cell >= 0 && cell < top.ground.length && top.ground[cell] !== "#" && !blocked.has(cell);
+      const seen = new Set([top.door.y * top.width + top.door.x]);
+      for (const queue = [...seen]; queue.length;) {
+        const cell = queue.pop()!;
+        for (const next of [cell - 1, cell + 1, cell - top.width, cell + top.width])
+          if (!seen.has(next) && walk(next)) {
+            seen.add(next);
+            queue.push(next);
+          }
+      }
+      assert.ok(seen.has(top.hatch.y * top.width + top.hatch.x), `${hull.id}: the hatch is reached`);
+      for (const f of top.fittings.filter((one) => one.post)) {
+        const cell = f.y * top.width + f.x;
+        assert.ok(
+          [cell - 1, cell + 1, cell - top.width, cell + top.width].some((next) => seen.has(next)),
+          `${hull.id}: the ${f.kind} (${f.post}) can be reached`,
+        );
+      }
+      assert.ok(
+        top.fittings.some((f) => f.post === "helm"),
+        `${hull.id}: someone can steer`,
+      );
+    }
 }
 
 // voyage events (the owner 2027-01-02, life aboard): seeded by the walk, more likely the longer the crossing, never

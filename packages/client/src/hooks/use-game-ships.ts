@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ShipDeck } from "@marinara-engine/shared";
+import type { ShipDeck, ShipTopDeck } from "@marinara-engine/shared";
 import { api } from "../lib/api-client";
 
 /** One ship the company owns, as the server shows it (server game-ships.service.ts). */
@@ -34,6 +34,7 @@ export interface GameShipView {
   slotsFree: number;
   /** The deck below, walked like a building's rooms. */
   deck: ShipDeck;
+  top: ShipTopDeck;
   /** Every upgrade, with what building the next rank takes, or why it can't be built. */
   upgrades: Array<{
     id: string;

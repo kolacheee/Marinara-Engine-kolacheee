@@ -754,6 +754,11 @@ function buildInteriorCore(pl, opt = {}) {
       const full = new THREE.Group(), low = new THREE.Group(); g.add(full, low); low.visible = false;
       const mk = (h0, h1, m, grp = full, fat = 0) => box(horiz ? len + t : t + fat, h1 - h0, horiz ? t + fat : len + t, m, mx, (h0 + h1) / 2, mz, grp);
       const d = doorE.get(e), wn = winE.get(e), wm = kind === 'cellar' ? mats.stone : pl.kind === 'church' && F.f > 0 || pl.kind === 'keep' || pl.kind === 'towerhouse' || pl.kind === 'gate' || pl.kind === 'smelter' || (pl.kind === 'guildhall' || pl.kind === 'mill') && F.f === 0 || stoneF ? mats.lime : mats.plaster;
+      if (mode === 'bulwark') {   // a ship's side above its deck: planking to the rail and a capping rail on it (a steel rail on posts aboard an engine ship); a gap where the gangway comes aboard
+        if (d) { for (const u of [0, 1]) box(.14, 1.05, .14, mats.beam, horiz ? x0 + u * len : x0, .52, horiz ? z0 : z0 + u * len, full); L.cut.push({ z: Math.min(z0, z1), full, low }); return; }
+        if (pl.topdeck === 'sea') { mk(0, .88, wm); mk(.88, .98, mats.beam, full, .08); mk(0, LOW, wm, low); mk(LOW, LOW + .04, mats.beam, low, .05); }
+        else { const st = plain(0x8a9098, { metal: .6, rough: .4 }); mk(0, .2, wm); mk(.92, .97, st, full, .02); mk(.55, .59, st, full, .01); for (const u of [0, .5, 1]) box(.05, .97, .05, st, horiz ? x0 + u * len : x0, .48, horiz ? z0 : z0 + u * len, full); mk(0, .2, wm, low); }
+        L.segs.push([x0, z0, x1, z1]); L.cut.push({ z: Math.min(z0, z1), full, low }); return; }
       if (mode === 'parapet') {   // a crenellated parapet round a tower top: a breast-high wall, merlons standing up from it
         const st = mats.lime; mk(0, 1.0, st); mk(0, LOW, st, low); for (let k = 0; k < 2; k++) { const u0 = k * .5 + .05; const mxx = horiz ? x0 + (u0 + .2) * len : mx, mzz = horiz ? mz : z0 + (u0 + .2) * len;
           box(horiz ? .4 * len : WT * 1.3, .55, horiz ? WT * 1.3 : .4 * len, st, mxx, 1.27, mzz, full); }
@@ -845,7 +850,8 @@ function buildInteriorCore(pl, opt = {}) {
       if (!d) L.segs.push([x0, z0, x1, z1]); L.cut.push({ z: Math.min(z0, z1), full, low });
     };
     const osOk = (q, sd) => typeof q.openSides !== 'string' || !sd || q.openSides.includes(sd);   // openSides: 1 all round, or a string of the open sides ('f' street, 'b', 'l', 'r')
-    const edgeMode = (a, b, sd) => { if ((a && a.gallery && !b) || (b && b.gallery && !a)) return 'rail'; if ((a && a.openSides && !b && osOk(a, sd)) || (b && b.openSides && !a && osOk(b, sd))) return 'posts';
+    const edgeMode = (a, b, sd) => { if (pl.topdeck && ((a && a.open && !b) || (b && b.open && !a))) return 'bulwark';   /* a ship's top deck (ship-deck.js): a bulwark, rail-high, round the open deck */
+      if ((a && a.gallery && !b) || (b && b.gallery && !a)) return 'rail'; if ((a && a.openSides && !b && osOk(a, sd)) || (b && b.openSides && !a && osOk(b, sd))) return 'posts';
       if (((a && a.open && !b) || (b && b.open && !a)) && kind !== 'ground') return 'parapet'; const ao = a && a.open, bo = b && b.open; if (!ao && !bo) return null; if ((ao || !a) && (bo || !b)) return a && b ? 'none' : kind === 'ground' ? 'precinct' : 'none';
       const roof = ao ? b : a; return roof && roof.arcade ? (roof.arcade === 'timber' ? 'posts' : 'arcade') : 'wall'; };
     const isYardEdge = (e) => kind === 'yard' && e.startsWith('h') && +e.split(',')[2] === 0;   // the house's back wall, drawn by the ground floor
@@ -920,7 +926,8 @@ function buildInteriorCore(pl, opt = {}) {
       const sun = new THREE.PointLight(day ? 0xfff0d8 : 0x8090c0, day ? 3.2 : .9, 4.5, 1.6); sun.position.set(CS.top[0] + .5, top + 1.1, Di - .2); g.add(sun);
       L.csteps = CS; }
     // below deck on a ship (ship-deck.js): no street past the way out, but the ladder up to the deck in the passage's end
-    if (kind === 'ground' && pl.aboard) { const d = F.doors.find((q) => q.street); if (d) { const lx = d.x + .5, lz = Di + .45;
+    if (kind === 'ground' && pl.topdeck) { const d = pl.topdeck !== 'space' && F.doors.find((q) => q.street); if (d) { const gp = box(.8, .06, 1.9, mats.wood, d.x + .5, -.45, Di + .85, g); gp.rotation.x = -.5; } }   // the gangplank down to the quay
+    else if (kind === 'ground' && pl.aboard) { const d = F.doors.find((q) => q.street); if (d) { const lx = d.x + .5, lz = Di + .45;
       for (const sx of [-.32, .32]) box(.07, 2.4, .07, mats.wood, lx + sx, 1.1, lz + .25, g).rotation.x = -.2;
       for (let r = 0; r < 7; r++) box(.6, .05, .06, mats.wood, lx, .2 + r * .32, lz + .45 - r * .065, g); } }
     else if (kind === 'ground') { const st = box(Wi + 6, .1, 3, mat.cobble(), Wi / 2, -.07, Di + 1.5, g); st.castShadow = false;

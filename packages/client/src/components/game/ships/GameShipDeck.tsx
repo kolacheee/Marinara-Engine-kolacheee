@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { worldKitArtFamily, type ShipDeck } from "@marinara-engine/shared";
+import { worldKitArtFamily, type ShipDeck, type ShipTopDeck } from "@marinara-engine/shared";
 import { useChat } from "../../../hooks/use-chats";
 import { useGameBerths } from "../../../hooks/use-game-berths";
 import type { GameShipView } from "../../../hooks/use-game-ships";
@@ -22,15 +22,17 @@ export function GameDeckWalk({
   dark = false,
   note,
   onRoom,
+  onHatch,
   onClose,
 }: {
   chatId: string;
-  deck: ShipDeck;
+  deck: ShipDeck | ShipTopDeck;
   title: string;
   leave: string;
   dark?: boolean;
   note?: (room: number) => ReactNode;
   onRoom?: (room: number) => void;
+  onHatch?: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -43,6 +45,8 @@ export function GameDeckWalk({
   closeRef.current = onClose;
   const roomRef = useRef(onRoom);
   roomRef.current = onRoom;
+  const hatchRef = useRef(onHatch);
+  hatchRef.current = onHatch;
   const kit = (chat?.metadata as Record<string, unknown> | undefined)?.gameWorldKit as
     { id: string; family?: string } | undefined;
   const kitKey = kit ? `${kit.id}:${kit.family ?? ""}` : "";
@@ -71,6 +75,7 @@ export function GameDeckWalk({
             roomRef.current?.(index);
           },
           onExit: () => closeRef.current(),
+          onHatch: () => hatchRef.current?.(),
         });
         if (gone) made.dispose();
         else {
@@ -110,7 +115,6 @@ export function GameDeckWalk({
         {room >= 0 && note ? note(room) : null}
         {state === "loading" ? <p role="status">{t("game.ships.deck.loading")}</p> : null}
         {state === "failed" ? <p role="alert">{t("game.ships.deck.failed")}</p> : null}
-        <p className="text-xs opacity-70">{t("game.ships.deck.hint", { leave })}</p>
       </div>
       <div className="gm-skin absolute right-3 top-3">
         <button type="button" className="gm-button" onClick={onClose}>
@@ -122,11 +126,13 @@ export function GameDeckWalk({
   );
 }
 
-/** Below deck on one of the company's ships: the room the party stands in is named, with who sleeps there (the Beds
- *  tab's assignment). */
+/** Aboard one of the company's ships: the top deck first (its fittings, the hatch down), then below deck by the hatch,
+ *  where the room the party stands in is named with who sleeps there (the Beds tab's assignment). The ladder below
+ *  comes back up; the gangway off the top deck, the button or Escape leaves the ship. */
 export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: GameShipView; onClose: () => void }) {
   const { t } = useTranslation();
   const { data: beds } = useGameBerths(chatId);
+  const [below, setBelow] = useState(false);
   const sleepersIn = (room: number) => {
     const berth = ship.deck.berths[room];
     if (!berth) return null;
@@ -141,13 +147,24 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
       </p>
     );
   };
-  return (
+  return below ? (
     <GameDeckWalk
+      key="below"
       chatId={chatId}
       deck={ship.deck}
       title={t("game.ships.deck.title", { ship: ship.called })}
       leave={t("game.ships.deck.up")}
       note={sleepersIn}
+      onClose={() => setBelow(false)}
+    />
+  ) : (
+    <GameDeckWalk
+      key="top"
+      chatId={chatId}
+      deck={ship.top}
+      title={t("game.ships.deck.topTitle", { ship: ship.called })}
+      leave={t("game.ships.deck.ashore")}
+      onHatch={() => setBelow(true)}
       onClose={onClose}
     />
   );

@@ -174,3 +174,25 @@ export function shipDeckRoomAt(deck: Pick<ShipDeck, "rooms" | "width">, x: numbe
   }
   return -1;
 }
+
+/** A room's id on a deck: the berth room's id where people sleep in it, else its place in the layout. Build mode's
+ *  layout record keys room uses and names by it. */
+export function shipRoomId(deck: Pick<ShipDeck, "berths">, index: number, prefix = "room"): string {
+  return deck.berths?.[index] ?? `${prefix}-${index}`;
+}
+
+/** What each room of a ship's deck is used as and called: the fit-out's, or what the player designated and named
+ *  (ship.layout). The one place room uses and names are read, so build mode's designations reach beds, posts and the
+ *  deck panel alike. */
+export function shipRooms(
+  ship: Pick<GameShip, "layout">,
+  deck: Pick<ShipDeck, "names" | "rooms"> & { berths?: Array<string | null> },
+  prefix = "room",
+): Array<{ id: string; use: string; name: string }> {
+  const own = new Map((ship.layout?.rooms ?? []).map((room) => [room.id, room]));
+  return deck.rooms.map((room, index) => {
+    const id = shipRoomId({ berths: deck.berths ?? [] }, index, prefix);
+    const set = own.get(id);
+    return { id, use: set?.use ?? room.use ?? "main", name: set?.name?.trim() || deck.names[index] || "" };
+  });
+}
