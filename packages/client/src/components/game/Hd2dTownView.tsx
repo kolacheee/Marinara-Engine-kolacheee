@@ -580,7 +580,7 @@ export function Hd2dTownView({
     }),
   );
   const grownKey = JSON.stringify([...grownRef.current]);
-  const specKey = spec ? JSON.stringify(spec) + JSON.stringify(chron) + homesKey + grownKey : "";
+  const specKey = spec ? JSON.stringify(spec) + JSON.stringify(chron) + JSON.stringify(town?.hd2d?.crews ?? null) + JSON.stringify(town?.hd2d?.emptyHolds ?? null) + homesKey + grownKey : "";
   const clockMinutes = time ? (time.day * 24 + time.hour) * 60 + time.minute + pendingMinutes : null;
   const hour = clockMinutes === null ? 11 : (clockMinutes / 60) % 24;
   const day = clockMinutes === null ? 0 : Math.floor(clockMinutes / 1440);
@@ -1115,6 +1115,9 @@ export function Hd2dTownView({
               },
             );
           },
+          // The world's survivor groups hold the compounds (post-apocalyptic towns, the owner 2027-01-02).
+          crews: town?.hd2d?.crews,
+          emptyHolds: town?.hd2d?.emptyHolds,
           // The walking dead outside a dead city's walls reached the party: the fight with them starts, as with foes
           // who touch the party on a dungeon's map (zombie towns, the owner 2027-01-02).
           onCaught: (n) => {

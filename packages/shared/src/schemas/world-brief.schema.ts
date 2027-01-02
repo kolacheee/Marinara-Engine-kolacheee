@@ -84,6 +84,16 @@ const briefGroup = z
     hidden: z.boolean().optional(),
     allies: z.array(placeName).max(8).default([]),
     rivals: z.array(placeName).max(8).default([]),
+    /** Who leads it, as the setting names them ("CPT Andrés Hartley"). Survivor groups, gangs and crews take it. */
+    leader: promptSafeText(80).optional().catch(undefined),
+    /** Its other named people, as the setting names them; the world fills in the rest of its people. */
+    members: z.array(promptSafeText(80)).max(12).optional().catch(undefined),
+    /** How many people it has, when the setting says. */
+    size: z.coerce.number().int().min(1).max(1_000_000).optional().catch(undefined),
+    /** The building or ground inside its seat that it holds ("The Quad"). */
+    base: promptSafeText(80).optional().catch(undefined),
+    /** How it meets outsiders, for a group that holds out on its own (survivors, gangs, crews). */
+    temper: z.enum(["friendly", "wary", "hostile", "raiders"]).optional().catch(undefined),
     /** The lore entries it comes from, when read from the player's lore. */
     lore: z.array(z.string().max(64)).max(20).optional(),
   })

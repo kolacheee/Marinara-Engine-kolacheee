@@ -3006,6 +3006,16 @@ export function createOverworld(db: DB) {
           kept: !!kept,
           chron: worldTownHd2dChronicle(worldTownChronicle(world, id, found.present), prosperity),
           ...(districtKey ? { district: districtKey, districts } : {}),
+          // after the fall: the survivor groups holding this settlement now draw its walled compounds (fork, 2027-01-02)
+          ...(found.present.crews?.some((crew) => crew.placeId === id)
+            ? {
+                crews: found.present.crews
+                  .filter((crew) => crew.placeId === id)
+                  .sort((a, b) => b.size - a.size)
+                  .map(({ name, temper, size, hold, leader, taken }) => ({ name, temper, size, hold, leader, ...(taken?.length ? { taken } : {}) })),
+              }
+            : {}),
+          ...(found.present.crewEmpty?.[id]?.length ? { emptyHolds: found.present.crewEmpty[id] } : {}),
         }
       : null;
     const homes = (found.present.homes ?? []).filter((home) => home.placeId === id);
