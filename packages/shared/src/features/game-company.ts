@@ -1,5 +1,6 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
 import { shipsFromMetadata } from "./ships/ships.js";
+import { gameCampSize } from "./ships/lodgings.js";
 import { companyMenuNews, type CompanyMenu } from "./game-business-menu.js";
 import { companySellers, companySupplyDay, type CompanySupplyOrder } from "./game-business-supply.js";
 import { companyHerdDay, type CompanyHerd, type CompanyPen } from "./game-livestock.js";
@@ -640,7 +641,7 @@ export function companyRecruitFits(meta: Record<string, unknown>, partyIds: read
   const reserves = gameReservesFromMetadata(meta);
   return (
     gamePartyRoom(GAME_PARTY_SIZE, partyIds) > 0 ||
-    gameCampRoom(reserves) > 0 ||
+    gameCampRoom(reserves, gameCampSize(meta)) > 0 ||
     (!!placeId && companyBedsFree(companyFromMetadata(meta), reserves, placeId) > 0)
   );
 }

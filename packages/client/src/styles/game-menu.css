@@ -1063,6 +1063,14 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
 .gm-proprow > .gm-button {
   max-width: 100%;
 }
+/* Beds: each person's name, the room they sleep in, then what they wish and how they slept. */
+.gm-berth > .gm-berth-name {
+  min-width: 7rem;
+  font-weight: 600;
+}
+.gm-berth > select {
+  min-width: 11rem;
+}
 /* A business's menu, ingredient orders and animals: one row each, the name over its details, the buttons beside. */
 .gm-proplist {
   display: grid;

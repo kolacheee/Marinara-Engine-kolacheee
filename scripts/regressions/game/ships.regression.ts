@@ -3,6 +3,16 @@
 // and sells for what it is worth in the shape it is in.
 import assert from "node:assert/strict";
 import {
+  companyLodgings,
+  gameBondKey,
+  gameCampSize,
+  lodgingAutoBerths,
+  lodgingNight,
+  lodgingsNights,
+  shipSleepSpace,
+  sleepWishOf,
+  type Lodging,
+  type SleepWish,
   WORLD_STARTER_KITS,
   companyJobDay,
   settleCompany,
@@ -332,6 +342,77 @@ assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[ves
     shipsContext([{ ...first[0]!, upgrades: { guns: 2 } }]).join("\n"),
     /4 cannon.*upgrades: Extra cannon ×2/,
   );
+}
+
+// beds (the owner 2027-01-01): rooms aboard, wishes per person, hotbeds, people who can't stand each other kept apart,
+// bed quality, and the nights moving loyalty
+{
+  assert.deepEqual(sleepWishOf("Mara"), sleepWishOf(" mara "));
+  const spread = { any: 0, share: 0, own: 0 };
+  for (let n = 0; n < 400; n++) spread[sleepWishOf(`Sailor ${n}`).room]++;
+  assert.ok(spread.any > spread.share && spread.share > spread.own && spread.own > 30, JSON.stringify(spread));
+  const brig: GameShip = { id: "b", item: "Brig", name: "Gull", hullClass: "sail.brig", hull: 80 };
+  const space = shipSleepSpace(brig);
+  assert.equal(space.rooms[0]!.id, "captain");
+  assert.equal(space.rooms.find((room) => room.id === "crew")?.quality, "poor");
+  const wishes: Record<string, SleepWish> = {
+    Ada: { room: "own", quality: false },
+    Bo: { room: "any", quality: false },
+    Cy: { room: "any", quality: false },
+    Di: { room: "any", quality: true },
+  };
+  const lodging: Lodging = {
+    id: "t",
+    label: "t",
+    spaces: [
+      {
+        id: "s",
+        label: "s",
+        rooms: [
+          { id: "single", label: "Single", beds: 1, quality: "fine" },
+          { id: "bunk", label: "Bunk", beds: 2, quality: "plain" },
+          { id: "hold", label: "Hold", beds: 2, quality: "poor" },
+        ],
+      },
+    ],
+    people: ["Ada", "Bo", "Cy", "Di"],
+  };
+  const bonds = { [gameBondKey("Bo", "Cy")]: { value: -60 } };
+  const placed = lodgingAutoBerths(lodging, bonds, (name) => wishes[name]!).s!;
+  assert.deepEqual(placed.single, ["Ada"], "the one who wants a room alone gets the single");
+  const roomOf = (name: string) => Object.keys(placed).find((room) => placed[room]!.includes(name));
+  assert.notEqual(roomOf("Bo"), roomOf("Cy"), "people who can't stand each other sleep apart");
+  assert.equal(roomOf("Di"), "bunk", "the one who cares about the bed gets the better room");
+  // a crowded night: hotbeds, a rival in the room and no bed at all
+  const night = lodgingNight(
+    { ...lodging, people: [...lodging.people, "Ed", "Fy", "Gu", "Hal"] },
+    { s: { single: ["Ada", "Bo"], bunk: ["Cy", "Di", "Ed"], hold: [] } },
+    bonds,
+  );
+  const of = (name: string) => night.find((one) => one.name === name)!;
+  assert.equal(of("Ada").bed, "hotbed");
+  assert.ok(of("Ada").why.some((why) => why.code === "wants-own-room") || sleepWishOf("Ada").room !== "own");
+  assert.equal(of("Hal").bed, "none");
+  assert.equal(of("Hal").by, -3);
+  assert.ok(of("Fy").why.some((why) => why.code === "no-bed"));
+  // a ship's berths grow the camp; the nights move loyalty for everybody but the player
+  const meta = {
+    gameShips: [brig],
+    gameCharacterCards: [{ name: "Ada" }],
+    gameReserves: [
+      { id: "npc:bo", name: "Bo", post: { kind: "camp" } },
+      { id: "npc:cy", name: "Cy", post: { kind: "camp" } },
+    ],
+    gameBonds: bonds,
+    gameBerths: { "ship:b": { captain: ["Bo", "Cy"] } },
+  };
+  assert.ok(gameCampSize(meta) > 4, `camp ${gameCampSize(meta)}`);
+  assert.equal(gameCampSize({}), 4);
+  const lodgings = companyLodgings(meta, "Me");
+  assert.deepEqual(lodgings[0]!.people, ["Me", "Ada", "Bo", "Cy"]);
+  const after = lodgingsNights(meta, {}, 3, "Me");
+  assert.equal(after.book.me, undefined, "the player has no loyalty");
+  assert.ok(after.book.bo!.value < 50 && after.book.cy!.value < 50, "a shared hotbed with a rival costs loyalty");
 }
 
 console.log("ships regression passed");

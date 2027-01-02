@@ -129,6 +129,42 @@ try {
   assert.ok(noPort instanceof GameRouteRefusal && /port/.test(JSON.stringify(noPort.body)));
   const shown = (await shipsService.view(third)) as { research: Array<{ id: string; known: boolean }> };
   assert.equal(shown.research.length, 7);
+
+  // Beds aboard: the server shows who sleeps where, moves one person and places everybody automatically.
+  const { createGameBerths } = await import("../../../packages/server/src/services/game/game-berths.service.js");
+  const beds = createGameBerths(db);
+  const bunks = await game([brig]);
+  await chats.patchMetadata(bunks, {
+    gameReserves: [
+      { id: "npc:bo", name: "Bo", post: { kind: "camp" } },
+      { id: "npc:cy", name: "Cy", post: { kind: "camp" } },
+    ],
+  });
+  type Shown = { lodgings: Array<{ id: string; kind: string; people: Array<{ name: string; bed: string }> }> };
+  const aboard = (await beds.view(bunks)) as Shown;
+  assert.equal(aboard.lodgings[0]?.kind, "ship");
+  assert.ok(["Hero", "Bo", "Cy"].every((name) => aboard.lodgings[0]!.people.some((one) => one.name === name)));
+  const moved = (await beds.act(bunks, {
+    action: "move",
+    lodging: "ship:brig",
+    name: "Bo",
+    space: "ship:brig",
+    room: "captain",
+  })) as Shown;
+  assert.ok(moved.lodgings);
+  assert.deepEqual(((await meta(bunks)).gameBerths as Record<string, Record<string, string[]>>)["ship:brig"]!.captain, [
+    "Bo",
+  ]);
+  const full = await beds.act(bunks, {
+    action: "move",
+    lodging: "ship:brig",
+    name: "Cy",
+    space: "ship:brig",
+    room: "nope",
+  });
+  assert.ok(full instanceof GameRouteRefusal);
+  const auto = (await beds.act(bunks, { action: "auto", lodging: "ship:brig" })) as Shown;
+  assert.ok(auto.lodgings[0]!.people.every((one) => one.bed !== "none"));
 } finally {
   await closeDB();
   rmSync(dir, { recursive: true, force: true });

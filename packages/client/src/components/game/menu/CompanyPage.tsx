@@ -8,6 +8,8 @@ import { CompanyOverview } from "../GameCompanyOverview";
 import { GameCompanyProperty } from "../GameCompanyProperty";
 import { GameHiringBoard } from "../GameHiringBoard";
 import { GameShips } from "../GameShips";
+import { GameBerths } from "../GameBerths";
+import { useGameBerths } from "../../../hooks/use-game-berths";
 import { useGameShips } from "../../../hooks/use-game-ships";
 import type { GameMenuMember, GameMenuRoster } from "./game-menu-types";
 import { rosterLockWhy } from "./ReserveList";
@@ -31,6 +33,9 @@ export function CompanyPage({
   // a ships tab once the company owns one (ships.ts)
   const { data: ships } = useGameShips(chatId);
   const hasShips = !!ships?.ships.length;
+  // a beds tab once the company sleeps somewhere with beds: a ship or a building (ships/berths.ts)
+  const { data: berths } = useGameBerths(chatId);
+  const hasBeds = !!berths?.lodgings.length;
   if (!chatId) return null;
   const metadata = chat?.metadata as Record<string, unknown> | undefined;
   return (
@@ -45,6 +50,7 @@ export function CompanyPage({
           { id: "property", label: t("game.menu.companyTab.property") },
           { id: "hiring", label: t("game.menu.companyTab.hiring") },
           ...(hasShips ? [{ id: "ships" as const, label: t("game.menu.companyTab.ships") }] : []),
+          ...(hasBeds ? [{ id: "beds" as const, label: t("game.menu.companyTab.beds") }] : []),
         ]}
       />
       <div className="gm-window gm-company">
@@ -64,6 +70,8 @@ export function CompanyPage({
           <GameCompanyProperty />
         ) : tab === "ships" ? (
           <GameShips chatId={chatId} />
+        ) : tab === "beds" ? (
+          <GameBerths chatId={chatId} />
         ) : hiring?.reason === "place" ? (
           <p className="gm-muted">{t("game.menu.hiringWhere")}</p>
         ) : (
